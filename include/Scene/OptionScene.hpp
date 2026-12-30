@@ -16,7 +16,7 @@ struct MessageFile;
 #define OPTION_MENU_RESET 3
 #define OPTION_MENU_CREDITS 4
 
-// Overlay 0 scene with vtable 0x022273dc (title-side option menu).
+// Overlay 0 scene (title-side option menu).
 class OptionScene : public SceneBase {
 public:
     /* 0c */ void *mBuf0c;

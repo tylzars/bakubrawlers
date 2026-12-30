@@ -5,7 +5,7 @@
 
 struct MessageFile;
 
-// Overlay 0 scene with vtable 0x02227eac: the credits (files in /Game/Credit, font/mes_Credit.mes).
+// Overlay 0 scene: the credits (files in /Game/Credit, font/mes_Credit.mes).
 class CreditsScene : public SceneBase {
 public:
     /* 0c */ MessageFile *mMessages;

@@ -1,4 +1,4 @@
-// IRQ dispatch and thread-switch return path in ITCM (0x01ffc93c-0x01ffcb20), hand-written assembly.
+// IRQ dispatch and thread-switch return path in ITCM, hand-written assembly.
 
 extern char SDK_AUTOLOAD_DTCM_START[];
 extern char OSi_IrqThreadQueue[];

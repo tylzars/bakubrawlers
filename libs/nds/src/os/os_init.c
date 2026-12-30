@@ -3,14 +3,14 @@
 typedef s32 OSArenaId;
 
 extern void PXI_Init(void);   // PXI_Init
-extern void OS_InitLock(void);     // 0x02004c50
+extern void OS_InitLock(void);
 extern void ClearIrqWaitQueue(void);
 extern void WriteIrqStackMarkers(void);
-extern void OS_InitException(void);  // 0x02006884
+extern void OS_InitException(void);
 extern void MI_Init(void);
-extern void OS_InitVAlarm(void);   // 0x020070b0
+extern void OS_InitVAlarm(void);
 extern void ClearOwnerTable(void);
-extern void OS_InitThread(void);   // 0x020052bc
+extern void OS_InitThread(void);
 extern void OS_InitReset(void);   // OS_InitReset
 extern void InitCtrdg(void);
 extern void InitCard(void);
@@ -25,12 +25,12 @@ extern void *OS_GetInitArenaLo(OSArenaId id);
 extern void OS_SetArenaHi(OSArenaId id, void *newHi);
 extern void OS_SetArenaLo(OSArenaId id, void *newLo);
 extern u32 func_02005a68(void);
-extern void OS_SetProtectionRegion1(u32 param);   // 0x02006874 (asm)
-extern void OS_SetProtectionRegion2(u32 param);   // 0x0200687c (asm)
+extern void OS_SetProtectionRegion1(u32 param);   // (asm)
+extern void OS_SetProtectionRegion2(u32 param);   // (asm)
 
 #define OS_ARENA_INFO_BASE 0x27ffda0
 
-// 0x020bdf40 (global: os code outside this file reads it too)
+// (global: os code outside this file reads it too)
 struct {
     BOOL initialized;
     BOOL exArena;

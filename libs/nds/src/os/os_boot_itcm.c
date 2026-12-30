@@ -1,4 +1,4 @@
-// Boot-time card/ROM loader helpers in ITCM: 0x01ffcb20-0x01ffcdb8 (func_01ffcb54 and func_01ffcc20 are hand assembly).
+// Boot-time card/ROM loader helpers in ITCM (func_01ffcb54 and func_01ffcc20 are hand assembly).
 #include <nitro/internal.h>
 
 extern char SDK_AUTOLOAD_DTCM_START[];
@@ -27,7 +27,7 @@ typedef struct {
 
 // Not compiled: a register interface no C calling convention gives. It keeps r0 (the fill value) and r3 across its
 // calls to func_01ffcc20, relying on that routine not touching them, uses r4 and r11 without saving them, and ends by
-// loading r0-r10 in one ldmia from 0x027fff80 and jumping through ip with lr set to the same address; a C call passes
+// loading r0-r10 in one ldmia from shared memory and jumping through ip with lr set to the same address; a C call passes
 // at most r0-r3 in registers and sets lr to its own return address.
 asm void func_01ffcb54(void) {
     mov ip, #0x4000000

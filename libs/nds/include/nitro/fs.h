@@ -13,7 +13,7 @@ typedef struct FSFileID {
     u32 file_id;
 } FSFileID;
 
-BOOL FS_ConvertPathToFileID(FSFileID *p_fileid, const char *path); // 0x0200a99c
+BOOL FS_ConvertPathToFileID(FSFileID *p_fileid, const char *path);
 
 #ifdef __cplusplus
 }

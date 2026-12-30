@@ -6,12 +6,12 @@
 extern "C" {
 #endif
 
-// Memory fill (mi_memory, placed in ITCM). MIi_CpuClear16 at 0x01ff94c8, MIi_CpuClear32 at 0x01ff94fc.
+// Memory fill (mi_memory, placed in ITCM). MIi_CpuClear16, MIi_CpuClear32.
 void MIi_CpuClear16(u16 data, void *dest, u32 size);
-void MI_CpuFill8(void *dest, u8 data, u32 size); // 0x01ff9630
-void MIi_CpuCopyFast(const void *src, void *dest, u32 size); // 0x01ff958c
+void MI_CpuFill8(void *dest, u8 data, u32 size);
+void MIi_CpuCopyFast(const void *src, void *dest, u32 size);
 void MIi_CpuClear32(u32 data, void *dest, u32 size);
-void MIi_CpuClearFast(u32 data, void *dest, u32 size); // 0x01ff9540
+void MIi_CpuClearFast(u32 data, void *dest, u32 size);
 
 void MI_Copy36B(const void *src, volatile void *dst);
 void MI_Copy64B(const void *src, void *dst);

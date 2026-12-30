@@ -1,9 +1,8 @@
 #include "System/InputManager.hpp"
 
+#include "registers.h"
 #include <nitro/mi.h>
 
-#define REG_KEYINPUT (*(vu16 *) 0x04000130)
-#define KEY_EXT_SHARED (*(vu16 *) 0x027fffa8)
 #define KEY_MASK 0x2fff
 
 void InputManager::Init() {
@@ -13,7 +12,7 @@ void InputManager::Init() {
 }
 
 void InputManager::Update(BOOL enabled) {
-    u16 keys = (u16) (((REG_KEYINPUT | KEY_EXT_SHARED) ^ KEY_MASK) & KEY_MASK);
+    u16 keys = (u16) (((reg_PAD_KEYINPUT | PAD_KEY_EXT_SHARED) ^ KEY_MASK) & KEY_MASK);
     if (enabled == 0) {
         keys = 0;
     }

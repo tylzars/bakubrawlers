@@ -1,6 +1,6 @@
 #include <nitro/private/os_types.h>
 
-extern void MI_CpuCopy8(const void *src, void *dest, u32 size);       // 0x01ff96c4 (ITCM)
+extern void MI_CpuCopy8(const void *src, void *dest, u32 size);       // (ITCM)
 extern void MIi_CpuCopy16(const void *src, void *dest, u32 size);    // ITCM
 
 typedef struct {

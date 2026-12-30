@@ -29,7 +29,7 @@ public:
     /* 3a */ PAD(0x3a, 0x3c);
     /* 3c */
 
-    CharacterIcons(u32 unk1, u32 unk2, s32 unk3); // 0x02065158
+    CharacterIcons(u32 unk1, u32 unk2, s32 unk3);
     ~CharacterIcons();
     // Nothing for slot >= 4 or the slot's current character; < 0 hides the slot. 0x15 builds the graphics from the look
     // at unk3 (gCharacterLook when 0) with LoadEditedIcon, any other id loads icon_ch_NN (NN = id + 1); then the cell

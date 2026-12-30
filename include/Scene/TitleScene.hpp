@@ -18,7 +18,7 @@ struct MessageFile;
 #define TITLE_MENU_MYROOM 3
 #define TITLE_MENU_OPTION 4
 
-// Overlay 0 scene with vtable 0x02227920 (title screen: movie bknd_op, main menu, then CharacterEditScene / save scene).
+// Overlay 0 scene (title screen: movie bknd_op, main menu, then CharacterEditScene / save scene).
 class TitleScene : public SceneBase {
 public:
     /* 0c */ CellAnimation *mCellAnims[8];

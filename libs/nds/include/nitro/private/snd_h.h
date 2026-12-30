@@ -22,7 +22,7 @@ struct SNDWaveArc {
     SNDLink *list;     // 0x18
     u8 pad1c[0x1c];
     u32 count;         // 0x38
-    u32 entry[1];      // 0x3c: 0 = not loaded, below 0x2000000 an offset from the archive, else a pointer
+    u32 entry[1];      // 0x3c: 0 = not loaded, below main memory an offset from the archive, else a pointer
 };
 
 typedef struct {
@@ -58,9 +58,9 @@ extern void *GetWaveArcEntry(SNDWaveArc *arc, int idx);
 extern u16 func_02008bec(int x);
 extern void SND_Init(void);
 
-extern void DC_FlushRange(void *ptr, u32 size);   // 0x02005e9c
-extern void DC_StoreRange(void *ptr, u32 size);   // 0x02005e80
-extern void DC_InvalidateRange(void *ptr, u32 size);   // 0x02005e64
+extern void DC_FlushRange(void *ptr, u32 size);
+extern void DC_StoreRange(void *ptr, u32 size);
+extern void DC_InvalidateRange(void *ptr, u32 size);
 
 // snd_cmdwrap / snd_command
 extern void PushNewCommand(u32 id, u32 a, u32 b, u32 c, u32 d);

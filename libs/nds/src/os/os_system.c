@@ -1,6 +1,6 @@
 #include <nitro/private/sdk.h>
 
-// CPSR interrupt-mask, processor-mode and busy-wait helpers (0x020070f8-0x02007188), hand-written assembly.
+// CPSR interrupt-mask, processor-mode and busy-wait helpers, hand-written assembly.
 
 // OS_EnableInterrupts: clears the IRQ-disable bit (0x80) in CPSR; returns the
 // previous value of that bit.

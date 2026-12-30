@@ -1,13 +1,13 @@
 #include <nitro/private/os_types.h>
 
 
-extern void OS_SetIrqFunction(u32 mask, void (*func)(void));            // 0x020049c0
-extern void OSi_EnterTimerCallback(int timerNum, void (*callback)(void *), void *arg);   // 0x02004b1c
-extern u32 OS_EnableIrqMask(u32 mask);                                  // 0x02004b90
-extern void OSi_SetTimerReserved(int timerNum);                         // 0x02006a98
+extern void OS_SetIrqFunction(u32 mask, void (*func)(void));
+extern void OSi_EnterTimerCallback(int timerNum, void (*callback)(void *), void *arg);
+extern u32 OS_EnableIrqMask(u32 mask);
+extern void OSi_SetTimerReserved(int timerNum);
 extern void OSi_CountUpTick(void);
 
-// 0x020be01c
+
 static struct {
     u16 initialized;
     int needReset;

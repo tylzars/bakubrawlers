@@ -1,5 +1,5 @@
 #include <nitro/private/sdk.h>
-// Atomic word swap (0x02007cd0), hand-written assembly.
+// Atomic word swap, hand-written assembly.
 
 // MI_SwapWord(value, addr): atomically exchanges the word at addr with value
 // and returns the old word.

@@ -1,8 +1,8 @@
 #include <nitro/private/os_types.h>
 
-extern u32 OS_DisableIrqMask(u32 mask);   // 0x02004bc0
+extern u32 OS_DisableIrqMask(u32 mask);
 
-// 0x020be038
+
 static struct {
     u16 initialized;
     u32 head;

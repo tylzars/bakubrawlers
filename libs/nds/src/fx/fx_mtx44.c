@@ -1,12 +1,8 @@
 #include <nitro/internal.h>
 #include <nitro/fx.h>
+#include "registers.h"
 
-void FX_InvAsync(fx32 den);   // 0x01ff80f8 (itcm)
-
-#define reg_DIV_NUMER_L (*(vu32 *) 0x04000290)
-#define reg_DIV_NUMER_H (*(vu32 *) 0x04000294)
-#define reg_DIV_DENOM_L (*(vu32 *) 0x04000298)
-#define reg_DIV_DENOM_H (*(vu32 *) 0x0400029c)
+void FX_InvAsync(fx32 den);   // (itcm)
 
 static inline void StartFxReciprocal(fx32 den) {
     *(volatile u64 *) 0x04000290 = 0x1000ULL << 32;

@@ -15,7 +15,7 @@ extern void func_02004f34(void);
 #define OS_CARD_LOCK ((OSLockWord *) 0x27fffe0)
 
 void OS_InitLock(void) {
-    static BOOL lockInitialized;   // data_020bdcc0
+    static BOOL lockInitialized;
     OSLockWord *lockp = OS_LOCKWORD_BUF;
     if (lockInitialized) {
         return;
@@ -151,7 +151,7 @@ u16 OS_ReadOwnerOfLockWord(OSLockWord *lockp) {
 }
 
 // OS_GetLockID: allocates an id from a pair of 32-bit free-bit words at
-// 0x027fffb0 (+0 covers ids 0x40-0x5f, +4 covers ids 0x60-0x7f). Takes the
+// (+0 covers ids 0x40-0x5f, +4 covers ids 0x60-0x7f). Takes the
 // highest set bit of the first word, or failing that of the second; the id is
 // base + leading-zero count, and that bit is cleared. Returns -3 when both
 // words are empty. Some compares feed two consecutive conditional branches
@@ -191,8 +191,8 @@ Ltake:
 }
 
 // OS_FreeLockID(id): marks id (0x40-0x7f) free again by setting bit
-// 0x80000000 >> (id - 0x40) in the word at 0x027fffb0 (ids below 0x60) or
-// 0x80000000 >> (id - 0x60) in the word at 0x027fffb4 (ids 0x60 and up; the
+// 0x80000000 >> (id - 0x40) in the word (ids below 0x60) or
+// 0x80000000 >> (id - 0x60) in the word (ids 0x60 and up; the
 // compare is signed). Returns nothing. The flags of the single compare are
 // reused by all the conditional branches.
 // Not compiled: one `cmp r0, #0x60` feeds `bpl`, `bpl` and `bmi` with instructions between them, each a conditional

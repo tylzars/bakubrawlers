@@ -1,4 +1,4 @@
-// Protection-unit and CP15 control helpers (0x0200682c-0x02006884), hand-written assembly.
+// Protection-unit and CP15 control helpers, hand-written assembly.
 
 // func_0200682c: reads a coprocessor-15 register (c9,c1,0) and returns it with
 // the low 12 bits cleared (mask 0xfffff000, kept in a literal word).

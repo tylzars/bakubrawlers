@@ -50,16 +50,16 @@ public:
     /* 96 */ s8 mTimers[4];
     /* 9a */
 
-    MyroomTipsScene(); // 0x02225a88
+    MyroomTipsScene();
 
-    /* 00 */ virtual ~MyroomTipsScene() override; // 0x02225bc4
-    /* 08 */ virtual void Update() override;      // 0x02225f0c
+    /* 00 */ virtual ~MyroomTipsScene() override;
+    /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void InitDisplay();       // 0x022266b8
+    void InitDisplay();
     void LoadGraphics();
     void LoadText(); // also prints every row (PrintRows(-1))
-    void Draw();              // 0x02226ff0
+    void Draw();
     void func_ov008_022271f8();
     // WINDOW_A: DrawCategoryCursor; WINDOW_B: mRowCells[1] on row mRow and mRowCells[0] on the other three rows.
     void DrawCategoryCursorAndRowCells();
@@ -78,7 +78,7 @@ public:
     void PrintRows(s32 row);
     void CreateMessage();
     void SetMessage(u32 message);
-    void DrawMessage();       // 0x02228434
+    void DrawMessage();
     void ClearMessageBuffer();
     void CountTips();
     u32 GetUnlockedTip(s16 index); // position in the category of the (index + 1)-th unlocked tip; 0 (valid) if none

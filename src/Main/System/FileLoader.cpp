@@ -106,7 +106,7 @@ struct UnkStruct_SaveBlock {
     /* 0c */ u8 mData[0xff4];
 };
 
-// Writes the save data (vtable 0x020a54a8): copy 0, then copy 1 after copy 0 succeeded (no retry). The start check
+// Writes the save data: copy 0, then copy 1 after copy 0 succeeded (no retry). The start check
 // tests GetSlotStatus(0), while the writes go to task->mSlot.
 class SaveWriter : public SceneBase {
 public:
@@ -114,7 +114,7 @@ public:
     virtual void Update();
 };
 
-// Loads the save data (vtable 0x020a5494).
+// Loads the save data.
 class SaveReader : public SceneBase {
 public:
     virtual ~SaveReader();

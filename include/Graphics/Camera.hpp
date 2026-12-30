@@ -32,12 +32,12 @@ public:
     /* 62 */ PAD(0x62, 0x64);
     /* 64 */
 
-    Camera(); // 0x02025e50
+    Camera();
     void SetFov(u32 fov); // sets the field of view
     void SetFrameIndex(u16 frame);
     void ApplyPath();
     void AdvanceFrame(u32 unk1);
-    // 0x0202610c, points mPath at path data already in memory (past a {0, 0, fov} header when there is one) and sets
+    // Points mPath at path data already in memory (past a {0, 0, fov} header when there is one) and sets
     // mFrameCount; nothing is read from a file.
     void SetPath(void *file, u32 unk2);
     void SampleTrack(VecFx32 *out, u32 track, fx32 t); // samples a track of the animation

@@ -114,7 +114,7 @@ public:
     GiftUnlockScene(s32 unk);
 };
 
-// Loads the save data (vtable 0x020a5494).
+// Loads the save data.
 class SaveReader : public SceneBase {
 public:
     SaveReader() :

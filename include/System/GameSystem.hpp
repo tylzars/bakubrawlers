@@ -3,9 +3,9 @@
 #include "global.h"
 #include "types.h"
 
-// Game system singleton (instance 0x020c1884, destructor 0x020219c0). main() calls Init (one-time start-up) and then
+// Game system singleton. main() calls Init (one-time start-up) and then
 // Run (the endless main loop); mFrame counts scene updates since Run started.
-// func_02021700, called every pass of Run and in its halt loop, tests bit 15 of KEY_EXT_SHARED (0x027fffa8): while
+// func_02021700, called every pass of Run and in its halt loop, tests bit 15 of PAD_KEY_EXT_SHARED: while
 // it is set, if a save is running (SaveManager::mBusy) or WirelessManager::mState is non-zero it calls
 // func_0200d1e0(2, 0) once and clears mInputEnabled, otherwise it calls func_0200d3e0(0xc, 0, 0); when the bit is
 // clear and mInputEnabled is 0 it passes mUnk_00 / mUnk_04 back to func_0200d1e0(0 / 1, ...) and sets
@@ -31,7 +31,7 @@ public:
     // As Game.cpp saw the class: an empty constructor, so its copies of the singleton objects join guard first.
     GameSystem() {}
 #endif
-    ~GameSystem(); // out of line in Game.cpp (0x020219c0)
+    ~GameSystem(); // out of line in Game.cpp
 
     static GameSystem &Get() {
         static GameSystem instance;

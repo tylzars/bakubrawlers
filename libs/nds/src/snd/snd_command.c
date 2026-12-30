@@ -1,21 +1,21 @@
 #include <nitro/private/snd_h.h>
 
-extern void *SNDi_SharedWork;   // 0x020bfc00
+extern void *SNDi_SharedWork;
 
-// 0x020be0c0-0x020be0e3: separate statics, defined in this order for their original layout in .bss.
-static u32 cmdProcCount;   // 0x020be0c4
-static u32 cmdReplyCount;   // 0x020be0e0
-static SNDCommand *cmdFreeTail;   // 0x020be0d0
-static SNDCommand *cmdPendingHead;   // 0x020be0c8
-static SNDCommand *cmdFreeList;   // 0x020be0c0
-static SNDCommand *cmdPendingTail;   // 0x020be0cc
-static int cmdRingRead;   // 0x020be0d4
-static int cmdRingWrite;   // 0x020be0d8
-static int cmdPendingCount;   // 0x020be0dc
+// The command lists and the ring of finished commands.
+static u32 cmdProcCount;
+static u32 cmdReplyCount;
+static SNDCommand *cmdFreeTail;
+static SNDCommand *cmdPendingHead;
+static SNDCommand *cmdFreeList;
+static SNDCommand *cmdPendingTail;
+static int cmdRingRead;
+static int cmdRingWrite;
+static int cmdPendingCount;
 
-static SNDCommand *cmdRing[9];  // 0x020be0e4
-static u32 sharedWork[0xa0] __attribute__((aligned(32)));    // 0x020be120
-static SNDCommand cmdPool[256]; // 0x020be3a0
+static SNDCommand *cmdRing[9];
+static u32 sharedWork[0xa0] __attribute__((aligned(32)));
+static SNDCommand cmdPool[256];
 
 void SND_CommandInit(void) {
     SNDCommand *cmd;
@@ -124,7 +124,7 @@ SNDCommand *SND_AllocCommand(u32 flags) {
 void SND_PushCommand(SNDCommand *cmd) {
     OSIntrMode e = OS_DisableInterrupts();
     SNDCommand *t;
-    t = cmdPendingTail;   // 0x020be0cc
+    t = cmdPendingTail;
     if (t == NULL) {
         cmdPendingHead = cmd;
         cmdPendingTail = cmd;
@@ -173,7 +173,7 @@ BOOL SND_FlushCommand(u32 flags) {
         }
     }
     {
-        cmdRing[cmdRingWrite] = cmdPendingHead;   // 0x020be0c8
+        cmdRing[cmdRingWrite] = cmdPendingHead;
         cmdRingWrite++;
         if (cmdRingWrite > 8) {
             cmdRingWrite = 0;
@@ -212,9 +212,9 @@ u32 SND_GetCurrentCommandTag(void) {
     OSIntrMode e = OS_DisableInterrupts();
     u32 tag;
     if (cmdPendingHead == NULL) {
-        tag = cmdProcCount;   // 0x020be0c4
+        tag = cmdProcCount;
     } else {
-        tag = cmdReplyCount;   // 0x020be0e0
+        tag = cmdReplyCount;
     }
     OS_RestoreInterrupts(e);
     return tag;
@@ -234,7 +234,7 @@ BOOL SND_IsFinishedCommandTag(u32 tag) {
 u32 SND_CountFreeCommand(void) {
     OSIntrMode e = OS_DisableInterrupts();
     u32 count = 0;
-    SNDCommand *c = cmdFreeList;   // 0x020be0c0
+    SNDCommand *c = cmdFreeList;
     for (; c != NULL; c = c->next) {
         count++;
     }
@@ -245,7 +245,7 @@ u32 SND_CountFreeCommand(void) {
 u32 SND_CountWaitingCommand(void) {
     OSIntrMode e = OS_DisableInterrupts();
     u32 count = 0;
-    SNDCommand *c = cmdPendingHead;   // 0x020be0c8
+    SNDCommand *c = cmdPendingHead;
     for (; c != NULL; c = c->next) {
         count++;
     }
@@ -284,7 +284,7 @@ void func_020089a8(void) {
 
 SNDCommand *PopFreeCommand(void) {
     OSIntrMode e = OS_DisableInterrupts();
-    SNDCommand *cmd = cmdFreeList;   // 0x020be0c0
+    SNDCommand *cmd = cmdFreeList;
     if (cmd == NULL) {
         OS_RestoreInterrupts(e);
         return NULL;

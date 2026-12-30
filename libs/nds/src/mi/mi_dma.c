@@ -2,7 +2,7 @@
 #include <nitro/mi.h>
 
 extern void OS_Terminate(void);
-extern void OSi_EnterDmaCallback(int dmaNo, void (*callback)(void *), void *arg);   // 0x02004ad4
+extern void OSi_EnterDmaCallback(int dmaNo, void (*callback)(void *), void *arg);
 extern void MIi_CheckDma0SourceAddress(int dmaNo, u32 src, u32 size, u32 dir);
 
 #define MI_DMA_BASE 0x4000000

@@ -7,7 +7,7 @@ extern void func_01ffcb20(void);          // ITCM
 extern void ResetFifoReceive(int tag, u32 data, BOOL err);
 extern void ResetFifoSend(u32 command);
 
-// 0x020be04c
+
 struct {
     u16 state;
     u16 initialized;

@@ -1,9 +1,4 @@
-// MI_CpuFill8 and MI_CpuCopy8 (ITCM) are asm bodies as well: their byte loops don't come out of C.
-// ITCM memory routines 0x01ff94c8-0x01ff9802 (compiler 2.0/sp1p5, -O4,p -ipa file).
-// MIi_CpuClear16 0x01ff94c8 and MIi_CpuCopy16 0x01ff94e0 are C. Hand-written asm (single-register ldm/stm with
-// write-back, 8-register stm runs): MIi_CpuClear32 0x01ff94fc, MIi_CpuCopy32, MI_CpuSend32, MIi_CpuClearFast 0x01ff9540,
-//   MIi_CpuCopyFast(fast, ldm/stm x8) 0x01ff958c, MI_Copy36B, MI_Copy48B, MI_Copy64B, MI_Zero36B (thumb, stm x3).
-// MI_CpuFill8 and MI_CpuCopy8 (byte fill/copy) follow near the end.
+// Memory fills and copies in ITCM. The two halfword loops are C, the rest is hand-written assembly.
 #include <nitro/internal.h>
 
 // MIi_CpuClear16(value, dst, size): stores the halfword 'value' over 'size'

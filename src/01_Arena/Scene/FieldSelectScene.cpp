@@ -143,6 +143,7 @@ static const u8 sFieldSelectFieldIds[9] = {0x0, 0x1, 0x2, 0x4, 0x5, 0x6, 0x3, 0x
 #include <nitro/mi.h>
 #include <nitro/os.h>
 #include <stdio.h>
+#include "registers.h"
 
 
 struct UnkStruct_020c4230 {
@@ -153,7 +154,7 @@ extern UnkStruct_020c4230 data_020c4230;
 extern u8 data_020d43e3[];
 extern "C" void MI_CpuCopy8(const void *src, void *dest, u32 size);
 
-#define NET_KEYS (*(u16 *) ((u8 *) &gSendMessage + 4))
+#define NET_HALF(n) (*(u16 *) ((u8 *) &gSendMessage + (n)))
 #define NET_BYTE(n) (*((u8 *) &gSendMessage + (n)))
 
 
@@ -589,8 +590,8 @@ void FieldSelectScene::LoadGraphics() {
 }
 
 void FieldSelectScene::SetupPage() {
-    MI_CpuClearFast((void *) 0x6004000, 0xc000);
-    MI_CpuClearFast((void *) 0x6204000, 0xc000);
+    MI_CpuClearFast((void *) (HW_BG_VRAM + 0x4000), 0xc000);
+    MI_CpuClearFast((void *) (HW_DB_BG_VRAM + 0x4000), 0xc000);
     if (mWindows[0] != NULL) {
         delete mWindows[0];
     }
@@ -1244,7 +1245,7 @@ void FieldSelectScene::func_ov001_02222040() {
         NET_BYTE(6) = TouchManager::Get().mReleased;
         NET_BYTE(7) = TouchManager::Get().mX;
         NET_BYTE(8) = TouchManager::Get().mY;
-        NET_KEYS   = InputManager::Get().IsTrigger(KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT) | InputManager::Get().IsPressed(3);
+        NET_HALF(4)   = InputManager::Get().IsTrigger(KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT) | InputManager::Get().IsPressed(3);
         NET_BYTE(9) = 0;
         NET_BYTE(12) = 0;
         NET_BYTE(13) = 0;
@@ -1266,7 +1267,7 @@ void FieldSelectScene::func_ov001_02222040() {
                     case 2:
                         WirelessManager::Get();
                         if (IsWirelessMode(mode)) {
-                            NET_KEYS |= 2;
+                            NET_HALF(4) |= 2;
                         } else {
                             mInput[0].mKeys |= 2;
                         }
@@ -1285,7 +1286,7 @@ void FieldSelectScene::func_ov001_02222040() {
                     case 1:
                         WirelessManager::Get();
                         if (IsWirelessMode(mode)) {
-                            NET_KEYS |= 1;
+                            NET_HALF(4) |= 1;
                         } else {
                             mInput[0].mKeys |= 1;
                         }
@@ -1293,7 +1294,7 @@ void FieldSelectScene::func_ov001_02222040() {
                     case 2:
                         WirelessManager::Get();
                         if (IsWirelessMode(mode)) {
-                            NET_KEYS |= 2;
+                            NET_HALF(4) |= 2;
                         } else {
                             mInput[0].mKeys |= 2;
                         }
@@ -1301,11 +1302,11 @@ void FieldSelectScene::func_ov001_02222040() {
                     default:
                         WirelessManager::Get();
                         if (IsWirelessMode(mode)) {
-                            if (NET_KEYS & 1) {
-                                NET_KEYS -= 1;
+                            if (NET_HALF(4) & 1) {
+                                NET_HALF(4) -= 1;
                             }
-                            if (NET_KEYS & 2) {
-                                NET_KEYS -= 2;
+                            if (NET_HALF(4) & 2) {
+                                NET_HALF(4) -= 2;
                             }
                         } else {
                             if (mInput[0].mKeys & 1) {
@@ -1342,7 +1343,7 @@ void FieldSelectScene::func_ov001_02222040() {
                             WirelessManager::Get();
                             if (IsWirelessMode(mode)) {
                                 if (mLocalTaken != 0) {
-                                    if (!(NET_KEYS & 2)) {
+                                    if (!(NET_HALF(4) & 2)) {
                                         NET_BYTE(9) = 1;
                                     }
                                 } else {
@@ -1384,17 +1385,17 @@ void FieldSelectScene::func_ov001_02222040() {
                                 BOOL r = mWindows[1]->Update(1);
                                 switch (r) {
                                     case 1:
-                                        NET_KEYS |= 1;
+                                        NET_HALF(4) |= 1;
                                         break;
                                     case 2:
-                                        NET_KEYS |= 2;
+                                        NET_HALF(4) |= 2;
                                         break;
                                     default:
-                                        if (NET_KEYS & 1) {
-                                            NET_KEYS -= 1;
+                                        if (NET_HALF(4) & 1) {
+                                            NET_HALF(4) -= 1;
                                         }
-                                        if (NET_KEYS & 2) {
-                                            NET_KEYS -= 2;
+                                        if (NET_HALF(4) & 2) {
+                                            NET_HALF(4) -= 2;
                                         }
                                         break;
                                 }
@@ -1409,7 +1410,7 @@ void FieldSelectScene::func_ov001_02222040() {
                                 switch (r) {
                                     case 1:
                                     case 2:
-                                        NET_KEYS |= 1;
+                                        NET_HALF(4) |= 1;
                                         break;
                                 }
                                 ResetWindow(mWindows[0]);

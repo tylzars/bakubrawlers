@@ -14,7 +14,7 @@ struct MessageFile;
 #define ATTR_SEL_REQUEST_NAME_ENTRY 1
 #define ATTR_SEL_REQUEST_CHARACTER_EDIT 2
 
-// Overlay 0 scene with vtable 0x022270cc (files in /Game/AttrSel): choosing the player's attribute.
+// Overlay 0 scene (files in /Game/AttrSel): choosing the player's attribute.
 void AttrSelTransitionCallback(void *scene); // frame callback of AttrSelScene::TransitionStep
 
 class AttrSelScene : public SceneBase {

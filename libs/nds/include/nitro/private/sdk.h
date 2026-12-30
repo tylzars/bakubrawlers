@@ -18,14 +18,14 @@ typedef struct {
 } OSLockWord;
 
 // asm functions
-extern OSIntrMode OS_DisableInterrupts(void);   // 0x0200710c
-extern OSIntrMode OS_RestoreInterrupts(OSIntrMode); // 0x02007120
-extern OSIntrMode OS_DisableInterrupts_IrqAndFiq(void); // 0x02007138
-extern OSIntrMode OS_RestoreInterrupts_IrqAndFiq(OSIntrMode); // 0x0200714c
+extern OSIntrMode OS_DisableInterrupts(void);
+extern OSIntrMode OS_RestoreInterrupts(OSIntrMode);
+extern OSIntrMode OS_DisableInterrupts_IrqAndFiq(void);
+extern OSIntrMode OS_RestoreInterrupts_IrqAndFiq(OSIntrMode);
 extern OSIntrMode OS_EnableInterrupts(void);
 extern void WaitByLoop(u32 count); // BIOS thunk
-extern void OS_SpinWait(u32 cycles); // 0x0200717c
-extern u32 MI_SwapWord(u32 setData, vu32 *destp); // 0x02007cd0
+extern void OS_SpinWait(u32 cycles);
+extern u32 MI_SwapWord(u32 setData, vu32 *destp);
 extern void OS_Terminate(void);
 extern s32 OS_GetLockID(void);
 extern u16 OS_ReadOwnerOfLockWord(OSLockWord *lockp);

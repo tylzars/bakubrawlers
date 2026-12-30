@@ -1,4 +1,4 @@
-// Rotation/scale helpers in ITCM: 0x01ffcef4-0x01ffd190. Compiler: 2.0/sp1p5 (7 of 8 match).
+// Rotation/scale helpers in ITCM.
 #include <nitro/internal.h>
 #include <nitro/fx.h>
 #include <nitro/private/geom.h>

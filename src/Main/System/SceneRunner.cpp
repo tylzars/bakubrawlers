@@ -22,7 +22,7 @@ struct SceneRunnerContext {
                         // requests, 14 waits for a request, 15 switches
 };
 
-// Microphone singleton (instance 0x020c189c).
+// Microphone singleton.
 class MicManager {
 public:
     /* 00 */ PAD(0x00, 0x20);
@@ -78,7 +78,6 @@ public:
 #include "Text/TextManager.hpp"
 #include "Scene/TitleScene.hpp"
 
-extern u8 data_0220e544[];
 
 
 // Constructs the BattlePlayerList (0x2b4 bytes) in place and returns it.

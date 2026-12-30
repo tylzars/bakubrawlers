@@ -75,7 +75,7 @@ struct OSAlarm {
     u64 start;                // 0x24
 };                            // 0x2c
 
-// thread system state at 0x020bdcc4; the nested OSThreadInfo starts at 0x020bdce8
+// thread system state; the nested OSThreadInfo starts
 typedef struct {
     u16 isNeedRescheduling;                       // 0x24
     u16 irqDepth;                                 // 0x26
@@ -98,7 +98,7 @@ typedef struct {
     OSThreadInfo ti;                              // 0x24
 } OSThreadSys;
 
-extern OSThreadSys threadSys;   // 0x020bdcc4
+extern OSThreadSys threadSys;
 
 extern void OS_SleepThread(OSThreadQueue *queue);
 extern void OS_WakeupThread(OSThreadQueue *queue);
@@ -118,5 +118,5 @@ extern BOOL OS_JamMessage(OSMessageQueue *mq, void *msg, s32 flags);
 
 extern void OS_SetAlarm(OSAlarm *alarm, OSTick tick, void (*handler)(void *), void *arg);
 
-// Same memory as threadSys.ti (0x020bdce8); some functions address it through this symbol
+// Same memory as threadSys.ti; some functions address it through this symbol
 extern OSThreadInfo OSi_ThreadInfo;

@@ -13,7 +13,7 @@ typedef struct {
     s16 global[16];          // 0x260
 } SNDSharedWork;
 
-SNDSharedWork *SNDi_SharedWork;   // 0x020bfc00
+SNDSharedWork *SNDi_SharedWork;
 
 u32 func_02008b1c(void) {
     DC_InvalidateRange(&SNDi_SharedWork->field04, 4);

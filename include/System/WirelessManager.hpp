@@ -50,11 +50,11 @@ struct WmEntry {
 };
 
 
-// Singleton (instance 0x020c3030, vtable 0x020a5738), constructed on first use. It drives the DS wireless library
+// Singleton, constructed on first use. It drives the DS wireless library
 // (local multiplayer: scanning for parents, joining; port 0xc carries 4-byte messages and command words (QueueSend /
 // SendNext / Send, RecvCallback); port 0xd carries the per-frame exchange of 0x20-byte blocks (SetSendBlock,
 // UpdateExchange, GetRecvBlock)); the library calls at
-// 0x0200f8e8-0x02011c34 are the wireless (WM) library, not CARD.
+// are the wireless (WM) library, not CARD.
 class WirelessManager {
 public:
     /* 0000 */ // vptr

@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-// Heap allocation (os_alloc). Verified against the ROM: OS_AllocFromHeap 0x0200645c, OS_FreeToHeap 0x02006564.
+// Heap allocation (os_alloc).
 typedef enum {
     OS_ARENA_MAIN = 0,
 } OSArenaId;

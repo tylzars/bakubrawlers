@@ -13,7 +13,7 @@ class UnkStruct_0205401c;
 struct MessageFile;
 
 // Character preview scene object: a 3D model on a stage that slides between positions, with a name text and
-// sprite cells (vtable 0x020b938c).
+// sprite cells.
 class RankingCharacterView : public SceneBase {
 public:
     /* 0c */ CellAnimation *mRankingCellAnims[4];
@@ -46,7 +46,7 @@ public:
     /* 84 */ u32 mFinishRequested;
     /* 88 */
 
-    RankingCharacterView(u8 unk1, u16 unk2, u32 unk3, u32 unk4); // 0x020741b4
+    RankingCharacterView(u8 unk1, u16 unk2, u32 unk3, u32 unk4);
     virtual ~RankingCharacterView();
     virtual void Update();
     BOOL ChangeCharacter(u8 unk1, u16 unk2, u32 unk3); // queues id, rank and score; FALSE while mChanging is set

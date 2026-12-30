@@ -1,5 +1,4 @@
 // NitroSystem Gfd: frame-texture VRAM state save/restore and the link-list VRAM region manager (free-list helpers).
-// main 0x020360c4-0x020364a8
 #include <nnsys/private/nns_types.h>
 
 typedef struct { u32 start; u32 end; u32 enabled; u32 mapped; u32 pad[2]; } TexSlot;   // as gfd_vram.c (unused here)

@@ -1,4 +1,4 @@
-/* ADX header parse, 0x0204dff4-0x0204e330 */
+/* ADX header parse */
 #include "cri_adx_hdrparse.h"
 
 extern void func_0204dff4(unsigned char *, CriHdr *);

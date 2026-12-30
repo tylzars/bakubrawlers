@@ -37,20 +37,20 @@ public:
     /* 55 */ s8 mTextPage;
     /* 56 */
 
-    MyroomGiftScene(); // 0x0221d6b0
+    MyroomGiftScene();
 
-    /* 00 */ virtual ~MyroomGiftScene() override; // 0x0221d74c
-    /* 08 */ virtual void Update() override;      // 0x0221da24
+    /* 00 */ virtual ~MyroomGiftScene() override;
+    /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void InitDisplay();              // 0x0221dbe0
+    void InitDisplay();
     void LoadGraphics(); // rewrites sMyroomGiftEmblemCells by mHasEmblem before mWindow->SetCells
-    void InitEmblems();              // 0x0221e508
-    void LoadEmblem(u8 index);       // 0x0221e560
-    void Draw();                     // 0x0221e658
+    void InitEmblems();
+    void LoadEmblem(u8 index);
+    void Draw();
     void DrawMainScreen();
-    void DrawWindows();              // 0x0221e968
-    void ClearTextBuffers(u8 index); // 0x0221e984
+    void DrawWindows();
+    void ClearTextBuffers(u8 index);
     void PrintEmblemText();
     // The picked slot, or -1; window items 0xc / 0xd change mTextPage and reprint; with no result, UpdateKeySelection.
     s32 UpdateInput();

@@ -1,7 +1,8 @@
-// Fixed-point matrix and vector math in ITCM: 0x01ff81a0-0x01ff9208.
-// 0x01ff817c, 0x01ff854c, 0x01ff8574, 0x01ff85dc, 0x01ff85fc, 0x01ff8618 (stm-heavy identity/rotation fills) are hand assembly.
+// Fixed-point matrix and vector math in ITCM.
+// (stm-heavy identity/rotation fills) are hand assembly.
 #include <nitro/internal.h>
 #include <nitro/private/geom.h>
+#include "registers.h"
 
 // MTX_Identity33_: writes a 3x3 fixed-point identity matrix to r0 (nine words,
 // 0x1000 on the diagonal). Element 8 is stored first, then the rest in order.
@@ -23,14 +24,6 @@ asm void MTX_Identity33_(void *m) {
 }
 extern void FX_InvAsync(fx32 x);
 extern void MI_Copy48B(const void *src, void *dst);   // 48-byte copy
-
-#define REG_DIVCNT (*(vu16 *) 0x04000280)
-#define REG_DIV_NUMER (*(vs64 *) 0x04000290)
-#define REG_DIV_DENOM (*(vs64 *) 0x04000298)
-#define REG_DIV_RESULT (*(s64 *) 0x040002a0)
-#define REG_SQRTCNT (*(vu16 *) 0x040002b0)
-#define REG_SQRT_RESULT (*(s32 *) 0x040002b4)
-#define REG_SQRT_PARAM (*(s64 *) 0x040002b8)
 
 #define MUL33(a, b) ((fx32) (((fx64) (a) * (b)) >> 12))
 
@@ -443,11 +436,11 @@ fx32 VEC_Mag(const VecFx32 *v) {
     fx64 sum = (fx64) v->x * v->x;
     sum += (fx64) v->y * v->y;
     sum += (fx64) v->z * v->z;
-    REG_SQRTCNT = 1;
-    REG_SQRT_PARAM = sum << 2;
-    while (REG_SQRTCNT & 0x8000) {
+    reg_CP_SQRTCNT = 1;
+    reg_CP_SQRT_PARAM = sum << 2;
+    while (reg_CP_SQRTCNT & 0x8000) {
     }
-    return (REG_SQRT_RESULT + 1) >> 1;
+    return ((s32) reg_CP_SQRT_RESULT + 1) >> 1;
 }
 
 void VEC_Normalize(const VecFx32 *src, VecFx32 *dst) {
@@ -456,17 +449,17 @@ void VEC_Normalize(const VecFx32 *src, VecFx32 *dst) {
     s32 s;
     sum += (fx64) src->y * src->y;
     sum += (fx64) src->z * src->z;
-    REG_DIVCNT = 2;
-    REG_DIV_NUMER = 0x1000000LL << 32;
-    REG_DIV_DENOM = sum;
-    REG_SQRTCNT = 1;
-    REG_SQRT_PARAM = sum << 2;
-    while (REG_SQRTCNT & 0x8000) {
+    reg_CP_DIVCNT = 2;
+    reg_CP_DIV_NUMER = 0x1000000LL << 32;
+    reg_CP_DIV_DENOM = sum;
+    reg_CP_SQRTCNT = 1;
+    reg_CP_SQRT_PARAM = sum << 2;
+    while (reg_CP_SQRTCNT & 0x8000) {
     }
-    s = REG_SQRT_RESULT;
-    while (REG_DIVCNT & 0x8000) {
+    s = reg_CP_SQRT_RESULT;
+    while (reg_CP_DIVCNT & 0x8000) {
     }
-    t = REG_DIV_RESULT * s;
+    t = reg_CP_DIV_RESULT * s;
     dst->x = (fx32) ((t * src->x + (0x1000LL << 32)) >> 45);
     dst->y = (fx32) ((t * src->y + (0x1000LL << 32)) >> 45);
     dst->z = (fx32) ((t * src->z + (0x1000LL << 32)) >> 45);
@@ -478,17 +471,17 @@ void VEC_NormalizeS16(const s16 *src, s16 *dst) {
     s32 s;
     sum += (fx64) (src[1] * src[1]);
     sum += (fx64) (src[2] * src[2]);
-    REG_DIVCNT = 2;
-    REG_DIV_NUMER = 0x1000000LL << 32;
-    REG_DIV_DENOM = sum;
-    REG_SQRTCNT = 1;
-    REG_SQRT_PARAM = sum << 2;
-    while (REG_SQRTCNT & 0x8000) {
+    reg_CP_DIVCNT = 2;
+    reg_CP_DIV_NUMER = 0x1000000LL << 32;
+    reg_CP_DIV_DENOM = sum;
+    reg_CP_SQRTCNT = 1;
+    reg_CP_SQRT_PARAM = sum << 2;
+    while (reg_CP_SQRTCNT & 0x8000) {
     }
-    s = REG_SQRT_RESULT;
-    while (REG_DIVCNT & 0x8000) {
+    s = reg_CP_SQRT_RESULT;
+    while (reg_CP_DIVCNT & 0x8000) {
     }
-    t = REG_DIV_RESULT * s;
+    t = reg_CP_DIV_RESULT * s;
     dst[0] = (s16) ((t * src[0] + (0x1000LL << 32)) >> 45);
     dst[1] = (s16) ((t * src[1] + (0x1000LL << 32)) >> 45);
     dst[2] = (s16) ((t * src[2] + (0x1000LL << 32)) >> 45);
@@ -501,10 +494,10 @@ fx32 VEC_Distance(const VecFx32 *a, const VecFx32 *b) {
     fx64 sum = (fx64) dx * dx;
     sum += (fx64) dy * dy;
     sum += (fx64) dz * dz;
-    REG_SQRTCNT = 1;
-    REG_SQRT_PARAM = sum << 2;
-    while (REG_SQRTCNT & 0x8000) {
+    reg_CP_SQRTCNT = 1;
+    reg_CP_SQRT_PARAM = sum << 2;
+    while (reg_CP_SQRTCNT & 0x8000) {
     }
-    return (REG_SQRT_RESULT + 1) >> 1;
+    return ((s32) reg_CP_SQRT_RESULT + 1) >> 1;
 }
 

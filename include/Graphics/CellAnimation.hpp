@@ -52,13 +52,13 @@ struct CellAnimFile {
     /* 00 */ CellAnimData *mData;
     /* 04 */
 
-    CellAnimFile(const char *path, u16 unk2, u16 unk3); // 0x0202a710 (0x0202a594 is the base-object constructor)
-    ~CellAnimFile();                                    // 0x0202a88c
+    CellAnimFile(const char *path, u16 unk2, u16 unk3);
+    ~CellAnimFile();
 };
 
 // A file taken from memory (already loaded), not through the cache's path lookup.
 struct CellAnimFileData : public CellAnimFile {
-    CellAnimFileData(void *data); // 0x0202aa24
+    CellAnimFileData(void *data);
 };
 
 // Rotation/scale applied to a drawn frame.
@@ -69,7 +69,7 @@ struct SpriteTransform {
     /* 0a */ PAD(0x0a, 0x0c);
     /* 0c */
 
-    SpriteTransform(s32 scaleX, s32 scaleY, u16 rotation); // 0x02027f10
+    SpriteTransform(s32 scaleX, s32 scaleY, u16 rotation);
 };
 
 // Playback modes (CellAnimation::mMode, SetMode; ResetAnimation copies CellAnimFrame::mMode). The ONCE modes set
@@ -98,7 +98,7 @@ public:
     /* 18 */
 
     CellAnimation(const char *path, u32 unk2, u16 unk3, u32 unk4);
-    CellAnimation(CellAnimFile *file, u32 unk2); // 0x02029d7c, does not own the file
+    CellAnimation(CellAnimFile *file, u32 unk2); // does not own the file
     ~CellAnimation();
     void Update();
     void Draw(u8 unk1, s16 x, s16 y, u8 unk4);

@@ -60,13 +60,13 @@ public:
     /* 1c0 */ u32 mUnk_1c0;
     /* 1c4 */
 
-    MyroomRankingScene(); // 0x0221f3a8
+    MyroomRankingScene();
 
-    /* 00 */ virtual ~MyroomRankingScene() override; // 0x0221f4a4
-    /* 08 */ virtual void Update() override;         // 0x0221f7fc
+    /* 00 */ virtual ~MyroomRankingScene() override;
+    /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void InitDisplay();       // 0x0221fca4
+    void InitDisplay();
     void Init();
     void Draw();
     void DrawSubScreen();
@@ -76,7 +76,7 @@ public:
     s32 UpdateKeySelection();
     void UpdateRows();
     void PrintNames();
-    void ClearGlyphBuffers(); // 0x02220ff8
+    void ClearGlyphBuffers();
 
     // Inlined into Update and UpdateRows.
     void UpdateRowAnimations();

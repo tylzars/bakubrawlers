@@ -1,22 +1,23 @@
 #include <nitro/private/os_types.h>
 #include <nitro/mi.h>
+#include "registers.h"
 
 extern void OS_Terminate(void);
-extern void *OS_GetIrqFunction(u32 mask);                              // 0x02004a48
-extern void OS_SetIrqFunction(u32 mask, void (*func)(void));            // 0x020049c0
-extern u32 OS_EnableIrqMask(u32 mask);        // 0x02004b90
-extern u32 OS_DisableIrqMask(u32 mask);       // 0x02004bc0
-extern u32 OS_ResetRequestIrqMask(u32 mask);  // 0x02004bf0
-extern void OSi_EnterDmaCallback(int dmaNo, void (*callback)(void *), void *arg);   // 0x02004ad4
-extern void MIi_CheckAnotherAutoDMA(int dmaNo, u32 mode);   // 0x02007910
-extern void MIi_CheckDma0SourceAddress(int dmaNo, u32 src, u32 size, u32 dir);   // 0x02007994
+extern void *OS_GetIrqFunction(u32 mask);
+extern void OS_SetIrqFunction(u32 mask, void (*func)(void));
+extern u32 OS_EnableIrqMask(u32 mask);
+extern u32 OS_DisableIrqMask(u32 mask);
+extern u32 OS_ResetRequestIrqMask(u32 mask);
+extern void OSi_EnterDmaCallback(int dmaNo, void (*callback)(void *), void *arg);
+extern void MIi_CheckAnotherAutoDMA(int dmaNo, u32 mode);
+extern void MIi_CheckDma0SourceAddress(int dmaNo, u32 src, u32 size, u32 dir);
 extern void GxFifoDmaNext(void);
 extern void GxFifoDmaEnd(void *arg);
 extern void GxFastDmaEnd(void *arg);
 
-#define REG_GXSTAT (*(vu32 *) 0x4000600)
+#define REG_GXSTAT (reg_G3X_GXSTAT)
 
-// 0x020be068
+
 static struct {
     volatile u32 busy;                // 0x00
     int dmaNo;               // 0x04

@@ -136,8 +136,8 @@ static inline void G2S_SetBG3Priority(int priority) {
 extern "C" {
 #endif
 void G2x_SetBlendBrightness_(vu16 *reg, int plane, int brightness);
-void G2x_SetBlendAlpha_(vu16 *reg, int plane1, int plane2, int ev1, int ev2); // 0x02003384
-void G2x_SetBGyAffine_(vu16 *reg, const MtxFx22 *mtx, int centerX, int centerY, int x1, int y1); // 0x020032d4
+void G2x_SetBlendAlpha_(vu16 *reg, int plane1, int plane2, int ev1, int ev2);
+void G2x_SetBGyAffine_(vu16 *reg, const MtxFx22 *mtx, int centerX, int centerY, int x1, int y1);
 #ifdef __cplusplus
 }
 #endif

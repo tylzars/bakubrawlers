@@ -1,4 +1,4 @@
-/* MSL string.h and sscanf glue, main 0x02015950-0x02015c74. */
+/* MSL string.h and sscanf glue */
 
 typedef int (*ReadFn)(void *, int, int);
 typedef unsigned int size_t_;
@@ -12,7 +12,7 @@ extern int ScanFormatted(ReadFn, void *, const char *, char *, int);
 extern int StringReader(void *, int, int);
 extern int vsscanf(const char *, const char *, char *);
 
-/* 0x02015950: scanf string reader callback (get / unget / test eof) */
+/* scanf string reader callback (get / unget / test eof) */
 int StringReader(void *arg, int ch, int op)
 {
     StrReadCtx *c = arg;
@@ -39,7 +39,7 @@ int StringReader(void *arg, int ch, int op)
     return 0;
 }
 
-/* 0x020159d4: vsscanf */
+/* vsscanf */
 int vsscanf(const char *s, const char *fmt, char *ap)
 {
     StrReadCtx c;
@@ -49,14 +49,14 @@ int vsscanf(const char *s, const char *fmt, char *ap)
     return ScanFormatted(StringReader, &c, fmt, ap, 0);
 }
 
-/* 0x02015a28: sscanf */
+/* sscanf */
 int sscanf(const char *s, const char *fmt, ...)
 {
     char *ap = (char *)((unsigned)&fmt & ~3) + 4;
     return vsscanf(s, fmt, ap);
 }
 
-/* 0x02015a50: strlen */
+/* strlen */
 int func_02015a50(const char *s)
 {
     int n = -1;
@@ -64,7 +64,7 @@ int func_02015a50(const char *s)
     return n;
 }
 
-/* 0x02015a6c: strcpy, a word at a time when src and dst share alignment */
+/* strcpy, a word at a time when src and dst share alignment */
 char *func_02015a6c(char *dst, const char *src)
 {
     unsigned char c;
@@ -115,7 +115,7 @@ char *func_02015a6c(char *dst, const char *src)
     return dst;
 }
 
-/* 0x02015b34: strncpy */
+/* strncpy */
 char *strncpy(char *dst, const char *src, size_t_ n)
 {
     char *d = dst;
@@ -130,7 +130,7 @@ char *strncpy(char *dst, const char *src, size_t_ n)
     return dst;
 }
 
-/* 0x02015b84: strcat */
+/* strcat */
 char *strcat(char *dst, const char *src)
 {
     char *d = dst;
@@ -140,7 +140,7 @@ char *strcat(char *dst, const char *src)
     return dst;
 }
 
-/* 0x02015bb4: strncat */
+/* strncat */
 char *strncat(char *dst, const char *src, size_t_ n)
 {
     char *d = dst;
@@ -155,7 +155,7 @@ char *strncat(char *dst, const char *src, size_t_ n)
     return dst;
 }
 
-/* 0x02015c04: strncmp */
+/* strncmp */
 int strncmp(const char *a, const char *b, size_t_ n)
 {
     if (n) {
@@ -169,7 +169,7 @@ int strncmp(const char *a, const char *b, size_t_ n)
     return 0;
 }
 
-/* 0x02015c38: strchr */
+/* strchr */
 char *strchr(const char *s, int c)
 {
     char ch = c;

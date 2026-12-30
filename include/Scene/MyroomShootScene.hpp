@@ -51,20 +51,20 @@ public:
     /* 6b */ s8 mTimer;
     /* 6c */
 
-    MyroomShootScene(); // 0x02221030
+    MyroomShootScene();
 
-    /* 00 */ virtual ~MyroomShootScene() override; // 0x022210fc
-    /* 08 */ virtual void Update() override;       // 0x02221674
+    /* 00 */ virtual ~MyroomShootScene() override;
+    /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void InitDisplay();            // 0x02221830
+    void InitDisplay();
     void Init();
     void SelectShooter(s8 index); // a locked index (mUnlocked 0) is selected with no mShooter or effect
-    void InitUnlocked();           // 0x02222714
-    void Draw();                   // 0x0222276c
-    void DrawSprites();            // 0x02222784
-    void DrawWindows();            // 0x02222a40
-    void ClearTextBuffers(u8 index); // 0x02222a5c
+    void InitUnlocked();
+    void Draw();
+    void DrawSprites();
+    void DrawWindows();
+    void ClearTextBuffers(u8 index);
     void PrintShooterText();
     s32 UpdateInput();
     s8 UpdateKeySelection();

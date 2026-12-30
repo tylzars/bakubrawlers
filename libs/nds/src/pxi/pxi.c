@@ -1,15 +1,16 @@
 #include <nitro/private/os_types.h>
+#include "registers.h"
 
-extern u32 OS_ResetRequestIrqMask(u32 mask);   // 0x02004bf0
-extern u32 OS_EnableIrqMask(u32 mask);         // 0x02004b90
-extern void OS_SetIrqFunction(u32 mask, void (*func)(void));   // 0x020049c0
+extern u32 OS_ResetRequestIrqMask(u32 mask);
+extern u32 OS_EnableIrqMask(u32 mask);
+extern void OS_SetIrqFunction(u32 mask, void (*func)(void));
 extern void PxiFifoSetup(void);
 extern void PXIi_HandlerRecvFifoNotEmpty(void);
 
-#define REG_IPCSYNC (*(vu16 *) 0x4000180)
-#define REG_IPCFIFOCNT (*(vu16 *) 0x4000184)
-#define REG_IPCFIFOSEND (*(vu32 *) 0x4000188)
-#define REG_IPCFIFORECV (*(vu32 *) 0x4100000)
+#define REG_IPCSYNC (reg_PXI_SUBPINTF)
+#define REG_IPCFIFOCNT (reg_PXI_SUBP_FIFO_CNT)
+#define REG_IPCFIFOSEND (reg_PXI_SEND_FIFO)
+#define REG_IPCFIFORECV (reg_PXI_RECV_FIFO)
 typedef struct {
     u8 pad[0x388];
     u32 flags[2];    // 0x388: registered tag bits, per processor
@@ -29,8 +30,8 @@ typedef union {
     } bits;
 } PXIFifoMessage;
 
-static vu16 pxiInitialized;                  // 0x020bfc04
-static PXIFifoCallback pxiCallback[32];    // 0x020bfc08
+static vu16 pxiInitialized;
+static PXIFifoCallback pxiCallback[32];
 
 void PXI_Init(void) {
     PxiFifoSetup();

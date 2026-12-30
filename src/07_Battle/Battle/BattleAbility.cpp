@@ -679,7 +679,6 @@ u8 BattleAbility::UpdateShootAgain() {
     return done;
 }
 
-extern const s16 data_0208bd24[2];
 void SetMarkerPlayerSlot(BattlePlayerList *list, u8 a, u8 b, u8 c);
 void GetCellPosition(VecFx32 *out, u8 a, u8 b);
 extern "C" void StartMarkerSlide(BattleCommandMap *map);

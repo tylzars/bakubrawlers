@@ -1,4 +1,4 @@
-// Divider and square-root unit register save/restore (0x0200be08-0x0200be84), hand-written assembly.
+// Divider and square-root unit register save/restore, hand-written assembly.
 
 // Saves to the buffer at r0 (0x1c bytes): the four words at 0x04000290..0x0400029c, then the two
 // words at 0x040002b8/0x040002bc, then two halfwords: the 16-bit value at 0x04000280 masked to

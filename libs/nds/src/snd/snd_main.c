@@ -1,7 +1,7 @@
 #include <nitro/private/snd_h.h>
 
-static BOOL sndInitialized;     // 0x020be088
-static OSMutex sndMutex;        // 0x020be08c
+static BOOL sndInitialized;
+static OSMutex sndMutex;
 
 void SND_Init(void) {
     if (sndInitialized != 0) {

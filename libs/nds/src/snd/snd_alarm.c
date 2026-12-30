@@ -6,7 +6,7 @@ typedef struct {
     u8 count;
 } AlarmEntry;
 
-// 0x020bfba0
+
 static AlarmEntry alarmTable[8];
 
 void ClearAlarmTable(void) {

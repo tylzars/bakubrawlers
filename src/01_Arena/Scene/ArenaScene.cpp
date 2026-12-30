@@ -20,10 +20,10 @@
 
 struct UnkStruct_020c4230 {
     /* 00 */ PAD(0x00, 0x20);
-    /* 20 */ u16 mUnk_20; // 0x020c4250 = WirelessManager::mSendBlockIndex (instance 0x020c3030 + 0x1220)
+    /* 20 */ u16 mUnk_20; // = WirelessManager::mSendBlockIndex
 };
 
-// Private view of WmEntry for the name field: data_020c3938 is WirelessManager::mScanSnapshot (0x020c3030 + 0x908).
+// Private view of WmEntry for the name field: data_020c3938 is WirelessManager::mScanSnapshot.
 struct ScanSnapshotEntry {
     /* 00 */ PAD(0x00, 0x50);
     /* 50 */ u16 mName[12];

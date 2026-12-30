@@ -119,7 +119,7 @@ struct SelectWindowCursor {
     /* 12 */ PAD(0x12, 0x14);
     /* 14 */
 
-    SelectWindowCursor(u32 count, const void *table, u32 unk3); // 0x0202f420
+    SelectWindowCursor(u32 count, const void *table, u32 unk3);
     u32 Update(u32 unk1); // UpdateInput(unk1); with unk1 != 0 also the event's sound, and event 6 sets mSelection -1
     u32 UpdateInput(u32 playSound);
     void SetupScroll(u32 unk1, u32 unk2, u32 unk3, u32 unk4);

@@ -26,16 +26,16 @@ public:
     /* 34 */ CellAnimation *mCellAnim;
     /* 38 */
 
-    MyroomScene(); // 0x0221ac64
+    MyroomScene();
 
-    /* 00 */ virtual ~MyroomScene() override; // 0x0221ad44
+    /* 00 */ virtual ~MyroomScene() override;
     /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void Cleanup();                // 0x0221ae44
-    void InitDisplay();            // 0x0221bb6c
-    void LoadGraphics();           // 0x0221bd84
-    void SwitchPage(u8 page);      // 0x0221c0d8
+    void Cleanup();
+    void InitDisplay();
+    void LoadGraphics();
+    void SwitchPage(u8 page);
     // Reads input (window Update, LEFT / RIGHT, touch, page scroll) only in mInfo state 4; in the other states it only
     // draws the window (and mCellAnim on pages 1 / 2).
     void UpdateMenu();
@@ -50,10 +50,10 @@ public:
     // reaches 0, moves the selection to mInfo.mUnk_0a, re-enables arrows 6 / 7, PrintStatus and TRUE.
     BOOL UpdateScroll();
     void RefreshCellLayout();
-    void SetupText();              // 0x0221d030
+    void SetupText();
     void func_ov008_0221d2c0();
-    void DrawText();               // 0x0221d370
+    void DrawText();
     void ClearMessageBuffer();
-    void PrintStatus();            // 0x0221d468
-    void ClearTextBuffer();        // 0x0221d690
+    void PrintStatus();
+    void ClearTextBuffer();
 };

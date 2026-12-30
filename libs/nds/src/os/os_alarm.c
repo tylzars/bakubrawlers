@@ -1,17 +1,17 @@
 #include <nitro/private/os_types.h>
 
 
-extern void OSi_EnterTimerCallback(int timerNum, void (*callback)(void *), void *arg);   // 0x02004b1c
-extern u32 OS_EnableIrqMask(u32 mask);        // 0x02004b90
-extern u32 OS_DisableIrqMask(u32 mask);       // 0x02004bc0
+extern void OSi_EnterTimerCallback(int timerNum, void (*callback)(void *), void *arg);
+extern u32 OS_EnableIrqMask(u32 mask);
+extern u32 OS_DisableIrqMask(u32 mask);
 extern void OSi_SetTimerReserved(int timerNum);
 extern void OS_Terminate(void);
-extern void AlarmTimerEntry(void *arg);   // 0x02006fb0 (asm)
+extern void AlarmTimerEntry(void *arg);   // (asm)
 extern void OSi_AlarmHandler(void);
 extern void OSi_ArrangeTimer(OSAlarm *alarm);
 extern void OSi_InsertAlarm(OSAlarm *alarm, OSTick fire);
 
-// 0x020be02c
+
 static struct {
     u16 initialized;
     OSAlarm *head;

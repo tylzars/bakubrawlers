@@ -1,4 +1,4 @@
-// Data and instruction cache maintenance (0x02005df8-0x02005ef4), hand-written assembly.
+// Data and instruction cache maintenance, hand-written assembly.
 
 // func_02005df8: invalidates the whole data cache with one coprocessor-15 operation.
 // Not compiled: the invalidate is a CP15 mcr instruction, which C has no expression for.

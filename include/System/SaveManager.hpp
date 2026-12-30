@@ -14,13 +14,13 @@
 #define SAVE_STATUS_MARKER 5   // the marker 0x19691015 that WriteSlotMarker writes found in a copy
 
 // Save-storage helpers used by the two save scenes in FileLoader.cpp (Init, ComputeCrc, GetSlotStatus,
-// WriteSlotMarker). Singleton (instance 0x020c17a8), constructed on first use and destroyed at exit. mBusy is set while
+// WriteSlotMarker). Singleton, constructed on first use and destroyed at exit. mBusy is set while
 // one of those scenes runs; GameSystem::Run and func_02021700 test it (Game.cpp:251, :303). Every caller passes slot 0.
 class SaveManager {
 public:
     /* 00 */ u8 mBusy; // set while a save operation is running
     /* 01 */
-    // One byte: Game's copy of the instance (0x020c17a8) is followed by a guard at 0x020c17ac.
+    // One byte: Game's copy of the instance is followed by a guard.
 
 #ifdef GAME_SINGLETON_CTORS
     // As Game.cpp saw the class: an empty constructor, so its copies of the singleton objects join guard first.

@@ -1,8 +1,8 @@
 #include <nitro/private/os_types.h>
 
-extern u32 OS_CountLeadingZeros(u32 x);   // 0x0200745c (asm)
+extern u32 OS_CountLeadingZeros(u32 x);   // (asm)
 
-// 0x020be050: bitmask, 0x020be054: u16 table
+// bitmask: u16 table
 static u32 irqOwnerMask;
 static u16 irqOwnerTable[9];
 

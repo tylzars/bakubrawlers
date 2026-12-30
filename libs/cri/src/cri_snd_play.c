@@ -14,7 +14,7 @@ u8 data_02218d24[508];
 u8 data_02218d20[4];
 extern int CriHdrParse(u8 *, int, int *, SndHdr *);
 
-SndPlayer *SndPlayerCreate(SndPlayer *p, u32 size) {
+CriSndPlayer *SndPlayerCreate(CriSndPlayer *p, u32 size) {
     u8 *a = (u8 *) (((u32) p + 7) & ~7);
     u8 *e;
     memset(a, 0, 0xa2c);
@@ -43,7 +43,7 @@ SndPlayer *SndPlayerCreate(SndPlayer *p, u32 size) {
     return p;
 }
 
-void SndPlayerRelease(SndPlayer *p) {
+void SndPlayerRelease(CriSndPlayer *p) {
     MpSyn *h = p->h;
     if (h != 0) {
         p->h = 0;
@@ -52,7 +52,7 @@ void SndPlayerRelease(SndPlayer *p) {
     memset(p, 0, 0xa2c);
 }
 
-void SndPlayerReset(SndPlayer *p) {
+void SndPlayerReset(CriSndPlayer *p) {
     MpSyn *h = p->h;
     memset(&p->a1b8, 0, 0x30);
     memset(&p->info, 0, 0x3c);
@@ -74,13 +74,13 @@ void SndPlayerReset(SndPlayer *p) {
     p->h = func_0204d8fc(h, 0x81c);
 }
 
-void SndPlayerResetAndSetSrc(SndPlayer *p, int src) {
+void SndPlayerResetAndSetSrc(CriSndPlayer *p, int src) {
     SndPlayerReset(p);
     p->src = src;
 }
 
 /* the tail copy is the __memcpy intrinsic: a struct copy swaps the source and destination registers */
-void SndPlayerReadHdr(SndPlayer *p) {
+void SndPlayerReadHdr(CriSndPlayer *p) {
     u8 *end;
     SndInfo *info = &p->info;
     u8 *q;
@@ -136,7 +136,7 @@ void SndPlayerReadHdr(SndPlayer *p) {
     }
 }
 
-int func_0204b150(SndPlayer *p) {
+int func_0204b150(CriSndPlayer *p) {
     if (p->src == 0) {
         return -1;
     }
@@ -163,11 +163,11 @@ int func_0204b150(SndPlayer *p) {
     return 0;
 }
 
-int func_0204b224(SndPlayer *p) {
+int func_0204b224(CriSndPlayer *p) {
     return p->i1ac == 12;
 }
 
-int func_0204b238(SndPlayer *p, u8 *dst) {
+int func_0204b238(CriSndPlayer *p, u8 *dst) {
     int i, off;
     if (p->i1ac == 12) {
         return 0;
@@ -182,22 +182,22 @@ int func_0204b238(SndPlayer *p, u8 *dst) {
     return 0x60;
 }
 
-int func_0204b2dc(SndPlayer *p) {
+int func_0204b2dc(CriSndPlayer *p) {
     return p->b1ab;
 }
 
-int func_0204b30c(SndPlayer *p);
-int func_0204b2e8(SndPlayer *p) {
+int func_0204b30c(CriSndPlayer *p);
+int func_0204b2e8(CriSndPlayer *p) {
     return func_0204b30c(p);
 }
 
-int func_0204b2f4(SndPlayer *p) {
+int func_0204b2f4(CriSndPlayer *p) {
     if (p->b1a9 == 0) {
         return 0;
     }
     return p->info.i0c;
 }
 
-int func_0204b30c(SndPlayer *p) {
+int func_0204b30c(CriSndPlayer *p) {
     return 0x60;
 }

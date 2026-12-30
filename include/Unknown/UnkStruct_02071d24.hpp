@@ -13,7 +13,7 @@ struct BattleCellPair;
 struct MessageFile;
 
 // Scene with cockpit cells, a BattleCommandList and a SelectWindow of seven buttons (0-4 and 5-6 enabled in turn)
-// (vtable 0x020b9038, 0x6c bytes); created by UnkStruct_02076058 and by ListScene (ListScene.cpp:1194).
+// (0x6c bytes); created by UnkStruct_02076058 and by ListScene.
 class UnkStruct_02071d24 : public SceneBase {
 public:
     /* 0c */ MessageFile *mBakuganNameMessages;

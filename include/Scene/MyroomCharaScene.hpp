@@ -41,32 +41,32 @@ public:
     /* 94 */ MessageWindow *mMessageWindow;
     /* 98 */
 
-    MyroomCharaScene(); // 0x02223594
+    MyroomCharaScene();
 
-    /* 00 */ virtual ~MyroomCharaScene() override; // 0x02223638
-    /* 08 */ virtual void Update() override;       // 0x0222384c
+    /* 00 */ virtual ~MyroomCharaScene() override;
+    /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void Cleanup();          // 0x02223780
-    void FreeCells();        // 0x02223800
-    void SetReady();         // 0x02223fa8
-    void InitDisplay();      // 0x02223fc0
+    void Cleanup();
+    void FreeCells();
+    void SetReady();
+    void InitDisplay();
     void LoadSubGraphics(); // also sets mCellVisible = 1
     void LoadMainGraphics();
     void SetupTabCells();
-    void Draw();             // 0x02224914
-    void DrawWindow();       // 0x02224944
-    void DrawCells();        // 0x02224954
-    void DrawCell();         // 0x022249ec
+    void Draw();
+    void DrawWindow();
+    void DrawCells();
+    void DrawCell();
     u8 func_ov008_02224a4c();
     void LoadText();
-    void ClearTextBuffers(); // 0x02224c60
+    void ClearTextBuffers();
     // Prints into mTextBuffers[line] only (PrintLine uploads). Message 7 replaces the number when tab 1's
     // gSaveData[0].mUnk_48 + mUnk_4a or tab 2's value is 0; message `suffix` follows unless it is -1.
     void PrintValue(u32 line, u32 value, u8 digits, s16 x, s16 suffix);
     void PrintLine(u32 line, u32 kind); // also sets mLinesVisible[line]
-    void DrawText();         // 0x02225544
-    void FreeText();         // 0x0222563c
+    void DrawText();
+    void FreeText();
     void PrintLines();
     // mList = ids i < 0x11, i != 5, with gSaveData[0].mUnk_5e[i] != 0, largest value first; mPageCount pages of 7.
     // With mListCount 0 the do-while still writes mList[0].

@@ -1,7 +1,7 @@
 #include "types.h"
 #include <nitro/mi.h>
-extern void MIi_CheckAnotherAutoDMA(int dmaNo, u32 mode);   // 0x02007910
-extern void MIi_CheckDma0SourceAddress(int dmaNo, u32 src, u32 size, u32 dir);   // 0x02007994
+extern void MIi_CheckAnotherAutoDMA(int dmaNo, u32 mode);
+extern void MIi_CheckDma0SourceAddress(int dmaNo, u32 src, u32 size, u32 dir);
 void func_02007cd8(int dmaNo, const void *src, void *dest, u32 size) {
     vu32 *dmaCntp;
     MIi_CheckAnotherAutoDMA(dmaNo, 0xffffffff);

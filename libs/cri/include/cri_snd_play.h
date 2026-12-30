@@ -35,7 +35,7 @@ typedef struct SndInfo {
     };
 } SndInfo;
 
-typedef struct SndPlayer {
+typedef struct CriSndPlayer {
     u8 *buf0;               /* 0x000 */
     u8 pad04[0x1a0];
     int i1a4;
@@ -51,7 +51,7 @@ typedef struct SndPlayer {
     u8 a424[0x300];
     u8 a724[0x300];
     Bytes8 tail;            /* 0xa24 */
-} SndPlayer;
+} CriSndPlayer;
 
 typedef struct SndHdr {
     u8 b0, b1, b2;
@@ -65,14 +65,14 @@ typedef struct SndHdr {
     u8 pad3e[2];
 } SndHdr;
 
-void SndPlayerRelease(SndPlayer *p);
-void SndPlayerReset(SndPlayer *p);
-void SndPlayerResetAndSetSrc(SndPlayer *p, int src);
-void SndPlayerReadHdr(SndPlayer *p);
-int func_0204b150(SndPlayer *p);
-int func_0204b224(SndPlayer *p);
-int func_0204b2dc(SndPlayer *p);
-int func_0204b2e8(SndPlayer *p);
-int func_0204b2f4(SndPlayer *p);
+void SndPlayerRelease(CriSndPlayer *p);
+void SndPlayerReset(CriSndPlayer *p);
+void SndPlayerResetAndSetSrc(CriSndPlayer *p, int src);
+void SndPlayerReadHdr(CriSndPlayer *p);
+int func_0204b150(CriSndPlayer *p);
+int func_0204b224(CriSndPlayer *p);
+int func_0204b2dc(CriSndPlayer *p);
+int func_0204b2e8(CriSndPlayer *p);
+int func_0204b2f4(CriSndPlayer *p);
 
 #endif

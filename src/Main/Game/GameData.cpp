@@ -10,13 +10,14 @@
 
 #include <nitro/mi.h>
 
-// Volume tables (0x020906f0-0x02090778), indexed by the 3-bit settings in gSaveData.
+// Volume tables, indexed by the 3-bit settings in gSaveData.
 extern const u8 gSeqVolumes[6] = {0, 20, 40, 60, 85, 110};
 extern const u8 gSeqArcVolumes[6] = {0, 25, 50, 75, 100, 127};
 extern const float gFrameTaskVolumes1[6] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f};
 extern const float gFrameTaskVolumes0[6] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 0.9f};
 extern const float gFrameTaskVolumes2[6] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f};
-extern const u16 data_02090754[3][6] = {
+// The three bakugan of a new game, one row each: three parts of the entry index, then the values stored for its slot.
+extern const u16 gStarterBakugan[3][6] = {
     {0x0000, 0x0016, 0x0000, 0x00be, 0x0013, 0x007e},
     {0x0000, 0x0017, 0x0005, 0x00d2, 0x0028, 0x008c},
     {0x0000, 0x0013, 0x0001, 0x00c8, 0x0048, 0x00ab},
@@ -65,7 +66,7 @@ void ResetSaveData() {
         i++;
     } while (i < 3);
     u8 n = 0;
-    const u16 (*tab)[6] = data_02090754;
+    const u16 (*tab)[6] = gStarterBakugan;
     SaveData *base = gSaveData;
     do {
         const u16 *rec = tab[n];

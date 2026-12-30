@@ -24,7 +24,7 @@ public:
         };
     };
     /* 10 */ PAD(0x10, 0x28);
-    /* 28 */ u8 mPanel[8]; // handed to the touch panel library (0x0200c17c / 0x0200c210)
+    /* 28 */ u8 mPanel[8]; // handed to the touch panel library
     /* 30 */ s32 mX;
     /* 34 */ s32 mY;
     /* 38 */ s32 mMoveDegrees; // degrees, or -1 when the stylus did not move

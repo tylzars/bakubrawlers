@@ -46,22 +46,22 @@ public:
     /* 57 */ u8 mSeconds;
     /* 58 */
 
-    MyroomStatusScene(u32 unk); // 0x02219440
+    MyroomStatusScene(u32 unk);
 
-    /* 00 */ virtual ~MyroomStatusScene() override; // 0x02219564
-    /* 08 */ virtual void Update() override;        // 0x022197cc
+    /* 00 */ virtual ~MyroomStatusScene() override;
+    /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void SetReady();         // 0x02219894
-    void InitDisplay();      // 0x022198a0
-    void CreateModel();      // 0x02219938
-    void Setup3D();          // 0x022199b4
-    void Draw3D();           // 0x02219e88
-    void DrawCell();         // 0x02219f3c
-    void LoadText();         // 0x02219f7c
-    void ClearTextBuffers(); // 0x0221a15c
-    void PrintLine(u8 line); // 0x0221a19c
-    void DrawLines();        // 0x0221aa40
-    void FreeText();         // 0x0221ab1c
-    void UpdateTime();       // 0x0221abb0
+    void SetReady();
+    void InitDisplay();
+    void CreateModel();
+    void Setup3D();
+    void Draw3D();
+    void DrawCell();
+    void LoadText();
+    void ClearTextBuffers();
+    void PrintLine(u8 line);
+    void DrawLines();
+    void FreeText();
+    void UpdateTime();
 };

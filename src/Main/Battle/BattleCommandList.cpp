@@ -58,8 +58,7 @@ static const u8 sCommandListInitialEntryFields[41][5] = {
 
 static const u16 sTextOam[6] = {0x4000, 0x8000, 0, 0, 0, 0};
 
-// Message index per command (row) and column (0x0209e68c, 0xf8 bytes with two trailing zero bytes). As a
-// function-local static of an inline accessor it gets a .rodata section of its own, after the other tables.
+// Message index per command (row) and column (two zero bytes follow the rows).
 struct CommandMessageTable {
     /* 00 */ u8 mRows[41][6];
     /* f6 */ u8 mUnk_f6[2];

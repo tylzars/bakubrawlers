@@ -1,4 +1,4 @@
-/* CRI MPEG audio: synthesis windowing, 0x0204c40c-0x0204d78c.
+/* CRI MPEG audio: synthesis windowing.
    The 16 functions are one routine specialised for the 16 ring-buffer start positions; a tap whose offset
    would run past the 1024-sample ring wraps to its start. */
 #pragma dont_inline on

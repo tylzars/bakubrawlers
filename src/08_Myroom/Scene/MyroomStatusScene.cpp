@@ -12,7 +12,8 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-extern const ModelLightEntry gMyroomStatusLightData[];
+
+extern const u32 gMyroomStatusLineVramOffsets[5] = {0x3000, 0x4000, 0x5000, 0x6000, 0x7000};
 
 extern const u8 gMyroomStatusLineTextPos[36][3] = {
     {0x6a, 0x37, 0},   {0xdc, 0x5b, 0},   {0xc4, 0x6d, 0},   {0xc4, 0x7f, 0},   {0xb8, 0x91, 0},   {0x0, 0x0, 0},
@@ -22,10 +23,7 @@ extern const u8 gMyroomStatusLineTextPos[36][3] = {
     {0x12, 0x6d, 208}, {0x12, 0x7f, 208}, {0x12, 0x91, 208}, {0x12, 0xa3, 208}, {0x0, 0x0, 0},     {0x0, 0x0, 0},
     {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x0, 0x0, 0},
 };
-extern const u32 gMyroomStatusLineVramOffsets[5];
-
-const u32 gMyroomStatusLineVramOffsets[5] = {0x3000, 0x4000, 0x5000, 0x6000, 0x7000};
-const ModelLightEntry gMyroomStatusLightData[4] = {
+extern const ModelLightEntry gMyroomStatusLightData[4] = {
     {1, {0}, 0x7fff, {-0x99a, -0xa14, -0x7d7}},
     {0, {0}, 0, {0, 0, 0}},
     {0, {0}, 0, {0, 0, 0}},

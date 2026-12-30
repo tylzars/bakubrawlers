@@ -15,17 +15,17 @@ typedef struct {
 
 SNDSharedWork *SNDi_SharedWork;
 
-u32 func_02008b1c(void) {
+u32 SND_GetPlayerStatus(void) {
     DC_InvalidateRange(&SNDi_SharedWork->field04, 4);
     return SNDi_SharedWork->field04;
 }
 
-u32 func_02008b48(void) {
+u32 SNDi_GetFinishedCommandTag(void) {
     DC_InvalidateRange(SNDi_SharedWork, 4);
     return SNDi_SharedWork->flags;
 }
 
-void InitSharedWork(void *work) {
+void SNDi_InitSharedWork(void *work) {
     SNDSharedWork *w = (SNDSharedWork *) work;
     int i;
     int j;

@@ -92,10 +92,10 @@ extern char SDK_OVERLAY_OV008_ID[];
 
 extern "C" void FS_LoadOverlayInfo(OverlayInfo *info, u32 processor, u32 id);
 extern "C" void FS_LoadOverlay(u32 processor, u32 id);
-extern "C" void FS_RunOverlayDestructorsById(u32 processor, u32 id);
+extern "C" void FS_UnloadOverlay(u32 processor, u32 id);
 extern void RecreateGameHeap(void *lo);
 extern void AddGameHeapBlock();
-extern "C" void SleepUntilVBlank();
+extern "C" void OS_WaitVBlankIntr();
 extern void ClearFrameCallbacks();
 extern void RemoveHBlankHook(void (*hook)());
 extern void RewindUploadQueue();
@@ -107,7 +107,7 @@ void SceneRunner::LoadOverlay(u32 overlay) {
     FrameTask::Get().CloseHandles();
     AddGameHeapBlock();
     if (mOverlayState == 2) {
-        FS_RunOverlayDestructorsById(0, mOverlay);
+        FS_UnloadOverlay(0, mOverlay);
     }
     mOverlay = overlay;
     FS_LoadOverlayInfo(&info, 0, overlay);
@@ -129,7 +129,7 @@ void SceneRunner::SwitchToScene(s32 scene) {
         scene = 1;
     }
     RemoveHBlankHook(0);
-    SleepUntilVBlank();
+    OS_WaitVBlankIntr();
     ClearFrameCallbacks();
     SceneManager::Get().DeleteLayer();
     SceneManager::Get().Reset();
@@ -156,7 +156,7 @@ void SceneRunner::Update() {
     switch (context->mState) {
         case 0:
             TouchManager::Get().ReadCalibration();
-            SleepUntilVBlank();
+            OS_WaitVBlankIntr();
             if (TouchManager::Get().ReadCalibration()) {
                 TouchManager::Get().ApplyCalibrationAndEnable();
             }

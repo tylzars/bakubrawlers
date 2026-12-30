@@ -104,14 +104,14 @@ void func_02036b68(SndHandle *h, u32 a) {
     if (h->sound == 0) {
         return;
     }
-    func_02007fb0(h->sound->channel, a);
+    SND_SetPlayerChannelPriority(h->sound->channel, a);
 }
 
 void func_02036b88(SndHandle *h, u32 a, int b) {
     if (h->sound == 0) {
         return;
     }
-    func_02007fc8(h->sound->channel, a, b);
+    SND_SetTrackPitch(h->sound->channel, a, b);
 }
 
 void SetHandleId(SndHandle *h, u32 id) {   // tag the sound with a single id
@@ -152,7 +152,7 @@ void InitSoundsAndPlayers(void) {   // reset the sound slots and players
 extern const s16 gVolumeDecibelTable[];
 
 void UpdateSounds(void) {   // per-frame update of every active sound
-    u32 runningMask = func_02008b1c();
+    u32 runningMask = SND_GetPlayerStatus();
     SndSound *s = NNS_FndGetNextListObject(&data_02213a18, 0);
     if (s == 0) {
         return;
@@ -180,14 +180,14 @@ void UpdateSounds(void) {   // per-frame update of every active sound
                 vol = 0x7fff;
             }
             if (vol != s->volume) {
-                func_02007f98(s->channel, vol);
+                SND_SetPlayerVolume(s->channel, vol);
                 s->volume = vol;
             }
             if (s->status == 2 && IsRampDone(&s->ramp) != 0) {
                 func_02037090(s);
             }
             if (s->pending != 0) {
-                func_02007f78(s->channel);
+                SND_StartPreparedSeq(s->channel);
                 s->pending = 0;
             }
         }
@@ -227,9 +227,9 @@ void func_02036ea8(SndSound *s) {
 
 void StartSndSound(SndSound *s, u32 data, u32 offset, u32 bank) {   // start the sound's channel
     SndPlayer *p = s->player;
-    func_02007f50(s->channel, data, offset, bank);
+    SND_PrepareSeq(s->channel, data, offset, bank);
     if (p->heapSize != 0) {
-        func_02007fe4(s->channel, 0xffff, p->heapSize);
+        SND_SetTrackAllocatableChannel(s->channel, 0xffff, p->heapSize);
     }
     ResetSound(s);
     s->tick = SND_GetCurrentCommandTag();

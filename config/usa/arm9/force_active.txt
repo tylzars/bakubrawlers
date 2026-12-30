@@ -11,7 +11,7 @@ func_0201e1f4         # rt_soft_float_a.s, _b.s: reverse-operand entries (swap, 
 func_0201edb8         # nothing calls them, the original link kept them
 func_0201f4e4
 func_0201fd60
-func_0201f768         # rt_soft_float_b.s: signed 64-bit remainder; nothing in the program calls it
+_ll_mod         # rt_soft_float_b.s: signed 64-bit remainder; nothing in the program calls it
 func_0201e7dc         # rt_float_nan.c: unreferenced, kept by the original link
 # Eight words of os_exception.c that no code reads or writes.
 data_020bdf78

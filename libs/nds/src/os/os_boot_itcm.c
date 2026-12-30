@@ -1,23 +1,23 @@
-// Boot-time card/ROM loader helpers in ITCM (func_01ffcb54 and func_01ffcc20 are hand assembly).
+// Boot-time card/ROM loader helpers in ITCM (OSi_DoBoot and OSi_CpuClear32 are hand assembly).
 #include <nitro/internal.h>
 
 extern char SDK_AUTOLOAD_DTCM_START[];
 extern struct { vu16 state; u16 initialized; } resetState;   // os_reset.c
-void func_02005e04(void);
-void func_02005df8(void);
+void DC_StoreAll(void);
+void InvalidateEntireDataCache(void);
 void IC_InvalidateAll(void);
 void DC_WaitWriteBufferEmpty(void);
-void func_01ffcb54(void);
-void func_01ffcc20(u32 v, u32 *dst, u32 size);
-void func_01ffcc3c(void);
-void func_01ffcce4(u32 rom, void *dst, u32 size);
+void OSi_DoBoot(void);
+void OSi_CpuClear32(u32 v, u32 *dst, u32 size);
+void ReadHeaderAndTwoRegionsFromCard(void);
+void ReadCardBlocksToBuffer(u32 rom, void *dst, u32 size);
 
-void func_01ffcb20(void) {
+void WaitForResetThenReadCardAndBoot(void) {
     while (resetState.state == 0) {
     }
     *(vu16 *) 0x04000208 = 0;
-    func_01ffcc3c();
-    func_01ffcb54();
+    ReadHeaderAndTwoRegionsFromCard();
+    OSi_DoBoot();
 }
 
 typedef struct {
@@ -26,10 +26,10 @@ typedef struct {
 } BootHdr;
 
 // Not compiled: a register interface no C calling convention gives. It keeps r0 (the fill value) and r3 across its
-// calls to func_01ffcc20, relying on that routine not touching them, uses r4 and r11 without saving them, and ends by
+// calls to OSi_CpuClear32, relying on that routine not touching them, uses r4 and r11 without saving them, and ends by
 // loading r0-r10 in one ldmia from shared memory and jumping through ip with lr set to the same address; a C call passes
 // at most r0-r3 in registers and sets lr to its own return address.
-asm void func_01ffcb54(void) {
+asm void OSi_DoBoot(void) {
     mov ip, #0x4000000
     str ip, [ip, #0x208]
     ldr r1, =SDK_AUTOLOAD_DTCM_START
@@ -50,16 +50,16 @@ L1:
     ldr r4, [r3]
     ldr r1, =0x27ffd80
     mov r2, #0x80
-    bl func_01ffcc20
+    bl OSi_CpuClear32
     str r4, [r3]
     ldr r1, =0x27fff80
     mov r2, #0x18
-    bl func_01ffcc20
+    bl OSi_CpuClear32
     ldr r1, =0x27fff98
     strh r0, [r1]
     ldr r1, =0x27fff9c
     mov r2, #0x64
-    bl func_01ffcc20
+    bl OSi_CpuClear32
     ldr r1, =0x4000180
 L2:
     ldrh r0, [r1]
@@ -83,7 +83,7 @@ L2:
 // `*dst++ = v` loop gives `str r0, [r1], #4` (with `bxge lr` or a conditional `strlt` at -O4). No compiled function
 // in this build has a conditional branch over a lone `b` that nothing else reaches, and none of the forms tried
 // produced one at any level from -O0 to -O4.
-asm void func_01ffcc20(u32 v, u32 *dst, u32 size) {
+asm void OSi_CpuClear32(u32 v, u32 *dst, u32 size) {
     add ip, r1, r2
 L1:
     cmp r1, ip
@@ -96,13 +96,13 @@ L3:
     bx lr
 }
 
-void func_01ffcc3c(void) {
+void ReadHeaderAndTwoRegionsFromCard(void) {
     u32 off = *(u32 *) 0x027ffc2c;
     BootHdr *h = (BootHdr *) 0x027ffe20;
     u32 a9Rom, a9Ram, a9Size, a7Rom, a7Ram, a7Size;
     u32 irq;
     if (off >= 0x8000) {
-        func_01ffcce4(off, (void *) 0x027ffe00, 0x160);
+        ReadCardBlocksToBuffer(off, (void *) 0x027ffe00, 0x160);
     }
     a9Rom = h->arm9Rom;
     a9Ram = h->arm9Ram;
@@ -111,8 +111,8 @@ void func_01ffcc3c(void) {
     a7Ram = h->arm7Ram;
     a7Size = h->arm7Size;
     irq = OS_DisableInterrupts();
-    func_02005e04();
-    func_02005df8();
+    DC_StoreAll();
+    InvalidateEntireDataCache();
     OS_RestoreInterrupts(irq);
     IC_InvalidateAll();
     DC_WaitWriteBufferEmpty();
@@ -123,11 +123,11 @@ void func_01ffcc3c(void) {
         a9Size -= d;
         a9Rom = 0x8000;
     }
-    func_01ffcce4(a9Rom, (void *) a9Ram, a9Size);
-    func_01ffcce4(a7Rom + off, (void *) a7Ram, a7Size);
+    ReadCardBlocksToBuffer(a9Rom, (void *) a9Ram, a9Size);
+    ReadCardBlocksToBuffer(a7Rom + off, (void *) a7Ram, a7Size);
 }
 
-void func_01ffcce4(u32 rom, void *dst, u32 size) {
+void ReadCardBlocksToBuffer(u32 rom, void *dst, u32 size) {
     u32 ctl = (*(u32 *) 0x027ffe60 & ~0x07000000) | 0xa1000000;
     s32 pos = -(s32) (rom & 0x1ff);
     u32 st;

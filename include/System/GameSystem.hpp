@@ -7,14 +7,14 @@
 // Run (the endless main loop); mFrame counts scene updates since Run started.
 // func_02021700, called every pass of Run and in its halt loop, tests bit 15 of PAD_KEY_EXT_SHARED: while
 // it is set, if a save is running (SaveManager::mBusy) or WirelessManager::mState is non-zero it calls
-// func_0200d1e0(2, 0) once and clears mInputEnabled, otherwise it calls func_0200d3e0(0xc, 0, 0); when the bit is
-// clear and mInputEnabled is 0 it passes mUnk_00 / mUnk_04 back to func_0200d1e0(0 / 1, ...) and sets
-// mInputEnabled; then it calls TerminateAfterCardPullout if IsCardPulledOut (card_pullout.c) returns non-zero.
+// PM_SetBackLight(2, 0) once and clears mInputEnabled, otherwise it calls PM_GoSleepMode(0xc, 0, 0); when the bit is
+// clear and mInputEnabled is 0 it passes mUnk_00 / mUnk_04 back to PM_SetBackLight(0 / 1, ...) and sets
+// mInputEnabled; then it calls CARD_TerminateForPulledOut if CARD_IsPulledOut (card_pullout.c) returns non-zero.
 class GameSystem {
 public:
-    /* 00 */ s32 mUnk_00; // (st & 8) != 0 of the status func_0200d354 reads in Init (stored through this);
- // func_02021700 passes it back as func_0200d1e0(0, mUnk_00)
-    /* 04 */ s32 mUnk_04; // (st & 4) != 0 of the same read; func_02021700 passes it back as func_0200d1e0(1, mUnk_04)
+    /* 00 */ s32 mUnk_00; // (st & 8) != 0 of the status PM_GetBackLight reads in Init (stored through this);
+ // func_02021700 passes it back as PM_SetBackLight(0, mUnk_00)
+    /* 04 */ s32 mUnk_04; // (st & 4) != 0 of the same read; func_02021700 passes it back as PM_SetBackLight(1, mUnk_04)
     /* 08 */ u8 mResetHoldFrames; // passes of Run with every RESET_KEYS key down (IsDown), capped at 3; at 3 Run resets
                                   // (see RESET_KEYS)
     /* 09 */ u8 mInputEnabled; // passed to InputManager/TouchManager::Update (0 = no keys or touch); func_02021700 also

@@ -5,7 +5,7 @@
 #define P32(p, o) (*(s32 *) ((u8 *) (p) + (o)))
 #define PS16(p, o) (*(s16 *) ((u8 *) (p) + (o)))
 #define PU16(p, o) (*(u16 *) ((u8 *) (p) + (o)))
-extern void SendFifoCommand(u32 cmd, const void *params, u32 count);   // geometry command
+extern void NNS_G3dGeBufferOP_N(u32 cmd, const void *params, u32 count);   // geometry command
 extern s32 FX_DivAsync(s32 a, s32 b);
 extern s32 FX_GetDivResult();
 extern void MIi_CpuCopy32(const void *src, void *dst, u32 size);
@@ -116,7 +116,7 @@ void func_02034f78(u32 *mm) {   // load the texture matrix (translation form)
     }
     {
         u32 *b = (u32 *) &t;
-        SendFifoCommand(t.cmd, b + 1, 14);
+        NNS_G3dGeBufferOP_N(t.cmd, b + 1, 14);
     }
 }
 
@@ -273,7 +273,7 @@ void func_02035640(u32 *mm) {   // load the texture matrix built from a texture 
     }
     {
         u32 *b = (u32 *) &t;
-        SendFifoCommand(t.cmd, b + 1, 0x12);
+        NNS_G3dGeBufferOP_N(t.cmd, b + 1, 0x12);
     }
 }
 void func_02035788(s32 *out, u8 *p) {
@@ -447,7 +447,7 @@ void func_02035c68(u32 *m) {   // load the texture matrix, forcing identity part
         c.out[5] = FxMul(m[13], c.out[5]);
         c.out[13] = FxMul(m[13], c.out[13]);
     }
-    SendFifoCommand(c.cmd, (u32 *) &c + 1, 0x12);
+    NNS_G3dGeBufferOP_N(c.cmd, (u32 *) &c + 1, 0x12);
 }
 
 MtxSampleFn5840 data_020a5860[8] = {

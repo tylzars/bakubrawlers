@@ -17,7 +17,7 @@ u32 AllocPlttLnkKey(u32 size, int is4x4, u32 opt);
 int FreePlttLnkKey(u32 key);
 void ResetPlttLnkMan(void);
 
-void SetupPlttLnkMan(u32 vramSize, void *mem, u32 memSize,
+void NNS_GfdInitLnkPlttVramManager(u32 vramSize, void *mem, u32 memSize,
                      u32 install) { // initialise the link-list VRAM manager, optionally hook it as the allocator
     data_022115dc.vramSize = vramSize;
     data_022115dc.mem = mem;

@@ -3,12 +3,12 @@
 
 void G3_LoadMtx43(const MtxFx43 *mtx) {
     reg_G3X_GXFIFO = 0x17;
-    MI_Send48B(mtx, &reg_G3X_GXFIFO);
+    GX_SendFifo48B(mtx, &reg_G3X_GXFIFO);
 }
 
 void G3_MultMtx43(const MtxFx43 *mtx) {
     reg_G3X_GXFIFO = 0x19;
-    MI_Send48B(mtx, &reg_G3X_GXFIFO);
+    GX_SendFifo48B(mtx, &reg_G3X_GXFIFO);
 }
 
 void G3_MultMtx33(const MtxFx33 *mtx) {

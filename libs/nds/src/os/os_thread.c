@@ -13,7 +13,7 @@ extern void OS_SleepThread(OSThreadQueue *queue);
 extern void OS_WakeupThreadDirect(OSThread *thread);
 extern u32 OS_EnableScheduler(void);
 extern void *OS_SetSwitchThreadCallback(void (*cb)(OSThread *, OSThread *));
-extern void OSi_ExitThread(OSThread *thread, void *arg);
+extern void OSi_ExitThread_ArgSpecified(OSThread *thread, void *arg);
 extern u32 OS_DisableScheduler(void);
 extern void OS_RescheduleThread(void);
 extern void OS_InitContext(OSContext *context, u32 newpc, u32 newsp);
@@ -21,8 +21,8 @@ extern void OS_SetThreadDestructor(OSThread *thread, void (*dtor)(void *));
 extern void OS_ExitThread(void);
 extern void OSi_IdleThreadProc(void);
 extern void OSi_SleepAlarmCallback(void *arg);
-extern OSThread *FirstReadyThread(void);
-extern void ExitThreadRunDestructor(void *arg);
+extern OSThread *OS_SelectThread(void);
+extern void OSi_ExitThread(void *arg);
 extern void OSi_ExitThread_Destroy(void);
 extern void OSi_RescheduleThread(void);
 extern OSThread *OSi_RemoveLinkFromQueue(OSThreadQueue *queue);
@@ -175,7 +175,7 @@ void OSi_RescheduleThread(void) {
         return;
     }
     cur = *threadSys.pCurrent;
-    next = FirstReadyThread();
+    next = OS_SelectThread();
     if (cur == next || next == NULL) {
         return;
     }
@@ -268,22 +268,22 @@ void OS_CreateThread(OSThread *thread, void (*func)(void *), void *arg, void *st
 
 void OS_ExitThread(void) {
     OS_DisableInterrupts();
-    OSi_ExitThread(threadSys.ti.current, NULL);
+    OSi_ExitThread_ArgSpecified(threadSys.ti.current, NULL);
 }
 
-void OSi_ExitThread(OSThread *thread, void *arg) {
+void OSi_ExitThread_ArgSpecified(OSThread *thread, void *arg) {
     if (threadSys.exitStack != 0) {
-        OS_InitContext(&thread->context, (u32) ExitThreadRunDestructor, threadSys.exitStack);
+        OS_InitContext(&thread->context, (u32) OSi_ExitThread, threadSys.exitStack);
         thread->context.r[0] = (u32) arg;
         thread->context.cpsr |= 0x80;
         thread->state = OS_THREAD_STATE_READY;
         OS_LoadContext(&thread->context);
     } else {
-        ExitThreadRunDestructor(arg);
+        OSi_ExitThread(arg);
     }
 }
 
-void ExitThreadRunDestructor(void *arg) {
+void OSi_ExitThread(void *arg) {
     OSThread *cur = *threadSys.pCurrent;
     void (*dtor)(void *) = cur->destructor;
     if (dtor != NULL) {
@@ -345,7 +345,7 @@ void OS_WakeupThreadDirect(OSThread *thread) {
     OS_RestoreInterrupts(e);
 }
 
-OSThread *FirstReadyThread(void) {
+OSThread *OS_SelectThread(void) {
     OSThread *t = threadSys.ti.list;
     while (t != NULL && t->state != OS_THREAD_STATE_READY) {
         t = t->next;
@@ -505,10 +505,10 @@ store:
 }
 // clang-format on
 
-extern void SaveDivSqrtRegisters(void);
-extern void RestoreDivSqrtRegisters(void);
+extern void CP_SaveContext(void);
+extern void CPi_RestoreContext(void);
 
-// OS_SaveContext: r0 points at a context record. First calls SaveDivSqrtRegisters with
+// OS_SaveContext: r0 points at a context record. First calls CP_SaveContext with
 // r0+0x48 (saves the divider and square-root registers into the tail of the record),
 // then stores CPSR at +0, the supervisor-mode stack pointer at +0x44, and
 // r0..lr at +4..+0x3c (the r0 slot holds 1, the r1 slot ctx+4 and the r2 slot
@@ -521,7 +521,7 @@ extern void RestoreDivSqrtRegisters(void);
 asm u32 OS_SaveContext(OSContext *ctx) {
     stmfd sp!, {r0, lr}
     add r0, r0, #0x48
-    ldr r1, =SaveDivSqrtRegisters
+    ldr r1, =CP_SaveContext
     blx r1                      // save extra state into ctx+0x48
     ldmfd sp!, {r0, lr}
     add r1, r0, #0
@@ -541,7 +541,7 @@ asm u32 OS_SaveContext(OSContext *ctx) {
 // clang-format on
 
 // OS_LoadContext: r0 points at a context record produced by OS_SaveContext.
-// Calls RestoreDivSqrtRegisters with r0+0x48 (restoring those registers), enters
+// Calls CPi_RestoreContext with r0+0x48 (restoring those registers), enters
 // supervisor mode with IRQ/FIQ masked, loads SPSR from the saved CPSR (+0),
 // supervisor sp from +0x44 and lr from +0x40, then loads r0-r12 and the
 // user/system-bank sp and lr from +4..+0x3c, and returns to lr - 4 with CPSR
@@ -552,7 +552,7 @@ asm u32 OS_SaveContext(OSContext *ctx) {
 asm void OS_LoadContext(OSContext *ctx) {
     stmfd sp!, {r0, lr}
     add r0, r0, #0x48
-    ldr r1, =RestoreDivSqrtRegisters
+    ldr r1, =CPi_RestoreContext
     blx r1                      // restore extra state from ctx+0x48
     ldmfd sp!, {r0, lr}
     mrs r1, cpsr

@@ -62,7 +62,7 @@ typedef struct SndStrm {
     SndStrmCallback cb;      // 0x30
     void *cbArg;             // 0x34
     s32 pos;                 // 0x38 division being filled
-    u32 offset;              // 0x3c volume part SetSndStrmVolume adds to each channel's off for func_02008bec
+    u32 offset;              // 0x3c volume part SetSndStrmVolume adds to each channel's off for SND_CalcChannelVolume
     s32 slot;                // 0x40 timer slot
     u32 chMask;              // 0x44
     s32 chCount;             // 0x48

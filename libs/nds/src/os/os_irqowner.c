@@ -4,19 +4,19 @@ extern u32 OS_CountLeadingZeros(u32 x);   // (asm)
 
 // bitmask: u16 table
 static u32 irqOwnerMask;
-static u16 irqOwnerTable[9];
+static u16 OSi_vramLockId[9];
 
-void ClearOwnerTable(void) {
+void OSi_InitVramExclusive(void) {
     int i;
     irqOwnerMask = 0;
     for (i = 0; i < 9; i++) {
-        irqOwnerTable[i] = 0;
+        OSi_vramLockId[i] = 0;
     }
 }
 
-// Clears the entries of mask whose stored id equals tag, and their mask bits. Only ClearOwnerTable (0) and this
+// Clears the entries of mask whose stored id equals tag, and their mask bits. Only OSi_InitVramExclusive (0) and this
 // function write irqOwnerMask, so in this build nothing is ever cleared.
-void ClearMatchingOwnerEntries(u16 mask, u16 tag) {
+void OSi_UnlockVram(u16 mask, u16 tag) {
     u32 bits;
     int i;
     OSIntrMode e = OS_DisableInterrupts();
@@ -29,8 +29,8 @@ void ClearMatchingOwnerEntries(u16 mask, u16 tag) {
         {
             u32 clr = ~(1 << i);
             bits &= clr;
-            if (tag == irqOwnerTable[i]) {
-                irqOwnerTable[i] = 0;
+            if (tag == OSi_vramLockId[i]) {
+                OSi_vramLockId[i] = 0;
                 irqOwnerMask &= clr;
             }
         }

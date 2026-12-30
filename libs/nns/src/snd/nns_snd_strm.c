@@ -78,9 +78,9 @@ int SetupSndStrm(SndStrm *s, int fmt, void *buf, u32 size, u32 timer, s32 frames
         u32 ch = s->chan[i];
         data_02214334[ch].addr = (u8 *) buf + s->bufSize * i;
         data_02214334[ch].off = 0;
-        func_02008160(ch, fmt, data_02214334[ch].addr, 1, 0, s->bufSize >> 2, 127, 0, timer << 5, 64);
+        SND_SetupChannelPcm(ch, fmt, data_02214334[ch].addr, 1, 0, s->bufSize >> 2, 127, 0, timer << 5, 64);
     }
-    func_02008098(s->slot, alarmPeriod, alarmPeriod, (void (*)(void *)) func_02037708, s);
+    SND_SetupAlarm(s->slot, alarmPeriod, alarmPeriod, (void (*)(void *)) func_02037708, s);
     NNS_FndAppendListObject(&data_022142e8, s);
     s->fmt = fmt;
     s->frames = frames;
@@ -100,12 +100,12 @@ int SetupSndStrm(SndStrm *s, int fmt, void *buf, u32 size, u32 timer, s32 frames
 }
 
 void StartSndStrm(SndStrm *s) { // start
-    func_0200800c(s->chMask, 0, 1 << s->slot, 0);
+    SND_StartTimer(s->chMask, 0, 1 << s->slot, 0);
     if (s->registered) {
         return;
     }
-    PmPrependPreCallback(&s->cbA);
-    PmAppendPostCallback(&s->cbB);
+    PM_PrependPreSleepCallback(&s->cbA);
+    PM_AppendPostSleepCallback(&s->cbB);
     s->registered = 1;
 }
 
@@ -123,8 +123,8 @@ void SetSndStrmVolume(SndStrm *s, int pos) { // volume of every channel
     for (i = 0; i < s->chCount; i++) {
         s32 v;
         ch = s->chan[i];
-        v = func_02008bec(s->offset + data_02214334[ch].off);
-        func_02008118(1 << ch, v & 0xff, v >> 8);
+        v = SND_CalcChannelVolume(s->offset + data_02214334[ch].off);
+        SND_SetChannelVolume(1 << ch, v & 0xff, v >> 8);
     }
 }
 
@@ -135,23 +135,23 @@ void SetSndStrmChannelVolume(SndStrm *s, int idx, u32 off) { // volume of one ch
     }
     idx = s->chan[idx];
     data_02214334[idx].off = off;
-    v = func_02008bec(s->offset + data_02214334[idx].off);
-    func_02008118(1 << idx, v & 0xff, v >> 8);
+    v = SND_CalcChannelVolume(s->offset + data_02214334[idx].off);
+    SND_SetChannelVolume(1 << idx, v & 0xff, v >> 8);
 }
 
 void func_02037634(SndStrm *s, int idx, u32 v) {
     if (idx > s->chCount - 1) {
         return;
     }
-    func_02008140(1 << s->chan[idx], v, v, 1);
+    SND_SetChannelPan(1 << s->chan[idx], v, v, 1);
 }
 
 void StopSndStrm(SndStrm *s) { // stop
     if (s->registered) {
         u32 tag;
-        func_02008034(s->chMask, 0, 1 << s->slot, 0);
-        PmRemovePreCallback(&s->cbA);
-        PmRemovePostCallback(&s->cbB);
+        SND_StopTimer(s->chMask, 0, 1 << s->slot, 0);
+        PM_DeletePreSleepCallback(&s->cbA);
+        PM_DeletePostSleepCallback(&s->cbB);
         s->registered = 0;
         tag = SND_GetCurrentCommandTag();
         SND_FlushCommand(1);
@@ -191,7 +191,7 @@ void SndStrmPmPreCallback(SndStrm *s) {
     if (!s->registered) {
         return;
     }
-    func_02008034(s->chMask, 0, 1 << s->slot, 0);
+    SND_StopTimer(s->chMask, 0, 1 << s->slot, 0);
     tag = SND_GetCurrentCommandTag();
     SND_FlushCommand(1);
     SND_WaitForCommandProc(tag);
@@ -206,5 +206,5 @@ void SndStrmPmPostCallback(SndStrm *s) {
         RunSndStrmCallback(s, 1);
         OS_RestoreInterrupts(irq);
     }
-    func_0200800c(s->chMask, 0, 1 << s->slot, 0);
+    SND_StartTimer(s->chMask, 0, 1 << s->slot, 0);
 }

@@ -52,7 +52,7 @@ struct FSFile {
 };
 typedef struct { FSArchive *arc; u32 id; u32 pos; u32 is_dir; u32 name_len; char name[0x80]; } FSDirEntry;
 void FS_InitFile(FSFile *f);
-BOOL FS_OpenFileById(FSFile *f, volatile FSFileID id);
+BOOL FS_OpenFileFast(FSFile *f, volatile FSFileID id);
 BOOL FS_CloseFile(FSFile *f);
 int FS_ReadFile(FSFile *f, void *buf, int len);
 BOOL FS_SeekFile(FSFile *f, int offset, int origin);

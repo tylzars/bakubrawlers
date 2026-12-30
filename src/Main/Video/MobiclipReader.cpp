@@ -7,7 +7,7 @@ struct FSFile {
 };
 
 extern "C" {
-int FS_WaitFile(FSFile *);
+int FS_WaitAsync(FSFile *);
 int FS_SeekFile(FSFile *, u32, u32);
 int FS_ReadFile(FSFile *, void *, u32);
 int FS_ReadFileAsync(FSFile *, void *, u32);
@@ -24,7 +24,7 @@ int ReaderInit(Reader *r, FSFile *file) {
 int Reader::Seek(void *addr) {
     u32 pos = (u32) addr;
     if (mAsyncReadPending == 1) {
-        FS_WaitFile(mFile);
+        FS_WaitAsync(mFile);
         mAsyncReadPending = 0;
     }
     if (FS_SeekFile(mFile, pos, 0) == 0) {
@@ -36,7 +36,7 @@ int Reader::Seek(void *addr) {
 
 int Reader::Read(void *dst, u32 size) {
     if (mAsyncReadPending == 1) {
-        FS_WaitFile(mFile);
+        FS_WaitAsync(mFile);
         FS_SeekFile(mFile, mPos, 0);
         mAsyncReadPending = 0;
     }
@@ -66,7 +66,7 @@ int Reader::StartAlignedRead(void *dst, u32 size) {
 
 void Reader::Wait() {
     if (mAsyncReadPending == 1) {
-        FS_WaitFile(mFile);
+        FS_WaitAsync(mFile);
     }
     mAsyncReadPending = 0;
 }

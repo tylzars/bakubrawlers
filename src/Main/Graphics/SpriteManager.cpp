@@ -12,7 +12,7 @@
 
 // SDK matrix helpers (ITCM / main).
 
-// MTX_Perspective
+// MTX_PerspectiveW
 // builds a perspective (frustum) matrix
 
 void UpdateSpriteFade();
@@ -30,23 +30,23 @@ extern "C" void GX_SetBankForSubBG(u32 banks);
 extern "C" void GX_SetBankForSubOBJ(u32 banks);
 extern "C" void GX_SetBankForSubBGExtPltt(u32 banks);
 extern "C" void GX_SetBankForSubOBJExtPltt(u32 banks);
-extern "C" void GX_ResetBankForBG();
-extern "C" void GX_ResetBankForOBJ();
-extern "C" void GX_ResetBankForBGExtPltt();
-extern "C" void GX_ResetBankForOBJExtPltt();
-extern "C" void GX_ResetBankForTex();
-extern "C" void GX_ResetBankForTexPltt();
-extern "C" void GX_ResetBankForSubBG();
-extern "C" void GX_ResetBankForSubOBJ();
-extern "C" void GX_ResetBankForLCDC();
-extern "C" void func_02002dec();
-extern "C" void func_02002e00();
-extern "C" void GX_ResetBankForSubBGExtPltt();
-extern "C" void GX_ResetBankForSubOBJExtPltt();
+extern "C" void GX_DisableBankForBG();
+extern "C" void GX_DisableBankForOBJ();
+extern "C" void GX_DisableBankForBGExtPltt();
+extern "C" void GX_DisableBankForOBJExtPltt();
+extern "C" void GX_DisableBankForTex();
+extern "C" void GX_DisableBankForTexPltt();
+extern "C" void GX_DisableBankForClearImage();
+extern "C" void GX_DisableBankForARM7();
+extern "C" void GX_DisableBankForLCDC();
+extern "C" void GX_DisableBankForSubBG();
+extern "C" void GX_DisableBankForSubOBJ();
+extern "C" void GX_DisableBankForSubBGExtPltt();
+extern "C" void GX_DisableBankForSubOBJExtPltt();
 s32 GetGameHeapHandle();
 extern "C" void InitOSHeapAllocator(void *obj, u32 unk2, s32 heap);
 extern "C" void SetupTexSlots(u32 unk1, u32 unk2);
-extern "C" void SetupPlttLnkMan(u32 unk1, void *buffer, u32 size, u32 unk4);
+extern "C" void NNS_GfdInitLnkPlttVramManager(u32 unk1, void *buffer, u32 size, u32 unk4);
 extern "C" void ResetTexSlots();
 extern "C" void SaveTexSlotRanges(TexSlotRanges *slot);
 extern "C" void RestoreTexSlotRanges(TexSlotRanges *slot);
@@ -276,28 +276,28 @@ void SpriteManager::ResetVram(u32 unk1) {
     if (unk1 != 1) {
         return;
     }
-    GX_ResetBankForBG();
-    GX_ResetBankForOBJ();
-    GX_ResetBankForBGExtPltt();
-    GX_ResetBankForOBJExtPltt();
-    GX_ResetBankForTex();
-    GX_ResetBankForTexPltt();
-    GX_ResetBankForSubBG();
-    func_02002dec();
-    func_02002e00();
-    GX_ResetBankForSubBGExtPltt();
-    GX_ResetBankForSubOBJExtPltt();
-    GX_ResetBankForSubOBJ();
+    GX_DisableBankForBG();
+    GX_DisableBankForOBJ();
+    GX_DisableBankForBGExtPltt();
+    GX_DisableBankForOBJExtPltt();
+    GX_DisableBankForTex();
+    GX_DisableBankForTexPltt();
+    GX_DisableBankForClearImage();
+    GX_DisableBankForSubBG();
+    GX_DisableBankForSubOBJ();
+    GX_DisableBankForSubBGExtPltt();
+    GX_DisableBankForSubOBJExtPltt();
+    GX_DisableBankForARM7();
     GX_SetBankForLCDC(0x1ff);
     MI_DmaFill32(3, (void *) HW_LCDC_VRAM_A, 0, 0xa4000);
     MIi_CpuClear16(0xc0, (void *) HW_OAM, 0x800);
     MI_DmaFill32(3, (void *) HW_BG_PLTT, 0, 0x800);
-    GX_ResetBankForLCDC();
+    GX_DisableBankForLCDC();
 }
 
 void SpriteManager::SetupTexAndPltt(u32 unk1, u32 unk2) {
     SetupTexSlots(unk1, 1);
-    SetupPlttLnkMan(unk2, sBuffer_0220e900, 0x800, 1);
+    NNS_GfdInitLnkPlttVramManager(unk2, sBuffer_0220e900, 0x800, 1);
 }
 
 void SpriteManager::ResetSlots() {

@@ -16,28 +16,28 @@ typedef struct {
 } CartHeader;
 
 CTRDGWork data_020c11a0;
-CartHeader data_020c11c0 __attribute__((aligned(32))); // cache-line aligned for the DMA read
+CartHeader gCartridgeHeaderCopy __attribute__((aligned(32))); // cache-line aligned for the DMA read
 // Work of the cartridge thread: the thread, the pending request and the request buffer.
-CtrdgThread data_020c1280;
+CtrdgThread gCtrdgTaskWork;
 
-void InitCtrdg(void) {
+void CTRDG_Init(void) {
     if (data_020c11a0.init != 0) {
         return;
     }
     data_020c11a0.init = 1;
-    func_02011ab0();
+    CTRDGi_InitCommon();
     data_020c11a0.f0c = 0;
     PXI_Init();
     while (!PXI_IsCallbackReady(0xd, 1)) {
     }
-    PXI_SetFifoRecvCallback(0xd, (void *) func_02012070);
-    func_02011e7c();
+    PXI_SetFifoRecvCallback(0xd, (void *) CTRDGi_CallbackForInitModuleInfo);
+    CTRDGi_InitModuleInfo();
     PXI_SetFifoRecvCallback(0xd, 0);
-    PXI_SetFifoRecvCallback(0xd, (void *) func_0201209c);
+    PXI_SetFifoRecvCallback(0xd, (void *) CTRDGi_PulledOutCallback);
     data_020c11a0.cb = 0;
-    CreateCtrdgTaskThread(&data_020c1280);
-    PXI_SetFifoRecvCallback(0x11, (void *) func_0201210c);
-    func_02011d80(0);
+    CTRDGi_InitTaskThread(&gCtrdgTaskWork);
+    PXI_SetFifoRecvCallback(0x11, (void *) ReceiveCtrdgPxiReply);
+    CTRDG_Enable(0);
 }
 
 typedef struct {
@@ -49,7 +49,7 @@ typedef struct {
 } CartInfo;
 
 // Reads the cartridge header and timing. The boot flag register is read through an absolute symbol (lcf_edits.txt).
-void func_02011e7c(void) {
+void CTRDGi_InitModuleInfo(void) {
     CTRDGLock lock;
     CTRDGTiming timing;
     u32 irq;
@@ -68,19 +68,19 @@ void func_02011e7c(void) {
     irq = OS_SetIrqMask(0x40000);
     ime = *(vu16 *) 0x04000208;
     *(vu16 *) 0x04000208 = 1;
-    LockCtrdg(data_020c1184.id, &lock);
+    CTRDGi_LockByProcessor(gCartridgeWork.id, &lock);
     cart = (EXMEMCNT & 0x8000) >> 15;
-    func_02011c34(&timing);
+    CTRDGi_ChangeLatestAccessCycle(&timing);
     EXMEMCNT &= ~0x8000;
-    DC_InvalidateRange((u8 *) &data_020c11c0 + 0x80, 0x40);
-    MI_DmaCopy16(1, 0x8000080, (u8 *) &data_020c11c0 + 0x80, 0x40);
+    DC_InvalidateRange((u8 *) &gCartridgeHeaderCopy + 0x80, 0x40);
+    MI_DmaCopy16(1, 0x8000080, (u8 *) &gCartridgeHeaderCopy + 0x80, 0x40);
     EXMEMCNT = (EXMEMCNT & ~0x8000) | (cart << 15);
-    func_02011c7c(&timing);
-    UnlockCtrdg(data_020c1184.id, &lock);
+    CTRDGi_RestoreAccessCycle(&timing);
+    CTRDGi_UnlockByProcessor(gCartridgeWork.id, &lock);
     if (*(u8 *) 0x027fff9b == 0 && *(u8 *) 0x027fff9a != 0) {
     } else {
         int i;
-        CartHeader *hdr = &data_020c11c0;
+        CartHeader *hdr = &gCartridgeHeaderCopy;
         CartInfo *dst = (CartInfo *) 0x027ffc30;
         dst->f0 = hdr->fbe;
         i = 0;
@@ -90,13 +90,13 @@ void func_02011e7c(void) {
         }
         dst->f6 = hdr->fb0;
         dst->f8 = hdr->fac;
-        *(u8 *) 0x027fff9b = func_02011b28() != 0;
+        *(u8 *) 0x027fff9b = CTRDG_IsExisting() != 0;
         *(u8 *) 0x027fff9a = 1;
     }
-    MIi_CpuCopy32((void *) 0xffff0020, data_020c11c0.logo, 0x9c);
+    MIi_CpuCopy32((void *) 0xffff0020, gCartridgeHeaderCopy.logo, 0x9c);
     DC_FlushAll();
-    CtrdgFifoSend((((u32) &data_020c11c0 - 0x02000000) >> 5 << 6) | 1);
-    while (data_020c1184.flag != 1) {
+    CTRDGi_SendtoPxi((((u32) &gCartridgeHeaderCopy - 0x02000000) >> 5 << 6) | 1);
+    while (gCartridgeWork.flag != 1) {
         WaitByLoop(1);
     }
     imeold = *(vu16 *) 0x04000208;
@@ -104,15 +104,15 @@ void func_02011e7c(void) {
     OS_SetIrqMask(irq);
 }
 
-void func_02012070(u32 tag, u32 data) {
+void CTRDGi_CallbackForInitModuleInfo(u32 tag, u32 data) {
     if ((data & 0x3f) == 1) {
-        data_020c1184.flag = 1;
+        gCartridgeWork.flag = 1;
         return;
     }
     OS_Terminate();
 }
 
-void func_0201209c(u32 tag, u32 data) {
+void CTRDGi_PulledOutCallback(u32 tag, u32 data) {
     if ((data & 0x3f) == 0x11) {
         u32 r;
         if (data_020c11a0.f0c != 0) {
@@ -123,7 +123,7 @@ void func_0201209c(u32 tag, u32 data) {
             r = data_020c11a0.cb();
         }
         if (r) {
-            func_020120f8();
+            CTRDG_TerminateForPulledOut();
         }
         data_020c11a0.f0c = 1;
         return;
@@ -131,11 +131,11 @@ void func_0201209c(u32 tag, u32 data) {
     OS_Terminate();
 }
 
-void func_020120f8(void) {
-    CtrdgFifoSend(2);
+void CTRDG_TerminateForPulledOut(void) {
+    CTRDGi_SendtoPxi(2);
     OS_Terminate();
 }
 
-void func_0201210c(u32 tag, u32 data) {
+void ReceiveCtrdgPxiReply(u32 tag, u32 data) {
     data_020c11a0.f04 = 0;
 }

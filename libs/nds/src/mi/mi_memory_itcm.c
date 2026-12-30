@@ -56,14 +56,14 @@ L1:
     bx lr
 }
 
-// MI_CpuSend32(src, dst, size): reads size bytes of words from src (advancing)
+// MIi_CpuSend32(src, dst, size): reads size bytes of words from src (advancing)
 // and stores each to the same single word at dst (dst never advances). Ends
 // when the source pointer reaches src+size.
 // Not compiled: reads with `ldmltia r0!, {r2}` (one register, base written back). For `*dst = *s++` the compiler
 // emits a post-indexed `ldr r2, [r0], #4`. In this build's compiled code an ldm/stm writes back a base other than sp
 // only in struct copies and fills, which carry the data in r0-r3 (r0-r1 for a fill) and never use r0 or r1 as the
 // base.
-asm void MI_CpuSend32(const void *src, volatile void *dst, unsigned int size) {
+asm void MIi_CpuSend32(const void *src, volatile void *dst, unsigned int size) {
     add ip, r0, r2
 L1:
     cmp r0, ip

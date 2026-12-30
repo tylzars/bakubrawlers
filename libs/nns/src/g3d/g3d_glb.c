@@ -77,7 +77,7 @@ void InitG3dGlb(void) {
     g[0x260 / 4] = -0x1000;
 }
 void func_02032284(void) {
-    SendFifoCommand(GU[0], (u32 *) &data_02211374_b + 1, 0x3e);
+    NNS_G3dGeBufferOP_N(GU[0], (u32 *) &data_02211374_b + 1, 0x3e);
     GU[0xfc / 4] &= ~1;
     GU[0xfc / 4] &= ~2;
 }
@@ -176,7 +176,7 @@ void *func_02032604(void) { // inverse of the projection matrix (cached)
 }
 void func_02032648(void) { // base matrix = position * base scale, and its inverse
     MTX_Concat43(&data_02211430, &data_022113c0, &data_022114a4);
-    MTX_ApplyScale43(&data_022114a4, &data_022114a4, GU[0xec / 4], GU[0xf0 / 4], GU[0xf4 / 4]);
+    MTX_ScaleApply43(&data_022114a4, &data_022114a4, GU[0xec / 4], GU[0xf0 / 4], GU[0xf4 / 4]);
     MTX_Inverse43(&data_022114a4, &data_022114d4);
 }
 void *func_020326a0(void) {
@@ -198,7 +198,7 @@ void *func_02032710(void) { // combined position and projection matrix (cached)
     if (!(GU[0xfc / 4] & 0x40)) {
         void *a = func_020323b8();
         void *b = func_02032604();
-        MTX_Copy43To44(a, &tmp);
+        MTX_Copy43To44_(a, &tmp);
         MTX_Concat44(b, &tmp, &data_02211574);
         GU[0xfc / 4] |= 0x40;
     }
@@ -374,7 +374,7 @@ void func_02032cc8(MtxFx43 *a, MtxFx33 *b) {
     if (a != 0) {
         while (G3X_GetClipMtx(&buf) != 0) {
         }
-        MTX_Copy44To43(&buf, a);
+        MTX_Copy44To43_(&buf, a);
     }
     if (b != 0) {
         while (G3X_GetVectorMtx(b) != 0) {

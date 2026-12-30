@@ -6,29 +6,29 @@
 // Wireless library (SDK WM) entry points, called only from this file.
 extern "C" u32 func_020108e4(void *callback);
 extern "C" u32 func_02010674(void *buf, void *callback, u32 size);
-extern "C" u32 func_020110c0(void *buf);
-extern "C" u32 func_020106e4(void *callback);
-extern "C" u16 func_02010600();
-extern "C" u16 func_020104dc();
-extern "C" u16 func_0201056c();
-extern "C" u32 func_0201075c(void *callback, void *param);
-extern "C" u16 func_0201042c();
-extern "C" u32 func_0201044c();
+extern "C" u32 WM_EndDataSharing(void *buf);
+extern "C" u32 WM_Reset(void *callback);
+extern "C" u16 WM_GetNextTgid();
+extern "C" u16 WM_GetDispersionBeaconPeriod();
+extern "C" u16 WM_GetDispersionScanPeriod();
+extern "C" u32 WM_SetParentParameter(void *callback, void *param);
+extern "C" u16 WM_GetAllowedChannel();
+extern "C" u32 WM_GetLinkLevel();
 extern "C" u32 func_02010cf8(void *callback, u32 enable);
-extern "C" u32 func_020109e0(void *callback, void *desc, void *ssid, u32 a, u32 b);
-extern "C" u32 func_020108f4(void *callback, void *param);
-extern "C" u32 func_02010d3c(void *callback, u32 a, void *data, u32 size, u32 b, u32 c, u32 d);
-extern "C" u32 func_02010e6c(void *buf, u32 a, u32 b, u32 c, u32 d);
-extern "C" u32 func_02010224(u32 port, void *callback, void *arg);
-extern "C" u32 func_02010c1c(void *callback, void *a, u32 b, void *c, u32 d, u32 e);
-extern "C" u32 func_02011108(void *buf, void *a, void *b);
+extern "C" u32 WM_StartConnectEx(void *callback, void *desc, void *ssid, u32 a, u32 b);
+extern "C" u32 WM_StartScan(void *callback, void *param);
+extern "C" u32 WM_SetMPDataToPortEx(void *callback, u32 a, void *data, u32 size, u32 b, u32 c, u32 d);
+extern "C" u32 WM_StartDataSharing(void *buf, u32 a, u32 b, u32 c, u32 d);
+extern "C" u32 WM_SetPortCallback(u32 port, void *callback, void *arg);
+extern "C" u32 WM_StartMP(void *callback, void *a, u32 b, void *c, u32 d, u32 e);
+extern "C" u32 WM_StepDataSharing(void *buf, void *a, void *b);
 extern "C" u32 func_02011a64(void *callback, u32 arg);
-extern "C" u8 *func_02011968(void *buf, void *a, u32 index);
-extern "C" u32 func_020119ec(void *callback, u32 a, u32 b, u32 channel, u32 c);
+extern "C" u8 *WM_GetSharedDataAddress(void *buf, void *a, u32 index);
+extern "C" u32 WM_MeasureChannel(void *callback, u32 a, u32 b, u32 channel, u32 c);
 extern "C" void DC_InvalidateRange(void *p, u32 size);
 extern "C" void MI_CpuCopy8(const void *src, void *dst, u32 size);
 extern "C" void MIi_CpuCopy32(const void *src, void *dst, u32 size);
-extern "C" u32 func_0201071c(void *callback);
+extern "C" u32 WM_End(void *callback);
 
 // Parameters of the scan (the wireless library's WMScanParam).
 struct WmScanParam {
@@ -90,7 +90,7 @@ static u8 sEntryBuffer[0xc0] ALIGN32;
 static u8 data_0220f860[0x1c0] ALIGN32;
 static u8 sRecvBlocks[0x200] ALIGN32;
 static u8 sExchangeBuffer[0x820] ALIGN32;
-// The wireless library's work buffer (func_02010674 -> func_0200f8e8), cleared as a whole by
+// The wireless library's work buffer (func_02010674 -> WM_Init), cleared as a whole by
 // the library (wm_base.c).
 static u8 sWmWork[0xf00] ALIGN32;
 #define SCAN_ENTRY ((WmEntry *) sEntryBuffer)
@@ -363,16 +363,16 @@ void WirelessManager::RequestStart() {
 
 void WirelessManager::RequestStop() {
     mCallStatus = WM_CALL_PENDING;
-    func_0201071c((void *) StopCallback);
+    WM_End((void *) StopCallback);
 }
 
 void WirelessManager::func_0202e544() {
     mCallStatus = WM_CALL_PENDING;
     if (mExchangeStarted != 0) {
-        func_020110c0(sExchangeBuffer);
+        WM_EndDataSharing(sExchangeBuffer);
         mExchangeStarted = 0;
     }
-    if (func_020106e4((void *) func_0202dd60) != 2) {
+    if (WM_Reset((void *) func_0202dd60) != 2) {
         mCallStatus = WM_CALL_FAILED;
     }
 }
@@ -380,16 +380,16 @@ void WirelessManager::func_0202e544() {
 void WirelessManager::RequestParent() {
     MIi_CpuCopy32(&sDefaultParentParam, sParentParam, 0x40);
     PARENT_PARAM->mMaxJoinedCount = mMaxJoinedCount;
-    PARENT_PARAM->mUnk_0c = func_02010600();
+    PARENT_PARAM->mUnk_0c = WM_GetNextTgid();
     PARENT_PARAM->mChannel = mParentChannel;
-    PARENT_PARAM->mUnk_18 = func_020104dc();
+    PARENT_PARAM->mUnk_18 = WM_GetDispersionBeaconPeriod();
     mJoinedCount = 0;
-    func_0201075c((void *) ParentParamCallback, sParentParam);
+    WM_SetParentParameter((void *) ParentParamCallback, sParentParam);
     mCallStatus = WM_CALL_PENDING;
 }
 
 void WirelessManager::TestNextChannel() {
-    u32 mask = func_0201042c();
+    u32 mask = WM_GetAllowedChannel();
     if (mask == 0x8000) {
         mCallStatus = WM_CALL_FAILED;
         return;
@@ -401,7 +401,7 @@ void WirelessManager::TestNextChannel() {
     do {
         mTestedChannel++;
         if (mask & (1 << (mTestedChannel - 1))) {
-            if (func_020119ec((void *) TestChannelCallback, 3, 0x11, mTestedChannel, 0x1e) == 2) {
+            if (WM_MeasureChannel((void *) TestChannelCallback, 3, 0x11, mTestedChannel, 0x1e) == 2) {
                 mCallStatus = WM_CALL_PENDING;
                 break;
             }
@@ -424,7 +424,7 @@ void WirelessManager::StartChannelTest() {
 void WirelessManager::SetupScanParam() {
     sScanParam.mBuffer = SCAN_ENTRY;
     sScanParam.mChannel = sDefaultParentParam.mChannel;
-    sScanParam.mUnk_06 = func_0201056c();
+    sScanParam.mUnk_06 = WM_GetDispersionScanPeriod();
     sScanParam.mBssid[0] = 0xff;
     sScanParam.mBssid[1] = 0xff;
     sScanParam.mBssid[2] = 0xff;
@@ -434,7 +434,7 @@ void WirelessManager::SetupScanParam() {
 }
 
 void WirelessManager::SelectNextScanChannel() {
-    u16 mask = func_0201042c();
+    u16 mask = WM_GetAllowedChannel();
     if (mask == 0) {
         return;
     }
@@ -455,7 +455,7 @@ void WirelessManager::SelectNextScanChannel() {
 }
 
 void WirelessManager::RequestScan() {
-    if (func_020108f4((void *) ScanCallback, &sScanParam) != 2) {
+    if (WM_StartScan((void *) ScanCallback, &sScanParam) != 2) {
         mCallStatus = WM_CALL_FAILED;
     } else {
         mCallStatus = WM_CALL_SCAN_REQUESTED;
@@ -464,7 +464,7 @@ void WirelessManager::RequestScan() {
 
 void WirelessManager::Join(u32 unk1) {
     MI_CpuCopy8(&mScanSnapshot[unk1], sEntryBuffer, 0xc0);
-    if (func_020109e0((void *) JoinCallback, sEntryBuffer, mJoinData, 1, 0) != 2) {
+    if (WM_StartConnectEx((void *) JoinCallback, sEntryBuffer, mJoinData, 1, 0) != 2) {
         mCallStatus = WM_CALL_FAILED;
     } else {
         mCallStatus = WM_CALL_PENDING;
@@ -534,11 +534,11 @@ void WirelessManager::UpdateScanResultTimers() {
 }
 
 void WirelessManager::SetRecvCallback() {
-    func_02010224(0xc, (void *) RecvCallback, 0);
+    WM_SetPortCallback(0xc, (void *) RecvCallback, 0);
 }
 
 void WirelessManager::func_0202ea34() {
-    func_02010c1c((void *) func_0202e288, data_0220f860, 0x1c0, data_0220f700, 0xa0, 1);
+    WM_StartMP((void *) func_0202e288, data_0220f860, 0x1c0, data_0220f700, 0xa0, 1);
     mCallStatus = WM_CALL_PENDING;
 }
 
@@ -555,7 +555,7 @@ void WirelessManager::SendNext() {
 }
 
 u32 WirelessManager::Send(void *unk1, u32 unk2) {
-    if (func_02010d3c((void *) SendCallback, 0, unk1, unk2, 0xffff, 0xc, 2) == 2) {
+    if (WM_SetMPDataToPortEx((void *) SendCallback, 0, unk1, unk2, 0xffff, 0xc, 2) == 2) {
         return 1;
     }
     mSendIdle = 1;
@@ -565,14 +565,14 @@ u32 WirelessManager::Send(void *unk1, u32 unk2) {
 void WirelessManager::StartExchange() {
     u32 two = 0xf;
     u32 one = 0xd;
-    if (func_02010e6c(sExchangeBuffer, one, two, 0x20, 1) == 0) {
+    if (WM_StartDataSharing(sExchangeBuffer, one, two, 0x20, 1) == 0) {
         mExchangeStarted = 1;
     }
     mExchangeTimer = 0x708;
 }
 
 void WirelessManager::UpdateExchange() {
-    switch (func_02011108(sExchangeBuffer, sSendBlock, sRecvBlocks)) {
+    switch (WM_StepDataSharing(sExchangeBuffer, sSendBlock, sRecvBlocks)) {
         case 0:
             mHasNewRecvBlocks = 1;
             break;
@@ -748,14 +748,14 @@ u8 *WirelessManager::GetRecvBlock(u32 unk1) {
     if (mPaused != 0) {
         return 0;
     }
-    return func_02011968(sExchangeBuffer, sRecvBlocks, unk1);
+    return WM_GetSharedDataAddress(sExchangeBuffer, sRecvBlocks, unk1);
 }
 
 u32 WirelessManager::GetRecvBlockCount() {
     u8 count = 0;
     u8 i = 0;
     do {
-        if (func_02011968(sExchangeBuffer, sRecvBlocks, i) != 0) {
+        if (WM_GetSharedDataAddress(sExchangeBuffer, sRecvBlocks, i) != 0) {
             count++;
         }
         i++;
@@ -801,19 +801,19 @@ void WirelessManager::Update() {
             }
             break;
         case 2:
-            mUnk_124d = func_0201044c();
+            mUnk_124d = WM_GetLinkLevel();
             if (mCallStatus == WM_CALL_DONE) {
                 StartChannelTest();
             }
             break;
         case 3:
-            mUnk_124d = func_0201044c();
+            mUnk_124d = WM_GetLinkLevel();
             if (mCallStatus == WM_CALL_DONE) {
                 RequestParent();
             }
             break;
         case 4:
-            mUnk_124d = func_0201044c();
+            mUnk_124d = WM_GetLinkLevel();
             switch (mCallStatus) {
                 case WM_CALL_DONE:
                     SetupScanParam();
@@ -824,13 +824,13 @@ void WirelessManager::Update() {
             }
             break;
         case 5:
-            mUnk_124d = func_0201044c();
+            mUnk_124d = WM_GetLinkLevel();
             if (mCallStatus == WM_CALL_DONE) {
                 Join(mJoinIndex);
             }
             break;
         case 6:
-            mUnk_124d = func_0201044c();
+            mUnk_124d = WM_GetLinkLevel();
             if (mPaused != 0) {
                 mHasNewRecvBlocks = 1;
                 break;
@@ -839,7 +839,7 @@ void WirelessManager::Update() {
             SendNext();
             break;
         case 7:
-            mUnk_124d = func_0201044c();
+            mUnk_124d = WM_GetLinkLevel();
             if (mPaused != 0) {
                 mHasNewRecvBlocks = 1;
                 break;
@@ -848,7 +848,7 @@ void WirelessManager::Update() {
             SendNext();
             break;
         case 9:
-            mUnk_124d = func_0201044c();
+            mUnk_124d = WM_GetLinkLevel();
             mCallStatus = WM_CALL_STOPPED;
             break;
     }

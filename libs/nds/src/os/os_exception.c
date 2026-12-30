@@ -8,7 +8,7 @@ struct {
     u32 unk08;
 } exceptionState;
 
-char data_020bdf98[128];
+char OSi_ExContext[128];
 
 void OS_InitException(void) {
     u32 buf = *(vu32 *) 0x27ffd9c;
@@ -25,12 +25,12 @@ void OS_InitException(void) {
     exceptionState.unk08 = 0;
 }
 
-extern char data_020bdf98[];
-extern void func_02006978(void);
-extern void func_0200698c(void);
-extern void func_02006a1c(void);
-extern void func_02006840(void);
-extern void func_02006850(void);
+extern char OSi_ExContext[];
+extern void OSi_GetAndDisplayContext(void);
+extern void OSi_SetExContext(void);
+extern void OSi_DisplayExContext(void);
+extern void OS_EnableProtectionUnit(void);
+extern void OS_DisableProtectionUnit(void);
 
 // OSi_ExceptionHandler: entry for processor exceptions (abort or undefined
 // instruction). If the first word of exceptionState is non-zero (the
@@ -39,7 +39,7 @@ extern void func_02006850(void);
 // are pushed onto a small stack going down, r0 is set to the
 // entry sp's low bit, and sp is moved to that stack. The mode bits of CPSR are
 // tested: for modes 0x17 and 0x1b (abort/undefined) the context capture is run
-// (func_02006978). Afterwards the code loops forever whether or not the first
+// (OSi_GetAndDisplayContext). Afterwards the code loops forever whether or not the first
 // word is non-zero; the trailing restore of r0-r3, sp (through ip) and lr and
 // the return are never reached.
 // Not compiled: reads the processor mode from CPSR with mrs, which C has no expression for. It also calls the hook
@@ -67,12 +67,12 @@ Lnojump:
     and r1, r1, #0x1f
     teq r1, #0x17               // abort mode
     bne Ltry2
-    bl func_02006978
+    bl OSi_GetAndDisplayContext
     b Ldone
 Ltry2:
     teq r1, #0x1b               // undefined-instruction mode
     bne Ldone
-    bl func_02006978
+    bl OSi_GetAndDisplayContext
 Ldone:
     ldr ip, =exceptionState
     ldr ip, [ip]
@@ -89,22 +89,22 @@ Lnop:
 }
 // clang-format on
 
-// func_02006978: saves r0 and lr, runs the register capture (func_0200698c)
-// and the hook launcher (func_02006a1c), then returns.
+// OSi_GetAndDisplayContext: saves r0 and lr, runs the register capture (OSi_SetExContext)
+// and the hook launcher (OSi_DisplayExContext), then returns.
 // Not compiled: part of the exception handler's register interface. It passes ip, the exception frame address that
-// func_0200698c reads, through unchanged, and saves r0 with lr.
+// OSi_SetExContext reads, through unchanged, and saves r0 with lr.
 // clang-format off
-asm void func_02006978(void) {
+asm void OSi_GetAndDisplayContext(void) {
     stmfd sp!, {r0, lr}
-    bl func_0200698c
-    bl func_02006a1c
+    bl OSi_SetExContext
+    bl OSi_DisplayExContext
     ldmfd sp!, {r0, lr}
     bx lr
 }
 // clang-format on
 
-// func_0200698c: captures the faulting context into the block at
-// data_020bdf98. r0 is the entry sp's low bit as set by the handler, ip
+// OSi_SetExContext: captures the faulting context into the block at
+// OSi_ExContext. r0 is the entry sp's low bit as set by the handler, ip
 // points at the pushed exception frame { r0, r1, r2, r3, sp, lr }. Stores CPSR (+0x74), r0 (+0x6c),
 // the pushed r0-r3 (+4..+0x10), r4-r11 (+0x14), the frame address (+0x70), then
 // reads four words from the address in the frame's fifth word with bit 0
@@ -115,8 +115,8 @@ asm void func_02006978(void) {
 // Not compiled: reads CPSR and SPSR with mrs and changes mode with msr, which C has no expression for. It also takes
 // the exception frame address in ip.
 // clang-format off
-asm void func_0200698c(void) {
-    ldr r1, =data_020bdf98
+asm void OSi_SetExContext(void) {
+    ldr r1, =OSi_ExContext
     mrs r2, cpsr
     str r2, [r1, #0x74]
     str r0, [r1, #0x6c]
@@ -154,18 +154,18 @@ asm void func_0200698c(void) {
 }
 // clang-format on
 
-// func_02006a1c: if the third word of exceptionState is non-zero, calls it
+// OSi_DisplayExContext: if the third word of exceptionState is non-zero, calls it
 // in system mode with IRQ masked (CPSR 0x9f): switches mode but keeps the
 // caller's stack, pushes system mode's own sp and the caller's CPSR there,
-// calls func_02006840, then jumps to the function in the third word with r0 =
-// data_020bdf98 and r1 = the second word, lr preset to the following
-// 'bl func_02006850' instruction (its address is held as a constant).
-// After that function returns, calls func_02006850, restores system mode's sp
+// calls OS_EnableProtectionUnit, then jumps to the function in the third word with r0 =
+// OSi_ExContext and r1 = the second word, lr preset to the following
+// 'bl OS_DisableProtectionUnit' instruction (its address is held as a constant).
+// After that function returns, calls OS_DisableProtectionUnit, restores system mode's sp
 // and the caller's CPSR and returns.
 // Not compiled: reads CPSR with mrs and changes mode with msr, which C has no expression for. It also calls the hook
-// with lr preset to the address of its own following `bl func_02006850`.
+// with lr preset to the address of its own following `bl OS_DisableProtectionUnit`.
 // clang-format off
-asm void func_02006a1c(void) {
+asm void OSi_DisplayExContext(void) {
     stmfd sp!, {r3, lr}
     ldr r0, =exceptionState
     ldr r0, [r0, #8]
@@ -178,15 +178,15 @@ asm void func_02006a1c(void) {
     mov r1, sp
     mov sp, r0
     stmfd sp!, {r1, r2}
-    bl func_02006840
-    ldr r0, =data_020bdf98
+    bl OS_EnableProtectionUnit
+    ldr r0, =OSi_ExContext
     ldr r1, =exceptionState+4
     ldr r1, [r1, #0]
     ldr ip, =exceptionState+8
     ldr ip, [ip, #0]
     ldr lr, =0x2006a6c
     bx ip
-    bl func_02006850
+    bl OS_DisableProtectionUnit
     ldmfd sp!, {r1, r2}
     mov sp, r1
     msr cpsr_fsxc, r2

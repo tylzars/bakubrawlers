@@ -607,7 +607,7 @@ int OpenWavStrmFromFile(WavStrm *s, u32 id) { // open from file
         return 0;
     }
     GetCurrentArcFileId(&fid);
-    if (FS_OpenFileById(&s->file, fid) == 0) {
+    if (FS_OpenFileFast(&s->file, fid) == 0) {
         return 0;
     }
     s->dataBase = GetFatEntryOffset(id);

@@ -15,7 +15,7 @@ int ReserveChannels(u32 mask) {
     if (mask & data_02213a00.reservedMask) {
         return 0;
     }
-    func_020080d8(mask, 0);
+    SND_LockChannel(mask, 0);
     data_02213a00.reservedMask |= mask;
     return 1;
 }
@@ -24,7 +24,7 @@ void UnreserveChannels(u32 mask) {
     if (mask == 0) {
         return;
     }
-    func_020080f8(mask, 0);
+    SND_UnlockChannel(mask, 0);
     data_02213a00.reservedMask &= ~mask;
 }
 

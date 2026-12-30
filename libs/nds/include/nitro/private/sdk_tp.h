@@ -74,10 +74,10 @@ typedef struct {
     void *cbArg;         // 0x24
     u16 *resultPtr;      // 0x28
 } PMWork;
-void PmPrependPreCallback(PMCallbackInfo *node);
-void PmAppendPostCallback(PMCallbackInfo *node);
-void PmRemovePreCallback(PMCallbackInfo *node);
-void PmRemovePostCallback(PMCallbackInfo *node);
+void PM_PrependPreSleepCallback(PMCallbackInfo *node);
+void PM_AppendPostSleepCallback(PMCallbackInfo *node);
+void PM_DeletePreSleepCallback(PMCallbackInfo *node);
+void PM_DeletePostSleepCallback(PMCallbackInfo *node);
 extern PMWork pmWork;    // pmWork
 extern void (*pmWaitFunc)(void); // pmWaitFunc
 

@@ -131,31 +131,31 @@ void ClearMatchingFatEntryCache(void *p, SndArc *x, u32 id) {
 
 void func_02038d34(void *p, u32 size, SndArc *x, u32 id) {
     ClearMatchingFatEntryCache(p, x, id);
-    func_020081ac(p, (u8 *) p + size);
+    SND_InvalidateSeqData(p, (u8 *) p + size);
 }
 
 void BankFileFreeCallback(void *p, u32 size, SndArc *x, u32 id) {
     ClearMatchingFatEntryCache(p, x, id);
-    func_020081cc(p, (u8 *) p + size);
-    UnlinkBankFromWaveArcs(p);
+    SND_InvalidateBankData(p, (u8 *) p + size);
+    SND_DestroyBank(p);
 }
 
 void WaveArcFileFreeCallback(void *p, u32 size, SndArc *x, u32 id) {
     ClearMatchingFatEntryCache(p, x, id);
-    func_020081ec(p, (u8 *) p + size);
-    ClearWaveArcLinks(p);
+    SND_InvalidateWaveData(p, (u8 *) p + size);
+    SND_DestroyWaveArc(p);
 }
 
 void SplitWaveArcFreeCallback(void *p, u32 size, SndArc *x, u32 id) {
     ClearMatchingFatEntryCache(p, x, id);
-    ClearWaveArcLinks(p);
+    SND_DestroyWaveArc(p);
 }
 
 void WaveArcEntryFreeCallback(void *p, u32 size, SNDWaveArc *wave, u32 idx) {   // free callback for a single wave
-    if (p == GetWaveArcEntry(wave, idx)) {
-        SetWaveArcEntry(wave, idx, 0);
+    if (p == SND_GetWaveDataAddress(wave, idx)) {
+        SND_SetWaveDataAddress(wave, idx, 0);
     }
-    func_020081ec(p, (u8 *) p + size);
+    SND_InvalidateWaveData(p, (u8 *) p + size);
 }
 
 int LoadWaveArcEntry(SNDWaveArc *wave, u32 idx, u32 file, SndHeap *heap) {   // load wave `idx` of a wave archive
@@ -163,10 +163,10 @@ int LoadWaveArcEntry(SNDWaveArc *wave, u32 idx, u32 file, SndHeap *heap) {   // 
     u32 *ent;
     u32 size, start, end, last;
     u8 *blk;
-    if (GetWaveArcEntry(wave, idx) != 0) {
+    if (SND_GetWaveDataAddress(wave, idx) != 0) {
         return 1;
     }
-    last = GetWaveArcEntryCount(wave);
+    last = SND_GetWaveDataCount(wave);
     ent = w + (w[0x38 / 4] + idx);
     start = ent[0x3c / 4];
     end = idx < last - 1 ? ent[0x40 / 4] : w[2];
@@ -182,7 +182,7 @@ int LoadWaveArcEntry(SNDWaveArc *wave, u32 idx, u32 file, SndHeap *heap) {   // 
         return 0;
     }
     DC_StoreRange(blk, size);
-    SetWaveArcEntry(wave, idx, (u32) blk);
+    SND_SetWaveDataAddress(wave, idx, (u32) blk);
     return 1;
 }
 
@@ -190,12 +190,12 @@ int LoadBankWaveArcEntries(SNDWaveArc *wave, SNDBank *bank, int idx, u32 file, S
     SNDInstData ent;
     SNDInstPos it1;
     SNDInstPos it0;
-    ClearInstPos(&it0);
+    SND_GetFirstInstDataPos(&it0);
     it1 = it0;
     if (bank == 0) {
         return 0;
     }
-    while (GetNextInstData(bank, &ent, &it1) != 0) {
+    while (SND_GetNextInstData(bank, &ent, &it1) != 0) {
         if (ent.type == 1 && idx == ent.b) {
             if (LoadWaveArcEntry(wave, ent.a, file, heap) == 0) {
                 return 0;

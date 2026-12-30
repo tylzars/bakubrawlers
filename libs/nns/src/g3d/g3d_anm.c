@@ -483,17 +483,17 @@ void func_02034344(u32 *out, u8 *obj, u32 idx) {   // node visibility bit at the
 void func_0203437c(u32 *m) {   // send the pending matrix commands (mode without scale)
     if (!(m[0] & 4)) {
         if (!(m[0] & 2)) {
-            SendFifoCommand(0x19, &m[10], 12);
+            NNS_G3dGeBufferOP_N(0x19, &m[10], 12);
         } else {
-            SendFifoCommand(0x1c, &m[19], 3);
+            NNS_G3dGeBufferOP_N(0x1c, &m[19], 3);
         }
     } else {
         if (!(m[0] & 2)) {
-            SendFifoCommand(0x1a, &m[10], 9);
+            NNS_G3dGeBufferOP_N(0x1a, &m[10], 9);
         }
     }
     if (!(m[0] & 1)) {
-        SendFifoCommand(0x1b, &m[1], 3);
+        NNS_G3dGeBufferOP_N(0x1b, &m[1], 3);
     }
 }
 void func_020343f8(u32 *m, s32 *v, u8 *unused, u32 flags) {   // set the translation of a node transform
@@ -513,24 +513,24 @@ void func_02034438(u32 *m) {   // send the pending matrix commands (with deferre
     }
     if ((m[0] & 0x20) && !(m[0] & 8)) {
         if (scale) {
-            SendFifoCommand(0x1c, &m[19], 3);
+            NNS_G3dGeBufferOP_N(0x1c, &m[19], 3);
             scale = 0;
         }
-        SendFifoCommand(0x1b, &m[4], 3);
+        NNS_G3dGeBufferOP_N(0x1b, &m[4], 3);
     }
     if (!(m[0] & 2)) {
         if (scale) {
-            SendFifoCommand(0x19, &m[10], 12);
+            NNS_G3dGeBufferOP_N(0x19, &m[10], 12);
         } else {
-            SendFifoCommand(0x1a, &m[10], 9);
+            NNS_G3dGeBufferOP_N(0x1a, &m[10], 9);
         }
     } else {
         if (scale) {
-            SendFifoCommand(0x1c, &m[19], 3);
+            NNS_G3dGeBufferOP_N(0x1c, &m[19], 3);
         }
     }
     if (!(m[0] & 1)) {
-        SendFifoCommand(0x1b, &m[1], 3);
+        NNS_G3dGeBufferOP_N(0x1b, &m[1], 3);
     }
 }
 typedef struct {
@@ -727,14 +727,14 @@ void func_02034ae8(u32 *m) {   // load the texture matrix built from a texture S
         t.mtx[5] = FxMul(m[13], t.mtx[5]);
         t.mtx[13] = FxMul(m[13], t.mtx[13]);
     }
-    SendFifoCommand(t.cmd, (u32 *) &t + 1, 0x12);
+    NNS_G3dGeBufferOP_N(t.cmd, (u32 *) &t + 1, 0x12);
 }
 void func_02034c30(u32 *m) {   // send the pending matrix commands (rotation / scale in one go)
     BOOL scale = 0;
     u32 deferred = m[0] & 0x18;
     s32 v[3];
     if (deferred == 0) {
-        SendFifoCommand(0x1b, &m[7], 3);
+        NNS_G3dGeBufferOP_N(0x1b, &m[7], 3);
     }
     if (!(m[0] & 4)) {
         if (deferred != 0) {
@@ -743,25 +743,25 @@ void func_02034c30(u32 *m) {   // send the pending matrix commands (rotation / s
             v[0] = FxMul(m[19], m[4]);
             v[1] = FxMul(m[20], m[5]);
             v[2] = FxMul(m[21], m[6]);
-            SendFifoCommand(0x1c, v, 3);
+            NNS_G3dGeBufferOP_N(0x1c, v, 3);
         }
     }
     if (!(m[0] & 2)) {
         if (scale) {
-            SendFifoCommand(0x19, &m[10], 12);
+            NNS_G3dGeBufferOP_N(0x19, &m[10], 12);
         } else {
-            SendFifoCommand(0x1a, &m[10], 9);
+            NNS_G3dGeBufferOP_N(0x1a, &m[10], 9);
         }
     } else {
         if (scale) {
-            SendFifoCommand(0x1c, &m[19], 3);
+            NNS_G3dGeBufferOP_N(0x1c, &m[19], 3);
         }
     }
     if (deferred == 0) {
-        SendFifoCommand(0x1b, &m[4], 3);
+        NNS_G3dGeBufferOP_N(0x1b, &m[4], 3);
     }
     if (!(m[0] & 1)) {
-        SendFifoCommand(0x1b, &m[1], 3);
+        NNS_G3dGeBufferOP_N(0x1b, &m[1], 3);
     }
 }
 

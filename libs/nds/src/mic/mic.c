@@ -105,7 +105,7 @@ u32 MIC_StopAutoSampling(void) {
     return micWork.result;
 }
 
-u32 func_0200c9ac(void) {
+u32 MIC_GetLastSamplingAddress(void) {
     return *(vu32 *) 0x027fff90;
 }
 

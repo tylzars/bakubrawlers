@@ -1,12 +1,12 @@
 // Mobiclip video wrapper
 #include "Video/MobiclipPlayer.hpp"
 
-extern "C" void func_02000b9c(u32 a);
+extern "C" void OSi_ReferSymbol(u32 a);
 extern "C" int ReaderInit(Reader *r, u32 a);
 int MobiclipInit(Player *p, Reader *r, u32 a);
 
 int MobiclipInit(Player *p, Reader *r, u32 a) {
-    func_02000b9c(0x2000bdc);
+    OSi_ReferSymbol(0x2000bdc);
     return PlayerInit(p, r, a);
 }
 

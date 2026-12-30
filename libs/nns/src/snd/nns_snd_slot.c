@@ -8,9 +8,9 @@ extern NNSFndList data_02213a0c;
 
 void func_02037090(SndSound *s) {   // stop a sound and release its slot
     if (s->status == 2) {
-        func_02007f98(s->channel, -723);
+        SND_SetPlayerVolume(s->channel, -723);
     }
-    func_02007f30(s->channel);
+    SND_StopSeq(s->channel);
     ReleaseSound(s);
 }
 

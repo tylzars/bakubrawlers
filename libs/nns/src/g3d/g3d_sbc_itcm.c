@@ -204,7 +204,7 @@ void func_01ffb26c(Rs *rs, u32 op) {
     if (!(rs->flag & 0x200) && (rs->flag & 1)) {
         arg = rs->cmd[1];
         if (!(rs->flag & 0x100)) {
-            SendFifoCommand(0x14, &arg, 1);
+            NNS_G3dGeBufferOP_N(0x14, &arg, 1);
         }
     }
     rs->cmd += 2;
@@ -319,7 +319,7 @@ done:
         cmd[4] = 0x2b2a;
         cmd[5] = cur->texParam;
         cmd[6] = cur->plttBase;
-        SendFifoCommand(cmd[0], &cmd[1], 6);
+        NNS_G3dGeBufferOP_N(cmd[0], &cmd[1], 6);
         if (cur->flag & 0x18) {
             ((void (*)(MatSt *)) rs->cbF0)(cur);
         }
@@ -405,7 +405,7 @@ void func_01ffb7f8(Rs *rs, u32 op) {
             len++;
             if (!(rs->flag & 0x100)) {
                 arg = rs->cmd[4];
-                SendFifoCommand(0x14, &arg, 1);
+                NNS_G3dGeBufferOP_N(0x14, &arg, 1);
             }
         }
         rs->cmd += len;
@@ -419,7 +419,7 @@ void func_01ffb7f8(Rs *rs, u32 op) {
         }
         len++;
         if (!(rs->flag & 0x100)) {
-            SendFifoCommand(0x14, &arg2, 1);
+            NNS_G3dGeBufferOP_N(0x14, &arg2, 1);
         }
     }
     s = (NodeSt *) rs->nodeStore;
@@ -497,7 +497,7 @@ emit:
         len++;
         if (skip == 0 && !(rs->flag & 0x100)) {
             arg3 = rs->cmd[4];
-            SendFifoCommand(0x13, &arg3, 1);
+            NNS_G3dGeBufferOP_N(0x13, &arg3, 1);
         }
     }
     rs->cmd += len;
@@ -531,7 +531,7 @@ void func_01ffbbac(Rs *rs, u32 op) {
             } else {
                 arg2 = rs->cmd[3];
             }
-            SendFifoCommand(0x14, &arg2, 1);
+            NNS_G3dGeBufferOP_N(0x14, &arg2, 1);
         }
     }
     if (!(rs->flag & 0x100)) {
@@ -543,10 +543,10 @@ void func_01ffbbac(Rs *rs, u32 op) {
         }
         g = data_02211374[0xfc / 4];
         if (g & 1) {
-            MTX_Copy43To44(func_020326a0(), &t1);
+            MTX_Copy43To44_(func_020326a0(), &t1);
             MTX_Concat44(&clip, &t1, &clip);
         } else if (g & 2) {
-            MTX_Copy43To44(&data_022113c0, &t2);
+            MTX_Copy43To44_(&data_022113c0, &t2);
             MTX_Concat44(&clip, &t2, &clip);
         }
         v0[0] = clip._[12];
@@ -558,25 +558,25 @@ void func_01ffbbac(Rs *rs, u32 op) {
         g = data_02211374[0xfc / 4];
         if (g & 1) {
             GXFIFO = 0x171012;
-            MI_CpuSend32(&data_01ffae10[0].pop, (void *) 0x04000400, 8);
-            MI_CpuSend32(func_020326d8(), (void *) 0x04000400, 0x30);
+            MIi_CpuSend32(&data_01ffae10[0].pop, (void *) 0x04000400, 8);
+            MIi_CpuSend32(func_020326d8(), (void *) 0x04000400, 0x30);
             GXFIFO = 0x1b19;
-            MI_CpuSend32(data_01ffae10[0].mtx, (void *) 0x04000400, 0x3c);
+            MIi_CpuSend32(data_01ffae10[0].mtx, (void *) 0x04000400, 0x3c);
         } else if (g & 2) {
             GXFIFO = 0x171012;
-            MI_CpuSend32(&data_01ffae10[0].pop, (void *) 0x04000400, 8);
-            MI_CpuSend32(func_020323b8(), (void *) 0x04000400, 0x30);
+            MIi_CpuSend32(&data_01ffae10[0].pop, (void *) 0x04000400, 8);
+            MIi_CpuSend32(func_020323b8(), (void *) 0x04000400, 0x30);
             GXFIFO = 0x1b19;
-            MI_CpuSend32(data_01ffae10[0].mtx, (void *) 0x04000400, 0x3c);
+            MIi_CpuSend32(data_01ffae10[0].mtx, (void *) 0x04000400, 0x3c);
         } else {
-            MI_CpuSend32(&data_01ffae10[0], (void *) 0x04000400, 0x48);
+            MIi_CpuSend32(&data_01ffae10[0], (void *) 0x04000400, 0x48);
         }
     }
     if (op == 0x20 || op == 0x60) {
         len++;
         if (!(rs->flag & 0x100)) {
             arg3 = rs->cmd[2];
-            SendFifoCommand(0x13, &arg3, 1);
+            NNS_G3dGeBufferOP_N(0x13, &arg3, 1);
         }
     }
     rs->cmd += len;
@@ -611,7 +611,7 @@ void func_01ffbe2c(Rs *rs, u32 op) {
             } else {
                 arg2 = rs->cmd[3];
             }
-            SendFifoCommand(0x14, &arg2, 1);
+            NNS_G3dGeBufferOP_N(0x14, &arg2, 1);
         }
     }
     if (!(rs->flag & 0x100)) {
@@ -623,10 +623,10 @@ void func_01ffbe2c(Rs *rs, u32 op) {
         }
         g = data_02211374[0xfc / 4];
         if (g & 1) {
-            MTX_Copy43To44(func_020326a0(), &t1);
+            MTX_Copy43To44_(func_020326a0(), &t1);
             MTX_Concat44(&clip, &t1, &clip);
         } else if (g & 2) {
-            MTX_Copy43To44(&data_022113c0, &t2);
+            MTX_Copy43To44_(&data_022113c0, &t2);
             MTX_Concat44(&clip, &t2, &clip);
         }
         v0[0] = clip._[12];
@@ -647,25 +647,25 @@ void func_01ffbe2c(Rs *rs, u32 op) {
         g = data_02211374[0xfc / 4];
         if (g & 1) {
             GXFIFO = 0x171012;
-            MI_CpuSend32(&data_01ffae10[1].pop, (void *) 0x04000400, 8);
-            MI_CpuSend32(func_020326d8(), (void *) 0x04000400, 0x30);
+            MIi_CpuSend32(&data_01ffae10[1].pop, (void *) 0x04000400, 8);
+            MIi_CpuSend32(func_020326d8(), (void *) 0x04000400, 0x30);
             GXFIFO = 0x1b19;
-            MI_CpuSend32(data_01ffae10[1].mtx, (void *) 0x04000400, 0x3c);
+            MIi_CpuSend32(data_01ffae10[1].mtx, (void *) 0x04000400, 0x3c);
         } else if (g & 2) {
             GXFIFO = 0x171012;
-            MI_CpuSend32(&data_01ffae10[1].pop, (void *) 0x04000400, 8);
-            MI_CpuSend32(func_020323b8(), (void *) 0x04000400, 0x30);
+            MIi_CpuSend32(&data_01ffae10[1].pop, (void *) 0x04000400, 8);
+            MIi_CpuSend32(func_020323b8(), (void *) 0x04000400, 0x30);
             GXFIFO = 0x1b19;
-            MI_CpuSend32(data_01ffae10[1].mtx, (void *) 0x04000400, 0x3c);
+            MIi_CpuSend32(data_01ffae10[1].mtx, (void *) 0x04000400, 0x3c);
         } else {
-            MI_CpuSend32(&data_01ffae10[1], (void *) 0x04000400, 0x48);
+            MIi_CpuSend32(&data_01ffae10[1], (void *) 0x04000400, 0x48);
         }
     }
     if (op == 0x20 || op == 0x60) {
         len++;
         if (!(rs->flag & 0x100)) {
             arg3 = rs->cmd[2];
-            SendFifoCommand(0x13, &arg3, 1);
+            NNS_G3dGeBufferOP_N(0x13, &arg3, 1);
         }
     }
     rs->cmd += len;
@@ -768,7 +768,7 @@ void func_01ffc8cc(Rs *rs, u32 op) {
         } else {
             v[0] = v[1] = v[2] = rs->mdlScaleInv;
         }
-        SendFifoCommand(0x1b, v, 3);
+        NNS_G3dGeBufferOP_N(0x1b, v, 3);
     }
     rs->cmd += 1;
 }

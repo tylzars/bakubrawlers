@@ -608,9 +608,9 @@ func_0201edb8:
 //
 // Notes:
 //  - A few routines branch into the middle of a neighbouring routine (_fsub into _fadd+0xc,
-//    func_0201f768 into _ll_sdiv+0x10, _ll_udiv into _ull_mod+0x8, and _ull_mod into the
+//    _ll_mod into _ll_sdiv+0x10, _ll_udiv into _ull_mod+0x8, and _ull_mod into the
 //    64-bit divide inside _ll_sdiv and into _u32_div_f past its zero test).
-//  - func_0201f768 and _ll_udiv are short entry stubs: they set a mode flag in r4 and branch
+//  - _ll_mod and _ll_udiv are short entry stubs: they set a mode flag in r4 and branch
 //    into the bodies of _ll_sdiv and _ull_mod.
 //  - _fdiv carries a 256-byte lookup table (initial reciprocal estimates) in the
 //    middle of the code, read with a pc-relative address.
@@ -1436,7 +1436,7 @@ _fsub_subtract_magnitudes:
     bx lr
     .size _fsub, . - _fsub
 
-// func_0201f768: signed 64-bit remainder, a % b (a in r1:r0, b in r3:r2); the remainder takes
+// _ll_mod: signed 64-bit remainder, a % b (a in r1:r0, b in r3:r2); the remainder takes
 // the sign of a. It sets r4 = (high word of a) | 1 -- bit 0 selects "return remainder" -- and
 // branches into the shared code in _ll_sdiv. _ll_sdiv, directly after it, is the
 // entry for the signed 64-bit quotient: it sets r4 = (ahi ^ bhi) with bit 0 cleared (sign =
@@ -1452,18 +1452,18 @@ _fsub_subtract_magnitudes:
 // Not compiled: an entry of the hand-written 64-bit divider. It pushes registers, puts a mode flag in r4 and branches
 // into the middle of _ll_sdiv (_ll_sdiv+0x10), whose code then finishes and returns for it; a C
 // function can't branch into another function's body, and no C calling convention passes r4.
-    .global func_0201f768
-    .type func_0201f768, @function
-func_0201f768:
+    .global _ll_mod
+    .type _ll_mod, @function
+_ll_mod:
     stmdb sp!, {r4, r5, r6, r7, r11, ip, lr}
     mov r4, r1
     orr r4, r4, #0x1
     b .L_0201f788
-    .size func_0201f768, . - func_0201f768
+    .size _ll_mod, . - _ll_mod
 
-// _ll_sdiv: signed 64-bit quotient, a / b; also the shared body of func_0201f768 (see above).
+// _ll_sdiv: signed 64-bit quotient, a / b; also the shared body of _ll_mod (see above).
 // Not compiled: entered in the middle by two other routines, which push the registers and set the mode flag in r4
-// themselves: func_0201f768 branches to _ll_sdiv+0x10 and _ull_mod to _ll_sdiv+0x74. A compiled function can be
+// themselves: _ll_mod branches to _ll_sdiv+0x10 and _ull_mod to _ll_sdiv+0x74. A compiled function can be
 // entered only at its start, and no C calling convention passes r4.
     .global _ll_sdiv
     .type _ll_sdiv, @function

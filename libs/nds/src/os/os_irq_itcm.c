@@ -3,11 +3,11 @@
 extern char SDK_AUTOLOAD_DTCM_START[];
 extern char OSi_IrqThreadQueue[];
 extern char OSi_ThreadInfo[];
-extern void SaveDivSqrtRegisters(void);
-extern void RestoreDivSqrtRegisters(void);
-extern void func_01ffc9a4(void);
+extern void CP_SaveContext(void);
+extern void CPi_RestoreContext(void);
+extern void OS_IrqHandler_ThreadSwitch(void);
 
-// DispatchIrq: top-level interrupt dispatcher. Reads the interrupt master
+// OS_IrqHandler: top-level interrupt dispatcher. Reads the interrupt master
 // enable (register at +0x208 from 0x04000000); returns at once if it is zero.
 // Otherwise ANDs the enable and request words (+0x210, +0x214); returns if no
 // enabled request is pending. It then picks the lowest-numbered pending bit
@@ -15,13 +15,13 @@ extern void func_01ffc9a4(void);
 // acknowledges it by writing that single bit back to the request register, and
 // jumps to the handler stored at index = bit number (31 - leading zeros) of the
 // word table at SDK_AUTOLOAD_DTCM_START. The link register is preset to
-// func_01ffc9a4, so the handler returns into the thread-switch code; the lr
+// OS_IrqHandler_ThreadSwitch, so the handler returns into the thread-switch code; the lr
 // pushed on entry is popped there. The routine ends with two literal words
 // (table base, return address).
 // Not compiled: finds the pending bit with clz, which this compiler never emits: it has no clz intrinsic, and
 // `__builtin_clz` and `__clz` compile as calls to an external function. It also jumps to the handler with lr preset
-// to func_01ffc9a4, which pops the lr this routine pushed.
-asm void DispatchIrq(void) {
+// to OS_IrqHandler_ThreadSwitch, which pops the lr this routine pushed.
+asm void OS_IrqHandler(void) {
     stmfd sp!, {lr}
     mov ip, #0x4000000
     add ip, ip, #0x210
@@ -49,16 +49,16 @@ Lfind:
     rsbs r0, r0, #31
     ldr r1, =SDK_AUTOLOAD_DTCM_START
     ldr r0, [r1, r0, lsl #2]    // handler address from the table
-    ldr lr, =func_01ffc9a4
+    ldr lr, =OS_IrqHandler_ThreadSwitch
     bx r0
 }
 
-// func_01ffc9a4: runs after an interrupt handler returns. First, if the word
+// OS_IrqHandler_ThreadSwitch: runs after an interrupt handler returns. First, if the word
 // at OSi_IrqThreadQueue is non-zero, walks a chain of records from it: for each it
 // stores 1 at +0x64, zeroes +0x78/+0x7c/+0x80 (reading the old +0x80 as the
 // next link), then zeroes both words at OSi_IrqThreadQueue and sets the halfword
 // flag at OSi_ThreadInfo to 1. If that flag is zero it returns (popping the
-// lr pushed by DispatchIrq). Otherwise it clears the flag, enters IRQ mode
+// lr pushed by OS_IrqHandler). Otherwise it clears the flag, enters IRQ mode
 // with IRQ/FIQ masked (0xd2) and scans the thread list (head word at
 // OSi_ThreadInfo + 8, linked through +0x68) for the first thread whose
 // halfword at +0x64 is 1. With none found, or when that thread equals the
@@ -68,8 +68,8 @@ Lfind:
 // thread, and saves into the old thread's context record: SPSR (+0), the
 // interrupted r0-r3/ip from the IRQ stack frame, r4-r11 and user-bank sp/lr
 // (+4..+0x3c), the IRQ lr (+0x40), the supervisor sp (+0x44) and, through
-// SaveDivSqrtRegisters, the divider/square-root registers (+0x48). It then restores
-// the new thread's divider/square-root registers (RestoreDivSqrtRegisters), supervisor
+// CP_SaveContext, the divider/square-root registers (+0x48). It then restores
+// the new thread's divider/square-root registers (CPi_RestoreContext), supervisor
 // sp, SPSR and user-bank registers from its record, writes r0-r3, ip and the
 // resume address (+0x40) over the IRQ stack frame, and returns through the
 // word popped from the stack. Four literal words follow the routine.
@@ -77,7 +77,7 @@ Lfind:
 // restores the user-bank registers with `stmib r0!, {...}^` / `ldmib r1, {...}^`; in the forms tried the compiler
 // emits `^` only in the `ldm sp!, {..., pc}^` return of an `__irq` function, and no compiled function in this build
 // has any.
-asm void func_01ffc9a4(void) {
+asm void OS_IrqHandler_ThreadSwitch(void) {
     ldr ip, =OSi_IrqThreadQueue
     mov r3, #0
     ldr ip, [ip]
@@ -156,7 +156,7 @@ Lnohook:
     stmfd sp!, {r0, r1}
     add r0, r0, #0
     add r0, r0, #0x48
-    ldr r1, =SaveDivSqrtRegisters
+    ldr r1, =CP_SaveContext
     blx r1
     ldmfd sp!, {r0, r1}
     ldmib sp!, {r2, r3}
@@ -170,7 +170,7 @@ Lnohook:
     stmfd sp!, {r1}
     add r0, r1, #0
     add r0, r0, #0x48
-    ldr r1, =RestoreDivSqrtRegisters
+    ldr r1, =CPi_RestoreContext
     blx r1
     ldmfd sp!, {r1}
     ldr sp, [r1, #0x44]

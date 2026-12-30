@@ -36,11 +36,11 @@ extern u32 OS_EnableIrqMask(u32 mask);
 extern u32 OS_DisableIrqMask(u32 mask);
 extern u32 OS_ResetRequestIrqMask(u32 mask);
 extern void OS_SetIrqFunction(u32 mask, void (*fn)(void));
-extern void SleepUntilIrq(BOOL clear, u32 mask);
+extern void OS_WaitIrq(BOOL clear, u32 mask);
 
 // power management (pm)
-extern int func_0200d1e0(u32 a, u32 b);
-extern int func_0200d354(u32 *a, u32 *b);
+extern int PM_SetBackLight(u32 a, u32 b);
+extern int PM_GetBackLight(u32 *a, u32 *b);
 
 // PXI
 typedef void (*PXIFifoCallback)(int tag, u32 data, BOOL err);

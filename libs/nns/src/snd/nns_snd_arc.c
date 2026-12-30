@@ -12,7 +12,7 @@ void OpenSndArc(SndArc *arc, const char *path, SndHeap *heap, u32 flag) {   // o
     arc->chunk = 0;
     if (FS_ConvertPathToFileID(&arc->fileId, path) == 0) return;
     FS_InitFile(&arc->file);
-    if (FS_OpenFileById(&arc->file, arc->fileId) == 0) return;
+    if (FS_OpenFileFast(&arc->file, arc->fileId) == 0) return;
     arc->opened = 1;
     if (LoadSndArcBlocks(arc, heap, flag) != 0) {
         sCurrent = arc;

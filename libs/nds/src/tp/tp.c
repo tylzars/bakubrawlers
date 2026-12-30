@@ -5,7 +5,7 @@
 
 extern int TP_CalcCalibrateParam(TPCalibrateParam *p, u16 x1, u16 y1, u16 px1, u16 py1, u16 x2, u16 y2, u16 px2,
                                  u16 py2);
-extern void TP_WaitNotBusy(u32 mask);
+extern void TP_WaitBusy(u32 mask);
 
 typedef union {
     TPRawBits b;
@@ -13,7 +13,7 @@ typedef union {
 } TPRawUnion;
 
 // PXI receive callback for the touch panel (tag 6)
-void TpFifoReceive(int tag, u32 data, BOOL err) {
+void TPi_TpCallback(int tag, u32 data, BOOL err) {
     u16 cmd = ((u16) data & 0x7f00) >> 8;
     if (err) {
         tpWork.err |= 1 << cmd;
@@ -111,7 +111,7 @@ void TP_Init(void) {
     tpWork.err = 0;
     while (!PXI_IsCallbackReady(6, 1)) {
     }
-    PXI_SetFifoRecvCallback(6, TpFifoReceive);
+    PXI_SetFifoRecvCallback(6, TPi_TpCallback);
 }
 
 typedef struct {
@@ -184,7 +184,7 @@ static inline BOOL TpSendFifo(u32 data) {
     return PXI_SendWordByFifo(6, data, 0) >= 0;
 }
 
-void TP_RequestRaw(void) {
+void TP_RequestSamplingAsync(void) {
     u32 e = OS_DisableInterrupts();
     if (!TpSendFifo(0x3000000)) {
         OS_RestoreInterrupts(e);
@@ -199,8 +199,8 @@ void TP_RequestRaw(void) {
     OS_RestoreInterrupts(e);
 }
 
-int TP_GetRaw(TPData *out) {
-    TP_WaitNotBusy(1);
+int TP_WaitRawResult(TPData *out) {
+    TP_WaitBusy(1);
     if (tpWork.err & 1) {
         return 1;
     }
@@ -304,7 +304,7 @@ void TP_GetCalibratedPoint(TPData *out, const TPData *raw) {
     }
 }
 
-void TP_WaitNotBusy(u32 mask) {
+void TP_WaitBusy(u32 mask) {
     while ((*(vu16 *) &tpWork.busy & mask) != 0) {
     }
 }

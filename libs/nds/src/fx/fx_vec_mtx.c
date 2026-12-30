@@ -27,7 +27,7 @@ extern void MI_Copy48B(const void *src, void *dst);   // 48-byte copy
 
 #define MUL33(a, b) ((fx32) (((fx64) (a) * (b)) >> 12))
 
-void MTX_ApplyScale33(const MtxFx33 *src, MtxFx33 *dst, fx32 x, fx32 y, fx32 z) {
+void MTX_ScaleApply33(const MtxFx33 *src, MtxFx33 *dst, fx32 x, fx32 y, fx32 z) {
     dst->_[0] = MUL33(x, src->_[0]);
     dst->_[1] = MUL33(x, src->_[1]);
     dst->_[2] = MUL33(x, src->_[2]);
@@ -164,7 +164,7 @@ asm void MTX_Identity43_(MtxFx43 *m) {
 // back a base other than sp only in struct copies and fills, which carry the data in r0-r3 (r0-r1 for a fill) and
 // never use r0 or r1 as the base. Every compiled ARM function in this build that saves any of r4-r11 pushes lr with
 // them and, unless it is variadic, returns by popping pc.
-asm void MTX_Copy43To44(const MtxFx43 *src, MtxFx44 *dst) {
+asm void MTX_Copy43To44_(const MtxFx43 *src, MtxFx44 *dst) {
     stmfd sp!, {r4}
     mov ip, #0
     ldmia r0!, {r2, r3, r4}
@@ -180,8 +180,8 @@ asm void MTX_Copy43To44(const MtxFx43 *src, MtxFx44 *dst) {
     bx lr
 }
 
-void MTX_ApplyScale43(const MtxFx43 *src, MtxFx43 *dst, fx32 x, fx32 y, fx32 z) {
-    MTX_ApplyScale33((const MtxFx33 *) src, (MtxFx33 *) dst, x, y, z);
+void MTX_ScaleApply43(const MtxFx43 *src, MtxFx43 *dst, fx32 x, fx32 y, fx32 z) {
+    MTX_ScaleApply33((const MtxFx33 *) src, (MtxFx33 *) dst, x, y, z);
     dst->_[9] = src->_[9];
     dst->_[10] = src->_[10];
     dst->_[11] = src->_[11];

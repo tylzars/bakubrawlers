@@ -9,7 +9,7 @@ extern "C" void func_0200d2f0(u32 on);
 extern "C" void func_0200d338(u32 gain);
 extern "C" void MIC_StartAutoSampling(MicAutoParam *param);
 extern "C" void MIC_StopAutoSampling(void);
-extern "C" s8 *func_0200c9ac(void);
+extern "C" s8 *MIC_GetLastSamplingAddress(void);
 
 void MicManager::Init() {
     MIC_Init();
@@ -62,7 +62,7 @@ void MicManager::Update() {
     mEvents = 0;
     if (mActive == 1) {
         if (GameSystem::Get().mFrame - mTime >= 0xb4) {
-            s8 *sample = func_0200c9ac();
+            s8 *sample = MIC_GetLastSamplingAddress();
             if (sample != NULL) {
                 level = *sample;
             }

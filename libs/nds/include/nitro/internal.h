@@ -22,20 +22,20 @@ extern "C" {
 #define reg_GXS_DISPCNT (*(vu32 *) 0x04001000)
 #define reg_GX_DISPCNT_ (*(vu32 *) 0x04000000)
 
-extern u16 data_020bdc08[]; // VRAM bank assignment state: [0] unassigned banks, then one mask per use
-extern u16 data_020bdc04[];
-extern u16 data_020bdc06[];
+extern u16 gVramBankMasks[]; // VRAM bank assignment state: [0] unassigned banks, then one mask per use
+extern u16 gSavedDispMode[];
+extern u16 gVramLockId[];
 
-extern s32 data_020a4f24; // GX DMA channel, -1 when unused
-void func_02001fb8(int banks);
+extern s32 GXi_DmaId; // GX DMA channel, -1 when unused
+void GX_VRAMCNT_SetLCDC_(int banks);
 void GX_InitGXState(void);
-u32 GX_DisableBankForBGExtPltt(void);
-u32 GX_DisableBankForOBJExtPltt(void);
-u32 GX_DisableBankForSubBGExtPltt(void);
-u32 GX_DisableBankForSubOBJExtPltt(void);
-u32 GX_DisableBankForTex(void);
-u32 GX_DisableBankForTexPltt(void);
-void ClearMatchingOwnerEntries(u16 banks, u16 prev);
+u32 GX_ResetBankForBGExtPltt(void);
+u32 GX_ResetBankForOBJExtPltt(void);
+u32 GX_ResetBankForSubBGExtPltt(void);
+u32 GX_ResetBankForSubOBJExtPltt(void);
+u32 GX_ResetBankForTex(void);
+u32 GX_ResetBankForTexPltt(void);
+void OSi_UnlockVram(u16 banks, u16 prev);
 
 #define HW_BG_VRAM 0x06000000
 #define HW_DB_BG_VRAM 0x06200000

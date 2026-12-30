@@ -36,7 +36,7 @@ extern const u8 sndVolumeTable[724] = {
     114, 115, 117, 118, 119, 121, 122, 124, 125, 126, 127,
 };
 
-u16 func_02008bec(int x) {
+u16 SND_CalcChannelVolume(int x) {
     int shift;
     u32 vol;
     if (x < -723) {

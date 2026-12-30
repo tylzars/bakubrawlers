@@ -1,27 +1,27 @@
 #include <nitro/internal.h>
 
-extern u16 data_020bdc04[]; // [0] display mode, [1] VRAM lock id
+extern u16 gSavedDispMode[]; // [0] display mode, [1] VRAM lock id
 typedef struct {
     u16 dispOn;
     s32 dmaNo; // data_020a4f20.dmaNo, NOT_USE = -1
 } GxDispState;
 extern GxDispState data_020a4f20;
 
-u16 data_020bdc04[2];
+u16 gSavedDispMode[2];
 
 void GX_Init(void) {
     reg_GX_POWCNT |= 0x8000;
     reg_GX_POWCNT = (u16) ((reg_GX_POWCNT & ~0x20e) | 0xe | 0x200);
     reg_GX_POWCNT |= 1;
     GX_InitGXState();
-    if (data_020bdc04[1] == 0) {
+    if (gSavedDispMode[1] == 0) {
         do {
             u32 id = OS_GetLockID();
             if (id == -3) {
                 OS_Terminate();
             }
-            data_020bdc04[1] = (u16) id;
-        } while (data_020bdc04[1] == 0);
+            gSavedDispMode[1] = (u16) id;
+        } while (gSavedDispMode[1] == 0);
     }
     reg_GX_DISPSTAT = 0;
     reg_GX_DISPCNT_ = 0;
@@ -67,7 +67,7 @@ u16 GX_VBlankIntr(BOOL enable) {
 void GX_DispOn(void) {
     u16 mode;
     data_020a4f20.dispOn = 1;
-    mode = data_020bdc04[0];
+    mode = gSavedDispMode[0];
     if (mode != 0) {
         reg_GX_DISPCNT_ = (reg_GX_DISPCNT_ & ~0x30000) | (mode << 16);
         return;
@@ -78,12 +78,12 @@ void GX_DispOn(void) {
 void GX_SetGraphicsMode(u32 dispMode, u32 bgMode, u32 bg0_2d3d) {
     u16 on = data_020a4f20.dispOn;
     u32 cur = reg_GX_DISPCNT_;
-    data_020bdc04[0] = (u16) dispMode;
+    gSavedDispMode[0] = (u16) dispMode;
     if (on == 0) {
         dispMode = 0;
     }
     reg_GX_DISPCNT_ = (cur & 0xfff0fff0) | (dispMode << 16) | bgMode | (bg0_2d3d << 3);
-    if (data_020bdc04[0] == 0) {
+    if (gSavedDispMode[0] == 0) {
         data_020a4f20.dispOn = 0;
     }
 }
@@ -92,7 +92,7 @@ void GXS_SetGraphicsMode(u32 mode) {
     reg_GXS_DISPCNT = (reg_GXS_DISPCNT & ~7) | mode;
 }
 
-void G2x_SetMasterBrightness_(vu16 *reg, int brightness) {
+void GXx_SetMasterBrightness_(vu16 *reg, int brightness) {
     if (brightness == 0) {
         *reg = 0;
     } else if (brightness > 0) {
@@ -116,19 +116,19 @@ int G2x_GetMasterBrightness_(vu16 *reg) {
 }
 
 void GX_InitGXState(void) {
-    data_020bdc08[0] = 0;
-    data_020bdc08[1] = 0;
-    data_020bdc08[2] = 0;
-    data_020bdc08[3] = 0;
-    data_020bdc08[4] = 0;
-    data_020bdc08[5] = 0;
-    data_020bdc08[6] = 0;
-    data_020bdc08[7] = 0;
-    data_020bdc08[8] = 0;
-    data_020bdc08[9] = 0;
-    data_020bdc08[10] = 0;
-    data_020bdc08[11] = 0;
-    data_020bdc08[12] = 0;
+    gVramBankMasks[0] = 0;
+    gVramBankMasks[1] = 0;
+    gVramBankMasks[2] = 0;
+    gVramBankMasks[3] = 0;
+    gVramBankMasks[4] = 0;
+    gVramBankMasks[5] = 0;
+    gVramBankMasks[6] = 0;
+    gVramBankMasks[7] = 0;
+    gVramBankMasks[8] = 0;
+    gVramBankMasks[9] = 0;
+    gVramBankMasks[10] = 0;
+    gVramBankMasks[11] = 0;
+    gVramBankMasks[12] = 0;
     *(vu32 *) 0x04000240 = 0;
     *(vu8 *) 0x04000244 = 0;
     *(vu8 *) 0x04000245 = 0;
@@ -136,7 +136,7 @@ void GX_InitGXState(void) {
     *(vu16 *) 0x04000248 = 0;
 }
 
-void func_02001fb8(int banks) {
+void GX_VRAMCNT_SetLCDC_(int banks) {
     if (banks & 1) {
         reg_GX_VRAMCNT_A = 0x80;
     }

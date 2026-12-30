@@ -31,28 +31,28 @@ extern u32 data_020baef8[];   // digest table start
 extern u32 data_020baef8_end[];
 
 void FS_InitFile(FSFile *f);
-BOOL FS_OpenFileRange(FSFile *f, FSArchive *arc, u32 start, u32 end, int id);
+BOOL FS_OpenFileDirect(FSFile *f, FSArchive *arc, u32 start, u32 end, int id);
 BOOL FS_CloseFile(FSFile *f);
 int FS_ReadFile(FSFile *f, void *buf, int len);
-u32 GetOverlayReadSize(FSOverlayInfo *ov);
-void FS_InvalidateOverlayAndClearBss(FSOverlayInfo *ov);
+u32 FSi_GetOverlayBinarySize(FSOverlayInfo *ov);
+void FS_ClearOverlayImage(FSOverlayInfo *ov);
 FSFileID FS_GetOverlayFileID(FSOverlayInfo *ov);
-BOOL ReadOverlayInfoEntry(FSOverlayInfo *out, int target, int id, FSArchive *arc, u32 off9, u32 size9, u32 off7,
+BOOL FSi_LoadOverlayInfoCore(FSOverlayInfo *out, int target, int id, FSArchive *arc, u32 off9, u32 size9, u32 off7,
                           u32 size7);
 BOOL FS_LoadOverlayInfo(FSOverlayInfo *out, int target, int id);
-BOOL FS_ReadOverlayFile(FSOverlayInfo *ov);
-BOOL CompareDigest(const u8 *expected, const void *data, u32 len);
-void func_0200b2f4(FSOverlayInfo *ov);
-void RunOverlayDestructors(FSOverlayInfo *ov);
-BOOL func_0200b4d8(FSOverlayInfo *ov);
+BOOL FS_LoadOverlayImage(FSOverlayInfo *ov);
+BOOL FSi_CompareDigest(const u8 *expected, const void *data, u32 len);
+void FS_StartOverlay(FSOverlayInfo *ov);
+void FS_EndOverlay(FSOverlayInfo *ov);
+BOOL FS_UnloadOverlayImage(FSOverlayInfo *ov);
 void OS_Terminate(void);
-void UnpackBackwards(void *p);
+void MIi_UncompressBackward(void *p);
 void DC_FlushRange(void *p, u32 n);
 
 #pragma explicit_zero_data on
 #pragma explicit_zero_data reset
 
-BOOL ReadOverlayInfoEntry(FSOverlayInfo *out, int target, int id, FSArchive *arc, u32 off9, u32 size9, u32 off7,
+BOOL FSi_LoadOverlayInfoCore(FSOverlayInfo *out, int target, int id, FSArchive *arc, u32 off9, u32 size9, u32 off7,
                           u32 size7) {
     FSOvtLoc pr;
     FSFile tmp;
@@ -70,7 +70,7 @@ BOOL ReadOverlayInfoEntry(FSOverlayInfo *out, int target, int id, FSArchive *arc
         return FALSE;
     }
     FS_InitFile(&tmp);
-    if (!FS_OpenFileRange(&tmp, arc, pr.ptr + pos, pr.ptr + pr.size, -1)) {
+    if (!FS_OpenFileDirect(&tmp, arc, pr.ptr + pos, pr.ptr + pr.size, -1)) {
         return FALSE;
     }
     if (FS_ReadFile(&tmp, out, 0x20) != 0x20) {
@@ -80,7 +80,7 @@ BOOL ReadOverlayInfoEntry(FSOverlayInfo *out, int target, int id, FSArchive *arc
     FS_CloseFile(&tmp);
     out->target = target;
     fid = FS_GetOverlayFileID(out);
-    if (!FS_OpenFileById(&tmp, fid)) {
+    if (!FS_OpenFileFast(&tmp, fid)) {
         return FALSE;
     }
     out->start = tmp.f24;
@@ -89,7 +89,7 @@ BOOL ReadOverlayInfoEntry(FSOverlayInfo *out, int target, int id, FSArchive *arc
     return TRUE;
 }
 
-// data_020bfca4 / data_020bfcac are FSRomWork's w8 / wc and w10 / w14 (fs_rom.c): FS_Init stores ptr and size 0,
+// data_020bfca4 / data_020bfcac are FSRomWork's w8 / wc and w10 / w14 (fs_rom.c): FSi_InitRom stores ptr and size 0,
 // or ptr -1 and size 0 when the u16 is 2; then the loc->ptr != 0 branch returns FALSE at the size test.
 BOOL FS_LoadOverlayInfo(FSOverlayInfo *out, int target, int id) {
     FSOvtLoc *loc = target == 0 ? &data_020bfca4 : &data_020bfcac;
@@ -104,7 +104,7 @@ BOOL FS_LoadOverlayInfo(FSOverlayInfo *out, int target, int id) {
         out->target = target;
         FS_InitFile(&tmp);
         fid = FS_GetOverlayFileID(out);
-        if (!FS_OpenFileById(&tmp, fid)) {
+        if (!FS_OpenFileFast(&tmp, fid)) {
             return FALSE;
         }
         out->start = tmp.f24;
@@ -112,22 +112,22 @@ BOOL FS_LoadOverlayInfo(FSOverlayInfo *out, int target, int id) {
         FS_CloseFile(&tmp);
         return TRUE;
     }
-    return ReadOverlayInfoEntry(out, target, id, &fsi_arc_rom, ((FSOvtHdr *) 0x27ffe50)->off9,
+    return FSi_LoadOverlayInfoCore(out, target, id, &fsi_arc_rom, ((FSOvtHdr *) 0x27ffe50)->off9,
                                 ((FSOvtHdr *) 0x27ffe50)->size9, ((FSOvtHdr *) 0x27ffe50)->off7,
                                 ((FSOvtHdr *) 0x27ffe50)->size7);
 }
 
-BOOL FS_ReadOverlayFile(FSOverlayInfo *ov) {
+BOOL FS_LoadOverlayImage(FSOverlayInfo *ov) {
     FSFile tmp;
     FSFileID fid;
     u32 size, n;
     FS_InitFile(&tmp);
     fid = FS_GetOverlayFileID(ov);
-    if (!FS_OpenFileById(&tmp, fid)) {
+    if (!FS_OpenFileFast(&tmp, fid)) {
         return FALSE;
     }
-    size = GetOverlayReadSize(ov);
-    FS_InvalidateOverlayAndClearBss(ov);
+    size = FSi_GetOverlayBinarySize(ov);
+    FS_ClearOverlayImage(ov);
     n = FS_ReadFile(&tmp, (void *) ov->ram_addr, size);
     if (size != n) {
         FS_CloseFile(&tmp);
@@ -141,17 +141,17 @@ typedef struct {
     const u8 *key;
     u32 keylen;
 } FSHmacKey;
-extern FSHmacKey data_020a4f44;
+extern FSHmacKey gDigestKey;
 
 void MI_CpuCopy8(const void *src, void *dst, u32 n);
 
-BOOL CompareDigest(const u8 *expected, const void *data, u32 len) {
+BOOL FSi_CompareDigest(const u8 *expected, const void *data, u32 len) {
     int i;
     u8 digest[20];
     u8 key[0x40];
     MI_CpuFill8(digest, 0, sizeof(digest));
-    MI_CpuCopy8(data_020a4f44.key, key, data_020a4f44.keylen);
-    MATH_HmacSHA1(digest, data, len, key, data_020a4f44.keylen);
+    MI_CpuCopy8(gDigestKey.key, key, gDigestKey.keylen);
+    DGT_Hash2CalcHmac(digest, data, len, key, gDigestKey.keylen);
     for (i = 0; i < sizeof(digest); i += sizeof(u32)) {
         if (*(const u32 *) (digest + i) != *(const u32 *) (expected + i)) {
             break;
@@ -160,8 +160,8 @@ BOOL CompareDigest(const u8 *expected, const void *data, u32 len) {
     return i == sizeof(digest);
 }
 
-void func_0200b2f4(FSOverlayInfo *ov) {
-    u32 size = GetOverlayReadSize(ov);
+void FS_StartOverlay(FSOverlayInfo *ov) {
+    u32 size = FSi_GetOverlayBinarySize(ov);
     void (**p)(void);
     void (**end)(void);
     if (*(u16 *) 0x027ffc40 == 2) {
@@ -169,7 +169,7 @@ void func_0200b2f4(FSOverlayInfo *ov) {
         if ((ov->flags & 2) != 0) {
             int n = ((int) data_020baef8_end - (int) data_020baef8) / 0x14;
             if (ov->id < n) {
-                ok = CompareDigest(((const u8 *) data_020baef8 + ov->id * 0x14), (void *) ov->ram_addr, size);
+                ok = FSi_CompareDigest(((const u8 *) data_020baef8 + ov->id * 0x14), (void *) ov->ram_addr, size);
             }
         }
         if (!ok) {
@@ -179,7 +179,7 @@ void func_0200b2f4(FSOverlayInfo *ov) {
         }
     }
     if ((ov->flags & 1) != 0) {
-        UnpackBackwards((void *) (ov->ram_addr + size));
+        MIi_UncompressBackward((void *) (ov->ram_addr + size));
     }
     DC_FlushRange((void *) ov->ram_addr, ov->ram_size);
     p = (void (**)(void)) ov->sinit_start;
@@ -198,7 +198,7 @@ typedef struct DtorNode {
 } DtorNode;
 extern DtorNode *__global_destructor_chain;
 
-void RunOverlayDestructors(FSOverlayInfo *ov) {
+void FS_EndOverlay(FSOverlayInfo *ov) {
     while (1) {
         DtorNode *removed = NULL;
         DtorNode *tail = NULL;
@@ -256,23 +256,23 @@ void RunOverlayDestructors(FSOverlayInfo *ov) {
     }
 }
 
-BOOL func_0200b4d8(FSOverlayInfo *ov) {
-    RunOverlayDestructors(ov);
+BOOL FS_UnloadOverlayImage(FSOverlayInfo *ov) {
+    FS_EndOverlay(ov);
     return TRUE;
 }
 
 BOOL FS_LoadOverlay(int target, int id) {
     FSOverlayInfo ov;
-    if (!FS_LoadOverlayInfo(&ov, target, id) || !FS_ReadOverlayFile(&ov)) {
+    if (!FS_LoadOverlayInfo(&ov, target, id) || !FS_LoadOverlayImage(&ov)) {
         return FALSE;
     }
-    func_0200b2f4(&ov);
+    FS_StartOverlay(&ov);
     return TRUE;
 }
 
-BOOL FS_RunOverlayDestructorsById(int target, int id) {
+BOOL FS_UnloadOverlay(int target, int id) {
     FSOverlayInfo ov;
-    if (!FS_LoadOverlayInfo(&ov, target, id) || !func_0200b4d8(&ov)) {
+    if (!FS_LoadOverlayInfo(&ov, target, id) || !FS_UnloadOverlayImage(&ov)) {
         return FALSE;
     }
     return TRUE;
@@ -284,4 +284,4 @@ const u8 data_02090294[64] = {
     0x8f, 0x6d, 0x63, 0x3c, 0xfe, 0x22, 0xca, 0x92, 0x20, 0x88, 0x97, 0x23, 0xd2, 0xcf, 0xae, 0xc2,
     0x32, 0x67, 0x8d, 0xfe, 0xca, 0x83, 0x64, 0x98, 0xac, 0xfd, 0x3e, 0x37, 0x87, 0x46, 0x58, 0x24,
 };
-FSHmacKey data_020a4f44 = {data_02090294, sizeof(data_02090294)};
+FSHmacKey gDigestKey = {data_02090294, sizeof(data_02090294)};

@@ -36,7 +36,7 @@ volatile int data_02217a3c;
 extern const char *const data_0209e38c;
 const char *volatile const data_0209e388 = "\nADXNITROSDK Ver.";
 
-extern void SleepUntilVBlank(void);
+extern void OS_WaitVBlankIntr(void);
 extern void func_020477a8(void);
 extern void CriDisableIrqMaskNested(void);
 extern void CriEnableIrqMaskNested(void);
@@ -64,7 +64,7 @@ void func_0204713c(void) {
 void func_020471d0(void) {
     unsigned m = data_02217a9c.mode;
     if (m <= 1) {
-        SleepUntilVBlank();
+        OS_WaitVBlankIntr();
         return;
     }
     if (m != 2) {

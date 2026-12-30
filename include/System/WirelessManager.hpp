@@ -70,7 +70,7 @@ public:
                                                       // UpdateScanResultTimers; 0 = slot free
     /* 1220 */ u16 mSendBlockIndex;
     /* 1222 */ u16
-        mTestedChannel; // 1-based channel TestNextChannel last passed to func_020119ec; StartChannelTest resets it to 0
+        mTestedChannel; // 1-based channel TestNextChannel last passed to WM_MeasureChannel; StartChannelTest resets it to 0
     /* 1224 */ u16 mMinTestResult;
     /* 1226 */ u16 mParentChannel;
     /* 1228 */ volatile u8 mState; // 0 off, 1 started, 2 parent starting, 3 channels measured, 4 scanning, 5 joining,
@@ -93,7 +93,7 @@ public:
     /* 124a */ u8 mUnk_124a;
     /* 124b */ u8 mSendWriteIndex;
     /* 124c */ u8 mSendReadIndex;
-    /* 124d */ u8 mUnk_124d; // func_0201044c()'s value, stored by Update; AntennaIndicator draws it as a frame
+    /* 124d */ u8 mUnk_124d; // WM_GetLinkLevel()'s value, stored by Update; AntennaIndicator draws it as a frame
     /* 124e */ u8 mHasNewRecvBlocks;
     /* 124f */ u8 mUnk_124f;
     /* 1250 */ u8 mUnk_1250;
@@ -113,7 +113,7 @@ public:
     void RequestStop(); // the library call's result is not checked
     void func_0202e544();
     void RequestParent(); // also resets mJoinedCount
-    // next channel after mTestedChannel in func_0201042c's mask (mask 0 / 0x8000: WM_CALL_FAILED); once mTestedChannel
+    // next channel after mTestedChannel in WM_GetAllowedChannel's mask (mask 0 / 0x8000: WM_CALL_FAILED); once mTestedChannel
     // reaches 16, even after a pending call, mState 3 and WM_CALL_DONE
     void TestNextChannel();
     void StartChannelTest();
@@ -127,7 +127,7 @@ public:
     void func_0202ea34();
     void SendNext();
     u32 Send(void *unk1, u32 unk2);
-    void StartExchange(); // sets mExchangeTimer even when func_02010e6c refuses (mExchangeStarted stays 0)
+    void StartExchange(); // sets mExchangeTimer even when WM_StartDataSharing refuses (mExchangeStarted stays 0)
     void UpdateExchange();
     void func_0202ec74(u32 unk1);
     void SetPaused(u32 unk1); // only on a change: func_02010cf8 gets 0 when pausing, 1 when resuming

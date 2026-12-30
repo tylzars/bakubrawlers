@@ -1,10 +1,10 @@
 #include <nitro/private/card_dev.h>
 #include <nitro/private/wm_work.h>
 void WmFifoReceive(int tag, u32 data, BOOL err);
-int func_0200f914(void *buf, u32 dma, u32 size);
-int func_0200fd04(void);
-int func_0200fd68(int n, ...);
-void *func_0200fb80(void);
+int InitWirelessCore(void *buf, u32 dma, u32 size);
+int WMi_CheckInitialized(void);
+int WMi_CheckStateEx(int n, ...);
+void *WmGetCommandBuffer4Arm7(void);
 
 typedef struct {
     u16 flag;
@@ -12,10 +12,10 @@ typedef struct {
 } WMMsgSlot;   // one 0x100-byte PXI message slot
 
 WMDev data_020c06e0;
-WMMsgSlot data_020c0780[10] __attribute__((aligned(32)));
+WMMsgSlot gWirelessRequestBuffers[10] __attribute__((aligned(32)));
 
-int func_0200f8e8(void *buf, u32 dma) {
-    int r = func_0200f914(buf, dma, 0xf00);
+int WM_Init(void *buf, u32 dma) {
+    int r = InitWirelessCore(buf, dma, 0xf00);
     if (r == 0) {
         data_020c06e0.work->h16 = 0;
     }
@@ -24,7 +24,7 @@ int func_0200f8e8(void *buf, u32 dma) {
 
 #pragma optimize_for_size on
 #pragma dont_inline on
-int func_0200f914(void *buf, u32 dma, u32 size) {
+int InitWirelessCore(void *buf, u32 dma, u32 size) {
     u32 e = OS_DisableInterrupts();
     WMWork *w;
     int i;
@@ -57,7 +57,7 @@ int func_0200f914(void *buf, u32 dma, u32 size) {
     data_020c06e0.work->st = (WMStatus *) (data_020c06e0.work->f00 + 0x300);
     data_020c06e0.work->f0c = (u32) data_020c06e0.work->st + 0x800;
     data_020c06e0.work->recv = (void *) (data_020c06e0.work->f0c + 0x100);
-    func_020101a8();
+    WmClearFifoRecvFlag();
     data_020c06e0.work->dma = dma;
     data_020c06e0.work->bitmap = 0;
     data_020c06e0.work->h150 = 0;
@@ -67,9 +67,9 @@ int func_0200f914(void *buf, u32 dma, u32 size) {
     }
     OS_InitMessageQueue(&data_020c06e0.freeSlots, data_020c06e0.freeSlotMsgs, 10);
     for (j = 0; j < 10; j++) {
-        data_020c0780[j].flag = 0x8000;
-        DC_StoreRange(&data_020c0780[j], 2);
-        OS_SendMessage(&data_020c06e0.freeSlots, &data_020c0780[j], 1);
+        gWirelessRequestBuffers[j].flag = 0x8000;
+        DC_StoreRange(&gWirelessRequestBuffers[j], 2);
+        OS_SendMessage(&data_020c06e0.freeSlots, &gWirelessRequestBuffers[j], 1);
     }
     PXI_SetFifoRecvCallback(0xa, WmFifoReceive);
     data_020c06e0.h00 = 1;
@@ -79,18 +79,18 @@ int func_0200f914(void *buf, u32 dma, u32 size) {
 #pragma dont_inline reset
 #pragma optimize_for_size reset
 
-int func_0200faf8(void) {
+int WM_Finish(void) {
     u32 e = OS_DisableInterrupts();
     int r;
-    if (func_0200fd04() != 0) {
+    if (WMi_CheckInitialized() != 0) {
         OS_RestoreInterrupts(e);
         return 3;
     }
-    r = func_0200fd68(1, 0);
+    r = WMi_CheckStateEx(1, 0);
     if (r != 0) {
         return r;
     }
-    func_020101a8();
+    WmClearFifoRecvFlag();
     PXI_SetFifoRecvCallback(0xa, NULL);
     data_020c06e0.work = NULL;
     data_020c06e0.h00 = 0;
@@ -98,11 +98,11 @@ int func_0200faf8(void) {
     return 0;
 }
 
-void func_0200fb68(u32 idx, WMCb cb) {
+void WMi_SetCallbackTable(u32 idx, WMCb cb) {
     data_020c06e0.work->cbTable[idx] = cb;
 }
 
-void *func_0200fb80(void) {
+void *WmGetCommandBuffer4Arm7(void) {
     void *msg;
     if (!OS_ReceiveMessage(&data_020c06e0.freeSlots, &msg, 0)) {
         return NULL;
@@ -115,11 +115,11 @@ void *func_0200fb80(void) {
     return NULL;
 }
 
-int func_0200fbd8(u32 cmd, u16 argc, ...) {
+int WMi_SendCommand(u32 cmd, u16 argc, ...) {
     char *ap;
     int i;
     int r;
-    u32 *msg = (u32 *) func_0200fb80();
+    u32 *msg = (u32 *) WmGetCommandBuffer4Arm7();
     if (msg == NULL) {
         return 8;
     }
@@ -134,9 +134,9 @@ int func_0200fbd8(u32 cmd, u16 argc, ...) {
     return r < 0 ? 8 : 2;
 }
 
-int func_0200fc84(void *src, u32 len) {
+int WMi_SendCommandDirect(void *src, u32 len) {
     int r;
-    void *msg = func_0200fb80();
+    void *msg = WmGetCommandBuffer4Arm7();
     if (msg == NULL) {
         return 8;
     }
@@ -147,19 +147,19 @@ int func_0200fc84(void *src, u32 len) {
     return r < 0 ? 8 : 2;
 }
 
-WMWork *func_0200fcf4(void) {
+WMWork *GetSystemWork(void) {
     return data_020c06e0.work;
 }
 
-int func_0200fd04(void) {
+int WMi_CheckInitialized(void) {
     if (data_020c06e0.h00 != 0) {
         return 0;
     }
     return 3;
 }
 
-int func_0200fd20(void) {
-    int r = func_0200fd04();
+int WMi_CheckIdle(void) {
+    int r = WMi_CheckInitialized();
     if (r != 0) {
         return r;
     }
@@ -170,8 +170,8 @@ int func_0200fd20(void) {
     return 0;
 }
 
-int func_0200fd68(int n, ...) {
-    int r = func_0200fd04();
+int WMi_CheckStateEx(int n, ...) {
+    int r = WMi_CheckInitialized();
     char *ap;
     u32 st;
     if (r != 0) {

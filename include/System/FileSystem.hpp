@@ -28,8 +28,8 @@ void StopAsyncLoad();
 // every use queues 5 with OBJ kinds (beside kind 4 in SpriteScreen, the counterpart of kind 0 in
 // TextManager::SetColor) and 6 with BG kinds (with kinds 11 and 7 in LogoScene, with kind 9 for the same file stem in
 // BattleShoot, the counterpart of kind 1 in UploadBgPalette).
-#define UPLOAD_KIND_OBJ_EXT_PLTT 0 // GX_LoadOBJExtPltt / GX_LoadSubOBJExtPltt
-#define UPLOAD_KIND_BG_EXT_PLTT 1 // GX_LoadBGExtPltt / GX_LoadSubBGExtPltt
+#define UPLOAD_KIND_OBJ_EXT_PLTT 0 // GX_LoadOBJExtPltt / GXS_LoadOBJExtPltt
+#define UPLOAD_KIND_BG_EXT_PLTT 1 // GX_LoadBGExtPltt / GXS_LoadBGExtPltt
 #define UPLOAD_KIND_TEX 2 // GX_LoadTex on both
 #define UPLOAD_KIND_TEX_PLTT 3 // GX_LoadTexPltt on both
 #define UPLOAD_KIND_OBJ 4 // GX_LoadOBJ / GXS_LoadOBJ
@@ -46,7 +46,7 @@ void StopAsyncLoad();
 
 // Loads a file and hands it to QueueUpload with freeData = 1. Returns offset + size.
 u32 LoadAndQueueUpload(u32 screen, u32 kind, u32 offset, const char *path, u32 unk5, u32 unk6, u32 unk7);
-// Uploads a buffer to VRAM at once while the screen's master brightness is -16 or 16 (or func_0200d924 returns 0);
+// Uploads a buffer to VRAM at once while the screen's master brightness is -16 or 16 (or PM_GetLCDPower returns 0);
 // otherwise queues it, replacing a queued upload of the same screen and kind whose range it covers. Returns offset +
 // size.
 u32 QueueUpload(u32 bg, u32 kind, u32 offset, void *data, u32 size, u32 unk6);

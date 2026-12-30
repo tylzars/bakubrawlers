@@ -14,8 +14,8 @@ MovieScene::MovieScene(void *video, u32 unk2) : SceneBase(2, 0) {
     mPlayer = new MoviePlayer();
     mPlayer->Open(video, 0, 1, unk2);
     RequestScene(0);
-    G2x_SetMasterBrightness_((vu16 *) 0x400006c, -16);
-    G2x_SetMasterBrightness_((vu16 *) 0x400106c, -16);
+    GXx_SetMasterBrightness_((vu16 *) 0x400006c, -16);
+    GXx_SetMasterBrightness_((vu16 *) 0x400106c, -16);
     SpriteManager::Get().SetFade(FADE_MODE_HOLD, -16);
     GX_SetBankForSubBG(4);
     GX_SetBankForSubBGExtPltt(0x80);

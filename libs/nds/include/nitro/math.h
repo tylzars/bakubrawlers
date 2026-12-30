@@ -11,7 +11,7 @@ typedef struct MATHRandContext32 {
 #ifdef __cplusplus
 extern "C" {
 #endif
-void MATH_HmacSHA1(u8 *digest, const void *data, u32 len, const void *key, u32 keylen);
+void DGT_Hash2CalcHmac(u8 *digest, const void *data, u32 len, const void *key, u32 keylen);
 #ifdef __cplusplus
 }
 #endif

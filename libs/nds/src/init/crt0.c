@@ -3,14 +3,14 @@
 
 extern char SDK_AUTOLOAD_DTCM_START[];
 extern char BuildInfo[];
-extern void DispatchIrq(void);
+extern void OS_IrqHandler(void);
 extern void func_020202bc(void);
 extern void CallStaticConstructors(void);
 extern void main(void);
-void func_02000954(unsigned val, unsigned *dst, unsigned size);
-void UnpackBackwards(void *end);
-void CopyAutoloadAreas(void);
-void func_02000ab0(void);
+void INITi_CpuClear32(unsigned val, unsigned *dst, unsigned size);
+void MIi_UncompressBackward(void *end);
+void do_autoload(void);
+void init_cp15(void);
 void func_02000b98(void);
 void AutoloadCallback(void);
 
@@ -31,7 +31,7 @@ L_wait0:
     ldrh r0, [ip, #6]               // wait for vertical counter == 0
     cmp r0, #0
     bne L_wait0
-    bl func_02000ab0                // cache / protection setup
+    bl init_cp15                // cache / protection setup
     mov r0, #0x13
     msr cpsr_c, r0                  // supervisor mode
     ldr r0, =SDK_AUTOLOAD_DTCM_START
@@ -57,19 +57,19 @@ L_al2:
     mov r0, #0                      // clear the 16 KB data TCM
     ldr r1, =SDK_AUTOLOAD_DTCM_START
     mov r2, #0x4000
-    bl func_02000954
+    bl INITi_CpuClear32
     mov r0, #0                      // clear 1 KB of palette memory
     ldr r1, =0x5000000
     mov r2, #0x400
-    bl func_02000954
+    bl INITi_CpuClear32
     mov r0, #0x200                  // fill 1 KB of OAM with the word 0x200
     ldr r1, =0x7000000
     mov r2, #0x400
-    bl func_02000954
+    bl INITi_CpuClear32
     ldr r1, =BuildInfo
     ldr r0, [r1, #0x14]
-    bl UnpackBackwards                // unpack the compressed block
-    bl CopyAutoloadAreas                // copy the autoload areas
+    bl MIi_UncompressBackward                // unpack the compressed block
+    bl do_autoload                // copy the autoload areas
     ldr r0, =BuildInfo
     ldr r1, [r0, #0xc]
     ldr r2, [r0, #0x10]
@@ -96,7 +96,7 @@ L_flush:
     ldr r1, =SDK_AUTOLOAD_DTCM_START
     add r1, r1, #0x3fc0
     add r1, r1, #0x3c
-    ldr r0, =DispatchIrq          // store the IRQ handler pointer
+    ldr r0, =OS_IrqHandler          // store the IRQ handler pointer
     str r0, [r1, #0]
     bl func_020202bc
     bl func_02000b98
@@ -119,7 +119,7 @@ L_ex2:
 // `*dst++ = v` loop gives `str r0, [r1], #4` (with `bxge lr` or a conditional `strlt` at -O4). No compiled function
 // in this build has a conditional branch over a lone `b` that nothing else reaches, and none of the forms tried
 // produced one at any level from -O0 to -O4.
-asm void func_02000954(unsigned val, unsigned *dst, unsigned size) {
+asm void INITi_CpuClear32(unsigned val, unsigned *dst, unsigned size) {
     add ip, r1, r2                  // end address
 L_loop:
     cmp r1, ip
@@ -141,7 +141,7 @@ L_nx:
 // invalidates the instruction line and cleans and invalidates the data line.
 // Not compiled: the closing cache loop is CP15 mcr instructions (drain, invalidate instruction line, clean and
 // invalidate data line), which C has no expression for.
-asm void UnpackBackwards(void *end) {
+asm void MIi_UncompressBackward(void *end) {
     cmp r0, #0
     beq L_ret
     stmfd sp!, {r4, r5, r6, r7}
@@ -202,7 +202,7 @@ L_ret:
 // Not compiled: the per-area cache loop is CP15 mcr instructions, which C has no expression for. It also uses r4-r7
 // without saving them (only Entry calls it) and ends with `b AutoloadCallback`, where a compiled final call to a
 // named function is `ldr ip, =f; bx ip`, for a function in the same file as well.
-asm void CopyAutoloadAreas(void) {
+asm void do_autoload(void) {
     ldr r0, =BuildInfo
     ldr r1, [r0, #0]                // table cursor
     ldr r2, [r0, #4]                // table end
@@ -260,7 +260,7 @@ void AutoloadCallback(void) {}
 // then sets control-register bits 0x5707d (MPU, caches, write buffer, both TCMs, high exception
 // vectors, round-robin replacement).
 // Not compiled: CP15 mrc/mcr instructions, which C has no expression for.
-asm void func_02000ab0(void) {
+asm void init_cp15(void) {
     mrc p15, 0, r0, c1, c0, 0
     ldr r1, =0xf9005
     bic r0, r0, r1
@@ -313,4 +313,4 @@ asm void func_02000ab0(void) {
 void func_02000b98(void) {}
 
 // Empty hook: returns immediately.
-void func_02000b9c(const void *s) {}
+void OSi_ReferSymbol(const void *s) {}

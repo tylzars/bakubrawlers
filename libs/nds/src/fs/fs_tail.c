@@ -23,24 +23,24 @@ struct FSFileLike {
     OSThreadQueue queue;     // 0x18
 };
 
-extern int ReadCommand(FSFileLike *file);
-extern int WriteCommand(FSFileLike *file);
-extern int SeekDirCommand(FSFileLike *file);
-extern int ReadDirEntryCommand(FSFileLike *file);
-extern int FindPathCommand(FSFileLike *file);
-extern int GetPathCommand(FSFileLike *file);
-extern int OpenFileByIdCommand(FSFileLike *file);
-extern int OpenFileRangeCommand(FSFileLike *file);
-extern int CloseFileCommand(FSFileLike *file);
+extern int FSi_ReadFileCommand(FSFileLike *file);
+extern int FSi_WriteFileCommand(FSFileLike *file);
+extern int FSi_SeekDirCommand(FSFileLike *file);
+extern int FSi_ReadDirCommand(FSFileLike *file);
+extern int FSi_FindPathCommand(FSFileLike *file);
+extern int FSi_GetPathCommand(FSFileLike *file);
+extern int FSi_OpenFileFastCommand(FSFileLike *file);
+extern int FSi_OpenFileDirectCommand(FSFileLike *file);
+extern int FSi_CloseFileCommand(FSFileLike *file);
 
 // built-in handler of each command number
 extern int (*const fsCommandTable[])(FSFileLike *) = {
-    ReadCommand,     WriteCommand,   SeekDirCommand,      ReadDirEntryCommand,  FindPathCommand,
-    GetPathCommand,  OpenFileByIdCommand, OpenFileRangeCommand, CloseFileCommand,
+    FSi_ReadFileCommand,     FSi_WriteFileCommand,   FSi_SeekDirCommand,      FSi_ReadDirCommand,  FSi_FindPathCommand,
+    FSi_GetPathCommand,  FSi_OpenFileFastCommand, FSi_OpenFileDirectCommand, FSi_CloseFileCommand,
 };
-extern void FinishFileCommand(FSFileLike *file, int result);
+extern void FSi_ReleaseCommand(FSFileLike *file, int result);
 
-void FinishFileCommand(FSFileLike *file, int result) {
+void FSi_ReleaseCommand(FSFileLike *file, int result) {
     OSIntrMode e = OS_DisableInterrupts();
     FSFileLike *prev = file->prev;
     FSFileLike *next = file->next;
@@ -58,7 +58,7 @@ void FinishFileCommand(FSFileLike *file, int result) {
     OS_RestoreInterrupts(e);
 }
 
-int RunFileCommand(FSFileLike *file, int cmd) {
+int FSi_TranslateCommand(FSFileLike *file, int cmd) {
     int result;
     FSArchiveLike *ar = file->archive;
     u32 bit = 1 << cmd;
@@ -102,7 +102,7 @@ int RunFileCommand(FSFileLike *file, int cmd) {
     } else {
         if (((file->flag & 4) ? TRUE : FALSE) == 0) {
             ar->flag &= ~0x100;
-            FinishFileCommand(file, result);
+            FSi_ReleaseCommand(file, result);
         } else {
             ar->flag &= ~0x200;
             file->result = result;

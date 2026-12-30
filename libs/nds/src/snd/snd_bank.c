@@ -1,16 +1,16 @@
 #include <nitro/private/snd_h.h>
 
-void LinkBankToWaveArc(SNDBank *bank, int idx, SNDWaveArc *arc) {
+void SND_AssignWaveArc(SNDBank *bank, int idx, SNDWaveArc *arc) {
     SNDWaveArc *cur;
     SNDLink *self;
     SNDLink *p;
     SNDLink *q;
     SNDLink *n;
-    SND_LockMutex();
+    SNDi_LockMutex();
     cur = bank->link[idx].arc;
     if (cur != NULL) {
         if (arc == cur) {
-            SND_UnlockMutex();
+            SNDi_UnlockMutex();
             return;
         }
         self = &bank->link[idx];
@@ -39,19 +39,19 @@ void LinkBankToWaveArc(SNDBank *bank, int idx, SNDWaveArc *arc) {
         bank->link[idx].next = old;
         bank->link[idx].arc = arc;
     }
-    SND_UnlockMutex();
+    SNDi_UnlockMutex();
     DC_StoreRange(bank, 0x3c);
     DC_StoreRange(arc, 0x3c);
 }
 
-void UnlinkBankFromWaveArcs(SNDBank *bank) {
+void SND_DestroyBank(SNDBank *bank) {
     int i;
     SNDWaveArc *cur;
     SNDLink *self;
     SNDLink *p;
     SNDLink *q;
     SNDLink *n;
-    SND_LockMutex();
+    SNDi_LockMutex();
     self = bank->link;
     for (i = 0; i < 4; i++, self++) {
         cur = bank->link[i].arc;
@@ -77,13 +77,13 @@ void UnlinkBankFromWaveArcs(SNDBank *bank) {
             DC_StoreRange(q, 8);
         }
     }
-    SND_UnlockMutex();
+    SNDi_UnlockMutex();
 }
 
-void ClearWaveArcLinks(SNDWaveArc *arc) {
+void SND_DestroyWaveArc(SNDWaveArc *arc) {
     SNDLink *l;
     SNDLink *next;
-    SND_LockMutex();
+    SNDi_LockMutex();
     l = arc->list;
     if (l != NULL) {
         do {
@@ -94,10 +94,10 @@ void ClearWaveArcLinks(SNDWaveArc *arc) {
             l = next;
         } while (next != NULL);
     }
-    SND_UnlockMutex();
+    SNDi_UnlockMutex();
 }
 
-void ClearInstPos(SNDInstPos *pos) {
+void SND_GetFirstInstDataPos(SNDInstPos *pos) {
     u32 *p = (u32 *) pos;
     volatile u32 zero[2];
     p[0] = 0;
@@ -109,7 +109,7 @@ void ClearInstPos(SNDInstPos *pos) {
 typedef struct { u16 v[5]; } SndU16x5;
 typedef struct { u16 v[6]; } SndU16x6;
 
-BOOL GetNextInstData(SNDBank *bank, SNDInstData *data, SNDInstPos *pos) {
+BOOL SND_GetNextInstData(SNDBank *bank, SNDInstData *data, SNDInstPos *pos) {
     u16 *out = (u16 *) data;
     u32 sub = 0;
     if (pos->index < bank->count) {
@@ -164,22 +164,22 @@ BOOL GetNextInstData(SNDBank *bank, SNDInstData *data, SNDInstPos *pos) {
     return FALSE;
 }
 
-u32 GetWaveArcEntryCount(SNDWaveArc *arc) {
+u32 SND_GetWaveDataCount(SNDWaveArc *arc) {
     return arc->count;
 }
 
-void SetWaveArcEntry(SNDWaveArc *arc, int idx, u32 value) {
-    SND_LockMutex();
+void SND_SetWaveDataAddress(SNDWaveArc *arc, int idx, u32 value) {
+    SNDi_LockMutex();
     arc->entry[idx] = value;
     DC_StoreRange(&arc->entry[idx], 4);
-    SND_UnlockMutex();
+    SNDi_UnlockMutex();
 }
 
 /* 0 gives NULL; a value below main memory is an offset from arc, any other an address. */
-void *GetWaveArcEntry(SNDWaveArc *arc, int idx) {
+void *SND_GetWaveDataAddress(SNDWaveArc *arc, int idx) {
     u32 v;
     void *r;
-    SND_LockMutex();
+    SNDi_LockMutex();
     v = arc->entry[idx];
     if (v != 0) {
         if (v < 0x2000000) {
@@ -190,6 +190,6 @@ void *GetWaveArcEntry(SNDWaveArc *arc, int idx) {
     } else {
         r = NULL;
     }
-    SND_UnlockMutex();
+    SNDi_UnlockMutex();
     return r;
 }

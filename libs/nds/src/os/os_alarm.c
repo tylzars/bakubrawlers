@@ -8,7 +8,7 @@ extern void OSi_SetTimerReserved(int timerNum);
 extern void OS_Terminate(void);
 extern void AlarmTimerEntry(void *arg);   // (asm)
 extern void OSi_AlarmHandler(void);
-extern void OSi_ArrangeTimer(OSAlarm *alarm);
+extern void OSi_SetTimer(OSAlarm *alarm);
 extern void OSi_InsertAlarm(OSAlarm *alarm, OSTick fire);
 
 
@@ -18,7 +18,7 @@ static struct {
     OSAlarm *tail;
 } alarmQueue;
 
-void OSi_ArrangeTimer(OSAlarm *alarm) {
+void OSi_SetTimer(OSAlarm *alarm) {
     OSTick tick = OS_GetTick();
     s64 delta;
     u16 timer;
@@ -73,7 +73,7 @@ void OSi_InsertAlarm(OSAlarm *alarm, OSTick fire) {
                 return;
             }
             alarmQueue.head = alarm;
-            OSi_ArrangeTimer(alarm);
+            OSi_SetTimer(alarm);
             return;
         }
     }
@@ -87,7 +87,7 @@ void OSi_InsertAlarm(OSAlarm *alarm, OSTick fire) {
     }
     alarmQueue.tail = alarm;
     alarmQueue.head = alarm;
-    OSi_ArrangeTimer(alarm);
+    OSi_SetTimer(alarm);
 }
 
 void OS_SetAlarm(OSAlarm *alarm, OSTick tick, void (*handler)(void *), void *arg) {
@@ -137,7 +137,7 @@ void OS_CancelAlarm(OSAlarm *alarm) {
     } else {
         alarmQueue.head = next;
         if (next != NULL) {
-            OSi_ArrangeTimer(next);
+            OSi_SetTimer(next);
         }
     }
     alarm->handler = NULL;
@@ -169,7 +169,7 @@ void OSi_AlarmHandler(void) {
         return;
     }
     if (tick < alarm->fire) {
-        OSi_ArrangeTimer(alarm);
+        OSi_SetTimer(alarm);
         return;
     }
     alarmQueue.head = alarm->next;
@@ -190,6 +190,6 @@ void OSi_AlarmHandler(void) {
         OSi_InsertAlarm(alarm, 0);
     }
     if (alarmQueue.head != NULL) {
-        OSi_ArrangeTimer(alarmQueue.head);
+        OSi_SetTimer(alarmQueue.head);
     }
 }

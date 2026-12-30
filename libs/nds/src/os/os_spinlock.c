@@ -5,10 +5,10 @@ extern s32 OS_LockByWord(u16 lockID, OSLockWord *lockp, void (*ctrlFuncp)(void))
 extern s32 OS_UnlockByWord(u16 lockID, OSLockWord *lockp, void (*ctrlFuncp)(void));
 extern s32 OSi_DoUnlockByWord(u16 lockID, OSLockWord *lockp, void (*ctrlFuncp)(void), BOOL disableFiq);
 extern s32 OSi_DoTryLockByWord(u16 lockID, OSLockWord *lockp, void (*ctrlFuncp)(void), BOOL disableFiq);
-extern void func_02004eb4(void);
-extern void func_02004ecc(void);
-extern void func_02004f1c(void);
-extern void func_02004f34(void);
+extern void OSi_AllocateCartridgeBus(void);
+extern void OSi_FreeCartridgeBus(void);
+extern void OSi_AllocateCardBus(void);
+extern void OSi_FreeCardBus(void);
 
 #define OS_LOCKWORD_BUF ((OSLockWord *) 0x27ffff0)
 #define OS_CARTRIDGE_LOCK ((OSLockWord *) 0x27fffe8)
@@ -104,7 +104,7 @@ s32 OSi_DoTryLockByWord(u16 lockID, OSLockWord *lockp, void (*ctrlFuncp)(void), 
 }
 
 s32 OS_UnlockCartridge(u16 lockID) {
-    return OSi_DoUnlockByWord(lockID, OS_CARTRIDGE_LOCK, func_02004ecc, TRUE);
+    return OSi_DoUnlockByWord(lockID, OS_CARTRIDGE_LOCK, OSi_FreeCartridgeBus, TRUE);
 }
 
 // OS_UnLockCartridge(lockID): jumps straight to OS_UnlockCartridge with the
@@ -119,30 +119,30 @@ asm void OS_UnLockCartridge(u16 lockID) {
 }
 
 s32 OS_TryLockCartridge(u16 lockID) {
-    return OSi_DoTryLockByWord(lockID, OS_CARTRIDGE_LOCK, func_02004eb4, TRUE);
+    return OSi_DoTryLockByWord(lockID, OS_CARTRIDGE_LOCK, OSi_AllocateCartridgeBus, TRUE);
 }
 
-void func_02004eb4(void) {
+void OSi_AllocateCartridgeBus(void) {
     REG_EXMEMCNT &= ~0x80;
 }
 
-void func_02004ecc(void) {
+void OSi_FreeCartridgeBus(void) {
     REG_EXMEMCNT |= 0x80;
 }
 
 s32 OS_LockCard(u16 lockID) {
-    return OS_LockByWord(lockID, OS_CARD_LOCK, func_02004f1c);
+    return OS_LockByWord(lockID, OS_CARD_LOCK, OSi_AllocateCardBus);
 }
 
 s32 OS_UnlockCard(u16 lockID) {
-    return OS_UnlockByWord(lockID, OS_CARD_LOCK, func_02004f34);
+    return OS_UnlockByWord(lockID, OS_CARD_LOCK, OSi_FreeCardBus);
 }
 
-void func_02004f1c(void) {
+void OSi_AllocateCardBus(void) {
     REG_EXMEMCNT &= ~0x800;
 }
 
-void func_02004f34(void) {
+void OSi_FreeCardBus(void) {
     REG_EXMEMCNT |= 0x800;
 }
 
@@ -190,7 +190,7 @@ Ltake:
     bx lr
 }
 
-// OS_FreeLockID(id): marks id (0x40-0x7f) free again by setting bit
+// OS_ReleaseLockID(id): marks id (0x40-0x7f) free again by setting bit
 // 0x80000000 >> (id - 0x40) in the word (ids below 0x60) or
 // 0x80000000 >> (id - 0x60) in the word (ids 0x60 and up; the
 // compare is signed). Returns nothing. The flags of the single compare are
@@ -201,7 +201,7 @@ Ltake:
 // pl/mi came only from a subtract made flag-setting (`(int)(id - 0x60) >= 0` gave `subs r1, r0, #0x60`). -O2 and up
 // turn the steps into conditional instructions (`addge`, `subge`, `sublt`), -O1 into single inverted branches, and at
 // -O0 the parameter leaves r0.
-asm void OS_FreeLockID(unsigned int id) {
+asm void OS_ReleaseLockID(unsigned int id) {
     ldr r3, =0x27fffb0
     cmp r0, #0x60
     bpl Lhi

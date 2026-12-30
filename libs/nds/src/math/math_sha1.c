@@ -23,7 +23,7 @@ typedef struct {
 
 void MIi_CpuClear32(u32 d, void *p, u32 n);
 #define MI_CpuClear32(p, n) MIi_CpuClear32(0, p, n)
-extern void SHA1ProcessBlocks(SHA1Ctx *, const void *, u32);
+extern void DGTi_hash2_arm4_small(SHA1Ctx *, const void *, u32);
 extern u32 strlen(const char *s);
 extern int memcmp(const void *a, const void *b, u32 size);
 void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *d);
@@ -40,9 +40,9 @@ char data_020a4fd0[] = "\x84\x98\x3e\x44\x1c\x3b\xd2\x6e\xba\xae\x4a\xa1\xf9\x51
 char data_020a4fa0[] = "\xde\xa3\x56\xa2\xcd\xdd\x90\xc7\xa7\xec\xed\xc5\xeb\xb5\x63\x93\x4f\x46\x04\x52";
 char data_020a4f88[] = "\x34\xaa\x97\x3c\xd4\xc4\xda\xa4\xf6\x1e\xeb\x2b\xdb\xad\x27\x31\x65\x34\x01\x6f";
 char data_020a4fb8[] = "\xa9\x99\x3e\x36\x47\x06\x81\x6a\xba\x3e\x25\x71\x78\x50\xc2\x6c\x9c\xd0\xd8\x9d";
-void (*data_020a4f50)(SHA1Ctx *, const void *, u32) = SHA1ProcessBlocks; // block transform
+void (*gHash2TestTable)(SHA1Ctx *, const void *, u32) = DGTi_hash2_arm4_small; // block transform
 
-void MATH_SHA1Init(SHA1Ctx *c) {
+void DGT_Hash2Reset(SHA1Ctx *c) {
     c->h[0] = 0x67452301;
     c->h[1] = 0xefcdab89;
     c->h[2] = 0x98badcfe;
@@ -53,7 +53,7 @@ void MATH_SHA1Init(SHA1Ctx *c) {
     c->fill = 0;
 }
 
-void MATH_SHA1Update(SHA1Ctx *c, const u8 *data, u32 len) {
+void DGT_Hash2SetSource(SHA1Ctx *c, const u8 *data, u32 len) {
     u8 *buf = c->buf;
     u32 n, sum;
     if (len == 0) {
@@ -71,7 +71,7 @@ void MATH_SHA1Update(SHA1Ctx *c, const u8 *data, u32 len) {
             MI_CpuCopy8(data, buf + c->fill, n);
             len -= n;
             data += n;
-            data_020a4f50(c, buf, 0x40);
+            gHash2TestTable(c, buf, 0x40);
             c->fill = 0;
         } else {
             MI_CpuCopy8(data, buf + c->fill, len);
@@ -83,13 +83,13 @@ void MATH_SHA1Update(SHA1Ctx *c, const u8 *data, u32 len) {
         int m = len & ~0x3f;
         len -= m;
         if (((u32) data & 3) == 0) {
-            data_020a4f50(c, data, m);
+            gHash2TestTable(c, data, m);
             data += m;
         } else {
             do {
                 MI_CpuCopy8(data, buf, 0x40);
                 data += 0x40;
-                data_020a4f50(c, buf, 0x40);
+                gHash2TestTable(c, buf, 0x40);
                 m -= 0x40;
             } while (m > 0);
         }
@@ -101,7 +101,7 @@ void MATH_SHA1Update(SHA1Ctx *c, const u8 *data, u32 len) {
     MI_CpuCopy8(data, buf, len);
 }
 
-void MATH_SHA1Final(SHA1Ctx *c, u8 *out) {
+void DGT_Hash2GetDigest(SHA1Ctx *c, u8 *out) {
     u32 *w = (u32 *) c->buf;
     int i;
     int fill = c->fill;
@@ -122,7 +122,7 @@ void MATH_SHA1Final(SHA1Ctx *c, u8 *out) {
         for (; i < 16; i++) {
             w[i] = 0;
         }
-        data_020a4f50(c, w, 0x40);
+        gHash2TestTable(c, w, 0x40);
         i = 0;
     }
     for (; i < 14; i++) {
@@ -142,7 +142,7 @@ void MATH_SHA1Final(SHA1Ctx *c, u8 *out) {
         b[0x39] = hi >> 16;
         b[0x38] = hi >> 24;
     }
-    data_020a4f50(c, w, 0x40);
+    gHash2TestTable(c, w, 0x40);
     {
         u32 v = c->h[0];
         out[0] = v >> 24;
@@ -182,15 +182,15 @@ void MATH_SHA1Final(SHA1Ctx *c, u8 *out) {
     MI_CpuClear32(&c, 4);
 }
 
-void MATH_HmacSHA1(u8 *out, const void *data, u32 len, const void *key, u32 keylen) {
+void DGT_Hash2CalcHmac(u8 *out, const void *data, u32 len, const void *key, u32 keylen) {
     SHA1Ctx ctx;
     u8 dig[20];
     HashDesc d = {20, 64, NULL, NULL, NULL, NULL, NULL};
     d.ctx = &ctx;
     d.dig = dig;
-    d.init = (void (*)(void *)) MATH_SHA1Init;
-    d.update = (void (*)(void *, const void *, u32)) MATH_SHA1Update;
-    d.final = (void (*)(void *, void *)) MATH_SHA1Final;
+    d.init = (void (*)(void *)) DGT_Hash2Reset;
+    d.update = (void (*)(void *, const void *, u32)) DGT_Hash2SetSource;
+    d.final = (void (*)(void *, void *)) DGT_Hash2GetDigest;
     MATH_Hmac(out, data, len, key, keylen, &d);
 }
 
@@ -253,7 +253,7 @@ void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, Hash
 // 0x5a827999, 0x6ed9eba1, 0x8f1bbcdc, 0xca62c1d6. Not a function.
 // Not compiled as C data here: a table placed in .text through a section pragma is emitted ahead of every function of
 // the file (its section comes first in the object), so it would land at the start of this unit, ahead of
-// MATH_SHA1Init, not directly in front of SHA1ProcessBlocks.
+// DGT_Hash2Reset, not directly in front of DGTi_hash2_arm4_small.
 // clang-format off
 asm void Sha1Constants(void) {
     dcd 0x00ff00ff
@@ -277,7 +277,7 @@ asm void Sha1Constants(void) {
 // Written in assembly: reads its mask and stage constants from the block in front of it (Sha1Constants) relative to pc,
 // and saves ip; C can express neither.
 // clang-format off
-asm void SHA1ProcessBlocks(SHA1Ctx *state, const void *data, u32 len) {
+asm void DGTi_hash2_arm4_small(SHA1Ctx *state, const void *data, u32 len) {
     stmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, ip, lr}
     ldmia r0, {r3, r9, r10, r11, ip}    // load the five state words
     sub sp, sp, #0x84
@@ -448,18 +448,18 @@ L_par2:                                 // stage 4: parity function, 20 steps
 // clang-format on
 
 // Hashes the self-test messages and counts the wrong digests. Nothing calls it, so the linker leaves it out; the
-// values stay because they share a section with data_020a4f50.
+// values stay because they share a section with gHash2TestTable.
 int TestSHA1(void) {
     SHA1Ctx c;
     u8 digest[20];
     int i, j;
     int failures = 0;
     for (i = 0; i < 4; i++) {
-        MATH_SHA1Init(&c);
+        DGT_Hash2Reset(&c);
         for (j = 0; j < data_020a4f54.repeat[i]; j++) {
-            MATH_SHA1Update(&c, (const u8 *) data_020a4f54.message[i], strlen(data_020a4f54.message[i]));
+            DGT_Hash2SetSource(&c, (const u8 *) data_020a4f54.message[i], strlen(data_020a4f54.message[i]));
         }
-        MATH_SHA1Final(&c, digest);
+        DGT_Hash2GetDigest(&c, digest);
         if (memcmp(digest, data_020a4f54.digest[i], sizeof(digest)) != 0) {
             failures++;
         }

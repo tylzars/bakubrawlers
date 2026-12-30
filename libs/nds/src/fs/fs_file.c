@@ -1,26 +1,26 @@
 #include <nitro/private/fs_dev.h>
 
-int ReadFromAbsoluteAddress(FSArchive *arc, void *dst, u32 pos, u32 len);
+int FSi_ReadMemoryCore(FSArchive *arc, void *dst, u32 pos, u32 len);
 void FS_InitFile(FSFile *f);
-int FS_OpenFileRange(FSFile *f, FSArchive *arc, u32 a, u32 b, int c);
+int FS_OpenFileDirect(FSFile *f, FSArchive *arc, u32 a, u32 b, int c);
 
 extern FSDirPos gCurrentDirPos;
 static int fs_initialized;
 FSArchive *FS_FindArchive(const char *name, int len);
-BOOL RequestFileCommand(FSFile *f, u32 cmd);
-BOOL func_0200a24c(FSFile *f);
-void FS_Init(u32 a);
-int ReadFromAbsoluteAddress(FSArchive *arc, void *dst, u32 pos, u32 len);
-BOOL FS_WaitFile(FSFile *f);
+BOOL FSi_SendCommand(FSFile *f, u32 cmd);
+BOOL FSi_ExecuteSyncCommand(FSFile *f);
+void FSi_InitRom(u32 a);
+int FSi_ReadMemoryCore(FSArchive *arc, void *dst, u32 pos, u32 len);
+BOOL FS_WaitAsync(FSFile *f);
 BOOL FS_CloseFile(FSFile *f);
 int FS_ReadFile(FSFile *f, void *buf, int len);
-BOOL FS_OpenFileRange(FSFile *f, FSArchive *arc, u32 start, u32 end, int id);
+BOOL FS_OpenFileDirect(FSFile *f, FSArchive *arc, u32 start, u32 end, int id);
 void FS_InitFile(FSFile *f);
-void FS_InitOnce(u32 a)
+void FS_Init(u32 a)
 {
     if (fs_initialized) return;
     fs_initialized = 1;
-    FS_Init(a);
+    FSi_InitRom(a);
 }
 
 void FS_InitFile(FSFile *f)
@@ -33,7 +33,7 @@ void FS_InitFile(FSFile *f)
     f->stat = 0;
 }
 
-BOOL FS_FindPath(FSFile *f, const u8 *path, u32 *idout, u32 *dirout)
+BOOL FSi_FindPath(FSFile *f, const u8 *path, u32 *idout, u32 *dirout)
 {
     FSDirPos pos;
     int i;
@@ -72,10 +72,10 @@ BOOL FS_FindPath(FSFile *f, const u8 *path, u32 *idout, u32 *dirout)
         f->f40 = 0;
         f->f44 = (u32) idout;
     }
-    return RequestFileCommand(f, 4);
+    return FSi_SendCommand(f, 4);
 }
 
-int ReadFileCore(FSFile *f, void *buf, int len, BOOL async)
+int FSi_ReadFileCore(FSFile *f, void *buf, int len, BOOL async)
 {
     u32 pos = f->f2c;
     int remain = f->f28 - pos;
@@ -86,9 +86,9 @@ int ReadFileCore(FSFile *f, void *buf, int len, BOOL async)
     f->f34 = org;
     f->f38 = len;
     if (!async) f->stat |= 4;
-    RequestFileCommand(f, 0);
+    FSi_SendCommand(f, 0);
     if (!async) {
-        if (FS_WaitFile(f)) { len = f->f2c - pos; } else { len = -1; }
+        if (FS_WaitAsync(f)) { len = f->f2c - pos; } else { len = -1; }
     }
     return len;
 }
@@ -97,28 +97,28 @@ BOOL FS_ConvertPathToFileID(FSFileID *id, const char *path)
 {
     FSFile f;
     FS_InitFile(&f);
-    return FS_FindPath(&f, (const u8 *) path, (u32 *) id, NULL) ? TRUE : FALSE;
+    return FSi_FindPath(&f, (const u8 *) path, (u32 *) id, NULL) ? TRUE : FALSE;
 }
 
-BOOL FS_OpenFileRange(FSFile *f, FSArchive *arc, u32 start, u32 end, int id)
+BOOL FS_OpenFileDirect(FSFile *f, FSArchive *arc, u32 start, u32 end, int id)
 {
     f->arc = arc;
     f->f38 = id;
     f->f30 = start;
     f->f34 = end;
-    if (!RequestFileCommand(f, 7)) return FALSE;
+    if (!FSi_SendCommand(f, 7)) return FALSE;
     f->stat = (f->stat | 0x10) & ~0x20;
     return TRUE;
 }
 
-BOOL FS_OpenFileById(FSFile *f, volatile FSFileID id)
+BOOL FS_OpenFileFast(FSFile *f, volatile FSFileID id)
 {
     FSArchive *arc = id.arc;
     if (arc == NULL) return FALSE;
     f->arc = arc;
     f->f30 = (u32) arc;
     f->f34 = id.file_id;
-    if (!RequestFileCommand(f, 6)) return FALSE;
+    if (!FSi_SendCommand(f, 6)) return FALSE;
     f->stat = (f->stat | 0x10) & ~0x20;
     return TRUE;
 }
@@ -126,13 +126,13 @@ BOOL FS_OpenFileById(FSFile *f, volatile FSFileID id)
 BOOL FS_OpenFile(FSFile *f, const char *path)
 {
     FSFileID id;
-    if (FS_ConvertPathToFileID(&id, path) && FS_OpenFileById(f, id)) return TRUE;
+    if (FS_ConvertPathToFileID(&id, path) && FS_OpenFileFast(f, id)) return TRUE;
     return FALSE;
 }
 
 BOOL FS_CloseFile(FSFile *f)
 {
-    if (!RequestFileCommand(f, 8)) return FALSE;
+    if (!FSi_SendCommand(f, 8)) return FALSE;
     f->arc = NULL;
     f->command = 0xe;
     f->stat &= ~0x30;
@@ -140,8 +140,8 @@ BOOL FS_CloseFile(FSFile *f)
 }
 
 // A command not yet started is marked (stat 4) so the queue hands it back; it then runs here, in the calling
-// thread, followed by the rest of the queue (func_0200a24c).
-BOOL FS_WaitFile(FSFile *f)
+// thread, followed by the rest of the queue (FSi_ExecuteSyncCommand).
+BOOL FS_WaitAsync(FSFile *f)
 {
     BOOL sync = FALSE;
     u32 e = OS_DisableInterrupts();
@@ -159,11 +159,11 @@ BOOL FS_WaitFile(FSFile *f)
         }
     }
     OS_RestoreInterrupts(e);
-    if (sync) return func_0200a24c(f);
+    if (sync) return FSi_ExecuteSyncCommand(f);
     return f->error == 0;
 }
 
-// Only marks the file (stat 2, archive flag 0x20); the next queue step (func_02009fa4) finishes the marked files
+// Only marks the file (stat 2, archive flag 0x20); the next queue step (FSi_NextCommand) finishes the marked files
 // still in arc->list with result 3.
 void FS_CancelFile(FSFile *f)
 {
@@ -177,18 +177,18 @@ void FS_CancelFile(FSFile *f)
 
 int FS_ReadFile(FSFile *f, void *buf, int len);
 BOOL FS_CloseFile(FSFile *f);
-BOOL FS_WaitFile(FSFile *f);
+BOOL FS_WaitAsync(FSFile *f);
 void FS_InitFile(FSFile *f);
 void FS_InitFile(FSFile *f);
 
 int FS_ReadFileAsync(FSFile *f, void *buf, int len)
 {
-    return ReadFileCore(f, buf, len, 1);
+    return FSi_ReadFileCore(f, buf, len, 1);
 }
 
 int FS_ReadFile(FSFile *f, void *buf, int len)
 {
-    return ReadFileCore(f, buf, len, 0);
+    return FSi_ReadFileCore(f, buf, len, 0);
 }
 
 BOOL FS_SeekFile(FSFile *f, int offset, int origin)
@@ -210,7 +210,7 @@ BOOL FS_ChangeDir(const char *path)
     FSFile tmp;
     FSDirPos pos;
     FS_InitFile(&tmp);
-    if (!FS_FindPath(&tmp, (const u8 *) path, NULL, (u32 *) &pos)) return FALSE;
+    if (!FSi_FindPath(&tmp, (const u8 *) path, NULL, (u32 *) &pos)) return FALSE;
     gCurrentDirPos = pos;
     return TRUE;
 }

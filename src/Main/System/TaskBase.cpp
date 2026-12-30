@@ -19,7 +19,7 @@ extern "C" void func_02051fb8(void *handle, int a);
 extern "C" void CriHdlStop(void *handle);
 extern "C" void CriHdlSetVolumeFloat(void *handle, float volume);
 extern "C" void func_02051a88();
-extern "C" void SleepUntilVBlank();
+extern "C" void OS_WaitVBlankIntr();
 extern "C" void func_02051a5c();
 extern const u8 data_0209e538[];
 
@@ -119,7 +119,7 @@ void TaskBase::Wait() {
     if (mInitialized != 0) {
         func_02051a88();
     } else {
-        SleepUntilVBlank();
+        OS_WaitVBlankIntr();
     }
 }
 

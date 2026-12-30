@@ -13,7 +13,7 @@ typedef struct {
 extern GXExtPlttState data_020bdc24;
 
 void GX_BeginLoadBGExtPltt(void) {
-    int bank = GX_DisableBankForBGExtPltt();
+    int bank = GX_ResetBankForBGExtPltt();
     data_020bdc24.bgBank = bank;
     switch (bank) {
         case 0:
@@ -36,16 +36,16 @@ void GX_BeginLoadBGExtPltt(void) {
 
 void GX_LoadBGExtPltt(const void *src, u32 offset, u32 size) {
     u32 dst = data_020bdc24.bgVram + offset - data_020bdc24.bgOffset;
-    if (data_020a4f24 != -1) {
-        MI_DmaCopy32Async(data_020a4f24, src, (void *) dst, size, 0, 0);
+    if (GXi_DmaId != -1) {
+        MI_DmaCopy32Async(GXi_DmaId, src, (void *) dst, size, 0, 0);
     } else {
         MIi_CpuCopy32(src, (void *) dst, size);
     }
 }
 
 void GX_EndLoadBGExtPltt(void) {
-    if (data_020a4f24 != -1) {
-        func_02007804(data_020a4f24);
+    if (GXi_DmaId != -1) {
+        MI_WaitDma(GXi_DmaId);
     }
     GX_SetBankForBGExtPltt(data_020bdc24.bgBank);
     data_020bdc24.bgBank = 0;
@@ -54,7 +54,7 @@ void GX_EndLoadBGExtPltt(void) {
 }
 
 void GX_BeginLoadOBJExtPltt(void) {
-    int bank = GX_DisableBankForOBJExtPltt();
+    int bank = GX_ResetBankForOBJExtPltt();
     data_020bdc24.objBank = bank;
     switch (bank) {
         case 0:
@@ -70,57 +70,57 @@ void GX_BeginLoadOBJExtPltt(void) {
 
 void GX_LoadOBJExtPltt(const void *src, u32 offset, u32 size) {
     u32 dst = data_020bdc24.objVram;
-    if (data_020a4f24 != -1) {
-        MI_DmaCopy32Async(data_020a4f24, src, (void *) (dst + offset), size, 0, 0);
+    if (GXi_DmaId != -1) {
+        MI_DmaCopy32Async(GXi_DmaId, src, (void *) (dst + offset), size, 0, 0);
     } else {
         MIi_CpuCopy32(src, (void *) (dst + offset), size);
     }
 }
 
 void GX_EndLoadOBJExtPltt(void) {
-    if (data_020a4f24 != -1) {
-        func_02007804(data_020a4f24);
+    if (GXi_DmaId != -1) {
+        MI_WaitDma(GXi_DmaId);
     }
     GX_SetBankForOBJExtPltt(data_020bdc24.objBank);
     data_020bdc24.objBank = 0;
     data_020bdc24.objVram = 0;
 }
 
-void GX_BeginLoadSubBGExtPltt(void) {
-    data_020bdc24.subBGBank = GX_DisableBankForSubBGExtPltt();
+void GXS_BeginLoadBGExtPltt(void) {
+    data_020bdc24.subBGBank = GX_ResetBankForSubBGExtPltt();
 }
 
-void GX_LoadSubBGExtPltt(const void *src, u32 offset, u32 size) {
-    if (data_020a4f24 != -1) {
-        MI_DmaCopy32Async(data_020a4f24, src, (void *) (0x06898000 + offset), size, 0, 0);
+void GXS_LoadBGExtPltt(const void *src, u32 offset, u32 size) {
+    if (GXi_DmaId != -1) {
+        MI_DmaCopy32Async(GXi_DmaId, src, (void *) (0x06898000 + offset), size, 0, 0);
     } else {
         MIi_CpuCopy32(src, (void *) (0x06898000 + offset), size);
     }
 }
 
-void GX_EndLoadSubBGExtPltt(void) {
-    if (data_020a4f24 != -1) {
-        func_02007804(data_020a4f24);
+void GXS_EndLoadBGExtPltt(void) {
+    if (GXi_DmaId != -1) {
+        MI_WaitDma(GXi_DmaId);
     }
     GX_SetBankForSubBGExtPltt(data_020bdc24.subBGBank);
     data_020bdc24.subBGBank = 0;
 }
 
-void GX_BeginLoadSubOBJExtPltt(void) {
-    data_020bdc24.subOBJBank = GX_DisableBankForSubOBJExtPltt();
+void GXS_BeginLoadOBJExtPltt(void) {
+    data_020bdc24.subOBJBank = GX_ResetBankForSubOBJExtPltt();
 }
 
-void GX_LoadSubOBJExtPltt(const void *src, u32 offset, u32 size) {
-    if (data_020a4f24 != -1) {
-        MI_DmaCopy32Async(data_020a4f24, src, (void *) (0x068a0000 + offset), size, 0, 0);
+void GXS_LoadOBJExtPltt(const void *src, u32 offset, u32 size) {
+    if (GXi_DmaId != -1) {
+        MI_DmaCopy32Async(GXi_DmaId, src, (void *) (0x068a0000 + offset), size, 0, 0);
     } else {
         MIi_CpuCopy32(src, (void *) (0x068a0000 + offset), size);
     }
 }
 
-void GX_EndLoadSubOBJExtPltt(void) {
-    if (data_020a4f24 != -1) {
-        func_02007804(data_020a4f24);
+void GXS_EndLoadOBJExtPltt(void) {
+    if (GXi_DmaId != -1) {
+        MI_WaitDma(GXi_DmaId);
     }
     GX_SetBankForSubOBJExtPltt(data_020bdc24.subOBJBank);
     data_020bdc24.subOBJBank = 0;

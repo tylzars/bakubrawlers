@@ -4,7 +4,7 @@
 #include <nitro/os.h>
 
 extern "C" int G2x_GetMasterBrightness_(vu16 *reg);
-extern "C" BOOL func_0200d924();
+extern "C" BOOL PM_GetLCDPower();
 
 #define UPLOAD_QUEUE_SIZE 32
 #define UPLOAD_KIND_COUNT 15
@@ -33,8 +33,8 @@ extern "C" void GX_LoadBG0Char(void *data, u32 offset, u32 size);
 extern "C" void GX_LoadBG1Char(void *data, u32 offset, u32 size);
 extern "C" void GX_LoadBG2Char(void *data, u32 offset, u32 size);
 extern "C" void GX_LoadBG3Char(void *data, u32 offset, u32 size);
-extern "C" void GX_LoadSubOBJExtPltt(void *data, u32 offset, u32 size);
-extern "C" void GX_LoadSubBGExtPltt(void *data, u32 offset, u32 size);
+extern "C" void GXS_LoadOBJExtPltt(void *data, u32 offset, u32 size);
+extern "C" void GXS_LoadBGExtPltt(void *data, u32 offset, u32 size);
 extern "C" void GX_LoadTex(void *data, u32 offset, u32 size);
 extern "C" void GX_LoadTexPltt(void *data, u32 offset, u32 size);
 extern "C" void GXS_LoadOBJ(void *data, u32 offset, u32 size);
@@ -54,24 +54,24 @@ extern "C" void GX_EndLoadOBJExtPltt();
 extern "C" void GX_EndLoadBGExtPltt();
 extern "C" void GX_EndLoadTex();
 extern "C" void GX_EndLoadTexPltt();
-extern "C" void GX_EndLoadSubOBJExtPltt();
-extern "C" void GX_EndLoadSubBGExtPltt();
+extern "C" void GXS_EndLoadOBJExtPltt();
+extern "C" void GXS_EndLoadBGExtPltt();
 extern "C" void GX_BeginLoadOBJExtPltt();
 extern "C" void GX_BeginLoadBGExtPltt();
 extern "C" void GX_BeginLoadTex();
 extern "C" void GX_BeginLoadTexPltt();
-extern "C" void GX_BeginLoadSubOBJExtPltt();
-extern "C" void GX_BeginLoadSubBGExtPltt();
+extern "C" void GXS_BeginLoadOBJExtPltt();
+extern "C" void GXS_BeginLoadBGExtPltt();
 
 BankFunc gEndLoadFuncs[8] = {GX_EndLoadOBJExtPltt,    GX_EndLoadBGExtPltt,    GX_EndLoadTex, GX_EndLoadTexPltt,
-                             GX_EndLoadSubOBJExtPltt, GX_EndLoadSubBGExtPltt, GX_EndLoadTex, GX_EndLoadTexPltt};
+                             GXS_EndLoadOBJExtPltt, GXS_EndLoadBGExtPltt, GX_EndLoadTex, GX_EndLoadTexPltt};
 BankFunc gBeginLoadFuncs[8] = {GX_BeginLoadOBJExtPltt, GX_BeginLoadBGExtPltt,     GX_BeginLoadTex,
-                               GX_BeginLoadTexPltt,    GX_BeginLoadSubOBJExtPltt, GX_BeginLoadSubBGExtPltt,
+                               GX_BeginLoadTexPltt,    GXS_BeginLoadOBJExtPltt, GXS_BeginLoadBGExtPltt,
                                GX_BeginLoadTex,        GX_BeginLoadTexPltt};
 UploadFunc gUploadFuncs[30] = {
     GX_LoadOBJExtPltt, GX_LoadBGExtPltt, GX_LoadTex,      GX_LoadTexPltt,       GX_LoadOBJ,          GX_LoadOBJPltt,
     GX_LoadBGPltt,     GX_LoadBG0Scr,    GX_LoadBG1Scr,   GX_LoadBG2Scr,        GX_LoadBG3Scr,       GX_LoadBG0Char,
-    GX_LoadBG1Char,    GX_LoadBG2Char,   GX_LoadBG3Char,  GX_LoadSubOBJExtPltt, GX_LoadSubBGExtPltt, GX_LoadTex,
+    GX_LoadBG1Char,    GX_LoadBG2Char,   GX_LoadBG3Char,  GXS_LoadOBJExtPltt, GXS_LoadBGExtPltt, GX_LoadTex,
     GX_LoadTexPltt,    GXS_LoadOBJ,      GXS_LoadOBJPltt, GXS_LoadBGPltt,       GXS_LoadBG0Scr,      GXS_LoadBG1Scr,
     GXS_LoadBG2Scr,    GXS_LoadBG3Scr,   GXS_LoadBG0Char, GXS_LoadBG1Char,      GXS_LoadBG2Char,     GXS_LoadBG3Char};
 #pragma explicit_zero_data on
@@ -121,7 +121,7 @@ BOOL TryUploadNow(u32 screen, u32 kind, u32 offset, void *data, u32 size, u32 fr
     if ((brightness == -16) | (brightness == 16)) {
         immediate = TRUE;
     }
-    if (func_0200d924() == 0) {
+    if (PM_GetLCDPower() == 0) {
         immediate = TRUE;
     }
     if (immediate) {

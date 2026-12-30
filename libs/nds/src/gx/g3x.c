@@ -92,9 +92,9 @@ void G3X_SetClearColor(int rgb, int alpha, int depth, int polygonID, BOOL fog) {
 
 void G3X_InitTable(void) {
     int i;
-    if (data_020a4f24 != -1) {
-        MI_DmaFill32Async(data_020a4f24, (void *) 0x04000330, 0, 0x10, 0, 0);
-        MI_DmaFill32(data_020a4f24, (void *) 0x04000360, 0, 0x60);
+    if (GXi_DmaId != -1) {
+        MI_DmaFill32Async(GXi_DmaId, (void *) 0x04000330, 0, 0x10, 0, 0);
+        MI_DmaFill32(GXi_DmaId, (void *) 0x04000360, 0, 0x60);
     } else {
         MIi_CpuClear32(0, (void *) 0x04000330, 0x10);
         MIi_CpuClear32(0, (void *) 0x04000360, 0x60);

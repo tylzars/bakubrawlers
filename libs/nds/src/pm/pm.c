@@ -1,43 +1,43 @@
 #include <nitro/private/sdk_tp.h>
 #include "registers.h"
 
-extern void PmFifoReceive(int tag, u32 data, BOOL err);
-extern int PmTryLock(void);
-extern void func_0200ceac(u32 *cmd, int n);
-extern int func_0200cff8(u32 cmd, u32 data, u16 *res, void (*cb)(u32, u32 *), u32 *arg);
-extern int func_0200d07c(u32 cmd, u32 data, u16 *res);
-extern int func_0200d0c0(u32 a, void (*cb)(u32, u32 *), u32 *arg);
-extern int func_0200d124(u32 a);
-extern int func_0200d158(u32 a, u32 b, void (*cb)(u32, u32 *), u32 *arg);
-extern int func_0200d214(void (*cb)(u32, u32 *), u32 *res);
-extern int func_0200d268(void);
-extern int func_0200d308(u32 v);
-extern void PmFifoSend(u32 word);
-extern int func_0200d6ec(int a, int b, int c, int d);
-extern int func_0200d924(void);
-extern void PmRunCallbacks(PMCallbackInfo *list);
-extern void func_0200cc58(void);
-extern void func_0200cc98(void);
-extern void func_0200cce8(void);
-extern u32 func_0200d2b4(void);
-extern void PmPrependCallback(PMCallbackInfo **head, PMCallbackInfo *node);
-extern void PmAppendCallback(PMCallbackInfo **head, PMCallbackInfo *node);
-extern void PmRemoveCallback(PMCallbackInfo **head, PMCallbackInfo *node);
+extern void PMi_CommonCallback(int tag, u32 data, BOOL err);
+extern int PMi_Lock(void);
+extern void SendPmPxiWordsAndWait(u32 *cmd, int n);
+extern int SendPmCommandAsync(u32 cmd, u32 data, u16 *res, void (*cb)(u32, u32 *), u32 *arg);
+extern int SendPmCommand(u32 cmd, u32 data, u16 *res);
+extern int PMi_SetLEDAsync(u32 a, void (*cb)(u32, u32 *), u32 *arg);
+extern int PMi_SetLED(u32 a);
+extern int PM_SetBackLightAsync(u32 a, u32 b, void (*cb)(u32, u32 *), u32 *arg);
+extern int PM_ForceToPowerOffAsync(void (*cb)(u32, u32 *), u32 *res);
+extern int ForceToPowerOffAndWait(void);
+extern int PMi_WriteRegister(u32 v);
+extern void PMi_SendPxiData(u32 word);
+extern int PMi_SetLCDPower(int a, int b, int c, int d);
+extern int PM_GetLCDPower(void);
+extern void PMi_ExecuteList(PMCallbackInfo *list);
+extern void WaitPowerLockInIrqMode(void);
+extern void WaitPowerLockWithIrqOff(void);
+extern void WaitPowerLockWithIrqOffOrIrqMode(void);
+extern u32 PM_ForceToPowerOff(void);
+extern void PMi_PrependList(PMCallbackInfo **head, PMCallbackInfo *node);
+extern void PMi_AppendList(PMCallbackInfo **head, PMCallbackInfo *node);
+extern void PMi_DeleteList(PMCallbackInfo **head, PMCallbackInfo *node);
 extern u32 OS_DisableIrqMask(u32 mask);
 extern int OS_IsTickAvailable(void);
-extern void SleepUntilVBlank(void);
+extern void OS_WaitVBlankIntr(void);
 extern void OS_Halt(void);
 extern void MI_StopAllDma(void);
-extern int func_02011b28(void);
-extern void func_0200da80(void);
+extern int CTRDG_IsExisting(void);
+extern void PrepareLcdForPowerOff(void);
 
 #define REG_IME (reg_OS_IME)
 #define REG_POWCNT (reg_GX_POWCNT)
 
-void (*pmWaitFunc)(void) = func_0200cc58;
+void (*pmWaitFunc)(void) = WaitPowerLockInIrqMode;
 PMWork pmWork;
 
-int PmTryLock(void) {
+int PMi_Lock(void) {
     if (pmWork.lock != 0) {
         return 0;
     }
@@ -45,7 +45,7 @@ int PmTryLock(void) {
     return 1;
 }
 
-void func_0200cc58(void) {
+void WaitPowerLockInIrqMode(void) {
     vu32 *l = (vu32 *) &pmWork.lock;
     if (pmWork.lock == 0) {
         return;
@@ -57,7 +57,7 @@ void func_0200cc58(void) {
     } while (*l != 0);
 }
 
-void func_0200cc98(void) {
+void WaitPowerLockWithIrqOff(void) {
     vu32 *l = (vu32 *) &pmWork.lock;
     if (pmWork.lock == 0) {
         return;
@@ -69,7 +69,7 @@ void func_0200cc98(void) {
     } while (*l != 0);
 }
 
-void func_0200cce8(void) {
+void WaitPowerLockWithIrqOffOrIrqMode(void) {
     vu32 *l = (vu32 *) &pmWork.lock;
     if (pmWork.lock == 0) {
         return;
@@ -81,13 +81,13 @@ void func_0200cce8(void) {
     } while (*l != 0);
 }
 
-void PmStoreResult(u32 v, u32 *p) {
+void PMi_DummyCallback(u32 v, u32 *p) {
     if (p != NULL) {
         *p = v;
     }
 }
 
-void PmUnlockAndCallCallback(u32 result) {
+void PMi_CallCallbackAndUnlock(u32 result) {
     void (*cb)(u32, void *) = pmWork.cb;
     void *arg = pmWork.cbArg;
     pmWork.lock = 0;
@@ -98,7 +98,7 @@ void PmUnlockAndCallCallback(u32 result) {
     cb(result, arg);
 }
 
-void PmInit(void) {
+void PM_Init(void) {
     if (pmWork.init) {
         return;
     }
@@ -114,11 +114,11 @@ void PmInit(void) {
             }
         }
     }
-    PXI_SetFifoRecvCallback(8, PmFifoReceive);
+    PXI_SetFifoRecvCallback(8, PMi_CommonCallback);
     pmWork.vcount4 = pmWork.vcount8 = *(vu32 *) 0x027ffc3c;
 }
 
-void PmFifoReceive(int tag, u32 data, BOOL err) {
+void PMi_CommonCallback(int tag, u32 data, BOOL err) {
     u16 cmd = (data & 0x7f00) >> 8;
     u16 arg = data & 0xff;
     if (err) {
@@ -131,7 +131,7 @@ void PmFifoReceive(int tag, u32 data, BOOL err) {
                 arg = 2;
                 break;
         }
-        PmUnlockAndCallCallback(arg);
+        PMi_CallCallbackAndUnlock(arg);
         return;
     }
     switch (cmd) {
@@ -150,24 +150,24 @@ void PmFifoReceive(int tag, u32 data, BOOL err) {
             pmWork.flag = 1;
             break;
     }
-    PmUnlockAndCallCallback(arg);
+    PMi_CallCallbackAndUnlock(arg);
 }
 
-void func_0200ceac(u32 *cmd, int n) {
+void SendPmPxiWordsAndWait(u32 *cmd, int n) {
     vu32 res;
     int i;
     u32 e;
     while (1) {
         e = OS_DisableInterrupts();
-        if (!PmTryLock()) {
+        if (!PMi_Lock()) {
             OS_RestoreInterrupts(e);
             continue;
         }
         res = 0xffff0000;
-        pmWork.cb = (void (*)(u32, void *)) PmStoreResult;
+        pmWork.cb = (void (*)(u32, void *)) PMi_DummyCallback;
         pmWork.cbArg = (void *) &res;
         for (i = 0; i < n; i++) {
-            PmFifoSend(cmd[i]);
+            PMi_SendPxiData(cmd[i]);
         }
         OS_RestoreInterrupts(e);
         while (res == 0xffff0000) {
@@ -180,36 +180,36 @@ void func_0200ceac(u32 *cmd, int n) {
     }
 }
 
-int func_0200cf6c(u32 a, u32 b) {
+int PMi_SendSleepStart(u32 a, u32 b) {
     u32 cmd[2];
     cmd[0] = 0x3006000;
-    func_0200ceac(cmd, 1);
-    while (func_0200d6ec(0, 2, 0, 1) != 1) {
+    SendPmPxiWordsAndWait(cmd, 1);
+    while (PMi_SetLCDPower(0, 2, 0, 1) != 1) {
     }
     cmd[0] = (a & 0xff) | 0x6200 | 0x2000000;
     cmd[1] = 0x1010000 | (u16) b;
-    func_0200ceac(cmd, 2);
+    SendPmPxiWordsAndWait(cmd, 2);
     return 0;
 }
 
-int func_0200cff8(u32 cmd, u32 data, u16 *res, void (*cb)(u32, u32 *), u32 *arg) {
+int SendPmCommandAsync(u32 cmd, u32 data, u16 *res, void (*cb)(u32, u32 *), u32 *arg) {
     u32 e = OS_DisableInterrupts();
-    if (!PmTryLock()) {
+    if (!PMi_Lock()) {
         OS_RestoreInterrupts(e);
         return 1;
     }
     pmWork.cb = (void (*)(u32, void *)) cb;
     pmWork.cbArg = arg;
     pmWork.resultPtr = res;
-    PmFifoSend((cmd & 0xff) | 0x6100 | 0x2000000);
-    PmFifoSend(0x1010000 | (u16) data);
+    PMi_SendPxiData((cmd & 0xff) | 0x6100 | 0x2000000);
+    PMi_SendPxiData(0x1010000 | (u16) data);
     OS_RestoreInterrupts(e);
     return 0;
 }
 
-int func_0200d07c(u32 cmd, u32 data, u16 *res) {
+int SendPmCommand(u32 cmd, u32 data, u16 *res) {
     u32 r;
-    int ret = func_0200cff8(cmd, data, res, PmStoreResult, &r);
+    int ret = SendPmCommandAsync(cmd, data, res, PMi_DummyCallback, &r);
     if (ret != 0) {
         return ret;
     }
@@ -217,7 +217,7 @@ int func_0200d07c(u32 cmd, u32 data, u16 *res) {
     return r;
 }
 
-int func_0200d0c0(u32 a, void (*cb)(u32, u32 *), u32 *arg) {
+int PMi_SetLEDAsync(u32 a, void (*cb)(u32, u32 *), u32 *arg) {
     u32 cmd;
     switch (a) {
         case 1:
@@ -236,12 +236,12 @@ int func_0200d0c0(u32 a, void (*cb)(u32, u32 *), u32 *arg) {
     if (cmd == 0) {
         return 0xffff;
     }
-    return func_0200cff8(cmd, 0, 0, cb, arg);
+    return SendPmCommandAsync(cmd, 0, 0, cb, arg);
 }
 
-int func_0200d124(u32 a) {
+int PMi_SetLED(u32 a) {
     u32 r;
-    int ret = func_0200d0c0(a, PmStoreResult, &r);
+    int ret = PMi_SetLEDAsync(a, PMi_DummyCallback, &r);
     if (ret != 0) {
         return ret;
     }
@@ -249,7 +249,7 @@ int func_0200d124(u32 a) {
     return r;
 }
 
-int func_0200d158(u32 a, u32 b, void (*cb)(u32, u32 *), u32 *arg) {
+int PM_SetBackLightAsync(u32 a, u32 b, void (*cb)(u32, u32 *), u32 *arg) {
     u32 cmd = 0;
     if (a == 0) {
         if (b == 1) {
@@ -276,12 +276,12 @@ int func_0200d158(u32 a, u32 b, void (*cb)(u32, u32 *), u32 *arg) {
     if (cmd == 0) {
         return 0xffff;
     }
-    return func_0200cff8(cmd, 0, 0, cb, arg);
+    return SendPmCommandAsync(cmd, 0, 0, cb, arg);
 }
 
-int func_0200d1e0(u32 a, u32 b) {
+int PM_SetBackLight(u32 a, u32 b) {
     u32 r;
-    int ret = func_0200d158(a, b, PmStoreResult, &r);
+    int ret = PM_SetBackLightAsync(a, b, PMi_DummyCallback, &r);
     if (ret != 0) {
         return ret;
     }
@@ -289,34 +289,34 @@ int func_0200d1e0(u32 a, u32 b) {
     return r;
 }
 
-int func_0200d214(void (*cb)(u32, u32 *), u32 *arg) {
+int PM_ForceToPowerOffAsync(void (*cb)(u32, u32 *), u32 *arg) {
     void (*old)(void) = pmWaitFunc;
-    pmWaitFunc = func_0200cce8;
-    func_0200da80();
+    pmWaitFunc = WaitPowerLockWithIrqOffOrIrqMode;
+    PrepareLcdForPowerOff();
     pmWaitFunc = old;
-    return func_0200cff8(0xe, 0, 0, cb, arg);
+    return SendPmCommandAsync(0xe, 0, 0, cb, arg);
 }
 
-int func_0200d268(void) {
+int ForceToPowerOffAndWait(void) {
     u32 r;
-    int ret = func_0200d214(PmStoreResult, &r);
+    int ret = PM_ForceToPowerOffAsync(PMi_DummyCallback, &r);
     if (ret != 0) {
         return ret;
     }
-    pmWaitFunc = func_0200cc98;
+    pmWaitFunc = WaitPowerLockWithIrqOff;
     pmWaitFunc();
-    pmWaitFunc = func_0200cc58;
+    pmWaitFunc = WaitPowerLockInIrqMode;
     return r;
 }
 
-// Never returns: once func_0200d268 reports 0 it disables interrupts, calls MI_StopAllDma and loops on OS_Halt.
-// Declared u32 as in card_dev.h because TerminateAfterCardPullout (card_pullout.c) tests a result; those tests
+// Never returns: once ForceToPowerOffAndWait reports 0 it disables interrupts, calls MI_StopAllDma and loops on OS_Halt.
+// Declared u32 as in card_dev.h because CARD_TerminateForPulledOut (card_pullout.c) tests a result; those tests
 // never run.
-u32 func_0200d2b4(void) {
-    if (func_0200d268() != 0) {
+u32 PM_ForceToPowerOff(void) {
+    if (ForceToPowerOffAndWait() != 0) {
         do {
             OS_SpinWait(0xa3a47);
-        } while (func_0200d268() != 0);
+        } while (ForceToPowerOffAndWait() != 0);
     }
     OS_DisableInterrupts();
     MI_StopAllDma();
@@ -325,26 +325,26 @@ u32 func_0200d2b4(void) {
     }
 }
 
-int func_0200d308(u32 v);
+int PMi_WriteRegister(u32 v);
 int func_0200d2f0(u32 v) {
     pmWork.field10 = v;
-    return func_0200d308(v);
+    return PMi_WriteRegister(v);
 }
 
-int func_0200d308(u32 v) {
-    if (!func_0200d924()) {
+int PMi_WriteRegister(u32 v) {
+    if (!PM_GetLCDPower()) {
         return 0;
     }
-    return func_0200d07c(0x10, (u16) v, 0);
+    return SendPmCommand(0x10, (u16) v, 0);
 }
 
 int func_0200d338(u32 v) {
-    return func_0200d07c(0x11, (u16) v, 0);
+    return SendPmCommand(0x11, (u16) v, 0);
 }
 
-int func_0200d354(u32 *a, u32 *b) {
+int PM_GetBackLight(u32 *a, u32 *b) {
     u16 st;
-    int ret = func_0200d07c(0xf, 1, &st);
+    int ret = SendPmCommand(0xf, 1, &st);
     if (ret != 0) {
         return ret;
     }
@@ -357,12 +357,12 @@ int func_0200d354(u32 *a, u32 *b) {
     return ret;
 }
 
-void PmFifoSend(u32 word) {
+void PMi_SendPxiData(u32 word) {
     while (PXI_SendWordByFifo(8, word, 0) != 0) {
     }
 }
 
-void func_0200d3e0(u32 flags, u32 a, u32 b) {
+void PM_GoSleepMode(u32 flags, u32 a, u32 b) {
     int ok = 0;
     u32 dispA;
     u32 led0;
@@ -375,7 +375,7 @@ void func_0200d3e0(u32 flags, u32 a, u32 b) {
     u32 cur;
     u16 ime;
     u32 t;
-    PmRunCallbacks(pmWork.preList);
+    PMi_ExecuteList(pmWork.preList);
     ime = REG_IME;
     REG_IME = 0;
     e = OS_DisableInterrupts();
@@ -390,17 +390,17 @@ void func_0200d3e0(u32 flags, u32 a, u32 b) {
         }
     }
     if (flags & 0x10) {
-        if (func_02011b28() == 0) {
+        if (CTRDG_IsExisting() == 0) {
             flags &= ~0x10;
         }
     }
     dispA = reg_GX_DISPCNT;
     dispB = reg_GXS_DB_DISPCNT;
-    lcd = func_0200d924();
-    while (func_0200d354(&led0, &led1)) {
+    lcd = PM_GetLCDPower();
+    while (PM_GetBackLight(&led0, &led1)) {
         OS_SpinWait(0xa3a47);
     }
-    while (func_0200d1e0(2, 0)) {
+    while (PM_SetBackLight(2, 0)) {
         OS_SpinWait(0xa3a47);
     }
     tick = *(vu32 *) 0x027ffc3c;
@@ -418,7 +418,7 @@ void func_0200d3e0(u32 flags, u32 a, u32 b) {
         cur = *(vu32 *) 0x027ffc3c;
     } while (tick == cur);
     pmWork.flag = 0;
-    func_0200cf6c((u16) (flags | (led0 ? 0x40 : 0) | (led1 ? 0x80 : 0)), (u16) (a | b));
+    PMi_SendSleepStart((u16) (flags | (led0 ? 0x40 : 0) | (led1 ? 0x80 : 0)), (u16) (a | b));
     while (pmWork.flag == 0) {
         OS_Halt();
     }
@@ -429,13 +429,13 @@ void func_0200d3e0(u32 flags, u32 a, u32 b) {
     }
     if (!ok) {
         if (lcd == 1) {
-            while (func_0200d6ec(1, 1, 1, 1) != 1) {
+            while (PMi_SetLCDPower(1, 1, 1, 1) != 1) {
             }
         } else {
-            if (func_0200d124(1)) {
+            if (PMi_SetLED(1)) {
                 do {
                     OS_SpinWait(0xa3a47);
-                } while (func_0200d124(1));
+                } while (PMi_SetLED(1));
             }
         }
         reg_GX_DISPCNT = dispA;
@@ -448,12 +448,12 @@ void func_0200d3e0(u32 flags, u32 a, u32 b) {
     t = REG_IME;
     REG_IME = ime;
     if (ok) {
-        func_0200d2b4();
+        PM_ForceToPowerOff();
     }
-    PmRunCallbacks(pmWork.postList);
+    PMi_ExecuteList(pmWork.postList);
 }
 
-int func_0200d6ec(int a, int b, int c, int d) {
+int PMi_SetLCDPower(int a, int b, int c, int d) {
     switch (a) {
         case 1:
             if (c == 0) {
@@ -463,50 +463,50 @@ int func_0200d6ec(int a, int b, int c, int d) {
             }
             if (b) {
                 if (d) {
-                    if (func_0200d124(b)) {
+                    if (PMi_SetLED(b)) {
                         do {
                             OS_SpinWait(0xa3a47);
-                        } while (func_0200d124(b));
+                        } while (PMi_SetLED(b));
                     }
                 } else {
-                    if (func_0200d0c0(b, 0, 0)) {
+                    if (PMi_SetLEDAsync(b, 0, 0)) {
                         do {
                             OS_SpinWait(0xa3a47);
-                        } while (func_0200d0c0(b, 0, 0));
+                        } while (PMi_SetLEDAsync(b, 0, 0));
                     }
                 }
             }
             REG_POWCNT |= 1;
-            if (func_0200d308(pmWork.field10)) {
+            if (PMi_WriteRegister(pmWork.field10)) {
                 do {
                     OS_SpinWait(0xa3a47);
-                } while (func_0200d308(pmWork.field10));
+                } while (PMi_WriteRegister(pmWork.field10));
             }
             break;
         case 0:
-            if (func_0200d308(0)) {
+            if (PMi_WriteRegister(0)) {
                 do {
                     OS_SpinWait(0xa3a47);
-                } while (func_0200d308(0));
+                } while (PMi_WriteRegister(0));
             }
             if (*(vu32 *) 0x027ffc3c - pmWork.vcount8 <= 2) {
-                SleepUntilVBlank();
-                SleepUntilVBlank();
+                OS_WaitVBlankIntr();
+                OS_WaitVBlankIntr();
             }
             REG_POWCNT &= ~1;
             pmWork.vcount4 = *(vu32 *) 0x027ffc3c;
             if (b) {
                 if (d) {
-                    if (func_0200d124(b)) {
+                    if (PMi_SetLED(b)) {
                         do {
                             OS_SpinWait(0xa3a47);
-                        } while (func_0200d124(b));
+                        } while (PMi_SetLED(b));
                     }
                 } else {
-                    if (func_0200d0c0(b, 0, 0)) {
+                    if (PMi_SetLEDAsync(b, 0, 0)) {
                         do {
                             OS_SpinWait(0xa3a47);
-                        } while (func_0200d0c0(b, 0, 0));
+                        } while (PMi_SetLEDAsync(b, 0, 0));
                     }
                 }
             }
@@ -515,22 +515,22 @@ int func_0200d6ec(int a, int b, int c, int d) {
     return 1;
 }
 
-int func_0200d904(int a) {
-    return func_0200d6ec(a == 1 ? a : 0, 0, 0, 1);
+int PM_SetLCDPower(int a) {
+    return PMi_SetLCDPower(a == 1 ? a : 0, 0, 0, 1);
 }
 
-int func_0200d924(void) {
+int PM_GetLCDPower(void) {
     return (REG_POWCNT & 1) != 0;
 }
 
-void PmPrependCallback(PMCallbackInfo **head, PMCallbackInfo *node) {
+void PMi_PrependList(PMCallbackInfo **head, PMCallbackInfo *node) {
     if (head != NULL) {
         node->next = *head;
         *head = node;
     }
 }
 
-void PmAppendCallback(PMCallbackInfo **head, PMCallbackInfo *node) {
+void PMi_AppendList(PMCallbackInfo **head, PMCallbackInfo *node) {
     PMCallbackInfo *cur, *nx;
     if (head == NULL) {
         return;
@@ -550,7 +550,7 @@ void PmAppendCallback(PMCallbackInfo **head, PMCallbackInfo *node) {
     cur->next = node;
 }
 
-void PmRemoveCallback(PMCallbackInfo **head, PMCallbackInfo *node) {
+void PMi_DeleteList(PMCallbackInfo **head, PMCallbackInfo *node) {
     PMCallbackInfo *cur, *prev;
     u32 e;
     if (head == NULL) {
@@ -574,7 +574,7 @@ void PmRemoveCallback(PMCallbackInfo **head, PMCallbackInfo *node) {
     OS_RestoreInterrupts(e);
 }
 
-void PmRunCallbacks(PMCallbackInfo *list) {
+void PMi_ExecuteList(PMCallbackInfo *list) {
     if (list == NULL) {
         return;
     }
@@ -584,18 +584,18 @@ void PmRunCallbacks(PMCallbackInfo *list) {
     } while (list != NULL);
 }
 
-void PmPrependPreCallback(PMCallbackInfo *node) {
-    PmPrependCallback(&pmWork.preList, node);
+void PM_PrependPreSleepCallback(PMCallbackInfo *node) {
+    PMi_PrependList(&pmWork.preList, node);
 }
 
-void PmAppendPostCallback(PMCallbackInfo *node) {
-    PmAppendCallback(&pmWork.postList, node);
+void PM_AppendPostSleepCallback(PMCallbackInfo *node) {
+    PMi_AppendList(&pmWork.postList, node);
 }
 
-void PmRemovePreCallback(PMCallbackInfo *node) {
-    PmRemoveCallback(&pmWork.preList, node);
+void PM_DeletePreSleepCallback(PMCallbackInfo *node) {
+    PMi_DeleteList(&pmWork.preList, node);
 }
 
-void PmRemovePostCallback(PMCallbackInfo *node) {
-    PmRemoveCallback(&pmWork.postList, node);
+void PM_DeletePostSleepCallback(PMCallbackInfo *node) {
+    PMi_DeleteList(&pmWork.postList, node);
 }

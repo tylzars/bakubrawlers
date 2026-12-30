@@ -38,11 +38,11 @@ static inline BOOL IsBusy(const FSFile *file) {
 }
 
 extern "C" int FS_ReadFileAsync(void *file, void *dst, u32 len);
-extern "C" void FS_WaitFile(void *file);
+extern "C" void FS_WaitAsync(void *file);
 extern "C" void FS_CancelFile(void *file);
 extern "C" int FS_OpenFile(void *file, const char *path);
 extern "C" void MI_InitUncompContextLZ(void *ctx, void *dst, const void *header);
-extern "C" int MI_UncompLZChunk(void *ctx, void *src, u32 len);
+extern "C" int MI_ReadUncompLZ8(void *ctx, void *src, u32 len);
 extern "C" void DC_FlushRange(void *buf, u32 size);
 
 static inline void NextChunk() {
@@ -117,7 +117,7 @@ void *LoadFile(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32
             chunk = size > 0x2000 ? 0x2000 : size;
             FS_ReadFile(&gFsFile, p, chunk);
             size -= chunk;
-        } while (MI_UncompLZChunk(&gLoadFileUncompContext, p, chunk) != 0);
+        } while (MI_ReadUncompLZ8(&gLoadFileUncompContext, p, chunk) != 0);
         FS_CloseFile(&gFsFile);
         OS_FreeToHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, p);
         size = unpacked;
@@ -230,7 +230,7 @@ void UpdateAsyncLoad() {
         gAsyncLoad.mMode = 2;
         return;
     }
-    if (MI_UncompLZChunk(&gAsyncLoad.mContext, gAsyncLoad.mTemp, gAsyncLoad.mChunk) != 0) {
+    if (MI_ReadUncompLZ8(&gAsyncLoad.mContext, gAsyncLoad.mTemp, gAsyncLoad.mChunk) != 0) {
         NextChunk();
         ReadChunk();
         return;
@@ -246,7 +246,7 @@ void StopAsyncLoad() {
         return;
     }
     FS_CancelFile(&gFsFile);
-    FS_WaitFile(&gFsFile);
+    FS_WaitAsync(&gFsFile);
     FS_CloseFile(&gFsFile);
     if (gAsyncLoad.mOwnsBuffer) {
         OS_FreeToHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, gAsyncLoad.mBuffer);

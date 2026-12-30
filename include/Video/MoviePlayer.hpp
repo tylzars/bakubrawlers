@@ -6,8 +6,8 @@
 struct Player;
 
 // Movie player object (0x114 bytes, ctor 0203c18c, dtor 0203c1b8): wraps the Mobiclip decoder. Update writes blocks
-// from MobiclipReadAudioBlock into the ring mBuffer (and mBuffer2), which StartSound hands to func_02008160, with
-// CountTick as func_02008098's callback; DrawFrame passes GetVideoTarget() to MobiclipConvertFrame.
+// from MobiclipReadAudioBlock into the ring mBuffer (and mBuffer2), which StartSound hands to SND_SetupChannelPcm, with
+// CountTick as SND_SetupAlarm's callback; DrawFrame passes GetVideoTarget() to MobiclipConvertFrame.
 class MoviePlayer {
 public:
     /* 00 */ volatile s64 mTickCount; // CountTick calls since Open or the last reset

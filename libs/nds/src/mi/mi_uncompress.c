@@ -30,7 +30,7 @@ void MI_InitUncompContextLZ(MIUncompContextLZ *context, u8 *dest, const MICompre
 // r4-r11 without lr (`stmfd sp!, {r4-r11}` ... `bx lr`), where every compiled ARM function in this build that saves
 // them pushes lr too, and ends its copy loop with `subs r7, r7, #1; bgt`, where `(n -= 1) > 0` compiles to `sub`,
 // `cmp rN, #0`, `bgt` (the compiler folds a compare with zero into the subtract only for eq, ne, mi and pl tests).
-asm int MI_UncompLZChunk(void *state, const unsigned char *in, unsigned avail) {
+asm int MI_ReadUncompLZ8(void *state, const unsigned char *in, unsigned avail) {
     stmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11}
     ldr r3, [r0, #0]                    // output pointer
     ldr r4, [r0, #4]                    // output bytes left

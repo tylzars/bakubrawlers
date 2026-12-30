@@ -20,8 +20,8 @@ MessageScreen::MessageScreen(u32 unk1) {
     GXS_SetGraphicsMode(0);
     GX_SetVisiblePlane(0);
     GXS_SetVisiblePlane(1);
-    G2x_SetMasterBrightness_((vu16 *) 0x400006c, -16);
-    G2x_SetMasterBrightness_((vu16 *) 0x400106c, 0);
+    GXx_SetMasterBrightness_((vu16 *) 0x400006c, -16);
+    GXx_SetMasterBrightness_((vu16 *) 0x400106c, 0);
     G2_BlendNone();
     G2S_BlendNone();
     SpriteManager::Get().SetFade(FADE_MODE_HOLD, 0);
@@ -63,9 +63,9 @@ MessageScreen::MessageScreen(u32 unk1) {
     OS_Free(glyphs);
     GXS_LoadBG0Scr(map, 0, 0x600);
     OS_Free(map);
-    GX_BeginLoadSubBGExtPltt();
-    GX_LoadSubBGExtPltt(gTextPalette, 0x4000, 0x20);
-    GX_EndLoadSubBGExtPltt();
+    GXS_BeginLoadBGExtPltt();
+    GXS_LoadBGExtPltt(gTextPalette, 0x4000, 0x20);
+    GXS_EndLoadBGExtPltt();
     G2S_SetBG0Offset(0x10, 0);
     if (unk1 != MESSAGE_SCREEN_TITLE_8) {
         GameSystem::Get().mHalted = 1;

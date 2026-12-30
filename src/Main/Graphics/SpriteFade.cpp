@@ -1,6 +1,6 @@
 #include "Graphics/SpriteManager.hpp"
 
-extern "C" void G2x_SetMasterBrightness_(vu16 *reg, int value);
+extern "C" void GXx_SetMasterBrightness_(vu16 *reg, int value);
 
 typedef void (*FadeFunc)(s32 brightness);
 
@@ -13,11 +13,11 @@ s8 SpriteManager::sFade[2];
 s8 SpriteManager::sBrightness[2];
 
 void SetScreen1Brightness(int brightness) {
-    G2x_SetMasterBrightness_((vu16 *) 0x400106c, brightness);
+    GXx_SetMasterBrightness_((vu16 *) 0x400106c, brightness);
 }
 
 void SetScreen0Brightness(int brightness) {
-    G2x_SetMasterBrightness_((vu16 *) 0x400006c, brightness);
+    GXx_SetMasterBrightness_((vu16 *) 0x400006c, brightness);
 }
 
 SpriteFadeDefaults::SpriteFadeDefaults() {

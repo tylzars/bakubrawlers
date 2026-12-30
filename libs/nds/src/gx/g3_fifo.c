@@ -3,36 +3,36 @@
 
 #define REG_GXFIFO ((vu32 *) 0x04000400)
 
-extern u32 *data_01ffd1a0; // current command buffer: [0] = word count, then the words
-extern volatile s32 data_01ffd1a4; // nonzero while a DMA to the GX FIFO is running
+extern u32 *NNS_G3dGeBuffer; // current command buffer: [0] = word count, then the words
+extern volatile s32 NNS_G3dFlagGXDmaAsync; // nonzero while a DMA to the GX FIFO is running
 extern s32 data_01ffd1a8; // 0: use the first DMA helper, nonzero: the second
 
-void WaitFifoBlockSend(void);
+void NNS_G3dGeWaitSendDL(void);
 void FifoBlockSendDoneCallback(void *arg);
 void MI_SendGXCommandAsyncFast(s32 ch, const void *src, u32 size, void (*cb)(void *), void *arg);
 void MI_SendGXCommandAsync(s32 ch, const void *src, u32 size, void (*cb)(void *), void *arg);
 
-void SetFifoCommandBufferIfNone(u32 *buf) {
-    if (data_01ffd1a0 == 0) {
+void NNS_G3dGeSetBuffer(u32 *buf) {
+    if (NNS_G3dGeBuffer == 0) {
         *buf = 0;
-        data_01ffd1a0 = buf;
+        NNS_G3dGeBuffer = buf;
     }
 }
 
 void FlushFifoCommandBuffer(void) {
     u32 n;
-    if (data_01ffd1a4 != 0) {
-        WaitFifoBlockSend();
+    if (NNS_G3dFlagGXDmaAsync != 0) {
+        NNS_G3dGeWaitSendDL();
     }
-    if (data_01ffd1a0 == 0 || (n = *data_01ffd1a0) == 0) {
+    if (NNS_G3dGeBuffer == 0 || (n = *NNS_G3dGeBuffer) == 0) {
         return;
     }
-    MI_CpuSend32(data_01ffd1a0 + 1, REG_GXFIFO, n << 2);
-    *data_01ffd1a0 = 0;
+    MIi_CpuSend32(NNS_G3dGeBuffer + 1, REG_GXFIFO, n << 2);
+    *NNS_G3dGeBuffer = 0;
 }
 
-void WaitFifoBlockSend(void) {
-    while (data_01ffd1a4 != 0) {
+void NNS_G3dGeWaitSendDL(void) {
+    while (NNS_G3dFlagGXDmaAsync != 0) {
     }
 }
 
@@ -42,47 +42,47 @@ void FifoBlockSendDoneCallback(void *arg) {
 
 void SendFifoCommandBlock(const void *data, u32 size) {
     const u32 *src = data;
-    if (size < 0x100 || data_020a4f24 == -1) {
-        SendFifoCommand(src[0], src + 1, (size >> 2) - 1);
+    if (size < 0x100 || GXi_DmaId == -1) {
+        NNS_G3dGeBufferOP_N(src[0], src + 1, (size >> 2) - 1);
         return;
     }
     FlushFifoCommandBuffer();
-    data_01ffd1a4 = 1;
+    NNS_G3dFlagGXDmaAsync = 1;
     if (data_01ffd1a8 != 0) {
-        MI_SendGXCommandAsyncFast(data_020a4f24, src, size, FifoBlockSendDoneCallback, (void *) &data_01ffd1a4);
+        MI_SendGXCommandAsyncFast(GXi_DmaId, src, size, FifoBlockSendDoneCallback, (void *) &NNS_G3dFlagGXDmaAsync);
     } else {
-        MI_SendGXCommandAsync(data_020a4f24, src, size, FifoBlockSendDoneCallback, (void *) &data_01ffd1a4);
+        MI_SendGXCommandAsync(GXi_DmaId, src, size, FifoBlockSendDoneCallback, (void *) &NNS_G3dFlagGXDmaAsync);
     }
 }
 
-void SendFifoCommand(u32 cmd, const void *params, u32 count) {
-    u32 *buf = data_01ffd1a0;
+void NNS_G3dGeBufferOP_N(u32 cmd, const void *params, u32 count) {
+    u32 *buf = NNS_G3dGeBuffer;
     if (buf != 0) {
-        if (data_01ffd1a4 != 0) {
+        if (NNS_G3dFlagGXDmaAsync != 0) {
             u32 n = buf[0];
             if (n + 1 + count <= 0xc0) {
                 buf[0] = n + 1;
-                (data_01ffd1a0 + 1)[n] = cmd;
+                (NNS_G3dGeBuffer + 1)[n] = cmd;
                 if (count == 0) {
                     return;
                 }
-                MIi_CpuCopyFast(params, data_01ffd1a0 + 1 + data_01ffd1a0[0], count << 2);
-                data_01ffd1a0[0] += count;
+                MIi_CpuCopyFast(params, NNS_G3dGeBuffer + 1 + NNS_G3dGeBuffer[0], count << 2);
+                NNS_G3dGeBuffer[0] += count;
                 return;
             }
         }
         if (buf[0] != 0) {
             FlushFifoCommandBuffer();
-        } else if (data_01ffd1a4 != 0) {
-            WaitFifoBlockSend();
+        } else if (NNS_G3dFlagGXDmaAsync != 0) {
+            NNS_G3dGeWaitSendDL();
         }
-    } else if (data_01ffd1a4 != 0) {
-        WaitFifoBlockSend();
+    } else if (NNS_G3dFlagGXDmaAsync != 0) {
+        NNS_G3dGeWaitSendDL();
     }
     *REG_GXFIFO = cmd;
-    MI_CpuSend32(params, REG_GXFIFO, count << 2);
+    MIi_CpuSend32(params, REG_GXFIFO, count << 2);
 }
 
 s32 data_01ffd1a8;
-volatile s32 data_01ffd1a4;
-u32 *data_01ffd1a0;
+volatile s32 NNS_G3dFlagGXDmaAsync;
+u32 *NNS_G3dGeBuffer;

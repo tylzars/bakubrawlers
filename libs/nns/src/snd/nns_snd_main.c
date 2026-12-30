@@ -25,8 +25,8 @@ void InitSnd(void) {
     data_02211600.preSleep.arg = 0;
     data_02211600.postSleep.func = SndPmPostCallback;
     data_02211600.postSleep.arg = 0;
-    PmPrependPreCallback(&data_02211600.preSleep);
-    PmAppendPostCallback(&data_02211600.postSleep);
+    PM_PrependPreSleepCallback(&data_02211600.preSleep);
+    PM_AppendPostSleepCallback(&data_02211600.postSleep);
     ClearSndRes();
     InitSndCapture();
     InitSoundsAndPlayers();
@@ -51,7 +51,7 @@ void func_020367b0(u32 volume) {
 void SndPmPreCallback(void *arg) {
     u32 r;
     func_02037a14();
-    func_02008034(0, 0, 0, 0);
+    SND_StopTimer(0, 0, 0, 0);
     r = SND_GetCurrentCommandTag();
     SND_FlushCommand(1);
     SND_WaitForCommandProc(r);

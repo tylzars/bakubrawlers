@@ -8,7 +8,7 @@ extern "C" {
 
 /* Local definitions for the CARD and WM units (not part of the public headers). */
 
-/* Command/argument block shared with the ARM7 (data_020bfe00, 0x60 bytes) */
+/* Command/argument block shared with the ARM7 (gRequestBlock, 0x60 bytes) */
 typedef struct CardArg {
     u32 result;   // 0x00
     u32 id;       // 0x04
@@ -21,7 +21,7 @@ typedef struct CardArg {
     u32 f5c;
 } CardArg;
 
-/* data_020bfe60 */
+/* gAccessState */
 typedef struct CardCommon {
     CardArg *arg;     // 0x00
     u32 f04;          // last word sent
@@ -55,7 +55,7 @@ typedef struct CardCommon {
 #define CF_PXIWAIT 0x20
 #define CF_CANCEL 0x40
 
-/* data_020c04a0: ROM read request (page cache) */
+/* gRomReadState: ROM read request (page cache) */
 typedef struct CardRomReq {
     void (*func)(struct CardRomReq *); // 0
     u32 ctrl;   // 4
@@ -64,49 +64,49 @@ typedef struct CardRomReq {
     u8 cache[0x200]; // 0x20
 } CardRomReq;
 
-typedef struct { u8 pad[0x60]; u32 romctrl; } CardCfg;      /* *data_020a506c */
+typedef struct { u8 pad[0x60]; u32 romctrl; } CardCfg;      /* *gCardRomHeader */
 
-/* data_020c06c0 */
+/* gCardPullout */
 typedef struct { BOOL pulledOut; BOOL (*callback)(void); } CardPullout;
 
-extern CardArg data_020bfe00;
-extern CardCfg *data_020a506c;
+extern CardArg gRequestBlock;
+extern CardCfg *gCardRomHeader;
 extern u32 data_020bfde0;
 
 /* card_common.c, card_rom.c, card_request.c */
-extern u8 data_020bfe60[];
-int WaitCardNotBusy(void);
-int IsCardNotBusy(void);
-u32 func_0200e56c(void);
-void func_0200e57c(void);
-void LockCardCommon(u32 id, u32 type);
-void UnlockCardCommon(u32 id, u32 type);
-void StartCardTask(void *task);
-void func_0200e690(s32 id);
-void func_0200ea14(CardCommon *c);
-u32 func_0200ecec(void);
-int func_0200ee44(void);
-int func_0200ee38(void);
-int CopyFromPageCache(CardRomReq *r);
-void func_0200eedc(u32 a, u32 b);
-void func_0200ef3c(void);
-void func_0200ef90(void);
-int func_0200f060(CardRomReq *r);
-void func_0200f1ec(CardRomReq *r);
-u32 func_0200f2dc(void);
-void func_0200f338(CardCommon *c);
-int func_0200f52c(void);
-void *func_0200f538(void);
-void CardFifoReceive(int tag, u32 data, BOOL err);
-void CardTaskThread(void *arg);
-int SendCardCommand(CardCommon *c, u32 cmd, int tries);
-void InitCardPullout(void);
-void func_0200f838(u32 id);
-void InitCardCommon(void);
-void func_0200e594(u32);
+extern u8 gAccessState[];
+int CARDi_WaitAsync(void);
+int CARDi_TryWaitAsync(void);
+u32 CARD_IsEnabled(void);
+void CARD_CheckEnabled(void);
+void CARDi_LockResource(u32 id, u32 type);
+void CARDi_UnlockResource(u32 id, u32 type);
+void CARDi_SetTask(void *task);
+void CARDi_IdentifyBackupCore(s32 id);
+void CARDi_RequestStreamCommandCore(CardCommon *c);
+u32 CARD_GetBackupSectorSize(void);
+int CARD_TryWaitBackupAsync(void);
+int CARD_WaitBackupAsync(void);
+int CARDi_ReadFromCache(CardRomReq *r);
+void CARDi_SetRomOp(u32 a, u32 b);
+void CARDi_SetCardDma(void);
+void CARDi_OnReadCard(void);
+int CARDi_TryReadCardDma(CardRomReq *r);
+void CARDi_ReadCard(CardRomReq *r);
+u32 CARDi_ReadRomIDCore(void);
+void CARDi_ReadRomSyncCore(CardCommon *c);
+int CARD_WaitRomAsync(void);
+void *CARDi_GetRomAccessor(void);
+void CARDi_OnFifoRecv(int tag, u32 data, BOOL err);
+void CARDi_TaskThread(void *arg);
+int CARDi_Request(CardCommon *c, u32 cmd, int tries);
+void CARD_InitPulledOutCallback(void);
+void CARDi_CheckPulledOutCore(u32 id);
+void CARDi_InitCommon(void);
+void CARD_Enable(u32);
 
 /* OS / MI externs */
-void func_02000b9c(const void *);               // stub taking a string
+void OSi_ReferSymbol(const void *);               // stub taking a string
 void MI_CpuCopy8(const void *src, void *dst, u32 n);
 void MI_CpuFill8(void *dst, u8 v, u32 n);
 void DC_InvalidateRange(void *p, u32 n);
@@ -116,10 +116,10 @@ void DC_WaitWriteBufferEmpty(void);
 void IC_InvalidateAll(void);
 void IC_InvalidateRange(void *p, u32 n);
 void DC_FlushAll(void);
-u32 func_0200682c(void);
+u32 OS_GetDTCMAddress(void);
 void OS_LockCard(u32); void OS_UnlockCard(u32);
-u32 func_0200d2b4(void);
-void func_020101a8(void);
+u32 PM_ForceToPowerOff(void);
+void WmClearFifoRecvFlag(void);
 
 #ifdef __cplusplus
 }

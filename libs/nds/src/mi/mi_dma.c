@@ -20,7 +20,7 @@ void MI_DmaFill32(int dmaNo, void *dest, u32 data, u32 size) {
     {
         OSIntrMode e = OS_DisableInterrupts();
         MI_DMA_FILL(dmaNo) = data;
-        func_01ffce90(dmaNo, (u32) &MI_DMA_FILL(dmaNo), dest, (size / 4) | 0x85000000);
+        MIi_DmaSetParams_wait_noInt(dmaNo, (u32) &MI_DMA_FILL(dmaNo), dest, (size / 4) | 0x85000000);
         OS_RestoreInterrupts(e);
     }
     while (*dmaCntp & 0x80000000) {
@@ -36,7 +36,7 @@ void MI_DmaCopy32(int dmaNo, const void *src, void *dest, u32 size) {
     dmaCntp = &MI_DMA_CNT(dmaNo);
     while (*dmaCntp & 0x80000000) {
     }
-    func_01ffcdfc(dmaNo, src, dest, (size / 4) | 0x84000000);
+    MIi_DmaSetParams_wait(dmaNo, src, dest, (size / 4) | 0x84000000);
     while (*dmaCntp & 0x80000000) {
     }
 }
@@ -50,7 +50,7 @@ void MI_DmaCopy16(int dmaNo, const void *src, void *dest, u32 size) {
     dmaCntp = &MI_DMA_CNT(dmaNo);
     while (*dmaCntp & 0x80000000) {
     }
-    func_01ffcdfc(dmaNo, src, dest, (size / 2) | 0x80000000);
+    MIi_DmaSetParams_wait(dmaNo, src, dest, (size / 2) | 0x80000000);
     while (*dmaCntp & 0x80000000) {
     }
 }
@@ -62,18 +62,18 @@ void MI_DmaFill32Async(int dmaNo, void *dest, u32 data, u32 size, void (*callbac
         }
         return;
     }
-    func_02007804(dmaNo);
+    MI_WaitDma(dmaNo);
     if (callback != NULL) {
         OSIntrMode e;
         OSi_EnterDmaCallback(dmaNo, callback, arg);
         e = OS_DisableInterrupts();
         MI_DMA_FILL(dmaNo) = data;
-        func_01ffce6c(dmaNo, (u32) &MI_DMA_FILL(dmaNo), dest, (size / 4) | 0xc5000000);
+        MIi_DmaSetParams_noInt(dmaNo, (u32) &MI_DMA_FILL(dmaNo), dest, (size / 4) | 0xc5000000);
         OS_RestoreInterrupts(e);
     } else {
         OSIntrMode e = OS_DisableInterrupts();
         MI_DMA_FILL(dmaNo) = data;
-        func_01ffce6c(dmaNo, (u32) &MI_DMA_FILL(dmaNo), dest, (size / 4) | 0x85000000);
+        MIi_DmaSetParams_noInt(dmaNo, (u32) &MI_DMA_FILL(dmaNo), dest, (size / 4) | 0x85000000);
         OS_RestoreInterrupts(e);
     }
 }
@@ -86,16 +86,16 @@ void MI_DmaCopy32Async(int dmaNo, const void *src, void *dest, u32 size, void (*
         }
         return;
     }
-    func_02007804(dmaNo);
+    MI_WaitDma(dmaNo);
     if (callback != NULL) {
         OSi_EnterDmaCallback(dmaNo, callback, arg);
-        func_01ffcdbc(dmaNo, src, dest, (size / 4) | 0xc4000000);
+        MIi_DmaSetParams(dmaNo, src, dest, (size / 4) | 0xc4000000);
     } else {
-        func_01ffcdbc(dmaNo, src, dest, (size / 4) | 0x84000000);
+        MIi_DmaSetParams(dmaNo, src, dest, (size / 4) | 0x84000000);
     }
 }
 
-void func_02007804(int dmaNo) {
+void MI_WaitDma(int dmaNo) {
     OSIntrMode e = OS_DisableInterrupts();
     vu32 *dmaCntp = &MI_DMA_CNT(dmaNo);
     while (*dmaCntp & 0x80000000) {

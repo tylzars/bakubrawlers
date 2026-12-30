@@ -60,20 +60,20 @@ void OS_ResetSystem(u32 unk1);
 void OS_InitThread(void);
 void GX_Init(void);
 void func_02001b34(void);
-void FS_InitOnce(u32 unk1);
-void InitCard(void);
+void FS_Init(u32 unk1);
+void CARD_Init(void);
 void OS_InitTick(void);
 void OS_InitAlarm(void);
 extern "C" void RTC_Init(void);
 void GX_DispOn(void);
 void OS_SetIrqFunction(u32 mask, void (*func)(void));
 void OS_EnableIrqMask(u32 mask);
-int func_0200d354(void *a, void *b);
-u32 FS_LoadRomTables(void *mem, u32 size);
-int IsCardPulledOut(void);
-void TerminateAfterCardPullout(void);
-int func_0200d1e0(u32 a, u32 b);
-void func_0200d3e0(u32 a, u32 b, u32 c);
+int PM_GetBackLight(void *a, void *b);
+u32 FS_TryLoadTable(void *mem, u32 size);
+int CARD_IsPulledOut(void);
+void CARD_TerminateForPulledOut(void);
+int PM_SetBackLight(u32 a, u32 b);
+void PM_GoSleepMode(u32 a, u32 b, u32 c);
 }
 void *InitGameHeap(u32 reserve);
 void InitFileSystem(void);
@@ -84,8 +84,8 @@ void InitIdentityMatrices(void);
 void UpdateAsyncLoad(void);
 void UpdateUploadQueue(void);
 void ClearFrameCallbacks(void);
-extern u32 data_020a4f24;
-extern "C" void G2x_SetMasterBrightness_(vu16 *reg, int value);
+extern u32 GXi_DmaId;
+extern "C" void GXx_SetMasterBrightness_(vu16 *reg, int value);
 void UpdateFrame();
 void CallHBlankHooks();
 void RemoveHBlankHook(void (*callback)());
@@ -112,17 +112,17 @@ void GameSystem::Init() {
     u32 heap;
     OS_Init();
     OS_InitThread();
-    data_020a4f24 = 3;
+    GXi_DmaId = 3;
     GX_Init();
     func_02001b34();
-    FS_InitOnce(-1);
-    InitCard();
+    FS_Init(-1);
+    CARD_Init();
     OS_InitTick();
     OS_InitAlarm();
     RTC_Init();
     reg_GX_POWCNT = (u16) ((reg_GX_POWCNT & ~0x20e) | 0xe | 0x200);
-    G2x_SetMasterBrightness_((vu16 *) 0x400006c, 0x10);
-    G2x_SetMasterBrightness_((vu16 *) 0x400106c, 0x10);
+    GXx_SetMasterBrightness_((vu16 *) 0x400006c, 0x10);
+    GXx_SetMasterBrightness_((vu16 *) 0x400106c, 0x10);
     GX_DispOn();
     reg_GXS_DB_DISPCNT |= 0x10000;
     ClearFrameCallbacks();
@@ -134,10 +134,10 @@ void GameSystem::Init() {
     GX_HBlankIntr(TRUE);
     u16 prev = *(vu16 *) 0x4000208;
     *(vu16 *) 0x4000208 = 1;
-    while (func_0200d354(this, &mUnk_04) == 1) {
+    while (PM_GetBackLight(this, &mUnk_04) == 1) {
     }
-    heap = FS_LoadRomTables(0, 0);
-    FS_LoadRomTables(InitGameHeap(heap), heap);
+    heap = FS_TryLoadTable(0, 0);
+    FS_TryLoadTable(InitGameHeap(heap), heap);
     FrameTask::Get().Init();
     InitFileSystem();
     SpriteManager::Get().Init();
@@ -236,15 +236,15 @@ void GameSystem::Run() {
                     FrameTask::Get().WaitFrame();
                     WirelessManager::Get().Update();
                 }
-                G2x_SetMasterBrightness_((vu16 *) 0x400006c, -16);
-                G2x_SetMasterBrightness_((vu16 *) 0x400106c, -16);
+                GXx_SetMasterBrightness_((vu16 *) 0x400006c, -16);
+                GXx_SetMasterBrightness_((vu16 *) 0x400106c, -16);
                 OS_ResetSystem(1);
             } else {
                 if (SaveManager::Get().mBusy != 0) {
                     mResetHoldFrames = 0;
                 } else {
-                    G2x_SetMasterBrightness_((vu16 *) 0x400006c, -16);
-                    G2x_SetMasterBrightness_((vu16 *) 0x400106c, -16);
+                    GXx_SetMasterBrightness_((vu16 *) 0x400006c, -16);
+                    GXx_SetMasterBrightness_((vu16 *) 0x400106c, -16);
                     OS_ResetSystem(1);
                 }
             }
@@ -294,32 +294,32 @@ void GameSystem::func_02021700() {
         MicManager::Get().ResetTimeAndEvents();
         if (SaveManager::Get().mBusy != 0) {
             if (mInputEnabled != 0) {
-                while (func_0200d1e0(2, 0) != 0) {
+                while (PM_SetBackLight(2, 0) != 0) {
                 }
                 mInputEnabled = 0;
             }
         } else {
             if (WirelessManager::Get().mState != 0) {
                 if (mInputEnabled != 0) {
-                    while (func_0200d1e0(2, 0) != 0) {
+                    while (PM_SetBackLight(2, 0) != 0) {
                     }
                     mInputEnabled = 0;
                 }
             } else {
-                func_0200d3e0(0xc, 0, 0);
+                PM_GoSleepMode(0xc, 0, 0);
                 MicManager::Get().ResetTimeAndEvents();
             }
         }
     } else if (mInputEnabled == 0) {
-        while (func_0200d1e0(0, mUnk_00) != 0) {
+        while (PM_SetBackLight(0, mUnk_00) != 0) {
         }
-        while (func_0200d1e0(1, mUnk_04) != 0) {
+        while (PM_SetBackLight(1, mUnk_04) != 0) {
         }
         MicManager::Get().ResetTimeAndEvents();
         mInputEnabled = 1;
     }
-    if (IsCardPulledOut() != 0) {
-        TerminateAfterCardPullout();
+    if (CARD_IsPulledOut() != 0) {
+        CARD_TerminateForPulledOut();
     }
     if (mInputEnabled == 0) {
         MicManager::Get().ResetTimeAndEvents();
@@ -328,14 +328,14 @@ void GameSystem::func_02021700() {
 
 GameSystem::~GameSystem() {}
 
-extern "C" void SetFifoCommandBufferIfNone(void *buffer);
+extern "C" void NNS_G3dGeSetBuffer(void *buffer);
 extern void *data_020baf00;
 
 void main() {
     u8 buffer[0x304];
     u8 state[0x188];
     GameSystem::Get().Init();
-    SetFifoCommandBufferIfNone(buffer);
+    NNS_G3dGeSetBuffer(buffer);
     data_020baf00 = state;
     GameSystem::Get().Run();
 }

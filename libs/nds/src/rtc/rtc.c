@@ -27,7 +27,7 @@ typedef struct RTCWork {
     u32 result;      // 0x2c
 } RTCWork;
 
-extern RTCWork data_020bfd98;
+extern RTCWork gClockRequest;
 extern vu32 data_020bfda4;
 typedef struct {
     u32 year : 8;
@@ -67,67 +67,67 @@ typedef struct {
 #define RAW_ALARM ((RTCRawAlarm *) 0x027ffdec)
 
 u32 BcdToInt(u32 bcd);
-u32 ComputeDateWeek(RTCDate *date);
-BOOL func_0200e20c(void);
-BOOL func_0200e21c(void);
+u32 RTC_GetDayOfWeek(RTCDate *date);
+BOOL RTCi_ReadRawTimeAsync(void);
+BOOL RTCi_WriteRawStatus2Async(void);
 void RtcStoreResult(u32 result, void *arg);
 void RtcWaitNotBusy(void);
 void RtcFifoReceive(int tag, u32 data, BOOL err);
-extern int func_0200d924(void);
-extern int func_0200d904(int a);
+extern int PM_GetLCDPower(void);
+extern int PM_SetLCDPower(int a);
 
-void func_0200da80(void) {
+void PrepareLcdForPowerOff(void) {
     OS_SpinWait(0x360000);
-    if (func_0200d924() == 1) {
+    if (PM_GetLCDPower() == 1) {
         return;
     }
-    while (func_0200d1e0(2, 0)) {
+    while (PM_SetBackLight(2, 0)) {
         OS_SpinWait(0xa3a47);
     }
-    while (!func_0200d904(1)) {
+    while (!PM_SetLCDPower(1)) {
         OS_SpinWait(10);
     }
 }
 
 void RTC_Init(void) {
-    if (data_020bfd98.init != 0) {
+    if (gClockRequest.init != 0) {
         return;
     }
-    data_020bfd98.init = 1;
-    data_020bfd98.busy = 0;
-    data_020bfd98.cb = 0;
-    data_020bfd98.alarmCb = 0;
-    data_020bfd98.p1 = 0;
-    data_020bfd98.p2 = 0;
+    gClockRequest.init = 1;
+    gClockRequest.busy = 0;
+    gClockRequest.cb = 0;
+    gClockRequest.alarmCb = 0;
+    gClockRequest.p1 = 0;
+    gClockRequest.p2 = 0;
     PXI_Init();
     while (!PXI_IsCallbackReady(5, 1)) {
     }
     PXI_SetFifoRecvCallback(5, RtcFifoReceive);
 }
 
-int RTC_GetDateAsync(RTCDate *date, RTCCallback cb, void *arg) {
+int RTC_GetTimeAsync(RTCDate *date, RTCCallback cb, void *arg) {
     u32 e = OS_DisableInterrupts();
-    if (data_020bfd98.busy) {
+    if (gClockRequest.busy) {
         OS_RestoreInterrupts(e);
         return 1;
     }
-    data_020bfd98.busy = 1;
+    gClockRequest.busy = 1;
     OS_RestoreInterrupts(e);
-    data_020bfd98.command = 1;
-    data_020bfd98.index = 0;
-    data_020bfd98.p1 = date;
-    data_020bfd98.cb = cb;
-    data_020bfd98.arg = arg;
-    return func_0200e20c() ? 0 : 3;
+    gClockRequest.command = 1;
+    gClockRequest.index = 0;
+    gClockRequest.p1 = date;
+    gClockRequest.cb = cb;
+    gClockRequest.arg = arg;
+    return RTCi_ReadRawTimeAsync() ? 0 : 3;
 }
 
-u32 RTC_GetDate(RTCDate *date) {
-    u32 r = RTC_GetDateAsync(date, (RTCCallback) RtcStoreResult, 0);
-    data_020bfd98.result = r;
+u32 RTC_GetTime(RTCDate *date) {
+    u32 r = RTC_GetTimeAsync(date, (RTCCallback) RtcStoreResult, 0);
+    gClockRequest.result = r;
     if (r == 0) {
         RtcWaitNotBusy();
     }
-    return data_020bfd98.result;
+    return gClockRequest.result;
 }
 
 void RtcFifoReceive(int tag, u32 data, BOOL err) {
@@ -135,60 +135,60 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
     u8 cmd;
     u32 e2;
     if (err) {
-        if (data_020bfd98.index) {
-            data_020bfd98.index = 0;
+        if (gClockRequest.index) {
+            gClockRequest.index = 0;
         }
-        if (data_020bfd98.busy) {
-            data_020bfd98.busy = 0;
+        if (gClockRequest.busy) {
+            gClockRequest.busy = 0;
         }
-        if (data_020bfd98.cb) {
-            RTCCallback cb = data_020bfd98.cb;
-            data_020bfd98.cb = 0;
-            cb(6, data_020bfd98.arg);
+        if (gClockRequest.cb) {
+            RTCCallback cb = gClockRequest.cb;
+            gClockRequest.cb = 0;
+            cb(6, gClockRequest.arg);
         }
         return;
     }
     cmd = (data & 0x7f00) >> 8;
     err = data & 0xff;
     if (cmd == 0x30) {
-        if (data_020bfd98.alarmCb) {
-            data_020bfd98.alarmCb();
+        if (gClockRequest.alarmCb) {
+            gClockRequest.alarmCb();
         }
         return;
     }
     if (err == 0) {
         res = 0;
-        switch (data_020bfd98.command) {
+        switch (gClockRequest.command) {
             case 0: {
-                RTCDate *d = (RTCDate *) data_020bfd98.p1;
+                RTCDate *d = (RTCDate *) gClockRequest.p1;
                 d->year = BcdToInt(RAW_DATE->year);
                 d->month = BcdToInt(RAW_DATE->month);
                 d->day = BcdToInt(RAW_DATE->day);
-                d->week = ComputeDateWeek(d);
+                d->week = RTC_GetDayOfWeek(d);
                 break;
             }
             case 1: {
-                RTCTime *t = (RTCTime *) data_020bfd98.p1;
+                RTCTime *t = (RTCTime *) gClockRequest.p1;
                 t->hour = BcdToInt(RAW_TIME->hour);
                 t->minute = BcdToInt(RAW_TIME->minute);
                 t->second = BcdToInt(RAW_TIME->second);
                 break;
             }
             case 2: {
-                RTCDate *d = (RTCDate *) data_020bfd98.p1;
+                RTCDate *d = (RTCDate *) gClockRequest.p1;
                 RTCTime *t;
                 d->year = BcdToInt((u8) * (vu32 *) 0x027ffde8);
                 d->month = BcdToInt(RAW_DATE->month);
                 d->day = BcdToInt(RAW_DATE->day);
-                d->week = ComputeDateWeek(d);
-                t = (RTCTime *) data_020bfd98.p2;
+                d->week = RTC_GetDayOfWeek(d);
+                t = (RTCTime *) gClockRequest.p2;
                 t->hour = BcdToInt(RAW_TIME->hour);
                 t->minute = BcdToInt(RAW_TIME->minute);
                 t->second = BcdToInt(RAW_TIME->second);
                 break;
             }
             case 6: {
-                s32 *p = (s32 *) data_020bfd98.p1;
+                s32 *p = (s32 *) gClockRequest.p1;
                 switch (RAW_STAT->mode) {
                     case 4:
                         *p = 1;
@@ -200,7 +200,7 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
                 break;
             }
             case 7: {
-                s32 *p = (s32 *) data_020bfd98.p1;
+                s32 *p = (s32 *) gClockRequest.p1;
                 if (RAW_STAT->flag) {
                     *p = 1;
                 } else {
@@ -209,7 +209,7 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
                 break;
             }
             case 8: {
-                s32 *p = (s32 *) data_020bfd98.p1;
+                s32 *p = (s32 *) gClockRequest.p1;
                 p[0] = RAW_ALARM->week;
                 p[1] = BcdToInt(RAW_ALARM->hour);
                 p[2] = BcdToInt(RAW_ALARM->minute);
@@ -226,60 +226,60 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
                 break;
             }
             case 9: {
-                u32 i = data_020bfd98.index;
+                u32 i = gClockRequest.index;
                 if (i == 0) {
-                    if (*(s32 *) data_020bfd98.p1 == 1) {
+                    if (*(s32 *) gClockRequest.p1 == 1) {
                         if (RAW_STAT->mode == 4) {
                             break;
                         }
-                        data_020bfd98.index = i + 1;
+                        gClockRequest.index = i + 1;
                         RAW_STAT->mode = 4;
-                        if (!func_0200e21c()) {
-                            data_020bfd98.index = 0;
+                        if (!RTCi_WriteRawStatus2Async()) {
+                            gClockRequest.index = 0;
                             res = 3;
                         }
                     } else {
                         if (RAW_STAT->mode == 0) {
                             break;
                         }
-                        data_020bfd98.index = i + 1;
+                        gClockRequest.index = i + 1;
                         RAW_STAT->mode = 0;
-                        if (!func_0200e21c()) {
-                            data_020bfd98.index = 0;
+                        if (!RTCi_WriteRawStatus2Async()) {
+                            gClockRequest.index = 0;
                             res = 3;
                         }
                     }
                 } else {
-                    data_020bfd98.index = 0;
+                    gClockRequest.index = 0;
                 }
                 break;
             }
             case 10: {
-                u32 i = data_020bfd98.index;
+                u32 i = gClockRequest.index;
                 if (i == 0) {
-                    if (*(s32 *) data_020bfd98.p1 == 1) {
+                    if (*(s32 *) gClockRequest.p1 == 1) {
                         if (RAW_STAT->flag) {
                             break;
                         }
-                        data_020bfd98.index = i + 1;
+                        gClockRequest.index = i + 1;
                         RAW_STAT->flag = 1;
-                        if (!func_0200e21c()) {
-                            data_020bfd98.index = 0;
+                        if (!RTCi_WriteRawStatus2Async()) {
+                            gClockRequest.index = 0;
                             res = 3;
                         }
                     } else {
                         if (!RAW_STAT->flag) {
                             break;
                         }
-                        data_020bfd98.index = i + 1;
+                        gClockRequest.index = i + 1;
                         RAW_STAT->flag = 0;
-                        if (!func_0200e21c()) {
-                            data_020bfd98.index = 0;
+                        if (!RTCi_WriteRawStatus2Async()) {
+                            gClockRequest.index = 0;
                             res = 3;
                         }
                     }
                 } else {
-                    data_020bfd98.index = 0;
+                    gClockRequest.index = 0;
                 }
                 break;
             }
@@ -293,12 +293,12 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
             case 15:
                 break;
             default:
-                data_020bfd98.index = 0;
+                gClockRequest.index = 0;
                 res = 4;
                 break;
         }
     } else {
-        data_020bfd98.index = 0;
+        gClockRequest.index = 0;
         switch (err) {
             case 1:
                 res = 4;
@@ -316,14 +316,14 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
                 break;
         }
     }
-    if (data_020bfd98.index == 0) {
-        if (data_020bfd98.busy) {
-            data_020bfd98.busy = 0;
+    if (gClockRequest.index == 0) {
+        if (gClockRequest.busy) {
+            gClockRequest.busy = 0;
         }
-        if (data_020bfd98.cb) {
-            RTCCallback cb = data_020bfd98.cb;
-            data_020bfd98.cb = 0;
-            cb(res, data_020bfd98.arg);
+        if (gClockRequest.cb) {
+            RTCCallback cb = gClockRequest.cb;
+            gClockRequest.cb = 0;
+            cb(res, gClockRequest.arg);
         }
     }
 }
@@ -347,7 +347,7 @@ u32 BcdToInt(u32 bcd) {
 }
 
 void RtcStoreResult(u32 result, void *arg) {
-    data_020bfd98.result = result;
+    gClockRequest.result = result;
 }
 
 // Not compiled: keeps the flag's address in ip and the loaded value in r0 while r1-r3 stay unused. No compiled
@@ -365,10 +365,10 @@ loop:
     bx lr
 }// clang-format on
 
-BOOL func_0200e20c(void) {
+BOOL RTCi_ReadRawTimeAsync(void) {
     return RtcFifoSend(0x12);
 }
-BOOL func_0200e21c(void) {
+BOOL RTCi_WriteRawStatus2Async(void) {
     return RtcFifoSend(0x27);
 }
 
@@ -377,7 +377,7 @@ BOOL RtcFifoSend(u32 cmd) {
 }
 
 /* 0..6: t % 7, a position in a 7-day cycle. */
-u32 ComputeDateWeek(RTCDate *date) {
+u32 RTC_GetDayOfWeek(RTCDate *date) {
     s32 m;
     s32 y;
     s32 c;
@@ -397,4 +397,4 @@ u32 ComputeDateWeek(RTCDate *date) {
     return t % 7;
 }
 
-RTCWork data_020bfd98;
+RTCWork gClockRequest;

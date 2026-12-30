@@ -2,8 +2,8 @@
 #include <nitro/mi.h>
 
 extern void WaitByLoop(u32 count);
-extern void func_0200e620(u32 lockId);
-extern void func_01ffcb20(void);          // ITCM
+extern void CARD_LockRom(u32 lockId);
+extern void WaitForResetThenReadCardAndBoot(void);          // ITCM
 extern void ResetFifoReceive(int tag, u32 data, BOOL err);
 extern void ResetFifoSend(u32 command);
 
@@ -15,9 +15,9 @@ struct {
 
 /* The V_BLANK check bit is set by the game's UpdateFrame (OS_SetIrqFunction(1, ...)) once every sFrameInterval
    vblanks. */
-void SleepUntilVBlank(void) {
+void OS_WaitVBlankIntr(void) {
     WaitByLoop(1);
-    SleepUntilIrq(1, 1);
+    OS_WaitIrq(1, 1);
 }
 
 void OS_InitReset(void) {
@@ -52,7 +52,7 @@ void OS_ResetSystem(u32 parameter) {
     if (BootTypeIsTwo()) {
         OS_Terminate();
     }
-    func_0200e620((u16) OS_GetLockID());
+    CARD_LockRom((u16) OS_GetLockID());
     OS_SetIrqMask(0x40000);
     OS_ResetRequestIrqMask(0xfffbffff);
     MI_StopDma(0);
@@ -67,5 +67,5 @@ void OS_ResetSystem(u32 parameter) {
         sub r0, r0, r1
         mov sp, r0
     }
-    func_01ffcb20();
+    WaitForResetThenReadCardAndBoot();
 }

@@ -74,14 +74,14 @@ asm void MTX_Identity44_(void *m) {
     bx lr
 }
 
-// MTX_Copy44To43: copies twelve words from r0 to r1 as four groups of three,
+// MTX_Copy44To43_: copies twelve words from r0 to r1 as four groups of three,
 // skipping one source word after each group (a 4-wide source row layout becomes
 // a 3-wide destination row layout). Returns nothing; r0/r1 are scratch.
 // Not compiled: copies with `ldmia r0!, {r2, r3, ip}` and `stmia r1!, {r2, r3, ip}` (base written back, data outside
 // r0-r3). In this build's compiled code an ldm/stm writes back a base other than sp only in struct copies and fills,
 // which carry the data in r0-r3 (r0-r1 for a fill) and never use r0 or r1 as the base. Three-word struct copies have
 // no writeback (`ldm rN, {r0, r1, r2}`, each next row's address formed with `add`).
-asm void MTX_Copy44To43(const MtxFx44 *src, MtxFx43 *dst) {
+asm void MTX_Copy44To43_(const MtxFx44 *src, MtxFx43 *dst) {
     ldmia r0!, {r2, r3, ip}     // copy 3 words
     add r0, r0, #4              // skip the fourth source word
     stmia r1!, {r2, r3, ip}

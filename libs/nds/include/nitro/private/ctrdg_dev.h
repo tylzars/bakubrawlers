@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-int func_02011b28(void);
+int CTRDG_IsExisting(void);
 void WaitByLoop(u32 n);
 
 typedef struct CTRDGTiming {
@@ -37,31 +37,31 @@ typedef struct {
     u16 flag;
     u16 id;
 } CTRDGState;
-extern u32 data_020c1180;
-extern CTRDGState data_020c1184;
+extern u32 gCtrdgEnabled;
+extern CTRDGState gCartridgeWork;
 
 void MIi_CpuCopy32(const void *src, void *dst, u32 size); // MI word copy (ITCM)
-void func_02011c34(CTRDGTiming *t);
-void func_02011c7c(CTRDGTiming *t);
-void LockCtrdg(u16 id, CTRDGLock *l);
-void UnlockCtrdg(u16 id, CTRDGLock *l);
-void CtrdgFifoSend(u32 data);
-void func_02011d80(u32 v);
-void func_02012070(u32 tag, u32 data);
-void func_0201209c(u32 tag, u32 data);
-void func_0201210c(u32 tag, u32 data);
-void func_02011e7c(void);
-void func_020120f8(void);
+void CTRDGi_ChangeLatestAccessCycle(CTRDGTiming *t);
+void CTRDGi_RestoreAccessCycle(CTRDGTiming *t);
+void CTRDGi_LockByProcessor(u16 id, CTRDGLock *l);
+void CTRDGi_UnlockByProcessor(u16 id, CTRDGLock *l);
+void CTRDGi_SendtoPxi(u32 data);
+void CTRDG_Enable(u32 v);
+void CTRDGi_CallbackForInitModuleInfo(u32 tag, u32 data);
+void CTRDGi_PulledOutCallback(u32 tag, u32 data);
+void ReceiveCtrdgPxiReply(u32 tag, u32 data);
+void CTRDGi_InitModuleInfo(void);
+void CTRDG_TerminateForPulledOut(void);
 // The cartridge thread, its busy flag and its task, in one block.
 typedef struct CtrdgThread {
     OSThread thread;      // 0x00
     u32 busy;             // 0xc0
     u8 task[0x24];        // 0xc4 a CTRDGTask
 } CtrdgThread;
-void CreateCtrdgTaskThread(CtrdgThread *p);
-void func_020121ac(void *p);
-void CtrdgTaskThread(void *arg);
-void func_02011ab0(void);
+void CTRDGi_InitTaskThread(CtrdgThread *p);
+void CTRDGi_InitTaskInfo(void *p);
+void CTRDGi_TaskThread(void *arg);
+void CTRDGi_InitCommon(void);
 
 #define EXMEMCNT (*(vu16 *) 0x04000204)
 

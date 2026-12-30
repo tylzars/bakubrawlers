@@ -8,7 +8,7 @@
 // base other than sp only in struct copies and fills, which carry the data in r0-r3 (r0-r1 for a fill) and never use
 // r0 or r1 as the base. Every compiled ARM function in this build that saves any of r4-r11 pushes lr with them and,
 // unless it is variadic, returns by popping pc (`push {r4, lr}` ... `pop {r4, pc}`).
-asm void SaveDivSqrtRegisters(unsigned *dst) {
+asm void CP_SaveContext(unsigned *dst) {
     ldr r1, =0x4000290
     stmfd sp!, {r4}
     ldmia r1, {r2, r3, r4, ip}
@@ -33,7 +33,7 @@ asm void SaveDivSqrtRegisters(unsigned *dst) {
 // build that saves any of r4-r11 pushes lr with them and, unless it is variadic, returns by popping pc. Written in C,
 // this body copies the four words through r0-r3 from a base moved to lr and saves {r3, lr} instead (`push {r3, lr}`
 // ... `pop {r3, pc}`).
-asm void RestoreDivSqrtRegisters(unsigned *src) {
+asm void CPi_RestoreContext(unsigned *src) {
     stmfd sp!, {r4}
     ldr r1, =0x4000290
     ldmia r0, {r2, r3, r4, ip}

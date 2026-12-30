@@ -4,17 +4,17 @@ typedef s32 OSArenaId;
 
 extern void PXI_Init(void);   // PXI_Init
 extern void OS_InitLock(void);
-extern void ClearIrqWaitQueue(void);
-extern void WriteIrqStackMarkers(void);
+extern void OS_InitIrqTable(void);
+extern void OS_SetIrqStackChecker(void);
 extern void OS_InitException(void);
 extern void MI_Init(void);
 extern void OS_InitVAlarm(void);
-extern void ClearOwnerTable(void);
+extern void OSi_InitVramExclusive(void);
 extern void OS_InitThread(void);
 extern void OS_InitReset(void);   // OS_InitReset
-extern void InitCtrdg(void);
-extern void InitCard(void);
-extern void PmInit(void);
+extern void CTRDG_Init(void);
+extern void CARD_Init(void);
+extern void PM_Init(void);
 extern void OSi_WaitVCount0(void);
 extern void OS_InitArena(void);
 extern void OS_InitArenaEx(void);
@@ -24,7 +24,7 @@ extern void *OS_GetInitArenaHi(OSArenaId id);
 extern void *OS_GetInitArenaLo(OSArenaId id);
 extern void OS_SetArenaHi(OSArenaId id, void *newHi);
 extern void OS_SetArenaLo(OSArenaId id, void *newLo);
-extern u32 func_02005a68(void);
+extern u32 OS_GetConsoleType(void);
 extern void OS_SetProtectionRegion1(u32 param);   // (asm)
 extern void OS_SetProtectionRegion2(u32 param);   // (asm)
 
@@ -57,17 +57,17 @@ void OS_Init(void) {
     PXI_Init();
     OS_InitLock();
     OS_InitArenaEx();
-    ClearIrqWaitQueue();
-    WriteIrqStackMarkers();
+    OS_InitIrqTable();
+    OS_SetIrqStackChecker();
     OS_InitException();
     MI_Init();
     OS_InitVAlarm();
-    ClearOwnerTable();
+    OSi_InitVramExclusive();
     OS_InitThread();
     OS_InitReset();
-    InitCtrdg();
-    InitCard();
-    PmInit();
+    CTRDG_Init();
+    CARD_Init();
+    PM_Init();
     OSi_WaitVCount0();
 }
 
@@ -94,7 +94,7 @@ void OS_InitArenaEx(void) {
     OS_SetArenaHi(2, OS_GetInitArenaHi(2));
     OS_SetArenaLo(2, OS_GetInitArenaLo(2));
     if (arenaState.exArena) {
-        if ((func_02005a68() & 3) != 1) {
+        if ((OS_GetConsoleType() & 3) != 1) {
             return;
         }
     }
@@ -115,7 +115,7 @@ void *OS_GetInitArenaHi(OSArenaId id) {
     case 0:
         return (void *) 0x23e0000;
     case 2:
-        if (arenaState.exArena == FALSE || (func_02005a68() & 3) == 1) {
+        if (arenaState.exArena == FALSE || (OS_GetConsoleType() & 3) == 1) {
             return NULL;
         }
         return (void *) 0x2700000;
@@ -147,7 +147,7 @@ void *OS_GetInitArenaLo(OSArenaId id) {
     case 0:
         return (void *) 0x228bc20;
     case 2:
-        if (arenaState.exArena == FALSE || (func_02005a68() & 3) == 1) {
+        if (arenaState.exArena == FALSE || (OS_GetConsoleType() & 3) == 1) {
             return NULL;
         }
         return (void *) 0x23e0000;

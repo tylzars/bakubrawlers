@@ -10,14 +10,14 @@ void SND_Init(void) {
     sndInitialized = TRUE;
     OS_InitMutex(&sndMutex);
     SND_CommandInit();
-    ClearAlarmTable();
+    SND_AlarmInit();
 }
 
-void SND_LockMutex(void) {
+void SNDi_LockMutex(void) {
     OS_LockMutex(&sndMutex);
 }
 
-void SND_UnlockMutex(void) {
+void SNDi_UnlockMutex(void) {
     OS_UnlockMutex(&sndMutex);
 }
 

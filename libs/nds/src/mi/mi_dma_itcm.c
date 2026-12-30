@@ -3,7 +3,7 @@
 #include "registers.h"
 
 
-void func_01ffcdbc(s32 n, const void *src, void *dst, u32 cnt) {
+void MIi_DmaSetParams(s32 n, const void *src, void *dst, u32 cnt) {
     u32 old = OS_DisableInterrupts();
     vu32 *d = (vu32 *) (0x40000b0 + n * 12);
     d[0] = (u32) src;
@@ -12,7 +12,7 @@ void func_01ffcdbc(s32 n, const void *src, void *dst, u32 cnt) {
     OS_RestoreInterrupts(old);
 }
 
-void func_01ffcdfc(s32 n, const void *src, void *dst, u32 cnt) {
+void MIi_DmaSetParams_wait(s32 n, const void *src, void *dst, u32 cnt) {
     u32 old = OS_DisableInterrupts();
     vu32 *d = (vu32 *) (0x40000b0 + n * 12);
     d[0] = (u32) src;
@@ -28,14 +28,14 @@ void func_01ffcdfc(s32 n, const void *src, void *dst, u32 cnt) {
     OS_RestoreInterrupts(old);
 }
 
-void func_01ffce6c(s32 n, u32 data, void *dst, u32 cnt) {
+void MIi_DmaSetParams_noInt(s32 n, u32 data, void *dst, u32 cnt) {
     vu32 *d = (vu32 *) (0x40000b0 + n * 12);
     d[0] = data;
     d[1] = (u32) dst;
     d[2] = cnt;
 }
 
-void func_01ffce90(s32 n, u32 data, void *dst, u32 cnt) {
+void MIi_DmaSetParams_wait_noInt(s32 n, u32 data, void *dst, u32 cnt) {
     vu32 *d = (vu32 *) (0x40000b0 + n * 12);
     d[0] = data;
     d[1] = (u32) dst;

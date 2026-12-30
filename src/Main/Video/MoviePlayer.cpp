@@ -9,29 +9,29 @@
 
 extern "C" {
 extern "C" void DC_StoreRange(void *buffer, u32 size);
-extern "C" void func_0200800c(u32 a, u32 b, u32 c, u32 d);
-extern "C" void func_02008034(u32 a, u32 b, u32 c, u32 d);
-extern "C" void func_02008098(u32 a, u32 b, u32 c, void (*callback)(void *), void *arg);
-extern "C" void func_020080d8(u32 a, u32 b);
-extern "C" void func_020080f8(u32 a, u32 b);
-extern "C" void func_02008160(u32 a, u32 b, void *data, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u32 i);
+extern "C" void SND_StartTimer(u32 a, u32 b, u32 c, u32 d);
+extern "C" void SND_StopTimer(u32 a, u32 b, u32 c, u32 d);
+extern "C" void SND_SetupAlarm(u32 a, u32 b, u32 c, void (*callback)(void *), void *arg);
+extern "C" void SND_LockChannel(u32 a, u32 b);
+extern "C" void SND_UnlockChannel(u32 a, u32 b);
+extern "C" void SND_SetupChannelPcm(u32 a, u32 b, void *data, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h, u32 i);
 extern "C" void SND_FlushCommand(u32 a);
 extern "C" u32 G2S_GetBG2ScrPtr(u32 a);
-extern "C" void GX_DisableBankForBG();
-extern "C" void GX_DisableBankForOBJ();
-extern "C" void GX_DisableBankForBGExtPltt();
-extern "C" void GX_DisableBankForOBJExtPltt();
-extern "C" void GX_DisableBankForTex();
-extern "C" void GX_DisableBankForTexPltt();
-extern "C" void GX_DisableBankForSubBG();
-extern "C" void GX_DisableBankForSubOBJ();
-extern "C" void GX_DisableBankForSubBGExtPltt();
-extern "C" void GX_DisableBankForSubOBJExtPltt();
-extern "C" u32 func_02005a68();
-extern "C" void func_0200d3e0(u32 a, u32 b, u32 c);
-extern "C" void func_0200d904(u32 a);
-extern "C" void OS_WaitIrq(u32 a, u32 b);
-u32 func_0200682c();
+extern "C" void GX_ResetBankForBG();
+extern "C" void GX_ResetBankForOBJ();
+extern "C" void GX_ResetBankForBGExtPltt();
+extern "C" void GX_ResetBankForOBJExtPltt();
+extern "C" void GX_ResetBankForTex();
+extern "C" void GX_ResetBankForTexPltt();
+extern "C" void GX_ResetBankForSubBG();
+extern "C" void GX_ResetBankForSubOBJ();
+extern "C" void GX_ResetBankForSubBGExtPltt();
+extern "C" void GX_ResetBankForSubOBJExtPltt();
+extern "C" u32 OS_GetConsoleType();
+extern "C" void PM_GoSleepMode(u32 a, u32 b, u32 c);
+extern "C" void PM_SetLCDPower(u32 a);
+extern "C" void HaltUntilIrq(u32 a, u32 b);
+u32 OS_GetDTCMAddress();
 extern "C" void OS_CreateAlarm(void *alarm);
 extern "C" void OS_SetPeriodicAlarm(void *alarm, u64 start, u64 period, void (*handler)(void *), void *arg);
 extern "C" void OS_CancelAlarm(void *alarm);
@@ -41,11 +41,11 @@ extern "C" void SetDecodeFuncBuffer(u32 a, u32 b);
 extern "C" void func_0203bdfc(u32 a, u32 b);
 }
 extern "C" u64 OS_GetTick();
-extern "C" BOOL func_0200d924();
+extern "C" BOOL PM_GetLCDPower();
 extern "C" void GX_SetBankForLCDC(u32 a);
 extern "C" void GX_SetBankForSubBG(u32 a);
 extern "C" void GX_SetBankForSubOBJ(u32 a);
-extern "C" void GX_ResetBankForLCDC();
+extern "C" void GX_DisableBankForLCDC();
 extern "C" void GXS_LoadOAM(const void *data, u32 offset, u32 size);
 extern "C" void FS_InitFile(void *file);
 extern "C" void FS_OpenFile(void *file, const char *path);
@@ -79,21 +79,21 @@ void MoviePlayer::StartSound(u32 rate) {
     if (mUseBuffer2 == 1) {
         DC_StoreRange(mBuffer2, mBufferBlockCount * mBlockLength << 1);
     }
-    func_020080d8(3, 0);
+    SND_LockChannel(3, 0);
     if (mUseBuffer2 == 1) {
-        func_02008160(0, 1, mBuffer, 1, 0, (mBufferBlockCount * mBlockLength) >> 1, 0x7f, 0, v, 0);
-        func_02008160(1, 1, mBuffer2, 1, 0, (mBufferBlockCount * mBlockLength) >> 1, 0x7f, 0, v, 0x7f);
+        SND_SetupChannelPcm(0, 1, mBuffer, 1, 0, (mBufferBlockCount * mBlockLength) >> 1, 0x7f, 0, v, 0);
+        SND_SetupChannelPcm(1, 1, mBuffer2, 1, 0, (mBufferBlockCount * mBlockLength) >> 1, 0x7f, 0, v, 0x7f);
     } else {
-        func_02008160(0, 1, mBuffer, 1, 0, (mBufferBlockCount * mBlockLength) >> 1, 0x7f, 0, v, 0x40);
+        SND_SetupChannelPcm(0, 1, mBuffer, 1, 0, (mBufferBlockCount * mBlockLength) >> 1, 0x7f, 0, v, 0x40);
     }
-    func_02008098(0, total, total, (void (*)(void *)) CountTick, this);
-    func_0200800c(3, 0, 1, 0);
+    SND_SetupAlarm(0, total, total, (void (*)(void *)) CountTick, this);
+    SND_StartTimer(3, 0, 1, 0);
     SND_FlushCommand(1);
 }
 
 void MoviePlayer::StopSound() {
-    func_02008034(3, 0, 1, 0);
-    func_020080f8(3, 0);
+    SND_StopTimer(3, 0, 1, 0);
+    SND_UnlockChannel(3, 0);
     SND_FlushCommand(1);
 }
 
@@ -161,21 +161,21 @@ void FlipVramPage(MoviePlayer *player) {
 void MoviePlayer::Open(void *a, void *b, u8 c, u32 d) {
     mUnk_10c = a != 0;
     mUseVideo2 = a != 0 && b != 0;
-    GX_DisableBankForBG();
-    GX_DisableBankForBGExtPltt();
-    GX_DisableBankForOBJ();
-    GX_DisableBankForOBJExtPltt();
-    GX_DisableBankForTex();
-    GX_DisableBankForTexPltt();
-    GX_DisableBankForSubBG();
-    GX_DisableBankForSubBGExtPltt();
-    GX_DisableBankForSubOBJ();
-    GX_DisableBankForSubOBJExtPltt();
+    GX_ResetBankForBG();
+    GX_ResetBankForBGExtPltt();
+    GX_ResetBankForOBJ();
+    GX_ResetBankForOBJExtPltt();
+    GX_ResetBankForTex();
+    GX_ResetBankForTexPltt();
+    GX_ResetBankForSubBG();
+    GX_ResetBankForSubBGExtPltt();
+    GX_ResetBankForSubOBJ();
+    GX_ResetBankForSubOBJExtPltt();
     MIi_CpuClearFast(0, (void *) 0x5000000, 0x200);
     MIi_CpuClearFast(0, (void *) 0x5000400, 0x200);
     GX_SetBankForLCDC(0x1ff);
     MIi_CpuClearFast(0, (void *) 0x6800000, 0xa4000);
-    GX_ResetBankForLCDC();
+    GX_DisableBankForLCDC();
     GX_SetBankForLCDC(3);
     GX_SetGraphicsMode(2, 0, 0);
     if (mUseVideo2) {
@@ -204,7 +204,7 @@ void MoviePlayer::Open(void *a, void *b, u8 c, u32 d) {
         sizeA = GetDecodeFuncSize();
     }
     u32 sizeB = OS_GetArenaLo(4);
-    sizeB = func_0200682c() + 0x4000 - sizeB;
+    sizeB = OS_GetDTCMAddress() + 0x4000 - sizeB;
     if (sizeB >= func_0203bdd4()) {
         sizeB = func_0203bdd4();
     }
@@ -251,7 +251,7 @@ void MoviePlayer::Open(void *a, void *b, u8 c, u32 d) {
 }
 
 void MoviePlayer::Close() {
-    if ((func_02005a68() & 0x40000000) || (func_02005a68() & 0x80000000)) {
+    if ((OS_GetConsoleType() & 0x40000000) || (OS_GetConsoleType() & 0x80000000)) {
         if (mSoundStarted == 1) {
             StopSound();
         }
@@ -287,7 +287,7 @@ BOOL MoviePlayer::Update() {
             MobiclipDecodeFrame(mVideo2);
         }
         mDecodedFrames++;
-        if ((func_02005a68() & 0x40000000) || (func_02005a68() & 0x80000000)) {
+        if ((OS_GetConsoleType() & 0x40000000) || (OS_GetConsoleType() & 0x80000000)) {
             if (MobiclipGetAudioRate(mVideo)) {
                 count = MobiclipGetAudioBlockCount(mVideo);
                 i = 0;
@@ -348,16 +348,16 @@ BOOL MoviePlayer::Update() {
             if (mSoundStarted == 1) {
                 StopSound();
             }
-            func_0200d904(0);
-            func_0200d3e0(0xc, 0, 0);
+            PM_SetLCDPower(0);
+            PM_GoSleepMode(0xc, 0, 0);
             while ((*(vu16 *) 0x27fffa8 & 0x8000) >> 15) {
-                OS_WaitIrq(0, 1);
+                HaltUntilIrq(0, 1);
             }
-            if (!func_0200d924()) {
+            if (!PM_GetLCDPower()) {
                 do {
-                    func_0200d904(1);
-                    OS_WaitIrq(0, 1);
-                } while (!func_0200d924());
+                    PM_SetLCDPower(1);
+                    HaltUntilIrq(0, 1);
+                } while (!PM_GetLCDPower());
             }
             if (mSoundStarted == 1) {
                 MIi_CpuClearFast(0, mBuffer, mBufferBlockCount * mBlockLength * 2);

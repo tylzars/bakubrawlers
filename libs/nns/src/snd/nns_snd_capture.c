@@ -41,7 +41,7 @@ void UpdateSndCapture(void) {   // per-frame volume update
     if (v == c->lastVol) {
         return;
     }
-    func_02008118(c->chMask, v, 0);
+    SND_SetChannelVolume(c->chMask, v, 0);
     c->lastVol = v;
 }
 
@@ -54,7 +54,7 @@ void StopSndCapture(void) {   // stop
     }
     use = c->alarm >= 0;
     mask = use ? 1 << c->alarm : 0;
-    func_02008034(c->chMask, c->capSlots, mask, 0);
+    SND_StopTimer(c->chMask, c->capSlots, mask, 0);
     if (use) {
         u32 tag = SND_GetCurrentCommandTag();
         SND_FlushCommand(1);
@@ -72,7 +72,7 @@ void StopSndCapture(void) {   // stop
         FreeSndResBitIndex(c->alarm);
     }
     if (c->mode == 1) {
-        func_0200822c(0, 0, 0, 0);
+        SND_SetOutputSelector(0, 0, 0, 0);
     }
     c->active = 0;
 }
@@ -85,7 +85,7 @@ void func_02037a14(void) {   // pause
         return;
     }
     mask = c->alarm >= 0 ? 1 << c->alarm : 0;
-    func_02008034(c->chMask, c->capSlots, mask, 0);
+    SND_StopTimer(c->chMask, c->capSlots, mask, 0);
     tag = SND_GetCurrentCommandTag();
     SND_FlushCommand(1);
     SND_WaitForCommandProc(tag);
@@ -103,5 +103,5 @@ void func_02037a74(void) {   // clear buffers and restart
     DC_FlushRange(c->buf0, c->size);
     DC_FlushRange(c->buf1, c->size);
     mask = c->alarm >= 0 ? 1 << c->alarm : 0;
-    func_0200800c(c->chMask, c->capSlots, mask, 0);
+    SND_StartTimer(c->chMask, c->capSlots, mask, 0);
 }

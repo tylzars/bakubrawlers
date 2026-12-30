@@ -31,8 +31,8 @@ extern "C" void MTX_MultVec33(VecFx32 *v, MtxFx33 *m, VecFx32 *out);  // MTX_Mul
 extern "C" s64 FX_DivFx64c(fx32 a, fx32 b); // 64-bit fixed-point division (32 fraction bits)
 extern "C" fx32 FX_Modf(fx32 value, fx32 *integer); // splits into integer part and fraction
 
-// MTX_Perspective
-extern "C" void MTX_Perspective(fx32 sin, fx32 cos, fx32 aspect, fx32 nearPlane, fx32 farPlane, fx32 scale,
+// MTX_PerspectiveW
+extern "C" void MTX_PerspectiveW(fx32 sin, fx32 cos, fx32 aspect, fx32 nearPlane, fx32 farPlane, fx32 scale,
                                 MtxFx44 *mtx);
 // builds a perspective (frustum) matrix
 extern "C" void MTX_Frustum(fx32 top, fx32 bottom, fx32 left, fx32 right, fx32 nearPlane, fx32 farPlane, fx32 scale,
@@ -47,9 +47,9 @@ extern "C" void GX_SetBankForBG(u32 banks);
 extern "C" void GX_SetBankForLCDC(u32 banks);
 extern "C" void GX_SetBankForSubBG(u32 banks);
 extern "C" void GX_SetBankForSubOBJ(u32 banks);
-extern "C" void GX_ResetBankForBG();
-extern "C" void func_02002dec();
-extern "C" void func_02002e00();
+extern "C" void GX_DisableBankForBG();
+extern "C" void GX_DisableBankForSubBG();
+extern "C" void GX_DisableBankForSubOBJ();
 
 struct UnkStruct_020c2acc {
     u32 mAttr;
@@ -264,7 +264,7 @@ void CameraManager::UpdateProjection() {
     switch (mMode) {
         case 1: {
             Camera *camera = mCameras[mCameraIndex];
-            MTX_Perspective(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a,
+            MTX_PerspectiveW(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a,
                             &data_02211374.mProjection);
             data_02211374.mFlags &= ~0x50;
             break;
@@ -283,18 +283,18 @@ void CameraManager::UpdateProjection() {
             break;
         case 3: {
             Camera *camera = mCameras[mCameraIndex];
-            MTX_Perspective(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a,
+            MTX_PerspectiveW(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a,
                             &data_02211374.mProjection);
             data_02211374.mFlags &= ~0x50;
             break;
         }
         case 4:
             if (mCameraIndex == 0) {
-                MTX_Perspective(cam0->mSin, cam0->mCos, 0x1555, cam0->mNear, 0x18000, 0x1000,
+                MTX_PerspectiveW(cam0->mSin, cam0->mCos, 0x1555, cam0->mNear, 0x18000, 0x1000,
                                 &data_02211374.mProjection);
                 data_02211374.mFlags &= ~0x50;
             } else {
-                MTX_Perspective(cam1->mSin, cam1->mCos, 0x1555, 0x14000, cam1->mFar, 0x1000,
+                MTX_PerspectiveW(cam1->mSin, cam1->mCos, 0x1555, 0x14000, cam1->mFar, 0x1000,
                                 &data_02211374.mProjection);
                 data_02211374.mFlags &= ~0x50;
             }
@@ -360,7 +360,7 @@ void CameraManager::UpdateMode() {
         case 3:
             if (mCameraIndex == 0) {
                 reg_GX_POWCNT = reg_GX_POWCNT | 0x8000;
-                func_02002e00();
+                GX_DisableBankForSubOBJ();
                 GX_SetBankForLCDC(8);
                 GX_SetBankForSubBG(4);
                 reg_GXS_DB_DISPCNT = (reg_GXS_DB_DISPCNT & ~0x1f00) | 0x400;
@@ -368,7 +368,7 @@ void CameraManager::UpdateMode() {
                 mCameraIndex = 1;
             } else {
                 reg_GX_POWCNT = reg_GX_POWCNT & ~0x8000;
-                func_02002dec();
+                GX_DisableBankForSubBG();
                 GX_SetBankForLCDC(4);
                 GX_SetBankForSubOBJ(8);
                 reg_GX_DISPCNT = (reg_GX_DISPCNT & 0xffbfff9f) | 0x20;
@@ -389,7 +389,7 @@ void CameraManager::UpdateMode() {
             return;
         case 4:
             if (mCameraIndex == 0) {
-                GX_ResetBankForBG();
+                GX_DisableBankForBG();
                 GX_SetBankForLCDC(8);
                 GX_SetBankForBG(2);
                 reg_G2_BG0CNT = (reg_G2_BG0CNT & ~3) | 2;
@@ -398,7 +398,7 @@ void CameraManager::UpdateMode() {
                 mCameraIndex = 1;
                 return;
             } else {
-                GX_ResetBankForBG();
+                GX_DisableBankForBG();
                 GX_SetBankForLCDC(2);
                 GX_SetBankForBG(8);
                 reg_G2_BG2CNT = (reg_G2_BG2CNT & ~3) | 2;

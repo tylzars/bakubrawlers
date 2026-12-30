@@ -1,6 +1,6 @@
 #include <nitro/private/card_dev.h>
 
-void CardFifoReceive(int tag, u32 data, BOOL err) {
+void CARDi_OnFifoRecv(int tag, u32 data, BOOL err) {
     CardCommon *c;
     if (tag != 0xb) {
         return;
@@ -8,13 +8,13 @@ void CardFifoReceive(int tag, u32 data, BOOL err) {
     if (err == 0) {
         return;
     }
-    c = (CardCommon *) data_020bfe60;
+    c = (CardCommon *) gAccessState;
     c->f114 &= ~CF_PXIWAIT;
     OS_WakeupThreadDirect(c->curThread);
 }
 
-void CardTaskThread(void *arg) {
-    CardCommon *c = (CardCommon *) data_020bfe60;
+void CARDi_TaskThread(void *arg) {
+    CardCommon *c = (CardCommon *) gAccessState;
     for (;;) {
         u32 e = OS_DisableInterrupts();
         while (!(c->f114 & CF_TASK)) {
@@ -27,7 +27,7 @@ void CardTaskThread(void *arg) {
 
 // Sends cmd and waits for the reply, again while arg->result is 4 (at most `tries` sends); TRUE when result is 0.
 // The first call also waits for the PXI callback and sends command 0.
-int SendCardCommand(CardCommon *c, u32 cmd, int tries) {
+int CARDi_Request(CardCommon *c, u32 cmd, int tries) {
     u32 e;
     if (!(c->f114 & CF_PXI)) {
         c->f114 |= CF_PXI;
@@ -36,7 +36,7 @@ int SendCardCommand(CardCommon *c, u32 cmd, int tries) {
                 OS_SpinWait(100);
             } while (!PXI_IsCallbackReady(0xb, 1));
         }
-        SendCardCommand(c, 0, 1);
+        CARDi_Request(c, 0, 1);
     }
     DC_FlushRange(c->arg, 0x60);
     DC_WaitWriteBufferEmpty();

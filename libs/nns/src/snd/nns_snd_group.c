@@ -96,7 +96,7 @@ int LoadBankAndWaveArcs(int id, u32 flags, SndHeap *heap, int flag, void **out) 
         if (((wave->split & 1)) != 0 && loadWave != 0) {
             if (LoadBankWaveArcEntries(tmp, file, i, wave->file, heap) == 0) return 9;
         }
-        if (file != 0 && tmp != 0) LinkBankToWaveArc(file, i, tmp);
+        if (file != 0 && tmp != 0) SND_AssignWaveArc(file, i, tmp);
     }
     if (out != 0) *out = file;
     return 0;

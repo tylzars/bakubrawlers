@@ -1,18 +1,18 @@
 // Data and instruction cache maintenance, hand-written assembly.
 
-// func_02005df8: invalidates the whole data cache with one coprocessor-15 operation.
+// InvalidateEntireDataCache: invalidates the whole data cache with one coprocessor-15 operation.
 // Not compiled: the invalidate is a CP15 mcr instruction, which C has no expression for.
-asm void func_02005df8(void) {
+asm void InvalidateEntireDataCache(void) {
     mov r0, #0
     mcr p15, 0, r0, c7, c6, 0
     bx lr
 }
 
-// func_02005e04: cleans (writes back, no invalidate) every data cache line by
+// DC_StoreAll: cleans (writes back, no invalidate) every data cache line by
 // set/way: four segments (top two bits of the index, step 0x40000000) times
 // 32 lines (step 0x20 up to 0x400).
 // Not compiled: the clean is a CP15 mcr instruction, which C has no expression for.
-asm void func_02005e04(void) {
+asm void DC_StoreAll(void) {
     mov r1, #0
 L1:                             // outer: next segment
     mov r0, #0

@@ -1,20 +1,20 @@
 #include <nitro/private/os_types.h>
 
 extern OSMutex *OSi_RemoveMutexLinkFromQueue(OSMutexQueue *queue);
-extern void HeldMutexAppend(OSThread *thread, OSMutex *mutex);
-extern void HeldMutexUnlink(OSThread *thread, OSMutex *mutex);
+extern void OSi_EnqueueTail(OSThread *thread, OSMutex *mutex);
+extern void OSi_DequeueItem(OSThread *thread, OSMutex *mutex);
 
 static inline OSThread *OS_GetCurrentThread(void) {
     return OSi_ThreadInfo.current;
 }
 
-u32 func_02005a60(void) {
+u32 OS_IsRunOnEmulator(void) {
     return 0;
 }
 
 static u32 consoleTypeCache = 0xffffffff;
 
-u32 func_02005a68(void) {
+u32 OS_GetConsoleType(void) {
     consoleTypeCache = 0x82000001;
     return 0x82000001;
 }
@@ -93,7 +93,7 @@ void OS_LockMutex(OSMutex *mutex) {
         if (mutex->thread == NULL) {
             mutex->thread = cur;
             mutex->count++;
-            HeldMutexAppend(cur, mutex);
+            OSi_EnqueueTail(cur, mutex);
             break;
         }
         if (mutex->thread == cur) {
@@ -112,7 +112,7 @@ void OS_UnlockMutex(OSMutex *mutex) {
     OSThread *cur = OS_GetCurrentThread();
     if (mutex->thread == cur) {
         if (--mutex->count == 0) {
-            HeldMutexUnlink(cur, mutex);
+            OSi_DequeueItem(cur, mutex);
             mutex->thread = NULL;
             OS_WakeupThread(&mutex->queue);
         }
@@ -131,7 +131,7 @@ void OSi_UnlockAllMutex(OSThread *thread) {
     }
 }
 
-void HeldMutexAppend(OSThread *thread, OSMutex *mutex) {
+void OSi_EnqueueTail(OSThread *thread, OSMutex *mutex) {
     OSMutex *tail = thread->mutexQueue.tail;
     if (tail == NULL) {
         thread->mutexQueue.head = mutex;
@@ -143,7 +143,7 @@ void HeldMutexAppend(OSThread *thread, OSMutex *mutex) {
     thread->mutexQueue.tail = mutex;
 }
 
-void HeldMutexUnlink(OSThread *thread, OSMutex *mutex) {
+void OSi_DequeueItem(OSThread *thread, OSMutex *mutex) {
     OSMutex *next = mutex->link.next;
     OSMutex *prev = mutex->link.prev;
     if (next == NULL) {

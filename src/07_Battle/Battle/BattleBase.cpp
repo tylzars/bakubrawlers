@@ -936,7 +936,7 @@ void BattleBase::SetTouched() {
     mHud->mUnk_23 |= 4;
 }
 
-extern "C" void G2x_SetMasterBrightness_(vu16 *reg, int value);
+extern "C" void GXx_SetMasterBrightness_(vu16 *reg, int value);
 
 void BattleBase::SetTouchFramesToLimits() {
     mTouchObjectFrames = mParam->mTouchObjectFrameCount;
@@ -1489,8 +1489,8 @@ BOOL BattleBase::UpdateFlash() {
             done = 1;
         }
     }
-    G2x_SetMasterBrightness_((vu16 *) 0x400006c, mFlashBrightness);
-    G2x_SetMasterBrightness_((vu16 *) 0x400106c, mFlashBrightness);
+    GXx_SetMasterBrightness_((vu16 *) 0x400006c, mFlashBrightness);
+    GXx_SetMasterBrightness_((vu16 *) 0x400106c, mFlashBrightness);
     return done;
 }
 

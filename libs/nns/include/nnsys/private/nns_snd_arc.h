@@ -1,23 +1,8 @@
-// Shared types for the NNS sound heap / archive loaders (0x020381b0-0x0203913c).
+// Shared types for the NNS sound heap / archive loaders.
 #ifndef SND_C_H
 #define SND_C_H
-#include <nnsys/private/nns_types.h>
+#include <nnsys/private/nns_snd_types.h>
 
-typedef struct { u32 archive, file; } SndFileId;
-typedef struct { u32 offset, size, cache, b; } SndArcFatEnt;       // cache: loaded copy of the file (0 if none)
-typedef struct { u32 pad; u32 pad4; u32 count; SndArcFatEnt ent[1]; } SndArcFat;
-typedef struct SndArc {
-    u32 hdr0[4];
-    u32 symbOff, symbSize, infoOff, infoSize, fatOff, fatSize;
-    u32 pad28[2];
-    u32 opened;
-    u8 file[0x48];
-    SndFileId fileId;        // 0x7c
-    SndArcFat *fat;          // 0x84
-    void *symb;              // 0x88
-    u8 *info;                // 0x8c
-    u32 chunk;               // 0x90
-} SndArc;
 extern SndArc *data_022149b0;
 
 // Sound heap (NNSSndHeap): a frame heap plus a list of save-state blocks.

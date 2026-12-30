@@ -36,7 +36,7 @@ Ranking::~Ranking() {
 
 // Searches mEntries then mUnk_6c by character id. When neither matches it returns &mUnk_6c[4], the player group at
 // 0x8c, never NULL.
-UnkStruct_020758f4_Record *Ranking::FindEntry(u32 characterId) {
+RankingEntry *Ranking::FindEntry(u32 characterId) {
     u8 i = 0;
     do {
         if (characterId == mEntries[i].mCharacterId) {
@@ -52,9 +52,9 @@ UnkStruct_020758f4_Record *Ranking::FindEntry(u32 characterId) {
             }
             i++;
         } while (i < 4);
-        return (UnkStruct_020758f4_Record *) &mUnk_6c[i];
+        return &mUnk_6c[i];
     }
-    return (UnkStruct_020758f4_Record *) &mEntries[i];
+    return &mEntries[i];
 }
 
 RankingEntry *Ranking::GetEntry(u32 index) {
@@ -163,14 +163,14 @@ void Ranking::Build() {
                 if (mEntries[k - 1].mScore <= mPlayerScore) {
                     mPlayerRank = mEntries[k - 1].mRank;
                     mEntries[k].mCharacterId = mEntries[k - 1].mCharacterId;
-                    mEntries[k].mUnk_1 = mEntries[k - 1].mUnk_1;
+                    mEntries[k].mUnk_01 = mEntries[k - 1].mUnk_01;
                     mEntries[k].mRank = mEntries[k - 1].mRank;
                     mEntries[k].mScore = mEntries[k - 1].mScore;
                     if (mEntries[k].mScore < mPlayerScore) {
                         mEntries[k].mRank++;
                     }
                     mEntries[k - 1].mCharacterId = mPlayerCharacterId;
-                    mEntries[k - 1].mUnk_1 = mUnk_8d;
+                    mEntries[k - 1].mUnk_01 = mUnk_8d;
                     mEntries[k - 1].mRank = mPlayerRank;
                     mEntries[k - 1].mScore = mPlayerScore;
                 } else {

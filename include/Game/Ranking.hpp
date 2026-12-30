@@ -3,17 +3,10 @@
 #include "global.h"
 #include "types.h"
 
-// Second view of a RankingEntry (8 bytes, the type FindEntry returns): mRank and mScore at the same offsets.
-struct UnkStruct_020758f4_Record {
-    /* 0 */ PAD(0x0, 0x2);
-    /* 2 */ u16 mRank;
-    /* 4 */ u32 mScore;
-};
-
-// 8-byte record returned by GetEntry.
+// One character's place, returned by FindEntry and GetEntry.
 struct RankingEntry {
     /* 0 */ u8 mCharacterId;
-    /* 1 */ u8 mUnk_1;
+    /* 1 */ u8 mUnk_01;
     /* 2 */ u16 mRank;
     /* 4 */ u32 mScore;
     /* 8 */
@@ -35,7 +28,7 @@ public:
 
     Ranking();
     virtual ~Ranking();
-    UnkStruct_020758f4_Record *FindEntry(u32 characterId);
+    RankingEntry *FindEntry(u32 characterId);
     RankingEntry *GetEntry(u32 index);
     void Build();
     u32 ComputeScore(u8 index);

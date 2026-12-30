@@ -11,7 +11,7 @@ class ScriptPlayer;
 struct MessageFile;
 
 // A message plus the buffers it is rendered into.
-struct TextSlot {
+struct MapText {
     /* 00 */ MessageFile *mMessages;
     /* 04 */ void *mTextBuffer;
     /* 08 */ void *mGlyphBuffer;
@@ -41,7 +41,7 @@ public:
     /* 36 */ u16 mPopupTextX;
     /* 38 */ u16 mPopupTextY;
     /* 3a */ PAD(0x3a, 0x3c);
-    /* 3c */ TextSlot mText[2];
+    /* 3c */ MapText mText[2];
     /* 64 */ u8 mState;
     /* 65 */ u8 mTimer;
     /* 66 */ s16 mNextScene;

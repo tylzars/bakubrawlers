@@ -94,7 +94,7 @@ static inline BOOL IsNitro(void)
     return *(vu16 *)0x27ffc40 == 2;
 }
 
-// Two steps run only when !IsNitro(): the 0x160-byte copy 0x27ffe00 -> 0x27ffa80 and func_0200e594(1).
+// Two steps run only when !IsNitro(): the copy of the 0x160-byte ROM header and func_0200e594(1).
 void InitCardCommon(void)
 {
     CardCommon *c = (CardCommon *)data_020bfe60;
@@ -110,10 +110,10 @@ void InitCardCommon(void)
         MI_CpuCopy8((void *)0x27ffe00, (void *)0x27ffa80, 0x160);
     }
     c->priority = 4;
-    c->lockQueue.b = 0;
-    c->lockQueue.a = 0;
-    c->queue.b = 0;
-    c->queue.a = 0;
+    c->lockQueue.tail = 0;
+    c->lockQueue.head = 0;
+    c->queue.tail = 0;
+    c->queue.head = 0;
     OS_CreateThread(&c->thread, CardTaskThread, 0, &data_020c0480, 0x400, c->priority);
     OS_WakeupThreadDirect(&c->thread);
     PXI_SetFifoRecvCallback(0xb, CardFifoReceive);
@@ -426,7 +426,7 @@ int func_0200ec04(u32 src, void *dst, u32 len, void (*cb)(void *), void *cbarg, 
         StartCardTask(func_0200ea14);
         return 1;
     }
-    ((CardCommon *)data_020bfe60)->curThread = OSi_ThreadInfo.curThread;
+    ((CardCommon *)data_020bfe60)->curThread = OSi_ThreadInfo.current;
     func_0200ea14(c);
     return c->arg->result == 0;
 }
@@ -457,7 +457,7 @@ int func_0200ed00(u32 id)
     c->cbArg = NULL;
     OS_RestoreInterrupts(e);
     func_0200e690(id);
-    ((CardCommon *)data_020bfe60)->curThread = OSi_ThreadInfo.curThread;
+    ((CardCommon *)data_020bfe60)->curThread = OSi_ThreadInfo.current;
     SendCardCommand(c, 2, 1);
     c->arg->f0c = 0;
     c->arg->f10 = (u32)c->buf;
@@ -752,7 +752,7 @@ void ReadCardRom(u32 dma, u32 src, void *dst, u32 len, void (*cb)(void *), void 
         StartCardTask(func_0200f338);
         return;
     }
-    c->curThread = OSi_ThreadInfo.curThread;
+    c->curThread = OSi_ThreadInfo.current;
     func_0200f338(c);
 }
 

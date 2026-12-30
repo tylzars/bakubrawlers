@@ -91,7 +91,7 @@ typedef struct {
 
 // Sound archive (SDAT) state
 typedef struct { u32 count; u32 off[1]; } SndArcTable;
-typedef struct { u32 offset, size, cache, b; } SndArcFatEnt;   // cache: as nns_snd_arc.h
+typedef struct { u32 offset, size, cache, b; } SndArcFatEnt;   // cache: loaded copy of the file (0 if none)
 typedef struct { u32 pad; u32 pad4; u32 count; SndArcFatEnt ent[1]; } SndArcFat;
 typedef struct { u32 archive, file; } SndFileId;
 typedef struct SndArc {

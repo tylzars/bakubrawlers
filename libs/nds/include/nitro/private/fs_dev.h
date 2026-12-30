@@ -1,11 +1,10 @@
 #ifndef FS_DEV_H
 #define FS_DEV_H
 #include "types.h"
+#include <nitro/fs.h>
 
 typedef struct { void *head; void *tail; } OSThrQ;
 typedef struct FSFile FSFile;
-typedef struct FSArchive FSArchive;
-typedef struct { FSArchive *arc; u32 file_id; } FSFileID;
 
 typedef struct { FSArchive *arc; u16 idx; u16 sub; u32 pos; } FSDirPos;
 typedef struct { FSArchive *arc; u32 pos; } FSTablePos;
@@ -54,10 +53,10 @@ static inline BOOL FS_FileTest(FSFile *f, u32 m) { return (f->stat & m) != 0; }
 #define FH(p, o) (*(u16 *) ((u8 *) (p) + (o)))
 #define FW(p, o) (*(u32 *) ((u8 *) (p) + (o)))
 
-u32 OS_DisableInterrupts(void);   // 0x0200710c
-u32 OS_RestoreInterrupts(u32 e);  // 0x02007120
-void OS_SleepThread(void *q);     // 0x02005610
-void OS_WakeupThread(void *q);    // 0x02005660
+u32 OS_DisableInterrupts(void);
+u32 OS_RestoreInterrupts(u32 e);
+void OS_SleepThread(void *q);
+void OS_WakeupThread(void *q);
 void MI_CpuCopy8(const void *src, void *dst, u32 n);
 void MI_CpuFill8(void *dst, u8 v, u32 n);
 #endif

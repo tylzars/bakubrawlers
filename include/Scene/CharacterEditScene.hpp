@@ -9,7 +9,7 @@
 #include "System/FileSystem.hpp"
 #include "Graphics/Model.hpp"
 
-struct TextSlot {
+struct CharacterEditText {
     /* 00 */ s8 mItemIndex;
     /* 01 */ PAD(0x01, 0x04);
     /* 04 */ u32 mVisible;
@@ -65,7 +65,7 @@ public:
     /* 31 */ u8 mStep;
     /* 32 */ u16 mStepFrames;
     /* 34 */ LookChoices mLists[16];
-    /* d4 */ TextSlot mTexts[6];
+    /* d4 */ CharacterEditText mTexts[6];
     /* 11c */ u32 *mTextBuffers[6];
     /* 134 */ void *mTextGlyphBuffer;
     /* 138 */ u32 mTextBufferSize;

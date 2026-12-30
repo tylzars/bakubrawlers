@@ -1,13 +1,6 @@
 #pragma once
+#include <nitro/private/os_types.h>
 /* Local definitions for the CARD and WM units (not part of the public headers). */
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef signed int s32;
-typedef volatile unsigned int vu32;
-typedef volatile unsigned short vu16;
-typedef int BOOL;
-#define NULL ((void *)0)
 
 /* Command/argument block shared with the ARM7 (data_020bfe00, 0x60 bytes) */
 typedef struct CardArg {
@@ -23,14 +16,13 @@ typedef struct CardArg {
 } CardArg;
 
 typedef struct { u8 b[0xc0]; } CardThread;
-typedef struct { u32 a, b; } CardQueue;
 /* data_020bfe60 */
 typedef struct CardCommon {
     CardArg *arg;     // 0x00
     u32 f04;          // last word sent
     vu32 owner;       // 0x08 lock owner (-3 = free)
     vu32 lockCount;   // 0x0c
-    CardQueue lockQueue; // 0x10
+    OSThreadQueue lockQueue; // 0x10
     u32 lockTarget;   // 0x18
     u32 src;          // 0x1c
     u32 dst;          // 0x20
@@ -45,7 +37,7 @@ typedef struct CardCommon {
     CardThread thread; // 0x44
     void *curThread;  // 0x104
     u32 priority;     // 0x108
-    CardQueue queue;     // 0x10c
+    OSThreadQueue queue;     // 0x10c
     vu32 f114;         // flags
     u32 f118, f11c;
     u8 buf[0x200];    // 0x120
@@ -69,62 +61,42 @@ typedef struct CardRomReq {
 
 typedef struct { u32 base; u8 pad[0x1c]; void (*romfn)(CardRomReq *); } CardRomInfo; /* data_020c0480 */
 
-typedef struct { u32 pad; void *curThread; } OSThreadInfo; /* OSi_ThreadInfo */
 typedef struct { u8 pad[0x60]; u32 romctrl; } CardCfg;      /* *data_020a506c */
 
 /* data_020c06c0 */
 typedef struct { BOOL pulledOut; BOOL (*callback)(void); } CardPullout;
 
-/* WM work buffer */
-typedef struct WMWork {
-    u32 p00, p04, p08, p0c, p10;
-    u16 dma;   // 0x14
-    u16 f16;
-    u32 cb[45]; // 0x18
-    u32 a[16];  // 0xcc
-    u32 b[16];  // 0x10c
-    u32 f14c;
-    u16 f150;
-} WMWork;
-typedef struct { u16 init; u16 pad; WMWork *work; } WMState; /* data_020c06e0 */
-
 extern CardArg data_020bfe00;
 extern CardRomInfo data_020c0480;
-extern OSThreadInfo OSi_ThreadInfo;
 extern CardCfg *data_020a506c;
 extern u32 data_020bfde0;
 extern u8 data_020c0480_end[];
 
-/* OS / MI externs (addresses in comments) */
-u32 OS_DisableInterrupts(void);                 // 0x0200710c
-void OS_RestoreInterrupts(u32);                 // 0x02007120
-void OS_SleepThread(void *queue);               // 0x02005610
-void OS_WakeupThread(void *queue);              // 0x02005660
-void OS_WakeupThreadDirect(void *thread);       // 0x020056c8
-void OS_SetThreadPriority(void *thread, u32 p); // 0x02005734
-void OS_CreateThread(void *t, void *f, void *arg, void *stack, u32 size, u32 prio); // 0x02005404
-void OS_Terminate(void);                        // 0x02007520
-void OS_SpinWait(u32);                          // 0x0200717c
-void func_02000b9c(const void *);               // 0x02000b9c stub taking a string
-void MI_CpuCopy8(const void *src, void *dst, u32 n); // 0x01ff96c4
+/* OS / MI externs */
+void OS_WakeupThreadDirect(void *thread);
+void OS_SetThreadPriority(void *thread, u32 p);
+void OS_CreateThread(void *t, void *f, void *arg, void *stack, u32 size, u32 prio);
+void OS_Terminate(void);
+void func_02000b9c(const void *);               // stub taking a string
+void MI_CpuCopy8(const void *src, void *dst, u32 n);
 void MI_CpuFill8(void *dst, u8 v, u32 n);
 void MIi_CpuClearFast(u32 v, void *dst, u32 n);
 static inline void MI_CpuClearFast(void *d, u32 n) { MIi_CpuClearFast(0, d, n); }
-void DC_InvalidateRange(void *p, u32 n);        // 0x02005e64
-void DC_StoreRange(void *p, u32 n);             // 0x02005e80
-void DC_FlushRange(void *p, u32 n);             // 0x02005e9c
-void DC_WaitWriteBufferEmpty(void);             // 0x02005ec0
-void IC_InvalidateAll(void);                    // 0x02005ecc
-void IC_InvalidateRange(void *p, u32 n);        // 0x02005ed8
-void DC_FlushAll(void);                         // 0x02005e30
-void PXI_Init(void);                            // 0x02009050
-void PXI_SetFifoRecvCallback(u32 tag, void *cb);        // 0x0200915c
-int PXI_IsCallbackReady(u32 tag, int);          // 0x020091a8
-int PXI_SendWordByFifo(u32 tag, u32 data, int err);   // 0x020091cc
-void OS_InitMessageQueue(void *q, void *buf, u32 n); // 0x02005a80
-int OS_SendMessage(void *q, void *msg, int flag);    // 0x02005aa8
-int OS_ReceiveMessage(void *q, void *msg, int flag); // 0x02005b3c
-int OS_JamMessage(void *q, void *msg, int flag);     // 0x02005be0
+void DC_InvalidateRange(void *p, u32 n);
+void DC_StoreRange(void *p, u32 n);
+void DC_FlushRange(void *p, u32 n);
+void DC_WaitWriteBufferEmpty(void);
+void IC_InvalidateAll(void);
+void IC_InvalidateRange(void *p, u32 n);
+void DC_FlushAll(void);
+void PXI_Init(void);
+void PXI_SetFifoRecvCallback(u32 tag, void *cb);
+int PXI_IsCallbackReady(u32 tag, int);
+int PXI_SendWordByFifo(u32 tag, u32 data, int err);
+void OS_InitMessageQueue(void *q, void *buf, u32 n);
+int OS_SendMessage(void *q, void *msg, int flag);
+int OS_ReceiveMessage(void *q, void *msg, int flag);
+int OS_JamMessage(void *q, void *msg, int flag);
 void func_02007cd8(u32 dma, u32 src, u32 dst, u32 n); // DMA recv
 void MI_StopDma(u32 dma);                    // stop DMA
 void OS_DisableIrqMask(u32);  void OS_ResetRequestIrqMask(u32); void OS_EnableIrqMask(u32);
@@ -132,6 +104,5 @@ void OS_SetIrqFunction(u32, void *);
 void OS_LockCard(u32); void OS_UnlockCard(u32);
 void *func_0200682c(void);
 void MI_DmaFill32(u32 dma, void *dst, u32 v, u32 n);
-void WaitByLoop(u32);
 u32 func_0200d2b4(void);
 void func_020101a8(void);

@@ -1,5 +1,5 @@
 #include <nitro/private/card_dev.h>
-extern WMState data_020c06e0;
+#include <nitro/private/wm_work.h>
 extern u8 data_020c06e8[];
 extern u8 data_020c0708[];
 extern u8 data_020c0780[];
@@ -13,7 +13,7 @@ int func_0200f8e8(void *buf, u32 dma)
 {
     int r = func_0200f914(buf, dma, 0xf00);
     if (r == 0) {
-        data_020c06e0.work->f16 = 0;
+        data_020c06e0.work->h16 = 0;
     }
     return r;
 }
@@ -26,7 +26,7 @@ int func_0200f914(void *buf, u32 dma, u32 size)
     u32 e = OS_DisableInterrupts();
     WMWork *w;
     u32 i;
-    if (data_020c06e0.init != 0) {
+    if (data_020c06e0.h00 != 0) {
         OS_RestoreInterrupts(e);
         return 3;
     }
@@ -51,16 +51,16 @@ int func_0200f914(void *buf, u32 dma, u32 size)
     MI_DmaFill32(dma, buf, 0, size);
     data_020c06e0.work = (WMWork *)buf;
     *(u32 *)buf = (u32)buf + 0x200;
-    data_020c06e0.work->p04 = data_020c06e0.work->p00 + 0x300;
-    data_020c06e0.work->p0c = data_020c06e0.work->p04 + 0x800;
-    data_020c06e0.work->p10 = data_020c06e0.work->p0c + 0x100;
+    data_020c06e0.work->st = (WMStatus *)(data_020c06e0.work->f00 + 0x300);
+    data_020c06e0.work->f0c = (u32)data_020c06e0.work->st + 0x800;
+    data_020c06e0.work->recv = (void *)(data_020c06e0.work->f0c + 0x100);
     func_020101a8();
     data_020c06e0.work->dma = dma;
-    data_020c06e0.work->f14c = 0;
-    data_020c06e0.work->f150 = 0;
+    data_020c06e0.work->bitmap = 0;
+    data_020c06e0.work->h150 = 0;
     for (i = 0; (s32)i < 16; i++) {
-        data_020c06e0.work->a[i] = 0;
-        data_020c06e0.work->b[i] = 0;
+        data_020c06e0.work->indCb[i] = 0;
+        data_020c06e0.work->indArg[i] = 0;
     }
     OS_InitMessageQueue(data_020c06e8, data_020c0708, 10);
     for (i = 0; (s32)i < 10; i++) {
@@ -69,7 +69,7 @@ int func_0200f914(void *buf, u32 dma, u32 size)
         OS_SendMessage(data_020c06e8, &((WMMsgSlot *)data_020c0780)[i], 1);
     }
     PXI_SetFifoRecvCallback(0xa, WmFifoReceive);
-    data_020c06e0.init = 1;
+    data_020c06e0.h00 = 1;
     OS_RestoreInterrupts(e);
     return 0;
 }
@@ -91,14 +91,14 @@ int func_0200faf8(void)
     func_020101a8();
     PXI_SetFifoRecvCallback(0xa, NULL);
     data_020c06e0.work = NULL;
-    data_020c06e0.init = 0;
+    data_020c06e0.h00 = 0;
     OS_RestoreInterrupts(e);
     return 0;
 }
 
 void func_0200fb68(u32 idx, u32 cb)
 {
-    data_020c06e0.work->cb[idx] = cb;
+    data_020c06e0.work->cbTable[idx] = (WMCb)cb;
 }
 
 void *func_0200fb80(void)
@@ -156,7 +156,7 @@ void *func_0200fcf4(void)
 
 int func_0200fd04(void)
 {
-    if (data_020c06e0.init != 0) {
+    if (data_020c06e0.h00 != 0) {
         return 0;
     }
     return 3;
@@ -168,8 +168,8 @@ int func_0200fd20(void)
     if (r != 0) {
         return r;
     }
-    DC_InvalidateRange((void *)data_020c06e0.work->p04, 2);
-    if (*(u16 *)data_020c06e0.work->p04 <= 1) {
+    DC_InvalidateRange(data_020c06e0.work->st, 2);
+    if (data_020c06e0.work->st->h00 <= 1) {
         return 3;
     }
     return 0;
@@ -183,8 +183,8 @@ int func_0200fd68(int n, ...)
     if (r != 0) {
         return r;
     }
-    DC_InvalidateRange((void *)data_020c06e0.work->p04, 2);
-    st = *(u16 *)data_020c06e0.work->p04;
+    DC_InvalidateRange(data_020c06e0.work->st, 2);
+    st = data_020c06e0.work->st->h00;
     ap = (char *)(((u32)&n & ~3) + 4);
     r = 3;
     if (n == 0) {

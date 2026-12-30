@@ -41,7 +41,7 @@ u32 gSoundHeapBuffer[0x139000 / sizeof(u32)] __attribute__((aligned(32)));
 
 void SoundManager::Init() {
     NNS_SndInit();
-    func_020245c4(0x32);
+    SetVolume(0x32);
     mHeap = NNS_SndHeapCreate(gSoundHeapBuffer, 0x139000);
     NNS_SndArcInit(mArchive, "/Snd/sound_data.sdat", mHeap, 0);
     mSeqTable = gSeqTable;
@@ -68,37 +68,37 @@ void SoundManager::RestoreHeapState() {
     mSeqIndex = -1;
 }
 
-void SoundManager::func_020245c4(u32 unk1) {
-    func_020367b0(unk1);
+void SoundManager::SetVolume(u32 volume) {
+    func_020367b0(volume);
 }
 
-void SoundManager::LoadAndStartSeq(u32 unk1) {
-    LoadSeqGroup(unk1);
-    StartSeq(unk1);
+void SoundManager::LoadAndStartSeq(u32 seqIndex) {
+    LoadSeqGroup(seqIndex);
+    StartSeq(seqIndex);
 }
 
-void SoundManager::LoadSeqGroup(u32 unk1) {
-    s16 id = mSeqTable[unk1].mUnk_00;
+void SoundManager::LoadSeqGroup(u32 seqIndex) {
+    s16 id = mSeqTable[seqIndex].mGroupOrSeqArcId;
     if (id < 0) {
         return;
     }
-    if (unk1 == mSeqIndex) {
+    if (seqIndex == mSeqIndex) {
         return;
     }
     NNS_SndArcLoadGroup(id, mHeap);
 }
 
-void SoundManager::StartSeq(u32 unk1) {
-    if (mSeqTable[unk1].mUnk_02 < 0) {
+void SoundManager::StartSeq(u32 seqIndex) {
+    if (mSeqTable[seqIndex].mSeqId < 0) {
         return;
     }
-    if (unk1 == mSeqIndex) {
+    if (seqIndex == mSeqIndex) {
         return;
     }
     StopHandleSound(&mSeqSndHandle, 1);
-    NNS_SndArcPlayerStartSeq(&mSeqSndHandle, mSeqTable[unk1].mUnk_02);
+    NNS_SndArcPlayerStartSeq(&mSeqSndHandle, mSeqTable[seqIndex].mSeqId);
     SetSeqVolume(0x7f);
-    mSeqIndex = unk1;
+    mSeqIndex = seqIndex;
 }
 
 void SoundManager::StopSeq(u32 fadeFrames) {
@@ -106,49 +106,50 @@ void SoundManager::StopSeq(u32 fadeFrames) {
     mSeqIndex = -1;
 }
 
-void SoundManager::SetSeqVolume(s32 unk1) {
-    NNS_SndPlayerSetVolume(&mSeqSndHandle, mSeqVolume * unk1 / 0x7f);
+void SoundManager::SetSeqVolume(s32 volume) {
+    NNS_SndPlayerSetVolume(&mSeqSndHandle, mSeqVolume * volume / 0x7f);
 }
 
-void SoundManager::LoadSoundGroup(u32 unk1) {
+void SoundManager::LoadSoundGroup(u32 groupId) {
     SetArcReadChunk(0x8000);
-    NNS_SndArcLoadGroup(unk1, mHeap);
+    NNS_SndArcLoadGroup(groupId, mHeap);
 }
 
-void SoundManager::StartSeqArc(u32 unk1) {
+void SoundManager::StartSeqArc(u32 seqArcIndex) {
     const SoundEntry *table = mSeqArcTable;
-    if (table[unk1].mUnk_02 >= 0 && table[unk1].mUnk_00 >= 0) {
-        func_02039090(&mSeqArcSndHandle, mSeqArcPlayerIndex, -1, -1, table[unk1].mUnk_00, table[unk1].mUnk_02);
+    if (table[seqArcIndex].mSeqId >= 0 && table[seqArcIndex].mGroupOrSeqArcId >= 0) {
+        func_02039090(&mSeqArcSndHandle, mSeqArcPlayerIndex, -1, -1, table[seqArcIndex].mGroupOrSeqArcId,
+                      table[seqArcIndex].mSeqId);
         SetSeqArcVolume(0x7f);
     }
 }
 
-void SoundManager::StopSeqArcPlayerSounds(u32 unk1) {
-    StopPlayerSounds(mSeqArcPlayerIndex, unk1);
+void SoundManager::StopSeqArcPlayerSounds(u32 fadeFrames) {
+    StopPlayerSounds(mSeqArcPlayerIndex, fadeFrames);
 }
 
-extern "C" void StopSeqArc(SoundManager *manager, u32 unk1, u32 unk2) {
+extern "C" void StopSeqArc(SoundManager *manager, u32 seqArcIndex, u32 fadeFrames) {
     const SoundEntry *table = manager->mSeqArcTable;
-    if (table[unk1].mUnk_02 >= 0 && table[unk1].mUnk_00 >= 0) {
-        StopSoundsWithIdPair(table[unk1].mUnk_00, table[unk1].mUnk_02, unk2);
+    if (table[seqArcIndex].mSeqId >= 0 && table[seqArcIndex].mGroupOrSeqArcId >= 0) {
+        StopSoundsWithIdPair(table[seqArcIndex].mGroupOrSeqArcId, table[seqArcIndex].mSeqId, fadeFrames);
     }
 }
 
-extern "C" int CountSeqArcSounds(SoundManager *manager, u32 unk1) {
+extern "C" int CountSeqArcSounds(SoundManager *manager, u32 seqArcIndex) {
     const SoundEntry *table = manager->mSeqArcTable;
-    if (table[unk1].mUnk_02 < 0) {
+    if (table[seqArcIndex].mSeqId < 0) {
         return 0;
     }
-    if (table[unk1].mUnk_00 < 0) {
+    if (table[seqArcIndex].mGroupOrSeqArcId < 0) {
         return 0;
     }
-    return (u8) CountSoundsWithIdPair(table[unk1].mUnk_00, table[unk1].mUnk_02);
+    return (u8) CountSoundsWithIdPair(table[seqArcIndex].mGroupOrSeqArcId, table[seqArcIndex].mSeqId);
 }
 
-void SoundManager::SetSeqArcVolume(s32 unk1) {
-    NNS_SndPlayerSetVolume(&mSeqArcSndHandle, mSeqArcVolume * unk1 / 0x7f);
+void SoundManager::SetSeqArcVolume(s32 volume) {
+    NNS_SndPlayerSetVolume(&mSeqArcSndHandle, mSeqArcVolume * volume / 0x7f);
 }
 
-extern "C" void func_020247fc(SoundManager *manager, s16 unk1) {
-    NNS_SndPlayerSetTrackPitch(&manager->mSeqArcSndHandle, 0xffff, unk1);
+extern "C" void SetSeqArcPitch(SoundManager *manager, s16 pitch) {
+    NNS_SndPlayerSetTrackPitch(&manager->mSeqArcSndHandle, 0xffff, pitch);
 }

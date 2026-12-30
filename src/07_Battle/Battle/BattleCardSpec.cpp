@@ -98,7 +98,7 @@ void BattleCardSpec::Update() {
             break;
         case 3:
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (IsWirelessMode(&gWirelessStateView.mState)) {
                 if (SetMessageType0x19AndCheckAny(gGameData.mBattlePlayers, 1)) {
                     mState++;
                 }

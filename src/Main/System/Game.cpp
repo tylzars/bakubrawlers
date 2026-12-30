@@ -134,7 +134,7 @@ void GameSystem::Init() {
     GX_HBlankIntr(TRUE);
     u16 prev = *(vu16 *) 0x4000208;
     *(vu16 *) 0x4000208 = 1;
-    while (PM_GetBackLight(this, &mUnk_04) == 1) {
+    while (PM_GetBackLight(this, &mBackLight1) == 1) {
     }
     heap = FS_TryLoadTable(0, 0);
     FS_TryLoadTable(InitGameHeap(heap), heap);
@@ -258,7 +258,7 @@ void GameSystem::Run() {
                 mResetHoldFrames = 0;
             }
         }
-        func_02021700();
+        CheckSleepAndCardPull();
         UpdateAsyncLoad();
         UpdateUploadQueue();
         SpriteManager::Get().EndFrame();
@@ -280,7 +280,7 @@ void GameSystem::Run() {
         }
         if (mHalted != 0) {
             for (;;) {
-                func_02021700();
+                CheckSleepAndCardPull();
                 FrameTask::Get().WaitFrame();
                 WirelessManager::Get().Update();
                 SoundManager::Get().Update();
@@ -289,7 +289,7 @@ void GameSystem::Run() {
     }
 }
 
-void GameSystem::func_02021700() {
+void GameSystem::CheckSleepAndCardPull() {
     if ((*(vu16 *) 0x27fffa8 & 0x8000) >> 15) {
         MicManager::Get().ResetTimeAndEvents();
         if (SaveManager::Get().mBusy != 0) {
@@ -311,9 +311,9 @@ void GameSystem::func_02021700() {
             }
         }
     } else if (mInputEnabled == 0) {
-        while (PM_SetBackLight(0, mUnk_00) != 0) {
+        while (PM_SetBackLight(0, mBackLight0) != 0) {
         }
-        while (PM_SetBackLight(1, mUnk_04) != 0) {
+        while (PM_SetBackLight(1, mBackLight1) != 0) {
         }
         MicManager::Get().ResetTimeAndEvents();
         mInputEnabled = 1;

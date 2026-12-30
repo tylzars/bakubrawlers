@@ -52,7 +52,7 @@ struct CellAnimFile {
     /* 00 */ CellAnimData *mData;
     /* 04 */
 
-    CellAnimFile(const char *path, u16 unk2, u16 unk3);
+    CellAnimFile(const char *path, u16 scaleDen, u16 scaleNum);
     ~CellAnimFile();
 };
 
@@ -97,24 +97,24 @@ public:
     /* 14 */ CellAnimFile *mFile;
     /* 18 */
 
-    CellAnimation(const char *path, u32 unk2, u16 unk3, u32 unk4);
-    CellAnimation(CellAnimFile *file, u32 unk2); // does not own the file
+    CellAnimation(const char *path, u32 animIndex, u16 scaleDen, u32 scaleNum);
+    CellAnimation(CellAnimFile *file, u32 animIndex); // does not own the file
     ~CellAnimation();
     void Update();
-    void Draw(u8 unk1, s16 x, s16 y, u8 unk4);
+    void Draw(u8 screen, s16 x, s16 y, u8 priority);
     void ResetAnimation();
     void SetAnimation(u8 index) {
         mAnimIndex = index;
         ResetAnimation();
     }
-    void SetMode(u32 unk1);
+    void SetMode(u32 mode);
     void Rewind(); // back to the start frame and its duration; leaves mFinished (ResetAnimation clears it)
-    void DrawFrame(u8 unk1, u8 frame, s16 x, s16 y, u8 unk5);
+    void DrawFrame(u8 screen, u8 frame, s16 x, s16 y, u8 priority);
     void Init(CellAnimFrame *entries, u32 index);
-    void DrawToScreen(SpriteScreen *screen, s32 x, s32 y, u8 unk4);
-    void DrawFrameToScreen(SpriteScreen *screen, u32 frame, s32 x, s16 y, u8 unk5);
+    void DrawToScreen(SpriteScreen *screen, s32 x, s32 y, u8 priority);
+    void DrawFrameToScreen(SpriteScreen *screen, u32 frame, s32 x, s16 y, u8 priority);
     // scaleX / scaleY are multiplied by the cel's scale and its rotation is added
-    void DrawTransformedToScreen(SpriteScreen *screen, s32 x, s32 y, u8 unk4, s32 scaleX, s32 scaleY, u16 rotation);
+    void DrawTransformedToScreen(SpriteScreen *screen, s32 x, s32 y, u8 priority, s32 scaleX, s32 scaleY, u16 rotation);
     u32 GetDuration(); // total duration of the current animation
-    void DrawTransformed(u32 screen, s32 x, s32 y, u32 mode, s32 scaleX, s32 scaleY, u32 unk7); // scaled draw
+    void DrawTransformed(u32 screen, s32 x, s32 y, u32 priority, s32 scaleX, s32 scaleY, u32 rotation); // scaled draw
 };

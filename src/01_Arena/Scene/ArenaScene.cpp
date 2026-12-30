@@ -215,7 +215,7 @@ void ArenaScene::SetSubMenuMode(u32 mode) {
 void ArenaScene::Update() {
     DrawMainAndMessage();
     WirelessManager::Get();
-    const u8 *modePtr = &data_020c4258;
+    const u8 *modePtr = &gWirelessState;
     if (IsWirelessMode(modePtr)) {
         WirelessManager::Get();
         gSendMessage.mSendBlockIndex = gWirelessSendView.mSendBlockIndex;
@@ -243,7 +243,7 @@ void ArenaScene::Update() {
     } else if (mode > 1) {
         if (mState < 0xc) {
             MIi_CpuCopy16(gPlayerName, (u8 *) &gSendMessage + 4, 0x18);
-            gSendMessage.mUnk_1f = 0;
+            gSendMessage.mStartRequested = 0;
         }
     }
     if (mSubMenuMode != 0) {
@@ -396,7 +396,7 @@ void ArenaScene::Update() {
             if (InputManager::Get().IsPressed(1) || menu == 1) {
                 if (mPlayerCount >= 2) {
                     SoundManager::Get().StartSeqArc(0);
-                    WirelessManager::Get().func_0202f184();
+                    WirelessManager::Get().CloseJoining();
                     mStartDelayTimer = 10;
                     mState = 7;
                 }
@@ -414,7 +414,7 @@ void ArenaScene::Update() {
             if (mStartDelayTimer-- != 0) {
                 break;
             }
-            gSendMessage.mUnk_1f = 1;
+            gSendMessage.mStartRequested = 1;
             mState = 0xb;
             break;
         case 8:
@@ -540,7 +540,7 @@ void ArenaScene::Update() {
             if (SetMessageTypeAndCheckAll(0xb) != 0) {
                 mState++;
             }
-            gSendMessage.mUnk_1f = 1;
+            gSendMessage.mStartRequested = 1;
             break;
         case 12:
             if (SetMessageTypeAndCheckAll(0xc) != 0) {

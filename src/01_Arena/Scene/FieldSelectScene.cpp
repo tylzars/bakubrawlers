@@ -221,7 +221,7 @@ FieldSelectScene::FieldSelectScene(u8 selectMode) : SceneBase(1000, 0) {
     u8 j;
     u8 i;
     WirelessManager::Get();
-    const u8 *mode = &data_020c4258;
+    const u8 *mode = &gWirelessState;
     if (IsWirelessMode(mode)) {
         mPlayerCount = mInputCount = WirelessManager::Get().GetRecvBlockCount();
     } else {
@@ -404,7 +404,7 @@ void FieldSelectScene::Update() {
                 break;
             }
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (IsWirelessMode(&gWirelessStateView.mState)) {
                 mState++;
             } else {
                 MIi_CpuCopyFast(gCharacterLook, mCharacterLooks, 8);
@@ -424,7 +424,7 @@ void FieldSelectScene::Update() {
         case 4:
             MATHRandContext32 *ctx = &gRandom;
             ctx->x = ctx->mul * ctx->x + ctx->add;
-            gSendMessage.mUnk_04 = (u32) (ctx->x >> 32);
+            gSendMessage.mValue = (u32) (ctx->x >> 32);
             if (SetMessageTypeAndCheckAll(2)) {
                 u8 *p = WirelessManager::Get().GetRecvBlock(0);
                 if (p != NULL) {
@@ -455,7 +455,7 @@ void FieldSelectScene::Update() {
             break;
         case 7:
             WirelessManager::Get();
-            if (data_020c4030.mUnk_228 == 0) {
+            if (gWirelessStateView.mState == 0) {
                 mState++;
             }
             break;
@@ -1071,7 +1071,7 @@ void FieldSelectScene::SetupPage() {
 
 BOOL FieldSelectScene::SetMessageTypeAndCheckAll(u32 type) {
     WirelessManager::Get();
-    if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+    if (!IsWirelessMode(&gWirelessStateView.mState)) {
         return TRUE;
     }
     u32 count = WirelessManager::Get().GetRecvBlockCount();
@@ -1091,8 +1091,8 @@ BOOL FieldSelectScene::SetMessageTypeAndCheckAll(u32 type) {
 BOOL FieldSelectScene::ExchangeUnlocks() {
     MI_CpuCopy8(gUnlockedCharacterLevel0Bits, (u8 *) &gSendMessage + 4, 9);
     MI_CpuCopy8(gUnlockedFieldBits, (u8 *) &gSendMessage + 0xd, 1);
-    gSendMessage.mUnk_0e = gSaveData[0].mRules;
-    gSendMessage.mUnk_0f = gSaveData[0].mCreditsDone;
+    gSendMessage.mRules = gSaveData[0].mRules;
+    gSendMessage.mCreditsDone = gSaveData[0].mCreditsDone;
     if (SetMessageTypeAndCheckAll(0x17)) {
         u32 count = WirelessManager::Get().GetRecvBlockCount();
         u8 i = 0;
@@ -1184,7 +1184,7 @@ BOOL FieldSelectScene::ExchangeCharacterLooks() {
 void FieldSelectScene::UpdateInput() {
     if (gGameData.mWireless != 0) {
         WirelessManager::Get();
-        if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+        if (!IsWirelessMode(&gWirelessStateView.mState)) {
             if (!((mState != 0) & (mState < 6))) {
                 return;
             }
@@ -1206,7 +1206,7 @@ void FieldSelectScene::UpdateInput() {
     }
     u8 i;
     WirelessManager::Get();
-    const u8 *mode = &data_020c4258;
+    const u8 *mode = &gWirelessState;
     if (IsWirelessMode(mode)) {
         WirelessManager::Get();
         gSendMessage.mSendBlockIndex = gWirelessSendView.mSendBlockIndex;
@@ -1707,7 +1707,7 @@ BOOL FieldSelectScene::IsCursorItemBlocked(u32 slot) {
     }
     if (idx == 0) {
         WirelessManager::Get();
-        if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+        if (IsWirelessMode(&gWirelessStateView.mState)) {
             return slot >= mInputCount;
         }
         return slot != 0;
@@ -1730,7 +1730,7 @@ BOOL FieldSelectScene::IsCursorItemBlocked(u32 slot) {
 BOOL FieldSelectScene::UpdateCancel() {
     if (mPageKinds[mPage] == FIELD_SELECT_PAGE_CHARA) {
         u8 flag = 0;
-        const u8 *mode = &data_020c4258;
+        const u8 *mode = &gWirelessState;
         u8 i = 0;
         do {
             if (mInput[i].mKeys & 2) {
@@ -2815,7 +2815,7 @@ void FieldSelectScene::PrintSlotName(u8 slot) {
         useName = 1;
     } else {
         WirelessManager::Get();
-        if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+        if (IsWirelessMode(&gWirelessStateView.mState)) {
             if (slot < mInputCount) {
                 useName = 1;
             }
@@ -2900,7 +2900,7 @@ u32 FieldSelectScene::FindCharaItem(u32 id) {
 
 void FieldSelectScene::CopyCreditsDoneToCpus() {
     WirelessManager::Get();
-    if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+    if (IsWirelessMode(&gWirelessStateView.mState)) {
         u8 *flags;
         u8 i = mInputCount;
         if (mPlayerCount > i) {

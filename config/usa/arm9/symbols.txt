@@ -806,7 +806,7 @@ _ZN11SceneRunnerD1Ev kind:function(arm,size=0x4) addr:0x02020a3c weak
 _ZN13CameraManagerD1Ev kind:function(arm,size=0x4) addr:0x02020a40 weak
 _ZN11SaveManagerD1Ev kind:function(arm,size=0x4) addr:0x02020a44 weak
 _ZN10GameSystem3RunEv kind:function(arm,size=0xcb8) addr:0x02020a48
-_ZN10GameSystem13func_02021700Ev kind:function(arm,size=0x2c0) addr:0x02021700
+_ZN10GameSystem21CheckSleepAndCardPullEv kind:function(arm,size=0x2c0) addr:0x02021700
 _ZN10GameSystemD1Ev kind:function(arm,size=0x4) addr:0x020219c0
 _ZN9NullScene6UpdateEv kind:function(arm,size=0x4) addr:0x020219c4
 _ZN9NullSceneD0Ev kind:function(arm,size=0x14) addr:0x020219c8 weak
@@ -886,7 +886,7 @@ _ZN10SaveReaderD0Ev kind:function(arm,size=0x14) addr:0x020244b8
 _ZN12SoundManager4InitEv kind:function(arm,size=0xcc) addr:0x020244cc
 _ZN12SoundManager6UpdateEv kind:function(arm,size=0xc) addr:0x02024598
 _ZN12SoundManager16RestoreHeapStateEv kind:function(arm,size=0x20) addr:0x020245a4
-_ZN12SoundManager13func_020245c4Ej kind:function(arm,size=0x10) addr:0x020245c4
+_ZN12SoundManager9SetVolumeEj kind:function(arm,size=0x10) addr:0x020245c4
 _ZN12SoundManager15LoadAndStartSeqEj kind:function(arm,size=0x20) addr:0x020245d4
 _ZN12SoundManager12LoadSeqGroupEj kind:function(arm,size=0x34) addr:0x020245f4
 _ZN12SoundManager8StartSeqEj kind:function(arm,size=0x60) addr:0x02024628
@@ -898,7 +898,7 @@ _ZN12SoundManager22StopSeqArcPlayerSoundsEj kind:function(arm,size=0x10) addr:0x
 StopSeqArc kind:function(arm,size=0x2c) addr:0x02024764
 CountSeqArcSounds kind:function(arm,size=0x3c) addr:0x02024790
 _ZN12SoundManager15SetSeqArcVolumeEi kind:function(arm,size=0x30) addr:0x020247cc
-func_020247fc kind:function(arm,size=0x1c) addr:0x020247fc
+SetSeqArcPitch kind:function(arm,size=0x1c) addr:0x020247fc
 _ZN11SceneRunner11LoadOverlayEj kind:function(arm,size=0x118) addr:0x02024818
 _ZN11SceneRunnerC1Ev kind:function(arm,size=0x38) addr:0x02024930
 _ZN11SceneRunner13SwitchToSceneEi kind:function(arm,size=0x364) addr:0x02024968
@@ -941,7 +941,7 @@ _ZN13CameraManager10UpdateModeEv kind:function(arm,size=0x3bc) addr:0x02026890
 _Z16EndFrameCallbackPv kind:function(arm,size=0x74) addr:0x02026c4c
 _ZN13SpriteManager8EndFrameEv kind:function(arm,size=0x88) addr:0x02026cc0
 _ZN13SpriteManager4InitEv kind:function(arm,size=0x48) addr:0x02026d48
-_ZN13SpriteManager13func_02026d90Ev kind:function(arm,size=0x5c) addr:0x02026d90
+_ZN13SpriteManager16RestoreVramBanksEv kind:function(arm,size=0x5c) addr:0x02026d90
 _ZN13SpriteManager9SetupModeEjj kind:function(arm,size=0x568) addr:0x02026dec
 _ZN13SpriteManager9ResetVramEj kind:function(arm,size=0x88) addr:0x02027354
 _ZN13SpriteManager15SetupTexAndPlttEjj kind:function(arm,size=0x30) addr:0x020273dc
@@ -1027,7 +1027,7 @@ _ZN9ModelAnim11StepAnimObjEP12NNSG3dAnmObj kind:function(arm,size=0x6c) addr:0x0
 _ZN9ModelAnim8SetFrameEjj kind:function(arm,size=0x54) addr:0x020298c0
 _ZN9ModelAnim12FreeAnimObjsEv kind:function(arm,size=0xa4) addr:0x02029914
 _ZN9ModelAnim12FreeAnimDataEv kind:function(arm,size=0x34) addr:0x020299b8
-_ZN9ModelAnim13func_020299ecEv kind:function(arm,size=0x5c) addr:0x020299ec
+_ZN9ModelAnim15EnableAllJointsEv kind:function(arm,size=0x5c) addr:0x020299ec
 _ZN9ModelAnim10GetAnimObjEj kind:function(arm,size=0x10) addr:0x02029a48
 _ZN9ModelAnim16GetAnimObjForSetEjj kind:function(arm,size=0x80) addr:0x02029a58
 _ZN9ModelAnim9SelectSetEj kind:function(arm,size=0x84) addr:0x02029ad8
@@ -1111,20 +1111,20 @@ _ZN10MicManager18ResetTimeAndEventsEv kind:function(arm,size=0x60) addr:0x0202d9
 _ZN10MicManager6UpdateEv kind:function(arm,size=0x158) addr:0x0202d9ac
 _Z12RecvCallbackP13WmCallbackArg kind:function(arm,size=0x1d8) addr:0x0202db04
 _Z13StartCallbackP13WmCallbackArg kind:function(arm,size=0x84) addr:0x0202dcdc
-_Z13func_0202dd60P13WmCallbackArg kind:function(arm,size=0x74) addr:0x0202dd60
+_Z13ResetCallbackP13WmCallbackArg kind:function(arm,size=0x74) addr:0x0202dd60
 _Z12StopCallbackP13WmCallbackArg kind:function(arm,size=0x84) addr:0x0202ddd4
 _Z19ParentParamCallbackP13WmCallbackArg kind:function(arm,size=0x8c) addr:0x0202de58
 _Z19ParentEventCallbackP13WmCallbackArg kind:function(arm,size=0x188) addr:0x0202dee4
 _Z12ScanCallbackP13WmCallbackArg kind:function(arm,size=0x120) addr:0x0202e06c
 _Z19TestChannelCallbackP13WmCallbackArg kind:function(arm,size=0x98) addr:0x0202e18c
 _Z12SendCallbackP13WmCallbackArg kind:function(arm,size=0x64) addr:0x0202e224
-_Z13func_0202e288P13WmCallbackArg kind:function(arm,size=0xec) addr:0x0202e288
+_Z15StartMPCallbackP13WmCallbackArg kind:function(arm,size=0xec) addr:0x0202e288
 _Z12JoinCallbackP13WmCallbackArg kind:function(arm,size=0x104) addr:0x0202e374
-_Z13func_0202e478P13WmCallbackArg kind:function(arm,size=0x70) addr:0x0202e478
-_Z13func_0202e4e8P13WmCallbackArg kind:function(arm,size=0x4) addr:0x0202e4e8
+_Z22SetJoinAllowedCallbackP13WmCallbackArg kind:function(arm,size=0x70) addr:0x0202e478
+_Z17SetPausedCallbackP13WmCallbackArg kind:function(arm,size=0x4) addr:0x0202e4e8
 _ZN15WirelessManager12RequestStartEv kind:function(arm,size=0x38) addr:0x0202e4ec
 _ZN15WirelessManager11RequestStopEv kind:function(arm,size=0x20) addr:0x0202e524
-_ZN15WirelessManager13func_0202e544Ev kind:function(arm,size=0x58) addr:0x0202e544
+_ZN15WirelessManager12RequestResetEv kind:function(arm,size=0x58) addr:0x0202e544
 _ZN15WirelessManager13RequestParentEv kind:function(arm,size=0x7c) addr:0x0202e59c
 _ZN15WirelessManager15TestNextChannelEv kind:function(arm,size=0xe0) addr:0x0202e618
 _ZN15WirelessManager16StartChannelTestEv kind:function(arm,size=0x20) addr:0x0202e6f8
@@ -1135,15 +1135,15 @@ _ZN15WirelessManager4JoinEj kind:function(arm,size=0x68) addr:0x0202e7fc
 _ZN15WirelessManager15StoreScanResultEv kind:function(arm,size=0x17c) addr:0x0202e864
 _ZN15WirelessManager22UpdateScanResultTimersEv kind:function(arm,size=0x38) addr:0x0202e9e0
 _ZN15WirelessManager15SetRecvCallbackEv kind:function(arm,size=0x1c) addr:0x0202ea18
-_ZN15WirelessManager13func_0202ea34Ev kind:function(arm,size=0x50) addr:0x0202ea34
+_ZN15WirelessManager14RequestStartMPEv kind:function(arm,size=0x50) addr:0x0202ea34
 _ZN15WirelessManager8SendNextEv kind:function(arm,size=0x84) addr:0x0202ea84
 _ZN15WirelessManager4SendEPvj kind:function(arm,size=0x68) addr:0x0202eb08
 _ZN15WirelessManager13StartExchangeEv kind:function(arm,size=0x54) addr:0x0202eb70
 _ZN15WirelessManager14UpdateExchangeEv kind:function(arm,size=0xb0) addr:0x0202ebc4
-_ZN15WirelessManager13func_0202ec74Ej kind:function(arm,size=0x28) addr:0x0202ec74
+_ZN15WirelessManager14SetJoinAllowedEj kind:function(arm,size=0x28) addr:0x0202ec74
 _ZN15WirelessManager9SetPausedEj kind:function(arm,size=0x64) addr:0x0202ec9c
-_ZN15WirelessManager13func_0202ed00Ev kind:function(arm,size=0x28) addr:0x0202ed00
-_ZN15WirelessManager13func_0202ed28Ev kind:function(arm,size=0x4) addr:0x0202ed28
+_ZN15WirelessManager23SendResumeNeededCommandEv kind:function(arm,size=0x28) addr:0x0202ed00
+_ZN15WirelessManager10OnCommand3Ev kind:function(arm,size=0x4) addr:0x0202ed28
 _ZN15WirelessManager4InitEv kind:function(arm,size=0x10) addr:0x0202ed2c
 _ZN15WirelessManager5StartEv kind:function(arm,size=0x94) addr:0x0202ed3c
 _ZN15WirelessManager4StopEv kind:function(arm,size=0x40) addr:0x0202edd0
@@ -1155,9 +1155,9 @@ _ZN15WirelessManager9QueueSendEPv kind:function(arm,size=0x54) addr:0x0202f024
 _ZN15WirelessManager12SetSendBlockEPv kind:function(arm,size=0x54) addr:0x0202f078
 _ZN15WirelessManager12GetRecvBlockEj kind:function(arm,size=0x68) addr:0x0202f0cc
 _ZN15WirelessManager17GetRecvBlockCountEv kind:function(arm,size=0x50) addr:0x0202f134
-_ZN15WirelessManager13func_0202f184Ev kind:function(arm,size=0x20) addr:0x0202f184
+_ZN15WirelessManager12CloseJoiningEv kind:function(arm,size=0x20) addr:0x0202f184
 _ZN15WirelessManager16SetPausedAndSendEj kind:function(arm,size=0x94) addr:0x0202f1a4
-_ZN15WirelessManager13func_0202f238Ev kind:function(arm,size=0xc) addr:0x0202f238
+_ZN15WirelessManager19GetResumeNeededMaskEv kind:function(arm,size=0xc) addr:0x0202f238
 _ZN15WirelessManager6UpdateEv kind:function(arm,size=0x1c8) addr:0x0202f244
 _ZN15WirelessManagerD0Ev kind:function(arm,size=0x14) addr:0x0202f40c weak
 _ZN18SelectWindowCursorC1EjPKvj kind:function(arm,size=0x48) addr:0x0202f420
@@ -1543,7 +1543,7 @@ PlayerGetAudioBlockCount kind:function(arm,size=0x10) addr:0x0203b390
 PlayerReadAudioBlock kind:function(arm,size=0x1b0) addr:0x0203b3a0
 PlayerSkipAudioBlock kind:function(arm,size=0xf0) addr:0x0203b550
 _ZN6ReadernwEm kind:function(arm,size=0xc) addr:0x0203b640
-func_0203b64c kind:function(arm,size=0xc) addr:0x0203b64c
+MobiclipFreeReader kind:function(arm,size=0xc) addr:0x0203b64c
 ReaderInit kind:function(arm,size=0x38) addr:0x0203b658
 _ZN6Reader4SeekEPv kind:function(arm,size=0x4c) addr:0x0203b690
 _ZN6Reader4ReadEPvj kind:function(arm,size=0x70) addr:0x0203b6dc
@@ -1553,13 +1553,13 @@ _ZN6Reader5CloseEv kind:function(arm,size=0x14) addr:0x0203b7f0
 _ZN6ReaderD1Ev kind:function(arm,size=0x4) addr:0x0203b804 weak
 ConvertPlanes kind:function(arm,size=0x5c0) addr:0x0203b808
 GetDecodeFuncSize kind:function(arm,size=0xc) addr:0x0203bdc8
-func_0203bdd4 kind:function(arm,size=0x8) addr:0x0203bdd4
+GetTableBufferSize kind:function(arm,size=0x8) addr:0x0203bdd4
 SetDecodeFuncBuffer kind:function(arm,size=0x20) addr:0x0203bddc
-func_0203bdfc kind:function(arm,size=0x28) addr:0x0203bdfc
+SetTableBuffer kind:function(arm,size=0x28) addr:0x0203bdfc
 GetDecodeFunc kind:function(arm,size=0x7c) addr:0x0203be24
-func_0203bea0 kind:function(arm,size=0x70) addr:0x0203bea0
+GetCodeTable kind:function(arm,size=0x70) addr:0x0203bea0
 GetConvertTable kind:function(arm,size=0x70) addr:0x0203bf10
-func_0203bf80 kind:function(arm,size=0x70) addr:0x0203bf80
+GetClampTable kind:function(arm,size=0x70) addr:0x0203bf80
 MobiclipSetAdpcmState kind:function(arm,size=0x14) addr:0x0203bff0
 MobiclipDecodeAdpcm kind:function(arm,size=0x158) addr:0x0203c004
 MobiclipAlloc kind:function(arm,size=0x18) addr:0x0203c15c
@@ -1588,7 +1588,7 @@ FreeBakuganModelInstance kind:function(arm,size=0x68) addr:0x0203d45c
 _ZN12BakuganModel9SetupModeEj kind:function(arm,size=0x18) addr:0x0203d4c4
 _ZN12BakuganModel5SetupEjjj kind:function(arm,size=0x204) addr:0x0203d4dc
 _ZN12BakuganModel10StoreSetupEjjj kind:function(arm,size=0x10) addr:0x0203d6e0
-_ZN12BakuganModel13func_0203d6f0Ev kind:function(arm,size=0x8) addr:0x0203d6f0
+_ZN12BakuganModel7IsReadyEv kind:function(arm,size=0x8) addr:0x0203d6f0
 _ZN12BakuganModel14RunStoredSetupEv kind:function(arm,size=0x18) addr:0x0203d6f8
 _ZN12BakuganModel9LoadModelEh kind:function(arm,size=0x278) addr:0x0203d710
 _ZN12BakuganModel6UpdateEv kind:function(arm,size=0x58) addr:0x0203d988
@@ -1604,9 +1604,9 @@ _ZN9FrameTask9WaitFrameEv kind:function(arm,size=0xc) addr:0x0203dc10
 _ZN9FrameTask3RunEv kind:function(arm,size=0xc) addr:0x0203dc1c
 _ZN9FrameTask12CloseHandlesEv kind:function(arm,size=0xc) addr:0x0203dc28
 _ZN9FrameTask12StartChannelEjj kind:function(arm,size=0xd8) addr:0x0203dc34
-_Z13func_0203dd0cP9FrameTaskj kind:function(arm,size=0x40) addr:0x0203dd0c
-_ZN9FrameTask13func_0203dd4cEj kind:function(arm,size=0x14) addr:0x0203dd4c
-_ZN9FrameTask13func_0203dd60Ej kind:function(arm,size=0x14) addr:0x0203dd60
+_Z13IsChannelBusyP9FrameTaskj kind:function(arm,size=0x40) addr:0x0203dd0c
+_ZN9FrameTask12PauseChannelEj kind:function(arm,size=0x14) addr:0x0203dd4c
+_ZN9FrameTask13ResumeChannelEj kind:function(arm,size=0x14) addr:0x0203dd60
 _ZN9FrameTask11StopChannelEj kind:function(arm,size=0x1c) addr:0x0203dd74
 _ZN9FrameTask15StopAllChannelsEv kind:function(arm,size=0x20) addr:0x0203dd90
 _ZN9FrameTask16SetChannelVolumeEjj kind:function(arm,size=0x90) addr:0x0203ddb0
@@ -2462,17 +2462,17 @@ _ZN8TaskBase7ReleaseEv kind:function(arm,size=0x34) addr:0x020523f8
 _ZN8TaskBase13UpdateHandlesEv kind:function(arm,size=0x34) addr:0x0205242c
 _ZN8TaskBase6Start0EPKc kind:function(arm,size=0x10) addr:0x02052460
 _ZN8TaskBase6Start1EPKc kind:function(arm,size=0x10) addr:0x02052470
-_ZN8TaskBase13func_02052480Ev kind:function(arm,size=0x14) addr:0x02052480
-_ZN8TaskBase13func_02052494Ev kind:function(arm,size=0x14) addr:0x02052494
+_ZN8TaskBase6Pause1Ev kind:function(arm,size=0x14) addr:0x02052480
+_ZN8TaskBase7Resume1Ev kind:function(arm,size=0x14) addr:0x02052494
 _ZN8TaskBase5Stop0Ev kind:function(arm,size=0x10) addr:0x020524a8
 _ZN8TaskBase5Stop1Ev kind:function(arm,size=0x10) addr:0x020524b8
 _ZN8TaskBase10SetVolume0Ef kind:function(arm,size=0x10) addr:0x020524c8
 _ZN8TaskBase10SetVolume1Ef kind:function(arm,size=0x10) addr:0x020524d8
 _Z8CriAllocj kind:function(arm,size=0x18) addr:0x020524e8 local
 _Z7CriFreePv kind:function(arm,size=0x18) addr:0x02052500 local
-_Z13func_02052518Pv kind:function(arm,size=0x4) addr:0x02052518 local
+_Z16CriErrorCallbackPv kind:function(arm,size=0x4) addr:0x02052518 local
 _ZN8TaskBase4WaitEv kind:function(arm,size=0x20) addr:0x0205251c
-func_0205253c kind:function(arm,size=0xc) addr:0x0205253c
+CriVBlankTick kind:function(arm,size=0xc) addr:0x0205253c
 _ZN14ModelTransformC2Ev kind:function(arm,size=0x3c) addr:0x02052548
 _ZN14ModelTransformD2Ev kind:function(arm,size=0x3c) addr:0x02052584
 _ZN14ModelTransform9LoadFilesEPKcS1_S1_j kind:function(arm,size=0xe8) addr:0x020525c0
@@ -2501,23 +2501,23 @@ _ZN14CharacterModel12GetHeadFrameEv kind:function(arm,size=0x24) addr:0x02053f84
 _ZN14CharacterModel12SetHeadFrameEj kind:function(arm,size=0x18) addr:0x02053fa8
 _Z26InstallHeadNodeMtxCallbackP8NNSG3dRS kind:function(arm,size=0x18) addr:0x02053fc0
 _Z16StoreHeadNodeMtxP8NNSG3dRS kind:function(arm,size=0x44) addr:0x02053fd8
-_ZN18UnkStruct_0205401cC1Ev kind:function(arm,size=0x18) addr:0x0205401c
-_ZN18UnkStruct_0205401c7ReleaseEv kind:function(arm,size=0xe8) addr:0x02054034
-_ZN18UnkStruct_0205401c6CreateEjjjj kind:function(arm,size=0x174) addr:0x0205411c
-_ZN18UnkStruct_0205401c9SetParamsEPK15CharacterParams kind:function(arm,size=0x158) addr:0x02054290
-_ZN18UnkStruct_0205401c9StartLoadEjjjh kind:function(arm,size=0xfc) addr:0x020543e8
-_ZN18UnkStruct_0205401c10UpdateLoadEv kind:function(arm,size=0x38) addr:0x020544e4
-_ZN18UnkStruct_0205401c10FinishLoadEv kind:function(arm,size=0x4c) addr:0x0205451c
-_ZN18UnkStruct_0205401c4DrawEv kind:function(arm,size=0xb4) addr:0x02054568
-_ZN18UnkStruct_0205401c9StartAnimEjj kind:function(arm,size=0x28) addr:0x0205461c
-_ZN18UnkStruct_0205401c27SetExtraAnimSetAndStartAnimEjj kind:function(arm,size=0x28) addr:0x02054644
-_ZN18UnkStruct_0205401c19SetExtraAnimEnabledEj kind:function(arm,size=0x28) addr:0x0205466c
-_ZN18UnkStruct_0205401c10SetVisibleEh kind:function(arm,size=0x1c) addr:0x02054694
-_ZN18UnkStruct_0205401c9IsVisibleEv kind:function(arm,size=0x1c) addr:0x020546b0
-_ZN18UnkStruct_0205401c16GetModelRotationEv kind:function(arm,size=0x18) addr:0x020546cc
-_ZN18UnkStruct_0205401c16SetModelRotationEPKt kind:function(arm,size=0x2c) addr:0x020546e4
-_ZN18UnkStruct_0205401c16IsAnimEndReachedEv kind:function(arm,size=0x30) addr:0x02054710
-_ZN18UnkStruct_0205401c10LoadShadowEv kind:function(arm,size=0x98) addr:0x02054740
+_ZN16CharacterPreviewC1Ev kind:function(arm,size=0x18) addr:0x0205401c
+_ZN16CharacterPreview7ReleaseEv kind:function(arm,size=0xe8) addr:0x02054034
+_ZN16CharacterPreview6CreateEjjjj kind:function(arm,size=0x174) addr:0x0205411c
+_ZN16CharacterPreview9SetParamsEPK15CharacterParams kind:function(arm,size=0x158) addr:0x02054290
+_ZN16CharacterPreview9StartLoadEjjjh kind:function(arm,size=0xfc) addr:0x020543e8
+_ZN16CharacterPreview10UpdateLoadEv kind:function(arm,size=0x38) addr:0x020544e4
+_ZN16CharacterPreview10FinishLoadEv kind:function(arm,size=0x4c) addr:0x0205451c
+_ZN16CharacterPreview4DrawEv kind:function(arm,size=0xb4) addr:0x02054568
+_ZN16CharacterPreview9StartAnimEjj kind:function(arm,size=0x28) addr:0x0205461c
+_ZN16CharacterPreview27SetExtraAnimSetAndStartAnimEjj kind:function(arm,size=0x28) addr:0x02054644
+_ZN16CharacterPreview19SetExtraAnimEnabledEj kind:function(arm,size=0x28) addr:0x0205466c
+_ZN16CharacterPreview10SetVisibleEh kind:function(arm,size=0x1c) addr:0x02054694
+_ZN16CharacterPreview9IsVisibleEv kind:function(arm,size=0x1c) addr:0x020546b0
+_ZN16CharacterPreview16GetModelRotationEv kind:function(arm,size=0x18) addr:0x020546cc
+_ZN16CharacterPreview16SetModelRotationEPKt kind:function(arm,size=0x2c) addr:0x020546e4
+_ZN16CharacterPreview16IsAnimEndReachedEv kind:function(arm,size=0x30) addr:0x02054710
+_ZN16CharacterPreview10LoadShadowEv kind:function(arm,size=0x98) addr:0x02054740
 _ZN19StoryCharacterModelC1Ev kind:function(arm,size=0x34) addr:0x020547d8
 _ZN19StoryCharacterModelD1Ev kind:function(arm,size=0x9c) addr:0x0205480c
 _ZN19StoryCharacterModel9LoadCharaEjj kind:function(arm,size=0xe8) addr:0x020548a8
@@ -2527,7 +2527,7 @@ _ZN19StoryCharacterModel11CreateModelEv kind:function(arm,size=0xf0) addr:0x0205
 _ZN19StoryCharacterModel27SetExtraAnimSetAndStartAnimEjj kind:function(arm,size=0x44) addr:0x02054cc4
 _ZN19StoryCharacterModel19SetExtraAnimEnabledEj kind:function(arm,size=0xa0) addr:0x02054d08
 _ZN19StoryCharacterModel4DrawEv kind:function(arm,size=0x30) addr:0x02054da8
-_ZN19StoryCharacterModel13func_02054dd8Ejj kind:function(arm,size=0x18) addr:0x02054dd8
+_ZN19StoryCharacterModel19StartAnimForVariantEjj kind:function(arm,size=0x18) addr:0x02054dd8
 _ZN17BattleCommandPageC1Eti kind:function(arm,size=0x12c) addr:0x02054df0
 _ZN17BattleCommandPageD1Ev kind:function(arm,size=0x164) addr:0x02054f1c
 _ZN17BattleCommandPageD0Ev kind:function(arm,size=0x16c) addr:0x02055080
@@ -3000,15 +3000,15 @@ func_020914e4 kind:function(arm,size=0x4) addr:0x020914e4
 func_02091768 kind:function(arm,size=0x56c) addr:0x02091768
 func_02091d14 kind:function(arm,size=0x1cc) addr:0x02091d14
 func_02091ef0 kind:function(arm,size=0x1a0) addr:0x02091ef0
-data_02092890 kind:data(any) addr:0x02092890
+gMobiclipAltCodeTable kind:data(any) addr:0x02092890
 func_0209d02c kind:function(arm,size=0xe4) addr:0x0209d02c
 func_0209d15c kind:function(arm,size=0x138) addr:0x0209d15c
 func_0209d388 kind:function(arm,size=0x108) addr:0x0209d388
 sAdpcmIndexAdjust kind:data(any) addr:0x02090a60 local
-data_02094990 kind:data(any) addr:0x02094990
+gMobiclipCodeTable kind:data(any) addr:0x02094990
 data_02096a90 kind:data(any) addr:0x02096a90
-data_0209d568 kind:data(any) addr:0x0209d568
-data_0209d578 kind:data(any) addr:0x0209d578
+gMobiclipType1FrameSizes kind:data(any) addr:0x0209d568
+gMobiclipClampTable kind:data(any) addr:0x0209d578
 gMobiclipConvertTable kind:data(any) addr:0x0209d6f8
 gMobiclipAdpcmIndexAdjust kind:data(any) addr:0x0209d9f8
 gMobiclipAdpcmDiffScale kind:data(any) addr:0x0209da08
@@ -3028,7 +3028,7 @@ data_0209e424 kind:data(any) addr:0x0209e424
 gCriAdxcsVersionPtr kind:data(any) addr:0x0209e4a8
 gCriMemBlkVt kind:data(any) addr:0x0209e4ac
 data_0209e4f0 kind:data(any) addr:0x0209e4f0
-data_0209e538 kind:data(any) addr:0x0209e538
+gCriChannelIds kind:data(any) addr:0x0209e538
 @608 kind:data(any) addr:0x0209e53c local
 data_0209e558 kind:data(any) addr:0x0209e558 local
 sCardspecBackOam kind:data(any) addr:0x0209e57c local
@@ -4607,10 +4607,10 @@ _ZZN9FrameTask3GetEvE8instance kind:bss addr:0x020c1d54 weak
 _ZZN13SpriteManager3GetEvE8instance kind:bss addr:0x020c26c0 weak
 _ZZN15WirelessManager3GetEvE8instance kind:bss addr:0x020c3030 weak
 gScanSnapshot kind:bss addr:0x020c3938
-data_020c4030 kind:bss addr:0x020c4030
+gWirelessStateView kind:bss addr:0x020c4030
 gWirelessSendView kind:bss addr:0x020c4230
 gWirelessLocalId kind:bss addr:0x020c4250
-data_020c4258 kind:bss addr:0x020c4258
+gWirelessState kind:bss addr:0x020c4258
 data_020c427e kind:bss addr:0x020c427e
 _ZZN12SceneManager3GetEvE8instance kind:bss addr:0x020c4288 weak
 data_020d0000 kind:bss addr:0x020d0000
@@ -4716,9 +4716,9 @@ sSendMessage kind:bss addr:0x0220f600 local
 sSendBlock kind:bss addr:0x0220f620 local
 sParentParam kind:bss addr:0x0220f640 local
 sParentData kind:bss addr:0x0220f680 local
-data_0220f700 kind:bss addr:0x0220f700 local
+sMpSendBuffer kind:bss addr:0x0220f700 local
 sEntryBuffer kind:bss addr:0x0220f7a0 local
-data_0220f860 kind:bss addr:0x0220f860 local
+sMpRecvBuffer kind:bss addr:0x0220f860 local
 sRecvBlocks kind:bss addr:0x0220fa20 local
 sExchangeBuffer kind:bss addr:0x0220fc20 local
 sWmWork kind:bss addr:0x02210440 local
@@ -4769,7 +4769,7 @@ data_02214a20 kind:bss addr:0x02214a20
 data_02214ba0 kind:bss addr:0x02214ba0
 data_0221508c kind:bss addr:0x0221508c
 data_02215660 kind:bss addr:0x02215660
-data_02215860 kind:bss addr:0x02215860
+gMobiclipRamCopies kind:bss addr:0x02215860
 @176 kind:bss addr:0x02215884 local
 data_02215890 kind:bss addr:0x02215890
 data_02215894 kind:bss addr:0x02215894

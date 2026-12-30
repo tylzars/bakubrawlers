@@ -6,11 +6,11 @@
 extern "C" void *MobiclipAlloc(u32 size);
 extern "C" void MobiclipFree(void *p);
 extern "C" u32 GetDecodeFunc();
-extern "C" u32 func_0203bea0();
+extern "C" u32 GetCodeTable();
 extern "C" u32 GetConvertTable();
-extern "C" u32 func_0203bf80();
+extern "C" u32 GetClampTable();
 
-const VideoCodeTable data_02092890 = {
+const VideoCodeTable gMobiclipAltCodeTable = {
     {
         1,      1,      1,      1,      1,      1,      1,      1,      0x807c, 0x807c, 0x806c, 0x806c, 0x16c,  0x16c,
         0x15c,  0x15c,  0x842b, 0x842b, 0x842b, 0x842b, 0x823b, 0x823b, 0x823b, 0x823b, 0x805b, 0x805b, 0x805b, 0x805b,
@@ -328,7 +328,7 @@ const VideoCodeTable data_02092890 = {
     },
 };
 
-const VideoCodeTable data_02094990 = {
+const VideoCodeTable gMobiclipCodeTable = {
     {
         1,      1,      1,      1,      1,      1,      1,      1,      0x822c, 0x822c, 0x803c, 0x803c, 0xbc,   0xbc,
         0xac,   0xac,   0xb81b, 0xb81b, 0xb81b, 0xb81b, 0xb61b, 0xb61b, 0xb61b, 0xb61b, 0xb41b, 0xb41b, 0xb41b, 0xb41b,
@@ -657,11 +657,11 @@ Player::Player() {
     mReader = 0;
     mPlaneY = 0;
     mPlaneC = 0;
-    mUnk_68 = 0;
-    mUnk_6c = 0;
+    mFilteredPlaneY = 0;
+    mFilteredPlaneC = 0;
     mBuf[0] = 0;
     mBuf[1] = 0;
-    mUnk_64 = 0;
+    mPlaneCoefficientScales = 0;
     mAudio = 0;
     mUnk_94 = 0;
 }
@@ -670,7 +670,7 @@ Player::~Player() {
     PlayerRelease(this);
 }
 
-int PlayerInit(Player *p, Reader *r, u32 n) {
+int PlayerInit(Player *p, Reader *r, u32 planeCount) {
     p->mReader = r;
     p->mBase = r->mPos;
     if (!p->mReader->Read(p->mMagic, 0x30)) {
@@ -701,9 +701,9 @@ int PlayerInit(Player *p, Reader *r, u32 n) {
     p->mCtx = (Ctx *) MobiclipAlloc(0x454);
     MI_CpuClearFast(p->mCtx, 0x454);
     p->mDecodeFunc = GetDecodeFunc();
-    p->mCtx->mUnk_3c = func_0203bea0();
-    p->mCtx->mUnk_40 = (u32) &data_02092890;
-    p->mCtx->mUnk_44 = func_0203bf80() + 0x40;
+    p->mCtx->mCodeTable = GetCodeTable();
+    p->mCtx->mAltCodeTable = (u32) &gMobiclipAltCodeTable;
+    p->mCtx->mClampTable = GetClampTable() + 0x40;
     p->mConvertWidth = p->mWidth;
     p->mConvertHeight = p->mHeight;
     p->mConvertTable = GetConvertTable();
@@ -712,11 +712,11 @@ int PlayerInit(Player *p, Reader *r, u32 n) {
     if (p->mWidth > 0x100) {
         return 0;
     }
-    if (n < 6) {
+    if (planeCount < 6) {
         return 0;
     }
-    p->mNumPlanes = n;
-    p->mPlaneY = (u8 **) MobiclipAlloc(n * 4);
+    p->mNumPlanes = planeCount;
+    p->mPlaneY = (u8 **) MobiclipAlloc(planeCount * 4);
     if (p->mPlaneY == 0) {
         return 0;
     }
@@ -736,20 +736,20 @@ int PlayerInit(Player *p, Reader *r, u32 n) {
         MI_CpuClearFast(p->mPlaneY[i], p->mHeight << 8);
         MI_CpuFill8(p->mPlaneC[i], 0x80, (p->mHeight >> 1) << 8);
     }
-    p->mUnk_64 = (u32 *) MobiclipAlloc(p->mNumPlanes * 4);
-    if (p->mUnk_64 == 0) {
+    p->mPlaneCoefficientScales = (u32 *) MobiclipAlloc(p->mNumPlanes * 4);
+    if (p->mPlaneCoefficientScales == 0) {
         return 0;
     }
-    p->mUnk_98 = 0;
+    p->mAdvancedFrames = 0;
     p->mPlaneIndices[0] = 0;
     for (int i = 1; i < 6; i++) {
         p->mPlaneIndices[i] = p->mNumPlanes - i;
     }
     p->mConvertPlaneIndex = 0;
     p->mDecodedFrames = 0;
-    p->mUnk_9c = 0;
+    p->mConsumedFrames = 0;
     for (int i = 0; i < 2; i++) {
-        p->mBuf[i] = (u8 *) MobiclipAlloc(p->mUnk_24 + 0x400);
+        p->mBuf[i] = (u8 *) MobiclipAlloc(p->mMaxFrameSize + 0x400);
         if (p->mBuf[i] == 0) {
             return 0;
         }
@@ -771,7 +771,7 @@ int PlayerInit(Player *p, Reader *r, u32 n) {
     if (p->mAudioType == 1) {
         int i;
         int saved2 = p->mReader->mPos;
-        p->mReader->Seek((void *) (p->mUnk_28 + p->mBase));
+        p->mReader->Seek((void *) (p->mAudioTableOffset + p->mBase));
         for (i = 0; i < p->mChannels; i++) {
             if (!p->mReader->Read(p->mAudio + i * 0x14f8 + 0x8c0, 0xc34)) {
                 return 0;
@@ -814,14 +814,14 @@ void PlayerRelease(Player *p) {
         }
         MobiclipFree(p->mPlaneC);
     }
-    if (p->mUnk_64 != 0) {
-        MobiclipFree(p->mUnk_64);
+    if (p->mPlaneCoefficientScales != 0) {
+        MobiclipFree(p->mPlaneCoefficientScales);
     }
-    if (p->mUnk_68 != 0) {
-        MobiclipFree(p->mUnk_68);
+    if (p->mFilteredPlaneY != 0) {
+        MobiclipFree(p->mFilteredPlaneY);
     }
-    if (p->mUnk_6c != 0) {
-        MobiclipFree(p->mUnk_6c);
+    if (p->mFilteredPlaneC != 0) {
+        MobiclipFree(p->mFilteredPlaneC);
     }
     for (int i = 0; i < 2; i++) {
         if (p->mBuf[i] != 0) {
@@ -838,9 +838,9 @@ void PlayerRelease(Player *p) {
     p->mReader = 0;
     p->mPlaneY = 0;
     p->mPlaneC = 0;
-    p->mUnk_68 = 0;
-    p->mUnk_6c = 0;
-    p->mUnk_64 = 0;
+    p->mFilteredPlaneY = 0;
+    p->mFilteredPlaneC = 0;
+    p->mPlaneCoefficientScales = 0;
     p->mAudio = 0;
     p->mUnk_94 = 0;
 }
@@ -865,5 +865,5 @@ int PlayerGetAudioBlockLength(Player *p) {
     if (p->mAudioRate == 0) {
         return 0;
     }
-    return p->mUnk_28 != 0 ? 0x80 : 0x100;
+    return p->mAudioTableOffset != 0 ? 0x80 : 0x100;
 }

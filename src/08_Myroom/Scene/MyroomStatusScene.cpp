@@ -62,7 +62,7 @@ MyroomStatusScene::~MyroomStatusScene() {
         delete p14;
         mMyroombgModel = NULL;
     }
-    UnkStruct_0205401c *model = mModel;
+    CharacterPreview *model = mModel;
     if (model != NULL) {
         model->Release();
         delete model;
@@ -127,7 +127,7 @@ void MyroomStatusScene::InitDisplay() {
 }
 
 void MyroomStatusScene::CreateModel() {
-    mModel = new UnkStruct_0205401c();
+    mModel = new CharacterPreview();
     mModel->Create(0x15, 0, 0, 0);
     mModel->StartAnim(0, 1);
     mModel->mCharacter->mVisible = 1;

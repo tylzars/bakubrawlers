@@ -27,7 +27,7 @@ ModelTransform::~ModelTransform() {
     }
 }
 
-void ModelTransform::LoadFiles(const char *nsbtx, const char *nsbmd, const char *data, u32 unk0) {
+void ModelTransform::LoadFiles(const char *nsbtx, const char *nsbmd, const char *data, u32 animEnabled) {
     NitroTexture *texture = new NitroTexture(nsbtx);
     NitroModel *model = new NitroModel(nsbmd, texture);
     texture->FreeFile();
@@ -36,7 +36,7 @@ void ModelTransform::LoadFiles(const char *nsbtx, const char *nsbmd, const char 
         ModelAnim *anim = new ModelAnim(animData, model);
         mModel = model->CreateInstance(anim);
         mModel->StartAnimWithIncrement(0, 1, 0x1000);
-        mAnimEnabled = unk0;
+        mAnimEnabled = animEnabled;
     } else {
         mModel = model->CreateInstance(NULL);
         mAnimEnabled = 0;
@@ -66,8 +66,8 @@ BOOL ModelTransform::DrawInstance() {
     return mModel->Draw(&mtx, &mScale);
 }
 
-void ModelTransform::StartAnim(u32 a, u32 b) {
-    mModel->StartAnimWithIncrement(a, b, 0x1000);
+void ModelTransform::StartAnim(u32 animSet, u32 loop) {
+    mModel->StartAnimWithIncrement(animSet, loop, 0x1000);
 }
 
 void ModelTransform::AdvanceAnim() {

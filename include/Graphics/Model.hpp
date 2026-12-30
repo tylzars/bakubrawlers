@@ -43,42 +43,43 @@ public:
 class ModelInstance;
 struct CharacterParams;
 
-// The CharacterModel (Graphics/CharacterModel.hpp) seen through UnkStruct_0205401c::mCharacter; still to be merged
+// The CharacterModel (Graphics/CharacterModel.hpp) seen through CharacterPreview::mCharacter; still to be merged
 // into that class (CharacterEditScene reads 0x65-0x74 as an array).
-struct UnkStruct_0205401c_04 {
+struct CharacterModelView {
     /* 00 */ PAD(0x00, 0x12);
     /* 12 */ u16 mRotY;
     /* 14 */ PAD(0x14, 0x64);
     /* 64 */ u8 mVisible;
-    /* 65 */ u8 mUnk_65[16];
+    /* 65 */ u8 mLookValues[16];
     /* 75 */ u8 mAttribute;
     /* 76 */
 };
 
 // A model of a scene (ctor 0205401c, destroyed with 02054034).
-class UnkStruct_0205401c {
+class CharacterPreview {
 public:
     /* 00 */ ModelInstance *mShadow; // shadow
-    /* 04 */ UnkStruct_0205401c_04 *mCharacter; // CharacterModel (editable character, kind 0x15)
+    /* 04 */ CharacterModelView *mCharacter; // CharacterModel (editable character, kind 0x15)
     /* 08 */ void *mStoryCharacter;                  // StoryCharacterModel (every other kind)
     /* 0c */ volatile u8 mUseCharacter;                   // 1: mCharacter is used
     /* 0d */ u8 mBuilt;                     // set up
     /* 0e */ PAD(0x0e, 0x10);
     /* 10 */
 
-    UnkStruct_0205401c();
-    UnkStruct_0205401c *
+    CharacterPreview();
+    CharacterPreview *
     Release(); // SpriteManager::RestoreSlot(0), then deletes the story character, character and shadow
-    void Create(u32 unk1, u32 unk2, u32 unk3, u32 unk4); // unk2 != 0 first calls SpriteManager::SaveSlot(0)
+    void Create(u32 characterId, u32 saveTexSlot, u32 look,
+                u32 variant); // saveTexSlot != 0 first calls SpriteManager::SaveSlot(0)
     void SetParams(const CharacterParams *params);
-    void StartAnim(u32 unk1, u32 unk2);
+    void StartAnim(u32 animSet, u32 loop);
     void Draw();
-    void StartLoad(u32 unk1, u32 unk2, u32 unk3, u8 unk4);
+    void StartLoad(u32 characterId, u32 saveTexSlot, u32 look, u8 variant);
     BOOL UpdateLoad();
     void FinishLoad();
-    void SetExtraAnimSetAndStartAnim(u32 unk1, u32 unk2);
-    void SetExtraAnimEnabled(u32 unk1);
-    void SetVisible(u8 unk1);
+    void SetExtraAnimSetAndStartAnim(u32 extraAnimSet, u32 animSet);
+    void SetExtraAnimEnabled(u32 enabled);
+    void SetVisible(u8 visible);
     u8 IsVisible();
     u16 *GetModelRotation();
     void SetModelRotation(const u16 *rot);
@@ -154,14 +155,14 @@ public:
     void Init();
     BOOL Advance();
     void InitChannel(u32 channel, ModelAnimFile *anim, u8 *table);
-    void ResetFrames(); // clears mReachedEnd, every channel to frame 0 (channel 0 also func_020299ec, channel 2
+    void ResetFrames(); // clears mReachedEnd, every channel to frame 0 (channel 0 also EnableAllJoints, channel 2
  // func_02031518 per entry)
     s32 GetFrameCountForSet(u32 set);
     void StepAnimObjAndRecordEnd(NNSG3dAnmObj *obj);
     BOOL StepAnimObj(NNSG3dAnmObj *obj);
     void FreeAnimObjs();
     void FreeAnimData();
-    void func_020299ec();
+    void EnableAllJoints();
     NNSG3dAnmObj *GetAnimObj(u32 channel);
     NNSG3dAnmObj *GetAnimObjForSet(u32 channel, u32 set);
     void SelectSet(u32 set);
@@ -184,8 +185,8 @@ public:
     /* 04 */ u8 mRenderObj[0x2c]; // NNSG3dRenderObj
     /* 30 */ ModelInstance *mUserData;
     /* 34 */ PAD(0x34, 0x38);
-    /* 38 */ void *mUnk_38;
-    /* 3c */ u32 mUnk_3c;
+    /* 38 */ void *mNodeStore;
+    /* 3c */ u32 mMatStore;
     /* 40 */ PAD(0x40, 0x58);
     /* 58 */ ModelFile *mModelFile;
     /* 5c */ ModelAnim *mAnim;
@@ -203,8 +204,8 @@ public:
     BOOL AdvanceAnim();
     BOOL AdvanceExtraAnim();
     void SetAnim(ModelAnim *anim);
-    void StartAnim(u32 a, u32 b);
-    void StartAnimWithIncrement(u32 a, u32 b, fx32 c);
+    void StartAnim(u32 animSet, u32 loop);
+    void StartAnimWithIncrement(u32 animSet, u32 loop, fx32 framePerFrame);
     void SetAnimFrame(s32 frame); // sets the animation frame of all five channels
     s32 GetAnimFrame();
     void DetachAllAnims();

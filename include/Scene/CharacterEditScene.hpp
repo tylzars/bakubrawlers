@@ -58,7 +58,7 @@ public:
     /* 18 */ u32 mWindow0Result;
     /* 1c */ u32 mWindow1Result;
     /* 20 */ u32 mWindow2Result;
-    /* 24 */ UnkStruct_0205401c *mModel;
+    /* 24 */ CharacterPreview *mModel;
     /* 28 */ Camera *mCamera;
     /* 2c */ ModelLightGroup *mLights;
     /* 30 */ u8 mState;

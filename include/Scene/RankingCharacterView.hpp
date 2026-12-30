@@ -9,7 +9,7 @@ class CellAnimation;
 class ModelInstance;
 class Camera;
 class ModelLightGroup;
-class UnkStruct_0205401c;
+class CharacterPreview;
 struct MessageFile;
 
 // Character preview scene object: a 3D model on a stage that slides between positions, with a name text and
@@ -21,8 +21,8 @@ public:
     /* 44 */ ModelInstance *mMyroombgModel;
     /* 48 */ Camera *mCamera;
     /* 4c */ ModelLightGroup *mLights;
-    // UnkStruct_0205401c, not a CharacterModel: holds a CharacterModel for id 0x15, a StoryCharacterModel otherwise
-    /* 50 */ UnkStruct_0205401c *mCharacterModel;
+    // CharacterPreview, not a CharacterModel: holds a CharacterModel for id 0x15, a StoryCharacterModel otherwise
+    /* 50 */ CharacterPreview *mCharacterModel;
     /* 54 */ MessageFile *mStoryCharaNameMessages;
     /* 58 */ u8 mCharacterId;
     /* 59 */ u8 mUnk_59;

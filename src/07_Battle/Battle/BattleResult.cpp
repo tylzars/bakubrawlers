@@ -220,7 +220,7 @@ BattleResult::~BattleResult() {
 void BattleResult::Update() {
     if (gGameData.mWireless) {
         WirelessManager::Get();
-        if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+        if (!IsWirelessMode(&gWirelessStateView.mState)) {
             mFinished = 1;
         }
     }
@@ -293,7 +293,7 @@ void BattleResult::Update() {
                     FrameTask::Get().StopAllChannels();
                     mContext->mRequest = 1;
                 }
-                if (!func_0203dd0c(&FrameTask::Get(), 0)) {
+                if (!IsChannelBusy(&FrameTask::Get(), 0)) {
                     mState++;
                 }
             }
@@ -569,7 +569,7 @@ void BattleResult::Update() {
             break;
         case 23:
             DrawRetryScreen();
-            if (!func_0203dd0c(&FrameTask::Get(), 0)) {
+            if (!IsChannelBusy(&FrameTask::Get(), 0)) {
                 if (!SpriteManager::Get().IsFading()) {
                     u8 result;
                     if (gGameData.mWireless != 0) {

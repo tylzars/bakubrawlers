@@ -78,7 +78,7 @@ RankingCharacterView::~RankingCharacterView() {
         instance->mOwnFlags = MODEL_OWN_ALL;
         delete instance;
     }
-    UnkStruct_0205401c *model = mCharacterModel;
+    CharacterPreview *model = mCharacterModel;
     if (model != NULL) {
         model->Release();
         delete model;
@@ -168,10 +168,10 @@ void RankingCharacterView::Update() {
     }
 }
 
-// News an UnkStruct_0205401c for the id: a CharacterModel for 0x15, a StoryCharacterModel otherwise;
+// News an CharacterPreview for the id: a CharacterModel for 0x15, a StoryCharacterModel otherwise;
 // not itself a CharacterModel.
 void RankingCharacterView::CreateCharacterModel(u32 kind) {
-    mCharacterModel = new UnkStruct_0205401c();
+    mCharacterModel = new CharacterPreview();
     SpriteManager::Get().SaveSlot(0);
     mCharacterModel->Create(kind & 0xff, 0, 0, 0);
     mCharacterModel->StartAnim(0, 1);
@@ -370,12 +370,12 @@ void RankingCharacterView::ClearNameText() {
 }
 
 void RankingCharacterView::ApplyNextCharacter() {
-    UnkStruct_0205401c *old = mCharacterModel;
+    CharacterPreview *old = mCharacterModel;
     if (old != NULL) {
         old->Release();
         delete old;
     }
-    mCharacterModel = new UnkStruct_0205401c();
+    mCharacterModel = new CharacterPreview();
     mCharacterId = mNextCharacterId;
     mUnk_59 = mUnk_61;
     mRank = mNextRank;

@@ -20,7 +20,7 @@ struct CharacterParams {
     u16 mCapPalette : 3;
     u16 mGlasseHandle : 3;
     u16 mGlassePalette : 3;
-    u16 mUnk_6e : 3;
+    u16 mGlasseLensPalette : 3;
     u16 mTopKind : 3;
     u16 mTopPalette : 3;
     u16 mDownKind : 5;
@@ -54,10 +54,10 @@ public:
     void StartLoad(u32 id, u32 variant);
     BOOL UpdateLoad();
     void CreateModel();
-    void SetExtraAnimSetAndStartAnim(u32 a, u32 b);
+    void SetExtraAnimSetAndStartAnim(u32 extraAnimSet, u32 animSet);
     void SetExtraAnimEnabled(u32 flag);
     void Draw();
-    void func_02054dd8(u32 a, u32 b);
+    void StartAnimForVariant(u32 animSet, u32 loop);
 };
 
 // The current animation set of a model (read through a const pointer, so it is a load of its own).
@@ -71,14 +71,14 @@ static inline void SetRotation(ModelTransform *model, const u16 *rot) {
     model->mRotZ = rot[2];
 }
 
-UnkStruct_0205401c::UnkStruct_0205401c() {
+CharacterPreview::CharacterPreview() {
     mShadow = NULL;
     mCharacter = NULL;
     mStoryCharacter = NULL;
     mBuilt = 0;
 }
 
-UnkStruct_0205401c *UnkStruct_0205401c::Release() {
+CharacterPreview *CharacterPreview::Release() {
     SpriteManager::Get().RestoreSlot(0);
     StoryCharacterModel *story = (StoryCharacterModel *) mStoryCharacter;
     if (story != NULL) {
@@ -99,34 +99,34 @@ UnkStruct_0205401c *UnkStruct_0205401c::Release() {
     return this;
 }
 
-void UnkStruct_0205401c::Create(u32 unk1, u32 unk2, u32 unk3, u32 unk4) {
-    if (unk3 == 0) {
-        unk3 = (u32) gCharacterLook;
+void CharacterPreview::Create(u32 characterId, u32 saveTexSlot, u32 look, u32 variant) {
+    if (look == 0) {
+        look = (u32) gCharacterLook;
     }
-    if (unk2 != 0) {
+    if (saveTexSlot != 0) {
         SpriteManager::Get().SaveSlot(0);
     }
-    mUseCharacter = unk1 == 0x15;
+    mUseCharacter = characterId == 0x15;
     if (mUseCharacter == 0) {
         mStoryCharacter = new StoryCharacterModel();
-        ((StoryCharacterModel *) mStoryCharacter)->LoadChara(unk1, unk4);
+        ((StoryCharacterModel *) mStoryCharacter)->LoadChara(characterId, variant);
         ((StoryCharacterModel *) mStoryCharacter)->mVisible = 1;
     } else {
         CharacterModel *character = new CharacterModel();
-        mCharacter = (UnkStruct_0205401c_04 *) character;
-        SetParams((const CharacterParams *) unk3);
-        ((CharacterModel *) mCharacter)->LoadPart(0, unk4);
-        ((CharacterModel *) mCharacter)->LoadPart(1, unk4);
-        ((CharacterModel *) mCharacter)->LoadPart(2, unk4);
-        ((CharacterModel *) mCharacter)->LoadPart(3, unk4);
-        ((CharacterModel *) mCharacter)->LoadPart(4, unk4);
-        ((CharacterModel *) mCharacter)->LoadPart(5, unk4);
+        mCharacter = (CharacterModelView *) character;
+        SetParams((const CharacterParams *) look);
+        ((CharacterModel *) mCharacter)->LoadPart(0, variant);
+        ((CharacterModel *) mCharacter)->LoadPart(1, variant);
+        ((CharacterModel *) mCharacter)->LoadPart(2, variant);
+        ((CharacterModel *) mCharacter)->LoadPart(3, variant);
+        ((CharacterModel *) mCharacter)->LoadPart(4, variant);
+        ((CharacterModel *) mCharacter)->LoadPart(5, variant);
         ((CharacterModel *) mCharacter)->mVisible = 1;
     }
     mBuilt = 1;
 }
 
-void UnkStruct_0205401c::SetParams(const CharacterParams *params) {
+void CharacterPreview::SetParams(const CharacterParams *params) {
     ((CharacterModel *) mCharacter)->mSkinPalette = params->mSkinPalette;
     ((CharacterModel *) mCharacter)->mFaceKind = params->mFaceKind;
     ((CharacterModel *) mCharacter)->mFaceVariant = params->mFaceVariant;
@@ -136,7 +136,7 @@ void UnkStruct_0205401c::SetParams(const CharacterParams *params) {
     ((CharacterModel *) mCharacter)->mCapPalette = params->mCapPalette;
     ((CharacterModel *) mCharacter)->mGlasseHandle = params->mGlasseHandle;
     ((CharacterModel *) mCharacter)->mGlassePalette = params->mGlassePalette;
-    ((CharacterModel *) mCharacter)->mUnk_6e = params->mUnk_6e;
+    ((CharacterModel *) mCharacter)->mGlasseLensPalette = params->mGlasseLensPalette;
     ((CharacterModel *) mCharacter)->mTopKind = params->mTopKind;
     ((CharacterModel *) mCharacter)->mTopPalette = params->mTopPalette;
     ((CharacterModel *) mCharacter)->mDownKind = params->mDownKind;
@@ -146,26 +146,26 @@ void UnkStruct_0205401c::SetParams(const CharacterParams *params) {
     ((CharacterModel *) mCharacter)->mAttribute = params->mAttribute;
 }
 
-void UnkStruct_0205401c::StartLoad(u32 unk1, u32 unk2, u32 unk3, u8 unk4) {
-    if (unk2 != 0) {
+void CharacterPreview::StartLoad(u32 characterId, u32 saveTexSlot, u32 look, u8 variant) {
+    if (saveTexSlot != 0) {
         SpriteManager::Get().SaveSlot(0);
     }
-    if (unk1 == 0x15) {
-        if (unk3 == 0) {
-            unk3 = (u32) gCharacterLook;
+    if (characterId == 0x15) {
+        if (look == 0) {
+            look = (u32) gCharacterLook;
         }
         mUseCharacter = 1;
-        mCharacter = (UnkStruct_0205401c_04 *) new CharacterModel();
-        SetParams((const CharacterParams *) unk3);
-        ((CharacterModel *) mCharacter)->StartLoad(unk4);
+        mCharacter = (CharacterModelView *) new CharacterModel();
+        SetParams((const CharacterParams *) look);
+        ((CharacterModel *) mCharacter)->StartLoad(variant);
     } else {
         mUseCharacter = 0;
         mStoryCharacter = new StoryCharacterModel();
-        ((StoryCharacterModel *) mStoryCharacter)->StartLoad(unk1, unk4);
+        ((StoryCharacterModel *) mStoryCharacter)->StartLoad(characterId, variant);
     }
 }
 
-BOOL UnkStruct_0205401c::UpdateLoad() {
+BOOL CharacterPreview::UpdateLoad() {
     BOOL result = FALSE;
     BOOL done;
     if (mUseCharacter == 1) {
@@ -179,7 +179,7 @@ BOOL UnkStruct_0205401c::UpdateLoad() {
     return result;
 }
 
-void UnkStruct_0205401c::FinishLoad() {
+void CharacterPreview::FinishLoad() {
     if (mUseCharacter == 1) {
         ((CharacterModel *) mCharacter)->CreateHeadAndLoadParts();
         ((CharacterModel *) mCharacter)->mVisible = 1;
@@ -190,7 +190,7 @@ void UnkStruct_0205401c::FinishLoad() {
     mBuilt = 1;
 }
 
-void UnkStruct_0205401c::Draw() {
+void CharacterPreview::Draw() {
     if (mUseCharacter == 0) {
         ((StoryCharacterModel *) mStoryCharacter)->Draw();
     } else {
@@ -213,46 +213,46 @@ void UnkStruct_0205401c::Draw() {
     mShadow->Draw(&mtx, &scale);
 }
 
-void UnkStruct_0205401c::StartAnim(u32 unk1, u32 unk2) {
+void CharacterPreview::StartAnim(u32 animSet, u32 loop) {
     if (mUseCharacter == 0) {
-        ((StoryCharacterModel *) mStoryCharacter)->func_02054dd8(unk1, unk2);
+        ((StoryCharacterModel *) mStoryCharacter)->StartAnimForVariant(animSet, loop);
     } else {
-        ((CharacterModel *) mCharacter)->StartHeadAnim(unk1, unk2);
+        ((CharacterModel *) mCharacter)->StartHeadAnim(animSet, loop);
     }
 }
 
-void UnkStruct_0205401c::SetExtraAnimSetAndStartAnim(u32 unk1, u32 unk2) {
+void CharacterPreview::SetExtraAnimSetAndStartAnim(u32 extraAnimSet, u32 animSet) {
     if (mUseCharacter == 0) {
-        ((StoryCharacterModel *) mStoryCharacter)->SetExtraAnimSetAndStartAnim(unk1, unk2);
+        ((StoryCharacterModel *) mStoryCharacter)->SetExtraAnimSetAndStartAnim(extraAnimSet, animSet);
     } else {
-        ((CharacterModel *) mCharacter)->SetExtraAnimSetAndStartAnim(unk1, unk2);
+        ((CharacterModel *) mCharacter)->SetExtraAnimSetAndStartAnim(extraAnimSet, animSet);
     }
 }
 
-void UnkStruct_0205401c::SetExtraAnimEnabled(u32 unk1) {
+void CharacterPreview::SetExtraAnimEnabled(u32 enabled) {
     if (mUseCharacter == 0) {
-        ((StoryCharacterModel *) mStoryCharacter)->SetExtraAnimEnabled(unk1);
+        ((StoryCharacterModel *) mStoryCharacter)->SetExtraAnimEnabled(enabled);
     } else {
-        ((CharacterModel *) mCharacter)->SetExtraAnimEnabled(unk1);
+        ((CharacterModel *) mCharacter)->SetExtraAnimEnabled(enabled);
     }
 }
 
-void UnkStruct_0205401c::SetVisible(u8 unk1) {
+void CharacterPreview::SetVisible(u8 visible) {
     if (mUseCharacter == 0) {
-        ((StoryCharacterModel *) mStoryCharacter)->mVisible = unk1;
+        ((StoryCharacterModel *) mStoryCharacter)->mVisible = visible;
     } else {
-        ((CharacterModel *) mCharacter)->mVisible = unk1;
+        ((CharacterModel *) mCharacter)->mVisible = visible;
     }
 }
 
-u8 UnkStruct_0205401c::IsVisible() {
+u8 CharacterPreview::IsVisible() {
     if (mUseCharacter == 0) {
         return ((StoryCharacterModel *) mStoryCharacter)->mVisible;
     }
     return ((CharacterModel *) mCharacter)->mVisible;
 }
 
-u16 *UnkStruct_0205401c::GetModelRotation() {
+u16 *CharacterPreview::GetModelRotation() {
     ModelTransform *model;
     if (mUseCharacter == 0) {
         model = (StoryCharacterModel *) mStoryCharacter;
@@ -262,7 +262,7 @@ u16 *UnkStruct_0205401c::GetModelRotation() {
     return &model->mRotX;
 }
 
-void UnkStruct_0205401c::SetModelRotation(const u16 *rot) {
+void CharacterPreview::SetModelRotation(const u16 *rot) {
     if (mUseCharacter == 0) {
         SetRotation((StoryCharacterModel *) mStoryCharacter, rot);
     } else {
@@ -270,14 +270,14 @@ void UnkStruct_0205401c::SetModelRotation(const u16 *rot) {
     }
 }
 
-s32 UnkStruct_0205401c::IsAnimEndReached() {
+s32 CharacterPreview::IsAnimEndReached() {
     if (mUseCharacter == 0) {
         return ((StoryCharacterModel *) mStoryCharacter)->mModel->IsAnimFinished();
     }
     return ((CharacterModel *) mCharacter)->mParts[0]->IsAnimFinished();
 }
 
-void UnkStruct_0205401c::LoadShadow() {
+void CharacterPreview::LoadShadow() {
     ChangeDir("/story/mdl");
     NitroTexture *texture = new NitroTexture("cut_shadow.nsbtx");
     NitroModel *model = new NitroModel("cut_shadow.nsbmd", texture);
@@ -403,10 +403,10 @@ void StoryCharacterModel::CreateModel() {
     mModel->mUseBoxTest = 0;
 }
 
-void StoryCharacterModel::SetExtraAnimSetAndStartAnim(u32 a, u32 b) {
-    mModel->StartAnimWithIncrement(a, 1, 0x1000);
-    mModel->StartAnimWithIncrement(b, 1, 0x1000);
-    mExtraAnimSet = a;
+void StoryCharacterModel::SetExtraAnimSetAndStartAnim(u32 extraAnimSet, u32 animSet) {
+    mModel->StartAnimWithIncrement(extraAnimSet, 1, 0x1000);
+    mModel->StartAnimWithIncrement(animSet, 1, 0x1000);
+    mExtraAnimSet = extraAnimSet;
     mExtraAnimEnabled = 0;
 }
 
@@ -444,9 +444,9 @@ void StoryCharacterModel::Draw() {
     mModel->AdvanceExtraAnim();
 }
 
-void StoryCharacterModel::func_02054dd8(u32 a, u32 b) {
+void StoryCharacterModel::StartAnimForVariant(u32 animSet, u32 loop) {
     if (mVariant != 0) {
-        a = 0;
+        animSet = 0;
     }
-    StartAnim(a, b);
+    StartAnim(animSet, loop);
 }

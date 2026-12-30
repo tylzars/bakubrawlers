@@ -61,17 +61,17 @@ extern "C" void FreeBakuganModelInstance(BakuganModel *pose) {
     pose->mModel = 0;
 }
 
-void BakuganModel::SetupMode(u32 unk1) {
-    Setup(mKind, mVariant, unk1);
+void BakuganModel::SetupMode(u32 mode) {
+    Setup(mKind, mVariant, mode);
 }
 
-void BakuganModel::Setup(u32 kind, u32 value, u32 mode) {
+void BakuganModel::Setup(u32 kind, u32 variant, u32 mode) {
     char name[0x40];
     char file[0x40];
     mFreeInstanceOnly = 0;
     mVisible = 1;
     mMode = mode;
-    mVariant = value;
+    mVariant = variant;
     mKind = kind;
     if ((s32) kind >= 0x29) {
         return;
@@ -81,21 +81,21 @@ void BakuganModel::Setup(u32 kind, u32 value, u32 mode) {
     TextureFile *texture = mModel->mModelFile->mTexture;
     u8 id = gBakuganNumbers[(u8) kind];
     if ((u8) (mode + 0xff) <= 1) { // BAKUGAN_MODEL_MODE_M or BAKUGAN_MODEL_MODE_L
-        if (kind == 0x22 && value == 0) {
+        if (kind == 0x22 && variant == 0) {
             sprintf(name, "L_sphe83");
             sprintf(file, "H_sphe83");
         } else {
             sprintf(name, "L_sphe%02d", id);
-            sprintf(file, "H_sphe%02d_%02d", id, value);
+            sprintf(file, "H_sphe%02d_%02d", id, variant);
         }
         texture->LoadPaletteFile(name, file, 0);
     } else {
-        if (kind == 0x22 && value == 0) {
+        if (kind == 0x22 && variant == 0) {
             sprintf(name, "H_sphe83");
             sprintf(file, "%s", name);
         } else {
             sprintf(name, "H_sphe%02d", id);
-            sprintf(file, "%s_%02d", name, value);
+            sprintf(file, "%s_%02d", name, variant);
         }
         texture->LoadPaletteFile(name, file, 0);
         texture->LoadTextureFile(name, file, 0);
@@ -114,13 +114,13 @@ void BakuganModel::Setup(u32 kind, u32 value, u32 mode) {
     }
 }
 
-void BakuganModel::StoreSetup(u32 unk1, u32 unk2, u32 unk3) {
-    mStoredKind = unk1;
-    mStoredVariant = unk2;
-    mStoredMode = unk3;
+void BakuganModel::StoreSetup(u32 kind, u32 variant, u32 mode) {
+    mStoredKind = kind;
+    mStoredVariant = variant;
+    mStoredMode = mode;
 }
 
-BOOL BakuganModel::func_0203d6f0() {
+BOOL BakuganModel::IsReady() {
     return TRUE;
 }
 

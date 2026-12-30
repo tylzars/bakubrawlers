@@ -182,7 +182,7 @@ void BattleConfrontCard::Update() {
             mState++;
             break;
         case 1:
-            if (func_0203dd0c(&FrameTask::Get(), 0) == 0) {
+            if (IsChannelBusy(&FrameTask::Get(), 0) == 0) {
                 SoundManager::Get().RestoreHeapState();
                 SoundManager::Get().LoadAndStartSeq(0);
                 SoundManager::Get().LoadSoundGroup(2);
@@ -213,7 +213,7 @@ void BattleConfrontCard::Update() {
             if (SpriteManager::Get().IsFading()) {
                 break;
             }
-            if (func_0203dd0c(&FrameTask::Get(), 1) == 0) {
+            if (IsChannelBusy(&FrameTask::Get(), 1) == 0) {
                 ResetDisplay();
                 mState++;
             }
@@ -400,7 +400,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                 gGameData.mBattlePlayers->mPlayers[e[1].mPlayer]->IsCpu() == 1) {
                 mSkipChoicePending = 1;
                 WirelessManager::Get();
-                if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+                if (IsWirelessMode(&gWirelessStateView.mState)) {
                     if (gGameData.mBattlePlayers->mLocalPlayer == 0) {
                         mHostChooses = 1;
                     }
@@ -408,7 +408,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             }
             if (mSkipChoicePending) {
                 WirelessManager::Get();
-                if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+                if (IsWirelessMode(&gWirelessStateView.mState)) {
                     if (mHostChooses) {
                         LoadWindow("/font/mes_confrontation.mes", 0);
                     } else {
@@ -446,7 +446,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             }
             u8 active = mSkipChoicePending;
             WirelessManager::Get();
-            const u8 *mode = &data_020c4258;
+            const u8 *mode = &gWirelessState;
             if (IsWirelessMode(mode)) {
                 if (mHostChooses == 0) {
                     active = 0;
@@ -905,11 +905,11 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             break;
         case 33: {
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4258)) {
+            if (IsWirelessMode(&gWirelessState)) {
                 u8 owner = gGameData.mBattlePlayers->mLocalPlayer;
                 if (e[0].mPlayer == owner || e[1].mPlayer == owner) {
                     gSendMessage.mType = 7;
-                    gSendMessage.mUnk_04 = mCardId;
+                    gSendMessage.mValue = mCardId;
                     *((u8 *) &gSendMessage + 0xa) = mSlot6cIndex;
                 }
             }
@@ -924,7 +924,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                         (&mSide0CardDone)[i] = 1;
                     } else {
                         WirelessManager::Get();
-                        if (IsWirelessMode(&data_020c4258)) {
+                        if (IsWirelessMode(&gWirelessState)) {
                             p = gGameData.mBattlePlayers->mPlayers[e[i].mPlayer];
                             if (p->mMsg.mType == 7) {
                                 mData->mEntries[i].mCardId = *(u32 *) ((u8 *) p + 0x104);

@@ -289,7 +289,7 @@ int BattleSlot::ComputeValue(u8 pushPercent, u16 *side0Push, u16 *side1Push) {
                             }
                             if (mValue - sum > 80) {
                                 SoundManager::Get().StartSeqArc(0x6c);
-                                func_020247fc(&SoundManager::Get(), 0x312);
+                                SetSeqArcPitch(&SoundManager::Get(), 0x312);
                                 mSoundTimer = 60;
                             }
                         }
@@ -302,7 +302,7 @@ int BattleSlot::ComputeValue(u8 pushPercent, u16 *side0Push, u16 *side1Push) {
                     mValue += BattleRand32(mModeRow[3]);
                     if (mValue >= 50) {
                         SoundManager::Get().StartSeqArc(0x6c);
-                        func_020247fc(&SoundManager::Get(), 0x312);
+                        SetSeqArcPitch(&SoundManager::Get(), 0x312);
                         mSoundTimer = 60;
                     }
                     break;
@@ -316,7 +316,7 @@ int BattleSlot::ComputeValue(u8 pushPercent, u16 *side0Push, u16 *side1Push) {
                         if (mModeRow[0] >= BattleRand32(100)) {
                             mValue = 100;
                             SoundManager::Get().StartSeqArc(0x6c);
-                            func_020247fc(&SoundManager::Get(), 0x312);
+                            SetSeqArcPitch(&SoundManager::Get(), 0x312);
                         } else {
                             mValue = 10;
                         }
@@ -360,7 +360,7 @@ u32 BattleSlot::UpdateExtraValue(u16 value, u8 pushPercent) {
                         mExtraTimer = mExtraRow[2];
                         if (!mBothEntriesCpu) {
                             SoundManager::Get().StartSeqArc(0x6c);
-                            func_020247fc(&SoundManager::Get(), 0x312);
+                            SetSeqArcPitch(&SoundManager::Get(), 0x312);
                         }
                     }
                 }
@@ -395,7 +395,7 @@ int BattleSlot::Update(u16 *side0Push, u16 *side1Push, u16 *cardTriggers, s8 (*s
             if (mCardDelayTimer == 0) {
                 u8 other = (u8) (mRole - 2) ^ 1;
                 WirelessManager::Get();
-                if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+                if (!IsWirelessMode(&gWirelessStateView.mState)) {
                     SetBlocksOpponentCard(mData, other, 0);
                 } else {
                     *cardBlockEndHandle = other + 1;

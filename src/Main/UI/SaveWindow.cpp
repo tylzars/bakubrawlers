@@ -95,7 +95,7 @@ public:
 void SaveWindow::Update() {
     switch (mState) {
         case 0:
-            if (func_0203dd0c(&FrameTask::Get(), 0) != 0) {
+            if (IsChannelBusy(&FrameTask::Get(), 0) != 0) {
                 break;
             }
             Load();
@@ -128,7 +128,7 @@ void SaveWindow::Update() {
             mState++;
             break;
         case 3:
-            if (func_0203dd0c(&FrameTask::Get(), 0) != 0) {
+            if (IsChannelBusy(&FrameTask::Get(), 0) != 0) {
                 break;
             }
             gSaveData[0].mLanguage = gGameData.mLanguage;

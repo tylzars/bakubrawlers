@@ -36,9 +36,9 @@ extern "C" void OS_CreateAlarm(void *alarm);
 extern "C" void OS_SetPeriodicAlarm(void *alarm, u64 start, u64 period, void (*handler)(void *), void *arg);
 extern "C" void OS_CancelAlarm(void *alarm);
 extern "C" u32 GetDecodeFuncSize();
-extern "C" u32 func_0203bdd4();
+extern "C" u32 GetTableBufferSize();
 extern "C" void SetDecodeFuncBuffer(u32 a, u32 b);
-extern "C" void func_0203bdfc(u32 a, u32 b);
+extern "C" void SetTableBuffer(u32 a, u32 b);
 }
 extern "C" u64 OS_GetTick();
 extern "C" BOOL PM_GetLCDPower();
@@ -158,9 +158,9 @@ void FlipVramPage(MoviePlayer *player) {
     player->mVramPage ^= 1;
 }
 
-void MoviePlayer::Open(void *a, void *b, u8 c, u32 d) {
-    mUnk_10c = a != 0;
-    mUseVideo2 = a != 0 && b != 0;
+void MoviePlayer::Open(void *path, void *secondPath, u8 useBuffer2, u32 audioGroupIndex) {
+    mMainPathGiven = path != 0;
+    mUseVideo2 = path != 0 && secondPath != 0;
     GX_ResetBankForBG();
     GX_ResetBankForBGExtPltt();
     GX_ResetBankForOBJ();
@@ -192,10 +192,10 @@ void MoviePlayer::Open(void *a, void *b, u8 c, u32 d) {
     vu16 *powcnt = (vu16 *) 0x4000304;
     if (mUseVideo2) {
         *powcnt = *powcnt | 0x8000;
-    } else if (mUnk_10c) {
+    } else if (mMainPathGiven) {
         *powcnt = *powcnt | 0x8000;
     } else {
-        a = b;
+        path = secondPath;
         *powcnt = *powcnt & ~0x8000;
     }
     u32 startA = OS_GetArenaLo(3);
@@ -205,23 +205,23 @@ void MoviePlayer::Open(void *a, void *b, u8 c, u32 d) {
     }
     u32 sizeB = OS_GetArenaLo(4);
     sizeB = OS_GetDTCMAddress() + 0x4000 - sizeB;
-    if (sizeB >= func_0203bdd4()) {
-        sizeB = func_0203bdd4();
+    if (sizeB >= GetTableBufferSize()) {
+        sizeB = GetTableBufferSize();
     }
     SetDecodeFuncBuffer(OS_GetArenaLo(3), sizeA);
-    func_0203bdfc(OS_GetArenaLo(4), sizeB);
+    SetTableBuffer(OS_GetArenaLo(4), sizeB);
     FS_InitFile(mFile);
-    FS_OpenFile(mFile, (const char *) a);
+    FS_OpenFile(mFile, (const char *) path);
     mPlaneCount = 6;
     mVideo = MobiclipCreate((Reader *) mFile, mPlaneCount);
     mFrameCount = MobiclipGetFrameCount(mVideo);
     mBlockLength = MobiclipGetAudioBlockLength(mVideo);
     if (mUseVideo2) {
         FS_InitFile(mFile2);
-        FS_OpenFile(mFile2, (const char *) b);
+        FS_OpenFile(mFile2, (const char *) secondPath);
         mVideo2 = MobiclipCreate((Reader *) mFile2, mPlaneCount);
     }
-    mUseBuffer2 = c;
+    mUseBuffer2 = useBuffer2;
     u32 soundRate = MobiclipGetAudioRate(mVideo);
     u32 rate = MobiclipGetFrameRate(mVideo);
     mFrameBlockCount = (u32) (((u64) soundRate << 24) / ((u64) mBlockLength * rate)) + 1;
@@ -244,10 +244,10 @@ void MoviePlayer::Open(void *a, void *b, u8 c, u32 d) {
     mAudioChannelCount = MobiclipGetAudioChannelCount(mVideo);
     int n = mUseBuffer2 + 1;
     int q = mAudioChannelCount / n;
-    if (*(u8 *) &d >= q) {
-        *(u8 *) &d = q - 1;
+    if (*(u8 *) &audioGroupIndex >= q) {
+        *(u8 *) &audioGroupIndex = q - 1;
     }
-    mAudioChannelIndex = *(u8 *) &d * n;
+    mAudioChannelIndex = *(u8 *) &audioGroupIndex * n;
 }
 
 void MoviePlayer::Close() {

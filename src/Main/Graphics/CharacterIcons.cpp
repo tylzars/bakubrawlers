@@ -16,17 +16,17 @@ const u8 gBakuganNumbers[] = {
     41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 56, 58, 60, 61, 62, 63, 64, 65, 83,
 };
 
-CharacterIcons::CharacterIcons(u32 unk1, u32 unk2, s32 unk3) {
+CharacterIcons::CharacterIcons(u32 vramOffset, u32 paletteRow, s32 screenIndex) {
     mUnk_30 = 0;
-    mVram = unk1;
-    mPalette = unk2;
-    mScreen = unk3 % 2;
+    mVram = vramOffset;
+    mPalette = paletteRow;
+    mScreen = screenIndex % 2;
     for (u8 i = 0; i < 4; i++) {
         mSlots[i].mCharacterId = -1;
         mSlots[i].mCellAnim = NULL;
         mSlots[i].mX = 0;
         mSlots[i].mY = 0;
-        mSlots[i].mUnk_0a = 0;
+        mSlots[i].mPriority = 0;
         mSlots[i].mVisible = 0;
     }
 }
@@ -40,7 +40,7 @@ CharacterIcons::~CharacterIcons() {
     }
 }
 
-void CharacterIcons::SetCharacter(u32 slot, s32 character, u32 unk3, u32 unk4) {
+void CharacterIcons::SetCharacter(u32 slot, s32 character, u32 look, u32 grayscale) {
     char path[0x80];
     if (slot >= 4) {
         return;
@@ -64,10 +64,10 @@ void CharacterIcons::SetCharacter(u32 slot, s32 character, u32 unk3, u32 unk4) {
         sprintf(path, "icon_ch_%02d_ncl.bin", number);
         screen.LoadPalette(path, palette << 5, 0);
     } else {
-        if (unk3 != 0) {
-            LoadEditedIcon(mScreen, offset, palette, (const void *) unk3, unk4);
+        if (look != 0) {
+            LoadEditedIcon(mScreen, offset, palette, (const void *) look, grayscale);
         } else {
-            LoadEditedIcon(mScreen, offset, palette, gCharacterLook, unk4);
+            LoadEditedIcon(mScreen, offset, palette, gCharacterLook, grayscale);
         }
         ChangeDir("/Game/Character/Icon/");
     }
@@ -83,20 +83,20 @@ void CharacterIcons::SetCharacter(u32 slot, s32 character, u32 unk3, u32 unk4) {
     ChangeDir("/");
 }
 
-void CharacterIcons::SetDrawArgs(u8 slot, s16 x, s16 y, u32 unk4) {
+void CharacterIcons::SetDrawArgs(u8 slot, s16 x, s16 y, u32 priority) {
     if (slot >= 4) {
         return;
     }
     mSlots[slot].mX = x;
     mSlots[slot].mY = y;
-    mSlots[slot].mUnk_0a = *(u8 *) &unk4;
+    mSlots[slot].mPriority = *(u8 *) &priority;
 }
 
 void CharacterIcons::DrawIcons() {
     for (u8 i = 0; i < 4; i++) {
         CharacterIconSlot *slot = &mSlots[i];
         if (slot->mVisible != 0) {
-            slot->mCellAnim->Draw(mScreen, slot->mX, slot->mY, slot->mUnk_0a);
+            slot->mCellAnim->Draw(mScreen, slot->mX, slot->mY, slot->mPriority);
         }
     }
 }

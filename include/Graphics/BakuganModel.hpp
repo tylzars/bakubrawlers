@@ -63,8 +63,8 @@ public:
 
     BakuganModel();
     ~BakuganModel();
-    void SetupMode(u32 unk1); // Setup with the current kind and variant
-    void Setup(u32 unk1, u32 unk2, u32 unk3);
+    void SetupMode(u32 mode); // Setup with the current kind and variant
+    void Setup(u32 kind, u32 variant, u32 mode);
     void SetPositionOutOfLine(const VecFx32 *pos);
     void SetRotationOutOfLine(const u16 *rot);
 
@@ -79,13 +79,13 @@ public:
         mRotY = rot[1];
         mRotZ = rot[2];
     }
-    void StoreSetup(u32 unk1, u32 unk2, u32 unk3);
-    BOOL func_0203d6f0();
+    void StoreSetup(u32 kind, u32 variant, u32 mode);
+    BOOL IsReady();
     void RunStoredSetup();
     void Update();
     void UpdateSpin();
     void DrawModel();
-    BOOL LoadModel(u8 kind); // FALSE without loading while mUnk_48 is set; deletes the previous model first
+    BOOL LoadModel(u8 kind); // FALSE without loading while mFreeInstanceOnly is set; deletes the previous model first
 };
 
 extern "C" void FreeBakuganModelInstance(BakuganModel *pose); // frees the model

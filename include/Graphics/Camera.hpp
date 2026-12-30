@@ -14,12 +14,12 @@ public:
     /* 20 */ VecFx32 mTarget;
     /* 2c */ fx32 mNear;
     /* 30 */ fx32 mFar;
-    /* 34 */ s32 mUnk_34;
+    /* 34 */ s32 mPixelDistance;
     /* 38 */ fx32 mSin; // sin of fov * 3/8 (table lookup)
     /* 3c */ fx32 mCos; // cos of fov * 3/8
     /* 40 */ fx32 mNearHalfWidth;
     /* 44 */ fx32 mNearHeight;
-    /* 48 */ s32 mUnk_48;
+    /* 48 */ s32 mNearScreenGap;
     /* 4c */ fx32 mDistance; // length of target - position, set by ComputeDistanceAndAngles
     /* 50 */ u16 mFrameCount;    // camera animation: frame count
     /* 52 */ u16 mFrameIndex;    // camera animation: current frame
@@ -36,10 +36,10 @@ public:
     void SetFov(u32 fov); // sets the field of view
     void SetFrameIndex(u16 frame);
     void ApplyPath();
-    void AdvanceFrame(u32 unk1);
+    void AdvanceFrame(u32 loop);
     // Points mPath at path data already in memory (past a {0, 0, fov} header when there is one) and sets
     // mFrameCount; nothing is read from a file.
-    void SetPath(void *file, u32 unk2);
+    void SetPath(void *file, u32 frameCount);
     void SampleTrack(VecFx32 *out, u32 track, fx32 t); // samples a track of the animation
     void ComputeDistanceAndAngles();                                // derives distance, yaw, pitch and roll
 
@@ -93,7 +93,7 @@ public:
 
     CameraManager();
     ~CameraManager();
-    void SetCamerasAndRequestMode(u32 mode, Camera *camera, u32 unk3); // unk3: camera for the second screen
+    void SetCamerasAndRequestMode(u32 mode, Camera *camera, u32 secondCamera);
     void Reset();
     void UpdateProjection();
     void SwapBuffers();
@@ -107,13 +107,13 @@ public:
 };
 
 // Global 3D state at 02211374.
-struct UnkStruct_02211374 {
+struct G3dGlbView {
     /* 000 */ PAD(0x000, 0x008);
     /* 008 */ MtxFx44 mProjection;
     /* 048 */ PAD(0x048, 0x04c);
     /* 04c */ MtxFx43 mView;
     /* 07c */ PAD(0x07c, 0x09c);
-    /* 09c */ u32 mUnk_9c;
+    /* 09c */ u32 mPolygonAttr;
     /* 0a0 */ PAD(0x0a0, 0x0fc);
     /* 0fc */ u32 mFlags;
     /* 100 */ PAD(0x100, 0x240);
@@ -122,7 +122,7 @@ struct UnkStruct_02211374 {
     /* 258 */ VecFx32 mCameraTarget;
     /* 264 */
 };
-extern UnkStruct_02211374 data_02211374;
+extern G3dGlbView data_02211374;
 extern MtxFx43 gIdentityMtx43;
 
 extern "C" MtxFx44 *func_02032710();

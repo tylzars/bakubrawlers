@@ -23,7 +23,7 @@ extern u8 gReadTipBits[];
 // The scene context's SceneInfo bytes as this scene uses them (SceneInfo's own names follow StoreScene).
 struct MyroomTipsSceneInfo {
     union {
-        /* 00 */ u16 mUnk_00;
+        /* 00 */ u16 mTextWidth;
         /* 00 */ u8 mState; // the state Update switches on
     };
     // Cleared with bytes 0-4 by the ctor (MI_CpuFill8(&mContext->mInfo, 0, 5)) and never written by this scene, so the
@@ -32,11 +32,11 @@ struct MyroomTipsSceneInfo {
     /* 03 */ u8 mCategory;
     /* 04 */ s8 mMenuResult;
     /* 05 */ s8 mSelection;
-    /* 06 */ u8 mUnk_06;
+    /* 06 */ u8 mEntryIndex;
     /* 07 */ u8 mScrollRemaining;
     /* 08 */ u8 mScrollDir;
     /* 09 */ u8 mPage;
-    /* 0a */ u8 mUnk_0a;
+    /* 0a */ u8 mTargetEntryIndex;
     /* 0b */ u8 mUnk_0b;
     /* 0c */
 };

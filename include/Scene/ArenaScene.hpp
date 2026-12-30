@@ -56,7 +56,7 @@ public:
     /* b0 */ u8 mResult; // UpdateSelection's return (0, 1 or 2), stored in Update case 2
     /* b1 */ u8 mSelection;
     /* b2 */ u8 mSubMenuMode;
-    // set by StopWirelessAndReset; while set and the wireless state byte (data_020c4258) is non-zero, Update returns
+    // set by StopWirelessAndReset; while set and the wireless state byte (gWirelessState) is non-zero, Update returns
     // after its send step, drawing only the message (with mStoppingMessageVisible); cleared once that byte is 0
     /* b3 */ u8 mWirelessStopping;
     /* b4 */ u8 mStoppingMessageVisible;

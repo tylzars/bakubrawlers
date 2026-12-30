@@ -364,7 +364,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
     mCpu = 0;
     u32 limit = 1;
     WirelessManager::Get();
-    if (IsWirelessMode(&data_020c4258)) {
+    if (IsWirelessMode(&gWirelessState)) {
         limit = WirelessManager::Get().GetRecvBlockCount();
     }
     if (limit <= index) {
@@ -400,7 +400,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
         do {
             u32 extra = 0;
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4258)) {
+            if (IsWirelessMode(&gWirelessState)) {
                 int n = gGameData.mRecvBlockIndices[index];
                 if (gCreditsDoneBits[(u32) n >> 3] & (1 << (n % 8))) {
                     extra = 0x64;
@@ -471,7 +471,7 @@ void BattlePlayer::Update() {
             break;
         case 1:
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (IsWirelessMode(&gWirelessStateView.mState)) {
                 WirelessManager::Get();
                 if (gWirelessSendView.mSendBlockIndex == gRecvBlockIndices[mIndex]) {
                     WirelessManager::Get().SetSendBlock(&gSendMessage);
@@ -622,7 +622,7 @@ void InitPlayerName(BattlePlayer *player) {
     if (player->mCharacterId == 0x15) {
         WirelessManager::Get();
         const u16 *name;
-        if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+        if (!IsWirelessMode(&gWirelessStateView.mState)) {
             name = (const u16 *) gPlayerName;
         } else {
             name = (const u16 *) (data_020d4352 + gRecvBlockIndices[player->mIndex] * 0x18);

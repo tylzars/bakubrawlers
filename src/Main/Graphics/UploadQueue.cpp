@@ -176,10 +176,11 @@ static inline void FlushPendingFrees() {
     }
 }
 
-u32 LoadAndQueueUpload(u32 screen, u32 kind, u32 offset, const char *path, u32 unk5, u32 unk6, u32 unk7) {
+u32 LoadAndQueueUpload(u32 screen, u32 kind, u32 offset, const char *path, u32 fileOffset, u32 byteCount,
+                       u32 loadMode) {
     FlushPendingFrees();
     u32 size;
-    void *data = LoadFile(path, 0, unk5, unk6, &size, unk7);
+    void *data = LoadFile(path, 0, fileOffset, byteCount, &size, loadMode);
     return QueueUpload(screen, kind, offset, data, size, 1);
 }
 

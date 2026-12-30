@@ -170,7 +170,7 @@ void BattlePlayerList::Update() {
     MicManager::Get().Update();
     if (gGameData.mWireless) {
         WirelessManager::Get();
-        if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+        if (!IsWirelessMode(&gWirelessStateView.mState)) {
             SpriteManager::Get().SetFade(FADE_MODE_HOLD, -16);
             RequestScene(SCENE_ARENA_WINDOW);
             gGameData.mAntenna = 0;
@@ -218,14 +218,14 @@ void BattlePlayerList::Update() {
         }
         case 6:
             WirelessManager::Get();
-            if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (!IsWirelessMode(&gWirelessStateView.mState)) {
                 mState = 8;
                 return;
             }
             mState++;
             break;
         case 7:
-            gSendMessage.mUnk_04 = MATH_Rand32(&gRandom, 0);
+            gSendMessage.mValue = MATH_Rand32(&gRandom, 0);
             if (SetMessageTypeAndCheckAll(this, 2)) {
                 SeedRandom(*(u32 *) ((u8 *) mPlayers[0] + 0x104));
                 mState = 8;
@@ -251,7 +251,7 @@ void BattlePlayerList::Update() {
                 return;
             }
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (IsWirelessMode(&gWirelessStateView.mState)) {
                 new BattleOrderSelect();
                 mContext->mRequest = 0;
                 mState++;
@@ -769,7 +769,7 @@ void BattlePlayerList::Update() {
                 return;
             }
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4030.mUnk_228) || gGameData.mNextScene == SCENE_ARENA_WINDOW) {
+            if (IsWirelessMode(&gWirelessStateView.mState) || gGameData.mNextScene == SCENE_ARENA_WINDOW) {
                 if (mContext->mRequest == 1) {
                     gGameData.mArenaExitToTitle = 1;
                 }
@@ -819,7 +819,7 @@ void BattlePlayerList::Update() {
         }
         case 33:
             WirelessManager::Get();
-            if (data_020c4030.mUnk_228 != 0) {
+            if (gWirelessStateView.mState != 0) {
                 return;
             }
             gGameData.mWireless = 0;
@@ -841,7 +841,7 @@ void BattlePlayerList::Update() {
             SpriteManager::Get().SetFade(FADE_MODE_HOLD, -16);
             SoundManager::Get().StopSeq(1);
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4030.mUnk_228) || gGameData.mNextScene == SCENE_ARENA_WINDOW) {
+            if (IsWirelessMode(&gWirelessStateView.mState) || gGameData.mNextScene == SCENE_ARENA_WINDOW) {
                 mContext->mRequest = 1;
                 gGameData.mArenaExitToTitle = 0;
                 gGameData.mArenaBattleQuit = 1;
@@ -883,7 +883,7 @@ void CreateObjects(BattlePlayerList *list) {
     list->mCamera->SetTarget(0, 0, 0);
     list->mCamera->SetClip(0x1000, 0x1388000);
     list->mCamera->SetFov(0x2aaa);
-    list->mCamera->SetPosition(0, 0, list->mCamera->mUnk_34);
+    list->mCamera->SetPosition(0, 0, list->mCamera->mPixelDistance);
     gGameData.mEffects = new EffectManager();
     gGameData.mGimmickCollision = new GimmickCollision();
     gGameData.mGimmicks = new GimmickManager();
@@ -897,7 +897,7 @@ void CreateObjects(BattlePlayerList *list) {
         i++;
     } while (i < gGameData.mPlayerCount);
     WirelessManager::Get();
-    list->mLocalPlayer = IsWirelessMode(&data_020c4030.mUnk_228) ? gGameData.mLocalSlot : 0;
+    list->mLocalPlayer = IsWirelessMode(&gWirelessStateView.mState) ? gGameData.mLocalSlot : 0;
 }
 // The address of the marker's value in its player's mSlots54.
 u16 *GetMarkerSlotValue(BattlePlayerList *list, u8 index) {
@@ -1263,7 +1263,7 @@ extern "C" BOOL HasThreeWins(BattlePlayerList *list) {
 // TRUE when players 0 .. n - 1 (n = GetRecvBlockCount()) all have mMsg.mType == id.
 BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id) {
     WirelessManager::Get();
-    if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+    if (!IsWirelessMode(&gWirelessStateView.mState)) {
         return TRUE;
     }
     u32 n = WirelessManager::Get().GetRecvBlockCount();
@@ -1285,7 +1285,7 @@ BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id) {
 
 BOOL SetMessageType0x19AndCheckAny(BattlePlayerList *list, u32 flag) {
     WirelessManager::Get();
-    if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+    if (!IsWirelessMode(&gWirelessStateView.mState)) {
         return FALSE;
     }
     if (flag) {

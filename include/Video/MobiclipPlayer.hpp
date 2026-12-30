@@ -6,7 +6,7 @@
 
 // byte source; the virtuals of ReaderBase are pure
 struct Reader;
-extern "C" void func_0203b64c(Reader *r);
+extern "C" void MobiclipFreeReader(Reader *r);
 struct ReaderBase {
     ReaderBase() {
         mSize = 0;
@@ -24,7 +24,7 @@ struct ReaderBase {
 struct Reader : ReaderBase {
     static void *operator new(unsigned long size);
     static void operator delete(void *p) {
-        func_0203b64c((Reader *) p);
+        MobiclipFreeReader((Reader *) p);
     }
     virtual ~Reader() {}
     virtual int Seek(void *addr);
@@ -53,8 +53,8 @@ struct Player {
     u16 mAudioType;      // 1c
     u16 mChannels;       // 1e
     u32 mAudioRate;         // 20
-    u32 mUnk_24;         // 24
-    u32 mUnk_28;         // 28
+    u32 mMaxFrameSize;         // 24
+    u32 mAudioTableOffset;         // 28
     u32 mUnk_2c;         // 2c
     u32 mUnk_30;         // 30
     Ctx *mCtx;           // 34
@@ -66,9 +66,9 @@ struct Player {
     u8 *mAudio;          // 58
     u8 **mPlaneY;        // 5c
     u8 **mPlaneC;        // 60
-    u32 *mUnk_64;        // 64
-    void *mUnk_68;       // 68
-    void *mUnk_6c;       // 6c
+    u32 *mPlaneCoefficientScales;        // 64
+    void *mFilteredPlaneY;       // 68
+    void *mFilteredPlaneC;       // 6c
     u8 *mBuf[2];         // 70
     u32 mFrameSize0;         // 78
     u32 mFrameSize1;         // 7c
@@ -78,10 +78,10 @@ struct Player {
     u32 mAudioBlockCount1;         // 8c
     u32 mBufIndex;         // 90
     u8 *mUnk_94;         // 94
-    u32 mUnk_98;         // 98
-    u32 mUnk_9c;         // 9c
+    u32 mAdvancedFrames;         // 98
+    u32 mConsumedFrames;         // 9c
     u32 mDecodedFrames;         // a0
-    u32 mUnk_a4;         // a4
+    u32 mAdpcmStatePending;         // a4
     u32 mNumPlanes;      // a8
     u32 mPlaneIndices[6];      // ac
     u32 mConvertPlaneIndex;         // c4
@@ -95,12 +95,12 @@ struct Player {
 
 extern "C" int PlayerNextFrame(Player *p);
 extern "C" int PlayerDecodeFrame(Player *p);
-extern "C" int PlayerConvertFrame(Player *p, u32 a, u32 b, int c);
+extern "C" int PlayerConvertFrame(Player *p, u32 dest, u32 stride, int filterMode);
 extern "C" int PlayerSkipFrame(Player *p);
 extern "C" int PlayerGetAudioBlockCount(Player *p);
 extern "C" int PlayerReadAudioBlock(Player *p, void *buffer);
 extern "C" int PlayerSkipAudioBlock(Player *p);
-int PlayerInit(Player *p, Reader *r, u32 a);
+int PlayerInit(Player *p, Reader *r, u32 planeCount);
 void PlayerRelease(Player *p);
 int PlayerGetAudioRate(Player *p);
 int PlayerGetAudioChannelCount(Player *p);
@@ -108,8 +108,8 @@ int PlayerGetFrameRate(Player *p);
 int PlayerGetFrameCount(Player *p);
 int PlayerGetAudioBlockLength(Player *p);
 
-int MobiclipInit(Player *p, Reader *r, u32 a);
-Player *MobiclipCreate(Reader *src, u32 a);
+int MobiclipInit(Player *p, Reader *r, u32 planeCount);
+Player *MobiclipCreate(Reader *src, u32 planeCount);
 void MobiclipDelete(Player *p);
 u32 MobiclipGetAudioRate(Player *p);
 u32 MobiclipGetAudioChannelCount(Player *p);
@@ -118,7 +118,7 @@ u32 MobiclipGetFrameCount(Player *p);
 u32 MobiclipGetAudioBlockLength(Player *p);
 int MobiclipNextFrame(Player *p);
 int MobiclipDecodeFrame(Player *p);
-int MobiclipConvertFrame(Player *p, u32 a, u32 b, int c);
+int MobiclipConvertFrame(Player *p, u32 dest, u32 stride, int filterMode);
 int MobiclipSkipFrame(Player *p);
 u32 MobiclipGetAudioBlockCount(Player *p);
 int MobiclipReadAudioBlock(Player *p, void *buffer);

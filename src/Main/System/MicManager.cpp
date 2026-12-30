@@ -33,7 +33,7 @@ u8 MicManager::StartSampling() {
     mParam.mArg = NULL;
     MIC_StartAutoSampling(&mParam);
     mActive = 1;
-    SoundManager::Get().func_020245c4(0x32);
+    SoundManager::Get().SetVolume(0x32);
     mTime = GameSystem::Get().mFrame;
     mHold = 0;
     mBlowing = mPrevBlowing = 0;
@@ -48,7 +48,7 @@ void MicManager::StopSampling() {
     MIC_StopAutoSampling();
     func_0200d2f0(0);
     mActive = 0;
-    SoundManager::Get().func_020245c4(0x32);
+    SoundManager::Get().SetVolume(0x32);
     mEvents = 0;
 }
 

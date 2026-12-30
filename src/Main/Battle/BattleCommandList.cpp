@@ -585,7 +585,7 @@ void BattleCommandList::InitDisplayAndCamera() {
     mCamera->SetTarget(0, 0, 0);
     mCamera->SetClip(0x1000, 0x1388000);
     mCamera->SetFov(0x2aaa);
-    mCamera->SetPosition(0, 0, mCamera->mUnk_34);
+    mCamera->SetPosition(0, 0, mCamera->mPixelDistance);
     CameraManager::Get().mCameraIndex = 0;
     CameraManager::Get().SetCamerasAndRequestMode(1, mCamera, 0);
 }

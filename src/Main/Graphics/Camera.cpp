@@ -51,9 +51,9 @@ extern "C" void GX_DisableBankForBG();
 extern "C" void GX_DisableBankForSubBG();
 extern "C" void GX_DisableBankForSubOBJ();
 
-struct UnkStruct_020c2acc {
-    u32 mAttr;
-    u16 mPos;
+struct CaptureOamEntry {
+    u32 mAttr01;
+    u16 mAttr2;
 };
 
 #define REG_G3_DISP3DCNT (reg_G3X_DISP3DCNT)
@@ -129,8 +129,8 @@ void Camera::SetFov(u32 fov) {
     mNearHeight = FX_Div(mNear * 2, mCos);
     mNearHeight = FX_Mul(mSin, mNearHeight);
     mNearHalfWidth = FX_Mul(mNearHeight / 2, 0x1555);
-    mUnk_48 = mNearHeight * 0x69 / 192;
-    mUnk_34 = FX_Div(mCos << 7, mSin) * 3 / 4;
+    mNearScreenGap = mNearHeight * 0x69 / 192;
+    mPixelDistance = FX_Div(mCos << 7, mSin) * 3 / 4;
 }
 
 void Camera::SetPath(void *file, u32 frameCount) {
@@ -227,8 +227,8 @@ void CameraManager::Reset() {
     mDirty = 0;
 }
 
-void CameraManager::SetCamerasAndRequestMode(u32 mode, Camera *camera, u32 unk3) {
-    Camera *second = (Camera *) unk3;
+void CameraManager::SetCamerasAndRequestMode(u32 mode, Camera *camera, u32 secondCamera) {
+    Camera *second = (Camera *) secondCamera;
     if (camera == NULL) {
         camera = second;
     }
@@ -275,8 +275,8 @@ void CameraManager::UpdateProjection() {
                             cam0->mNear, cam0->mFar, 0x19a, &data_02211374.mProjection);
                 data_02211374.mFlags &= ~0x50;
             } else {
-                MTX_Frustum(-cam1->mNearHeight / 2 - cam1->mUnk_48,
-                            -cam1->mNearHeight - cam1->mNearHeight / 2 - cam1->mUnk_48, -cam1->mNearHalfWidth,
+                MTX_Frustum(-cam1->mNearHeight / 2 - cam1->mNearScreenGap,
+                            -cam1->mNearHeight - cam1->mNearHeight / 2 - cam1->mNearScreenGap, -cam1->mNearHalfWidth,
                             cam1->mNearHalfWidth, cam1->mNear, cam1->mFar, 0x19a, &data_02211374.mProjection);
                 data_02211374.mFlags &= ~0x50;
             }
@@ -325,7 +325,7 @@ void CameraManager::UpdateMode() {
     if (mDirty != 0) {
         mMode = mRequestedMode;
         mDirty = 0;
-        SpriteManager::Get().func_02026d90();
+        SpriteManager::Get().RestoreVramBanks();
         switch (mMode) {
             case 0:
                 break;
@@ -377,13 +377,13 @@ void CameraManager::UpdateMode() {
                 mCameraIndex = 0;
             }
             {
-                UnkStruct_020c2acc *p = (UnkStruct_020c2acc *) &SpriteManager::Get().mScreens[1];
+                CaptureOamEntry *p = (CaptureOamEntry *) &SpriteManager::Get().mScreens[1];
                 for (s32 i = 0; i < 12; i++) {
                     s32 row = i / 4;
                     s32 col = i % 4;
-                    UnkStruct_020c2acc *e = p++;
-                    e->mAttr = (((col << 6) & 0x1ff) << 16) | (((row << 6) & 0xff) | 0xc0000c00);
-                    e->mPos = (col << 3) + (row << 8) | 0xf000;
+                    CaptureOamEntry *e = p++;
+                    e->mAttr01 = (((col << 6) & 0x1ff) << 16) | (((row << 6) & 0xff) | 0xc0000c00);
+                    e->mAttr2 = (col << 3) + (row << 8) | 0xf000;
                 }
             }
             return;

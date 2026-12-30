@@ -11,7 +11,7 @@ class CellAnimation;
 class AntennaIndicator : public SceneBase {
 public:
     /* 0c */ CellAnimation
-        *mFirstCellAnim; // drawn at frame data_020c4030.mUnk_24d (WirelessManager::mUnk_124d), not animated
+        *mFirstCellAnim; // drawn at frame gWirelessStateView.mUnk_24d (WirelessManager::mUnk_124d), not animated
     /* 10 */ CellAnimation *mSecondCellAnim;
     /* 14 */ PAD(0x14, 0x19);
     /* 19 */ u8 mLayoutIndex; // layout index
@@ -19,9 +19,9 @@ public:
     /* 1b */ PAD(0x1b, 0x1c);
     /* 1c */
 
-    AntennaIndicator(u32 unk1);
+    AntennaIndicator(u32 layout);
     virtual ~AntennaIndicator();
     virtual void Update();
     void
-    SetupLayout(u32 unk1); // camera mode 2 or 3: screen 0, and the cells get 0x20 instead of 0x80 as third argument
+    SetupLayout(u32 layout); // camera mode 2 or 3: screen 0, and the cells get 0x20 instead of 0x80 as third argument
 };

@@ -893,7 +893,7 @@ void ListScene::Update() {
                         mDeckWindow->mCellAnims[0]->SetAnimation(0);
                         mState = 0x17;
                         WirelessManager::Get();
-                        if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+                        if (IsWirelessMode(&gWirelessStateView.mState)) {
                             mDeckWindow->mEnabled = 0;
                             mState = 0x1b;
                             UPDATE_TAIL();
@@ -3925,7 +3925,7 @@ BOOL ExchangeSlots(ListScene *self) {
 }
 
 BOOL ExchangeRandomSeed(ListScene *self) {
-    gSendMessage.mUnk_04 = MATH_Rand32(&gRandom, 0);
+    gSendMessage.mValue = MATH_Rand32(&gRandom, 0);
     if (SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 2)) {
         u8 *info = WirelessManager::Get().GetRecvBlock(0);
         if (info != NULL) {

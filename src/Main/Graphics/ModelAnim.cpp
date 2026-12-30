@@ -91,7 +91,7 @@ void ModelAnim::ResetFrames() {
         obj->mFrame = 0;
         switch (channel) {
             case 0:
-                func_020299ec();
+                EnableAllJoints();
                 break;
             case 2:
                 for (u8 i = 0; i < ((u8 *) mNitroModel->mResModel)[0x18]; i++) {
@@ -183,7 +183,7 @@ void ModelAnim::FreeAnimData() {
     mAnimData = NULL;
 }
 
-void ModelAnim::func_020299ec() {
+void ModelAnim::EnableAllJoints() {
     NNSG3dAnmObj *obj = GetAnimObj(0);
     if (obj == NULL) {
         return;

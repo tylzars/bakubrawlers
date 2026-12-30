@@ -33,8 +33,8 @@ struct GimmickSetData {
     /* 004 */ GimmickSetData *mNext;
     /* 008 */ u16 mMode; // COLLISION_GROUP_* of this set
     /* 00a */ u16 mModeMask; // COLLISION_GROUP_* bits it reacts to
-    /* 00c */ u16 mFileHead; // first 4 bytes of the file (count at +e)
-    /* 00e */ u16 mUnk_0e;
+    /* 00c */ u16 mFileHead; // first 4 bytes of the file
+    /* 00e */ u16 mObstacleCount;
     /* 010 */ GimmickSetBlock mObstacles; // object records
     /* 810 */ VecFx32 mPosition;
     /* 81c */ u16 mRotX;

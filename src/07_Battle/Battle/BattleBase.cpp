@@ -341,7 +341,7 @@ void BattleBase::Update() {
                     switch (mCardKind) {
                         case 0:
                             SoundManager::Get().StartSeqArc(0x2f);
-                            func_020247fc(&SoundManager::Get(), 0x400);
+                            SetSeqArcPitch(&SoundManager::Get(), 0x400);
                             if (mHud->mPushPercent == 0x32) {
                                 SetHudSequence(mHud, HUD_SEQUENCE_COUNTDOWN);
                                 mCardKind = 4;
@@ -1086,7 +1086,7 @@ int BattleBase::UpdateLocalPlayer(u16 *a, u16 *b, u16 *c, u8 *flag) {
                 if (mLargeCardPressesRemaining == 0) {
                     u8 other = mLocalSide ^ 1;
                     WirelessManager::Get();
-                    if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+                    if (!IsWirelessMode(&gWirelessStateView.mState)) {
                         SetBlocksOpponentCard(mBattleData, other, 0);
                     } else {
                         *flag = other + 1;
@@ -1097,7 +1097,7 @@ int BattleBase::UpdateLocalPlayer(u16 *a, u16 *b, u16 *c, u8 *flag) {
         } else {
             if (gGameData.mAutoCardPick) {
                 WirelessManager::Get();
-                if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+                if (!IsWirelessMode(&gWirelessStateView.mState)) {
                     if (mHelpers[mLocalSide]->RollForCard(mLocalSide, mHud->mPushPercent)) {
                         c[mLocalSide] = 1;
                     }
@@ -1163,7 +1163,7 @@ int BattleBase::UpdateLocalPlayer(u16 *a, u16 *b, u16 *c, u8 *flag) {
             }
             if (UpdateTouchMoveInRect(v, base, 0x50, 0x90, 10, &mSpectatorTouchTimer)) {
                 WirelessManager::Get();
-                if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+                if (!IsWirelessMode(&gWirelessStateView.mState)) {
                     mSpectatorHoldFrames++;
                     if (mSpectatorHoldFrames >= 0x14) {
                         mSpectatorHoldFrames = 0;
@@ -1242,7 +1242,7 @@ void BattleBase::UpdatePush() {
     mSide1SecondPlayer = -1;
     mSide1FirstPlayer = mSide1SecondPlayer;
     WirelessManager::Get();
-    const u8 *mode = &data_020c4258;
+    const u8 *mode = &gWirelessState;
     if (IsWirelessMode(mode)) {
         ApplyNetMessages(this);
     }

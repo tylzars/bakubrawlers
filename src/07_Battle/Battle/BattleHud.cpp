@@ -688,21 +688,21 @@ BOOL BattleHud::UpdateCountdown() {
             if (!mFrame5SoundPlayed) {
                 mFrame5SoundPlayed = 1;
                 SoundManager::Get().StartSeqArc(0x26);
-                func_020247fc(&SoundManager::Get(), 0x400);
+                SetSeqArcPitch(&SoundManager::Get(), 0x400);
             }
             break;
         case 15:
             if (!mFrame15SoundPlayed) {
                 mFrame15SoundPlayed = 1;
                 SoundManager::Get().StartSeqArc(0x26);
-                func_020247fc(&SoundManager::Get(), 0x400);
+                SetSeqArcPitch(&SoundManager::Get(), 0x400);
             }
             break;
         case 25:
             if (!mFrame25SoundPlayed) {
                 mFrame25SoundPlayed = 1;
                 SoundManager::Get().StartSeqArc(0x26);
-                func_020247fc(&SoundManager::Get(), 0x400);
+                SetSeqArcPitch(&SoundManager::Get(), 0x400);
             }
             break;
     }

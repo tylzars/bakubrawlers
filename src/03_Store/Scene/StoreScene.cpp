@@ -211,7 +211,7 @@ void StoreScene::Update() {
             }
             DrawText();
             SpriteManager::Get().StartSubFade(FADE_MODE_DOWN);
-            switch (ctx->mInfo.mUnk_06) {
+            switch (ctx->mInfo.mEntryIndex) {
                 case STORE_MENU_BAKUGAN:
                     mEvent->MoveCameraTo(sEventPositions[2][0], sEventPositions[2][1], sEventPositions[2][2],
                                          sEventPositions[2][3], sEventPositions[2][4], sEventPositions[2][5]);
@@ -261,7 +261,7 @@ void StoreScene::Update() {
             if (SpriteManager::Get().IsFading()) {
                 break;
             }
-            switch (ctx->mInfo.mUnk_06) {
+            switch (ctx->mInfo.mEntryIndex) {
                 case STORE_MENU_BAKUGAN:
                     new ListScene(LIST_MODE_STORE_BAKUGAN, 0);
                     break;
@@ -284,12 +284,12 @@ void StoreScene::Update() {
             ctx->mInfo.mState = 6;
             break;
         case 18:
-            ctx->mInfo.mUnk_0a = 0;
+            ctx->mInfo.mTargetEntryIndex = 0;
             ctx->mInfo.mState++;
             mWindow->Draw();
             break;
         case 19:
-            if (++ctx->mInfo.mUnk_0a >= 8) {
+            if (++ctx->mInfo.mTargetEntryIndex >= 8) {
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 ctx->mInfo.mState++;
             }
@@ -519,15 +519,15 @@ void StoreScene::HandleMenuResult() {
     }
     switch (info->mSelection) {
         case 0:
-            info->mUnk_06 = STORE_MENU_BAKUGAN;
+            info->mEntryIndex = STORE_MENU_BAKUGAN;
             info->mState = 12;
             break;
         case 1:
-            info->mUnk_06 = STORE_MENU_CARD;
+            info->mEntryIndex = STORE_MENU_CARD;
             info->mState = 12;
             break;
         case 2:
-            info->mUnk_06 = STORE_MENU_GAUGE;
+            info->mEntryIndex = STORE_MENU_GAUGE;
             info->mState = 12;
             break;
         case 3:
@@ -663,8 +663,8 @@ void StoreScene::SetupText() {
 void StoreScene::DrawText() {
     SceneContext *ctx = mContext;
     if (mGlyphBuffer != NULL) {
-        SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) (0x80 - ((u32) ctx->mInfo.mUnk_00 >> 1)),
-                                              0x90, 0, 0x60, 0xf, 0);
+        SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount,
+                                              (s16) (0x80 - ((u32) ctx->mInfo.mTextWidth >> 1)), 0x90, 0, 0x60, 0xf, 0);
     }
     if (mMessageWindow != NULL) {
         mMessageWindow->Update();
@@ -683,8 +683,8 @@ void StoreScene::PrintStatus() {
     width = 0;
     height = 0;
     MessageFile *table = mMessages;
-    text.Print(table->GetText(index), table->GetLength(index), mTextBuffer, 0x10, 2, &height, &width, &info->mUnk_00, 0,
-               2, 0x21, 0xe, 0, 0, 0, 1, 1);
+    text.Print(table->GetText(index), table->GetLength(index), mTextBuffer, 0x10, 2, &height, &width, &info->mTextWidth,
+               0, 2, 0x21, 0xe, 0, 0, 0, 1, 1);
     TextManager::Get().mUse4bppFont = 0;
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x3000, mTextBuffer, mTextBufferSize, 0);
 }

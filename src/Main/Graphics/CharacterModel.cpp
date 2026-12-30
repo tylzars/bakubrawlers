@@ -22,7 +22,7 @@ static inline u8 GetSet(const ModelInstance *model) {
 }
 
 CharacterModel::CharacterModel() {
-    mUnk_60 = NULL;
+    mNodeStore = NULL;
     mVisible = 0;
     mExtraAnimSet = 0;
     mExtraAnimEnabled = 0;
@@ -54,11 +54,11 @@ CharacterModel::~CharacterModel() {
     }
 }
 
-void CharacterModel::StartHeadAnim(u32 a, u32 b) {
+void CharacterModel::StartHeadAnim(u32 animSet, u32 loop) {
     if (mParts[0] == NULL) {
         return;
     }
-    mParts[0]->StartAnimWithIncrement(a, b, 0x1000);
+    mParts[0]->StartAnimWithIncrement(animSet, loop, 0x1000);
 }
 
 void CharacterModel::LoadPart(u32 part, u32 motionKind) {
@@ -82,8 +82,8 @@ void CharacterModel::LoadPart(u32 part, u32 motionKind) {
             mParts[1] = model->CreateInstance(NULL);
             LoadPartTextures(1);
             texture->FreeFile();
-            if (mUnk_60 != NULL) {
-                mParts[1]->mUnk_38 = mUnk_60;
+            if (mNodeStore != NULL) {
+                mParts[1]->mNodeStore = mNodeStore;
             }
             mParts[1]->mUseBoxTest = 0;
             break;
@@ -98,8 +98,8 @@ void CharacterModel::LoadPart(u32 part, u32 motionKind) {
             mParts[2] = model->CreateInstance(NULL);
             LoadPartTextures(2);
             texture->FreeFile();
-            if (mUnk_60 != NULL) {
-                mParts[2]->mUnk_38 = mUnk_60;
+            if (mNodeStore != NULL) {
+                mParts[2]->mNodeStore = mNodeStore;
             }
             mParts[2]->mUseBoxTest = 0;
             break;
@@ -246,12 +246,12 @@ void CharacterModel::CreateHead() {
     texture->FreeFile();
     OS_Free(mHeadTextureData);
     mHeadTextureData = NULL;
-    if (mUnk_60 == NULL) {
+    if (mNodeStore == NULL) {
         s16 count = *(u8 *) (*(u8 **) ((u8 *) mParts[0] + 8) + 0x17);
-        mUnk_60 = OS_Alloc(count * 0x58);
+        mNodeStore = OS_Alloc(count * 0x58);
     }
-    if (mUnk_60 != NULL) {
-        mParts[0]->mUnk_38 = mUnk_60;
+    if (mNodeStore != NULL) {
+        mParts[0]->mNodeStore = mNodeStore;
     }
     mParts[0]->mUseBoxTest = 0;
 }
@@ -260,19 +260,19 @@ void CharacterModel::FreeParts() {
     for (u8 i = 0; i < 6; i++) {
         ModelInstance *inst = mParts[i];
         if (inst != NULL) {
-            if (inst->mUnk_3c == 0) {
+            if (inst->mMatStore == 0) {
                 *(u32 *) ((u8 *) inst + 4) &= ~1;
             }
-            inst->mUnk_38 = NULL;
+            inst->mNodeStore = NULL;
             inst = mParts[i];
             inst->mOwnFlags = MODEL_OWN_ALL;
             delete inst;
             mParts[i] = NULL;
         }
     }
-    if (mUnk_60 != NULL) {
-        OS_Free(mUnk_60);
-        mUnk_60 = NULL;
+    if (mNodeStore != NULL) {
+        OS_Free(mNodeStore);
+        mNodeStore = NULL;
     }
 }
 
@@ -401,13 +401,13 @@ void CharacterModel::LoadPartTextures(u32 part) {
         case 4: {
             ChangeDir("/Game/Character/EditedCharacter/Male/Tex/Glasse");
             sprintf(bufA, "Glasse_%02d", mGlasseHandle - 1);
-            if (mUnk_6e == 0) {
+            if (mGlasseLensPalette == 0) {
                 sprintf(bufD, "Glasse_%02d_%03d", mGlasseHandle - 1, 0);
                 sprintf(bufB, "Glasse_%02d_%03d", mGlasseHandle - 1, 0);
                 sprintf(bufC, "Glasse_%02d_%03d", mGlasseHandle - 1, mGlassePalette);
             } else {
                 sprintf(bufD, "Glasse_%02d_%03d", mGlasseHandle - 1, 1);
-                sprintf(bufB, "Glasse_%02d_%03d", mGlasseHandle - 1, mUnk_6e - 1);
+                sprintf(bufB, "Glasse_%02d_%03d", mGlasseHandle - 1, mGlasseLensPalette - 1);
                 sprintf(bufC, "Glasse_%02d_%03d", mGlasseHandle - 1, mGlassePalette);
             }
             u8 table[4] = {0xf, 0xf, 0xf, 0xf};
@@ -456,13 +456,13 @@ void CharacterModel::LoadMergedPalette(u32 part, const char *name, const char *f
     OS_Free(data2);
 }
 
-void CharacterModel::SetExtraAnimSetAndStartAnim(u32 a, u32 b) {
+void CharacterModel::SetExtraAnimSetAndStartAnim(u32 extraAnimSet, u32 animSet) {
     if (mParts[0] == NULL) {
         return;
     }
-    mParts[0]->StartAnimWithIncrement(a, 1, 0x1000);
-    mParts[0]->StartAnimWithIncrement(b, 1, 0x1000);
-    mExtraAnimSet = a;
+    mParts[0]->StartAnimWithIncrement(extraAnimSet, 1, 0x1000);
+    mParts[0]->StartAnimWithIncrement(animSet, 1, 0x1000);
+    mExtraAnimSet = extraAnimSet;
     mExtraAnimEnabled = 0;
 }
 

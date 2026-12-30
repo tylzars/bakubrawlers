@@ -242,7 +242,7 @@ BattleCharaAct::~BattleCharaAct() {
     }
     delete mSecondCamera;
     CameraManager::Get().SetCamerasAndRequestMode(0, 0, 0);
-    UnkStruct_0205401c *character = mCharacter;
+    CharacterPreview *character = mCharacter;
     if (character) {
         character->Release();
         delete character;
@@ -264,7 +264,7 @@ BattleCharaAct::~BattleCharaAct() {
 }
 
 u8 BattleCharaAct::CreateCharacter() {
-    mCharacter = new UnkStruct_0205401c();
+    mCharacter = new CharacterPreview();
     mCharacter->Create(mCharacterId, 1, gGameData.mBattlePlayers->mPlayers[mPlayer]->NameInfo(), (u8) (mKind + 1));
     mCharacter->StartAnim(mKind, 0);
     return mCharacter->mUseCharacter;
@@ -412,7 +412,7 @@ void BattleCharaAct::Update() {
                         mFrameTaskTimer = 0;
                     }
                     FrameTask::Get().StartChannel(1, mFrameTaskId);
-                    FrameTask::Get().func_0203dd4c(1);
+                    FrameTask::Get().PauseChannel(1);
                 }
             }
             mState++;
@@ -447,7 +447,7 @@ void BattleCharaAct::Update() {
             break;
         case 7:
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (IsWirelessMode(&gWirelessStateView.mState)) {
                 if (SetMessageType0x19AndCheckAny(gGameData.mBattlePlayers, 1)) {
                     mNextScene = 2;
                     mState++;
@@ -483,7 +483,7 @@ void BattleCharaAct::Update() {
         case 10:
             run = 0;
             if (mFrameTaskId != 0x1ee) {
-                FrameTask::Get().func_0203dd60(1);
+                FrameTask::Get().ResumeChannel(1);
             }
             mState++;
             break;
@@ -503,7 +503,7 @@ void BattleCharaAct::Update() {
             mFrameTaskTimer--;
         }
         if (mFrameTaskTimer == 0) {
-            FrameTask::Get().func_0203dd60(1);
+            FrameTask::Get().ResumeChannel(1);
             mFrameTaskId = 0x1ee;
         }
     }

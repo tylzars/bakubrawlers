@@ -63,7 +63,7 @@ void ArenaWindowScene::Update() {
             BOOL done = FALSE;
             if (gGameData.mWireless != 0) {
                 WirelessManager::Get();
-                if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+                if (!IsWirelessMode(&gWirelessStateView.mState)) {
                     mState = 5;
                     done = TRUE;
                 }
@@ -155,7 +155,7 @@ void ArenaWindowScene::Update() {
                 return;
             }
             WirelessManager::Get();
-            if (data_020c4030.mUnk_228 != 0) {
+            if (gWirelessStateView.mState != 0) {
                 return;
             }
             gGameData.mWireless = 0;
@@ -226,7 +226,7 @@ void ArenaWindowScene::Update() {
             mState++;
             break;
         case 15:
-            if (func_0203dd0c(&FrameTask::Get(), 0) != 0) {
+            if (IsChannelBusy(&FrameTask::Get(), 0) != 0) {
                 return;
             }
             gGameData.mNextScene = SCENE_ARENA_WINDOW;

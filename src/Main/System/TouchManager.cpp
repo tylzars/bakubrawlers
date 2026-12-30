@@ -34,16 +34,16 @@ void TouchManager::Init() {
     mTrigger = 0;
     mDoubleTap = 0;
     mReleased = 0;
-    mCountdown = 0;
-    mCountdown2 = 0;
-    mCountdownStart = 0;
-    mCountdown2Start = 0;
+    mRepeatDelayTimer = 0;
+    mRepeatIntervalTimer = 0;
+    mRepeatDelay = 0;
+    mRepeatInterval = 0;
     mTapCount = 0;
     mUnk_60 = 0;
     mEnabled = 0;
     mDoubleTapFrameCount = 30;
-    mCountdownStart = mCountdown = 12;
-    mCountdown2Start = mCountdown2 = 2;
+    mRepeatDelay = mRepeatDelayTimer = 12;
+    mRepeatInterval = mRepeatIntervalTimer = 2;
     mUnk_50 = 0x1240 - 12;
 }
 
@@ -95,19 +95,19 @@ void TouchManager::Update(BOOL enabled) {
         if (mPrev.touch == 0) {
             mPressed = 1;
             mTrigger = 1;
-            mCountdown = mCountdownStart;
-            mCountdown2 = mCountdown2Start;
-        } else if (mCountdown < 0) {
-            mCountdown2--;
-            if (mCountdown2 < 0) {
+            mRepeatDelayTimer = mRepeatDelay;
+            mRepeatIntervalTimer = mRepeatInterval;
+        } else if (mRepeatDelayTimer < 0) {
+            mRepeatIntervalTimer--;
+            if (mRepeatIntervalTimer < 0) {
                 mTrigger = 1;
-                mCountdown2 = mCountdown2Start;
+                mRepeatIntervalTimer = mRepeatInterval;
             }
         } else {
-            mCountdown--;
-            if (mCountdown < 0) {
+            mRepeatDelayTimer--;
+            if (mRepeatDelayTimer < 0) {
                 mTrigger = 1;
-                mCountdown2 = mCountdown2Start;
+                mRepeatIntervalTimer = mRepeatInterval;
             }
         }
     } else if (mPrev.touch != 0) {

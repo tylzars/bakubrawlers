@@ -25,18 +25,18 @@ class SceneBase;
 #define SCENE_TOURNAMENT 13
 
 // Old view of the parent link (mList), kept so existing code keeps compiling.
-struct UnkStruct_SceneRequest {
+struct SceneRequestView {
     /* 00 */ PAD(0x00, 0x12);
     /* 12 */ u16 mRequest;
 };
 
-struct UnkStruct_SceneNode {
+struct ParentSceneView {
     /* 00 */ PAD(0x00, 0x08);
-    /* 08 */ UnkStruct_SceneRequest *mRequest; // the parent scene's mContext (SceneBase +0x08), not a request value
+    /* 08 */ SceneRequestView *mRequest; // the parent scene's mContext (SceneBase +0x08), not a request value
 };
 
-struct UnkStruct_SceneList {
-    /* 00 */ UnkStruct_SceneNode *mHead; // the parent node's mScene
+struct ParentContextView {
+    /* 00 */ ParentSceneView *mHead; // the parent node's mScene
 };
 
 struct SceneContext;
@@ -46,18 +46,19 @@ struct SceneContext;
 // differently through MyroomSceneInfo.
 struct SceneInfo {
     union {
-        /* 00 */ u16 mUnk_00;
+        /* 00 */ u16 mTextWidth;
         /* 00 */ u8 mStep; // low byte, used as the scene state by MyroomTipsScene
     };
     /* 02 */ u8 mState;
     /* 03 */ u8 mMenuResult;
     /* 04 */ s8 mPrevSelection;
     /* 05 */ s8 mSelection;
-    /* 06 */ u8 mUnk_06;
+    /* 06 */ u8 mEntryIndex;
     /* 07 */ u8 mScrollRemaining;
     /* 08 */ u8 mScrollDir;
     /* 09 */ u8 mPage;
-    /* 0a */ u8 mUnk_0a;
+    // StoreScene also counts 8 frames in mTargetEntryIndex before it fades
+    /* 0a */ u8 mTargetEntryIndex;
     /* 0b */ u8 mUnk_0b;
     /* 0c */
 };
@@ -70,7 +71,7 @@ struct SceneContext {
     /* 08 */ SceneContext *mNext;
     /* 0c */ union {
         SceneContext *mParent; // node of the scene that was running when this one was added
-        UnkStruct_SceneList *mList;
+        ParentContextView *mList;
     };
     /* 10 */ u16 mOrder;
     /* 12 */ s16 mRequest; // set by a child's RequestScene: a SCENE_* id in SceneRunner's node, else a result code

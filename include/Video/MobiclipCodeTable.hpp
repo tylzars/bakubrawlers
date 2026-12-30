@@ -7,5 +7,5 @@ struct VideoCodeTable {
     /* 2100 */
 };
 
-extern "C" const VideoCodeTable data_02092890;
-extern "C" const VideoCodeTable data_02094990;
+extern "C" const VideoCodeTable gMobiclipAltCodeTable;
+extern "C" const VideoCodeTable gMobiclipCodeTable;

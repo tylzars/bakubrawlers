@@ -448,7 +448,7 @@ void BattleShoot::Update() {
             } else {
                 SetSubPlanes(0x13);
                 WirelessManager::Get();
-                if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+                if (IsWirelessMode(&gWirelessStateView.mState)) {
                     mState = 6;
                 } else {
                     mMicVisible = 1;
@@ -626,7 +626,7 @@ void BattleShoot::Update() {
                 case 2:
                     if (gGameData.mWireless != 0) {
                         WirelessManager::Get();
-                        data_020c4030.mUnk_22a = WM_CALL_FAILED;
+                        gWirelessStateView.mCallStatus = WM_CALL_FAILED;
                         mState++;
                     } else {
                         SpriteManager::Get().StartFade(FADE_MODE_DOWN);
@@ -1257,7 +1257,7 @@ void BattleShoot::StartTouchShot() {
     }
     mShotSpeed = result;
     WirelessManager::Get();
-    if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+    if (IsWirelessMode(&gWirelessStateView.mState)) {
         return;
     }
     u8 index = gGameData.mBattlePlayers->mTurnPlayer;
@@ -1438,15 +1438,15 @@ void BattleShoot::UpdatePushMessages() {
     BattlePlayerList *list = gGameData.mBattlePlayers;
     u8 self = list->mTurnPlayer;
     gSendMessage.mType = 9;
-    gSendMessage.mUnk_04 = 0;
-    *(s32 *) &gSendMessage.mUnk_08 = 0;
-    gSendMessage.mUnk_0c = 0;
+    gSendMessage.mValue = 0;
+    *(s32 *) &gSendMessage.mMarkerCellXOrPushZ = 0;
+    gSendMessage.mMicEvent = 0;
     if (MicManager::Get().mEvents != 0) {
         if (gGameData.mMicEnabled) {
-            gSendMessage.mUnk_0c = 1;
+            gSendMessage.mMicEvent = 1;
         }
     } else {
-        gSendMessage.mUnk_0c = 0;
+        gSendMessage.mMicEvent = 0;
     }
     if (mPrevTouchFrames != 0) {
         if (mTouchFrames == 0) {
@@ -1462,8 +1462,8 @@ void BattleShoot::UpdatePushMessages() {
             if (distance >= 0x20) {
                 gSendMessage.mType = 9;
                 s32 idx = FX_Atan2Idx(-mTouchSumX, mTouchSumY) >> 4;
-                gSendMessage.mUnk_04 = -FX_Mul(FX_SinCosTable_[idx * 2], 0x4cd);
-                *(s32 *) &gSendMessage.mUnk_08 = -FX_Mul(FX_SinCosTable_[idx * 2 + 1], 0x4cd);
+                gSendMessage.mValue = -FX_Mul(FX_SinCosTable_[idx * 2], 0x4cd);
+                *(s32 *) &gSendMessage.mMarkerCellXOrPushZ = -FX_Mul(FX_SinCosTable_[idx * 2 + 1], 0x4cd);
             }
             mTouchSumX = 0;
             mTouchSumY = 0;
@@ -1482,7 +1482,7 @@ void BattleShoot::UpdatePushMessages() {
             }
         }
     }
-    const u8 *mode = &data_020c4258;
+    const u8 *mode = &gWirelessState;
     u8 i;
     animState = 0;
     i = 0;
@@ -1819,7 +1819,7 @@ void BattleShoot::DrawPenAndIcons() {
 BOOL BattleShoot::TryStartPopup() {
     u8 ok = 1;
     WirelessManager::Get();
-    if (IsWirelessMode(&data_020c4030.mUnk_228) || gGameData.mTutorialNumber != 0) {
+    if (IsWirelessMode(&gWirelessStateView.mState) || gGameData.mTutorialNumber != 0) {
         ok = 0;
     }
     if (mBattleTarget->mPopupEnabled == 0) {

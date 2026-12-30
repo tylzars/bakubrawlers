@@ -336,7 +336,7 @@ void TitleScene::Update() {
             break;
         }
         case 11:
-            if (func_0203dd0c(&FrameTask::Get(), 0) != 0) {
+            if (IsChannelBusy(&FrameTask::Get(), 0) != 0) {
                 break;
             }
             mContext->mRequest = 0;

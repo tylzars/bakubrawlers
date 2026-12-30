@@ -57,9 +57,9 @@ extern "C" void G3X_SetEdgeColorTable(const void *unk1);
 extern "C" void G3X_SetClearColor(int rgb, int alpha, int depth, int polygonId, BOOL fog);
 extern "C" void G3_Shininess(const void *unk1);
 
-struct UnkStruct_020c2acc {
-    u32 mAttr;
-    u16 mPos;
+struct CaptureOamEntry {
+    u32 mAttr01;
+    u16 mAttr2;
 };
 static u8 sBuffer_0220e900[0x800] __attribute__((aligned(32)));
 
@@ -118,7 +118,7 @@ void SpriteManager::Init() {
     }
 }
 
-void SpriteManager::func_02026d90() {
+void SpriteManager::RestoreVramBanks() {
     switch (mMode) {
         case 3:
         case 5:
@@ -135,9 +135,9 @@ void SpriteManager::func_02026d90() {
 
 #define SET_POWCNT(extra) (reg_GX_POWCNT = (reg_GX_POWCNT & 0xfffffdf1) | (extra) | 0x200)
 
-void SpriteManager::SetupMode(u32 unk1, u32 mode) {
+void SpriteManager::SetupMode(u32 resetVram, u32 mode) {
     InitOSHeapAllocator((u8 *) this + 0x814, 0, GetGameHeapHandle());
-    ResetVram(unk1 & 0xff);
+    ResetVram(resetVram & 0xff);
     mMode = mode;
     switch (mode) {
         case 1:
@@ -272,8 +272,8 @@ void SpriteManager::SetupMode(u32 unk1, u32 mode) {
     }
 }
 
-void SpriteManager::ResetVram(u32 unk1) {
-    if (unk1 != 1) {
+void SpriteManager::ResetVram(u32 doReset) {
+    if (doReset != 1) {
         return;
     }
     GX_DisableBankForBG();
@@ -295,9 +295,9 @@ void SpriteManager::ResetVram(u32 unk1) {
     GX_DisableBankForLCDC();
 }
 
-void SpriteManager::SetupTexAndPltt(u32 unk1, u32 unk2) {
-    SetupTexSlots(unk1, 1);
-    NNS_GfdInitLnkPlttVramManager(unk2, sBuffer_0220e900, 0x800, 1);
+void SpriteManager::SetupTexAndPltt(u32 texSlotCount, u32 plttVramSize) {
+    SetupTexSlots(texSlotCount, 1);
+    NNS_GfdInitLnkPlttVramManager(plttVramSize, sBuffer_0220e900, 0x800, 1);
 }
 
 void SpriteManager::ResetSlots() {

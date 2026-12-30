@@ -66,11 +66,11 @@ void InitFileSystem() {
     MI_CpuFill8(&gAsyncLoad, 0, sizeof(gAsyncLoad));
 }
 
-void *LoadFile(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32 unk6) {
-    void *buffer = (void *) unk2;
-    u32 offset = unk3;
-    u32 size = unk4;
-    u32 mode = unk6;
+void *LoadFile(const char *path, u32 bufferAddress, u32 startOffset, u32 byteCount, u32 *outSize, u32 loadMode) {
+    void *buffer = (void *) bufferAddress;
+    u32 offset = startOffset;
+    u32 size = byteCount;
+    u32 mode = loadMode;
     void *p;
     if (mode == 0) {
         mode = (offset | size) != 0 ? 1 : 2;
@@ -131,12 +131,12 @@ void *LoadFile(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32
     return buffer;
 }
 
-void *LoadFileAsync(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32 unk6) {
-    void *buffer = (void *) unk2;
-    u32 offset = unk3;
-    u32 size = unk4;
+void *LoadFileAsync(const char *path, u32 bufferAddress, u32 startOffset, u32 byteCount, u32 *outSize, u32 loadMode) {
+    void *buffer = (void *) bufferAddress;
+    u32 offset = startOffset;
+    u32 size = byteCount;
     u32 compressed;
-    u32 mode = unk6;
+    u32 mode = loadMode;
     switch (mode) {
         case 2:
             compressed = 1;

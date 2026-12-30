@@ -175,7 +175,7 @@ void BattleAbility::Update() {
                 SpriteManager::Get().sFade[1] = FADE_MODE_DOWN;
             }
             WirelessManager::Get();
-            if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (!IsWirelessMode(&gWirelessStateView.mState)) {
                 break;
             }
             ((u8 *) &gSendMessage)[0] = 0x14;
@@ -206,7 +206,7 @@ void BattleAbility::Update() {
             if (result != 10) {
                 mPickIndex = GetLowByte(result);
                 WirelessManager::Get();
-                if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+                if (IsWirelessMode(&gWirelessStateView.mState)) {
                     ((u8 *) &gSendMessage)[0] = 0x14;
                     ((u8 *) &gSendMessage)[4] = mChoice;
                     ((u8 *) &gSendMessage)[5] = mPickIndex;
@@ -255,7 +255,7 @@ void BattleAbility::Update() {
             mNextScene = 2;
             mState = 0x10;
             WirelessManager::Get();
-            if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (!IsWirelessMode(&gWirelessStateView.mState)) {
                 break;
             }
             ((u8 *) &gSendMessage)[0] = 0x14;

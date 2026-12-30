@@ -1483,7 +1483,7 @@ void ScriptPlayer::RequestFinish() {
 
 void ScriptPlayer::ReleaseModels(u32 releaseAll) {
     for (u8 i = 0; i < 2; i++) {
-        UnkStruct_0205401c *model = mCharacters[i].mCharacter;
+        CharacterPreview *model = mCharacters[i].mCharacter;
         if (model != NULL) {
             model->Release();
             delete model;
@@ -1681,7 +1681,7 @@ void ScriptPlayer::LoadGraphics() {
 }
 
 void ScriptPlayer::SetCharacterVisible(u32 index, u8 visible) {
-    UnkStruct_0205401c *model = mCharacters[index].mCharacter;
+    CharacterPreview *model = mCharacters[index].mCharacter;
     if (model == NULL) {
         return;
     }
@@ -1710,7 +1710,7 @@ void ScriptPlayer::ApplyPendingSwaps() {
 BOOL ScriptPlayer::RequestCharacterAnim(u32 index, s32 value) {
     if (value < 0) {
         SetCharacterVisible(index, 0);
-        UnkStruct_0205401c *model = mCharacters[index].mCharacter;
+        CharacterPreview *model = mCharacters[index].mCharacter;
         if (model != NULL) {
             model->Release();
             delete model;
@@ -1737,7 +1737,7 @@ BOOL ScriptPlayer::RequestCharacterAnim(u32 index, s32 value) {
         ReleaseModel(0);
     }
     SetCharacterVisible(index, 0);
-    UnkStruct_0205401c *model = mCharacters[index].mCharacter;
+    CharacterPreview *model = mCharacters[index].mCharacter;
     if (model != NULL) {
         model->Release();
         delete model;
@@ -1747,7 +1747,7 @@ BOOL ScriptPlayer::RequestCharacterAnim(u32 index, s32 value) {
 }
 
 void ScriptPlayer::CreateNextCharacter(u32 index) {
-    UnkStruct_0205401c *model = mCharacters[index].mNextCharacter;
+    CharacterPreview *model = mCharacters[index].mNextCharacter;
     if (model != NULL) {
         model->Release();
         delete model;
@@ -1756,14 +1756,14 @@ void ScriptPlayer::CreateNextCharacter(u32 index) {
     if (mCharacters[index].mNextCharacterId < 0) {
         return;
     }
-    mCharacters[index].mNextCharacter = new UnkStruct_0205401c();
+    mCharacters[index].mNextCharacter = new CharacterPreview();
     mCharacters[index].mNextCharacter->StartLoad((u8) mCharacters[index].mNextCharacterId, 0, 0, 0);
 }
 
 BOOL ScriptPlayer::LoadCharacter(u32 index, u32 flag) {
     u8 tableIndex;
     s8 characterId;
-    UnkStruct_0205401c **slot;
+    CharacterPreview **slot;
     if (flag) {
         tableIndex = mCharacters[index].mNextAnimTableIndex;
         characterId = mCharacters[index].mNextCharacterId;
@@ -1782,7 +1782,7 @@ BOOL ScriptPlayer::LoadCharacter(u32 index, u32 flag) {
             return FALSE;
         }
     } else {
-        *slot = new UnkStruct_0205401c();
+        *slot = new CharacterPreview();
         u8 id = characterId;
         (*slot)->Create(id, 0, 0, 0);
         u8 a = GetAnimTableValue(id, tableIndex, 0);
@@ -1866,7 +1866,7 @@ void ScriptPlayer::SwapCharacter(u32 index) {
     if (mCharacters[index].mNextCharacter == NULL) {
         return;
     }
-    UnkStruct_0205401c *old = mCharacters[index].mCharacter;
+    CharacterPreview *old = mCharacters[index].mCharacter;
     if (old != NULL) {
         old->Release();
         delete old;
@@ -2031,7 +2031,7 @@ BOOL ScriptPlayer::SetModel(u32 index, s32 value) {
         mModels[index].mModelId = value;
     }
     if (index == 0) {
-        UnkStruct_0205401c *model = mCharacters[1].mCharacter;
+        CharacterPreview *model = mCharacters[1].mCharacter;
         if (model != NULL) {
             model->Release();
             delete model;
@@ -2275,7 +2275,7 @@ BOOL ScriptPlayer::LoadSphere(u32 index, u32 flag) {
         SpriteManager::Get().RestoreSlot(5);
     }
     if (flag) {
-        if (!mSpheres[index].mNextSphere->func_0203d6f0()) {
+        if (!mSpheres[index].mNextSphere->IsReady()) {
             return FALSE;
         }
     } else {
@@ -3360,7 +3360,7 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
             break;
         case 73:
         case 96: {
-            UnkStruct_0205401c *model = mCharacters[idx].mCharacter;
+            CharacterPreview *model = mCharacters[idx].mCharacter;
             if (model != NULL) {
                 model->Release();
                 delete model;
@@ -3377,7 +3377,7 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
         }
         case 75:
         case 98: {
-            UnkStruct_0205401c *model = mCharacters[idx].mNextCharacter;
+            CharacterPreview *model = mCharacters[idx].mNextCharacter;
             if (model != NULL) {
                 model->Release();
                 delete model;
@@ -3779,7 +3779,7 @@ void ScriptPlayer::UpdateWait() {
             if (value == -2) {
                 value = mCharacters[idx].mTargetAnimTableIndex;
                 SetCharacterVisible(idx, 0);
-                UnkStruct_0205401c *model = mCharacters[idx].mCharacter;
+                CharacterPreview *model = mCharacters[idx].mCharacter;
                 if (model != NULL) {
                     model->Release();
                     delete model;

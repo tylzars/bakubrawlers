@@ -9,7 +9,7 @@
 
 class Camera;
 class BattleMapObj;
-class UnkStruct_0205401c;
+class CharacterPreview;
 class ModelLightGroup;
 class ModelInstance;
 
@@ -21,7 +21,7 @@ public:
     /* 10 */ Camera *mSecondCamera;
     /* 14 */ void *mCamFile;
     /* 18 */ BattleMapObj *mMapObj;
-    /* 1c */ UnkStruct_0205401c *mCharacter;
+    /* 1c */ CharacterPreview *mCharacter;
     /* 20 */ ModelLightGroup *mLights;
     /* 24 */ ModelInstance *mActModel;
     /* 28 */ ModelInstance *mFieldopModel;

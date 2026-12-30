@@ -29,7 +29,7 @@ public:
     /* 1b */ u8 mSetNextScene;
     /* 1c */
 
-    BattleCardEffect(u32 charOffset, u32 palette, u32 kind, u32 unk4);
+    BattleCardEffect(u32 charOffset, u32 palette, u32 kind, u32 setNextScene);
     virtual ~BattleCardEffect();
     /* 08 */ virtual void Update();
 

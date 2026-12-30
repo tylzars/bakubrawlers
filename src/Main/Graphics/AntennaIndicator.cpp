@@ -28,12 +28,12 @@ extern const AntennaPos gAntennaPositions[14] = {
     {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2},
 };
 
-AntennaIndicator::AntennaIndicator(u32 unk1) : SceneBase(0x384, 0) {
+AntennaIndicator::AntennaIndicator(u32 layout) : SceneBase(0x384, 0) {
     mFirstCellAnim = NULL;
     mSecondCellAnim = NULL;
-    mLayoutIndex = unk1;
+    mLayoutIndex = layout;
     mSecondVisible = 0;
-    SetupLayout(unk1);
+    SetupLayout(layout);
 }
 
 AntennaIndicator::~AntennaIndicator() {
@@ -62,15 +62,15 @@ void AntennaIndicator::Update() {
         screen = gAntennaLayouts[mLayoutIndex].mScreen;
     }
     WirelessManager::Get();
-    mFirstCellAnim->DrawFrame(screen, data_020c4030.mUnk_24d, gAntennaPositions[mLayoutIndex].mX,
+    mFirstCellAnim->DrawFrame(screen, gWirelessStateView.mLinkLevel, gAntennaPositions[mLayoutIndex].mX,
                               gAntennaPositions[mLayoutIndex].mY, 0);
     if (mSecondVisible) {
         mSecondCellAnim->Draw(screen, gAntennaPositions[mLayoutIndex].mX, gAntennaPositions[mLayoutIndex].mY, 0);
     }
 }
 
-void AntennaIndicator::SetupLayout(u32 unk1) {
-    mLayoutIndex = unk1;
+void AntennaIndicator::SetupLayout(u32 layout) {
+    mLayoutIndex = layout;
     u16 width = 0x80;
     CameraManager &camB = CameraManager::Get();
     CameraManager &camA = CameraManager::Get();
@@ -108,7 +108,7 @@ struct EditedIconLook {
     /* 02 */ u16 mCapPalette : 3;
     /* 02 */ u16 mGlasseHandle : 3;
     /* 02 */ u16 mGlassePalette : 3; // picks the "fr" palette row here
-    /* 02 */ u16 mUnk_02_9 : 3;
+    /* 02 */ u16 mGlasseLensPalette : 3;
     /* 02 */ u16 mUnk_02_12 : 4;
     /* 04 */ u16 mUnk_04;
     /* 06 */ u16 mSkinPalette : 3;
@@ -118,37 +118,37 @@ struct EditedIconLook {
 
 extern "C" void MIi_CpuCopy16(const void *src, void *dst, u32 size);
 extern "C" void MI_CpuCopy8(const void *src, void *dst, u32 size);
-void LoadEditedIconPalette(u8 screen, u32 palette, const EditedIconLook *look, u32 unk4);
+void LoadEditedIconPalette(u8 screen, u32 palette, const EditedIconLook *look, u32 grayscale);
 void CopyNonZeroNibbles(u8 *dst, const u8 *src);
 
-void LoadEditedIcon(u8 screen, u32 offset, u32 palette, const void *lookData, u32 unk5) {
+void LoadEditedIcon(u8 screen, u32 offset, u32 palette, const void *lookData, u32 grayscale) {
     const EditedIconLook *look = (const EditedIconLook *) lookData;
     u8 *file;
     u8 *buffer = (u8 *) OS_Alloc(0x200);
     ChangeDir("/Game/Character/EditedIcon/");
     u32 size;
     file = (u8 *) LoadFile("icon_ch_edit.nce_ncg1D.bin", 0, 0, 0, &size, 0);
-    u8 a = look->mFaceKind;
-    u8 b = look->mHairKind;
-    u8 c = look->mCapHandle;
-    u8 d = look->mGlasseHandle;
-    u8 e = look->mUnk_02_9;
-    MI_CpuCopy8(file + a * 0x200, buffer, 0x200);
-    if (d != 0) {
-        if (e != 0) {
-            CopyNonZeroNibbles(buffer, file + ((d - 1) * 0x200 + 0x2e00));
+    u8 faceKind = look->mFaceKind;
+    u8 hairKind = look->mHairKind;
+    u8 capHandle = look->mCapHandle;
+    u8 glasseHandle = look->mGlasseHandle;
+    u8 lensPalette = look->mGlasseLensPalette;
+    MI_CpuCopy8(file + faceKind * 0x200, buffer, 0x200);
+    if (glasseHandle != 0) {
+        if (lensPalette != 0) {
+            CopyNonZeroNibbles(buffer, file + ((glasseHandle - 1) * 0x200 + 0x2e00));
         }
-        CopyNonZeroNibbles(buffer, file + (d * 0x200 + 0x2400));
+        CopyNonZeroNibbles(buffer, file + (glasseHandle * 0x200 + 0x2400));
     }
-    if (c != 0) {
-        CopyNonZeroNibbles(buffer, file + (c * 0x200 + 0x1800));
+    if (capHandle != 0) {
+        CopyNonZeroNibbles(buffer, file + (capHandle * 0x200 + 0x1800));
     } else {
-        CopyNonZeroNibbles(buffer, file + (b * 0x200 + 0x800));
+        CopyNonZeroNibbles(buffer, file + (hairKind * 0x200 + 0x800));
     }
     DC_FlushRange(buffer, 0x200);
     QueueUpload(screen, UPLOAD_KIND_OBJ, offset, buffer, 0x200, 1);
     OS_Free(file);
-    LoadEditedIconPalette(screen, palette, look, unk5);
+    LoadEditedIconPalette(screen, palette, look, grayscale);
     ChangeDir("/");
 }
 
@@ -171,53 +171,53 @@ void CopyNonZeroNibbles(u8 *dst, const u8 *src) {
     }
 }
 
-void LoadEditedIconPalette(u8 screen, u32 palette, const EditedIconLook *look, u32 unk4) {
-    u32 h;
-    u32 i;
-    u32 d;
-    u32 f;
-    u32 b;
+void LoadEditedIconPalette(u8 screen, u32 palette, const EditedIconLook *look, u32 grayscale) {
+    u32 glassePalette;
+    u32 lensPalette;
+    u32 hairVariant;
+    u32 capPalette;
+    u32 faceVariant;
     u16 *buffer;
     u16 *file;
-    u32 j16;
+    u32 skinRowOffset;
     u32 size;
     u8 pos;
     u16 *extra;
     buffer = (u16 *) OS_Alloc(0x20);
-    j16 = look->mSkinPalette << 4;
-    b = look->mFaceVariant;
-    d = look->mHairVariant;
-    f = look->mCapPalette;
-    i = look->mUnk_02_9;
-    h = look->mGlassePalette;
+    skinRowOffset = look->mSkinPalette << 4;
+    faceVariant = look->mFaceVariant;
+    hairVariant = look->mHairVariant;
+    capPalette = look->mCapPalette;
+    lensPalette = look->mGlasseLensPalette;
+    glassePalette = look->mGlassePalette;
     extra = NULL;
     pos = 1;
     ChangeDir("/Game/Character/EditedIcon/");
-    if (unk4 == 0) {
+    if (grayscale == 0) {
         file = (u16 *) LoadFile("icon_ch_edit_ncl.bin", 0, 0, 0, &size, 0);
         MIi_CpuCopy16(file, buffer, 0x20);
         u16 *p = (u16 *) LoadFile("icon_ch_edit_skin_ncl.bin", 0, 0, 0, &size, 0);
-        MIi_CpuCopy16(&p[pos + j16], &buffer[pos], 6);
+        MIi_CpuCopy16(&p[pos + skinRowOffset], &buffer[pos], 6);
         pos += 3;
         OS_Free(p);
         p = (u16 *) LoadFile("icon_ch_edit_eye_ncl.bin", 0, 0, 0, &size, 0);
-        MIi_CpuCopy16(&p[pos + b * 16], &buffer[pos], 6);
+        MIi_CpuCopy16(&p[pos + faceVariant * 16], &buffer[pos], 6);
         pos += 3;
         OS_Free(p);
         p = (u16 *) LoadFile("icon_ch_edit_hair_ncl.bin", 0, 0, 0, &size, 0);
-        MIi_CpuCopy16(&p[pos + d * 16], &buffer[pos], 6);
+        MIi_CpuCopy16(&p[pos + hairVariant * 16], &buffer[pos], 6);
         pos += 3;
         OS_Free(p);
         p = (u16 *) LoadFile("icon_ch_edit_cap_ncl.bin", 0, 0, 0, &size, 0);
-        MIi_CpuCopy16(&p[pos + f * 16], &buffer[pos], 4);
+        MIi_CpuCopy16(&p[pos + capPalette * 16], &buffer[pos], 4);
         pos += 2;
         OS_Free(p);
         p = (u16 *) LoadFile("icon_ch_edit_fr_ncl.bin", 0, 0, 0, &size, 0);
-        MIi_CpuCopy16(&p[pos + h * 16], &buffer[pos], 4);
+        MIi_CpuCopy16(&p[pos + glassePalette * 16], &buffer[pos], 4);
         pos += 2;
         OS_Free(p);
         extra = (u16 *) LoadFile("icon_ch_edit_len_ncl.bin", 0, 0, 0, &size, 0);
-        MIi_CpuCopy16(&extra[pos + i * 16], &buffer[pos], 2);
+        MIi_CpuCopy16(&extra[pos + lensPalette * 16], &buffer[pos], 2);
     } else {
         file = (u16 *) LoadFile("icon_ch_edit_grayscale_ncl.bin", 0, 0, 0, &size, 0);
         MIi_CpuCopy16(file, buffer, 0x20);

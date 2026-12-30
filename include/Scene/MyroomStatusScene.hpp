@@ -10,7 +10,7 @@ class CellAnimation;
 class ModelInstance;
 class ModelLightGroup;
 class Ranking;
-class UnkStruct_0205401c;
+class CharacterPreview;
 struct MessageFile;
 
 // Status lines: the values PrintLine switches on, each its own text buffer (mTextBuffers[line]). NAME prints
@@ -28,7 +28,7 @@ class MyroomStatusScene : public SceneBase {
 public:
     /* 00 (base) */
     /* 0c */ CellAnimation *mCellAnim;
-    /* 10 */ UnkStruct_0205401c *mModel;
+    /* 10 */ CharacterPreview *mModel;
     /* 14 */ ModelInstance *mMyroombgModel;
     /* 18 */ Camera *mCamera;
     /* 1c */ ModelLightGroup *mLights;

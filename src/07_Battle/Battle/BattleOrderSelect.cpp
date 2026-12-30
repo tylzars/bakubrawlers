@@ -103,7 +103,7 @@ BattleOrderSelect::BattleOrderSelect() : SceneBase(0x3e8, 0) {
         i++;
     } while (i < mCount);
     WirelessManager::Get();
-    if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+    if (IsWirelessMode(&gWirelessStateView.mState)) {
         mNeeded = WirelessManager::Get().GetRecvBlockCount();
     } else {
         mNeeded = 1;
@@ -226,7 +226,7 @@ void BattleOrderSelect::Update() {
 
 BOOL BattleOrderSelect::SetAndCheckMessageType(u32 index) {
     WirelessManager::Get();
-    if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+    if (IsWirelessMode(&gWirelessStateView.mState)) {
         return SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, index) != 0;
     }
     return 1;
@@ -234,7 +234,7 @@ BOOL BattleOrderSelect::SetAndCheckMessageType(u32 index) {
 
 void BattleOrderSelect::WriteTouchMessage() {
     WirelessManager::Get();
-    if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+    if (IsWirelessMode(&gWirelessStateView.mState)) {
         gSendMessage.mType = 10;
         gSendMessage.mTouchDown = TouchManager::Get().mPressed;
         gSendMessage.mTouchX = TouchManager::Get().mX;
@@ -415,7 +415,7 @@ BOOL BattleOrderSelect::UpdateTouchSelection() {
             u8 x;
             u8 y;
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4258)) {
+            if (IsWirelessMode(&gWirelessState)) {
                 BattlePlayer *p = gGameData.mBattlePlayers->mPlayers[i];
                 down = p->mMsg.mTouchDown;
                 x = p->mMsg.mTouchX;

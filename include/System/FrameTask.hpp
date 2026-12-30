@@ -30,8 +30,8 @@ public:
     void Release();
     void Start0(const char *path);
     void Start1(const char *path);
-    void func_02052480();
-    void func_02052494();
+    void Pause1();
+    void Resume1();
     void Stop0();
     void Stop1();
 };
@@ -63,9 +63,9 @@ public:
     void Update();
     void WaitFrame();
     void CloseHandles();
-    void StartChannel(u32 unk1, u32 unk2);
-    void func_0203dd4c(u32 channel);
-    void func_0203dd60(u32 channel);
+    void StartChannel(u32 channel, u32 soundNumber);
+    void PauseChannel(u32 channel);
+    void ResumeChannel(u32 channel);
     void StopChannel(u32 channel); // 0 stops mHandle0; any other channel stops mHandle1
     void StopAllChannels();
     void SetChannelVolume(u32 channel,
@@ -74,4 +74,4 @@ public:
 
 // TRUE while CriHdlGetState of the channel's handle (channel 0: mHandle0, else mHandle1) == 2; every caller waits
 // until it returns FALSE, each after a StopChannel / StopAllChannels / CloseHandles.
-BOOL func_0203dd0c(FrameTask *task, u32 channel);
+BOOL IsChannelBusy(FrameTask *task, u32 channel);

@@ -42,7 +42,7 @@ u16 SaveManager::ComputeCrc(const void *data, u32 size) {
     return crc ^ 0xffff;
 }
 
-u32 SaveManager::GetSlotStatus(u32 unk1) {
+u32 SaveManager::GetSlotStatus(u32 slot) {
     u32 id;
     u32 result = SAVE_STATUS_NO_MAGIC;
     u32 magicA;
@@ -50,8 +50,8 @@ u32 SaveManager::GetSlotStatus(u32 unk1) {
     u8 *base = 0;
     id = (u16) OS_GetLockID();
     CARD_LockBackup(id);
-    CARDi_RequestStreamCommand((u32) (base + (unk1 << 13)), &magicA, 4, 0, 0, 0, 6, 1, 0);
-    BOOL ok = CARDi_RequestStreamCommand((u32) (base + (unk1 << 13) + 0x1000), &magicB, 4, 0, 0, 0, 6, 1, 0);
+    CARDi_RequestStreamCommand((u32) (base + (slot << 13)), &magicA, 4, 0, 0, 0, 6, 1, 0);
+    BOOL ok = CARDi_RequestStreamCommand((u32) (base + (slot << 13) + 0x1000), &magicB, 4, 0, 0, 0, 6, 1, 0);
     CARD_UnlockBackup(id);
     OS_ReleaseLockID(id);
     if (!ok) {
@@ -68,15 +68,15 @@ u32 SaveManager::GetSlotStatus(u32 unk1) {
     return result;
 }
 
-u32 SaveManager::WriteSlotMarker(u32 unk1) {
+u32 SaveManager::WriteSlotMarker(u32 slot) {
     u32 magic = 0x19691015;
     u32 id;
     u32 result = 1; // SAVE_STATUS_ERROR; also the last argument of both calls below
     u8 *base = 0;
     id = (u16) OS_GetLockID();
     CARD_LockBackup(id);
-    if (CARDi_RequestStreamCommand((u32) &magic, base + (unk1 << 13), 4, 0, 0, 0, 8, 10, result)) {
-        if (CARDi_RequestStreamCommand((u32) &magic, base + (unk1 << 13) + 0x1000, 4, 0, 0, 0, 8, 10, result)) {
+    if (CARDi_RequestStreamCommand((u32) &magic, base + (slot << 13), 4, 0, 0, 0, 8, 10, result)) {
+        if (CARDi_RequestStreamCommand((u32) &magic, base + (slot << 13) + 0x1000, 4, 0, 0, 0, 8, 10, result)) {
             result = SAVE_STATUS_OK;
         }
     }
@@ -86,7 +86,7 @@ u32 SaveManager::WriteSlotMarker(u32 unk1) {
 }
 
 // Per-scene work area: the save scenes use the scene context after its SceneInfo as their own work area.
-struct UnkStruct_SaveTask {
+struct SaveTaskWork {
     /* 00 */ PAD(0x00, 0x14);
     /* 14 */ void *mBuffer;
     /* 18 */ u8 *mBase;
@@ -98,7 +98,7 @@ struct UnkStruct_SaveTask {
 };
 
 // One save slot copy (0x1000 bytes): two magic words, the CRC of mData, then the 0xff4 bytes of save data.
-struct UnkStruct_SaveBlock {
+struct SaveBlock {
     /* 00 */ u32 mMagic0;
     /* 04 */ u32 mMagic1;
     /* 08 */ u16 mCrc;
@@ -122,7 +122,7 @@ public:
 };
 
 void SaveWriter::Update() {
-    UnkStruct_SaveTask *task = (UnkStruct_SaveTask *) mContext;
+    SaveTaskWork *task = (SaveTaskWork *) mContext;
     switch (task->mState) {
         case 0: {
             RequestScene(0);
@@ -141,9 +141,9 @@ void SaveWriter::Update() {
             task->mBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, 0x1000);
             MI_CpuCopy8(gSaveData, (u8 *) task->mBuffer + 0xc, 0xff4);
             u16 crc = SaveManager::Get().ComputeCrc((u8 *) task->mBuffer + 0xc, 0xff4);
-            ((UnkStruct_SaveBlock *) task->mBuffer)->mCrc = crc;
-            ((UnkStruct_SaveBlock *) task->mBuffer)->mMagic0 = 0x20071019;
-            ((UnkStruct_SaveBlock *) task->mBuffer)->mMagic1 = 0x19721021;
+            ((SaveBlock *) task->mBuffer)->mCrc = crc;
+            ((SaveBlock *) task->mBuffer)->mMagic0 = 0x20071019;
+            ((SaveBlock *) task->mBuffer)->mMagic1 = 0x19721021;
             task->mLock = OS_GetLockID();
             CARD_LockBackup(task->mLock);
             task->mState++;
@@ -189,7 +189,7 @@ void SaveWriter::Update() {
 }
 
 void SaveReader::Update() {
-    UnkStruct_SaveTask *task = (UnkStruct_SaveTask *) mContext;
+    SaveTaskWork *task = (SaveTaskWork *) mContext;
     switch (task->mState) {
         case 0: {
             u32 status = SaveManager::Get().GetSlotStatus(task->mSlot);
@@ -223,8 +223,8 @@ void SaveReader::Update() {
             task->mResult = CARD_GetResultCode();
             CARD_UnlockBackup(task->mLock);
             OS_ReleaseLockID(task->mLock);
-            UnkStruct_SaveBlock *block;
-            u16 crc = SaveManager::Get().ComputeCrc((block = (UnkStruct_SaveBlock *) task->mBuffer)->mData, 0xff4);
+            SaveBlock *block;
+            u16 crc = SaveManager::Get().ComputeCrc((block = (SaveBlock *) task->mBuffer)->mData, 0xff4);
             if (block->mCrc == crc && block->mMagic1 == 0x19721021 && block->mMagic0 == 0x20071019) {
                 MI_CpuCopy8(block->mData, gSaveData, 0xff4);
                 RequestScene(SAVE_STATUS_OK);

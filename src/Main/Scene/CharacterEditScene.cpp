@@ -229,7 +229,7 @@ CharacterEditScene::CharacterEditScene(u32 fromMyroom) : SceneBase(2, 0) {
 }
 
 CharacterEditScene::~CharacterEditScene() {
-    UnkStruct_0205401c *model = mModel;
+    CharacterPreview *model = mModel;
     if (model != NULL) {
         model->Release();
         delete model;
@@ -1880,14 +1880,14 @@ void CharacterEditScene::Update() {
     if (mRebuildModel != 0) {
         u32 value = ((CharacterModel *) mModel->mCharacter)->GetHeadFrame();
         mRebuildModel = 0;
-        UnkStruct_0205401c *model = mModel;
+        CharacterPreview *model = mModel;
         if (model != NULL) {
             model->Release();
             delete model;
         }
         CharacterLook look;
         StoreLook(&look);
-        mModel = new UnkStruct_0205401c();
+        mModel = new CharacterPreview();
         mModel->Create(0x15, 1, (u32) &look, 0);
         mModel->LoadShadow();
         mModel->mCharacter->mRotY = mModelAngle;
@@ -1942,7 +1942,7 @@ void CharacterEditScene::Update() {
     mWindow1Result = mWindows[1]->Update(1);
     mWindow2Result = mWindows[2]->Update(1);
     Draw();
-    UnkStruct_0205401c_04 *data = mModel->mCharacter;
+    CharacterModelView *data = mModel->mCharacter;
     u16 angle = data->mRotY;
     u16 delta = angle - 0x2cec;
     switch (mRotateState) {
@@ -2136,7 +2136,7 @@ void CharacterEditScene::LoadGraphics() {
     mCutRoomModel = model->CreateInstance(anim);
     mCutRoomModel->StartAnimWithIncrement(0, 1, 0x1000);
     ChangeDir("/");
-    mModel = new UnkStruct_0205401c();
+    mModel = new CharacterPreview();
     mModel->Create(0x15, 1, 0, 0);
     mModel->LoadShadow();
     mModel->mCharacter->mRotY = mModelAngle;
@@ -2912,7 +2912,7 @@ void CharacterEditScene::ApplyCursorItem() {
 void CharacterEditScene::ApplyLookToModel() {
     u8 i = 0;
     do {
-        mModel->mCharacter->mUnk_65[i] = mLists[i].mValues[mLists[i].mIndex];
+        mModel->mCharacter->mLookValues[i] = mLists[i].mValues[mLists[i].mIndex];
         i++;
     } while (i < 16);
     mModel->mCharacter->mAttribute = gSaveData[0].mAttribute;

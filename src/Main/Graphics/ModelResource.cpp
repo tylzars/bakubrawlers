@@ -5,7 +5,7 @@ extern "C" u32 GetStringLength(const char *str);
 extern "C" void MI_CpuCopy8(const void *src, void *dst, u32 size);
 void *operator new[](size_t size);
 
-ModelResource::ModelResource(const char *nsbmd, const char *data, const char *nsbtx, u32 unk4) {
+ModelResource::ModelResource(const char *nsbmd, const char *data, const char *nsbtx, u32 useSetupResFile) {
     mModelFile = NULL;
     mTextureFile = NULL;
     mDataFile = NULL;
@@ -13,7 +13,7 @@ ModelResource::ModelResource(const char *nsbmd, const char *data, const char *ns
     mModel = NULL;
     mAnimData = NULL;
     mRefs = 0;
-    mUnk_1a = unk4;
+    mUseSetupResFile = useSetupResFile;
     if (nsbmd != NULL) {
         u32 len = GetStringLength(nsbmd);
         mModelFile = new char[len + 1];
@@ -23,7 +23,7 @@ ModelResource::ModelResource(const char *nsbmd, const char *data, const char *ns
         u32 len = GetStringLength(nsbtx);
         mTextureFile = new char[len + 1];
         MI_CpuCopy8(nsbtx, mTextureFile, len + 1);
-        mUnk_1a = 0;
+        mUseSetupResFile = 0;
     }
     if (data != NULL) {
         u32 len = GetStringLength(data);
@@ -53,7 +53,7 @@ u16 ModelResource::AddRef(u8 freeTexture) {
             mAnimData = new ModelAnimData(mDataFile);
         }
         if (mModelFile != NULL) {
-            if (mUnk_1a != 0) {
+            if (mUseSetupResFile != 0) {
                 NitroModel *model = new NitroModel;
                 mModel = model;
                 model->LoadAndSetupResFile(mModelFile);

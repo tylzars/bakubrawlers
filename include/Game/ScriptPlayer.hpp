@@ -12,7 +12,7 @@ class ModelInstance;
 class ModelLightGroup;
 class StorytalkWindow;
 class Camera;
-class UnkStruct_0205401c;
+class CharacterPreview;
 class BakuganModel;
 class TextureFile;
 
@@ -185,8 +185,8 @@ struct ScriptCharacter {
     /* 1e */ s16 mRotFrom[3];
     /* 24 */ s16 mRotTo[3];
     /* 2a */ PAD(0x2a, 0x2c);
-    /* 2c */ UnkStruct_0205401c *mCharacter;
-    /* 30 */ UnkStruct_0205401c *mNextCharacter;
+    /* 2c */ CharacterPreview *mCharacter;
+    /* 30 */ CharacterPreview *mNextCharacter;
     /* 34 */ s16 mOffsetY;
     /* 36 */ s8 mCharacterId; // -1 = none
     /* 37 */ s8 mNextCharacterId;
@@ -342,7 +342,7 @@ public:
     u8 GetSphereVariant(u32 index);
     BOOL LoadModel(u32 index);
     BOOL LoadNextModelFiles(u32 index); // staged
-    BOOL LoadSphere(u32 index, u32 flag); // flag 1 loads nothing and is TRUE at once (func_0203d6f0)
+    BOOL LoadSphere(u32 index, u32 flag); // flag 1 loads nothing and is TRUE at once (IsReady)
     void ResetSphereParams(u32 index); // with mUnk_36 set also restarts the sphere's animation
     void ApplySphereRotation(u32 index);
     void ApplyFov(); // only mFov[0]

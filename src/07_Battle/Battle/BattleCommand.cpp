@@ -1000,9 +1000,9 @@ void BattleCommand::Update() {
             return;
         case 29:
             gSendMessage.mType = 7;
-            gSendMessage.mUnk_04 = mPickIndex;
-            gSendMessage.mUnk_08 = mCursorX;
-            gSendMessage.mUnk_09 = mCursorY;
+            gSendMessage.mValue = mPickIndex;
+            gSendMessage.mMarkerCellXOrPushZ = mCursorX;
+            gSendMessage.mMarkerCellY = mCursorY;
             mState++;
             Draw();
             DrawCellHighlights();
@@ -1367,7 +1367,7 @@ void BattleCommand::Update() {
                 case 2:
                     if (gGameData.mWireless != 0) {
                         WirelessManager::Get();
-                        data_020c4030.mUnk_22a = WM_CALL_FAILED;
+                        gWirelessStateView.mCallStatus = WM_CALL_FAILED;
                         mState++;
                         return;
                     }

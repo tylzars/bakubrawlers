@@ -30,16 +30,17 @@ struct SpriteScreen {
     /* 408 */
 
     SpriteScreen();
-    void SetBgIndex(u32 unk1); // set mBgIndex
+    void SetBgIndex(u32 bgIndex); // set mBgIndex
     void FlushOam();         // upload the OAM copy and reset it
     void ResetOam();         // reset the OAM copy
-    u32 LoadCharacters(const char *path, u32 offset, u32 unk3);
-    u32 LoadPalette(const char *path, u32 offset, u32 unk3);
-    void LoadExtPalette(const char *path, u32 unk2, u32 unk3); // palette load variant
+    u32 LoadCharacters(const char *path, u32 offset, u32 uploadSize);
+    u32 LoadPalette(const char *path, u32 offset, u32 uploadSize);
+    void LoadExtPalette(const char *path, u32 offset, u32 uploadSize); // palette load variant
     void *DownsampleCharacters(u8 *data); // pixel (2a, 2b) to (a, b): half-size copy in a new 0x1000 buffer; frees data
-    u32 GetCharBase(u32 unk1);
-    void SetObjVramMode(s32 unk1);
-    void AddOam(void *buffer, u8 count, s16 unk3, s16 unk4, u32 unk5, u32 unk6, u32 unk7, u32 unk8);
+    u32 GetCharBase(u32 offset);
+    void SetObjVramMode(s32 mode);
+    void AddOam(void *buffer, u8 count, s16 baseX, s16 baseY, u32 priorityArg, u32 tileBaseArg, u32 paletteBaseArg,
+                u32 transformArg);
 };
 
 // One of the eight slots at SpriteManager+0x828 (copied by SetSlot, set up by SaveTexSlotRanges).
@@ -81,14 +82,14 @@ public:
     }
 
     void ResetSlots(); // ResetTexSlots (resets the five live texture slots), then clears the eight mSlotUsed
-    void SetupMode(u32 unk1, u32 unk2);
+    void SetupMode(u32 resetVram, u32 mode);
     void EndFrame(); // end of frame: flush the OAM copies, queue the per-frame callback EndFrameCallback
     void Init();
     // SubBG 4 + SubOBJ 8 (modes 3 / 5 / 6 / 7) or BG 2 (mode 9) again; CameraManager::UpdateMode calls it before its
     // bank switches
-    void func_02026d90();
-    void ResetVram(u32 unk1);
-    void SetupTexAndPltt(u32 unk1, u32 unk2);
+    void RestoreVramBanks();
+    void ResetVram(u32 doReset);
+    void SetupTexAndPltt(u32 texSlotCount, u32 plttVramSize);
     void Init3D();
     void SaveSlot(s32 index);
     void RestoreSlot(s32 index); // nothing unless mSlotUsed[index]; no bound check

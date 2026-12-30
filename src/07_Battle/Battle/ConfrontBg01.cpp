@@ -101,7 +101,7 @@ u8 ConfrontBg01::UpdateTouch(int pushBelowHalf) {
             mSoundTimer = 10;
             if (mSoundPitch < 0x200) {
                 mSoundPitch += 2;
-                func_020247fc(&SoundManager::Get(), mSoundPitch);
+                SetSeqArcPitch(&SoundManager::Get(), mSoundPitch);
             }
             mBlend->RaiseLevel();
             hit = mBlend->mLevel * 100 / 40;

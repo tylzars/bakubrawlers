@@ -195,7 +195,7 @@ void BattleMarkerSetupScene::Update() {
         }
         case 6:
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (IsWirelessMode(&gWirelessStateView.mState)) {
                 if (!SetMessageType0x19AndCheckAny(gGameData.mBattlePlayers, 1)) {
                     return;
                 }
@@ -306,7 +306,7 @@ void BattleMarkerSetupScene::Update() {
             mSlot = GetLowByte(v);
             mState++;
             WirelessManager::Get();
-            if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (!IsWirelessMode(&gWirelessStateView.mState)) {
                 return;
             }
             mUnion = new BattleUnionAbility(4, 0x1a000, 0xc);
@@ -363,13 +363,13 @@ void BattleMarkerSetupScene::Update() {
                 return;
             }
             WirelessManager::Get();
-            if (IsWirelessMode(&data_020c4030.mUnk_228)) {
-                gSendMessage.mUnk_04 = mSlot;
+            if (IsWirelessMode(&gWirelessStateView.mState)) {
+                gSendMessage.mValue = mSlot;
                 if (SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 7)) {
                     mState = 0x12;
                 }
             } else {
-                gSendMessage.mUnk_04 = mSlot;
+                gSendMessage.mValue = mSlot;
                 mState = 0x12;
             }
             return;

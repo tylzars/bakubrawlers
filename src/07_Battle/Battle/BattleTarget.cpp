@@ -496,7 +496,7 @@ void BattleTarget::Update() {
                     SoundManager::Get().StartSeqArc(0x59);
                 }
                 WirelessManager::Get();
-                if (IsWirelessMode(&data_020c4030.mUnk_228)) {
+                if (IsWirelessMode(&gWirelessStateView.mState)) {
                     if (mPlayer == gGameData.mBattlePlayers->mLocalPlayer) {
                         if (TouchManager::Get().mPressed) {
                             mState++;

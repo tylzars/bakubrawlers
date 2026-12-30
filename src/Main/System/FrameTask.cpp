@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 
-extern "C" void func_0205253c();
+extern "C" void CriVBlankTick();
 extern "C" int CriHdlGetState(void *handle);
 
 struct GameData {
@@ -35,27 +35,28 @@ void FrameTask::WaitFrame() {
 }
 
 void FrameTask::Run() {
-    func_0205253c();
+    CriVBlankTick();
 }
 
 void FrameTask::CloseHandles() {
     Release();
 }
 
-void FrameTask::StartChannel(u32 unk1, u32 unk2) {
+void FrameTask::StartChannel(u32 channel, u32 soundNumber) {
     char path[0x80];
-    if (unk1 >= 3) {
+    if (channel >= 3) {
         return;
     }
     u8 variant = 0;
-    if (unk1 == 1) {
+    if (channel == 1) {
         variant = gGameData.mLanguage;
     }
     static u16 sNumberBase[4] = {0, 0xa8, 0x1b, 0};
     static const char *sDirectory[3] = {"bgm", "vo", "se"};
     static const char *sExtension[3] = {"adx", "ahx", "ahx"};
-    sprintf(path, gChannelPathFormat, sDirectory[unk1], unk2 - sNumberBase[unk1], variant, sExtension[unk1]);
-    switch (unk1) {
+    sprintf(path, gChannelPathFormat, sDirectory[channel], soundNumber - sNumberBase[channel], variant,
+            sExtension[channel]);
+    switch (channel) {
         case 0:
             Start0(path);
             break;
@@ -66,12 +67,12 @@ void FrameTask::StartChannel(u32 unk1, u32 unk2) {
             Start1(path);
             break;
     }
-    SetChannelVolume(unk1, 4);
+    SetChannelVolume(channel, 4);
 }
 
 extern const float gVolumeScales[10] = {0.0f, 0.1f, 0.3f, 0.5f, 0.7f, 0.8f, 0.85f, 0.9f, 0.95f, 1.0f};
 
-BOOL func_0203dd0c(FrameTask *task, u32 channel) {
+BOOL IsChannelBusy(FrameTask *task, u32 channel) {
     if (channel == 0) {
         if (CriHdlGetState(task->mHandle0) == 2) {
             return TRUE;
@@ -84,15 +85,15 @@ BOOL func_0203dd0c(FrameTask *task, u32 channel) {
     return FALSE;
 }
 
-void FrameTask::func_0203dd4c(u32 channel) {
+void FrameTask::PauseChannel(u32 channel) {
     if (channel == 1) {
-        func_02052480();
+        Pause1();
     }
 }
 
-void FrameTask::func_0203dd60(u32 channel) {
+void FrameTask::ResumeChannel(u32 channel) {
     if (channel == 1) {
-        func_02052494();
+        Resume1();
     }
 }
 

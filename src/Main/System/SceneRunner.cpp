@@ -122,7 +122,7 @@ SceneRunner::SceneRunner() : SceneBase(0, 3) {
     mOverlayState = 0;
 }
 
-// The game heap block is re-added unless WirelessManager::func_0202f238() is non-zero.
+// The game heap block is re-added unless WirelessManager::GetResumeNeededMask() is non-zero.
 void SceneRunner::SwitchToScene(s32 scene) {
     FrameTask::Get().StopAllChannels();
     if ((scene < 1) | (scene >= 14)) {
@@ -134,7 +134,7 @@ void SceneRunner::SwitchToScene(s32 scene) {
     SceneManager::Get().DeleteLayer();
     SceneManager::Get().Reset();
     TextManager::Get().mUse4bppFont = 0;
-    if (!WirelessManager::Get().func_0202f238()) {
+    if (!WirelessManager::Get().GetResumeNeededMask()) {
         FrameTask::Get().CloseHandles();
         AddGameHeapBlock();
         FrameTask::Get().OpenHandles();
@@ -233,7 +233,7 @@ void SceneRunner::Update() {
             context->mState = 15;
             break;
         case 15:
-            if (func_0203dd0c(&FrameTask::Get(), 0)) {
+            if (IsChannelBusy(&FrameTask::Get(), 0)) {
                 return;
             }
             SwitchToScene(mNextScene);

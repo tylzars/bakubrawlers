@@ -221,7 +221,7 @@ u8 ConfrontBg05::UpdateTouch(int pushBelowHalf) {
     }
     if (mSoundPitch < 0x200) {
         mSoundPitch += 2;
-        func_020247fc(&SoundManager::Get(), mSoundPitch);
+        SetSeqArcPitch(&SoundManager::Get(), mSoundPitch);
     }
     mBlend->RaiseLevel();
     return hit;

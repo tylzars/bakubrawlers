@@ -21,9 +21,9 @@ extern "C" void CriHdlSetVolumeFloat(void *handle, float volume);
 extern "C" void CriGlobWaitVBlank();
 extern "C" void OS_WaitVBlankIntr();
 extern "C" void CriGlobExecVBlank();
-extern const u8 data_0209e538[];
+extern const u8 gCriChannelIds[];
 
-const u8 data_0209e538[4] = {0, 1, 2, 0};
+const u8 gCriChannelIds[4] = {0, 1, 2, 0};
 
 TaskBase::TaskBase() {
     mHandle0 = 0;
@@ -37,7 +37,7 @@ TaskBase::~TaskBase() {}
 
 static void *CriAlloc(u32 size);
 static void CriFree(void *ptr);
-static void func_02052518(void *unused);
+static void CriErrorCallback(void *unused);
 
 void TaskBase::Init() {
     CriMemConfig config;
@@ -46,7 +46,7 @@ void TaskBase::Init() {
     }
     config.mAlloc = CriAlloc;
     config.mFree = CriFree;
-    CriGlobInitWithThreads(&config, 3, data_0209e538, func_02052518);
+    CriGlobInitWithThreads(&config, 3, gCriChannelIds, CriErrorCallback);
     mHandle0 = CriHdlAlloc(&config, 2, 0);
     mHandle1 = CriHdlAlloc(&config, 1, 0);
     CriHdlSetFadeTime(mHandle1, 0, 0);
@@ -81,11 +81,11 @@ void TaskBase::Start1(const char *path) {
     CriHdlStart(mHandle1, path);
 }
 
-void TaskBase::func_02052480() {
+void TaskBase::Pause1() {
     CriHdlPause(mHandle1, 1);
 }
 
-void TaskBase::func_02052494() {
+void TaskBase::Resume1() {
     CriHdlPause(mHandle1, 0);
 }
 
@@ -113,7 +113,7 @@ static void CriFree(void *ptr) {
     OS_Free(ptr);
 }
 
-static void func_02052518(void *unused) {}
+static void CriErrorCallback(void *unused) {}
 
 void TaskBase::Wait() {
     if (mInitialized != 0) {
@@ -123,6 +123,6 @@ void TaskBase::Wait() {
     }
 }
 
-extern "C" void func_0205253c() {
+extern "C" void CriVBlankTick() {
     CriGlobExecVBlank();
 }

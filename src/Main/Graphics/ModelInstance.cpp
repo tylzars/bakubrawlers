@@ -67,9 +67,9 @@ void ModelInstance::SetAnim(ModelAnim *anim) {
     mAnim = anim;
 }
 
-void ModelInstance::StartAnim(u32 a, u32 b) {
+void ModelInstance::StartAnim(u32 animSet, u32 loop) {
     DetachAllAnims();
-    mAnim->SelectSet(a);
+    mAnim->SelectSet(animSet);
     mAnim->ResetFrames();
     for (u8 i = 0; i < 5; i++) {
         NNSG3dAnmObj *obj = mAnim->GetAnimObj(i);
@@ -77,13 +77,13 @@ void ModelInstance::StartAnim(u32 a, u32 b) {
             AddAnmObjToRenderObj(mRenderObj, obj);
         }
     }
-    mAnim->mLoop = b;
+    mAnim->mLoop = loop;
     mAnimStarted = 1;
 }
 
-void ModelInstance::StartAnimWithIncrement(u32 a, u32 b, fx32 c) {
-    StartAnim(a, b);
-    mAnim->mFramePerFrame = c;
+void ModelInstance::StartAnimWithIncrement(u32 animSet, u32 loop, fx32 framePerFrame) {
+    StartAnim(animSet, loop);
+    mAnim->mFramePerFrame = framePerFrame;
 }
 
 void ModelInstance::SetAnimFrame(s32 frame) {

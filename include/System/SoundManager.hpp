@@ -5,8 +5,8 @@
 
 // One entry of a sound table: two ids, negative when unused.
 struct SoundEntry {
-    /* 0 */ s16 mUnk_00; // mSeqTable: the group NNS_SndArcLoadGroup loads; mSeqArcTable: first id of the pair
-    /* 2 */ s16 mUnk_02; // mSeqTable: the id NNS_SndArcPlayerStartSeq starts; mSeqArcTable: second id of the pair
+    /* 0 */ s16 mGroupOrSeqArcId; // mSeqTable: the group NNS_SndArcLoadGroup loads; mSeqArcTable: first id of the pair
+    /* 2 */ s16 mSeqId; // mSeqTable: the id NNS_SndArcPlayerStartSeq starts; mSeqArcTable: second id of the pair
     /* 4 */
 };
 
@@ -41,20 +41,20 @@ public:
     void Init();
     void Update();
     void RestoreHeapState(); // NNS_SndHeapLoadState(mHeap, 1); also sets mSeqIndex = -1
-    void func_020245c4(u32 unk1);
-    void LoadAndStartSeq(u32 unk1); // each step is skipped for a negative id or when unk1 is already mSeqIndex
-    void LoadSeqGroup(
-        u32 unk1); // NNS_SndArcLoadGroup(mSeqTable[unk1].mUnk_00); skipped when that is < 0 or unk1 is mSeqIndex
-    void StartSeq(u32 unk1);
+    void SetVolume(u32 volume);
+    void LoadAndStartSeq(u32 seqIndex); // each step is skipped for a negative id or when seqIndex is already mSeqIndex
+    void LoadSeqGroup(u32 seqIndex); // NNS_SndArcLoadGroup(mSeqTable[seqIndex].mGroupOrSeqArcId); skipped when that is
+                                     // < 0 or seqIndex is mSeqIndex
+    void StartSeq(u32 seqIndex);
     void StopSeq(u32 fadeFrames);
-    void SetSeqVolume(s32 unk1);
-    void LoadSoundGroup(u32 unk1); // SetArcReadChunk(0x8000), then NNS_SndArcLoadGroup(unk1, mHeap)
-    void StartSeqArc(u32 unk1);
-    void StopSeqArcPlayerSounds(u32 unk1);
-    void SetSeqArcVolume(s32 unk1);
+    void SetSeqVolume(s32 volume);
+    void LoadSoundGroup(u32 groupId); // SetArcReadChunk(0x8000), then NNS_SndArcLoadGroup(groupId, mHeap)
+    void StartSeqArc(u32 seqArcIndex);
+    void StopSeqArcPlayerSounds(u32 fadeFrames);
+    void SetSeqArcVolume(s32 volume);
 };
 
 // Sound helpers with C linkage that take the manager explicitly.
-extern "C" void StopSeqArc(SoundManager *manager, u32 unk1, u32 unk2);
-extern "C" int CountSeqArcSounds(SoundManager *manager, u32 unk1);
-extern "C" void func_020247fc(SoundManager *manager, s16 unk1);
+extern "C" void StopSeqArc(SoundManager *manager, u32 seqArcIndex, u32 fadeFrames);
+extern "C" int CountSeqArcSounds(SoundManager *manager, u32 seqArcIndex);
+extern "C" void SetSeqArcPitch(SoundManager *manager, s16 pitch);

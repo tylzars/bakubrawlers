@@ -15,7 +15,7 @@ public:
     /* 11 */ PAD(0x11, 0x14);
     /* 14 */
 
-    MovieScene(void *video, u32 unk2);
+    MovieScene(void *video, u32 audioGroupIndex);
     virtual ~MovieScene();
     virtual void Update();
 };

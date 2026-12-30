@@ -34,7 +34,7 @@ extern "C" u32 WM_End(void *callback);
 struct WmScanParam {
     /* 00 */ WmEntry *mBuffer;
     /* 04 */ u16 mChannel;
-    /* 06 */ u16 mUnk_06;
+    /* 06 */ u16 mScanPeriod;
     /* 08 */ u8 mBssid[6];
     /* 0e */
 };
@@ -45,13 +45,13 @@ struct WmParentParam {
     /* 04 */ u16 mParentDataSize;
     /* 06 */ u16 mUnk_06;
     /* 08 */ u32 mGameId;
-    /* 0c */ u16 mUnk_0c;
+    /* 0c */ u16 mTgid;
     /* 0e */ u16 mUnk_0e;
     /* 10 */ u16 mMaxJoinedCount;
     /* 12 */ u16 mUnk_12;
     /* 14 */ u16 mUnk_14;
     /* 16 */ u16 mUnk_16;
-    /* 18 */ u16 mUnk_18;
+    /* 18 */ u16 mBeaconPeriod;
     /* 1a */ PAD(0x1a, 0x30);
     /* 30 */ u16 mUnk_30;
     /* 32 */ u16 mChannel;
@@ -85,9 +85,9 @@ static u32 sSendMessage[4] ALIGN32; // the message being sent; only the first wo
 
 static u8 sSendBlock[0x20] ALIGN32;
 static u8 sParentParam[0x40] ALIGN32;
-static u8 data_0220f700[0xa0] ALIGN32;
+static u8 sMpSendBuffer[0xa0] ALIGN32;
 static u8 sEntryBuffer[0xc0] ALIGN32;
-static u8 data_0220f860[0x1c0] ALIGN32;
+static u8 sMpRecvBuffer[0x1c0] ALIGN32;
 static u8 sRecvBlocks[0x200] ALIGN32;
 static u8 sExchangeBuffer[0x820] ALIGN32;
 // The wireless library's work buffer (func_02010674 -> WM_Init), cleared as a whole by
@@ -99,34 +99,34 @@ static u8 sWmWork[0xf00] ALIGN32;
 // callbacks defined below
 void RecvCallback(WmCallbackArg *arg);
 void StartCallback(WmCallbackArg *arg);
-void func_0202dd60(WmCallbackArg *arg);
+void ResetCallback(WmCallbackArg *arg);
 void StopCallback(WmCallbackArg *arg);
 void ParentParamCallback(WmCallbackArg *arg);
 void ParentEventCallback(WmCallbackArg *arg);
 void ScanCallback(WmCallbackArg *arg);
 void TestChannelCallback(WmCallbackArg *arg);
 void SendCallback(WmCallbackArg *arg);
-void func_0202e288(WmCallbackArg *arg);
+void StartMPCallback(WmCallbackArg *arg);
 void JoinCallback(WmCallbackArg *arg);
-void func_0202e478(WmCallbackArg *arg);
-void func_0202e4e8(WmCallbackArg *arg);
+void SetJoinAllowedCallback(WmCallbackArg *arg);
+void SetPausedCallback(WmCallbackArg *arg);
 
 void RecvCallback(WmCallbackArg *arg) {
     WirelessManager &mgr = WirelessManager::Get();
     if (arg->mResult != 0) {
         return;
     }
-    switch (arg->mUnk_04) {
+    switch (arg->mMpStateCode) {
         case 0x15:
-            if (arg->mUnk_10 == 4) {
-                u8 *p = arg->mUnk_0c;
+            if (arg->mDataSizeOrConnectArg == 4) {
+                u8 *p = arg->mData;
                 u32 cmd = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
                 switch (cmd) {
                     case 0:
                         if (mgr.mState == 6) {
-                            u32 v = mgr.mUnk_124f | (1 << arg->mUnk_12);
-                            mgr.mUnk_124f = v;
-                            if (mgr.mUnk_1230 == (u8) ((v & 0xff) & mgr.mUnk_1230)) {
+                            u32 v = mgr.mResumeReadyMask | (1 << arg->mSenderIndex);
+                            mgr.mResumeReadyMask = v;
+                            if (mgr.mResumeNeededMask == (u8) ((v & 0xff) & mgr.mResumeNeededMask)) {
                                 mgr.SetPausedAndSend(0);
                             }
                         } else {
@@ -136,20 +136,20 @@ void RecvCallback(WmCallbackArg *arg) {
                     case 1:
                         if (mgr.mState == 6) {
                             mgr.SetPausedAndSend(1);
-                            mgr.mUnk_124f = 1;
+                            mgr.mResumeReadyMask = 1;
                         } else {
                             mgr.SetPaused(1);
                         }
                         break;
                     case 2:
-                        mgr.mUnk_1230 |= 1 << arg->mUnk_12;
+                        mgr.mResumeNeededMask |= 1 << arg->mSenderIndex;
                         break;
                     case 3:
-                        mgr.func_0202ed28();
+                        mgr.OnCommand3();
                         break;
                 }
             } else {
-                MI_CpuCopy8(arg->mUnk_0c, &sRecvQueue[mgr.mRecvWriteIndex], 4);
+                MI_CpuCopy8(arg->mData, &sRecvQueue[mgr.mRecvWriteIndex], 4);
                 mgr.mRecvWriteIndex = (mgr.mRecvWriteIndex + 1) % 4;
             }
             break;
@@ -170,7 +170,7 @@ void StartCallback(WmCallbackArg *arg) {
     mgr.mCallStatus = WM_CALL_FAILED;
 }
 
-void func_0202dd60(WmCallbackArg *arg) {
+void ResetCallback(WmCallbackArg *arg) {
     WirelessManager &mgr = WirelessManager::Get();
     if (arg->mResult == 0) {
         mgr.mCallStatus = WM_CALL_DONE;
@@ -202,9 +202,9 @@ void ParentParamCallback(WmCallbackArg *arg) {
 void ParentEventCallback(WmCallbackArg *arg) {
     WirelessManager &mgr = WirelessManager::Get();
     if (arg->mResult == 0) {
-        switch (arg->mUnk_08) {
+        switch (arg->mStateCodeOrChannel) {
             case 0:
-                mgr.func_0202ea34();
+                mgr.RequestStartMP();
                 break;
             case 2:
                 break;
@@ -213,22 +213,22 @@ void ParentEventCallback(WmCallbackArg *arg) {
                 mgr.mCallStatus = 2;
                 mgr.mJoinedCount++;
                 if (mgr.mJoinedCount >= mgr.mMaxJoinedCount) {
-                    mgr.func_0202ec74(0);
+                    mgr.SetJoinAllowed(0);
                 }
                 if (mgr.mParentCallback != 0) {
-                    ((void (*)(u8, void *)) mgr.mParentCallback)(arg->mUnk_10, arg->mUnk_14);
+                    ((void (*)(u8, void *)) mgr.mParentCallback)(arg->mDataSizeOrConnectArg, arg->mJoinData);
                 }
-                if (mgr.mUnk_1230 != 0) {
-                    mgr.func_0202ed00();
+                if (mgr.mResumeNeededMask != 0) {
+                    mgr.SendResumeNeededCommand();
                 }
                 break;
             }
             case 9:
-                if (mgr.mUnk_1250 == 1) {
+                if (mgr.mJoiningOpen == 1) {
                     if (mgr.mJoinedCount != 0) {
                         mgr.mJoinedCount--;
                     }
-                    mgr.func_0202ec74(1);
+                    mgr.SetJoinAllowed(1);
                 } else {
                     mgr.mCallStatus = WM_CALL_FAILED;
                 }
@@ -245,11 +245,11 @@ void ParentEventCallback(WmCallbackArg *arg) {
 void ScanCallback(WmCallbackArg *arg) {
     WirelessManager &mgr = WirelessManager::Get();
     if (arg->mResult == 0) {
-        switch (arg->mUnk_08) {
+        switch (arg->mStateCodeOrChannel) {
             case 5:
                 DC_InvalidateRange(sEntryBuffer, 0xc0);
                 if ((SCAN_ENTRY->mUnk_4b & 3) == 1) {
-                    bool big = SCAN_ENTRY->mUnk_3c >= 8;
+                    bool big = SCAN_ENTRY->mGameInfoSize >= 8;
                     bool equal = SCAN_ENTRY->mGameId == sDefaultParentParam.mGameId;
                     if (big & equal) {
                         mgr.StoreScanResult();
@@ -276,10 +276,10 @@ void TestChannelCallback(WmCallbackArg *arg) {
         mgr.mCallStatus = WM_CALL_FAILED;
         return;
     }
-    u16 a = arg->mUnk_0a;
+    u16 a = arg->mTestResultOrBlockIndex;
     if (mgr.mMinTestResult >= a) {
         mgr.mMinTestResult = a;
-        mgr.mParentChannel = arg->mUnk_08;
+        mgr.mParentChannel = arg->mStateCodeOrChannel;
     }
     mgr.TestNextChannel();
 }
@@ -289,10 +289,10 @@ void SendCallback(WmCallbackArg *arg) {
     mgr.mSendIdle = 1;
 }
 
-void func_0202e288(WmCallbackArg *arg) {
+void StartMPCallback(WmCallbackArg *arg) {
     WirelessManager &mgr = WirelessManager::Get();
     if (arg->mResult == 0) {
-        switch (arg->mUnk_04) {
+        switch (arg->mMpStateCode) {
             case 0xa:
                 mgr.StartExchange();
                 mgr.mSendIdle = 1;
@@ -322,15 +322,15 @@ void func_0202e288(WmCallbackArg *arg) {
 void JoinCallback(WmCallbackArg *arg) {
     WirelessManager &mgr = WirelessManager::Get();
     if (arg->mResult == 0) {
-        switch (arg->mUnk_08) {
+        switch (arg->mStateCodeOrChannel) {
             case 0:
             case 1:
             case 2:
                 break;
             case 7: {
-                mgr.mSendBlockIndex = arg->mUnk_0a;
+                mgr.mSendBlockIndex = arg->mTestResultOrBlockIndex;
                 if (mgr.mCallStatus != WM_CALL_JOINED) {
-                    mgr.func_0202ea34();
+                    mgr.RequestStartMP();
                 }
                 break;
             }
@@ -346,14 +346,14 @@ void JoinCallback(WmCallbackArg *arg) {
     }
 }
 
-void func_0202e478(WmCallbackArg *arg) {
+void SetJoinAllowedCallback(WmCallbackArg *arg) {
     WirelessManager &mgr = WirelessManager::Get();
     if (arg->mResult != 0) {
         mgr.mCallStatus = WM_CALL_FAILED;
     }
 }
 
-void func_0202e4e8(WmCallbackArg *arg) {} // empty: the callback SetPaused passes to func_02010cf8
+void SetPausedCallback(WmCallbackArg *arg) {} // empty: the callback SetPaused passes to func_02010cf8
 
 void WirelessManager::RequestStart() {
     func_02010674(sWmWork, (void *) StartCallback, 2);
@@ -366,13 +366,13 @@ void WirelessManager::RequestStop() {
     WM_End((void *) StopCallback);
 }
 
-void WirelessManager::func_0202e544() {
+void WirelessManager::RequestReset() {
     mCallStatus = WM_CALL_PENDING;
     if (mExchangeStarted != 0) {
         WM_EndDataSharing(sExchangeBuffer);
         mExchangeStarted = 0;
     }
-    if (WM_Reset((void *) func_0202dd60) != 2) {
+    if (WM_Reset((void *) ResetCallback) != 2) {
         mCallStatus = WM_CALL_FAILED;
     }
 }
@@ -380,9 +380,9 @@ void WirelessManager::func_0202e544() {
 void WirelessManager::RequestParent() {
     MIi_CpuCopy32(&sDefaultParentParam, sParentParam, 0x40);
     PARENT_PARAM->mMaxJoinedCount = mMaxJoinedCount;
-    PARENT_PARAM->mUnk_0c = WM_GetNextTgid();
+    PARENT_PARAM->mTgid = WM_GetNextTgid();
     PARENT_PARAM->mChannel = mParentChannel;
-    PARENT_PARAM->mUnk_18 = WM_GetDispersionBeaconPeriod();
+    PARENT_PARAM->mBeaconPeriod = WM_GetDispersionBeaconPeriod();
     mJoinedCount = 0;
     WM_SetParentParameter((void *) ParentParamCallback, sParentParam);
     mCallStatus = WM_CALL_PENDING;
@@ -424,7 +424,7 @@ void WirelessManager::StartChannelTest() {
 void WirelessManager::SetupScanParam() {
     sScanParam.mBuffer = SCAN_ENTRY;
     sScanParam.mChannel = sDefaultParentParam.mChannel;
-    sScanParam.mUnk_06 = WM_GetDispersionScanPeriod();
+    sScanParam.mScanPeriod = WM_GetDispersionScanPeriod();
     sScanParam.mBssid[0] = 0xff;
     sScanParam.mBssid[1] = 0xff;
     sScanParam.mBssid[2] = 0xff;
@@ -462,8 +462,8 @@ void WirelessManager::RequestScan() {
     }
 }
 
-void WirelessManager::Join(u32 unk1) {
-    MI_CpuCopy8(&mScanSnapshot[unk1], sEntryBuffer, 0xc0);
+void WirelessManager::Join(u32 index) {
+    MI_CpuCopy8(&mScanSnapshot[index], sEntryBuffer, 0xc0);
     if (WM_StartConnectEx((void *) JoinCallback, sEntryBuffer, mJoinData, 1, 0) != 2) {
         mCallStatus = WM_CALL_FAILED;
     } else {
@@ -537,8 +537,8 @@ void WirelessManager::SetRecvCallback() {
     WM_SetPortCallback(0xc, (void *) RecvCallback, 0);
 }
 
-void WirelessManager::func_0202ea34() {
-    WM_StartMP((void *) func_0202e288, data_0220f860, 0x1c0, data_0220f700, 0xa0, 1);
+void WirelessManager::RequestStartMP() {
+    WM_StartMP((void *) StartMPCallback, sMpRecvBuffer, 0x1c0, sMpSendBuffer, 0xa0, 1);
     mCallStatus = WM_CALL_PENDING;
 }
 
@@ -554,8 +554,8 @@ void WirelessManager::SendNext() {
     mSendReadIndex = (mSendReadIndex + 1) % 4;
 }
 
-u32 WirelessManager::Send(void *unk1, u32 unk2) {
-    if (WM_SetMPDataToPortEx((void *) SendCallback, 0, unk1, unk2, 0xffff, 0xc, 2) == 2) {
+u32 WirelessManager::Send(void *data, u32 size) {
+    if (WM_SetMPDataToPortEx((void *) SendCallback, 0, data, size, 0xffff, 0xc, 2) == 2) {
         return 1;
     }
     mSendIdle = 1;
@@ -594,32 +594,32 @@ void WirelessManager::UpdateExchange() {
     }
 }
 
-void WirelessManager::func_0202ec74(u32 unk1) {
-    if (func_02011a64((void *) func_0202e478, unk1) != 2) {
+void WirelessManager::SetJoinAllowed(u32 allowed) {
+    if (func_02011a64((void *) SetJoinAllowedCallback, allowed) != 2) {
         mCallStatus = WM_CALL_FAILED;
     }
 }
 
-void WirelessManager::SetPaused(u32 unk1) {
-    if (unk1 != 0) {
+void WirelessManager::SetPaused(u32 paused) {
+    if (paused != 0) {
         if (mPaused == 0) {
-            func_02010cf8((void *) func_0202e4e8, 0);
+            func_02010cf8((void *) SetPausedCallback, 0);
             mPaused = 1;
         }
     } else {
         if (mPaused == 1) {
-            func_02010cf8((void *) func_0202e4e8, 1);
+            func_02010cf8((void *) SetPausedCallback, 1);
             mPaused = 0;
         }
     }
 }
 
-void WirelessManager::func_0202ed00() {
+void WirelessManager::SendResumeNeededCommand() {
     sCommandWord = 2;
     Send(&sCommandWord, 4);
 }
 
-void WirelessManager::func_0202ed28() {}
+void WirelessManager::OnCommand3() {}
 
 void WirelessManager::Init() {
     mState = 0;
@@ -639,8 +639,8 @@ u32 WirelessManager::Start() {
     MI_CpuFill8(sRecvBlocks, 0, 0x200);
     MI_CpuFill8(sSendBlock, 0, 0x20);
     mParentCallback = 0;
-    mUnk_124d = 0;
-    mUnk_1230 = 0;
+    mLinkLevel = 0;
+    mResumeNeededMask = 0;
     return 1;
 }
 
@@ -652,29 +652,29 @@ u32 WirelessManager::Stop() {
     if (mode == 8) {
         return 1;
     }
-    func_0202e544();
+    RequestReset();
     mState = 8;
     return 1;
 }
 
-u32 WirelessManager::StartParent(u32 unk1, void *unk2, u32 unk3, u32 unk4) {
+u32 WirelessManager::StartParent(u32 maxJoined, void *parentData, u32 parentDataSize, u32 callback) {
     if (mState == 0) {
         return 0;
     }
-    if (unk1 > 3) {
+    if (maxJoined > 3) {
         return 0;
     }
-    mMaxJoinedCount = unk1;
-    mUnk_1250 = 1;
-    if (unk3 > 0x70) {
-        unk3 = 0x70;
+    mMaxJoinedCount = maxJoined;
+    mJoiningOpen = 1;
+    if (parentDataSize > 0x70) {
+        parentDataSize = 0x70;
     }
     MI_CpuFill8(sParentData, 0, 0x70);
-    if (unk2 != 0 && unk3 != 0) {
-        MI_CpuCopy8(unk2, sParentData, unk3);
+    if (parentData != 0 && parentDataSize != 0) {
+        MI_CpuCopy8(parentData, sParentData, parentDataSize);
     }
-    func_0202e544();
-    mParentCallback = unk4;
+    RequestReset();
+    mParentCallback = callback;
     mState = 2;
     mPaused = 0;
     return 1;
@@ -685,25 +685,25 @@ u32 WirelessManager::StartScan() {
         return 0;
     }
     MI_CpuFill8(mScanResultTimers, 0, 0x18);
-    func_0202e544();
+    RequestReset();
     mState = 4;
     return 1;
 }
 
-u32 WirelessManager::StartJoin(u32 unk1, void *unk2, u32 unk3) {
+u32 WirelessManager::StartJoin(u32 index, void *data, u32 size) {
     if (mState == 0) {
         return 0;
     }
-    if (unk3 > 0x18) {
-        unk3 = 0x18;
+    if (size > 0x18) {
+        size = 0x18;
     }
     MI_CpuFill8(mJoinData, 0, 0x18);
-    if (unk2 != 0 && unk3 != 0) {
-        MI_CpuCopy8(unk2, mJoinData, unk3);
+    if (data != 0 && size != 0) {
+        MI_CpuCopy8(data, mJoinData, size);
     }
-    func_0202e544();
+    RequestReset();
     mState = 5;
-    mJoinIndex = unk1;
+    mJoinIndex = index;
     return 1;
 }
 
@@ -726,29 +726,29 @@ u32 WirelessManager::TakeScanSnapshot() {
     return n;
 }
 
-u32 WirelessManager::QueueSend(void *unk1) {
-    MI_CpuCopy8(unk1, &sSendQueue[mSendWriteIndex], 4);
+u32 WirelessManager::QueueSend(void *message) {
+    MI_CpuCopy8(message, &sSendQueue[mSendWriteIndex], 4);
     mSendWriteIndex = (mSendWriteIndex + 1) % 4;
     SendNext();
     return 1;
 }
 
-u32 WirelessManager::SetSendBlock(void *unk1) {
+u32 WirelessManager::SetSendBlock(void *block) {
     if ((mState != 6) & (mState != 7)) {
         return 0;
     }
-    MI_CpuCopy8(unk1, sSendBlock, 0x20);
+    MI_CpuCopy8(block, sSendBlock, 0x20);
     return 1;
 }
 
-u8 *WirelessManager::GetRecvBlock(u32 unk1) {
+u8 *WirelessManager::GetRecvBlock(u32 index) {
     if ((mState != 6) & (mState != 7)) {
         return 0;
     }
     if (mPaused != 0) {
         return 0;
     }
-    return WM_GetSharedDataAddress(sExchangeBuffer, sRecvBlocks, unk1);
+    return WM_GetSharedDataAddress(sExchangeBuffer, sRecvBlocks, index);
 }
 
 u32 WirelessManager::GetRecvBlockCount() {
@@ -763,29 +763,29 @@ u32 WirelessManager::GetRecvBlockCount() {
     return count;
 }
 
-void WirelessManager::func_0202f184() {
-    func_0202ec74(0);
-    mUnk_1250 = 0;
+void WirelessManager::CloseJoining() {
+    SetJoinAllowed(0);
+    mJoiningOpen = 0;
 }
 
-void WirelessManager::SetPausedAndSend(u32 unk1) {
+void WirelessManager::SetPausedAndSend(u32 paused) {
     if (!((mState == 6) | (mState == 7))) {
         return;
     }
-    if (unk1 != mPaused && mState == 6) {
-        SetPaused(unk1);
+    if (paused != mPaused && mState == 6) {
+        SetPaused(paused);
     }
-    sCommandWord = unk1 != 0 ? 1 : 0;
+    sCommandWord = paused != 0 ? 1 : 0;
     Send(&sCommandWord, 4);
 }
 
-u32 WirelessManager::func_0202f238() {
-    return mUnk_1230;
+u32 WirelessManager::GetResumeNeededMask() {
+    return mResumeNeededMask;
 }
 
 void WirelessManager::Update() {
     if (mCallStatus == WM_CALL_FAILED && mState != 9) {
-        func_0202e544();
+        RequestReset();
         if (mState != 8) {
             mState = 9;
         }
@@ -801,19 +801,19 @@ void WirelessManager::Update() {
             }
             break;
         case 2:
-            mUnk_124d = WM_GetLinkLevel();
+            mLinkLevel = WM_GetLinkLevel();
             if (mCallStatus == WM_CALL_DONE) {
                 StartChannelTest();
             }
             break;
         case 3:
-            mUnk_124d = WM_GetLinkLevel();
+            mLinkLevel = WM_GetLinkLevel();
             if (mCallStatus == WM_CALL_DONE) {
                 RequestParent();
             }
             break;
         case 4:
-            mUnk_124d = WM_GetLinkLevel();
+            mLinkLevel = WM_GetLinkLevel();
             switch (mCallStatus) {
                 case WM_CALL_DONE:
                     SetupScanParam();
@@ -824,13 +824,13 @@ void WirelessManager::Update() {
             }
             break;
         case 5:
-            mUnk_124d = WM_GetLinkLevel();
+            mLinkLevel = WM_GetLinkLevel();
             if (mCallStatus == WM_CALL_DONE) {
                 Join(mJoinIndex);
             }
             break;
         case 6:
-            mUnk_124d = WM_GetLinkLevel();
+            mLinkLevel = WM_GetLinkLevel();
             if (mPaused != 0) {
                 mHasNewRecvBlocks = 1;
                 break;
@@ -839,7 +839,7 @@ void WirelessManager::Update() {
             SendNext();
             break;
         case 7:
-            mUnk_124d = WM_GetLinkLevel();
+            mLinkLevel = WM_GetLinkLevel();
             if (mPaused != 0) {
                 mHasNewRecvBlocks = 1;
                 break;
@@ -848,7 +848,7 @@ void WirelessManager::Update() {
             SendNext();
             break;
         case 9:
-            mUnk_124d = WM_GetLinkLevel();
+            mLinkLevel = WM_GetLinkLevel();
             mCallStatus = WM_CALL_STOPPED;
             break;
     }

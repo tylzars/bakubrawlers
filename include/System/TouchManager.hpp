@@ -39,10 +39,10 @@ public:
     /* 58 */ u8 mTrigger; // touched or auto repeat
     /* 59 */ u8 mDoubleTap; // set for one sample by UpdateDoubleTap; nothing reads it in this build
     /* 5a */ u8 mReleased; // newly released
-    /* 5b */ s8 mCountdown;
-    /* 5c */ s8 mCountdown2;
-    /* 5d */ s8 mCountdownStart;
-    /* 5e */ s8 mCountdown2Start;
+    /* 5b */ s8 mRepeatDelayTimer;
+    /* 5c */ s8 mRepeatIntervalTimer;
+    /* 5d */ s8 mRepeatDelay;
+    /* 5e */ s8 mRepeatInterval;
     /* 5f */ s8 mTapCount; // presses inside the double-tap window; 2 sets mDoubleTap on the next untouched sample
     /* 60 */ u8 mUnk_60;
     /* 61 */ u8 mEnabled;

@@ -98,7 +98,7 @@ void ConfrontEmblem06::Update() {
                 return;
             }
             WirelessManager::Get();
-            if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
+            if (!IsWirelessMode(&gWirelessStateView.mState)) {
                 PickDir();
             }
             mTouchHeld = 0;

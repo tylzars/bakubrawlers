@@ -18,13 +18,13 @@ extern const BattleCardEffectInfo gCardEffectInfos[19] = {
 #include "Graphics/SpriteManager.hpp"
 #include "Graphics/Camera.hpp"
 
-BattleCardEffect::BattleCardEffect(u32 a, u32 b, u32 c, u32 d) : SceneBase(0x3f2, 0) {
+BattleCardEffect::BattleCardEffect(u32 charOffset, u32 palette, u32 kind, u32 setNextScene) : SceneBase(0x3f2, 0) {
     mCellAnim = 0;
     mState = 0;
-    mCharOffset = a;
-    mPalette = b;
-    mKind = c;
-    mSetNextScene = d;
+    mCharOffset = charOffset;
+    mPalette = palette;
+    mKind = kind;
+    mSetNextScene = setNextScene;
     LoadAnimation();
     if (mKind >= 0x11) {
         BattlePlayerList *list = gGameData.mBattlePlayers;

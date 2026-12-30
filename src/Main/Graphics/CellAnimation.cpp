@@ -3,14 +3,14 @@
 
 #include <nitro/fx.h>
 
-CellAnimation::CellAnimation(CellAnimFile *file, u32 unk2) {
-    Init(file->mData->mFrames, unk2);
+CellAnimation::CellAnimation(CellAnimFile *file, u32 animIndex) {
+    Init(file->mData->mFrames, animIndex);
     mFile = NULL;
 }
 
-CellAnimation::CellAnimation(const char *path, u32 unk2, u16 unk3, u32 unk4) {
-    mFile = new CellAnimFile(path, unk3, *(u16 *) &unk4);
-    Init(mFile->mData->mFrames, unk2);
+CellAnimation::CellAnimation(const char *path, u32 animIndex, u16 scaleDen, u32 scaleNum) {
+    mFile = new CellAnimFile(path, scaleDen, *(u16 *) &scaleNum);
+    Init(mFile->mData->mFrames, animIndex);
 }
 
 void CellAnimation::Init(CellAnimFrame *entries, u32 index) {
@@ -84,8 +84,8 @@ void CellAnimation::ResetAnimation() {
     Rewind();
 }
 
-void CellAnimation::SetMode(u32 unk1) {
-    mMode = unk1;
+void CellAnimation::SetMode(u32 mode) {
+    mMode = mode;
 }
 
 void CellAnimation::Rewind() {
@@ -94,31 +94,31 @@ void CellAnimation::Rewind() {
     mTimer = entry->mCels[mFrameIndex].mDuration << 12;
 }
 
-void CellAnimation::DrawToScreen(SpriteScreen *screen, s32 x, s32 y, u8 unk4) {
+void CellAnimation::DrawToScreen(SpriteScreen *screen, s32 x, s32 y, u8 priority) {
     CellAnimCel *frame = &mFrames[mAnimIndex].mCels[mFrameIndex];
     if (frame->mRotation != 0 || frame->mScaleX != 0x1000 || frame->mScaleY != 0x1000) {
         SpriteTransform transform(frame->mScaleX, frame->mScaleY, frame->mRotation);
-        screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY), unk4,
-                       mCharBase, mPaletteBase, (u32) &transform);
+        screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY),
+                       priority, mCharBase, mPaletteBase, (u32) &transform);
     } else {
-        screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY), unk4,
-                       mCharBase, mPaletteBase, 0);
+        screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY),
+                       priority, mCharBase, mPaletteBase, 0);
     }
 }
 
-void CellAnimation::DrawFrameToScreen(SpriteScreen *screen, u32 frameIndex, s32 x, s16 y, u8 unk5) {
+void CellAnimation::DrawFrameToScreen(SpriteScreen *screen, u32 frameIndex, s32 x, s16 y, u8 priority) {
     CellAnimCel *frame = &mFrames[mAnimIndex].mCels[frameIndex];
     if (frame->mRotation != 0 || frame->mScaleX != 0x1000 || frame->mScaleY != 0x1000) {
         SpriteTransform transform(frame->mScaleX, frame->mScaleY, frame->mRotation);
-        screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY), unk5,
-                       mCharBase, mPaletteBase, (u32) &transform);
+        screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY),
+                       priority, mCharBase, mPaletteBase, (u32) &transform);
     } else {
-        screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY), unk5,
-                       mCharBase, mPaletteBase, 0);
+        screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY),
+                       priority, mCharBase, mPaletteBase, 0);
     }
 }
 
-void CellAnimation::DrawTransformedToScreen(SpriteScreen *screen, s32 x, s32 y, u8 unk4, s32 scaleX, s32 scaleY,
+void CellAnimation::DrawTransformedToScreen(SpriteScreen *screen, s32 x, s32 y, u8 priority, s32 scaleX, s32 scaleY,
                                             u16 rotation) {
     CellAnimCel *frame = &mFrames[mAnimIndex].mCels[mFrameIndex];
     if (frame->mRotation != 0 || frame->mScaleX != 0x1000 || frame->mScaleY != 0x1000) {
@@ -127,20 +127,21 @@ void CellAnimation::DrawTransformedToScreen(SpriteScreen *screen, s32 x, s32 y, 
         rotation = rotation + frame->mRotation;
     }
     SpriteTransform transform(scaleX, scaleY, rotation);
-    screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY), unk4,
+    screen->AddOam(frame->mOam, frame->mOamCount, (s16) (x + frame->mOffsetX), (s16) (y + frame->mOffsetY), priority,
                    mCharBase, mPaletteBase, (u32) &transform);
 }
 
-void CellAnimation::Draw(u8 unk1, s16 x, s16 y, u8 unk4) {
-    DrawToScreen(&SpriteManager::Get().Screen(unk1), x, y, unk4);
+void CellAnimation::Draw(u8 screen, s16 x, s16 y, u8 priority) {
+    DrawToScreen(&SpriteManager::Get().Screen(screen), x, y, priority);
 }
 
-void CellAnimation::DrawFrame(u8 unk1, u8 frame, s16 x, s16 y, u8 unk5) {
-    DrawFrameToScreen(&SpriteManager::Get().Screen(unk1), frame, x, y, unk5);
+void CellAnimation::DrawFrame(u8 screen, u8 frame, s16 x, s16 y, u8 priority) {
+    DrawFrameToScreen(&SpriteManager::Get().Screen(screen), frame, x, y, priority);
 }
 
-void CellAnimation::DrawTransformed(u32 screen, s32 x, s32 y, u32 mode, s32 scaleX, s32 scaleY, u32 unk7) {
-    DrawTransformedToScreen(&SpriteManager::Get().Screen(screen), x, y, *(u8 *) &mode, scaleX, scaleY, *(u16 *) &unk7);
+void CellAnimation::DrawTransformed(u32 screen, s32 x, s32 y, u32 priority, s32 scaleX, s32 scaleY, u32 rotation) {
+    DrawTransformedToScreen(&SpriteManager::Get().Screen(screen), x, y, *(u8 *) &priority, scaleX, scaleY,
+                            *(u16 *) &rotation);
 }
 
 u32 CellAnimation::GetDuration() {

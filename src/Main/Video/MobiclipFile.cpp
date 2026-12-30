@@ -399,62 +399,62 @@ L0203b850:
 }
 // clang-format on
 
-struct G {
-    u32 a, b, c, s0c;
-    u8 *p10;
-    u32 s14;
-    u8 *p18;
+struct MobiclipRamCopies {
+    u32 mConvertTable, mCodeTable, mDecodeFunc, mTableBytesRemaining;
+    u8 *mTableBuffer;
+    u32 mFuncBytesRemaining;
+    u8 *mFuncBuffer;
     u32 pad;
-    u32 d;
+    u32 mClampTable;
 };
-G data_02215860;
+MobiclipRamCopies gMobiclipRamCopies;
 u32 GetDecodeFuncSize() {
     return 0x659c;
 }
-u32 func_0203bdd4() {
+u32 GetTableBufferSize() {
     return 0x2580;
 }
-void SetDecodeFuncBuffer(u8 *p, u32 n) {
-    data_02215860.p18 = p;
-    data_02215860.s14 = n & ~3;
-    data_02215860.c = 0;
+void SetDecodeFuncBuffer(u8 *buffer, u32 size) {
+    gMobiclipRamCopies.mFuncBuffer = buffer;
+    gMobiclipRamCopies.mFuncBytesRemaining = size & ~3;
+    gMobiclipRamCopies.mDecodeFunc = 0;
 }
-void func_0203bdfc(u8 *p, u32 n) {
-    data_02215860.p10 = p;
-    data_02215860.s0c = n & ~3;
-    data_02215860.b = 0;
-    data_02215860.a = 0;
-    data_02215860.d = 0;
+void SetTableBuffer(u8 *buffer, u32 size) {
+    gMobiclipRamCopies.mTableBuffer = buffer;
+    gMobiclipRamCopies.mTableBytesRemaining = size & ~3;
+    gMobiclipRamCopies.mCodeTable = 0;
+    gMobiclipRamCopies.mConvertTable = 0;
+    gMobiclipRamCopies.mClampTable = 0;
 }
 #define ALLOC(name, field, size, src)                                                                                  \
     void *name() {                                                                                                     \
-        if (data_02215860.field == 0) {                                                                                \
-            if (data_02215860.s0c >= size) {                                                                           \
-                data_02215860.field = (u32) data_02215860.p10;                                                         \
-                MIi_CpuCopyFast((void *) src, data_02215860.p10, size);                                                \
-                data_02215860.p10 += size;                                                                             \
-                data_02215860.s0c -= size;                                                                             \
+        if (gMobiclipRamCopies.field == 0) {                                                                           \
+            if (gMobiclipRamCopies.mTableBytesRemaining >= size) {                                                     \
+                gMobiclipRamCopies.field = (u32) gMobiclipRamCopies.mTableBuffer;                                      \
+                MIi_CpuCopyFast((void *) src, gMobiclipRamCopies.mTableBuffer, size);                                  \
+                gMobiclipRamCopies.mTableBuffer += size;                                                               \
+                gMobiclipRamCopies.mTableBytesRemaining -= size;                                                       \
             } else {                                                                                                   \
                 return (void *) src;                                                                                   \
             }                                                                                                          \
         }                                                                                                              \
-        return (void *) data_02215860.field;                                                                           \
+        return (void *) gMobiclipRamCopies.field;                                                                      \
     }
 extern u8 data_02096a90[];
 void *GetDecodeFunc() {
-    if (data_02215860.c == 0) {
-        if (data_02215860.s14 >= 0x659c) {
-            data_02215860.c = (u32) data_02215860.p18;
-            MIi_CpuCopyFast(data_02096a90, data_02215860.p18, 0x659c);
-            data_02215860.p18 += 0x659c;
-            data_02215860.s14 -= 0x659c;
+    if (gMobiclipRamCopies.mDecodeFunc == 0) {
+        if (gMobiclipRamCopies.mFuncBytesRemaining >= 0x659c) {
+            gMobiclipRamCopies.mDecodeFunc = (u32) gMobiclipRamCopies.mFuncBuffer;
+            MIi_CpuCopyFast(data_02096a90, gMobiclipRamCopies.mFuncBuffer, 0x659c);
+            gMobiclipRamCopies.mFuncBuffer += 0x659c;
+            gMobiclipRamCopies.mFuncBytesRemaining -= 0x659c;
         } else {
             return data_02096a90;
         }
     }
-    return (void *) data_02215860.c;
+    return (void *) gMobiclipRamCopies.mDecodeFunc;
 }
-extern const u8 data_0209d578[0x180] = {
+extern const u8 gMobiclipClampTable[0x180] = {
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
@@ -520,9 +520,9 @@ extern const u8 gMobiclipConvertTable[0x300] = {
     0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f,
     0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f,
 };
-ALLOC(func_0203bea0, b, 0x2100, &data_02094990)
-ALLOC(GetConvertTable, a, 0x300, gMobiclipConvertTable)
-ALLOC(func_0203bf80, d, 0x180, data_0209d578)
+ALLOC(GetCodeTable, mCodeTable, 0x2100, &gMobiclipCodeTable)
+ALLOC(GetConvertTable, mConvertTable, 0x300, gMobiclipConvertTable)
+ALLOC(GetClampTable, mClampTable, 0x180, gMobiclipClampTable)
 void MobiclipSetAdpcmState(u32 *s, u8 *p) {
     s[1] = p[0];
     s[0] = *(s16 *) (p + 2);

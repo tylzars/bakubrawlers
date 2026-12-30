@@ -10,9 +10,9 @@ void RewindUploadQueue();
 extern "C" void GX_SetBankForSubBG(u32 a);
 extern "C" void GX_SetBankForSubBGExtPltt(u32 a);
 
-MovieScene::MovieScene(void *video, u32 unk2) : SceneBase(2, 0) {
+MovieScene::MovieScene(void *video, u32 audioGroupIndex) : SceneBase(2, 0) {
     mPlayer = new MoviePlayer();
-    mPlayer->Open(video, 0, 1, unk2);
+    mPlayer->Open(video, 0, 1, audioGroupIndex);
     RequestScene(0);
     GXx_SetMasterBrightness_((vu16 *) 0x400006c, -16);
     GXx_SetMasterBrightness_((vu16 *) 0x400106c, -16);

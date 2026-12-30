@@ -16,7 +16,7 @@
 
 // Save-storage helpers used by the two save scenes in FileLoader.cpp (Init, ComputeCrc, GetSlotStatus,
 // WriteSlotMarker). Singleton, constructed on first use and destroyed at exit. mBusy is set while
-// one of those scenes runs; GameSystem::Run and func_02021700 test it. Every caller passes slot 0.
+// one of those scenes runs; GameSystem::Run and CheckSleepAndCardPull test it. Every caller passes slot 0.
 class SaveManager {
 public:
     /* 00 */ u8 mBusy; // set while a save operation is running
@@ -38,6 +38,6 @@ public:
     u16 ComputeCrc(const void *data, u32 size);
     // Reads the first word of both copies of the slot. Only the second read's result is tested.
     // Every caller passes slot 0.
-    u32 GetSlotStatus(u32 unk1);
-    u32 WriteSlotMarker(u32 unk1);
+    u32 GetSlotStatus(u32 slot);
+    u32 WriteSlotMarker(u32 slot);
 };

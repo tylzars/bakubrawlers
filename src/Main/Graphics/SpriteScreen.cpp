@@ -45,8 +45,8 @@ SpriteScreen::SpriteScreen() {
     ResetOam();
 }
 
-void SpriteScreen::SetBgIndex(u32 unk1) {
-    mBgIndex = unk1;
+void SpriteScreen::SetBgIndex(u32 bgIndex) {
+    mBgIndex = bgIndex;
 }
 
 void SpriteScreen::FlushOam() {
@@ -110,10 +110,11 @@ void SpriteScreen::ResetOam() {
     mMatrixCount = 0;
 }
 
-void SpriteScreen::AddOam(void *buffer, u8 count, s16 unk3, s16 unk4, u32 unk5, u32 unk6, u32 unk7, u32 unk8) {
+void SpriteScreen::AddOam(void *buffer, u8 count, s16 baseX, s16 baseY, u32 priorityArg, u32 tileBaseArg,
+                          u32 paletteBaseArg, u32 transformArg) {
     OamEntry *entry = (OamEntry *) this + mOamCount;
     OamSource *source = (OamSource *) buffer;
-    SpriteTransform *transform = (SpriteTransform *) unk8;
+    SpriteTransform *transform = (SpriteTransform *) transformArg;
     u8 i;
     u32 matrix;
     matrix = i = 0;
@@ -122,10 +123,10 @@ void SpriteScreen::AddOam(void *buffer, u8 count, s16 unk3, s16 unk4, u32 unk5, 
         matrix = mMatrixCount;
         mMatrixCount = matrix + 1;
     }
-    s8 paletteBase = *(s8 *) &unk7;
-    u16 tileBase = *(u16 *) &unk6;
-    s16 offsetY = unk4;
-    u8 priority = *(u8 *) &unk5;
+    s8 paletteBase = *(s8 *) &paletteBaseArg;
+    u16 tileBase = *(u16 *) &tileBaseArg;
+    s16 offsetY = baseY;
+    u8 priority = *(u8 *) &priorityArg;
     for (;;) {
         if (mOamCount >= 0x80) {
             return;
@@ -207,7 +208,7 @@ void SpriteScreen::AddOam(void *buffer, u8 count, s16 unk3, s16 unk4, u32 unk5, 
             colorBit = (source->mAttr01 & 0x2000) >> 13;
             mosaic = (source->mAttr01 & 0x1000) >> 12;
             px = (y + offsetY);
-            py = x + unk3;
+            py = x + baseX;
             u32 value;
             if (flip == 0x100 || flip == 0x300) {
                 if (mode == 3) {
@@ -343,33 +344,33 @@ SpriteTransform::SpriteTransform(s32 scaleX, s32 scaleY, u16 rotation) {
     mRotation = rotation;
 }
 
-u32 SpriteScreen::LoadCharacters(const char *path, u32 offset, u32 unk3) {
+u32 SpriteScreen::LoadCharacters(const char *path, u32 offset, u32 uploadSize) {
     u32 size;
     void *data = LoadFile(path, 0, 0, 0, &size, 0);
-    if (unk3 != 0) {
-        size = unk3;
+    if (uploadSize != 0) {
+        size = uploadSize;
     }
     return QueueUpload(mBgIndex, UPLOAD_KIND_OBJ, offset, data, size, 1);
 }
 
-u32 SpriteScreen::LoadPalette(const char *path, u32 offset, u32 unk3) {
+u32 SpriteScreen::LoadPalette(const char *path, u32 offset, u32 uploadSize) {
     u32 size;
     void *data = LoadFile(path, 0, 0, 0, &size, 0);
-    if (unk3 != 0) {
-        size = unk3;
+    if (uploadSize != 0) {
+        size = uploadSize;
     }
     return QueueUpload(mBgIndex, UPLOAD_KIND_OBJ_PLTT, offset, data, size, 1);
 }
 
 extern "C" fx32 FX_Div(fx32 num, fx32 den);
 
-void SpriteScreen::LoadExtPalette(const char *path, u32 unk2, u32 unk3) {
+void SpriteScreen::LoadExtPalette(const char *path, u32 offset, u32 uploadSize) {
     u32 size;
     void *data = LoadFile(path, 0, 0, 0, &size, 0);
-    if (unk3 != 0) {
-        size = unk3;
+    if (uploadSize != 0) {
+        size = uploadSize;
     }
-    QueueUpload(mBgIndex, UPLOAD_KIND_OBJ_EXT_PLTT, unk2, data, size, 1);
+    QueueUpload(mBgIndex, UPLOAD_KIND_OBJ_EXT_PLTT, offset, data, size, 1);
 }
 
 void *SpriteScreen::DownsampleCharacters(u8 *data) {

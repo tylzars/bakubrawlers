@@ -159,7 +159,7 @@ void GimmickAbilityField::DrawModelB() {
     v.z = FX_Mul(v.z, 0xa000);
     VEC_Add(&v, &mPosition, &v);
     MTX_SetTranslation43(&mtx, &v);
-    data_02211374.mUnk_9c = 0x1f00c0 | (sPolygonIds[mInstanceIndex] << 24);
+    data_02211374.mPolygonAttr = 0x1f00c0 | (sPolygonIds[mInstanceIndex] << 24);
     mModelB->Draw(&mtx, &mScale);
 }
 

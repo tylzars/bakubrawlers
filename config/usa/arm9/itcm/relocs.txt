@@ -162,7 +162,7 @@ from:0x01ffc5d4 kind:arm_call to:0x02003634 module:main
 from:0x01ffc7e8 kind:arm_call to:0x020033c8 module:main
 from:0x01ffc7fc kind:arm_call to:0x020033c8 module:main
 from:0x01ffc858 kind:load to:0x020bc304 module:main
-from:0x01ffc860 kind:load to:0x020bc344 module:main
+from:0x01ffc860 kind:load to:0x020bc304 add:0x40 module:main
 from:0x01ffc8b8 kind:arm_call to:0x01ff9328 module:itcm
 from:0x01ffc924 kind:arm_call to:0x01ff93d8 module:itcm
 from:0x01ffc99c kind:load to:0x027e0000 module:dtcm

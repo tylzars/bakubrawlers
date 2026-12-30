@@ -3435,8 +3435,6 @@ data_020a5898 kind:data(any) addr:0x020a5898
 data_020a58ac kind:data(any) addr:0x020a58ac
 data_020a58c4 kind:data(any) addr:0x020a58c4
 data_020a58dc kind:data(any) addr:0x020a58dc
-data_020a58f4 kind:data(any) addr:0x020a58f4
-data_020a590c kind:data(any) addr:0x020a590c
 _ZTV10ReaderBase kind:data(any) addr:0x020a5924
 _ZTV6Reader kind:data(any) addr:0x020a5948
 data_020a5950 kind:data(any) addr:0x020a5950
@@ -4497,13 +4495,7 @@ data_020baef8 kind:data(any) addr:0x020baef8
 data_020baf00 kind:bss addr:0x020baf00
 data_020baf04 kind:bss addr:0x020baf04
 data_020bbd04 kind:bss addr:0x020bbd04
-data_020bbd08 kind:bss addr:0x020bbd08
-data_020bbd0c kind:bss addr:0x020bbd0c
-data_020bbd10 kind:bss addr:0x020bbd10
-data_020bbd14 kind:bss addr:0x020bbd14
-data_020bbd18 kind:bss addr:0x020bbd18
 data_020bc304 kind:bss addr:0x020bc304
-data_020bc344 kind:bss addr:0x020bc344
 data_020bdc04 kind:bss addr:0x020bdc04
 data_020bdc06 kind:bss addr:0x020bdc06
 data_020bdc08 kind:bss addr:0x020bdc08

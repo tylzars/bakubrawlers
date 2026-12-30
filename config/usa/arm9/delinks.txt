@@ -1,7 +1,7 @@
     .text       start:0x02000000 end:0x0208b4bc kind:code align:32
     .rodata     start:0x0208b4bc end:0x020a4e64 kind:rodata align:4
     .ctor       start:0x020a4e64 end:0x020a4e64 kind:rodata align:4
-    .data       start:0x020a4e80 end:0x020baf00 kind:data align:32
+    .data       start:0x020a4e80 end:0x020baef8 kind:data align:32
     .bss        start:0x020baf00 end:0x02219440 kind:bss align:32
 
 // CRI audio middleware (2.0, C); code only so far.
@@ -694,11 +694,16 @@ libs/nds/src/fs/fs_rom.c:
     .bss        start:0x020bfc9c end:0x020bfcb4
 
 libs/nds/src/fs/fs_overlay.c:
+    complete
     .text       start:0x0200afdc end:0x0200b588
+    .rodata     start:0x02090294 end:0x020902d4
+    .data       start:0x020a4f44 end:0x020a4f4c
 
 libs/nds/src/math/math_sha1.c:
+    complete
     .text       start:0x0200b588 end:0x0200be08
     .rodata     start:0x020902d4 end:0x020902f0
+    .data       start:0x020a4f4c end:0x020a5068
 
 libs/nds/src/cp/cp_context.c:
     complete

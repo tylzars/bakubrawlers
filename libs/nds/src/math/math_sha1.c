@@ -19,12 +19,28 @@ typedef struct {
     void (*final)(void *, void *);
 } HashDesc;
 
-extern void (*data_020a4f50)(SHA1Ctx *, const void *, u32);   // block transform pointer
 extern const u32 data_020902d4[7];                              // HMAC descriptor template
 
 void MIi_CpuClear32(u32 d, void *p, u32 n);
 #define MI_CpuClear32(p, n) MIi_CpuClear32(0, p, n)
+extern void SHA1ProcessBlocks(SHA1Ctx *, const void *, u32);
+extern u32 strlen(const char *s);
+extern int memcmp(const void *a, const void *b, u32 size);
 void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *d);
+
+typedef struct {
+    char *digest[4];
+    char *message[4];
+    int repeat[4];
+} SHA1Tests;
+extern SHA1Tests data_020a4f54;
+extern char data_020a4f88[], data_020a4fa0[], data_020a4fb8[], data_020a4fd0[];
+
+char data_020a4fd0[] = "\x84\x98\x3e\x44\x1c\x3b\xd2\x6e\xba\xae\x4a\xa1\xf9\x51\x29\xe5\xe5\x46\x70\xf1";
+char data_020a4fa0[] = "\xde\xa3\x56\xa2\xcd\xdd\x90\xc7\xa7\xec\xed\xc5\xeb\xb5\x63\x93\x4f\x46\x04\x52";
+char data_020a4f88[] = "\x34\xaa\x97\x3c\xd4\xc4\xda\xa4\xf6\x1e\xeb\x2b\xdb\xad\x27\x31\x65\x34\x01\x6f";
+char data_020a4fb8[] = "\xa9\x99\x3e\x36\x47\x06\x81\x6a\xba\x3e\x25\x71\x78\x50\xc2\x6c\x9c\xd0\xd8\x9d";
+void (*data_020a4f50)(SHA1Ctx *, const void *, u32) = SHA1ProcessBlocks; // block transform
 
 void MATH_SHA1Init(SHA1Ctx *c) {
     c->h[0] = 0x67452301;
@@ -177,6 +193,23 @@ void MATH_HmacSHA1(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen) 
     d.final = (void (*)(void *, void *)) MATH_SHA1Final;
     MATH_Hmac(out, data, len, key, keylen, &d);
 }
+
+// Self-test values: expected digests, messages, and how often each message is hashed.
+SHA1Tests data_020a4f54 = {
+    {
+        data_020a4fb8,
+        data_020a4fd0,
+        data_020a4f88,
+        data_020a4fa0,
+    },
+    {
+        "abc",
+        "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
+        "a",
+        "0123456701234567012345670123456701234567012345670123456701234567",
+    },
+    {1, 1, 1000000, 10},
+};
 
 void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *d) {
     u8 kh[0x40];
@@ -417,19 +450,22 @@ L_par2:                                 // stage 4: parity function, 20 steps
 }
 // clang-format on
 
-// Self-test values: messages, how often each is hashed, and the expected digests.
-char *data_020a4f64[4] = {
-    "abc",
-    "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
-    "a",
-    "0123456701234567012345670123456701234567012345670123456701234567",
-};
-int data_020a4f74[4] = {1, 1, 1000000, 10};
-char *data_020a4f54[4] = {
-    "\xa9\x99\x3e\x36\x47\x06\x81\x6a\xba\x3e\x25\x71\x78\x50\xc2\x6c\x9c\xd0\xd8\x9d",
-    "\x84\x98\x3e\x44\x1c\x3b\xd2\x6e\xba\xae\x4a\xa1\xf9\x51\x29\xe5\xe5\x46\x70\xf1",
-    "\x34\xaa\x97\x3c\xd4\xc4\xda\xa4\xf6\x1e\xeb\x2b\xdb\xad\x27\x31\x65\x34\x01\x6f",
-    "\xde\xa3\x56\xa2\xcd\xdd\x90\xc7\xa7\xec\xed\xc5\xeb\xb5\x63\x93\x4f\x46\x04\x52",
-};
-
-void (*data_020a4f50)(SHA1Ctx *, const void *, u32) = SHA1ProcessBlocks;
+// Hashes the self-test messages and counts the wrong digests. Nothing calls it, so the linker leaves it out; the
+// values stay because they share a section with data_020a4f50.
+int TestSHA1(void) {
+    SHA1Ctx c;
+    u8 digest[20];
+    int i, j;
+    int failures = 0;
+    for (i = 0; i < 4; i++) {
+        MATH_SHA1Init(&c);
+        for (j = 0; j < data_020a4f54.repeat[i]; j++) {
+            MATH_SHA1Update(&c, (const u8 *) data_020a4f54.message[i], strlen(data_020a4f54.message[i]));
+        }
+        MATH_SHA1Final(&c, digest);
+        if (memcmp(digest, data_020a4f54.digest[i], sizeof(digest)) != 0) {
+            failures++;
+        }
+    }
+    return failures;
+}

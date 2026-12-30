@@ -3304,18 +3304,16 @@ consoleTypeCache kind:data(any) addr:0x020a4f38 local
 data_020a4f3c kind:data(any) addr:0x020a4f3c
 data_020a4f40 kind:data(any) addr:0x020a4f40
 data_020a4f44 kind:data(any) addr:0x020a4f44
-data_020a4f4c kind:data(any) addr:0x020a4f4c
+@122 kind:data(any) addr:0x020a4f4c local
 data_020a4f50 kind:data(any) addr:0x020a4f50
 data_020a4f54 kind:data(any) addr:0x020a4f54
-data_020a4f64 kind:data(any) addr:0x020a4f64
-data_020a4f74 kind:data(any) addr:0x020a4f74
-data_020a4f84 kind:data(any) addr:0x020a4f84
+@120 kind:data(any) addr:0x020a4f84 local
 data_020a4f88 kind:data(any) addr:0x020a4f88
 data_020a4fa0 kind:data(any) addr:0x020a4fa0
 data_020a4fb8 kind:data(any) addr:0x020a4fb8
 data_020a4fd0 kind:data(any) addr:0x020a4fd0
-data_020a4fe8 kind:data(any) addr:0x020a4fe8
-data_020a5024 kind:data(any) addr:0x020a5024
+@121 kind:data(any) addr:0x020a4fe8 local
+@123 kind:data(any) addr:0x020a5024 local
 pmWaitFunc kind:data(any) addr:0x020a5068
 data_020a506c kind:data(any) addr:0x020a506c
 data_020a5070 kind:data(any) addr:0x020a5070
@@ -4980,7 +4978,7 @@ gDefaultBaseTrans kind:data(any) addr:0x02090958
 gEdgeColorTable kind:data(any) addr:0x02090968
 gToonTable kind:data(any) addr:0x02090978
 gShininessTable kind:data(any) addr:0x020909c0
-data_020902d4 kind:data(any) addr:0x020902d4
+@119 kind:data(any) addr:0x020902d4 local
 data_020902f0 kind:data(any) addr:0x020902f0
 data_02090328 kind:data(any) addr:0x02090328
 data_0208f72c kind:data(any) addr:0x0208f72c

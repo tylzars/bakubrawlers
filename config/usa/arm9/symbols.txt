@@ -3628,31 +3628,31 @@ data_020ad944 kind:data(any) addr:0x020ad944
 data_020ad94c kind:data(any) addr:0x020ad94c
 data_020ad970 kind:data(any) addr:0x020ad970
 data_020ad994 kind:data(any) addr:0x020ad994
-data_020ad9b8 kind:data(any) addr:0x020ad9b8
-data_020ad9e0 kind:data(any) addr:0x020ad9e0
-data_020ada08 kind:data(any) addr:0x020ada08
-data_020ada28 kind:data(any) addr:0x020ada28
-data_020ada48 kind:data(any) addr:0x020ada48
-data_020ada6c kind:data(any) addr:0x020ada6c
-data_020ada8c kind:data(any) addr:0x020ada8c
-data_020adaa4 kind:data(any) addr:0x020adaa4
-data_020adac4 kind:data(any) addr:0x020adac4
-data_020adae0 kind:data(any) addr:0x020adae0
-data_020adaf8 kind:data(any) addr:0x020adaf8
-data_020adb14 kind:data(any) addr:0x020adb14
-data_020adb2c kind:data(any) addr:0x020adb2c
-data_020adb48 kind:data(any) addr:0x020adb48
-data_020adb60 kind:data(any) addr:0x020adb60
-data_020adb7c kind:data(any) addr:0x020adb7c
-data_020adb94 kind:data(any) addr:0x020adb94
-data_020adbb0 kind:data(any) addr:0x020adbb0
-data_020adbcc kind:data(any) addr:0x020adbcc
-data_020adbf4 kind:data(any) addr:0x020adbf4
-data_020adc1c kind:data(any) addr:0x020adc1c
-data_020adc40 kind:data(any) addr:0x020adc40
-data_020adc60 kind:data(any) addr:0x020adc60
-data_020adc90 kind:data(any) addr:0x020adc90
-data_020adc98 kind:data(any) addr:0x020adc98
+@15 kind:data(any) addr:0x020ad9b8 local
+@16 kind:data(any) addr:0x020ad9e0 local
+@92 kind:data(any) addr:0x020ada08 local
+@93 kind:data(any) addr:0x020ada28 local
+@94 kind:data(any) addr:0x020ada48 local
+@95 kind:data(any) addr:0x020ada6c local
+@96 kind:data(any) addr:0x020ada8c local
+@97 kind:data(any) addr:0x020adaa4 local
+@190 kind:data(any) addr:0x020adac4 local
+@191 kind:data(any) addr:0x020adae0 local
+@209 kind:data(any) addr:0x020adaf8 local
+@210 kind:data(any) addr:0x020adb14 local
+@230 kind:data(any) addr:0x020adb2c local
+@231 kind:data(any) addr:0x020adb48 local
+@251 kind:data(any) addr:0x020adb60 local
+@252 kind:data(any) addr:0x020adb7c local
+@288 kind:data(any) addr:0x020adb94 local
+@289 kind:data(any) addr:0x020adbb0 local
+@311 kind:data(any) addr:0x020adbcc local
+@312 kind:data(any) addr:0x020adbf4 local
+@313 kind:data(any) addr:0x020adc1c local
+@314 kind:data(any) addr:0x020adc40 local
+@331 kind:data(any) addr:0x020adc60 local
+@372 kind:data(any) addr:0x020adc90 local
+@392 kind:data(any) addr:0x020adc98 local
 @1 kind:data(any) addr:0x020adcc4 local
 @10 kind:data(any) addr:0x020adcd8 local
 @11 kind:data(any) addr:0x020add08 local

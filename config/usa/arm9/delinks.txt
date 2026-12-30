@@ -101,7 +101,10 @@ libs/cri/src/cri_err.c:
     .text       start:0x02045f90 end:0x02046924
 
 libs/cri/src/cri_dev.c:
+    complete
     .text       start:0x02046924 end:0x0204713c
+    .data       start:0x020ad9b8 end:0x020adcc4
+    .bss        start:0x022176b4 end:0x02217a3c
 
 libs/cri/src/cri_thread.c:
     complete

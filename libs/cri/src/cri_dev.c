@@ -29,10 +29,10 @@ typedef struct CriDevEntry {
     char name[12];
 } CriDevEntry;
 
-extern CriDevEntry data_022176b4[32];
-extern CriDevHandle data_022178b4[10];
-extern char data_02217a30[];
-extern char data_02217904[];
+char data_02217a30[12];
+char data_02217904[300];
+CriDevHandle data_022178b4[10];
+CriDevEntry data_022176b4[32];
 extern int data_022176a8[3];
 extern int data_0209e388;
 
@@ -55,9 +55,6 @@ extern void CriDevSplitPath(char *, char *, char *);
 extern void CriDevCopyDefaultName(char *);
 extern int func_02047044(char *);
 extern void func_0204707c(char *, char *);
-
-char data_02217904[300];
-char data_02217a30[12];
 
 void CriDevSetDefaultName(char *path) {
     int len;
@@ -383,6 +380,3 @@ int func_020470e0(CriDevHandle *h) {
 void func_0204712c(int a, int b) {
     SendErr((const char *) b);
 }
-
-CriDevEntry data_022176b4[32];
-CriDevHandle data_022178b4[10];

@@ -78,14 +78,14 @@ static const WindowItemRecord sTitleThreeItems[3] = {
 };
 
 
-s32 GetSlotBakuganId(SaveData *base, u32 unk1, u32 unk2);
+u8 GetSlotBakuganId(SaveData *data, u32 save, u32 slot);
 void SetSlotBakugan(SaveData *base, u32 a, u32 b, u32 c, u32 d, u32 e);
 void SetBakuganEntry(SaveData *base, const u16 *src, u32 b, u32 c);
 void ApplyVolumeOptions(SaveData *base);
 void ResetSaveData();
 void func_02022b0c();
 s32 UnlockEmblem();
-void func_02086d48();
+BOOL func_02086d48();
 void FillParkSlots();
 
 class MovieScene {

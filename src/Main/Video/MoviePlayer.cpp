@@ -1,7 +1,9 @@
 #include "Video/MoviePlayer.hpp"
+#include "Video/MobiclipPlayer.hpp"
 
 #include "Graphics/Display.hpp"
 #include "Graphics/SpriteManager.hpp"
+#include "System/FrameUpdate.hpp"
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
@@ -38,21 +40,6 @@ extern "C" u32 func_0203bdd4();
 extern "C" void SetDecodeFuncBuffer(u32 a, u32 b);
 extern "C" void func_0203bdfc(u32 a, u32 b);
 }
-struct Reader;
-u32 MobiclipCreate(Reader *src, u32 a);
-void MobiclipDelete(Player *video);
-u32 MobiclipGetAudioRate(Player *video);
-u32 MobiclipGetAudioChannelCount(Player *video);
-u32 MobiclipGetFrameRate(Player *video);
-u32 MobiclipGetFrameCount(Player *video);
-u32 MobiclipGetAudioBlockLength(Player *video);
-BOOL MobiclipNextFrame(Player *video);
-void MobiclipDecodeFrame(Player *video); // declared void here; Mobiclip.cpp returns a BOOL, which these calls ignore
-void MobiclipConvertFrame(Player *video, u32 a, u32 b, int c);
-void MobiclipSkipFrame(Player *video);
-u32 MobiclipGetAudioBlockCount(Player *video);
-void MobiclipReadAudioBlock(Player *video, void *buffer);
-void MobiclipSkipAudioBlock(Player *video);
 extern "C" u64 OS_GetTick();
 extern "C" BOOL func_0200d924();
 extern "C" void GX_SetBankForLCDC(u32 a);
@@ -66,7 +53,6 @@ extern "C" void FS_OpenFile(void *file, const char *path);
 extern "C" void FS_CloseFile(void *file);
 extern "C" int OS_GetArenaLo(int a);
 extern "C" int OS_GetArenaHi(int a);
-void QueueFrameCallback(void (*callback)(void *), void *arg);
 
 MoviePlayer::MoviePlayer() {
     mPlaneCount  = 0;
@@ -229,13 +215,13 @@ void MoviePlayer::Open(void *a, void *b, u8 c, u32 d) {
     FS_InitFile(mFile);
     FS_OpenFile(mFile, (const char *) a);
     mPlaneCount = 6;
-    mVideo  = (Player *) MobiclipCreate((Reader *) mFile, mPlaneCount);
+    mVideo  = MobiclipCreate((Reader *) mFile, mPlaneCount);
     mFrameCount = MobiclipGetFrameCount(mVideo);
     mBlockLength = MobiclipGetAudioBlockLength(mVideo);
     if (mUseVideo2) {
         FS_InitFile(mFile2);
         FS_OpenFile(mFile2, (const char *) b);
-        mVideo2 = (Player *) MobiclipCreate((Reader *) mFile2, mPlaneCount);
+        mVideo2 = MobiclipCreate((Reader *) mFile2, mPlaneCount);
     }
     mUseBuffer2 = c;
     u32 soundRate = MobiclipGetAudioRate(mVideo);

@@ -35,31 +35,31 @@ void MobiclipDelete(Player *p) {
     }
 }
 
-int MobiclipGetAudioRate(Player *p) {
+u32 MobiclipGetAudioRate(Player *p) {
     if (p == 0) {
         return 0;
     }
     return PlayerGetAudioRate(p);
 }
-int MobiclipGetAudioChannelCount(Player *p) {
+u32 MobiclipGetAudioChannelCount(Player *p) {
     if (p == 0) {
         return 0;
     }
     return PlayerGetAudioChannelCount(p);
 }
-int MobiclipGetFrameRate(Player *p) {
+u32 MobiclipGetFrameRate(Player *p) {
     if (p == 0) {
         return 0;
     }
     return PlayerGetFrameRate(p);
 }
-int MobiclipGetFrameCount(Player *p) {
+u32 MobiclipGetFrameCount(Player *p) {
     if (p == 0) {
         return 0;
     }
     return PlayerGetFrameCount(p);
 }
-int MobiclipGetAudioBlockLength(Player *p) {
+u32 MobiclipGetAudioBlockLength(Player *p) {
     if (p == 0) {
         return 0;
     }
@@ -89,7 +89,7 @@ int MobiclipSkipFrame(Player *p) {
     }
     return PlayerSkipFrame(p) == 1;
 }
-int MobiclipGetAudioBlockCount(Player *p) {
+u32 MobiclipGetAudioBlockCount(Player *p) {
     if (p == 0) {
         return 0;
     }

@@ -141,17 +141,7 @@ void func_ov007_022470e4(BattleCommandMap *map, u8 a, u8 b);
 
 u16 *GetMarkerSlotValue(BattlePlayerList *list, u8 index);
 
-// Record of a battle cell returned by GetUnitRecordAt.
-struct BattleCellInfo {
-    /* 00 */ u16 mUnk_00;
-    /* 02 */ u16 mUnk_02;
-    /* 04 */ u16 mUnk_04;
-    /* 06 */ u16 mUnk_06;
-    /* 08 */ u8 mBakuganId;
-    /* 09 */ u8 mAttribute;
-};
-
-BattleCellInfo *GetUnitRecordAt(BattlePlayerList *list, u8 x, u8 y);
+BattleRecord *GetUnitRecordAt(BattlePlayerList *list, u8 x, u8 y);
 
 extern "C" void RotateCameraYaw(BattleCommandMap *map, u32 direction);
 
@@ -1508,7 +1498,7 @@ BOOL BattleCommand::SwitchMode() {
                 break;
             }
             case COMMAND_MODE_LIST: {
-                BattleCellInfo *a = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY);
+                BattleRecord *a = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY);
                 u16 sum           = a->mUnk_04 + GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mUnk_06;
                 u8 c              = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mAttribute;
                 u8 d              = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mBakuganId;
@@ -2150,11 +2140,11 @@ void BattleCommand::RefreshCommandPageOrList() {
             b    = mCursorY;
             cell = list->CellAt(a, b);
             if (cell > 0) {
-                BattleCellInfo *info = GetUnitRecordAt(list, a, b);
+                BattleRecord *info = GetUnitRecordAt(list, a, b);
                 u16 sum              = info->mUnk_04 + GetUnitRecordAt(list, a, b)->mUnk_06;
                 u8 c                 = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mAttribute;
                 u32 d                = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mBakuganId;
-                BattleCellInfo *e    = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY);
+                BattleRecord *e    = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY);
                 BattleCellPair pair = *(BattleCellPair *) e;
                 if (mCommandList) {
                     SetCommandListBakugan(mCommandList, d, c, (s8) gGameData.mBattlePlayers->Units()[(u8) (cell - 1)].mPlayer);

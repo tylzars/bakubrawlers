@@ -71,7 +71,7 @@ void OS_EnableIrqMask(u32 mask);
 void GX_VBlankIntr(BOOL enable);
 void GX_HBlankIntr(BOOL enable);
 int func_0200d354(void *a, void *b);
-u32 FS_LoadRomTables(u32 a, u32 b);
+u32 FS_LoadRomTables(void *mem, u32 size);
 u64 OS_GetTick(void);
 u64 _ll_udiv(u64 a, u64 b);
 int IsCardPulledOut(void);
@@ -79,7 +79,7 @@ void TerminateAfterCardPullout(void);
 int func_0200d1e0(u32 a, u32 b);
 void func_0200d3e0(u32 a, u32 b, u32 c);
 }
-u32 InitGameHeap(u32 a);
+void *InitGameHeap(u32 reserve);
 void InitFileSystem(void);
 void SeedRandomFromTick(void);
 void func_02022b0c(void);

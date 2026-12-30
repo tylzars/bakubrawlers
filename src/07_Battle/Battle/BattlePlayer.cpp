@@ -136,7 +136,7 @@ extern u8 data_020d43df[];
 extern u8 data_020d43db[];
 extern u8 data_020d43d7[];
 extern u8 data_020d43e3[];
-s32 GetSlotBakuganId(SaveData *base, u32 unk1, u32 unk2);
+u8 GetSlotBakuganId(SaveData *data, u32 save, u32 slot);
 
 BattlePlayer::BattlePlayer(u32 index)
     : SceneBase(2, 0) {

@@ -16,7 +16,7 @@
 #include <nitro/math.h>
 #include <nitro/mi.h>
 
-u32 SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 index);
+BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
 
 struct OrderItem {
     /* 00 */ CellAnimation *mCellAnim;

@@ -894,7 +894,7 @@ extern "C" void RestoreSndHeapState(u32 a, u32 b);
 
 void FillParkSlots();
 
-void UnlockStoreItems();
+BOOL UnlockStoreItems();
 
 BOOL UnlockCharacters();
 

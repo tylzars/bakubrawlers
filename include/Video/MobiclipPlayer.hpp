@@ -108,4 +108,20 @@ int PlayerGetFrameRate(Player *p);
 int PlayerGetFrameCount(Player *p);
 int PlayerGetAudioBlockLength(Player *p);
 
+int MobiclipInit(Player *p, Reader *r, u32 a);
+Player *MobiclipCreate(Reader *src, u32 a);
+void MobiclipDelete(Player *p);
+u32 MobiclipGetAudioRate(Player *p);
+u32 MobiclipGetAudioChannelCount(Player *p);
+u32 MobiclipGetFrameRate(Player *p);
+u32 MobiclipGetFrameCount(Player *p);
+u32 MobiclipGetAudioBlockLength(Player *p);
+int MobiclipNextFrame(Player *p);
+int MobiclipDecodeFrame(Player *p);
+int MobiclipConvertFrame(Player *p, u32 a, u32 b, int c);
+int MobiclipSkipFrame(Player *p);
+u32 MobiclipGetAudioBlockCount(Player *p);
+int MobiclipReadAudioBlock(Player *p, void *buffer);
+int MobiclipSkipAudioBlock(Player *p);
+
 #endif

@@ -33,7 +33,7 @@
 #define STORE_MENU_GAUGE 2
 
 s32 UnlockEmblem8Or9();
-void func_02086d48();
+BOOL func_02086d48();
 
 // only ever SetMapExtraAnim's argument (GetAnimObjForSet(1, n))
 static const u8 sSelectScriptIds[3]     = {2, 1, 3};

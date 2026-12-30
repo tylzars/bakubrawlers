@@ -33,7 +33,7 @@ void FreeAuras(BattleField3D *obj);
 void ClearSub48State(BattleSub48 *obj);
 void SetSlot6cFlag(BattlePlayer *player, u8 a, int b);
 void func_ov007_0222844c(BattleHud *obj, u8 a, u8 b);
-BOOL IsHudSequenceRunning(BattleHud *obj);
+u8 IsHudSequenceRunning(BattleHud *obj);
 BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
 void StartAbilitiesSlide(BattleSub48 *obj);
 void ShowModels(BattleField3D *obj);

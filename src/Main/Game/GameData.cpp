@@ -26,7 +26,7 @@ GameData gGameData;
 SaveData gSaveData[1];
 #pragma section npdata end
 extern u16 data_020c4250;
-int SetInitialEntryFields(u32 a, u32 b);
+void SetInitialEntryFields(u32 index, u32 unk2);
 
 void ResetOptions(SaveData *d);
 void ApplyVolumeOptions(SaveData *d);

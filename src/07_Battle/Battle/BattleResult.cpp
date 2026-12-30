@@ -72,7 +72,7 @@ BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
 BOOL func_0202326c(SaveData *d);
 s32 UnlockEmblem();
 s32 UnlockEmblem8Or9();
-void func_02086d48();
+BOOL func_02086d48();
 extern u8 data_020d43e5[];
 extern NetMessage gSendMessage;
 

@@ -30,7 +30,7 @@ extern "C" void *MobiclipAlloc(u32 size);
 extern "C" void MobiclipFree(void *p);
 void func_0209d02c(void *);
 extern "C" void *func_0203bf80();
-int ConvertPlanes(void *);
+void ConvertPlanes(void *args);
 int func_02090b24(Chan *);
 void func_020914e4(Chan *);
 extern "C" void MobiclipSetAdpcmState(Chan *, u8 *);

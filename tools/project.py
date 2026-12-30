@@ -82,7 +82,7 @@ PATH_COMPILERS = {
 PATH_DROP_FLAGS = {
     "libs/nds/": ["-inline on,noauto"],
     "libs/nns/": ["-inline on,noauto"],
-    "libs/msl/": ["-inline on,noauto"],
+    "libs/msl/": ["-inline on,noauto", "-str noreuse"],
     "libs/cri/": ["-inline on,noauto"],
 }
 # Flags added for sources under these paths. A game with Thumb code: "src/": ["-thumb"], with an empty list for an
@@ -93,6 +93,7 @@ PATH_DROP_FLAGS = {
 PATH_CPP_DIALECT = {}
 PATH_ADD_FLAGS = {
     # "src/": ["-thumb"],
+    "libs/msl/": ["-str reuse"],  # one copy of "2" serves two calls in msl_dec_b.c
 }
 # Sources compiled with a precompiled prefix header: path -> header. The build precompiles the header with the
 # source's own flags into build/<ver>/pch/<header stem>.mch and compiles the source with -prefix on it. Objects the

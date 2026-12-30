@@ -343,6 +343,10 @@ libs/msl/src/k_rem_pio2.c:
     .text       start:0x0201ab70 end:0x0201b72c
     .rodata     start:0x02090698 end:0x020906e8
 
+libs/msl/src/null_member_function_pointer.c:
+    complete
+    .rodata     start:0x020906e8 end:0x020906f0
+
 libs/msl/src/k_sin.c:
     complete
     .text       start:0x0201b72c end:0x0201b9a8

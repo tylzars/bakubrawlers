@@ -31,11 +31,11 @@ typedef struct Locale {
     CharConv *conv;
 } Locale;
 
-extern int func_02012384(wchar_t_ *, const char *, size_t_);
-extern int func_020123bc(char *, wchar_t_);
+extern int MbtowcSingleByte(wchar_t_ *, const char *, size_t_);
+extern int wctomb(char *, wchar_t_);
 extern u16_ data_020a51e0[96];
 
-CharConv data_020a5094 = {func_02012384, func_020123bc};
+CharConv data_020a5094 = {MbtowcSingleByte, wctomb};
 LocaleCollate data_020a509c = {32, 110, 0, data_020a51e0};
 LocaleTime data_020a50ac = {"AM|PM",
                             "%a %b %e %T %Y",
@@ -47,4 +47,4 @@ LocaleTime data_020a50ac = {"AM|PM",
                             "September|Oct|October|Nov|November|Dec|December",
                             ""};
 
-Locale data_020a50d8 = {&data_020a50ac, &data_020a509c, &data_020a5094};
+Locale sLocale = {&data_020a50ac, &data_020a509c, &data_020a5094};

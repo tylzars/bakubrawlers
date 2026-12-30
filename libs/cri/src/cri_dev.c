@@ -20,7 +20,7 @@ CriDevHandle data_022178b4[10];
 CriDevEntry data_022176b4[32];
 extern int data_022176a8[3];
 
-extern int func_02015a50(const char *);
+extern int strlen(const char *);
 extern void *CopyBytes(void *, const void *, int);
 extern int strncmp(const char *, const char *, int);
 
@@ -40,7 +40,7 @@ void CriDevSetDefaultName(char *path) {
         CriDevSendText("cvFsSetDefDev #1:illegal device name");
         return;
     }
-    len = func_02015a50(path);
+    len = strlen(path);
     if (len == 0) {
         data_02217a30[0] = 0;
         return;
@@ -162,7 +162,7 @@ void CriDevSplitPath(char *out, char *rest, char *src) {
     }
     if (src[i] == 0) {
         out[i] = 0;
-        CopyBytes(rest, out, func_02015a50(out) + 1);
+        CopyBytes(rest, out, strlen(out) + 1);
         out[0] = 0;
         return;
     }
@@ -185,7 +185,7 @@ void CriDevSplitPath(char *out, char *rest, char *src) {
 }
 
 void CriDevCopyDefaultName(char *dst) {
-    int len = func_02015a50(data_02217a30);
+    int len = strlen(data_02217a30);
     if (data_02217a30[0] == 0) {
         dst[0] = 0;
         return;

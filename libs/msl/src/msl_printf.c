@@ -405,7 +405,7 @@ char *WriteLongLongDigits(long long val, char *end, FmtSpec spec) {
     return p;
 }
 
-extern void func_0201cf1c(DecForm *, double, DecDigits *);
+extern void DoubleToAsciiDigits(DecForm *, double, DecDigits *);
 extern double fabs(double);
 
 /* double to "0x1.xxxp+e" (hex float), inf and nan; digits written backwards from end */
@@ -426,7 +426,7 @@ char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
     }
     f.mode = 0;
     f.ndigits = 32;
-    func_0201cf1c(&f, ld, &d);
+    DoubleToAsciiDigits(&f, ld, &d);
     if (0.0 == fabs(x)) {
         p = end - 6;
         __memcpy(p, "0x0p0", 6);
@@ -593,7 +593,7 @@ void RoundDecimalDigits(DecDigits *d, int n) {
 
 #define ISUPPER(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x200))
 
-char *func_0201368c(double x, char *end, FmtSpec spec) {
+char *FormatFloat(double x, char *end, FmtSpec spec) {
     int sign;
     int alt;
     int prec;
@@ -615,7 +615,7 @@ char *func_0201368c(double x, char *end, FmtSpec spec) {
     }
     f.mode = 0;
     f.ndigits = 32;
-    func_0201cf1c(&f, x, &d);
+    DoubleToAsciiDigits(&f, x, &d);
     q = d.text + d.len;
     while (d.len > 1 && *--q == '0') {
         d.len--;
@@ -794,12 +794,12 @@ char *func_0201368c(double x, char *end, FmtSpec spec) {
 
 typedef unsigned int size_t_;
 extern char *strchr(const char *, int);
-extern size_t_ func_02015a50(const char *);
+extern size_t_ strlen(const char *);
 extern void *memchr(const void *, int, size_t_);
-extern int func_020123ec(char *, const void *, size_t_);
+extern int wcstombs(char *, const void *, size_t_);
 
 // How this switch is built depends on the build host's floating-point precision; tools/build_wibo.sh pins it.
-size_t_ func_02013df0(int (*cb)(void *, const char *, size_t_), void *arg, const char *fmt, char *ap) {
+size_t_ FormatOutput(int (*cb)(void *, const char *, size_t_), void *arg, const char *fmt, char *ap) {
     int count, v, len, n;
     FmtSpec spec;
     long long ll;
@@ -813,7 +813,7 @@ size_t_ func_02013df0(int (*cb)(void *, const char *, size_t_), void *arg, const
     while (*fmt) {
         pct = strchr(fmt, '%');
         if (pct == 0) {
-            n = func_02015a50(fmt);
+            n = strlen(fmt);
             total += n;
             if (n == 0) {
                 break;
@@ -915,7 +915,7 @@ size_t_ func_02013df0(int (*cb)(void *, const char *, size_t_), void *arg, const
                     ap += 8;
                     d = *(double *) (ap - 8);
                 }
-                s = func_0201368c(d, buf + 512, spec);
+                s = FormatFloat(d, buf + 512, spec);
                 if (s == 0) {
                     goto bad;
                 }
@@ -942,7 +942,7 @@ size_t_ func_02013df0(int (*cb)(void *, const char *, size_t_), void *arg, const
                     if (w == 0) {
                         w = L"";
                     }
-                    if (func_020123ec(buf, w, 512) < 0) {
+                    if (wcstombs(buf, w, 512) < 0) {
                         goto bad;
                     }
                     s = buf;
@@ -967,7 +967,7 @@ size_t_ func_02013df0(int (*cb)(void *, const char *, size_t_), void *arg, const
                         len = e - s;
                     }
                 } else {
-                    len = func_02015a50(s);
+                    len = strlen(s);
                 }
                 break;
             case 'n': {
@@ -1010,7 +1010,7 @@ size_t_ func_02013df0(int (*cb)(void *, const char *, size_t_), void *arg, const
             case 0xff:
             default:
             bad:
-                n = func_02015a50(pct);
+                n = strlen(pct);
                 if (n) {
                     if (!cb(arg, pct, n)) {
                         return -1;
@@ -1075,14 +1075,13 @@ int WriteToStrBuffer(void *arg, const char *src, size_t_ n) {
     return 1;
 }
 
-/* vsnprintf */
 size_t_ vsnprintf(char *buf, size_t_ size, const char *fmt, char *ap) {
     StrWriteCtx c;
     size_t_ n;
     c.buf = buf;
     c.size = size;
     c.pos = 0;
-    n = func_02013df0(WriteToStrBuffer, &c, fmt, ap);
+    n = FormatOutput(WriteToStrBuffer, &c, fmt, ap);
     if (buf == 0) {
         return n;
     }
@@ -1096,7 +1095,6 @@ size_t_ vsnprintf(char *buf, size_t_ size, const char *fmt, char *ap) {
     return n;
 }
 
-/* vsprintf */
 size_t_ vsprintf(char *buf, const char *fmt, char *ap) {
     return vsnprintf(buf, -1, fmt, ap);
 }

@@ -13,7 +13,7 @@ extern CriFilVt data_020ae0cc;
 extern void *memset(void *, int, int);
 extern void strncpy(char *, const char *, int);
 extern int strncmp(const char *, const char *, int);
-extern unsigned func_02015a50(const char *);
+extern unsigned strlen(const char *);
 extern unsigned strtoul(char *, char **, int);
 extern void CopyBytes(void *, int, int);
 
@@ -174,7 +174,7 @@ unsigned CriParseUnsigned(char *s, char **end, int base) {
 unsigned CriParseHexPair(char *s, unsigned *out) {
     char *p;
     unsigned r;
-    if (func_02015a50(s) >= 0x12) {
+    if (strlen(s) >= 0x12) {
         CriFilCallErrorCallback(0, 0);
     }
     p = s;

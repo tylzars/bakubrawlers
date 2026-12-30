@@ -406,8 +406,6 @@ void GX_DisableBankForTex(void) {
 void GX_DisableBankForTexPltt(void) {
     disableBankForX_(&gVramBankMasks[5]);
 }
-// These two reset bank fields 6 and 3, which no function in this file assigns; the resets of the sub-screen BG
-// and OBJ fields (9 and 10) are GX_DisableBankForSubBG and GX_DisableBankForSubOBJ below, so the two names may belong to those.
 void GX_DisableBankForClearImage(void) {
     disableBankForX_(&gVramBankMasks[6]);
 }

@@ -9,8 +9,8 @@ extern void MIi_CpuCopy32(const void *src, void *dst, u32 size);
 extern void MTX_Identity44_(void *m44);      // MTX_Identity44
 extern void MTX_Identity33_(void *m33);      // MTX_Identity33
 extern void MIi_CpuClearFast(u32 data, void *dst, u32 size);
-extern void VEC_CrossProduct(void *a, void *b, void *dst);   // VEC_CrossProduct
-extern void VEC_Normalize(void *src, void *dst);   // VEC_Normalize
+extern void VEC_CrossProduct(void *a, void *b, void *dst);
+extern void VEC_Normalize(void *src, void *dst);
 static inline s32 FxMul(s32 a, s32 b) {
     return (s32) (((long long) a * b) >> 12);
 }

@@ -28,7 +28,7 @@ extern const char *ParseScanfSpec(const char *, ScanSpec *);
 extern long long ScanULongLong(int, int, ReadFn, void *, int *, int *, int *);
 extern unsigned long ScanULong(int, int, ReadFn, void *, int *, int *, int *);
 extern double ScanDouble(int, ReadFn, void *, int *, int *);
-extern int func_02012368(char *, const char *, int);
+extern int mbtowc(char *, const char *, int);
 
 int ScanFormatted(ReadFn rd, void *ctx, const char *fmt, char *ap, int flag)
 {
@@ -247,7 +247,7 @@ int ScanFormatted(ReadFn rd, void *ctx, const char *fmt, char *ap, int flag)
                     if (spec.len != 10) {
                         *p++ = ch;
                     } else {
-                        func_02012368(p, &ch, 1);
+                        mbtowc(p, &ch, 1);
                         p += 1;
                     }
                     consumed++;
@@ -318,7 +318,7 @@ int ScanFormatted(ReadFn rd, void *ctx, const char *fmt, char *ap, int flag)
                     if (spec.len != 10) {
                         *p++ = ch;
                     } else {
-                        func_02012368(p, &ch, 1);
+                        mbtowc(p, &ch, 1);
                         p += 2;
                     }
                     consumed++;

@@ -62,15 +62,15 @@ public:
     /* 0000 */ // vptr
     /* 0004 */ u32 mParentCallback; // set by StartParent, called with (arg->mUnk_10, arg->mUnk_14) on event 7 of the
                                     // parent callback ParentEventCallback; the only StartParent call passes 0, so it
-// never runs in this build
+    // never runs in this build
     /* 0008 */ WmEntry mScanResults[WM_ENTRY_COUNT]; // collected scan results
     /* 0908 */ WmEntry
         mScanSnapshot[WM_ENTRY_COUNT]; // snapshot handed to the game; ArenaScene reads it as data_020c3938
     /* 1208 */ u16 mScanResultTimers[WM_ENTRY_COUNT]; // per mScanResults slot: 300 when stored, counted down by
                                                       // UpdateScanResultTimers; 0 = slot free
     /* 1220 */ u16 mSendBlockIndex;
-    /* 1222 */ u16
-        mTestedChannel; // 1-based channel TestNextChannel last passed to WM_MeasureChannel; StartChannelTest resets it to 0
+    /* 1222 */ u16 mTestedChannel; // 1-based channel TestNextChannel last passed to WM_MeasureChannel; StartChannelTest
+                                   // resets it to 0
     /* 1224 */ u16 mMinTestResult;
     /* 1226 */ u16 mParentChannel;
     /* 1228 */ volatile u8 mState; // 0 off, 1 started, 2 parent starting, 3 channels measured, 4 scanning, 5 joining,
@@ -113,8 +113,8 @@ public:
     void RequestStop(); // the library call's result is not checked
     void func_0202e544();
     void RequestParent(); // also resets mJoinedCount
-    // next channel after mTestedChannel in WM_GetAllowedChannel's mask (mask 0 / 0x8000: WM_CALL_FAILED); once mTestedChannel
-    // reaches 16, even after a pending call, mState 3 and WM_CALL_DONE
+    // next channel after mTestedChannel in WM_GetAllowedChannel's mask (mask 0 / 0x8000: WM_CALL_FAILED); once
+    // mTestedChannel reaches 16, even after a pending call, mState 3 and WM_CALL_DONE
     void TestNextChannel();
     void StartChannelTest();
     void SetupScanParam();

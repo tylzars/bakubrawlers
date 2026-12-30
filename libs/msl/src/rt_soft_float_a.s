@@ -452,7 +452,7 @@ _dfixu_pool_0:
     .word 0x41e
     .size _dfixu, . - _dfixu
 
-// func_0201dbec: double (r1:r0) to unsigned 64-bit integer (result r1:r0), truncating.
+// _ll_ufrom_d: double (r1:r0) to unsigned 64-bit integer (result r1:r0), truncating.
 // Same scheme as _dfixu with limit 2^64: shift = 0x43e - biased exponent. Negative
 // inputs give 0 (a negative NaN gives all ones); shift < 0 saturates to all ones;
 // shift >= 64 gives 0; otherwise the 53-bit mantissa, left-justified in a 64-bit value,
@@ -462,9 +462,9 @@ _dfixu_pool_0:
 // (or feeds the carry of a 64-bit subtract): the compiler folds a compare with zero into the subtract for those tests
 // only. Written in C, `s = k - (e >> 20); if (s < 0)` compiles to `subs` with mi, `if (s <= 0)` to `sub; cmp rN, #0`,
 // and `if (k < (e >> 20))` to `cmp` plus a separate `sub`.
-    .global func_0201dbec
-    .type func_0201dbec, @function
-func_0201dbec:
+    .global _ll_ufrom_d
+    .type _ll_ufrom_d, @function
+_ll_ufrom_d:
     tst r1, #0x80000000
     bne .L_0201dc50
     ldr r2, func_0201dbec_pool_0
@@ -509,7 +509,7 @@ func_0201dbec:
     bx lr
 func_0201dbec_pool_0:
     .word 0x43e
-    .size func_0201dbec, . - func_0201dbec
+    .size _ll_ufrom_d, . - _ll_ufrom_d
 
 // _dflt: signed 32-bit integer (r0) to double (r1:r0).
 // Takes the magnitude, returns +0 for zero, normalizes with a leading-zero count, and

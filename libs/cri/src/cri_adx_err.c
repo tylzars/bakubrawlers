@@ -14,7 +14,7 @@ extern char data_02215ca4[0x100];    /* message buffer */
 extern char data_02215c84[];         /* scratch digits */
 
 extern void *memset(void *, int, int);
-extern int func_02015a50(const char *);
+extern int strlen(const char *);
 
 char data_02215ca4[0x100];
 char data_02215c84[32];
@@ -71,7 +71,7 @@ void func_02040244(int val, char *buf, int size) {
         }
         i++;
     } while (i < 0x20);
-    n = func_02015a50(data_02215c84);
+    n = strlen(data_02215c84);
     if (n >= size - 1) {
         n = size - 1;
     }
@@ -88,9 +88,9 @@ void func_02040244(int val, char *buf, int size) {
 void func_020402f0(int a, int b, char *buf, int size) {
     int n;
     func_02040244(a, buf, size);
-    CriAppendStringN(buf, size, " ", size - func_02015a50(buf) - 1);
-    n = func_02015a50(buf);
-    func_02040244(b, buf + n, 4 - func_02015a50(buf));
+    CriAppendStringN(buf, size, " ", size - strlen(buf) - 1);
+    n = strlen(buf);
+    func_02040244(b, buf + n, 4 - strlen(buf));
 }
 
 int data_020aca40 = 1;

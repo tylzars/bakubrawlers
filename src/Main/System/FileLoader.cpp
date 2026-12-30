@@ -150,8 +150,8 @@ void SaveWriter::Update() {
             break;
         }
         case 6:
-            CARDi_RequestStreamCommand((u32) task->mBuffer, task->mBase + (task->mSlot << 13) + (task->mTry << 12), 0x1000, 0, 0, 1,
-                          8, 10, 2);
+            CARDi_RequestStreamCommand((u32) task->mBuffer, task->mBase + (task->mSlot << 13) + (task->mTry << 12),
+                                       0x1000, 0, 0, 1, 8, 10, 2);
             task->mState++;
             break;
         case 7:
@@ -212,8 +212,8 @@ void SaveReader::Update() {
         case 2:
             task->mLock = OS_GetLockID();
             CARD_LockBackup(task->mLock);
-            CARDi_RequestStreamCommand((u32) (task->mBase + (task->mSlot << 13) + (task->mTry << 12)), task->mBuffer, 0x1000, 0, 0,
-                          1, 6, 1, 0);
+            CARDi_RequestStreamCommand((u32) (task->mBase + (task->mSlot << 13) + (task->mTry << 12)), task->mBuffer,
+                                       0x1000, 0, 0, 1, 6, 1, 0);
             task->mState++;
             break;
         case 3: {

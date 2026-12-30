@@ -48,12 +48,12 @@ typedef struct AnmObj {
     u8 prio; u8 mapCount; u16 map[1];
 } AnmObj;
 
-extern void GX_BeginLoadTex(void);      // GX_BeginLoadTex
-extern void GX_LoadTex(const void *src, u32 offset, u32 size);   // GX_LoadTex
-extern void GX_EndLoadTex(void);      // GX_EndLoadTex
-extern void GX_BeginLoadTexPltt(void);      // GX_BeginLoadTexPltt
-extern void GX_LoadTexPltt(const void *src, u32 offset, u32 size);  // GX_LoadTexPltt
-extern void GX_EndLoadTexPltt(void);      // GX_EndLoadTexPltt
+extern void GX_BeginLoadTex(void);
+extern void GX_LoadTex(const void *src, u32 offset, u32 size);
+extern void GX_EndLoadTex(void);
+extern void GX_BeginLoadTexPltt(void);
+extern void GX_LoadTexPltt(const void *src, u32 offset, u32 size);
+extern void GX_EndLoadTexPltt(void);
 extern void *FindDictEntryByName(Dict *dict, const char *name);
 
 // resource file access (g3d_res)

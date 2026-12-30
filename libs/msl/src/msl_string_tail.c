@@ -39,7 +39,6 @@ int StringReader(void *arg, int ch, int op)
     return 0;
 }
 
-/* vsscanf */
 int vsscanf(const char *s, const char *fmt, char *ap)
 {
     StrReadCtx c;
@@ -49,15 +48,13 @@ int vsscanf(const char *s, const char *fmt, char *ap)
     return ScanFormatted(StringReader, &c, fmt, ap, 0);
 }
 
-/* sscanf */
 int sscanf(const char *s, const char *fmt, ...)
 {
     char *ap = (char *)((unsigned)&fmt & ~3) + 4;
     return vsscanf(s, fmt, ap);
 }
 
-/* strlen */
-int func_02015a50(const char *s)
+int strlen(const char *s)
 {
     int n = -1;
     do { n++; } while (*s++);
@@ -65,7 +62,7 @@ int func_02015a50(const char *s)
 }
 
 /* strcpy, a word at a time when src and dst share alignment */
-char *func_02015a6c(char *dst, const char *src)
+char *strcpy(char *dst, const char *src)
 {
     unsigned char c;
     unsigned sa = (unsigned)src & 3;
@@ -115,7 +112,6 @@ char *func_02015a6c(char *dst, const char *src)
     return dst;
 }
 
-/* strncpy */
 char *strncpy(char *dst, const char *src, size_t_ n)
 {
     char *d = dst;
@@ -130,7 +126,6 @@ char *strncpy(char *dst, const char *src, size_t_ n)
     return dst;
 }
 
-/* strcat */
 char *strcat(char *dst, const char *src)
 {
     char *d = dst;
@@ -140,7 +135,6 @@ char *strcat(char *dst, const char *src)
     return dst;
 }
 
-/* strncat */
 char *strncat(char *dst, const char *src, size_t_ n)
 {
     char *d = dst;
@@ -155,7 +149,6 @@ char *strncat(char *dst, const char *src, size_t_ n)
     return dst;
 }
 
-/* strncmp */
 int strncmp(const char *a, const char *b, size_t_ n)
 {
     if (n) {
@@ -169,7 +162,6 @@ int strncmp(const char *a, const char *b, size_t_ n)
     return 0;
 }
 
-/* strchr */
 char *strchr(const char *s, int c)
 {
     char ch = c;

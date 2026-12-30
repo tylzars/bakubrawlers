@@ -34,7 +34,7 @@ typedef struct Locale {
 } Locale;
 
 extern float data_020a5078;
-extern Locale data_020a50d8;
+extern Locale sLocale;
 
 extern void strncpy(char *, const char *, size_t_);
 extern void FillBytes(void *, int, size_t_);
@@ -50,7 +50,7 @@ unsigned CountSetBits(unsigned x) {
 }
 
 /* strcpy */
-char *func_020122f4(char *dst, const char *src) {
+char *CopyString(char *dst, const char *src) {
     char *ret = dst;
     while (*src) {
         *dst++ = *src++;
@@ -60,7 +60,7 @@ char *func_020122f4(char *dst, const char *src) {
 }
 
 /* strlen */
-int func_02012328(const char *s) {
+int GetStringLength(const char *s) {
     int n = 0;
     while (s[n]) {
         n++;
@@ -73,12 +73,12 @@ double func_02012350(const char *tag) {
     return data_020a5078;
 }
 
-int func_02012368(wchar_t_ *pwc, const char *s, size_t_ n) {
-    return data_020a50d8.conv->mbtowc(pwc, s, n);
+int mbtowc(wchar_t_ *pwc, const char *s, size_t_ n) {
+    return sLocale.conv->mbtowc(pwc, s, n);
 }
 
 /* mbtowc */
-int func_02012384(wchar_t_ *pwc, const char *s, size_t_ n) {
+int MbtowcSingleByte(wchar_t_ *pwc, const char *s, size_t_ n) {
     if (s == 0) {
         return 0;
     }
@@ -94,8 +94,7 @@ int func_02012384(wchar_t_ *pwc, const char *s, size_t_ n) {
     return 1;
 }
 
-/* wctomb */
-int func_020123bc(char *s, wchar_t_ wc) {
+int wctomb(char *s, wchar_t_ wc) {
     if (s == 0) {
         return 0;
     }
@@ -103,15 +102,15 @@ int func_020123bc(char *s, wchar_t_ wc) {
     return 1;
 }
 
-int func_020123d0(char *s, wchar_t_ wc) {
-    return data_020a50d8.conv->wctomb(s, wc);
+int WcToMbLocale(char *s, wchar_t_ wc) {
+    return sLocale.conv->wctomb(s, wc);
 }
 
-/* converts the wide string src into dst through the locale's wctomb (func_020123bc here: the low byte,
+/* converts the wide string src into dst through the locale's wctomb (wctomb here: the low byte,
    one byte per character), stopping before a character that would pass n bytes. At the wide NUL it writes
    dst[len] = 0 even when len == n (one byte past n). Returns the byte count, 0 for a null dst or src, never an
    error. */
-size_t_ func_020123ec(char *dst, const wchar_t_ *src, size_t_ n) {
+size_t_ wcstombs(char *dst, const wchar_t_ *src, size_t_ n) {
     char tmp[4];
     size_t_ len = 0;
     size_t_ cl;
@@ -123,7 +122,7 @@ size_t_ func_020123ec(char *dst, const wchar_t_ *src, size_t_ n) {
             dst[len] = 0;
             break;
         }
-        cl = func_020123d0(tmp, *src++);
+        cl = WcToMbLocale(tmp, *src++);
         if (len + cl > n) {
             break;
         }
@@ -147,13 +146,11 @@ void *CopyBytes(void *dst, const char *src, size_t_ n) {
     return dst;
 }
 
-/* memset */
 void *memset(void *dst, int c, size_t_ n) {
     FillBytes(dst, c, n);
     return dst;
 }
 
-/* memchr */
 void *memchr(const void *p, int c, size_t_ n) {
     const unsigned char *s = p;
     unsigned char ch = c;
@@ -167,7 +164,6 @@ void *memchr(const void *p, int c, size_t_ n) {
     return 0;
 }
 
-/* memcmp */
 int memcmp(const void *a, const void *b, size_t_ n) {
     const unsigned char *p = a, *q = b;
     if (n) {

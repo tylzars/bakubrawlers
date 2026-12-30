@@ -24,8 +24,8 @@ typedef void (*SbcShpFn)(Rs *, u32, u32 *, u32);
 extern SbcShpFn data_020a4e90[];   // dShp entry handlers (opcode 5; the entry's first u16
                                  // selects; 0 sends its command block)
 
-extern s32 VEC_Mag(const s32 *v); // VEC_Mag
-extern void VEC_Normalize(const s32 *src, s32 *dst); // VEC_Normalize
+extern s32 VEC_Mag(const s32 *v);
+extern void VEC_Normalize(const s32 *src, s32 *dst);
 extern void *func_020326a0(void);
 extern void *func_020326d8(void);
 extern void *func_020323b8(void);

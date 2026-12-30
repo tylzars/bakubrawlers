@@ -15,7 +15,7 @@ extern unsigned int data_020b020c[64];
 extern QEnt data_020b030c[0x200];
 extern struct CriSizes data_020b01fc;
 
-extern char *func_02015a6c(char *, const char *);
+extern char *strcpy(char *, const char *);
 extern char *strncpy(char *, const char *, unsigned long);
 extern char *strcat(char *, const char *);
 extern char *strncat(char *, const char *, unsigned long);
@@ -34,7 +34,7 @@ int *func_02051540(void) {
 }
 
 char *CriCopyString(char *a, int b, const char *c) {
-    return func_02015a6c(a, c);
+    return strcpy(a, c);
 }
 char *CriCopyStringN(char *a, int b, const char *c, int d) {
     return strncpy(a, c, d);

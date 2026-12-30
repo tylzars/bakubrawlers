@@ -2,7 +2,7 @@
 
 typedef s32 OSArenaId;
 
-extern void PXI_Init(void);   // PXI_Init
+extern void PXI_Init(void);
 extern void OS_InitLock(void);
 extern void OS_InitIrqTable(void);
 extern void OS_SetIrqStackChecker(void);
@@ -11,7 +11,7 @@ extern void MI_Init(void);
 extern void OS_InitVAlarm(void);
 extern void OSi_InitVramExclusive(void);
 extern void OS_InitThread(void);
-extern void OS_InitReset(void);   // OS_InitReset
+extern void OS_InitReset(void);
 extern void CTRDG_Init(void);
 extern void CARD_Init(void);
 extern void PM_Init(void);

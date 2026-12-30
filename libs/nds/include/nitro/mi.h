@@ -32,7 +32,7 @@ void MI_DmaCopy32(s32 dmaNo, const void *src, void *dest, u32 size);
 void MI_DmaCopy16(s32 dmaNo, const void *src, void *dest, u32 size);
 void MI_DmaFill32Async(s32 dmaNo, void *dest, u32 data, u32 size, void (*callback)(void *), void *arg);
 void MI_DmaCopy32Async(s32 dmaNo, const void *src, void *dest, u32 size, void (*callback)(void *), void *arg);
-void MI_WaitDma(s32 dmaNo); // MI_WaitDma
+void MI_WaitDma(s32 dmaNo);
 void MI_StopDma(s32 dmaNo);
 
 static inline void MI_CpuClear8(void *dest, u32 size) {

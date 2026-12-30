@@ -105,7 +105,7 @@ void RTC_Init(void) {
     PXI_SetFifoRecvCallback(5, RtcFifoReceive);
 }
 
-int RTC_GetTimeAsync(RTCDate *date, RTCCallback cb, void *arg) {
+int RTC_GetTimeAsync(RTCTime *time, RTCCallback cb, void *arg) {
     u32 e = OS_DisableInterrupts();
     if (gClockRequest.busy) {
         OS_RestoreInterrupts(e);
@@ -115,14 +115,14 @@ int RTC_GetTimeAsync(RTCDate *date, RTCCallback cb, void *arg) {
     OS_RestoreInterrupts(e);
     gClockRequest.command = 1;
     gClockRequest.index = 0;
-    gClockRequest.p1 = date;
+    gClockRequest.p1 = time;
     gClockRequest.cb = cb;
     gClockRequest.arg = arg;
     return RTCi_ReadRawTimeAsync() ? 0 : 3;
 }
 
-u32 RTC_GetTime(RTCDate *date) {
-    u32 r = RTC_GetTimeAsync(date, (RTCCallback) RtcStoreResult, 0);
+u32 RTC_GetTime(RTCTime *time) {
+    u32 r = RTC_GetTimeAsync(time, (RTCCallback) RtcStoreResult, 0);
     gClockRequest.result = r;
     if (r == 0) {
         RtcWaitNotBusy();

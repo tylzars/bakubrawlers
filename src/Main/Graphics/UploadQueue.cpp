@@ -63,17 +63,16 @@ extern "C" void GX_BeginLoadTexPltt();
 extern "C" void GXS_BeginLoadOBJExtPltt();
 extern "C" void GXS_BeginLoadBGExtPltt();
 
-BankFunc gEndLoadFuncs[8] = {GX_EndLoadOBJExtPltt,    GX_EndLoadBGExtPltt,    GX_EndLoadTex, GX_EndLoadTexPltt,
+BankFunc gEndLoadFuncs[8] = {GX_EndLoadOBJExtPltt,  GX_EndLoadBGExtPltt,  GX_EndLoadTex, GX_EndLoadTexPltt,
                              GXS_EndLoadOBJExtPltt, GXS_EndLoadBGExtPltt, GX_EndLoadTex, GX_EndLoadTexPltt};
-BankFunc gBeginLoadFuncs[8] = {GX_BeginLoadOBJExtPltt, GX_BeginLoadBGExtPltt,     GX_BeginLoadTex,
-                               GX_BeginLoadTexPltt,    GXS_BeginLoadOBJExtPltt, GXS_BeginLoadBGExtPltt,
-                               GX_BeginLoadTex,        GX_BeginLoadTexPltt};
+BankFunc gBeginLoadFuncs[8] = {GX_BeginLoadOBJExtPltt,  GX_BeginLoadBGExtPltt,  GX_BeginLoadTex, GX_BeginLoadTexPltt,
+                               GXS_BeginLoadOBJExtPltt, GXS_BeginLoadBGExtPltt, GX_BeginLoadTex, GX_BeginLoadTexPltt};
 UploadFunc gUploadFuncs[30] = {
-    GX_LoadOBJExtPltt, GX_LoadBGExtPltt, GX_LoadTex,      GX_LoadTexPltt,       GX_LoadOBJ,          GX_LoadOBJPltt,
-    GX_LoadBGPltt,     GX_LoadBG0Scr,    GX_LoadBG1Scr,   GX_LoadBG2Scr,        GX_LoadBG3Scr,       GX_LoadBG0Char,
+    GX_LoadOBJExtPltt, GX_LoadBGExtPltt, GX_LoadTex,      GX_LoadTexPltt,     GX_LoadOBJ,        GX_LoadOBJPltt,
+    GX_LoadBGPltt,     GX_LoadBG0Scr,    GX_LoadBG1Scr,   GX_LoadBG2Scr,      GX_LoadBG3Scr,     GX_LoadBG0Char,
     GX_LoadBG1Char,    GX_LoadBG2Char,   GX_LoadBG3Char,  GXS_LoadOBJExtPltt, GXS_LoadBGExtPltt, GX_LoadTex,
-    GX_LoadTexPltt,    GXS_LoadOBJ,      GXS_LoadOBJPltt, GXS_LoadBGPltt,       GXS_LoadBG0Scr,      GXS_LoadBG1Scr,
-    GXS_LoadBG2Scr,    GXS_LoadBG3Scr,   GXS_LoadBG0Char, GXS_LoadBG1Char,      GXS_LoadBG2Char,     GXS_LoadBG3Char};
+    GX_LoadTexPltt,    GXS_LoadOBJ,      GXS_LoadOBJPltt, GXS_LoadBGPltt,     GXS_LoadBG0Scr,    GXS_LoadBG1Scr,
+    GXS_LoadBG2Scr,    GXS_LoadBG3Scr,   GXS_LoadBG0Char, GXS_LoadBG1Char,    GXS_LoadBG2Char,   GXS_LoadBG3Char};
 #pragma explicit_zero_data on
 void *gPendingFrees[UPLOAD_FREE_COUNT] = {0};
 #pragma explicit_zero_data reset

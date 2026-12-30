@@ -51,7 +51,7 @@ extern char data_020add20[];
 const char *const data_0209e38c = data_020add20;
 const char data_0209e390[] = "\nNITROCI/NITRO Ver.1.04 Build:Apr 28 2008 14:12:41\n\0Append: MW4020\n";
 
-extern char *func_02015a6c(char *, const char *);
+extern char *strcpy(char *, const char *);
 extern char *strcat(char *, const char *);
 extern int FS_ReadFileAsync(FSFile *f, void *buf, int len);
 extern int func_02047cf8(FObj *);
@@ -199,9 +199,9 @@ void *data_020ade04 = 0;
 
 void FObjBuildPath(char *dst, char *src) {
     if (src == 0) {
-        func_02015a6c(dst, data_02217d14.drive);
+        strcpy(dst, data_02217d14.drive);
     } else if (src[0] == 0) {
-        func_02015a6c(dst, data_02217d14.drive);
+        strcpy(dst, data_02217d14.drive);
     } else if (src[0] == 0x5c) {
         dst[0] = data_02217d14.drive[0];
         dst[1] = data_02217d14.drive[1];
@@ -209,7 +209,7 @@ void FObjBuildPath(char *dst, char *src) {
     } else if (src[1] == 0x3a) {
         dst[0] = 0;
     } else {
-        func_02015a6c(dst, data_02217d14.drive);
+        strcpy(dst, data_02217d14.drive);
     }
     if (src == 0) {
         return;

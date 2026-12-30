@@ -20,5 +20,5 @@ void (*OS_IRQTable[22])(void) = {
     OS_IrqDummy, OS_IrqDummy, OS_IrqDummy, OS_IrqDummy,
 };
 
-// Thread queue HaltUntilIrq sleeps on; the interrupt return path in ITCM wakes it.
+// Thread queue OS_WaitIrq sleeps on; the interrupt return path in ITCM wakes it.
 OSThreadQueue OSi_IrqThreadQueue;

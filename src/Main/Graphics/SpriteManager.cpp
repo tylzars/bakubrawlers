@@ -54,7 +54,7 @@ extern "C" void InitG3d();
 extern "C" void G3X_InitMtxStack();
 extern "C" void G3X_SetToonTable(const void *unk1);
 extern "C" void G3X_SetEdgeColorTable(const void *unk1);
-extern "C" void G3X_SetClearColor(int rgb, int alpha, int depth, int polygonId, BOOL fog); // G3X_SetClearColor
+extern "C" void G3X_SetClearColor(int rgb, int alpha, int depth, int polygonId, BOOL fog);
 extern "C" void G3_Shininess(const void *unk1);
 
 struct UnkStruct_020c2acc {

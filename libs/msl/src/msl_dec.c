@@ -15,13 +15,13 @@ extern int GetSignBit(double);
 extern int ClassifyDouble(double);
 extern double frexp(double, int *);
 extern double scalbn(double, int);
-extern unsigned long long func_0201dbec(double);
+extern unsigned long long _ll_ufrom_d(double);
 extern int CountSetBits64(unsigned long long);
 extern float data_020a5074;
 extern double copysign(double, double);
 extern double pow(double, double);
 
-int func_0201c1cc(Dec *d, int n) {
+int GetRoundDirection(Dec *d, int n) {
     unsigned char *p = &d->text[n];
     unsigned char *end;
     if (d->text[n] > 5) {
@@ -41,7 +41,7 @@ int func_0201c1cc(Dec *d, int n) {
     return (d->text[n - 1] & 1) ? 1 : -1;
 }
 
-void func_0201c238(Dec *d, int n) {
+void RoundUpDigits(Dec *d, int n) {
     unsigned char *p = d->text + n;
     int carry = 0;
     p--;
@@ -68,12 +68,12 @@ void RoundDec(Dec *d, int n) {
         return;
     }
     {
-        int r = func_0201c1cc(d, n);
+        int r = GetRoundDirection(d, n);
         d->len = n;
         if (r < 0) {
             return;
         }
-        func_0201c238(d, n);
+        RoundUpDigits(d, n);
     }
 }
 
@@ -166,7 +166,7 @@ void MultiplyDec(Dec *res, const Dec *a, const Dec *b) {
         }
     }
 up:
-    func_0201c238(res, res->len);
+    RoundUpDigits(res, res->len);
 }
 
 /* sign is set to 0. The tail tests compare a character with 5, so any string longer than 32 digits rounds up. */
@@ -196,10 +196,10 @@ void StringToDec(Dec *d, const char *s, short exp) {
         }
     }
 up:
-    func_0201c238(d, d->len);
+    RoundUpDigits(d, d->len);
 }
 
-void func_0201c5b4(Dec *d, int n) {
+void SetDigitsPow2(Dec *d, int n) {
     Dec b, a;
     switch (n) {
         case -64:
@@ -266,7 +266,7 @@ void func_0201c5b4(Dec *d, int n) {
             StringToDec(d, "256", 2);
             return;
     }
-    func_0201c5b4(&b, (n + (int) ((n & 0x80000000) >> 31)) >> 1);
+    SetDigitsPow2(&b, (n + (int) ((n & 0x80000000) >> 31)) >> 1);
     MultiplyDec(d, &b, &b);
     if (n & 1) {
         a = *d;
@@ -507,13 +507,13 @@ void DoubleToDec(Dec *d, double x) {
     t = f;
     bits = *(unsigned long long *) &t | 0x0010000000000000ULL;
     n = 53 - CountSetBits64((bits & -bits) - 1);
-    func_0201c5b4(&p2, e - n);
-    U64ToDec(&iv, func_0201dbec(scalbn(f, n)));
+    SetDigitsPow2(&p2, e - n);
+    U64ToDec(&iv, _ll_ufrom_d(scalbn(f, n)));
     MultiplyDec(d, &iv, &p2);
     d->sign = sign;
 }
 
-void func_0201cf1c(const DecForm *form, double x, Dec *d) {
+void DoubleToAsciiDigits(const DecForm *form, double x, Dec *d) {
     int digits = form->ndigits;
     int i;
     DoubleToDec(d, x);

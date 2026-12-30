@@ -54,7 +54,7 @@ extern CriNameEnt data_022176b4[32];
 
 extern void CopyBytes(void *, const void *, int);
 extern void memset(void *, int, int);
-extern int func_02015a50(const char *);
+extern int strlen(const char *);
 extern int strncmp(const char *, const char *, int);
 extern void func_02046000(void);
 extern void CriLockEnter(void *);
@@ -411,14 +411,14 @@ int CriDevTableAdd(const char *s, void *(*f)(void) ) {
         return 0;
     }
     data_022176b4[i].val = v;
-    CopyBytes(data_022176b4[i].name, s, func_02015a50(s) + 1);
+    CopyBytes(data_022176b4[i].name, s, strlen(s) + 1);
     return (int) v;
 }
 
 void *CriDevTableFind(const char *s) {
     unsigned i;
     CriNameEnt *p;
-    int n = func_02015a50(s);
+    int n = strlen(s);
     p = data_022176b4;
     for (i = 0; i < 32; i++, p++) {
         if (strncmp(s, p->name, n) == 0) {
@@ -429,7 +429,7 @@ void *CriDevTableFind(const char *s) {
 }
 
 void CriStrToUpper(char *s) {
-    unsigned n = func_02015a50(s) + 1;
+    unsigned n = strlen(s) + 1;
     unsigned i = 0;
     if (n == 0) {
         return;

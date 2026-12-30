@@ -32,7 +32,7 @@ public:
     /* 100 */ u16 *mBuffer;
     /* 104 */ u16 *mBuffer2;
     /* 108 */ u8 mUseBuffer2; // always 1 in this build (MovieScene passes c = 1); Update steps the audio channel loop
- // by mUseBuffer2 + 1
+    // by mUseBuffer2 + 1
     /* 109 */ u8 mSoundStarted;
     /* 10a */ u8 mLastFrameSkipped;
     /* 10b */ u8 mSeekedToEnd;

@@ -665,14 +665,14 @@ CTRDGi_InitTaskThread kind:function(arm,size=0x8c) addr:0x02012120
 CTRDGi_InitTaskInfo kind:function(arm,size=0x14) addr:0x020121ac
 CTRDGi_TaskThread kind:function(arm,size=0xf0) addr:0x020121c0
 CountSetBits kind:function(arm,size=0x44) addr:0x020122b0
-func_020122f4 kind:function(arm,size=0x34) addr:0x020122f4
-func_02012328 kind:function(arm,size=0x28) addr:0x02012328
+CopyString kind:function(arm,size=0x34) addr:0x020122f4
+GetStringLength kind:function(arm,size=0x28) addr:0x02012328
 func_02012350 kind:function(arm,size=0x18) addr:0x02012350
-func_02012368 kind:function(arm,size=0x1c) addr:0x02012368
-func_02012384 kind:function(arm,size=0x38) addr:0x02012384
-func_020123bc kind:function(arm,size=0x14) addr:0x020123bc
-func_020123d0 kind:function(arm,size=0x1c) addr:0x020123d0
-func_020123ec kind:function(arm,size=0x78) addr:0x020123ec
+mbtowc kind:function(arm,size=0x1c) addr:0x02012368
+MbtowcSingleByte kind:function(arm,size=0x38) addr:0x02012384
+wctomb kind:function(arm,size=0x14) addr:0x020123bc
+WcToMbLocale kind:function(arm,size=0x1c) addr:0x020123d0
+wcstombs kind:function(arm,size=0x78) addr:0x020123ec
 CopyBytes kind:function(arm,size=0x20) addr:0x02012464
 memset kind:function(arm,size=0x14) addr:0x02012484
 memchr kind:function(arm,size=0x2c) addr:0x02012498
@@ -683,8 +683,8 @@ WriteIntDigits kind:function(arm,size=0x24c) addr:0x02012b44
 WriteLongLongDigits kind:function(arm,size=0x2fc) addr:0x02012d90
 WriteHexFloatDigits kind:function(arm,size=0x4dc) addr:0x0201308c
 RoundDecimalDigits kind:function(arm,size=0x124) addr:0x02013568
-func_0201368c kind:function(arm,size=0x764) addr:0x0201368c
-func_02013df0 kind:function(arm,size=0x824) addr:0x02013df0
+FormatFloat kind:function(arm,size=0x764) addr:0x0201368c
+FormatOutput kind:function(arm,size=0x824) addr:0x02013df0
 WriteToStrBuffer kind:function(arm,size=0x44) addr:0x02014614
 vsnprintf kind:function(arm,size=0x68) addr:0x02014658
 vsprintf kind:function(arm,size=0x18) addr:0x020146c0
@@ -694,8 +694,8 @@ ScanFormatted kind:function(arm,size=0xd54) addr:0x02014bfc
 StringReader kind:function(arm,size=0x84) addr:0x02015950
 vsscanf kind:function(arm,size=0x54) addr:0x020159d4
 sscanf kind:function(arm,size=0x28) addr:0x02015a28
-func_02015a50 kind:function(arm,size=0x1c) addr:0x02015a50
-func_02015a6c kind:function(arm,size=0xc8) addr:0x02015a6c
+strlen kind:function(arm,size=0x1c) addr:0x02015a50
+strcpy kind:function(arm,size=0xc8) addr:0x02015a6c
 strncpy kind:function(arm,size=0x50) addr:0x02015b34
 strcat kind:function(arm,size=0x30) addr:0x02015b84
 strncat kind:function(arm,size=0x50) addr:0x02015bb4
@@ -725,18 +725,18 @@ acos kind:function(arm,size=0xc) addr:0x0201c19c
 asin kind:function(arm,size=0xc) addr:0x0201c1a8
 log10 kind:function(arm,size=0xc) addr:0x0201c1b4
 pow kind:function(arm,size=0xc) addr:0x0201c1c0
-func_0201c1cc kind:function(arm,size=0x6c) addr:0x0201c1cc
-func_0201c238 kind:function(arm,size=0x50) addr:0x0201c238
+GetRoundDirection kind:function(arm,size=0x6c) addr:0x0201c1cc
+RoundUpDigits kind:function(arm,size=0x50) addr:0x0201c238
 RoundDec kind:function(arm,size=0x40) addr:0x0201c288
 U64ToDec kind:function(arm,size=0xcc) addr:0x0201c2c8
 MultiplyDec kind:function(arm,size=0x184) addr:0x0201c394
 StringToDec kind:function(arm,size=0x9c) addr:0x0201c518
-func_0201c5b4 kind:function(arm,size=0x384) addr:0x0201c5b4
+SetDigitsPow2 kind:function(arm,size=0x384) addr:0x0201c5b4
 IsDecEqual kind:function(arm,size=0xe0) addr:0x0201c938
 IsDecLess kind:function(arm,size=0xe0) addr:0x0201ca18
 func_0201caf8 kind:function(arm,size=0x2a4) addr:0x0201caf8
 DoubleToDec kind:function(arm,size=0x180) addr:0x0201cd9c
-func_0201cf1c kind:function(arm,size=0xa8) addr:0x0201cf1c
+DoubleToAsciiDigits kind:function(arm,size=0xa8) addr:0x0201cf1c
 DecToDouble kind:function(arm,size=0x624) addr:0x0201cfc4
 CountSetBits64 kind:function(arm,size=0x94) addr:0x0201d5e8
 GetSignBit kind:function(arm,size=0x14) addr:0x0201d67c
@@ -746,7 +746,7 @@ _dadd kind:function(arm,size=0x318) addr:0x0201d72c
 _d2f kind:function(arm,size=0x104) addr:0x0201da44
 _dfix kind:function(arm,size=0x4c) addr:0x0201db48
 _dfixu kind:function(arm,size=0x58) addr:0x0201db94
-func_0201dbec kind:function(arm,size=0x8c) addr:0x0201dbec
+_ll_ufrom_d kind:function(arm,size=0x8c) addr:0x0201dbec
 _dflt kind:function(arm,size=0x40) addr:0x0201dc78
 _dfltu kind:function(arm,size=0x3c) addr:0x0201dcb8
 _dmul kind:function(arm,size=0x364) addr:0x0201dcf4
@@ -754,7 +754,7 @@ sqrt kind:function(arm,size=0x19c) addr:0x0201e058
 func_0201e1f4 kind:label(arm) addr:0x0201e1f4
 _dsub kind:function(arm,size=0x3b4) addr:0x0201e20c
 _fadd kind:function(arm,size=0x21c) addr:0x0201e5c0
-func_0201e7dc kind:function(arm,size=0x8) addr:0x0201e7dc
+SoftFloatNan kind:function(arm,size=0x8) addr:0x0201e7dc
 _dgeq kind:function(arm,size=0x98) addr:0x0201e7e4
 _dgr kind:function(arm,size=0x98) addr:0x0201e87c
 _dleq kind:function(arm,size=0xa4) addr:0x0201e914
@@ -3294,7 +3294,7 @@ data_020a5094 kind:data(any) addr:0x020a5094
 data_020a509c kind:data(any) addr:0x020a509c
 data_020a50ac kind:data(any) addr:0x020a50ac
 @4 kind:data(any) addr:0x020a50cc local
-data_020a50d8 kind:data(any) addr:0x020a50d8
+sLocale kind:data(any) addr:0x020a50d8
 @3 kind:data(any) addr:0x020a50e4 local
 @2 kind:data(any) addr:0x020a50f0 local
 @6 kind:data(any) addr:0x020a5100 local

@@ -115,7 +115,8 @@ struct NNSG3dRS {
 extern "C" void InitRenderObj(void *renderObj, void *model);
 extern "C" void AddAnmObjToRenderObj(void *renderObj, NNSG3dAnmObj *obj);
 extern "C" void RemoveAnmObjFromRenderObj(void *renderObj, NNSG3dAnmObj *obj);
-extern "C" void NNS_G3dRenderObjSetCallBack(void *renderObj, void (*callback)(NNSG3dRS *), u32 unused, u32 slot, u32 stage);
+extern "C" void NNS_G3dRenderObjSetCallBack(void *renderObj, void (*callback)(NNSG3dRS *), u32 unused, u32 slot,
+                                            u32 stage);
 extern "C" void ClearRenderObjCallback(void *renderObj);
 extern "C" void func_02032cc8(MtxFx43 *mtx, void *unk2);
 extern "C" void FlushFifoCommandBuffer();

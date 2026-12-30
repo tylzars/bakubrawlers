@@ -20,7 +20,8 @@ public:
     /* a0 */ u32 mSeqSndHandle; // sound handle
     /* a4 */ u32 mSeqArcSndHandle; // handle of the sound StartSeqArc started
     /* a8 */ s32 mSeqIndex;
-    /* ac */ u8 mSeqArcPlayerIndex; // Init passes it to NNS_SndPlayerSetPlayableSeqCount before it copies gSeqArcPlayerIndex in
+    /* ac */ u8
+        mSeqArcPlayerIndex; // Init passes it to NNS_SndPlayerSetPlayableSeqCount before it copies gSeqArcPlayerIndex in
     /* ad */ u8 mSeqArcVolume;
     /* ae */ u8 mSeqVolume;
     /* af */ PAD(0xaf, 0xb0);
@@ -42,7 +43,8 @@ public:
     void RestoreHeapState(); // NNS_SndHeapLoadState(mHeap, 1); also sets mSeqIndex = -1
     void func_020245c4(u32 unk1);
     void LoadAndStartSeq(u32 unk1); // each step is skipped for a negative id or when unk1 is already mSeqIndex
-    void LoadSeqGroup(u32 unk1); // NNS_SndArcLoadGroup(mSeqTable[unk1].mUnk_00); skipped when that is < 0 or unk1 is mSeqIndex
+    void LoadSeqGroup(
+        u32 unk1); // NNS_SndArcLoadGroup(mSeqTable[unk1].mUnk_00); skipped when that is < 0 or unk1 is mSeqIndex
     void StartSeq(u32 unk1);
     void StopSeq(u32 fadeFrames);
     void SetSeqVolume(s32 unk1);

@@ -1746,7 +1746,7 @@ extern "C" void MTX_Inverse43(MtxFx43 *src, MtxFx43 *dst);
 extern "C" void MTX_MultVec33(VecFx32 *vec, MtxFx33 *m, VecFx32 *out);
 extern "C" s32 FX_AsinIdx(s32 value);
 extern "C" s32 FX_AcosIdx(s32 value);
-extern "C" void func_020122f4(char *dst, const char *name);
+extern "C" void CopyString(char *dst, const char *name);
 
 BattleCardModel::BattleCardModel(EffectManager *effects, Camera *camera, u32 a, u32 b, u32 c, u32 d) : SceneBase(2, 0) {
     mEffects = effects;
@@ -1976,7 +1976,7 @@ void BattleCardModel::LoadGraphics() {
             if ((mParts[i].mKind == CARD_MODEL_PART_KIND_BONE) |
                 (PartAt(mParts, (u32) i)->mKind == CARD_MODEL_PART_KIND_BONE_TARGET)) {
                 MI_CpuFill8(bone, 0, 0x11);
-                func_020122f4(bone, PartAt(mParts, i)->mName);
+                CopyString(bone, PartAt(mParts, i)->mName);
                 u8 *model = *(u8 **) &mBaku->mModel->mRenderObj[4];
                 void *dict = model ? model + 0x40 : 0;
                 s32 index = dict ? FindDictIndexByName(dict, bone) : -1;

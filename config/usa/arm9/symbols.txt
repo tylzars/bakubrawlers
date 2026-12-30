@@ -4700,7 +4700,7 @@ gAsyncLoadHeader kind:bss addr:0x020d5408
 gAsyncUncompContext kind:bss addr:0x020d540c
 gFsFile kind:bss addr:0x020d5440
 gCurrentDir kind:bss addr:0x020d5488
-@100 kind:bss addr:0x020d5508 local
+@100 kind:bss(size=0xc) addr:0x020d5508 local
 gSoundHeapBuffer kind:bss addr:0x020d5520
 @564 kind:bss addr:0x0220e520 local
 @481 kind:bss addr:0x0220e52c local

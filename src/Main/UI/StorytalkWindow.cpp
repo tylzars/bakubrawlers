@@ -14,11 +14,11 @@ void LoadStorytalkText(StorytalkWindow *self);
 
 void ResetStorytalkMessageText(StorytalkWindow *self);
 
-void SetStorytalkMessageIndex(StorytalkWindow *self, s32 unk1);
+void SetStorytalkMessageIndex(StorytalkWindow *self, s32 messageIndex);
 
 void PrintStorytalkText(StorytalkWindow *self);
 
-void SetStorytalkCharacter(StorytalkWindow *self, s32 unk1);
+void SetStorytalkCharacter(StorytalkWindow *self, s32 characterId);
 
 void DrawStorytalkName(StorytalkWindow *self);
 
@@ -143,15 +143,15 @@ extern const s8 gStorytalkTextYOffsets[];
 void ReplaceStorytalkMessages(StorytalkWindow *self, void *data);
 void LoadStorytalkText(StorytalkWindow *self);
 void ResetStorytalkMessageText(StorytalkWindow *self);
-void SetStorytalkMessageIndex(StorytalkWindow *self, s32 unk1);
-void SetStorytalkCharacter(StorytalkWindow *self, s32 unk1);
+void SetStorytalkMessageIndex(StorytalkWindow *self, s32 messageIndex);
+void SetStorytalkCharacter(StorytalkWindow *self, s32 characterId);
 void DrawStorytalkName(StorytalkWindow *self);
 void DrawStorytalkTextAndCell1(StorytalkWindow *self);
 void DrawStorytalkCells0And2(StorytalkWindow *self);
 void SetNoStorytalkMessage(StorytalkWindow *self);
-void SetStorytalkBlink(StorytalkWindow *self, u8 unk1);
+void SetStorytalkBlink(StorytalkWindow *self, u8 blink);
 
-BOOL StorytalkWindow::func_02087cac() {
+BOOL StorytalkWindow::IsOpen() {
     return mState > 2;
 }
 
@@ -222,13 +222,13 @@ void ResetStorytalkMessageText(StorytalkWindow *self) {
 }
 
 // No-op for the current index. Otherwise resets the text and pages; -1: state 2, no message; else mHasMessage, state
-// 4 when func_02087cac, and one Print of the message that only fills TextManager's mLineStarts.
-void SetStorytalkMessageIndex(StorytalkWindow *self, s32 unk1) {
-    if (self->mMessageIndex == unk1) {
+// 4 when IsOpen, and one Print of the message that only fills TextManager's mLineStarts.
+void SetStorytalkMessageIndex(StorytalkWindow *self, s32 messageIndex) {
+    if (self->mMessageIndex == messageIndex) {
         return;
     }
     ResetStorytalkMessageText(self);
-    self->mMessageIndex = unk1;
+    self->mMessageIndex = messageIndex;
     self->mUnk_36 = 0;
     self->mTextPage = 0;
     self->mLastTextPage = 0;
@@ -238,7 +238,7 @@ void SetStorytalkMessageIndex(StorytalkWindow *self, s32 unk1) {
         return;
     }
     self->mHasMessage = 1;
-    if (self->func_02087cac()) {
+    if (self->IsOpen()) {
         self->mState = 4;
     }
     TextManager &text = TextManager::Get();
@@ -256,12 +256,12 @@ void SetStorytalkMessageIndex(StorytalkWindow *self, s32 unk1) {
                1, 1);
     for (u8 i = 1; i < 0x10; i++) {
         if (text.mLineStarts[i] == 0) {
-            text.mLineStarts[i] = text.mUnk_36[i];
+            text.mLineStarts[i] = text.mPreviousLineStarts[i];
         }
     }
 }
 
-extern char data_020d441a[];
+extern char gPlayerName[];
 
 void PrintStorytalkText(StorytalkWindow *self) {
     s16 h;
@@ -335,7 +335,7 @@ void PrintStorytalkText(StorytalkWindow *self) {
     if (self->mCharacterId == 0x15) {
         h = 0;
         w = 0;
-        TextManager::Get().Print(data_020d441a, 0x18, self->mTextBuffers[1], 0x20, 2, &h, &w, NULL, 0, 2, 0x21, 0, 0, 0,
+        TextManager::Get().Print(gPlayerName, 0x18, self->mTextBuffers[1], 0x20, 2, &h, &w, NULL, 0, 2, 0x21, 0, 0, 0,
                                  0, 1, 1);
     } else {
         TextManager &text = TextManager::Get();
@@ -354,18 +354,18 @@ void PrintStorytalkText(StorytalkWindow *self) {
                 self->mTextBufferSizes[1], 0);
 }
 
-void SetStorytalkCharacter(StorytalkWindow *self, s32 unk1) {
-    if (unk1 == self->mCharacterId) {
+void SetStorytalkCharacter(StorytalkWindow *self, s32 characterId) {
+    if (characterId == self->mCharacterId) {
         return;
     }
-    self->mCharacterId = unk1;
+    self->mCharacterId = characterId;
     MI_CpuClearFast((void *) 0x6407800, 0x800);
     MI_CpuClear16(self->mTextBuffers[1], self->mTextBufferSizes[1]);
 }
 
-void StorytalkWindow::SetCell2FrameAndX(u32 unk1, u32 unk2) {
-    mCell2Frame = unk1;
-    mCell2X = unk2;
+void StorytalkWindow::SetCell2FrameAndX(u32 frame, u32 posX) {
+    mCell2Frame = frame;
+    mCell2X = posX;
 }
 
 void DrawStorytalkName(StorytalkWindow *self) {
@@ -433,8 +433,8 @@ void DrawStorytalkCells0And2(StorytalkWindow *self) {
     self->mCellAnims[0]->Draw(0, 0x80, (s16) (shift + 0x60), 0);
 }
 
-BOOL StorytalkWindow::NextPage(u32 unk1) {
-    if (unk1 != 0) {
+BOOL StorytalkWindow::NextPage(u32 playSound) {
+    if (playSound != 0) {
         SoundManager::Get().StartSeqArc(0x6b);
     }
     if (mTextPage >= mLastTextPage) {
@@ -449,24 +449,24 @@ BOOL StorytalkWindow::NextPage(u32 unk1) {
     return TRUE;
 }
 
-void StorytalkWindow::SetMessage(s32 unk1, s32 unk2, u32 unk3, u32 unk4) {
-    mTextOnly = unk4;
-    SetStorytalkMessageIndex(this, unk1);
-    if (unk2 == 0x64) {
+void StorytalkWindow::SetMessage(s32 messageIndex, s32 characterId, u32 restartSlide, u32 textOnly) {
+    mTextOnly = textOnly;
+    SetStorytalkMessageIndex(this, messageIndex);
+    if (characterId == 0x64) {
         if (gGameData.mUnk_82 != 0) {
-            unk2 = 0;
+            characterId = 0;
         } else {
-            unk2 = 5;
+            characterId = 5;
         }
     }
-    SetStorytalkCharacter(this, unk2);
-    if (unk3 != 0) {
+    SetStorytalkCharacter(this, characterId);
+    if (restartSlide != 0) {
         mState = 2;
     }
 }
 
-void StorytalkWindow::SetCell1Visible(u32 unk1) {
-    mCell1Visible = unk1;
+void StorytalkWindow::SetCell1Visible(u32 visible) {
+    mCell1Visible = visible;
 }
 
 // SetMessage(-1, -1, 0, 0): no message (no-op when the index is already -1) and character -1; mPageTextTimer = 0.
@@ -487,7 +487,7 @@ BOOL StorytalkWindow::IsTextShown() {
     return mState == 5;
 }
 
-void SetStorytalkBlink(StorytalkWindow *self, u8 unk1) {
-    self->mBlink = unk1;
+void SetStorytalkBlink(StorytalkWindow *self, u8 blink) {
+    self->mBlink = blink;
     self->mBlinkHidden = 0;
 }

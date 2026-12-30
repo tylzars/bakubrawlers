@@ -5,10 +5,10 @@
 #include "System/SoundManager.hpp"
 #include "System/TouchManager.hpp"
 
-SelectWindowCursor::SelectWindowCursor(u32 count, const void *table, u32 unk3) {
+SelectWindowCursor::SelectWindowCursor(u32 count, const void *table, u32 selection) {
     mCount = count;
     mInputItem = -1;
-    mSelection = unk3;
+    mSelection = selection;
     mPressedItem = -1;
     mPressedOnSelection = 0;
     mScrollItem = 0;
@@ -23,10 +23,10 @@ SelectWindowCursor::SelectWindowCursor(u32 count, const void *table, u32 unk3) {
     mItems = (WindowItem *) table;
 }
 
-u32 SelectWindowCursor::Update(u32 unk1) {
+u32 SelectWindowCursor::Update(u32 playSound) {
     s8 previous = mSelection;
-    u32 result = UpdateInput(unk1);
-    if (unk1 != 0) {
+    u32 result = UpdateInput(playSound);
+    if (playSound != 0) {
         switch (result) {
             case 1:
                 SoundManager::Get().StartSeqArc(0);
@@ -413,16 +413,16 @@ u32 SelectWindowCursor::UpdateInput(u32 playSound) {
     return result;
 }
 
-void SelectWindowCursor::SetupScroll(u32 unk1, u32 unk2, u32 unk3, u32 unk4) {
-    mScrollAreaY = unk1;
-    s32 d = unk2 - unk1;
+void SelectWindowCursor::SetupScroll(u32 top, u32 bottom, u32 shownRows, u32 rowCount) {
+    mScrollAreaY = top;
+    s32 d = bottom - top;
     if (d < 0) {
         d = 0;
     }
     mScrollAreaHeight = d;
-    mShownRowCount = unk3;
-    mRowCount = *(u8 *) &unk4;
-    s32 e = *(u8 *) &unk4 - mShownRowCount;
+    mShownRowCount = shownRows;
+    mRowCount = *(u8 *) &rowCount;
+    s32 e = *(u8 *) &rowCount - mShownRowCount;
     if (e < 0) {
         e = 0;
     }

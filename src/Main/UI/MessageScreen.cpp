@@ -13,7 +13,7 @@
 
 extern u16 gTextPalette[16];
 
-MessageScreen::MessageScreen(u32 unk1) {
+MessageScreen::MessageScreen(u32 screenKind) {
     GX_SetDispSelect(1);
     SpriteManager::Get().SetupMode(1, 1);
     GX_SetGraphicsMode(1, 0, 0);
@@ -27,7 +27,7 @@ MessageScreen::MessageScreen(u32 unk1) {
     SpriteManager::Get().SetFade(FADE_MODE_HOLD, 0);
     G2S_SetBG0Control(0, 1, 0, 1, 1);
     MessageFile *file;
-    if (unk1 != MESSAGE_SCREEN_TITLE_8) {
+    if (screenKind != MESSAGE_SCREEN_TITLE_8) {
         file = (MessageFile *) LoadFile("/font/mes_system.mes", 0, 0, 0, 0, 0);
     } else {
         file = (MessageFile *) LoadFile("/font/mes_title.mes", 0, 0, 0, 0, 0);
@@ -39,7 +39,7 @@ MessageScreen::MessageScreen(u32 unk1) {
     void *map = OS_Alloc(0x600);
     MIi_CpuClear16(0, map, 0x600);
     u32 index;
-    switch (unk1) {
+    switch (screenKind) {
         case MESSAGE_SCREEN_SYSTEM_5_HALT:
             index = 5;
             break;
@@ -67,7 +67,7 @@ MessageScreen::MessageScreen(u32 unk1) {
     GXS_LoadBGExtPltt(gTextPalette, 0x4000, 0x20);
     GXS_EndLoadBGExtPltt();
     G2S_SetBG0Offset(0x10, 0);
-    if (unk1 != MESSAGE_SCREEN_TITLE_8) {
+    if (screenKind != MESSAGE_SCREEN_TITLE_8) {
         GameSystem::Get().mHalted = 1;
     }
 }

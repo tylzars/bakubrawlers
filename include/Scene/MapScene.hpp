@@ -103,7 +103,7 @@ public:
     void DrawMoney(); // 0221bc28
     void DrawPage();
     // Clears mPopupBits; when the tab's condition holds, prints its info and sets the mPopupBits bit DrawPopup tests.
-    // MYROOM only when data_020d48f0.mRank differs from mPrevRank (then copies it); PARK calls
+    // MYROOM only when gSaveRankData.mRank differs from mPrevRank (then copies it); PARK calls
     // RefreshParkSlotProgressEntryFlag first.
     void ShowTabInfo(u32 index);
     void ShowNumbers(); // 0221bf60

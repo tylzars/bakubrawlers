@@ -135,7 +135,7 @@ static const u8 sFieldSelectFieldIds[9] = {0x0, 0x1, 0x2, 0x4, 0x5, 0x6, 0x3, 0x
 #include "System/TouchManager.hpp"
 #include "UI/MessageWindow.hpp"
 #include "UI/SelectWindow.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "Graphics/AntennaIndicator.hpp"
 #include "Graphics/CharacterIcons.hpp"
 #include "System/FrameTask.hpp"
@@ -569,7 +569,7 @@ void FieldSelectScene::LoadGraphics() {
     }
     ChangeDir("/");
     mMessageWindow = new MessageWindow("mes_BattleArenaMenu", 1, 0x7000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mWindow0ItemCount = 2;
     if (mLocalIsFirstSlot == 0) {

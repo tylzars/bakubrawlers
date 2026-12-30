@@ -5,16 +5,16 @@
 #include <nitro/fx.h>
 
 extern const u8 gRankingCharacterIds[][13];
-extern const u8 data_020a305c[4];
-extern const u32 data_020a3060[4];
+extern const u8 sExtraCharacterIds[4];
+extern const u32 sExtraScoreOffsets[4];
 extern u16 gRankingScorePercents[2][12]; // percent of the base taken off the score
 extern u16 gRankingSineScales[2][12];
 extern u16 gRankingSineOffsets[2][12];
 extern u32 gRankingScoreOffsets[2][12];
 extern u32 gRankingSineAmplitudes[2][12];
 
-const u8 data_020a305c[4] = {0xd, 0xe, 0xf, 0x10};
-const u32 data_020a3060[4] = {0x7d0, 0x1f4, 0x55f0, 0x4e20};
+const u8 sExtraCharacterIds[4] = {0xd, 0xe, 0xf, 0x10};
+const u32 sExtraScoreOffsets[4] = {0x7d0, 0x1f4, 0x55f0, 0x4e20};
 const u8 gRankingCharacterIds[2][13] = {{6, 3, 0, 9, 0xa, 1, 2, 4, 0xb, 0xc, 8, 0x15, 0x15},
                                         {7, 6, 3, 0, 9, 0xa, 1, 2, 4, 0xb, 0xc, 8, 0x15}};
 u16 gRankingScorePercents[2][12] = {{0x17, 0x19, 0x19, 0x19, 0x19, 0x1e, 0x1e, 0x1e, 0x1e, 0x1e, 0x1e, 0x1e},
@@ -36,9 +36,9 @@ Ranking::Ranking() {
     mPlayerScore = gSaveData[0].mBattleMoneyTotal;
     mTableIndex = 0;
     u32 flag = 0;
-    u8 mode = gSaveData[0].mUnk_42;
+    u8 mode = gSaveData[0].mStoryStage;
     if (mode == 6) {
-        if (gSaveData[0].mUnk_43 > 2) {
+        if (gSaveData[0].mStoryStep > 2) {
             flag = 1;
         }
     }
@@ -63,12 +63,12 @@ RankingEntry *Ranking::FindEntry(u32 characterId) {
     if (i >= 13) {
         i = 0;
         do {
-            if (characterId == mUnk_6c[i].mCharacterId) {
+            if (characterId == mExtraEntries[i].mCharacterId) {
                 break;
             }
             i++;
         } while (i < 4);
-        return &mUnk_6c[i];
+        return &mExtraEntries[i];
     }
     return &mEntries[i];
 }
@@ -156,19 +156,19 @@ void Ranking::Build() {
         }
     }
     for (i = 0; i < 4; i++) {
-        mUnk_6c[i].mCharacterId = data_020a305c[i];
-        mUnk_6c[i].mScore = base + data_020a3060[i];
-        mUnk_6c[i].mScore /= 10;
-        mUnk_6c[i].mScore *= 10;
-        mUnk_6c[i].mRank = GetRankForScore(mUnk_6c[i].mScore);
+        mExtraEntries[i].mCharacterId = sExtraCharacterIds[i];
+        mExtraEntries[i].mScore = base + sExtraScoreOffsets[i];
+        mExtraEntries[i].mScore /= 10;
+        mExtraEntries[i].mScore *= 10;
+        mExtraEntries[i].mRank = GetRankForScore(mExtraEntries[i].mScore);
     }
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            if (i != j && mUnk_6c[i].mRank == mUnk_6c[j].mRank) {
-                if (mUnk_6c[i].mScore > mUnk_6c[j].mScore) {
-                    mUnk_6c[i].mRank--;
+            if (i != j && mExtraEntries[i].mRank == mExtraEntries[j].mRank) {
+                if (mExtraEntries[i].mScore > mExtraEntries[j].mScore) {
+                    mExtraEntries[i].mRank--;
                 } else {
-                    mUnk_6c[j].mRank--;
+                    mExtraEntries[j].mRank--;
                 }
             }
         }
@@ -200,11 +200,11 @@ void Ranking::Build() {
         }
     }
     for (i = 0; i < 4; i++) {
-        if (mPlayerRank == mUnk_6c[i].mRank) {
-            if (mUnk_6c[i].mScore > mPlayerScore) {
-                mUnk_6c[i].mRank--;
+        if (mPlayerRank == mExtraEntries[i].mRank) {
+            if (mExtraEntries[i].mScore > mPlayerScore) {
+                mExtraEntries[i].mRank--;
             } else {
-                mUnk_6c[i].mRank++;
+                mExtraEntries[i].mRank++;
             }
         }
     }

@@ -155,7 +155,7 @@ public:
     /* 14 */ virtual void Finish();
 };
 
-void SetTargetVelocity(BattleTarget *target, VecFx32 *dir, int unk);
+void SetTargetVelocity(BattleTarget *target, VecFx32 *dir, int clearPushPerFrame);
 void SetTargetVelocityXyz(BattleTarget *target, int a, int b, int c, int d);
 
 // Haos ball (Haosball), vtable 02287184. Pulls the camera towards itself for mTimer frames.

@@ -17,7 +17,8 @@ struct BattlePlayerMessage {
     /* 00 */ u8 mType; // 0xe = a battle message is pending
     /* 01 */ PAD(0x01, 0x04);
     union {
-        /* 04 */ u16 mUnk_04[2];
+        /* 04 */ u16 mUnk_04[2]; // message 0xe: a u16 per player (side 0's push), [2] / [3] running into the next two
+ // bytes; message 7: the picked slot or card
         struct {
             /* 04 */ u8 mTouchDown;
             /* 05 */ u8 mTouchX;
@@ -29,7 +30,8 @@ struct BattlePlayerMessage {
             /* 05 */ u8 mCursorY;
         };
     };
-    /* 08 */ u8 mUnk_08;
+    /* 08 */ u8
+        mUnk_08; // the cursor cell in message 7; message 0xe reads this and the next byte as [2] of the array above
     /* 09 */ u8 mUnk_09;
     /* 0a */ PAD(0x0a, 0x0c);
     union {
@@ -88,7 +90,7 @@ struct BattleRecord {
 };
 
 class BattleCpu; // created by BattlePlayer's ctor for an index at or past the limit (1, or GetRecvBlockCount() in
- // wireless mode); ctor 02230f58
+                 // wireless mode); ctor 02230f58
 
 struct BattlePlayer : public SceneBase {
     /* 00 SceneBase */
@@ -197,7 +199,7 @@ struct BattlePlayer : public SceneBase {
 struct BattleUnit {
     /* 00 */ VecFx32 mPos;
     /* 0c */ u16 mRotY;
-    /* 0e */ u8 mRecord; // the view BattleUnk022637acUnit keeps the name mUnk_0e
+    /* 0e */ u8 mRecord; // BattleUnitView is a second view of this layout
     /* 0f */ u8 mPlayer;
     /* 10 */ u8 mStatus; // 0 free, else AddUnit's flag (ReplaceUnitRecord sets 1); BattleAbility writes 3
     /* 11 */ u8 mMarker;
@@ -296,7 +298,7 @@ void MoveUnit(BattlePlayerList *list, u8 index, const VecFx32 *pos, u8 marker);
 // mTurnOrder[slot] = player (slot 0 also sets mTurnPlayer); the player's mCorner = slot (0 / 2 with two players).
 void SetTurnOrder(BattlePlayerList *list, u8 slot, u8 player);
 // Clears unit index (mStatus, mUnk_12, its marker's mUnitHandle, its cell handle; mUnitCount--); its record gets
-// mStatus = value, mUnk_04 = mUnk_0b * 10, mUnk_06 = 0 (and mAttribute 1 for mBakuganId 4).
+// mStatus = value, mGp = mBaseGpTens * 10, mGpBonus = 0 (and mAttribute 1 for mBakuganId 4).
 void RemoveUnit(BattlePlayerList *list, u8 index, u8 value);
 
 class EffectManager; // particle effect list (ctor 0202ab24 creates the 0x61c byte effects)
@@ -331,7 +333,7 @@ struct GimmickCollision : public SceneBase {
                        BattleObstacle *b); // 0 for type 0 against a non-zero type and for a first type >= 2
 };
 
-// Runtime game state (0xb4 bytes): cleared whole by func_02022b0c; never copied to the card (FileLoader copies
+// Runtime game state (0xb4 bytes): cleared whole by ClearGameData; never copied to the card (FileLoader copies
 // gSaveData only).
 struct GameData {
     /* 00 */ BattlePlayerList *mBattlePlayers;
@@ -405,7 +407,7 @@ struct GameData {
         };
     };
     /* 9b */ u8 mPartners[4]; // also data_020d43d7; read only while mHasPartners is set
-    /* 9f */ u8 mCharacterIds[4]; // also data_020d43db
+    /* 9f */ u8 mCharacterIds[4]; // also gCharacterIds
     /* a3 */ u8 mCharacterLevels[4]; // also data_020d43df: per player 0..2, copied to BattlePlayer::mCharacterLevel;
                                      // second index of the player templates, a BattleShoot multiplier index, BattleCpu
                                      // tests, a cell frame drawn by FieldSelectScene / BattleResult

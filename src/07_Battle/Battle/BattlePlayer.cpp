@@ -7,7 +7,7 @@
 #include "Game/GameData.hpp"
 #include "Game/SaveData.hpp"
 #include "Game/Random.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include <nitro/mi.h>
 #include "System/FileSystem.hpp"
 #include <nitro/os.h>
@@ -21,7 +21,7 @@ extern UnkStruct_020c4230 data_020c4230;
 extern u8 data_020d43eb[];
 extern "C" void MIi_CpuCopy32(const void *src, void *dst, u32 size);
 extern "C" void MIi_CpuCopy16(const void *src, void *dst, u32 size);
-extern u8 data_020d441a[];
+extern u8 gPlayerName[];
 extern u8 data_020d4352[];
 
 void InitPlayerName(BattlePlayer *player);
@@ -337,7 +337,7 @@ inline u32 *DataLayoutSlot() {
     return &sSlot;
 }
 extern u8 data_020d43df[];
-extern u8 data_020d43db[];
+extern u8 gCharacterIds[];
 extern u8 data_020d43d7[];
 extern u8 data_020d43e3[];
 u8 GetSlotBakuganId(SaveData *data, u32 save, u32 slot);
@@ -372,7 +372,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
         mState = 2;
     }
     mCharacterLevel = data_020d43df[index];
-    mCharacterId = data_020d43db[index];
+    mCharacterId = gCharacterIds[index];
     SaveData *save = gSaveData;
     mSlots54[0].mValue = save->mSlots54Values[0];
     mSlots54[1].mValue = save->mSlots54Values[1];
@@ -385,7 +385,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
         do {
             mRecords[k].mAttribute = GetSlotBakuganAttribute(save, 0, k);
             mRecords[k].mBakuganId = GetSlotBakuganId(save, 0, k);
-            mRecords[k].mUnk_04 = func_020231f4(save, 0, mRecords[k].mBakuganId, mRecords[k].mAttribute);
+            mRecords[k].mUnk_04 = GetBakuganPower(save, 0, mRecords[k].mBakuganId, mRecords[k].mAttribute);
             mRecords[k].mUnk_0b = mRecords[k].mUnk_04 / 10;
             mRecords[k].mHead =
                 *(BattleRecordHead *) GetBakuganEntry(save, mRecords[k].mBakuganId, mRecords[k].mAttribute);
@@ -623,7 +623,7 @@ void InitPlayerName(BattlePlayer *player) {
         WirelessManager::Get();
         const u16 *name;
         if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
-            name = (const u16 *) data_020d441a;
+            name = (const u16 *) gPlayerName;
         } else {
             name = (const u16 *) (data_020d4352 + data_020d43eb[player->mIndex] * 0x18);
         }
@@ -733,7 +733,7 @@ void SetupTutorialPlayer(BattlePlayer *player) {
         player->mSlots54Remaining = 0;
     } else if (player->mIndex == 0) {
         player->mRecords[0].mBakuganId = 0x24;
-        int v = func_020231f4(gSaveData, 0, 0x24, (u8) gSaveData[0].mAttribute);
+        int v = GetBakuganPower(gSaveData, 0, 0x24, (u8) gSaveData[0].mAttribute);
         if (v == 0) {
             v = 300;
         }

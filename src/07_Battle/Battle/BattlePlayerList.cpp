@@ -12,7 +12,7 @@
 #include "Battle/BattleCommand.hpp"
 #include "Battle/BattleConfrontCard.hpp"
 #include "Battle/BattleCpu.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "Scene/ListScene.hpp"
 
 static const u8 sFrameTaskIds[8] = {6, 0, 8, 9, 4, 2, 10, 1};
@@ -76,7 +76,7 @@ extern "C" void StartFrameTaskChannel0(BattlePlayerList *list);
 extern "C" void NNS_SndHeapLoadState(u32 heap, u32 a);
 void SetupTutorialPlayer(BattlePlayer *player);
 void SetSlot54Flag(BattlePlayer *player, u32 index, u32 flag);
-BOOL func_0202326c(SaveData *d);
+BOOL IsTournamentFinal(SaveData *d);
 
 void CreateObjects(BattlePlayerList *list);
 BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
@@ -1316,8 +1316,8 @@ extern "C" void StartFrameTaskChannel0(BattlePlayerList *list) {
         FrameTask::Get().StartChannel(0, 3);
         return;
     }
-    if (func_0202326c(gSaveData)) {
-        if (gSaveData[0].mUnk_42 == 9) {
+    if (IsTournamentFinal(gSaveData)) {
+        if (gSaveData[0].mStoryStage == 9) {
             FrameTask::Get().StartChannel(0, 7);
         } else {
             FrameTask::Get().StartChannel(0, 5);

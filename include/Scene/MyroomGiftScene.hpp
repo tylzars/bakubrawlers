@@ -10,7 +10,7 @@ class MessageWindow;
 class SelectWindow;
 struct MessageFile;
 
-extern u8 data_020d49a6[];
+extern u8 gUnlockedEmblemBits[];
 
 // Overlay 8: the gift screen, showing the emblems the player has received.
 class MyroomGiftScene : public SceneBase {

@@ -7,7 +7,7 @@
 class CellAnimation;
 
 // Window that shows one message of a .mes file at a time (0x4c bytes, ctor 02087898, vtable 020baa50): loaded with
-// LoadMessageFile, given a message with SetMessage (-1 clears it) and polled with func_02087cac. The battle scene
+// LoadMessageFile, given a message with SetMessage (-1 clears it) and polled with IsOpen. The battle scene
 // keeps one at BattlePlayerList::mStorytalkWindow, the script player one at ScriptPlayer::mStorytalkWindow.
 class StorytalkWindow : public SceneBase {
 public:
@@ -54,14 +54,14 @@ public:
     StorytalkWindow();
     virtual ~StorytalkWindow();
     virtual void Update();
-    BOOL func_02087cac();
+    BOOL IsOpen();
     void Close();
     void LoadMessageFile(const char *path);
     void LoadGraphics();
     void SetCell2FrameAndX(u32 unk1, u32 unk2);
-    BOOL NextPage(u32 unk1); // sound 0x6b only when unk1 != 0; FALSE (and mLastPageDone) on the last page
-    // unk1 = message index, -1 = none; unk2 = character, 0x64 becomes 0 or 5 by gGameData.mUnk_82;
-    // unk3 restarts the slide-in (state 2); unk4 is stored in mTextOnly.
+    BOOL NextPage(u32 playSound); // sound 0x6b only when playSound != 0; FALSE (and mLastPageDone) on the last page
+    // messageIndex = message index, -1 = none; characterId = character, 0x64 becomes 0 or 5 by gGameData.mUnk_82;
+    // restartSlide restarts the slide-in (state 2); textOnly is stored in mTextOnly.
     void SetMessage(s32 unk1, s32 unk2, u32 unk3, u32 unk4);
     void SetCell1Visible(u32 unk1);
     u32 GetPageTextTimer();

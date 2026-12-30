@@ -372,7 +372,7 @@ void MyroomRankingScene::Init() {
     }
     TextManager::Get().SetColor(1, 0, 0xf);
     mMessageWindow = new MessageWindow("mes_myroom", 1, 0xb000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0x28, 0, 1);
     if ((s32) mPlayerRank > 10) {

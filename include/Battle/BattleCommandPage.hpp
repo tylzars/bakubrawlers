@@ -67,7 +67,8 @@ public:
     BOOL LoadGraphics();
     BOOL LoadLargeCard();
     void LoadText();
-    void PrintCardText(u32 index); // sets mTextPage = index, picks mUnk_108 and prints the card's name and text
+    void
+    PrintCardText(u32 index); // sets mTextPage = index, picks mGlyphBufferIndex and prints the card's name and text
     void DrawText();
     void ClearText();
     void DrawLargeCard();

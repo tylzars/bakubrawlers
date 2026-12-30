@@ -25,7 +25,7 @@ static const WindowItemRecord sArenaWindowTwoItems[2] = {
 #include "System/FrameTask.hpp"
 #include "UI/SaveWindow.hpp"
 #include "System/WirelessManager.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include <nitro/gx.h>
 #include <nitro/mi.h>
 #include <nitro/os.h>

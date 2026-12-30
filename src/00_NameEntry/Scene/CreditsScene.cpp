@@ -9,7 +9,7 @@
 #include "System/FileSystem.hpp"
 #include "System/FrameUpdate.hpp"
 #include "Text/TextManager.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include <nitro/mi.h>
 
 CreditsScene::CreditsScene() : SceneBase(2, 0) {

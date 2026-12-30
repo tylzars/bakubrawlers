@@ -29,7 +29,7 @@ struct CharacterLook {
     /* 02 */ u16 mCapPalette : 3;
     /* 02 */ u16 mGlasseHandle : 3;
     /* 02 */ u16 mGlassePalette : 3;
-    /* 02 */ u16 mUnk_02_9 : 3;
+    /* 02 */ u16 mGlasseLensPalette : 3;
     /* 02 */ u16 mTopKind : 3;
     /* 02 */ u16 mUnk_02_15 : 1;
     /* 04 */ u16 mTopPalette : 3;

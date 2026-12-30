@@ -52,7 +52,7 @@ static const WindowCellRecord sNameEntryConfirmCells[2] = {
 #include "Text/TextManager.hpp"
 #include "UI/MessageWindow.hpp"
 #include "UI/SelectWindow.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include <nitro/gx.h>
 #include <nitro/mi.h>
 #include <nitro/os.h>
@@ -649,7 +649,7 @@ void NameEntryScene::Load() {
     SpriteManager::Get().Screen(1).SetObjVramMode(3);
     ChangeDir("/font/");
     mMessageWindow = new MessageWindow("mes_name", 1, 0x3000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0, 0, 1);
     mCharTable = (MessageFile *) LoadFile("mes_Alphabet.mes", 0, 0, 0, 0, 0);

@@ -2,7 +2,7 @@
 #include "Game/ScriptPlayer.hpp"
 #include "Game/GameData.hpp"
 #include "Game/SaveData.hpp"
-#include "Game/UnkStruct_020d48f0.hpp"
+#include "Game/SaveRankData.hpp"
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/Display.hpp"
 #include "Graphics/SpriteManager.hpp"
@@ -12,7 +12,7 @@
 #include "Text/TextManager.hpp"
 #include "UI/SelectWindow.hpp"
 #include "System/FrameTask.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "UI/SaveWindow.hpp"
 #include "UI/UnlockPopup.hpp"
 
@@ -237,7 +237,7 @@ void MapScene::Update() {
             }
             FrameTask::Get().StartChannel(0, 0x12);
             CreateMenu();
-            mEvent->func_0206ef4c("mes_town", data_ov005_0221fe90[mTab], 10, 7, 0x15);
+            mEvent->StartMenuScript("mes_town", data_ov005_0221fe90[mTab], 10, 7, 0x15);
             SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
             mState++;
             break;
@@ -259,7 +259,7 @@ void MapScene::Update() {
             mMenuWindow->Update(TRUE);
             if (mMenuWindow->mState == 4) {
                 if (mTab == MAP_TAB_TOURNAMENT) {
-                    switch (gSaveData[0].mUnk_42) {
+                    switch (gSaveData[0].mStoryStage) {
                         case 1:
                         case 3:
                         case 6:
@@ -324,7 +324,7 @@ void MapScene::Update() {
             }
             mSkipDraw = 1;
             mState++;
-            if (mNextScene == SCENE_MYROOM && gSaveData[0].mUnk_42 == 5) {
+            if (mNextScene == SCENE_MYROOM && gSaveData[0].mStoryStage == 5) {
                 mEvent = new ScriptPlayer(7, 0, 1);
                 mState = 0x18;
             }
@@ -379,8 +379,8 @@ void MapScene::Update() {
             if (mEvent->IsRunning()) {
                 break;
             }
-            gSaveData[0].mUnk_42 = 6;
-            gSaveData[0].mUnk_43 = 0;
+            gSaveData[0].mStoryStage = 6;
+            gSaveData[0].mStoryStep = 0;
             mState = 0x10;
             break;
     }
@@ -411,9 +411,9 @@ void MapScene::Init() {
 }
 
 void MapScene::SetupMap() {
-    switch (mEvent->func_020667ec()) {
+    switch (mEvent->GetStoryScriptKind()) {
         case SCRIPT_KIND_TOURNAMENT:
-            if (gSaveData[0].mUnk_24 & 1) {
+            if (gSaveData[0].mStoreVisited & 1) {
                 mUnk_74 = MAP_TAB_TOURNAMENT;
             } else {
                 mUnk_74 = MAP_TAB_STORE;
@@ -424,7 +424,7 @@ void MapScene::SetupMap() {
             mUnk_74 = MAP_TAB_PARK;
             break;
         default:
-            if (gSaveData[0].mUnk_42 == 5) {
+            if (gSaveData[0].mStoryStage == 5) {
                 mUnk_74 = MAP_TAB_MYROOM;
             }
             break;
@@ -617,7 +617,7 @@ BOOL MapScene::SetNextSceneFromEvent() {
 }
 
 BOOL MapScene::func_ov005_0221b2ac() {
-    if (!mEvent->func_02066c7c()) {
+    if (!mEvent->HasStoryScript()) {
         return FALSE;
     }
     mSkipDraw = 1;
@@ -655,7 +655,7 @@ u8 MapScene::UpdateMenu() {
 }
 
 void MapScene::func_ov005_0221b364(u8 index, BOOL changed) {
-    mEvent->func_0206f564(data_ov005_0221fe90[index], 10, (s8) index);
+    mEvent->ChangeMessage(data_ov005_0221fe90[index], 10, (s8) index);
     if (changed == 0) {
         return;
     }
@@ -854,12 +854,12 @@ void MapScene::ShowTabInfo(u32 index) {
     mPopupBits = 0;
     switch (index) {
         case MAP_TAB_MYROOM:
-            if (data_020d48f0.mRank == data_020d48f0.mPrevRank) {
+            if (gSaveRankData.mRank == gSaveRankData.mPrevRank) {
                 return;
             }
             TextManager::Get().mUse4bppFont = 1;
             ShowNumbers();
-            data_020d48f0.mPrevRank = data_020d48f0.mRank;
+            gSaveRankData.mPrevRank = gSaveRankData.mRank;
             TextManager::Get().mUse4bppFont = 0;
             mMyroomPopupVisible = 1;
             break;
@@ -912,23 +912,23 @@ void MapScene::ShowNumbers() {
     mPopupTextY = 0x20;
     mPopupTextY = (0x6c - mPopupTextY) / 2 + 0x1e;
     y = 0x20;
-    if (data_020d48f0.mPrevRank >= 100) {
+    if (gSaveRankData.mPrevRank >= 100) {
         x = 0x58 - mPopupTextX;
-    } else if (data_020d48f0.mPrevRank >= 10) {
+    } else if (gSaveRankData.mPrevRank >= 10) {
         x = 0x5c - mPopupTextX;
     } else {
         x = 0x60 - mPopupTextX;
     }
-    TextManager::Get().PrintNumber(data_020d48f0.mPrevRank, 0, 0, buffer, 0x18, 0x10, &x, &y, 0, 2, 0x44, 0x10, 0, 1,
+    TextManager::Get().PrintNumber(gSaveRankData.mPrevRank, 0, 0, buffer, 0x18, 0x10, &x, &y, 0, 2, 0x44, 0x10, 0, 1,
                                    1);
-    if (data_020d48f0.mRank >= 100) {
+    if (gSaveRankData.mRank >= 100) {
         x2 = 0x90 - mPopupTextX;
-    } else if (data_020d48f0.mRank >= 10) {
+    } else if (gSaveRankData.mRank >= 10) {
         x2 = 0x94 - mPopupTextX;
     } else {
         x2 = 0x98 - mPopupTextX;
     }
-    TextManager::Get().PrintNumber(data_020d48f0.mRank, 0, 0, buffer, 0x18, 0x10, &x2, &y, 0, 2, 0x44, 0x10, 0, 1, 1);
+    TextManager::Get().PrintNumber(gSaveRankData.mRank, 0, 0, buffer, 0x18, 0x10, &x2, &y, 0, 2, 0x44, 0x10, 0, 1, 1);
     QueueUpload(1, UPLOAD_KIND_OBJ, 0x5000, buffer, size, 1);
     OS_Free(file);
     TextManager::Get().SetColor(1, 0, 0xf);
@@ -966,13 +966,13 @@ void MapScene::ShowText(u16 index, s32 unk2) {
 }
 
 BOOL MapScene::ShowCurrent() {
-    u8 type = gSaveData[0].mUnk_42;
-    u8 flag = gSaveData[0].mUnk_43;
+    u8 type = gSaveData[0].mStoryStage;
+    u8 flag = gSaveData[0].mStoryStep;
     if (type == 10) {
         ShowText(3, 0x20);
         return TRUE;
     }
-    u32 id = mEvent->func_020670b4(type);
+    u32 id = mEvent->GetTournamentNumber(type);
     if ((id == 0) | mUnk_7c) {
         ShowText(12, 0x20);
         return TRUE;

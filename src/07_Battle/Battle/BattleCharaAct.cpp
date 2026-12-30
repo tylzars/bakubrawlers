@@ -401,7 +401,7 @@ void BattleCharaAct::Update() {
             if (sActFrameTaskIds[mCharacterId] != NULL) {
                 mFrameTaskId = sActFrameTaskIds[mCharacterId][mKind];
                 if (mFrameTaskId != 0x1ee) {
-                    if (mFrameTaskId == 0x1dc && gSaveData[0].mUnk_42 == 0) {
+                    if (mFrameTaskId == 0x1dc && gSaveData[0].mStoryStage == 0) {
                         mFrameTaskId = 0x1ee - 0x11;
                     }
                     const u8 *t = sActFrameTaskFrameCounts[mCharacterId];

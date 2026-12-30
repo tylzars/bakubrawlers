@@ -12,10 +12,10 @@
 #include <nitro/os.h>
 #include <stdio.h>
 
-extern char data_020d441a[];
+extern char gPlayerName[];
 
 // Position of a model object (CharacterModel / StoryCharacterModel): the VecFx32 at +4.
-struct UnkStruct_ModelPos {
+struct ModelPositionView {
     /* 00 */ PAD(0x00, 0x04);
     /* 04 */ VecFx32 mPosition;
     /* 10 */
@@ -25,7 +25,7 @@ extern const u8 gRankingDigitCellPositions[10][2] = {{0xe9, 0x5c}, {0xe1, 0x5c},
                                                      {0xe1, 0x80}, {0xd9, 0x80}, {0xd1, 0x80}, {0xc9, 0x80},
                                                      {0xc1, 0x80}, {0xb9, 0x80}};
 extern const u8 gRankingCellPositions[4][2] = {{0x80, 0x60}, {0x80, 0x60}, {0x80, 0x60}, {0x80, 0x60}};
-extern const ModelLightEntry data_020a3004[4] = {
+extern const ModelLightEntry sRankingViewLights[4] = {
     {1, {0}, 0x7fff, {-0x452, -0x6e1, -0xdc3}},
     {0, {0}, 0, {0, 0, 0}},
     {0, {0}, 0, {0, 0, 0}},
@@ -39,13 +39,13 @@ extern const s8 gRankingCharacterModelY[24] = {0,   0,   0x19, -10, 0, 0, -10, -
                                                0xf, -10, 0x14, 0,   0, 0, 0,   0,   0, 0,   0, 0};
 
 // Sets the position of a model object; the pointer is the first argument so the three values are computed before it.
-static inline void SetModelPos(UnkStruct_ModelPos *model, fx32 x, fx32 y, fx32 z) {
+static inline void SetModelPos(ModelPositionView *model, fx32 x, fx32 y, fx32 z) {
     model->mPosition.x = x;
     model->mPosition.y = y;
     model->mPosition.z = z;
 }
 
-RankingCharacterView::RankingCharacterView(u8 unk1, u16 unk2, u32 unk3, u32 unk4) : SceneBase(0x3e8, 0) {
+RankingCharacterView::RankingCharacterView(u8 characterId, u16 rank, u32 score, u32 kind) : SceneBase(0x3e8, 0) {
     mMyroombgModel = NULL;
     mCamera = NULL;
     mLights = NULL;
@@ -53,12 +53,12 @@ RankingCharacterView::RankingCharacterView(u8 unk1, u16 unk2, u32 unk3, u32 unk4
     mStoryCharaNameMessages = NULL;
     mModelX = 0;
     mState = 0;
-    mKind = unk4;
+    mKind = kind;
     mChanging = 0;
     mFinishRequested = 0;
-    mCharacterId = unk1;
-    mRank = unk2;
-    mScore = unk3;
+    mCharacterId = characterId;
+    mRank = rank;
+    mScore = score;
     for (u8 i = 0; i < 4; i++) {
         mRankingCellAnims[i] = NULL;
     }
@@ -179,26 +179,26 @@ void RankingCharacterView::CreateCharacterModel(u32 kind) {
     fx32 z = gRankingCharacterModelZ[kind] << 12;
     fx32 y = gRankingCharacterModelY[kind] << 12;
     if (kind == 0x15) {
-        SetModelPos((UnkStruct_ModelPos *) mCharacterModel->mCharacter, 0, y, z);
+        SetModelPos((ModelPositionView *) mCharacterModel->mCharacter, 0, y, z);
     } else {
-        SetModelPos((UnkStruct_ModelPos *) mCharacterModel->mStoryCharacter, 0, y, z);
+        SetModelPos((ModelPositionView *) mCharacterModel->mStoryCharacter, 0, y, z);
     }
     u16 *rot = mCharacterModel->GetModelRotation();
     rot[1] += 0x4cd;
 }
 
-BOOL RankingCharacterView::ChangeCharacter(u8 unk1, u16 unk2, u32 unk3) {
+BOOL RankingCharacterView::ChangeCharacter(u8 characterId, u16 rank, u32 score) {
     if (mChanging != 0) {
         return FALSE;
     }
-    mNextCharacterId = unk1;
-    mNextRank = unk2;
-    mNextScore = unk3;
+    mNextCharacterId = characterId;
+    mNextRank = rank;
+    mNextScore = score;
     mChanging = 1;
     return TRUE;
 }
 
-// Also creates the camera and sets CameraManager's active camera and matrices, and creates mUnk_4c.
+// Also creates the camera and sets CameraManager's active camera and matrices, and creates mLights.
 void RankingCharacterView::Load() {
     mCamera = new Camera();
     mCamera->SetUp(0, 0x1000, 0);
@@ -220,7 +220,7 @@ void RankingCharacterView::Load() {
     manager.mMtxA[manager.mCameraIndex] = *func_02032710();
     manager.mMtxB[manager.mCameraIndex] = *func_02032604();
     manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
-    mLights = new ModelLightGroup(data_020a3004);
+    mLights = new ModelLightGroup(sRankingViewLights);
     SpriteScreen &screen = SpriteManager::Get().Screen(0);
     screen.SetObjVramMode(1);
     ChangeDir("/Game/Myroom/");
@@ -348,8 +348,8 @@ void RankingCharacterView::PrintName() {
     if (mCharacterId == 0x15) {
         s16 width = 0;
         s16 height = 0;
-        TextManager::Get().Print(data_020d441a, 0x18, mTextBuffer, 0x10, 2, &width, &height, 0, 0, 2, 0x21, 0, 0, 0, 0,
-                                 1, 1);
+        TextManager::Get().Print(gPlayerName, 0x18, mTextBuffer, 0x10, 2, &width, &height, 0, 0, 2, 0x21, 0, 0, 0, 0, 1,
+                                 1);
     } else {
         TextManager &text = TextManager::Get();
         s16 height;
@@ -406,8 +406,8 @@ BOOL RankingCharacterView::SlideTo(s32 target) {
         }
     }
     u8 kind = mCharacterId;
-    SetModelPos(mCharacterId == 0x15 ? (UnkStruct_ModelPos *) mCharacterModel->mCharacter
-                                     : (UnkStruct_ModelPos *) mCharacterModel->mStoryCharacter,
+    SetModelPos(mCharacterId == 0x15 ? (ModelPositionView *) mCharacterModel->mCharacter
+                                     : (ModelPositionView *) mCharacterModel->mStoryCharacter,
                 mModelX, gRankingCharacterModelY[kind] << 12, gRankingCharacterModelZ[kind] << 12);
     return FALSE;
 }

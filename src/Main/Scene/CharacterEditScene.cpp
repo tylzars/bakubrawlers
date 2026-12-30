@@ -63,10 +63,10 @@ static const WindowCellRecord sWindow0Cells[13] = {
 };
 
 inline WindowCellRecord *CellTable_020b3a28() {
-    static WindowCellRecord data_020b3a28[1] = {
+    static WindowCellRecord sFirstButtonCells[1] = {
         {"edit_ch_b_obj_00_nce.bin", {0}, 0xf000, {0x5}, {0x2}, 0, {0, 0, 0, 0}},
     };
-    return data_020b3a28;
+    return sFirstButtonCells;
 }
 
 inline WindowCellRecord *CellTable_020b3a44() {
@@ -175,7 +175,7 @@ static inline fx32 FxRound(s32 v) {
 
 extern MtxFx43 gIdentityMtx43;
 
-CharacterEditScene::CharacterEditScene(u32 unk) : SceneBase(2, 0) {
+CharacterEditScene::CharacterEditScene(u32 fromMyroom) : SceneBase(2, 0) {
     mModel = NULL;
     mCamera = NULL;
     mState = 0;
@@ -187,7 +187,7 @@ CharacterEditScene::CharacterEditScene(u32 unk) : SceneBase(2, 0) {
     mChoicesVisible = 0;
     mCutRoomModel = NULL;
     mMenuDepthMove = 0;
-    mFromMyroom = unk;
+    mFromMyroom = fromMyroom;
     mModelAngle = 0x2cec;
     GX_SetVisiblePlane(0);
     GXS_SetVisiblePlane(0);
@@ -2122,7 +2122,7 @@ void CharacterEditScene::LoadGraphics() {
     TextManager::Get().Init(mWindowGlyphBuffer, 1, 0, 0x18, 8, 0x21);
     TextManager::Get().SetColor(1, 0, 0xf);
     mMessageWindow = new MessageWindow("mes_chara_edit", 1, 0);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0, 0, 1);
     ResetTexts();
@@ -2294,7 +2294,7 @@ void CharacterEditScene::StoreLook(CharacterLook *look) {
     look->mCapPalette = mLists[6].mValues[mLists[6].mIndex];
     look->mGlasseHandle = mLists[7].mValues[mLists[7].mIndex];
     look->mGlassePalette = mLists[8].mValues[mLists[8].mIndex];
-    look->mUnk_02_9 = mLists[9].mValues[mLists[9].mIndex];
+    look->mGlasseLensPalette = mLists[9].mValues[mLists[9].mIndex];
     look->mTopKind = mLists[10].mValues[mLists[10].mIndex];
     look->mTopPalette = mLists[11].mValues[mLists[11].mIndex];
     look->mDownKind = mLists[12].mValues[mLists[12].mIndex];
@@ -2603,7 +2603,7 @@ void CharacterEditScene::InitLookLists() {
                 break;
             case 9:
                 count = 5;
-                value = SAVE_LOOK->mUnk_02_9;
+                value = SAVE_LOOK->mGlasseLensPalette;
                 break;
             case 10:
                 count = 6;

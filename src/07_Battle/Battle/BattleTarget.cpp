@@ -190,7 +190,7 @@ static inline void AddRotAtOnceFields(BattleObstacle *o, GimmickSetData *s) {
     o->mRotZ = z;
 }
 
-BattleTarget::BattleTarget(Camera *camera, u8 unk2, u8 unk3) : SceneBase(0x3e8, 0) {
+BattleTarget::BattleTarget(Camera *camera, u8 player, u8 record) : SceneBase(0x3e8, 0) {
     mStatusPanels = 0;
     mUnk_88 = 0;
     mResultFrames = 0;
@@ -257,8 +257,8 @@ BattleTarget::BattleTarget(Camera *camera, u8 unk2, u8 unk3) : SceneBase(0x3e8, 
     mBarLength = 0;
     mPushScaleZeroFrames = 0;
     mBounceFactor = 0;
-    mPlayer = unk2;
-    mRecord = unk3;
+    mPlayer = player;
+    mRecord = record;
     mPushInputStopped = 0;
     mUnk_1d7 = 0;
     mPartner = gGameData.mBattlePlayers->mPlayers[mPlayer]->mPartner;
@@ -861,8 +861,8 @@ void BattleTarget::LoadMapCollision() {
     mMapCollision = AddCollisionSet(gGameData.mGimmickCollision, COLLISION_GROUP_FIELD, buf, &pos, rot, 0);
 }
 
-void BattleTarget::SetMapPredictVisible(u32 unk) {
-    SetPredictVisible(mCommandMap, unk);
+void BattleTarget::SetMapPredictVisible(u32 visible) {
+    SetPredictVisible(mCommandMap, visible);
 }
 
 BOOL BattleTarget::IsHeadingToward(VecFx32 *a, VecFx32 *b, VecFx32 *vel, u8 index) {
@@ -910,7 +910,8 @@ void BattleTarget::LaunchHitUnit(GimmickSetData *set) {
     mUnitCollisions[set->mTag - 1] = 0;
 }
 
-void BattleTarget::UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d) {
+void BattleTarget::UpdateCollisions(VecFx32 *velocity, VecFx32 *collisionNormal, u32 *horizontalFactor,
+                                    u32 *verticalFactor) {
     VecFx32 move = {0, 0, 0};
     VecFx32 hitOut = {0, 0, 0};
     VecFx32 vel = {0, 0, 0};
@@ -981,8 +982,8 @@ void BattleTarget::UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d) {
                         mPushVelocity.z = 0;
                         continue;
                     }
-                    *c = 0x666;
-                    *d = 0x4cd;
+                    *horizontalFactor = 0x666;
+                    *verticalFactor = 0x4cd;
                     VEC_Add(&self.o.mPos, &mCollision->mPosition, &self.o.mPos);
                     AddRotAtOnce(&self.o, mCollision);
                     VEC_Add(&obs.o.mPos, &set->mPosition, &obs.o.mPos);
@@ -990,17 +991,17 @@ void BattleTarget::UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d) {
                     marker = 0;
                     if (gGameData.mTutorialId == 0 && unit->mPlayer != mPlayer && unit->mPlayer != mPartner &&
                         unit->mStatus != 3 &&
-                        (mSkipHeadingTest != 0 ||
-                         IsHeadingToward(&self.o.mPos, &obs.o.mPos, a, ((RecordBits *) ((u8 *) record + 2))->mIndex))) {
+                        (mSkipHeadingTest != 0 || IsHeadingToward(&self.o.mPos, &obs.o.mPos, velocity,
+                                                                  ((RecordBits *) ((u8 *) record + 2))->mIndex))) {
                         mUnk_1dd = 6;
                         mUnk_1db = 0;
                         mUnitHitBakuganPosition = mBakugan->mPosition;
                         mHitUnitPosition = obs.o.mPos;
                         mHitUnitHandle = set->mTag;
-                        mUnitHitVelocity = *a;
+                        mUnitHitVelocity = *velocity;
                         mPushInputStopped = 1;
                     } else {
-                        GetObstacleNormal((BattleSphere *) &self.o, a, &obs.o, &hitOut, 0, 0);
+                        GetObstacleNormal((BattleSphere *) &self.o, velocity, &obs.o, &hitOut, 0, 0);
                         SoundManager::Get().StartSeqArc(4);
                     }
                     VEC_Add(&move, &hitOut, &move);
@@ -1023,21 +1024,21 @@ void BattleTarget::UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d) {
                             }
                             if (kind == 2) {
                                 if (VEC_Mag(&mVelocity) >= 0x2000) {
-                                    *c = 0xccd;
+                                    *horizontalFactor = 0xccd;
                                 } else {
-                                    *c = 0x1333;
+                                    *horizontalFactor = 0x1333;
                                 }
                             } else {
-                                *c = 0x800;
+                                *horizontalFactor = 0x800;
                             }
-                            *d = 0x4cd;
+                            *verticalFactor = 0x4cd;
                             VEC_Add(&self.o.mPos, &mCollision->mPosition, &self.o.mPos);
                             AddRotAtOnce(&self.o, mCollision);
                             VEC_Add(&obs.o.mPos, &set->mPosition, &obs.o.mPos);
                             AddRotAtOnceFields(&obs.o, set);
-                            vel.x = a->x;
-                            vel.y = a->y;
-                            vel.z = a->z;
+                            vel.x = velocity->x;
+                            vel.y = velocity->y;
+                            vel.z = velocity->z;
                             vel.y = vel.y * (none - 0x10000);
                             if (OBST(set, mCollision->mHitObstacleIndices[i])->mKind == 2) {
                                 GetObstacleNormal((BattleSphere *) &self.o, &vel, &obs.o, &move, 1, &hit);
@@ -1074,11 +1075,11 @@ void BattleTarget::UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d) {
                 }
                 case COLLISION_GROUP_GIMMICK:
                 case COLLISION_GROUP_GIMMICK_HIT_BY_SP5:
-                    *c = 0x4cd;
-                    *d = 0x29;
-                    vel.x = a->x;
-                    vel.y = a->y;
-                    vel.z = a->z;
+                    *horizontalFactor = 0x4cd;
+                    *verticalFactor = 0x29;
+                    vel.x = velocity->x;
+                    vel.y = velocity->y;
+                    vel.z = velocity->z;
                     HandleGimmickHit(set, mCollision->mHitObstacleIndices[i], &vel, &move);
                     marker = 0;
                     break;
@@ -1095,7 +1096,7 @@ void BattleTarget::UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d) {
             mInField = 1;
         }
     }
-    if (a->y > 0 && move.y > 0) {
+    if (velocity->y > 0 && move.y > 0) {
         move.y = 0;
     }
     if (!(move.x == 0 && move.y == 0 && move.z == 0)) {
@@ -1111,7 +1112,8 @@ void BattleTarget::UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d) {
         if (move.z != 0) {
             pos.z = mPrevPosition.z;
         }
-        func_ov007_022337ec(&mVelocity, &mBaseVelocity, &mPushVelocity, &mUnk_b8, &move, *c, *d, movedNow);
+        func_ov007_022337ec(&mVelocity, &mBaseVelocity, &mPushVelocity, &mUnk_b8, &move, *horizontalFactor,
+                            *verticalFactor, movedNow);
         fx32 mag = VEC_Mag(&mBaseVelocity);
         if (moved != 0 && mag <= 0x1000 && move.y != 0) {
             if (ABS(move.x) <= sMinPushVelocity.x) {
@@ -1149,7 +1151,7 @@ void BattleTarget::UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d) {
             mResultFrames = 1;
         }
     }
-    *b = move;
+    *collisionNormal = move;
 }
 
 void BattleTarget::UpdateMove() {
@@ -3585,7 +3587,7 @@ void BattleTarget::UpdateEffects() {
     SetEffectMatrix(gGameData.mEffects, mUnitHitEffectHandle, &mtx);
 }
 
-void SetTargetVelocity(BattleTarget *target, VecFx32 *dir, int unk) {
+void SetTargetVelocity(BattleTarget *target, VecFx32 *dir, int clearPushPerFrame) {
     target->mBaseVelocity.x = dir->x;
     target->mBaseVelocity.y = dir->y;
     target->mBaseVelocity.z = dir->z;
@@ -3598,7 +3600,7 @@ void SetTargetVelocity(BattleTarget *target, VecFx32 *dir, int unk) {
     target->mPushVelocity.x = 0;
     target->mPushVelocity.y = 0;
     target->mPushVelocity.z = 0;
-    if (unk != 0) {
+    if (clearPushPerFrame != 0) {
         target->mPushPerFrame.x = 0;
         target->mPushPerFrame.y = 0;
         target->mPushPerFrame.z = 0;

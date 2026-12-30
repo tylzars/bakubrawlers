@@ -16,11 +16,11 @@ _ZN14NameEntryScene15ClearTextBufferEv kind:function(arm,size=0x34) addr:0x0221b
 _ZN14NameEntryScene16CheckSpecialNameEv kind:function(arm,size=0x29c) addr:0x0221bd88
 _ZN14NameEntryScene12PrintMessageEv kind:function(arm,size=0x1c0) addr:0x0221c024
 _ZN14NameEntryScene15DrawConfirmTextEv kind:function(arm,size=0xac) addr:0x0221c1e4
-_ZN17UnkScene_02226e4cC1Ev kind:function(arm,size=0x38) addr:0x0221c290
-_ZN17UnkScene_02226e4cD1Ev kind:function(arm,size=0x4c) addr:0x0221c2c8
-_ZN17UnkScene_02226e4cD0Ev kind:function(arm,size=0x54) addr:0x0221c314
-_ZN17UnkScene_02226e4c6UpdateEv kind:function(arm,size=0x1bc) addr:0x0221c368
-_ZN17UnkScene_02226e4c11InitDisplayEv kind:function(arm,size=0x190) addr:0x0221c524
+_ZN13LanguageSceneC1Ev kind:function(arm,size=0x38) addr:0x0221c290
+_ZN13LanguageSceneD1Ev kind:function(arm,size=0x4c) addr:0x0221c2c8
+_ZN13LanguageSceneD0Ev kind:function(arm,size=0x54) addr:0x0221c314
+_ZN13LanguageScene6UpdateEv kind:function(arm,size=0x1bc) addr:0x0221c368
+_ZN13LanguageScene11InitDisplayEv kind:function(arm,size=0x190) addr:0x0221c524
 _ZN9LogoSceneC1Ev kind:function(arm,size=0x30) addr:0x0221c6b4
 _ZN9LogoSceneD1Ev kind:function(arm,size=0x14) addr:0x0221c6e4
 _ZN9LogoSceneD0Ev kind:function(arm,size=0x24) addr:0x0221c6f8
@@ -178,7 +178,7 @@ _ZTV14NameEntryScene kind:data(any) addr:0x022269a0
 @3035 kind:data(any) addr:0x02226e14 local
 @3036 kind:data(any) addr:0x02226e20 local
 @3037 kind:data(any) addr:0x02226e34 local
-_ZTV17UnkScene_02226e4c kind:data(any) addr:0x02226e44
+_ZTV13LanguageScene kind:data(any) addr:0x02226e44
 _ZTV9LogoScene kind:data(any) addr:0x02226e58
 @1398 kind:data(any) addr:0x02226e6c local
 @1399 kind:data(any) addr:0x02226e74 local

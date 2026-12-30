@@ -9,13 +9,13 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-BattleStatusPanels::BattleStatusPanels(u32 charBase, u8 palette, u8 mode, u8 flag) {
+BattleStatusPanels::BattleStatusPanels(u32 charBase, u8 palette, u8 mode, u8 highlightTurnPlayer) {
     mIcons = 0;
     mCellAnimC = 0;
     mCellAnimD = 0;
     mCharBase = charBase;
     mPalette = palette;
-    mUnk_f1 = flag;
+    mUnk_f1 = highlightTurnPlayer;
     mUnk_f2 = 0;
     mBufferSize = 0;
     mGlyphCount = 0;

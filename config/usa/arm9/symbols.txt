@@ -849,7 +849,7 @@ _ZN12TouchManager15UpdateDoubleTapEv kind:function(arm,size=0x98) addr:0x020228f
 _ZN12TouchManager12UpdateMotionEv kind:function(arm,size=0x158) addr:0x02022988
 _ZN12TouchManager15ReadCalibrationEv kind:function(arm,size=0x10) addr:0x02022ae0
 _ZN12TouchManager25ApplyCalibrationAndEnableEv kind:function(arm,size=0x1c) addr:0x02022af0
-_Z13func_02022b0cv kind:function(arm,size=0x1c) addr:0x02022b0c
+_Z13ClearGameDatav kind:function(arm,size=0x1c) addr:0x02022b0c
 _Z13ResetSaveDatav kind:function(arm,size=0x220) addr:0x02022b28
 _Z12ResetOptionsP8SaveData kind:function(arm,size=0x6c) addr:0x02022d48
 _Z18ApplyVolumeOptionsP8SaveData kind:function(arm,size=0x2f4) addr:0x02022db4
@@ -858,11 +858,11 @@ _Z16GetSlotBakuganIdP8SaveDatajj kind:function(arm,size=0x58) addr:0x020230dc
 _Z14SetSlotBakuganP8SaveDatajjjjj kind:function(arm,size=0x34) addr:0x02023134
 _Z17SetSlotEntryIndexP8SaveDatajji kind:function(arm,size=0x14) addr:0x02023168
 _Z20GetBakuganEntryIndexP8SaveDatajjj kind:function(arm,size=0x44) addr:0x0202317c
-_Z13func_020231c0P8SaveDataij kind:function(arm,size=0x34) addr:0x020231c0
-_Z13func_020231f4P8SaveDatajhh kind:function(arm,size=0x28) addr:0x020231f4
+_Z15SetBakuganPowerP8SaveDataij kind:function(arm,size=0x34) addr:0x020231c0
+_Z15GetBakuganPowerP8SaveDatajhh kind:function(arm,size=0x28) addr:0x020231f4
 _Z15SetBakuganEntryP8SaveDataPKtjj kind:function(arm,size=0x2c) addr:0x0202321c
 _Z15GetBakuganEntryP8SaveDatajj kind:function(arm,size=0x24) addr:0x02023248
-_Z13func_0202326cP8SaveData kind:function(arm,size=0xa0) addr:0x0202326c
+_Z17IsTournamentFinalP8SaveData kind:function(arm,size=0xa0) addr:0x0202326c
 _Z35RefreshRecvBlockIndicesAndLocalSlotP8GameData kind:function(arm,size=0xec) addr:0x0202330c
 _Z16RefreshLocalSlotP8GameData kind:function(arm,size=0xd0) addr:0x020233f8
 _Z14InitFileSystemv kind:function(arm,size=0x3c) addr:0x020234c8
@@ -2669,7 +2669,7 @@ _ZN13MessageWindow11ClearBufferEv kind:function(arm,size=0x18) addr:0x02065878
 _ZN13MessageWindow12StartMessageEjjj kind:function(arm,size=0x40) addr:0x02065890
 _ZN13MessageWindow6UpdateEv kind:function(arm,size=0x2fc) addr:0x020658d0
 _ZN13MessageWindow7SetVramEj kind:function(arm,size=0x8) addr:0x02065bcc
-_ZN13MessageWindow13func_02065bd4Ejjj kind:function(arm,size=0x10) addr:0x02065bd4
+_ZN13MessageWindow22SetPositionAndPriorityEjjj kind:function(arm,size=0x10) addr:0x02065bd4
 _ZN13MessageWindow8SetWidthEj kind:function(arm,size=0x10) addr:0x02065be4
 _Z21GetCardAttributeValuejj kind:function(arm,size=0x18) addr:0x02065bf4
 _Z11GetCardInfojj kind:function(arm,size=0x14) addr:0x02065c0c
@@ -2678,14 +2678,14 @@ _ZN12ScriptPlayerC1Ejjj kind:function(arm,size=0x538) addr:0x02065c40
 _ZN12ScriptPlayerD1Ev kind:function(arm,size=0x2ac) addr:0x02066178
 _ZN12ScriptPlayerD0Ev kind:function(arm,size=0x2b4) addr:0x02066424
 _ZN12ScriptPlayer16SetupSpriteSlotsEv kind:function(arm,size=0x114) addr:0x020666d8
-_ZN12ScriptPlayer13func_020667ecEv kind:function(arm,size=0x28) addr:0x020667ec
-_ZN12ScriptPlayer13func_02066814Ej kind:function(arm,size=0x468) addr:0x02066814
-_ZN12ScriptPlayer13func_02066c7cEv kind:function(arm,size=0x20) addr:0x02066c7c
+_ZN12ScriptPlayer18GetStoryScriptKindEv kind:function(arm,size=0x28) addr:0x020667ec
+_ZN12ScriptPlayer16ProcessStoryStepEj kind:function(arm,size=0x468) addr:0x02066814
+_ZN12ScriptPlayer14HasStoryScriptEv kind:function(arm,size=0x20) addr:0x02066c7c
 _ZN12ScriptPlayer11SetupBattleEjj kind:function(arm,size=0x2c4) addr:0x02066c9c
-_ZN12ScriptPlayer13func_02066f60Ev kind:function(arm,size=0x154) addr:0x02066f60
-_ZN12ScriptPlayer13func_020670b4Ej kind:function(arm,size=0x6c) addr:0x020670b4
-_ZN12ScriptPlayer13func_02067120Ejjjj kind:function(arm,size=0x120) addr:0x02067120
-_ZN12ScriptPlayer13func_02067240Ej kind:function(arm,size=0x18) addr:0x02067240
+_ZN12ScriptPlayer16StartStoryScriptEv kind:function(arm,size=0x154) addr:0x02066f60
+_ZN12ScriptPlayer19GetTournamentNumberEj kind:function(arm,size=0x6c) addr:0x020670b4
+_ZN12ScriptPlayer16GetStoryOpponentEjjjj kind:function(arm,size=0x120) addr:0x02067120
+_ZN12ScriptPlayer19GetRematchStepCountEj kind:function(arm,size=0x18) addr:0x02067240
 _ZN12ScriptPlayer6UpdateEv kind:function(arm,size=0x4a0) addr:0x02067258
 _ZN12ScriptPlayer13RequestFinishEv kind:function(arm,size=0x10) addr:0x020676f8
 _ZN12ScriptPlayer13ReleaseModelsEj kind:function(arm,size=0x1e0) addr:0x02067708
@@ -2704,7 +2704,7 @@ _ZN12ScriptPlayer20UpdateBrightnessFadeEv kind:function(arm,size=0xd8) addr:0x02
 _ZN12ScriptPlayer12LoadGraphicsEv kind:function(arm,size=0x324) addr:0x02067b08
 _ZN12ScriptPlayer19SetCharacterVisibleEjh kind:function(arm,size=0x48) addr:0x02067e2c
 _ZN12ScriptPlayer17ApplyPendingSwapsEv kind:function(arm,size=0xbc) addr:0x02067e74
-_ZN12ScriptPlayer13func_02067f30Eji kind:function(arm,size=0x144) addr:0x02067f30
+_ZN12ScriptPlayer20RequestCharacterAnimEji kind:function(arm,size=0x144) addr:0x02067f30
 _ZN12ScriptPlayer19CreateNextCharacterEj kind:function(arm,size=0x84) addr:0x02068074
 _ZN12ScriptPlayer13LoadCharacterEjj kind:function(arm,size=0x1a8) addr:0x020680f8
 _ZN12ScriptPlayer26RestoreCharacterSpriteSlotEjj kind:function(arm,size=0x12c) addr:0x020682a0
@@ -2716,14 +2716,14 @@ _ZN12ScriptPlayer17GetAnimTableValueEijj kind:function(arm,size=0xdc) addr:0x020
 _ZN12ScriptPlayer22ApplyCharacterRotationEj kind:function(arm,size=0x5c) addr:0x02068884
 _ZN12ScriptPlayer6SetMapEi kind:function(arm,size=0x74) addr:0x020688e0
 _ZN12ScriptPlayer7LoadMapEv kind:function(arm,size=0x300) addr:0x02068954
-_ZN12ScriptPlayer13func_02068c54Eji kind:function(arm,size=0xb8) addr:0x02068c54
+_ZN12ScriptPlayer8SetModelEji kind:function(arm,size=0xb8) addr:0x02068c54
 _ZN12ScriptPlayer20LoadRealbakuPalettesEP11TextureFilej kind:function(arm,size=0x108) addr:0x02068d0c
 _ZN12ScriptPlayer9LoadModelEj kind:function(arm,size=0x30c) addr:0x02068e14
 _ZN12ScriptPlayer18StartNextModelLoadEjj kind:function(arm,size=0x74) addr:0x02069120
 _ZN12ScriptPlayer18LoadNextModelFilesEj kind:function(arm,size=0x1ac) addr:0x02069194
 _ZN12ScriptPlayer9SwapModelEj kind:function(arm,size=0x2a8) addr:0x02069340
 _ZN12ScriptPlayer12ReleaseModelEj kind:function(arm,size=0x98) addr:0x020695e8
-_ZN12ScriptPlayer13func_02069680Ej kind:function(arm,size=0x68) addr:0x02069680
+_ZN12ScriptPlayer17PrepareSphereLoadEj kind:function(arm,size=0x68) addr:0x02069680
 _ZN12ScriptPlayer16CreateNextSphereEj kind:function(arm,size=0x98) addr:0x020696e8
 _ZN12ScriptPlayer16GetSphereVariantEj kind:function(arm,size=0x48) addr:0x02069780
 _ZN12ScriptPlayer10LoadSphereEjj kind:function(arm,size=0x1dc) addr:0x020697c8
@@ -2752,13 +2752,13 @@ Bg0WaveCallback kind:function(arm,size=0xfc) addr:0x0206ea14
 _ZN12ScriptPlayer11StartScriptEPKc kind:function(arm,size=0x230) addr:0x0206eb10
 _ZN12ScriptPlayer10ReadScriptEv kind:function(arm,size=0x1c8) addr:0x0206ed40
 _ZN12ScriptPlayer12ReadMessagesEv kind:function(arm,size=0x44) addr:0x0206ef08
-_ZN12ScriptPlayer13func_0206ef4cEPKcjjji kind:function(arm,size=0x618) addr:0x0206ef4c
-_ZN12ScriptPlayer13func_0206f564Eiji kind:function(arm,size=0x18c) addr:0x0206f564
+_ZN12ScriptPlayer15StartMenuScriptEPKcjjji kind:function(arm,size=0x618) addr:0x0206ef4c
+_ZN12ScriptPlayer13ChangeMessageEiji kind:function(arm,size=0x18c) addr:0x0206f564
 StartMessageScript kind:function(arm,size=0x19c) addr:0x0206f6f0
-func_0206f88c kind:function(arm,size=0x128) addr:0x0206f88c
-_ZN12ScriptPlayer13func_0206f9b4EPKcjjjjjj kind:function(arm,size=0x6c) addr:0x0206f9b4
-_ZN12ScriptPlayer13func_0206fa20EPKcPKtPKhjjjjjj kind:function(arm,size=0x8c0) addr:0x0206fa20
-_ZN12ScriptPlayer13func_020702e0Eiiiiii kind:function(arm,size=0xb0) addr:0x020702e0
+StartTipsScript kind:function(arm,size=0x128) addr:0x0206f88c
+_ZN12ScriptPlayer21StartCharacterMessageEPKcjjjjjj kind:function(arm,size=0x6c) addr:0x0206f9b4
+_ZN12ScriptPlayer19StartDialogueScriptEPKcPKtPKhjjjjjj kind:function(arm,size=0x8c0) addr:0x0206fa20
+_ZN12ScriptPlayer12MoveCameraToEiiiiii kind:function(arm,size=0xb0) addr:0x020702e0
 _ZN12ScriptPlayer10SkipScriptEv kind:function(arm,size=0x1c4) addr:0x02070390
 _ZN12ScriptPlayer26LookupChannel1CommandValueEii kind:function(arm,size=0x9c) addr:0x02070554
 InvalidateStorytalkMessageIndex kind:function(arm,size=0x18) addr:0x020705f0
@@ -2771,26 +2771,26 @@ _ZN10SaveWindow12PrintMessageEj kind:function(arm,size=0x1b8) addr:0x020716b0
 _ZN13MessageScreenC1Ej kind:function(arm,size=0x4a4) addr:0x02071868
 _ZN13MessageScreenD1Ev kind:function(arm,size=0x4) addr:0x02071d0c
 _ZN13MessageScreenD0Ev kind:function(arm,size=0x14) addr:0x02071d10
-_ZN18UnkStruct_02071d24C1Ej kind:function(arm,size=0xcc) addr:0x02071d24
-_ZN18UnkStruct_02071d24D1Ev kind:function(arm,size=0xec) addr:0x02071df0
-_ZN18UnkStruct_02071d24D0Ev kind:function(arm,size=0xf4) addr:0x02071edc
-_ZN18UnkStruct_02071d246UpdateEv kind:function(arm,size=0x644) addr:0x02071fd0
+_ZN12LevelUpSceneC1Ej kind:function(arm,size=0xcc) addr:0x02071d24
+_ZN12LevelUpSceneD1Ev kind:function(arm,size=0xec) addr:0x02071df0
+_ZN12LevelUpSceneD0Ev kind:function(arm,size=0xf4) addr:0x02071edc
+_ZN12LevelUpScene6UpdateEv kind:function(arm,size=0x644) addr:0x02071fd0
 _Z11InitDisplayv kind:function(arm,size=0x120) addr:0x02072614
-_ZN18UnkStruct_02071d2412LoadGraphicsEv kind:function(arm,size=0x3e0) addr:0x02072734
-_ZN18UnkStruct_02071d2424RefreshCommandListValuesEv kind:function(arm,size=0x4c) addr:0x02072b14
-_ZN18UnkStruct_02071d2413func_02072b60Ev kind:function(arm,size=0xe0) addr:0x02072b60
-_ZN18UnkStruct_02071d2413func_02072c40Ev kind:function(arm,size=0xe0) addr:0x02072c40
-_ZN18UnkStruct_02071d2413func_02072d20Ev kind:function(arm,size=0x64) addr:0x02072d20
-_ZN18UnkStruct_02071d2413func_02072d84Ev kind:function(arm,size=0x78) addr:0x02072d84
-_ZN18UnkStruct_02071d244DrawEv kind:function(arm,size=0x80) addr:0x02072dfc
-_ZN18UnkStruct_02071d2412UpdateWindowEv kind:function(arm,size=0x1c4) addr:0x02072e7c
-_ZN18UnkStruct_02071d2412RefreshItemsEv kind:function(arm,size=0x394) addr:0x02073040
-_ZN18UnkStruct_02071d2413func_020733d4Ev kind:function(arm,size=0x37c) addr:0x020733d4
-_ZN18UnkStruct_02071d2412LoadMessagesEv kind:function(arm,size=0x294) addr:0x02073750
-_ZN18UnkStruct_02071d249PrintTextEv kind:function(arm,size=0x5cc) addr:0x020739e4
-_ZN18UnkStruct_02071d248DrawTextEv kind:function(arm,size=0x178) addr:0x02073fb0
-_ZN18UnkStruct_02071d249ClearTextEv kind:function(arm,size=0x20) addr:0x02074128
-_ZN18UnkStruct_02071d2410SetBakuganEjjjh kind:function(arm,size=0x6c) addr:0x02074148
+_ZN12LevelUpScene12LoadGraphicsEv kind:function(arm,size=0x3e0) addr:0x02072734
+_ZN12LevelUpScene24RefreshCommandListValuesEv kind:function(arm,size=0x4c) addr:0x02072b14
+_ZN12LevelUpScene15AddLevelUpPowerEv kind:function(arm,size=0xe0) addr:0x02072b60
+_ZN12LevelUpScene16ShowIntroMessageEv kind:function(arm,size=0xe0) addr:0x02072c40
+_ZN12LevelUpScene17ShouldUnlockShootEv kind:function(arm,size=0x64) addr:0x02072d20
+_ZN12LevelUpScene16AreAllStatsMaxedEv kind:function(arm,size=0x78) addr:0x02072d84
+_ZN12LevelUpScene4DrawEv kind:function(arm,size=0x80) addr:0x02072dfc
+_ZN12LevelUpScene12UpdateWindowEv kind:function(arm,size=0x1c4) addr:0x02072e7c
+_ZN12LevelUpScene12RefreshItemsEv kind:function(arm,size=0x394) addr:0x02073040
+_ZN12LevelUpScene14UpdateStatPickEv kind:function(arm,size=0x37c) addr:0x020733d4
+_ZN12LevelUpScene12LoadMessagesEv kind:function(arm,size=0x294) addr:0x02073750
+_ZN12LevelUpScene9PrintTextEv kind:function(arm,size=0x5cc) addr:0x020739e4
+_ZN12LevelUpScene8DrawTextEv kind:function(arm,size=0x178) addr:0x02073fb0
+_ZN12LevelUpScene9ClearTextEv kind:function(arm,size=0x20) addr:0x02074128
+_ZN12LevelUpScene10SetBakuganEjjjh kind:function(arm,size=0x6c) addr:0x02074148
 _ZN20RankingCharacterViewC1Ehtjj kind:function(arm,size=0xb8) addr:0x020741b4
 _ZN20RankingCharacterViewD1Ev kind:function(arm,size=0x210) addr:0x0207426c
 _ZN20RankingCharacterViewD0Ev kind:function(arm,size=0x218) addr:0x0207447c
@@ -2812,23 +2812,23 @@ _ZN7Ranking8GetEntryEj kind:function(arm,size=0xc) addr:0x02075a00
 _ZN7Ranking5BuildEv kind:function(arm,size=0x434) addr:0x02075a0c
 _ZN7Ranking12ComputeScoreEh kind:function(arm,size=0x1b4) addr:0x02075e40
 _ZN7Ranking15GetRankForScoreEj kind:function(arm,size=0x64) addr:0x02075ff4
-_ZN18UnkStruct_02076058C1Eh kind:function(arm,size=0x234) addr:0x02076058
-_ZN18UnkStruct_02076058D1Ev kind:function(arm,size=0x164) addr:0x0207628c
-_ZN18UnkStruct_02076058D0Ev kind:function(arm,size=0x16c) addr:0x020763f0
-_ZN18UnkStruct_020760586UpdateEv kind:function(arm,size=0x4cc) addr:0x0207655c
-_ZN18UnkStruct_0207605811InitDisplayEv kind:function(arm,size=0x10c) addr:0x02076a28
-_ZN18UnkStruct_0207605812LoadGraphicsEv kind:function(arm,size=0x5c0) addr:0x02076b34
-_ZN18UnkStruct_0207605823AddRemainingGaugeAtOnceEv kind:function(arm,size=0xe4) addr:0x020770f4
-_ZN18UnkStruct_0207605813func_020771d8Ejj kind:function(arm,size=0x280) addr:0x020771d8
-_ZN18UnkStruct_020760584DrawEv kind:function(arm,size=0x318) addr:0x02077458
-_ZN18UnkStruct_0207605811UpdateGaugeEv kind:function(arm,size=0x27c) addr:0x02077770
-_Z13func_020779ecPv kind:function(arm,size=0x44) addr:0x020779ec
-_ZN18UnkStruct_0207605810SetBakuganEjjjh kind:function(arm,size=0xb8) addr:0x02077a30
-_ZN18UnkStruct_0207605812LoadMessagesEv kind:function(arm,size=0x244) addr:0x02077ae8
-_ZN18UnkStruct_020760589PrintTextEv kind:function(arm,size=0x474) addr:0x02077d2c
-_Z8DrawTextP18UnkStruct_02076058 kind:function(arm,size=0xb0) addr:0x020781a0
-_Z9ClearTextP18UnkStruct_02076058 kind:function(arm,size=0x20) addr:0x02078250
-_Z13func_02078270P18UnkStruct_02076058 kind:function(arm,size=0x20) addr:0x02078270
+_ZN15LevelGaugeSceneC1Eh kind:function(arm,size=0x234) addr:0x02076058
+_ZN15LevelGaugeSceneD1Ev kind:function(arm,size=0x164) addr:0x0207628c
+_ZN15LevelGaugeSceneD0Ev kind:function(arm,size=0x16c) addr:0x020763f0
+_ZN15LevelGaugeScene6UpdateEv kind:function(arm,size=0x4cc) addr:0x0207655c
+_ZN15LevelGaugeScene11InitDisplayEv kind:function(arm,size=0x10c) addr:0x02076a28
+_ZN15LevelGaugeScene12LoadGraphicsEv kind:function(arm,size=0x5c0) addr:0x02076b34
+_ZN15LevelGaugeScene23AddRemainingGaugeAtOnceEv kind:function(arm,size=0xe4) addr:0x020770f4
+_ZN15LevelGaugeScene13ApplyLevelUpsEjj kind:function(arm,size=0x280) addr:0x020771d8
+_ZN15LevelGaugeScene4DrawEv kind:function(arm,size=0x318) addr:0x02077458
+_ZN15LevelGaugeScene11UpdateGaugeEv kind:function(arm,size=0x27c) addr:0x02077770
+_Z17IsGaugeScreenDonePv kind:function(arm,size=0x44) addr:0x020779ec
+_ZN15LevelGaugeScene10SetBakuganEjjjh kind:function(arm,size=0xb8) addr:0x02077a30
+_ZN15LevelGaugeScene12LoadMessagesEv kind:function(arm,size=0x244) addr:0x02077ae8
+_ZN15LevelGaugeScene9PrintTextEv kind:function(arm,size=0x474) addr:0x02077d2c
+_Z8DrawTextP15LevelGaugeScene kind:function(arm,size=0xb0) addr:0x020781a0
+_Z9ClearTextP15LevelGaugeScene kind:function(arm,size=0x20) addr:0x02078250
+_Z15TakeLevelUpFlagP15LevelGaugeScene kind:function(arm,size=0x20) addr:0x02078270
 _ZN16AntennaIndicatorC1Ej kind:function(arm,size=0x4c) addr:0x02078290
 _ZN16AntennaIndicatorD1Ev kind:function(arm,size=0x54) addr:0x020782dc
 _ZN16AntennaIndicatorD0Ev kind:function(arm,size=0x5c) addr:0x02078330
@@ -2866,7 +2866,7 @@ _ZN9ListScene9ReadSlotsEv kind:function(arm,size=0x17c) addr:0x02080210
 _ZN9ListScene22SetupMainScreenForPageEv kind:function(arm,size=0x440) addr:0x0208038c
 _ZN9ListScene16LoadSlotGraphicsEv kind:function(arm,size=0xcc) addr:0x020807cc
 _ZN9ListScene15LoadRowGraphicsEv kind:function(arm,size=0x2b0) addr:0x02080898
-_ZN9ListScene13func_02080b48Ejj kind:function(arm,size=0x94) addr:0x02080b48
+_ZN9ListScene17IsBakuganListableEjj kind:function(arm,size=0x94) addr:0x02080b48
 _ZN9ListScene9BuildListEj kind:function(arm,size=0x54c) addr:0x02080bdc
 _ZN9ListScene18RefreshCommandListEv kind:function(arm,size=0x46c) addr:0x02081128
 _ZN9ListScene18RefreshCommandPageEv kind:function(arm,size=0x158) addr:0x02081594
@@ -2894,7 +2894,7 @@ _ZN9ListScene24DrawPromptWindowContentsEv kind:function(arm,size=0x120) addr:0x0
 _Z23ResetCursorBakuganEntryP9ListScene kind:function(arm,size=0x144) addr:0x0208415c
 _ZN9ListScene28IsCommandListOrPageSettingUpEv kind:function(arm,size=0x48) addr:0x020842a0
 _ZN9ListScene20StoreSlotsInSaveDataEv kind:function(arm,size=0xc4) addr:0x020842e8
-_Z13func_020843acP9ListScenej kind:function(arm,size=0x51c) addr:0x020843ac
+_Z14SetupSubScreenP9ListScenej kind:function(arm,size=0x51c) addr:0x020843ac
 _Z22CopySlotsToFirstPlayerP9ListScene kind:function(arm,size=0x148) addr:0x020848c8
 _Z15ExchangeRecordsP9ListScene kind:function(arm,size=0x228) addr:0x02084a10
 _Z13ExchangeSlotsP9ListScene kind:function(arm,size=0x22c) addr:0x02084c38
@@ -2916,10 +2916,10 @@ _Z25CardMatchesSlotAttributesP9ListScenej kind:function(arm,size=0x1b0) addr:0x0
 _Z21ListSceneHasAttributeP9ListScenej kind:function(arm,size=0x30) addr:0x020861f4
 _ZN9ListScene13GetEntryPriceEjj kind:function(arm,size=0xac) addr:0x02086224
 _ZN9ListScene21ShouldApplyTargetPageEv kind:function(arm,size=0x17c) addr:0x020862d0
-_ZN9ListScene13func_0208644cEv kind:function(arm,size=0xa0) addr:0x0208644c
+_ZN9ListScene17GetSlotPowerTotalEv kind:function(arm,size=0xa0) addr:0x0208644c
 _ZN9ListScene8GetPriceEjj kind:function(arm,size=0x5c) addr:0x020864ec
-_ZN9ListScene13func_02086548Ejj kind:function(arm,size=0x28) addr:0x02086548
-_ZN9ListScene13func_02086570Ejj kind:function(arm,size=0x10) addr:0x02086570
+_ZN9ListScene22GetInitialBakuganPowerEjj kind:function(arm,size=0x28) addr:0x02086548
+_ZN9ListScene22GetInitialBakuganLevelEjj kind:function(arm,size=0x10) addr:0x02086570
 _Z16FillInitialEntryP9ListScenejjP14BattleCellPair kind:function(arm,size=0xd4) addr:0x02086580
 _Z20GetBakuganTableIndexP9ListScenejj kind:function(arm,size=0x14) addr:0x02086654
 _Z18SortListSceneItemsP9ListScenej kind:function(arm,size=0xb4) addr:0x02086668
@@ -2929,7 +2929,7 @@ _Z28SortPickListByAttributeValueP9ListScene kind:function(arm,size=0xc4) addr:0x
 _Z16UnlockStoreItemsv kind:function(arm,size=0x120) addr:0x02086938
 _Z16UnlockCharactersv kind:function(arm,size=0x11c) addr:0x02086a58
 _Z12UnlockFieldsv kind:function(arm,size=0x1d4) addr:0x02086b74
-_Z13func_02086d48v kind:function(arm,size=0xc0) addr:0x02086d48
+_Z15UpdateRankLevelv kind:function(arm,size=0xc0) addr:0x02086d48
 _Z10UnlockTipsv kind:function(arm,size=0x2f8) addr:0x02086e08
 _Z12UnlockEmblemv kind:function(arm,size=0x368) addr:0x02087100
 _Z16UnlockEmblem8Or9v kind:function(arm,size=0x144) addr:0x02087468
@@ -2939,7 +2939,7 @@ _ZN15StorytalkWindowC1Ev kind:function(arm,size=0xbc) addr:0x02087898
 _ZN15StorytalkWindowD1Ev kind:function(arm,size=0xb8) addr:0x02087954
 _ZN15StorytalkWindowD0Ev kind:function(arm,size=0xc0) addr:0x02087a0c
 _ZN15StorytalkWindow6UpdateEv kind:function(arm,size=0x1e0) addr:0x02087acc
-_ZN15StorytalkWindow13func_02087cacEv kind:function(arm,size=0x14) addr:0x02087cac
+_ZN15StorytalkWindow6IsOpenEv kind:function(arm,size=0x14) addr:0x02087cac
 _ZN15StorytalkWindow5CloseEv kind:function(arm,size=0xc) addr:0x02087cc0
 _Z24ReplaceStorytalkMessagesP15StorytalkWindowPv kind:function(arm,size=0x2c) addr:0x02087ccc
 _ZN15StorytalkWindow15LoadMessageFileEPKc kind:function(arm,size=0x70) addr:0x02087cf8
@@ -2966,7 +2966,7 @@ _Z32RefreshParkSlotProgressEntryFlagv kind:function(arm,size=0x70) addr:0x020892
 _Z13FillParkSlotsv kind:function(arm,size=0x6ac) addr:0x02089278
 _Z12GetParkEntryjPv kind:function(arm,size=0x140) addr:0x02089924
 _Z14GetParkGroupIdj kind:function(arm,size=0x38) addr:0x02089a64
-_Z13func_02089a9cj kind:function(arm,size=0x1e0) addr:0x02089a9c
+_Z14RetireParkSlotj kind:function(arm,size=0x1e0) addr:0x02089a9c
 _Z22CanUnlockProgressEntryj kind:function(arm,size=0x24c) addr:0x02089c7c
 _Z31AreProgressEntries6To10Unlockedv kind:function(arm,size=0x64) addr:0x02089ec8
 _Z32AreProgressEntries11To15Unlockedv kind:function(arm,size=0x64) addr:0x02089f2c
@@ -3055,58 +3055,58 @@ sMessageWindowOam kind:data(any) addr:0x020a10a0 local
 gCardNumbers kind:data(any) addr:0x020a10ac
 gCardInfo kind:data(any) addr:0x020a1258 local
 gCardAttributeValues kind:data(any) addr:0x020a15ac
-data_020a1aac kind:data(any) addr:0x020a1aac
-data_020a1aae kind:data(any) addr:0x020a1aae
-data_020a1aba kind:data(any) addr:0x020a1aba
-data_020a1ac6 kind:data(any) addr:0x020a1ac6
-data_020a1ad5 kind:data(any) addr:0x020a1ad5
-data_020a1ae4 kind:data(any) addr:0x020a1ae4
-data_020a1af3 kind:data(any) addr:0x020a1af3
-data_020a1b02 kind:data(any) addr:0x020a1b02
-data_020a1b12 kind:data(any) addr:0x020a1b12
-data_020a1b2a kind:data(any) addr:0x020a1b2a
-data_020a1b48 kind:data(any) addr:0x020a1b48
-data_020a1b68 kind:data(any) addr:0x020a1b68
-data_020a1b8a kind:data(any) addr:0x020a1b8a
-data_020a1bae kind:data(any) addr:0x020a1bae
+sScriptFileInfo kind:data(any) addr:0x020a1aac
+sMessageKind2Camera kind:data(any) addr:0x020a1aae
+sDialogueCamera kind:data(any) addr:0x020a1aba
+sAnimTableCharacter0 kind:data(any) addr:0x020a1ac6
+sAnimTableCharacter6 kind:data(any) addr:0x020a1ad5
+sAnimTableCharacter21 kind:data(any) addr:0x020a1ae4
+sAnimTableCharacter18 kind:data(any) addr:0x020a1af3
+sAnimTableOtherCharacters kind:data(any) addr:0x020a1b02
+sTipsCharacters kind:data(any) addr:0x020a1b12
+sAnimTableCommon kind:data(any) addr:0x020a1b2a
+sSkipScript kind:data(any) addr:0x020a1b48
+sCharacterOffsets kind:data(any) addr:0x020a1b68
+sCameraMoveScript kind:data(any) addr:0x020a1b8a
+sScriptLights kind:data(any) addr:0x020a1bae
 gScriptSphereEntries kind:data(any) addr:0x020a1bd6
-data_020a1c04 kind:data(any) addr:0x020a1c04
-data_020a1c34 kind:data(any) addr:0x020a1c34
-data_020a1c38 kind:data(any) addr:0x020a1c38
-data_020a1c40 kind:data(any) addr:0x020a1c40
-data_020a1cbc kind:data(any) addr:0x020a1cbc
-data_020a1d38 kind:data(any) addr:0x020a1d38
-data_020a1db4 kind:data(any) addr:0x020a1db4
-data_020a1e30 kind:data(any) addr:0x020a1e30
-data_020a1eac kind:data(any) addr:0x020a1eac
-data_020a1f28 kind:data(any) addr:0x020a1f28
-data_020a1fa4 kind:data(any) addr:0x020a1fa4
-data_020a2020 kind:data(any) addr:0x020a2020
-data_020a209c kind:data(any) addr:0x020a209c
-data_020a2118 kind:data(any) addr:0x020a2118
-data_020a2198 kind:data(any) addr:0x020a2198
-data_020a221c kind:data(any) addr:0x020a221c
+sMenuLights kind:data(any) addr:0x020a1c04
+sSubScreenOffScripts kind:data(any) addr:0x020a1c34
+sRematchStepCounts kind:data(any) addr:0x020a1c38
+sStoryStage0 kind:data(any) addr:0x020a1c40
+sStoryStage1 kind:data(any) addr:0x020a1cbc
+sStoryStage2 kind:data(any) addr:0x020a1d38
+sStoryStage3 kind:data(any) addr:0x020a1db4
+sStoryStage4 kind:data(any) addr:0x020a1e30
+sStoryStage5 kind:data(any) addr:0x020a1eac
+sStoryStage6 kind:data(any) addr:0x020a1f28
+sStoryStage7 kind:data(any) addr:0x020a1fa4
+sStoryStage8 kind:data(any) addr:0x020a2020
+sStoryStage9 kind:data(any) addr:0x020a209c
+sTipsScript kind:data(any) addr:0x020a2118
+sMenuLayouts kind:data(any) addr:0x020a2198
+sCharacterPlacements kind:data(any) addr:0x020a221c
 gScriptMapEntries kind:data(any) addr:0x020a22ac
-data_020a233c kind:data(any) addr:0x020a233c
+sChannel1Values0To5 kind:data(any) addr:0x020a233c
 gScriptSpriteSlots kind:data(any) addr:0x020a23cc
-data_020a248c kind:data(any) addr:0x020a248c
+sChannel1Values6To16 kind:data(any) addr:0x020a248c
 gScriptModelEntries kind:data(any) addr:0x020a2554
 sStoryPairs kind:data(any) addr:0x020a26a4 local
 gBgScrUploadKinds kind:data(any) addr:0x020a2dac
 gBgCharUploadKinds kind:data(any) addr:0x020a2dbc
 gSaveWindowItems kind:data(any) addr:0x020a2dcc
-data_020a2e3c kind:data(any) addr:0x020a2e3c local
+sLevelPowerGains kind:data(any) addr:0x020a2e3c local
 sResultWindowItems kind:data(any) addr:0x020a2e48 local
 sResultWindowCells kind:data(any) addr:0x020a2f0c local
 gRankingCellPositions kind:data(any) addr:0x020a2fd0
 @1046 kind:data(any) addr:0x020a2fd8 local
 @1048 kind:data(any) addr:0x020a2fe4 local
 gRankingDigitCellPositions kind:data(any) addr:0x020a2ff0
-data_020a3004 kind:data(any) addr:0x020a3004
+sRankingViewLights kind:data(any) addr:0x020a3004
 gRankingCharacterModelZ kind:data(any) addr:0x020a302c
 gRankingCharacterModelY kind:data(any) addr:0x020a3044
-data_020a305c kind:data(any) addr:0x020a305c
-data_020a3060 kind:data(any) addr:0x020a3060
+sExtraCharacterIds kind:data(any) addr:0x020a305c
+sExtraScoreOffsets kind:data(any) addr:0x020a3060
 gRankingCharacterIds kind:data(any) addr:0x020a3070
 sResultCellPositions kind:data(any) addr:0x020a308c local
 sResultCockpitItems kind:data(any) addr:0x020a30a4 local
@@ -3128,7 +3128,7 @@ sListWindowCells kind:data(any) addr:0x020a34f4 local
 sInitialEntryFields kind:data(any) addr:0x020a35b8 local
 sPageAndRowCursorItems kind:data(any) addr:0x020a3688 local
 sBakuganAttributeFlags kind:data(any) addr:0x020a3768 local
-_ZZ14Table_020a3860vE13data_020a3860 kind:data(any) addr:0x020a3860 weak
+_ZZ14Table_020a3860vE20sBeforeCreditsPrices kind:data(any) addr:0x020a3860 weak
 _ZZ14Table_020a39fcvE11sItemPrices kind:data(any) addr:0x020a39fc weak
 _ZZ14Table_020a3ba8vE10sCardOrder kind:data(any) addr:0x020a3ba8 weak
 sProgressEntryList_19 kind:data(any) addr:0x020a3d54 local
@@ -3210,50 +3210,50 @@ gStorytalkTextYOffsets kind:data(any) addr:0x020a41c8 local
 gStorytalkTextOam kind:data(any) addr:0x020a41cc local
 @742 kind:data(any) addr:0x020a41d8 local
 @687 kind:data(any) addr:0x020a41dc local
-data_020a41ec kind:data(any) addr:0x020a41ec
-data_020a4204 kind:data(any) addr:0x020a4204
-data_020a421c kind:data(any) addr:0x020a421c
-data_020a4234 kind:data(any) addr:0x020a4234
-data_020a424c kind:data(any) addr:0x020a424c
-data_020a4264 kind:data(any) addr:0x020a4264
-data_020a4284 kind:data(any) addr:0x020a4284
-data_020a42a4 kind:data(any) addr:0x020a42a4
-data_020a42c4 kind:data(any) addr:0x020a42c4
-data_020a42e8 kind:data(any) addr:0x020a42e8
-data_020a4318 kind:data(any) addr:0x020a4318
-data_020a4348 kind:data(any) addr:0x020a4348
-data_020a4378 kind:data(any) addr:0x020a4378
-data_020a43a8 kind:data(any) addr:0x020a43a8
-data_020a43d8 kind:data(any) addr:0x020a43d8
-data_020a4410 kind:data(any) addr:0x020a4410
-data_020a4448 kind:data(any) addr:0x020a4448
-data_020a4484 kind:data(any) addr:0x020a4484
-data_020a44c0 kind:data(any) addr:0x020a44c0
-data_020a4500 kind:data(any) addr:0x020a4500
-data_020a4540 kind:data(any) addr:0x020a4540
-data_020a4580 kind:data(any) addr:0x020a4580
-data_020a45c0 kind:data(any) addr:0x020a45c0
-data_020a4600 kind:data(any) addr:0x020a4600
-data_020a4640 kind:data(any) addr:0x020a4640
-data_020a4680 kind:data(any) addr:0x020a4680
-data_020a46c0 kind:data(any) addr:0x020a46c0
-data_020a4700 kind:data(any) addr:0x020a4700
-data_020a4740 kind:data(any) addr:0x020a4740
-data_020a4780 kind:data(any) addr:0x020a4780
-data_020a47c0 kind:data(any) addr:0x020a47c0
-data_020a4800 kind:data(any) addr:0x020a4800
-data_020a4840 kind:data(any) addr:0x020a4840
-data_020a4888 kind:data(any) addr:0x020a4888
-data_020a48d0 kind:data(any) addr:0x020a48d0
-data_020a4918 kind:data(any) addr:0x020a4918
-data_020a4960 kind:data(any) addr:0x020a4960
-data_020a49a8 kind:data(any) addr:0x020a49a8
-data_020a49fc kind:data(any) addr:0x020a49fc
-data_020a4a5c kind:data(any) addr:0x020a4a5c
-data_020a4ac8 kind:data(any) addr:0x020a4ac8
-data_020a4b40 kind:data(any) addr:0x020a4b40
-data_020a4bb8 kind:data(any) addr:0x020a4bb8
-data_020a4c3c kind:data(any) addr:0x020a4c3c
+sParkGroupsCategory4 kind:data(any) addr:0x020a41ec
+sParkGroupsCategory3 kind:data(any) addr:0x020a4204
+sParkGroupsCategory5 kind:data(any) addr:0x020a421c
+sParkGroupsCategory0 kind:data(any) addr:0x020a4234
+sParkGroupsCategory1 kind:data(any) addr:0x020a424c
+sParkGroupsCategory9 kind:data(any) addr:0x020a4264
+sParkGroupsCategory2 kind:data(any) addr:0x020a4284
+sParkGroupsCategory8 kind:data(any) addr:0x020a42a4
+sParkEntriesCharacter11 kind:data(any) addr:0x020a42c4
+sParkGroupsCategory6 kind:data(any) addr:0x020a42e8
+sParkGroupsCategory7 kind:data(any) addr:0x020a4318
+sParkEntriesCharacter8 kind:data(any) addr:0x020a4348
+sParkGroupsCategory11 kind:data(any) addr:0x020a4378
+sParkGroupsCategory10 kind:data(any) addr:0x020a43a8
+sParkGroupsCategory12 kind:data(any) addr:0x020a43d8
+sParkGroupsCategory13 kind:data(any) addr:0x020a4410
+sParkEntriesCharacter12 kind:data(any) addr:0x020a4448
+sParkEntriesCharacter15 kind:data(any) addr:0x020a4484
+sParkGroupsCategory16 kind:data(any) addr:0x020a44c0
+sParkGroupsCategory17 kind:data(any) addr:0x020a4500
+sParkGroupsCategory24 kind:data(any) addr:0x020a4540
+sParkGroupsCategory18 kind:data(any) addr:0x020a4580
+sParkGroupsCategory19 kind:data(any) addr:0x020a45c0
+sParkGroupsCategory25 kind:data(any) addr:0x020a4600
+sParkGroupsCategory26 kind:data(any) addr:0x020a4640
+sParkGroupsCategory20 kind:data(any) addr:0x020a4680
+sParkGroupsCategory21 kind:data(any) addr:0x020a46c0
+sParkGroupsCategory22 kind:data(any) addr:0x020a4700
+sParkGroupsCategory27 kind:data(any) addr:0x020a4740
+sParkGroupsCategory14 kind:data(any) addr:0x020a4780
+sParkGroupsCategory15 kind:data(any) addr:0x020a47c0
+sParkGroupsCategory23 kind:data(any) addr:0x020a4800
+sParkEntriesCharacter7 kind:data(any) addr:0x020a4840
+sParkEntriesCharacter9 kind:data(any) addr:0x020a4888
+sParkEntriesCharacter10 kind:data(any) addr:0x020a48d0
+sParkEntriesCharacter13 kind:data(any) addr:0x020a4918
+sParkEntriesCharacter14 kind:data(any) addr:0x020a4960
+sParkEntriesCharacter6 kind:data(any) addr:0x020a49a8
+sParkEntriesCharacter16 kind:data(any) addr:0x020a49fc
+sParkEntriesCharacter2 kind:data(any) addr:0x020a4a5c
+sParkEntriesCharacter3 kind:data(any) addr:0x020a4ac8
+sParkEntriesCharacter4 kind:data(any) addr:0x020a4b40
+sParkEntriesCharacter1 kind:data(any) addr:0x020a4bb8
+sParkEntriesCharacter0 kind:data(any) addr:0x020a4c3c
 gParkCategories kind:data(any) addr:0x020a4ccc
 sEmblemFiles kind:data(any) addr:0x020a4dac local
 sOkItems kind:data(any) addr:0x020a4db8 local
@@ -3953,7 +3953,7 @@ _ZTV18CharacterEditScene kind:data(any) addr:0x020b3774
 @1230 kind:data(any) addr:0x020b39d4 local
 @1231 kind:data(any) addr:0x020b39f0 local
 @1214 kind:data(any) addr:0x020b3a0c local
-_ZZ18CellTable_020b3a28vE13data_020b3a28 kind:data(any) addr:0x020b3a28 weak
+_ZZ18CellTable_020b3a28vE17sFirstButtonCells kind:data(any) addr:0x020b3a28 weak
 _ZZ18CellTable_020b3a44vE17sGroupButtonCells kind:data(any) addr:0x020b3a44 weak
 @6226 kind:data(any) addr:0x020b3b08 local
 @6227 kind:data(any) addr:0x020b3b20 local
@@ -4046,7 +4046,7 @@ _ZTV13MessageWindow kind:data(any) addr:0x020b42f4
 @654 kind:data(any) addr:0x020b4304 local
 @1147 kind:data(any) addr:0x020b4314 local
 gScriptModelDirs kind:data(any) addr:0x020b431c
-data_020b4324 kind:data(any) addr:0x020b4324
+gStoryStages kind:data(any) addr:0x020b4324
 @1111 kind:data(any) addr:0x020b4350 local
 @1148 kind:data(any) addr:0x020b4358 local
 @1149 kind:data(any) addr:0x020b4360 local
@@ -4169,7 +4169,7 @@ sSaveWindowCells kind:data(any) addr:0x020b8ea0 local
 _ZTV13MessageScreen kind:data(any) addr:0x020b8ff4
 @964 kind:data(any) addr:0x020b9004 local
 @965 kind:data(any) addr:0x020b901c local
-_ZTV18UnkStruct_02071d24 kind:data(any) addr:0x020b9030
+_ZTV12LevelUpScene kind:data(any) addr:0x020b9030
 @885 kind:data(any) addr:0x020b9044 local
 @886 kind:data(any) addr:0x020b9070 local
 @887 kind:data(any) addr:0x020b909c local
@@ -4221,7 +4221,7 @@ gRankingSineScales kind:data(any) addr:0x020b952c
 gRankingSineOffsets kind:data(any) addr:0x020b955c
 gRankingScoreOffsets kind:data(any) addr:0x020b958c
 gRankingSineAmplitudes kind:data(any) addr:0x020b95ec
-_ZTV18UnkStruct_02076058 kind:data(any) addr:0x020b964c
+_ZTV15LevelGaugeScene kind:data(any) addr:0x020b964c
 @98 kind:data(any) addr:0x020b9660 local
 @2741 kind:data(any) addr:0x020b9690 local
 @2742 kind:data(any) addr:0x020b96a4 local
@@ -4609,7 +4609,7 @@ _ZZN15WirelessManager3GetEvE8instance kind:bss addr:0x020c3030 weak
 data_020c3938 kind:bss addr:0x020c3938
 data_020c4030 kind:bss addr:0x020c4030
 data_020c4230 kind:bss addr:0x020c4230
-data_020c4250 kind:bss addr:0x020c4250
+gWirelessLocalId kind:bss addr:0x020c4250
 data_020c4258 kind:bss addr:0x020c4258
 data_020c427e kind:bss addr:0x020c427e
 _ZZN12SceneManager3GetEvE8instance kind:bss addr:0x020c4288 weak
@@ -4627,7 +4627,7 @@ gGameData kind:bss addr:0x020d433c
 data_020d4352 kind:bss addr:0x020d4352
 data_020d43c9 kind:bss addr:0x020d43c9
 data_020d43d7 kind:bss addr:0x020d43d7
-data_020d43db kind:bss addr:0x020d43db
+gCharacterIds kind:bss addr:0x020d43db
 data_020d43df kind:bss addr:0x020d43df
 data_020d43e3 kind:bss addr:0x020d43e3
 data_020d43e5 kind:bss addr:0x020d43e5
@@ -4635,26 +4635,26 @@ data_020d43eb kind:bss addr:0x020d43eb
 gSaveData kind:bss addr:0x020d43f0
 gCharacterLook kind:bss addr:0x020d4404
 data_020d4414 kind:bss addr:0x020d4414
-data_020d441a kind:bss addr:0x020d441a
+gPlayerName kind:bss addr:0x020d441a
 data_020d4444 kind:bss addr:0x020d4444
-data_020d444e kind:bss addr:0x020d444e
-data_020d4478 kind:bss addr:0x020d4478
-data_020d4850 kind:bss addr:0x020d4850
-data_020d48f0 kind:bss addr:0x020d48f0
-data_020d4946 kind:bss addr:0x020d4946
+gWinsAgainstCharacter kind:bss addr:0x020d444e
+gBakuganEntries kind:bss addr:0x020d4478
+gBakuganPowerTens kind:bss addr:0x020d4850
+gSaveRankData kind:bss addr:0x020d48f0
+gOwnedCardBits kind:bss addr:0x020d4946
 gUnlockedFieldBits kind:bss addr:0x020d4968
 gFieldNotNewBits kind:bss addr:0x020d4969
 gUnlockedCharacterLevel0Bits kind:bss addr:0x020d496a
 gUnlockedCharacterLevel1Bits kind:bss addr:0x020d496d
 gUnlockedCharacterLevel2Bits kind:bss addr:0x020d4970
 gCharacterNotNewBits kind:bss addr:0x020d4973
-data_020d4976 kind:bss addr:0x020d4976
-data_020d497b kind:bss addr:0x020d497b
+gUnlockedBakuganBits kind:bss addr:0x020d4976
+gUnlockedCardBits kind:bss addr:0x020d497b
 gUnlockedTipBits kind:bss addr:0x020d499c
 data_020d49a1 kind:bss addr:0x020d49a1
-data_020d49a6 kind:bss addr:0x020d49a6
+gUnlockedEmblemBits kind:bss addr:0x020d49a6
 gTutorialBits kind:bss addr:0x020d49ae
-data_020d49b0 kind:bss addr:0x020d49b0
+gUnlockedShootBits kind:bss addr:0x020d49b0
 data_020d49b2 kind:bss addr:0x020d49b2
 data_020d49b3 kind:bss addr:0x020d49b3
 gLoadHeader kind:bss addr:0x020d53e4

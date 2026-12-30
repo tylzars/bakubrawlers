@@ -2,7 +2,7 @@
 #include "Battle/GimmickTypes.hpp"
 #include "Game/Random.hpp"
 #include "Game/GameData.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 
 u8 GetCardAttributeValue(u32 id, u32 index);
 
@@ -614,7 +614,7 @@ u8 BattleCpu::PickRecord() {
     return found;
 }
 
-void BattleCpu::PickShot(BattleCpuRot *rot, u16 *outA, u16 *outB, u8 *outC) {
+void BattleCpu::PickShot(BattleCpuRot *rot, u16 *tiltOut, u16 *spinOut, u8 *powerOut) {
     u8 a = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCharacterId;
     u8 idx2 = 0;
     u8 spin;
@@ -728,12 +728,12 @@ void BattleCpu::PickShot(BattleCpuRot *rot, u16 *outA, u16 *outB, u8 *outC) {
     }
     *rot = r;
     if (tilt < 0) {
-        *outA = (u16) ((float) (tilt + 360) * 65536.0f / 360.0f);
+        *tiltOut = (u16) ((float) (tilt + 360) * 65536.0f / 360.0f);
     } else {
-        *outA = (u16) ((float) tilt * 65536.0f / 360.0f);
+        *tiltOut = (u16) ((float) tilt * 65536.0f / 360.0f);
     }
-    *outB = (u16) ((float) spin * 65536.0f / 360.0f);
-    *outC = power;
+    *spinOut = (u16) ((float) spin * 65536.0f / 360.0f);
+    *powerOut = power;
 }
 
 struct BattleCpuOdds {

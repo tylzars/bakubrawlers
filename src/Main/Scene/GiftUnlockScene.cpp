@@ -22,12 +22,12 @@ static const WindowCellRecord sOkCells[1] = {
     {"/Game/2D/union_b/union_b_obj_cockpit_nce.bin", 0, 0, 0, 3, 1, {0, 1, 1, 0}},
 };
 
-GiftUnlockScene::GiftUnlockScene(s32 unk1) : SceneBase(0x3e8, 0) {
+GiftUnlockScene::GiftUnlockScene(s32 emblemIndex) : SceneBase(0x3e8, 0) {
     mWindow = NULL;
     mOffset = 0x108;
     mUnk_1e = 0;
     mState = 0;
-    mIndex = unk1;
+    mIndex = emblemIndex;
     mCell = NULL;
     for (u8 i = 0; i < 2; i++) {
         mCellAnims[i] = NULL;

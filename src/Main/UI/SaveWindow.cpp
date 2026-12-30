@@ -32,20 +32,21 @@ extern const WindowItemRecord gSaveWindowItems[4] = {
 // [bg] = UPLOAD_KIND_BG0_CHAR..BG3_CHAR (11..14)
 extern const u32 gBgCharUploadKinds[4] = {0xb, 0xc, 0xd, 0xe};
 
-SaveWindow::SaveWindow(u32 unk1, u32 unk2, u32 unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7, u32 unk8, u32 unk9)
+SaveWindow::SaveWindow(u32 screen, u32 windowBg, u32 windowCharOffset, u32 windowPaletteOffset, u32 textBg,
+                       u32 textCharOffset, u32 textPaletteOffset, u32 cellCharOffset, u32 cellPaletteOffset)
     : SceneBase(2, 0) {
     mWindow = NULL;
     mMessages = NULL;
     mTextBuffer = NULL;
-    mWindowCharOffset = unk3;
-    mWindowPaletteOffset = unk4;
-    mTextCharOffset = unk6;
-    mTextPaletteOffset = unk7;
-    mCellCharOffset = unk8;
-    mCellPaletteOffset = *(u16 *) &unk9;
-    mScreen = unk1;
-    mWindowBg = unk2;
-    mTextBg = unk5;
+    mWindowCharOffset = windowCharOffset;
+    mWindowPaletteOffset = windowPaletteOffset;
+    mTextCharOffset = textCharOffset;
+    mTextPaletteOffset = textPaletteOffset;
+    mCellCharOffset = cellCharOffset;
+    mCellPaletteOffset = *(u16 *) &cellPaletteOffset;
+    mScreen = screen;
+    mWindowBg = windowBg;
+    mTextBg = textBg;
     mState = 0;
     FrameTask::Get().StopAllChannels();
 }

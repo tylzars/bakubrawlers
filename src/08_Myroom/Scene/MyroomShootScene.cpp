@@ -311,7 +311,7 @@ void MyroomShootScene::Init() {
     }
     TextManager::Get().SetColor(0, 0, 0xf);
     mMessageWindow = new MessageWindow("mes_myroom", 1, 0x7000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0x23, 0, 1);
     PrintShooterText();
@@ -361,7 +361,7 @@ void MyroomShootScene::SelectShooter(s8 index) {
 void MyroomShootScene::InitUnlocked() {
     MI_CpuFill8(mUnlocked, 0, sizeof(mUnlocked));
     for (u8 i = 0; i < 6; i++) {
-        if (TestFlagBit(data_020d49b0, i)) {
+        if (TestFlagBit(gUnlockedShootBits, i)) {
             mUnlocked[i] = 1;
         }
     }

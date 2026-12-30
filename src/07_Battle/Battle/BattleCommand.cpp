@@ -146,7 +146,7 @@ BattleRecord *GetUnitRecordAt(BattlePlayerList *list, u8 x, u8 y);
 
 extern "C" void RotateCameraYaw(BattleCommandMap *map, u32 direction);
 
-BattleCommand::BattleCommand(u32 unk) : SceneBase(0x3e8, 0) {
+BattleCommand::BattleCommand(u32 camera) : SceneBase(0x3e8, 0) {
     mMessageWindow = 0;
     mCommandPrompt = 0;
     mUnk_11c = 0;
@@ -226,7 +226,7 @@ BattleCommand::BattleCommand(u32 unk) : SceneBase(0x3e8, 0) {
     mCommandWindow = new SelectWindow(10, CommandItems(), -1);
     mCockpitWindow = new SelectWindow(2, sCockpitItems, -1);
     mPromptWindow = new SelectWindow(3, sPromptItems, -1);
-    mCamera = unk;
+    mCamera = camera;
     mUnk_14 = 0;
     mUnk_10 = 0;
     mCursorAnim = 0;
@@ -377,7 +377,7 @@ void BattleCommand::Update() {
             if (mMode != COMMAND_MODE_NONE) {
                 return;
             }
-            u32 unk4 = 0;
+            u32 texVariant = 0;
             BattlePlayerList *list = gGameData.mBattlePlayers;
             if (list->mUnk_292 == 2) {
                 u8 player = mPlayer;
@@ -394,14 +394,14 @@ void BattleCommand::Update() {
                         p->mUnk_ee++;
                         p->mRecords[slot].mStatus = 0;
                         BattleRecord *rec = &p->mRecords[slot];
-                        unk4 = GetTexVariant(rec->mBakuganId, rec->mAttribute);
+                        texVariant = GetTexVariant(rec->mBakuganId, rec->mAttribute);
                         RemoveMarker(gGameData.mBattlePlayers, marker);
                         break;
                     }
                     i++;
                 } while (i < 12);
             }
-            new BattleCharaAct((Camera *) mCamera, mPlayer, 7, unk4, 0);
+            new BattleCharaAct((Camera *) mCamera, mPlayer, 7, texVariant, 0);
             mContext->mRequest = 0;
             mState++;
             return;
@@ -511,7 +511,7 @@ void BattleCommand::Update() {
             if (InputManager::Get().IsPressed(1) || TouchManager::Get().mReleased) {
                 gGameData.mBattlePlayers->mStorytalkWindow->NextPage(1);
             }
-            if (gGameData.mBattlePlayers->mStorytalkWindow->func_02087cac()) {
+            if (gGameData.mBattlePlayers->mStorytalkWindow->IsOpen()) {
                 return;
             }
             G2S_SetBlendBrightness(0x1f, 0);
@@ -1720,7 +1720,7 @@ void BattleCommand::func_ov007_0223a734() {
     } while (p < gGameData.mPlayerCount);
     ChangeDir("/");
     mMessageWindow = new MessageWindow("mes_Command", 1, 0x1f000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     SetCommandMessage();
 }
@@ -2173,10 +2173,10 @@ void BattleCommand::RefreshCommandPageOrList() {
     }
 }
 
-void BattleCommand::CloseMode(BOOL flag) {
+void BattleCommand::CloseMode(BOOL fade) {
     switch (mMode) {
         case COMMAND_MODE_MAP:
-            if (flag) {
+            if (fade) {
                 CloseCommandMap(mCommandMap);
             } else {
                 CloseCommandMapNow(mCommandMap);
@@ -2193,7 +2193,7 @@ void BattleCommand::CloseMode(BOOL flag) {
         default:
             return;
     }
-    if (flag) {
+    if (fade) {
         SpriteManager::Get().sFade[0] = FADE_MODE_DOWN;
     } else {
         SpriteManager::Get();
@@ -2218,7 +2218,7 @@ void BattleCommand::PollModeClosed() {
 // Window items of the command screen (modified at run time, so not const): slot 0 the main button, 1..5 the
 // commands, 6..9 the player markers.
 
-void BattleCommand::OpenNextMode(u32 flag) {
+void BattleCommand::OpenNextMode(u32 showPlacedForm) {
     if (mMode != COMMAND_MODE_NONE) {
         return;
     }
@@ -2235,7 +2235,7 @@ void BattleCommand::OpenNextMode(u32 flag) {
             CreateCommandPageWindow(mCommandPage, 0x18000, 0xe, 0xc0, 0x14, 0xe0, 0x14, 0);
             break;
         case COMMAND_MODE_LIST:
-            mCommandList = new BattleCommandList(0, 0, 0, flag);
+            mCommandList = new BattleCommandList(0, 0, 0, showPlacedForm);
             CreateCommandListWindow(mCommandList, 0x18000, 0xe, 0xc0, 0x14, 0xe0, 0x14, 0);
             break;
     }

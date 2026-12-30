@@ -81,9 +81,9 @@ void SetSlotBakugan(SaveData *base, u32 a, u32 b, u32 c, u32 d, u32 e);
 void SetBakuganEntry(SaveData *base, const u16 *src, u32 b, u32 c);
 void ApplyVolumeOptions(SaveData *base);
 void ResetSaveData();
-void func_02022b0c();
+void ClearGameData();
 s32 UnlockEmblem();
-BOOL func_02086d48();
+BOOL UpdateRankLevel();
 void FillParkSlots();
 
 class MovieScene {
@@ -278,7 +278,7 @@ void TitleScene::Update() {
             u8 a = gGameData.mUnk_81;
             u8 b = gGameData.mLanguage;
             u8 c = gGameData.mSaveSlotContent;
-            func_02022b0c();
+            ClearGameData();
             gGameData.mUnk_81 = a;
             gGameData.mLanguage = b;
             gGameData.mSaveSlotContent = c;
@@ -366,9 +366,9 @@ void TitleScene::Update() {
                         }
                     }
                     for (i = 0; i < 6; i++) {
-                        if (func_020231f4(gSaveData, 0, 0x28, i)) {
+                        if (GetBakuganPower(gSaveData, 0, 0x28, i)) {
                             int r = GetBakuganEntryIndex(gSaveData, 0, 0x28, i);
-                            func_020231c0(gSaveData, r, 0);
+                            SetBakuganPower(gSaveData, r, 0);
                             changed = 1;
                         }
                     }
@@ -377,7 +377,7 @@ void TitleScene::Update() {
                         for (i = 0; i < 3; i++) {
                             u8 v = buf[i];
                             int r = GetBakuganEntryIndex(gSaveData, 0, 0x22, v);
-                            func_020231c0(gSaveData, r, 0xc8);
+                            SetBakuganPower(gSaveData, r, 0xc8);
                             SetBakuganEntry(gSaveData, (const u16 *) &tmp, 0x22, v);
                         }
                     }
@@ -712,7 +712,7 @@ void TitleScene::Update() {
                 mContext->mRequest = 0;
                 mState--;
             } else {
-                func_02086d48();
+                UpdateRankLevel();
                 mState++;
             }
             break;
@@ -876,7 +876,7 @@ void TitleScene::LoadGraphics() {
     ChangeDir("/");
     delete mMessageWindow;
     mMessageWindow = new MessageWindow("mes_title", 1, 0x1f000);
-    mMessageWindow->func_02065bd4(0x14, 4, 1);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 1);
     mMessageWindow->SetWidth(0xd8);
 }
 

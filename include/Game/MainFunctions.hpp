@@ -26,7 +26,7 @@ void RefreshParkSlotProgressEntryFlag();
 // partners, BATTLE_ROYALE four without; MES_ONLY_1..3 show their message and return to the menu; TUTORIAL opens the
 // mes_park entry 4 popup (state 36), whose first button leads to SCENE_TUTORIAL. FillParkSlots' random fill takes
 // only battle types and draws each slot's type from BATTLE (twice), TEAMBATTLE and BATTLE_ROYALE; GetParkEntry skips
-// its unlock search for MES_ONLY_1..3 (unless gSaveData mCreditsDone), and func_02089a9c treats every non-battle type
+// its unlock search for MES_ONLY_1..3 (unless gSaveData mCreditsDone), and RetireParkSlot treats every non-battle type
 // as BATTLE when that flag is set.
 #define PARK_ENTRY_TYPE_BATTLE 0
 #define PARK_ENTRY_TYPE_TEAMBATTLE 1
@@ -38,4 +38,4 @@ void RefreshParkSlotProgressEntryFlag();
 
 void GetParkEntry(u32 index, void *out);
 u8 GetParkGroupId(u32 index);
-void func_02089a9c(u32 index);
+void RetireParkSlot(u32 index);

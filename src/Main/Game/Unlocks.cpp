@@ -1,19 +1,19 @@
 #include "Game/SaveData.hpp"
-#include "Game/UnkStruct_020d48f0.hpp"
+#include "Game/SaveRankData.hpp"
 
 // Bit tests on flag byte arrays.
 #define TEST_BIT(flags, index) ((flags)[(index) / 8] & (1 << ((index) % 8)))
 #define SET_BIT(flags, index) ((flags)[(index) / 8] |= 1 << ((index) % 8))
 
-extern u8 data_020d4946[];
+extern u8 gOwnedCardBits[];
 
-extern u8 data_020d4976[];
+extern u8 gUnlockedBakuganBits[];
 
-extern u8 data_020d497b[];
+extern u8 gUnlockedCardBits[];
 
 extern u8 gUnlockedTipBits[]; // inside gSaveData at +0x5ac (SaveData::mUnlockedTipBits0)
 
-extern u8 data_020d49a6[];
+extern u8 gUnlockedEmblemBits[];
 
 extern u8 gUnlockedCharacterLevel0Bits[];
 
@@ -30,8 +30,8 @@ BOOL UnlockProgressEntry(u32 index);
 #define VD (((volatile SaveData *) gSaveData)[0])
 
 static inline BOOL StageReached(u32 greater, u32 equal, u32 sub) {
-    u8 stage = VD.mUnk_42;
-    return (stage > greater) | ((stage == equal) & (VD.mUnk_43 == sub));
+    u8 stage = VD.mStoryStage;
+    return (stage > greater) | ((stage == equal) & (VD.mStoryStep == sub));
 }
 
 #define SET_FLAG_LOOP(first, last)                                                                                     \
@@ -78,7 +78,7 @@ struct ProgressEntry {
 BOOL UnlockStoreItems();
 BOOL UnlockCharacters();
 BOOL UnlockFields();
-BOOL func_02086d48();
+BOOL UpdateRankLevel();
 BOOL UnlockTips();
 s32 UnlockEmblem();
 s32 UnlockEmblem8Or9();
@@ -272,7 +272,7 @@ BOOL UnlockStoreItems() {
     const u16 *list2;
     const u8 *list;
     result = FALSE;
-    kind = gSaveData[0].mUnk_42;
+    kind = gSaveData[0].mStoryStage;
     list = StoreItemLists8()[kind].mList;
     if (list != NULL) {
         i = 0;
@@ -283,7 +283,7 @@ BOOL UnlockStoreItems() {
                 result = TRUE;
             }
             i++;
-        } while (i < StoreItemLists8()[kind = gSaveData[0].mUnk_42].mCount);
+        } while (i < StoreItemLists8()[kind = gSaveData[0].mStoryStage].mCount);
     }
     list2 = StoreItemLists16()[kind].mList;
     if (list2 != NULL) {
@@ -295,15 +295,15 @@ BOOL UnlockStoreItems() {
                 result = TRUE;
             }
             i++;
-        } while (i < StoreItemLists16()[kind = gSaveData[0].mUnk_42].mCount);
+        } while (i < StoreItemLists16()[kind = gSaveData[0].mStoryStage].mCount);
     }
     return result;
 }
 
 BOOL UnlockCharacters() {
     BOOL result = FALSE;
-    const UnlockTable *table = &CharacterUnlockTables()[gSaveData[0].mUnk_42];
-    u8 sub = gSaveData[0].mUnk_43;
+    const UnlockTable *table = &CharacterUnlockTables()[gSaveData[0].mStoryStage];
+    u8 sub = gSaveData[0].mStoryStep;
     if (table->mCount <= sub) {
         return result;
     }
@@ -342,27 +342,27 @@ BOOL UnlockFields() {
         result = TRUE;
         ((volatile u8 *) gUnlockedFieldBits)[0] |= 0x80;
     }
-    if (gSaveData[0].mUnk_42 >= 4 && !(gSaveData[0].mUnlockedFieldBits & 0x4)) {
+    if (gSaveData[0].mStoryStage >= 4 && !(gSaveData[0].mUnlockedFieldBits & 0x4)) {
         result = TRUE;
         ((volatile u8 *) gUnlockedFieldBits)[0] |= 0x4;
     }
-    if (gSaveData[0].mUnk_42 >= 7 && !(gSaveData[0].mUnlockedFieldBits & 0x10)) {
+    if (gSaveData[0].mStoryStage >= 7 && !(gSaveData[0].mUnlockedFieldBits & 0x10)) {
         result = TRUE;
         ((volatile u8 *) gUnlockedFieldBits)[0] |= 0x10;
     }
-    if (gSaveData[0].mUnk_42 >= 8 && !(gSaveData[0].mUnlockedFieldBits & 0x8)) {
+    if (gSaveData[0].mStoryStage >= 8 && !(gSaveData[0].mUnlockedFieldBits & 0x8)) {
         result = TRUE;
         ((volatile u8 *) gUnlockedFieldBits)[0] |= 0x8;
     }
-    u8 stage = gSaveData[0].mUnk_42;
-    if ((stage > 8) | ((stage == 8) & (gSaveData[0].mUnk_43 == 4))) {
+    u8 stage = gSaveData[0].mStoryStage;
+    if ((stage > 8) | ((stage == 8) & (gSaveData[0].mStoryStep == 4))) {
         if (!(gSaveData[0].mUnlockedFieldBits & 0x2)) {
             result = TRUE;
             ((volatile u8 *) gUnlockedFieldBits)[0] |= 0x2;
         }
     }
-    stage = gSaveData[0].mUnk_42;
-    if ((stage > 9) | ((stage == 9) & (gSaveData[0].mUnk_43 == 9))) {
+    stage = gSaveData[0].mStoryStage;
+    if ((stage > 9) | ((stage == 9) & (gSaveData[0].mStoryStep == 9))) {
         if (!(gSaveData[0].mUnlockedFieldBits & 0x20)) {
             result = TRUE;
             ((volatile u8 *) gUnlockedFieldBits)[0] |= 0x20;
@@ -375,10 +375,10 @@ BOOL UnlockFields() {
     return result;
 }
 
-BOOL func_02086d48() {
+BOOL UpdateRankLevel() {
     BOOL result = FALSE;
     u32 level = 0;
-    u16 rank = data_020d48f0.mRank;
+    u16 rank = gSaveRankData.mRank;
     if (rank <= 500) {
         level = 1;
     }
@@ -402,7 +402,7 @@ BOOL func_02086d48() {
     u8 count = 0;
     u8 i = 0;
     do {
-        if (TestFlagBit(data_020d49a6, i)) {
+        if (TestFlagBit(gUnlockedEmblemBits, i)) {
             count++;
         }
         i++;
@@ -410,8 +410,8 @@ BOOL func_02086d48() {
     if (count == 10) {
         level = 8;
     }
-    if (gSaveData[0].mUnk_5b8 < level) {
-        gSaveData[0].mUnk_5b8 = level;
+    if (gSaveData[0].mRankLevel < level) {
+        gSaveData[0].mRankLevel = level;
         result = TRUE;
     }
     return result;
@@ -419,16 +419,16 @@ BOOL func_02086d48() {
 
 BOOL UnlockTips() {
     BOOL result = FALSE;
-    if (VD.mUnk_42 != 0) {
+    if (VD.mStoryStage != 0) {
         SET_FLAG_LOOP(0, 3)
         SET_FLAG_LOOP(10, 13)
-        if (VD.mUnk_43 != 0) {
+        if (VD.mStoryStep != 0) {
             if (!(VD.mUnlockedTipBits0 & 0x10)) {
                 result = TRUE;
                 ((volatile u8 *) gUnlockedTipBits)[0] |= 0x10;
             }
         }
-        if (VD.mUnk_43 > 1) {
+        if (VD.mStoryStep > 1) {
             if (!(VD.mUnlockedTipBits0 & 0x20)) {
                 result = TRUE;
                 ((volatile u8 *) gUnlockedTipBits)[0] |= 0x20;
@@ -439,7 +439,7 @@ BOOL UnlockTips() {
             }
         }
     }
-    if (VD.mUnk_42 > 1) {
+    if (VD.mStoryStage > 1) {
         if (!(VD.mUnlockedTipBits0 & 0x80)) {
             result = TRUE;
             ((volatile u8 *) gUnlockedTipBits)[0] |= 0x80;
@@ -453,25 +453,25 @@ BOOL UnlockTips() {
             ((volatile u8 *) gUnlockedTipBits)[1] |= 0x80;
         }
     }
-    if (VD.mUnk_42 > 2) {
+    if (VD.mStoryStage > 2) {
         if (!(VD.mUnlockedTipBits1 & 0x1)) {
             result = TRUE;
             ((volatile u8 *) gUnlockedTipBits)[1] |= 0x1;
         }
     }
-    if (VD.mUnk_42 > 3) {
+    if (VD.mStoryStage > 3) {
         SET_FLAG_LOOP(0x10, 0x1a)
     }
-    if (VD.mUnk_42 > 5 && VD.mUnk_43 > 2) {
+    if (VD.mStoryStage > 5 && VD.mStoryStep > 2) {
         if (!(VD.mUnlockedTipBits1 & 0x2)) {
             result = TRUE;
             ((volatile u8 *) gUnlockedTipBits)[1] |= 0x2;
         }
     }
-    if (VD.mUnk_42 > 6) {
+    if (VD.mStoryStage > 6) {
         SET_FLAG_LOOP(0x1b, 0x20)
     }
-    if (VD.mUnk_42 > 7) {
+    if (VD.mStoryStage > 7) {
         SET_FLAG_LOOP(0x21, 0x26)
     }
     return result;
@@ -482,14 +482,14 @@ s32 UnlockEmblem() {
     if (StageReached(1, 1, 2)) {
         if (!(VD.mUnlockedEmblemBits0 & 0x40)) {
             result = 6;
-            ((volatile u8 *) data_020d49a6)[0] |= 0x40;
+            ((volatile u8 *) gUnlockedEmblemBits)[0] |= 0x40;
         }
     }
     if (result < 0) {
         if (StageReached(3, 3, 3)) {
             if (!(VD.mUnlockedEmblemBits0 & 0x2)) {
                 result = 1;
-                ((volatile u8 *) data_020d49a6)[0] |= 0x2;
+                ((volatile u8 *) gUnlockedEmblemBits)[0] |= 0x2;
             }
         }
     }
@@ -497,7 +497,7 @@ s32 UnlockEmblem() {
         if (StageReached(9, 6, 2)) {
             if (!(VD.mUnlockedEmblemBits0 & 0x10)) {
                 result = 4;
-                ((volatile u8 *) data_020d49a6)[0] |= 0x10;
+                ((volatile u8 *) gUnlockedEmblemBits)[0] |= 0x10;
             }
         }
     }
@@ -505,7 +505,7 @@ s32 UnlockEmblem() {
         if (StageReached(7, 7, 4)) {
             if (!(VD.mUnlockedEmblemBits0 & 0x20)) {
                 result = 5;
-                ((volatile u8 *) data_020d49a6)[0] |= 0x20;
+                ((volatile u8 *) gUnlockedEmblemBits)[0] |= 0x20;
             }
         }
     }
@@ -513,7 +513,7 @@ s32 UnlockEmblem() {
         if (StageReached(8, 8, 3)) {
             if (!(VD.mUnlockedEmblemBits0 & 0x1)) {
                 result = 0;
-                ((volatile u8 *) data_020d49a6)[0] |= 0x1;
+                ((volatile u8 *) gUnlockedEmblemBits)[0] |= 0x1;
             }
         }
     }
@@ -521,17 +521,17 @@ s32 UnlockEmblem() {
         if (StageReached(9, 9, 6)) {
             if (!(VD.mUnlockedEmblemBits0 & 0x4)) {
                 result = 2;
-                ((volatile u8 *) data_020d49a6)[0] |= 0x4;
+                ((volatile u8 *) gUnlockedEmblemBits)[0] |= 0x4;
             }
         }
     }
     if (result < 0) {
-        u8 stage = VD.mUnk_42;
-        if ((stage > 6) | ((stage == 6) & (VD.mUnk_43 == 2)) | VD.mCreditsDone) {
-            if (data_020d48f0.mRank <= 1) {
+        u8 stage = VD.mStoryStage;
+        if ((stage > 6) | ((stage == 6) & (VD.mStoryStep == 2)) | VD.mCreditsDone) {
+            if (gSaveRankData.mRank <= 1) {
                 if (!(VD.mUnlockedEmblemBits0 & 0x80)) {
                     result = 7;
-                    ((volatile u8 *) data_020d49a6)[0] |= 0x80;
+                    ((volatile u8 *) gUnlockedEmblemBits)[0] |= 0x80;
                 }
             }
         }
@@ -540,7 +540,7 @@ s32 UnlockEmblem() {
         if (VD.mCreditsDone != 0) {
             if (!(VD.mUnlockedEmblemBits0 & 0x8)) {
                 result = 3;
-                ((volatile u8 *) data_020d49a6)[0] |= 0x8;
+                ((volatile u8 *) gUnlockedEmblemBits)[0] |= 0x8;
             }
         }
     }
@@ -558,7 +558,7 @@ s32 UnlockEmblem8Or9() {
         do {
             u16 j = 0;
             do {
-                if (func_020231f4(gSaveData, 0, i, j) != 0) {
+                if (GetBakuganPower(gSaveData, 0, i, j) != 0) {
                     count++;
                     break;
                 }
@@ -568,7 +568,7 @@ s32 UnlockEmblem8Or9() {
         } while (i < 0x29);
         if (count >= (u16) (gSaveData[0].mSpecialNameCode0Used + 0x24)) {
             result = 8;
-            ((u8 *) data_020d49a6)[1] |= 0x1;
+            ((u8 *) gUnlockedEmblemBits)[1] |= 0x1;
         }
     }
     if (result < 0) {
@@ -576,14 +576,14 @@ s32 UnlockEmblem8Or9() {
             u16 count = 0;
             u16 i = 0;
             do {
-                if (TestFlagBit(data_020d4946, i)) {
+                if (TestFlagBit(gOwnedCardBits, i)) {
                     count++;
                 }
                 i++;
             } while (i < 0x102);
             if (count >= 200) {
                 result = 9;
-                ((u8 *) data_020d49a6)[1] |= 0x2;
+                ((u8 *) gUnlockedEmblemBits)[1] |= 0x2;
             }
         }
     }
@@ -598,7 +598,7 @@ BOOL IsProgressEntryUnlocked(u32 index) {
             i = 0;
             const u16 *list = (const u16 *) ProgressEntries()[index].mList;
             do {
-                if (!TEST_BIT(data_020d497b, list[i])) {
+                if (!TEST_BIT(gUnlockedCardBits, list[i])) {
                     result = FALSE;
                     break;
                 }
@@ -610,7 +610,7 @@ BOOL IsProgressEntryUnlocked(u32 index) {
             const u8 *list = (const u8 *) ProgressEntries()[index].mList;
             i = 0;
             do {
-                if (!TEST_BIT(data_020d4976, list[i])) {
+                if (!TEST_BIT(gUnlockedBakuganBits, list[i])) {
                     result = FALSE;
                     break;
                 }

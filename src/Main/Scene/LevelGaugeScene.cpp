@@ -16,7 +16,7 @@ static const WindowCellRecord sResultCockpitCells[1] = {
 #include "Text/TextManager.hpp"
 #include "System/InputManager.hpp"
 #include "Game/GameData.hpp"
-#include "Unknown/UnkStruct_02071d24.hpp"
+#include "Scene/LevelUpScene.hpp"
 #include "Game/SaveData.hpp"
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/Display.hpp"
@@ -36,7 +36,7 @@ static const WindowCellRecord sResultCockpitCells[1] = {
 
 // Level and gauge screen for up to three bakugan save entries: BattleResult creates it with mode 0 (slots from the
 // records of player mLocalPlayer), ListScene with mode 1 (one slot set by SetBakugan).
-class UnkStruct_02076058 : public SceneBase {
+class LevelGaugeScene : public SceneBase {
 public:
     /* 0c */ MessageFile *mBakuganNameMessages;
     /* 10 */ MessageFile *mResultMessages;
@@ -46,55 +46,56 @@ public:
     /* 4c */ u32 mTextBufferSize;
     /* 50 */ u32 mGlyphCount;
     /* 54 */ BakuganEntry *mSaveEntries[3];
-    /* 60 */ UnkStruct_02071d24 *mUnk_60;
+    /* 60 */ LevelUpScene *mLevelUpScene;
     /* 64 */ u16 mRemainingGauge[3]; // gauge still to be moved into the save entry's mGauge
     /* 6a */ u8 mBakuganIds[3]; // mode 0 stores a record's id 6 as 5
     /* 6d */ u8 mAttributes[3];
-    /* 70 */ u8 mUnk_70[3];
+    /* 70 */ u8 mOldLevels[3];
     /* 73 */ u8 mMode;
     /* 74 */ u8 mState;
     /* 75 */ u8 mSlotOffset; // added to the slot index of the data arrays (not of mCellAnims); always 0 in this build
     /* 76 */ u8 mTimer; // 0x3c; counts down only once every gauge is moved and the cell animations ended
-    /* 77 */ u8 mUnk_77;
-    /* 78 */ u8 mUnk_78; // set to 1 by ListScene / BattleResult (+0x78); states 2 (mode 0) and 5 wait for it
-    /* 79 */ u8 mUnk_79;
+    /* 77 */ u8 mLeveledUp;
+    /* 78 */ u8 mContinueRequested; // set to 1 by ListScene / BattleResult (+0x78); states 2 (mode 0) and 5 wait for it
+    /* 79 */ u8 mLevelUpFlag;
     /* 7a */ PAD(0x7a, 0x7c);
     /* 7c */ SelectWindow *mWindow;
     /* 80 */
 
-    UnkStruct_02076058(u8 unk1);
-    virtual ~UnkStruct_02076058();
+    LevelGaugeScene(u8 unk1);
+    virtual ~LevelGaugeScene();
     virtual void Update();
     void InitDisplay();
     void LoadGraphics();
     void AddRemainingGaugeAtOnce(); // at most nine level steps per slot; a remainder past them is dropped
-    u32 func_020771d8(u32 index, u32 unk2);
+    u32 ApplyLevelUps(u32 index, u32 unk2);
     void Draw();
     void UpdateGauge();
-    void SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4); // unk4 != 0: mRemainingGauge = what the next level needs
+    void SetBakugan(u32 index, u32 bakuganId, u32 attribute,
+                    u8 fillToNext); // fillToNext != 0: mRemainingGauge = what the next level needs
     void LoadMessages();
     void PrintText();
 };
 
-void ClearText(UnkStruct_02076058 *object);
+void ClearText(LevelGaugeScene *object);
 extern "C" void DC_FlushRange(void *buffer, u32 size);
-void DrawText(UnkStruct_02076058 *object);
+void DrawText(LevelGaugeScene *object);
 
-UnkStruct_02076058::UnkStruct_02076058(u8 unk1) : SceneBase(0x3e8, 0) {
+LevelGaugeScene::LevelGaugeScene(u8 unk1) : SceneBase(0x3e8, 0) {
     mBakuganNameMessages = NULL;
     mResultMessages = NULL;
     mTextBuffer = NULL;
     mGlyphBuffer = NULL;
     mTextBufferSize = 0;
     mGlyphCount = 0;
-    mUnk_60 = NULL;
+    mLevelUpScene = NULL;
     mMode = unk1;
     mState = 0;
     mSlotOffset = 0;
     mTimer = 0x3c;
-    mUnk_77 = 0;
-    mUnk_78 = 0;
-    mUnk_79 = 0;
+    mLeveledUp = 0;
+    mContinueRequested = 0;
+    mLevelUpFlag = 0;
     mWindow = NULL;
     SpriteManager::Get();
     SpriteManager::sFade[1] = FADE_MODE_HOLD;
@@ -102,7 +103,7 @@ UnkStruct_02076058::UnkStruct_02076058(u8 unk1) : SceneBase(0x3e8, 0) {
     MI_CpuClear16(mRemainingGauge, 6);
     MI_CpuClear8(mBakuganIds, 3);
     MI_CpuClear8(mAttributes, 3);
-    MI_CpuClear8(mUnk_70, 3);
+    MI_CpuClear8(mOldLevels, 3);
     for (u8 i = 0; i < 12; i++) {
         mCellAnims[i] = NULL;
     }
@@ -126,13 +127,13 @@ UnkStruct_02076058::UnkStruct_02076058(u8 unk1) : SceneBase(0x3e8, 0) {
             mSaveEntries[slot] = entry;
             u32 base = entry->mGauge;
             mRemainingGauge[slot] = record->mGauge - base;
-            mUnk_70[slot] = mSaveEntries[slot]->mLevel;
+            mOldLevels[slot] = mSaveEntries[slot]->mLevel;
         }
         slot++;
     } while (slot < 3 && gGameData.mLastBattle == 0);
 }
 
-UnkStruct_02076058::~UnkStruct_02076058() {
+LevelGaugeScene::~LevelGaugeScene() {
     SpriteManager::Get();
     SpriteManager::sFade[1] = FADE_MODE_HOLD;
     SpriteManager::sBrightness[1] = -16;
@@ -158,7 +159,7 @@ UnkStruct_02076058::~UnkStruct_02076058() {
     }
 }
 
-void UnkStruct_02076058::Update() {
+void LevelGaugeScene::Update() {
     switch (mState) {
         case 0:
             InitDisplay();
@@ -178,7 +179,7 @@ void UnkStruct_02076058::Update() {
         case 2:
             switch (mMode) {
                 case 0:
-                    if (mUnk_78 != 0) {
+                    if (mContinueRequested != 0) {
                         mState++;
                     }
                     break;
@@ -193,7 +194,7 @@ void UnkStruct_02076058::Update() {
             UpdateGauge();
             break;
         case 4:
-            if (mUnk_77 != 0) {
+            if (mLeveledUp != 0) {
                 mState++;
                 SpriteManager::Get();
                 SpriteManager::sFade[0] = FADE_MODE_DOWN;
@@ -220,17 +221,17 @@ void UnkStruct_02076058::Update() {
             if (SpriteManager::Get().IsFading()) {
                 return;
             }
-            if (mUnk_78 == 0) {
+            if (mContinueRequested == 0) {
                 return;
             }
-            mUnk_60 = new UnkStruct_02071d24(mMode);
+            mLevelUpScene = new LevelUpScene(mMode);
             u8 count = 0;
             mContext->mRequest = 0;
             for (u8 i = 0; i < 3; i++) {
                 if (mSaveEntries[i] != NULL) {
-                    u8 gain = mSaveEntries[i]->mLevel - mUnk_70[i];
+                    u8 gain = mSaveEntries[i]->mLevel - mOldLevels[i];
                     if (gain != 0) {
-                        mUnk_60->SetBakugan(count, mBakuganIds[i], mAttributes[i], gain);
+                        mLevelUpScene->SetBakugan(count, mBakuganIds[i], mAttributes[i], gain);
                         count++;
                     }
                 }
@@ -264,7 +265,7 @@ void UnkStruct_02076058::Update() {
     }
 }
 
-void UnkStruct_02076058::InitDisplay() {
+void LevelGaugeScene::InitDisplay() {
     GX_SetDispSelect(1);
     if (mMode == 0) {
         SpriteManager::Get().SetupMode(0, 1);
@@ -279,7 +280,7 @@ void UnkStruct_02076058::InitDisplay() {
     G2S_BlendNone();
 }
 
-void UnkStruct_02076058::LoadGraphics() {
+void LevelGaugeScene::LoadGraphics() {
     ChangeDir("/Game/Battle/Bg/");
     LoadAndQueueUpload(1, UPLOAD_KIND_BG_EXT_PLTT, 0, "result_b_bg_00_ncl.bin", 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_BG0_CHAR, 0, "result_b_bg_00_ncg.bin", 0, 0, 0);
@@ -361,13 +362,13 @@ void UnkStruct_02076058::LoadGraphics() {
     ChangeDir("/");
 }
 
-void UnkStruct_02076058::AddRemainingGaugeAtOnce() {
+void LevelGaugeScene::AddRemainingGaugeAtOnce() {
     u32 changed = 0;
     for (u8 i = 0; i < 3; i++) {
         u8 slot = i + mSlotOffset;
         if (mSaveEntries[slot] != NULL && mRemainingGauge[slot] != 0) {
             mRemainingGauge[slot] += mSaveEntries[slot]->mGauge;
-            if (func_020771d8(i, 1)) {
+            if (ApplyLevelUps(i, 1)) {
                 changed = 1;
             }
             mRemainingGauge[slot] = 0;
@@ -379,7 +380,7 @@ void UnkStruct_02076058::AddRemainingGaugeAtOnce() {
     }
 }
 
-u32 UnkStruct_02076058::func_020771d8(u32 index, u32 unk2) {
+u32 LevelGaugeScene::ApplyLevelUps(u32 index, u32 unk2) {
     u32 result = 0;
     u32 count = 1;
     if (unk2 != 0) {
@@ -403,8 +404,8 @@ u32 UnkStruct_02076058::func_020771d8(u32 index, u32 unk2) {
                         mCellAnims[index + 6]->mFrameIndex = level;
                     }
                     mCellAnims[index + 9]->ResetAnimation();
-                    mUnk_77 = 1;
-                    mUnk_79 = 1;
+                    mLeveledUp = 1;
+                    mLevelUpFlag = 1;
                     result = 1;
                 } else {
                     mSaveEntries[slot]->mGauge = mRemainingGauge[slot];
@@ -424,8 +425,8 @@ u32 UnkStruct_02076058::func_020771d8(u32 index, u32 unk2) {
                     mCellAnims[index + 6]->mFrameIndex = level;
                 }
                 mCellAnims[index + 9]->ResetAnimation();
-                mUnk_77 = 1;
-                mUnk_79 = 1;
+                mLeveledUp = 1;
+                mLevelUpFlag = 1;
                 result = 1;
             }
             k++;
@@ -438,7 +439,7 @@ u32 UnkStruct_02076058::func_020771d8(u32 index, u32 unk2) {
     return result;
 }
 
-void UnkStruct_02076058::Draw() {
+void LevelGaugeScene::Draw() {
     for (u8 i = 0; i < 3; i++) {
         u8 slot = i + 9;
         if (mCellAnims[slot] != NULL) {
@@ -489,7 +490,7 @@ void UnkStruct_02076058::Draw() {
     }
 }
 
-void UnkStruct_02076058::UpdateGauge() {
+void LevelGaugeScene::UpdateGauge() {
     if (InputManager::Get().IsPressed(1) | TouchManager::Get().mPressed) {
         AddRemainingGaugeAtOnce();
     }
@@ -509,7 +510,7 @@ void UnkStruct_02076058::UpdateGauge() {
                 }
                 mRemainingGauge[slot] -= step;
                 mSaveEntries[slot]->mGauge = mSaveEntries[slot]->mGauge + step;
-                if (func_020771d8(i, 0)) {
+                if (ApplyLevelUps(i, 0)) {
                     changed = 1;
                 }
             }
@@ -540,11 +541,11 @@ void UnkStruct_02076058::UpdateGauge() {
     }
 }
 
-u32 func_020779ec(void *unk) {
-    UnkStruct_02076058 *object = (UnkStruct_02076058 *) unk;
+u32 IsGaugeScreenDone(void *unk) {
+    LevelGaugeScene *object = (LevelGaugeScene *) unk;
     switch (object->mMode) {
         case 0:
-            if (object->mUnk_60 != NULL) {
+            if (object->mLevelUpScene != NULL) {
                 return 1;
             }
             break;
@@ -557,14 +558,14 @@ u32 func_020779ec(void *unk) {
     return 0;
 }
 
-void UnkStruct_02076058::SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4) {
+void LevelGaugeScene::SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4) {
     if (!(index < 3 && unk2 < 0x29 && unk3 < 6)) {
         return;
     }
     mBakuganIds[index] = unk2;
     mAttributes[index] = unk3;
     mSaveEntries[index] = GetBakuganEntry(gSaveData, unk2, unk3);
-    mUnk_70[index] = mSaveEntries[index]->mLevel;
+    mOldLevels[index] = mSaveEntries[index]->mLevel;
     if (unk4 != 0) {
         GetBakuganEntry(gSaveData, unk2, unk3);
         u16 cost = (mSaveEntries[index]->mLevel + 1) * 300;
@@ -572,7 +573,7 @@ void UnkStruct_02076058::SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4) {
     }
 }
 
-void UnkStruct_02076058::LoadMessages() {
+void LevelGaugeScene::LoadMessages() {
     SpriteManager::Get().Screen(1).SetObjVramMode(3);
     ChangeDir("/font/");
     mBakuganNameMessages = (MessageFile *) LoadFile("mes_BakuganName.mes", 0, 0, 0, 0, 0);
@@ -587,7 +588,7 @@ void UnkStruct_02076058::LoadMessages() {
     PrintText();
 }
 
-void UnkStruct_02076058::PrintText() {
+void LevelGaugeScene::PrintText() {
     ClearText(this);
     TextManager::Get().mUse4bppFont = 1;
     for (u8 i = 0; i < 3; i++) {
@@ -635,19 +636,19 @@ void UnkStruct_02076058::PrintText() {
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x6000, mTextBuffer, mTextBufferSize, 0);
 }
 
-void DrawText(UnkStruct_02076058 *object) {
+void DrawText(LevelGaugeScene *object) {
     SpriteManager::Get().Screen(1).AddOam(object->mGlyphBuffer, object->mGlyphCount, 0x46, 0x29, 1, 0xc0, 0xf, 0);
 }
 
-void ClearText(UnkStruct_02076058 *object) {
+void ClearText(LevelGaugeScene *object) {
     if (object->mTextBuffer != NULL) {
         MI_CpuClear16(object->mTextBuffer, object->mTextBufferSize);
     }
 }
 
-BOOL func_02078270(UnkStruct_02076058 *object) {
-    if (object->mUnk_79 != 0) {
-        object->mUnk_79 = 0;
+BOOL TakeLevelUpFlag(LevelGaugeScene *object) {
+    if (object->mLevelUpFlag != 0) {
+        object->mLevelUpFlag = 0;
         return TRUE;
     }
     return FALSE;

@@ -276,7 +276,7 @@ void MyroomGiftScene::LoadGraphics() {
     }
     TextManager::Get().SetColor(0, 0, 0xf);
     mMessageWindow = new MessageWindow("mes_myroom", 1, 0x6000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0x22, 0, 1);
     PrintEmblemText();
@@ -286,7 +286,7 @@ void MyroomGiftScene::LoadGraphics() {
 void MyroomGiftScene::InitEmblems() {
     MI_CpuFill8(mHasEmblem, 0, sizeof(mHasEmblem));
     for (u8 i = 0; i < 10; i++) {
-        if (TestFlagBit(data_020d49a6, i)) {
+        if (TestFlagBit(gUnlockedEmblemBits, i)) {
             mHasEmblem[i] = 1;
         }
     }

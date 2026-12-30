@@ -19,17 +19,17 @@ extern "C" void OS_GetOwnerInfo(OwnerInfo *info);
 // Overlay 0 scene. OwnerInfo::mKind 1 or 2 sets gGameData.mLanguage to 0 / 1 and calls
 // RequestScene(1) at once; any other kind sets 0, shows MessageScreen(MESSAGE_SCREEN_TITLE_8) until IsPressed(1) or a
 // stylus press, then calls RequestScene(1). mObj10 is never set (only deleted).
-class UnkScene_02226e4c : public SceneBase {
+class LanguageScene : public SceneBase {
 public:
     /* 00 (base) */
-    /* 0c */ MessageScreen *mObj0c;
+    /* 0c */ MessageScreen *mMessageScreen;
     /* 10 */ MessageScreen *mObj10;
     /* 14 */ u8 mState;
     /* 15 */
 
-    UnkScene_02226e4c();
+    LanguageScene();
 
-    /* 00 */ virtual ~UnkScene_02226e4c() override;
+    /* 00 */ virtual ~LanguageScene() override;
     /* 08 */ virtual void Update() override;
     /* 0c */
 

@@ -26,26 +26,26 @@ struct SaveData {
     /* 00c */ u16 mSlots6cValues[3];
     /* 012 */ PAD(0x012, 0x014);
     /* 014 */ u16 mUnk_14_0 : 1;
-    /* 014 */ u16 mUnk_14_1 : 3;
-    /* 014 */ u16 mUnk_14_4 : 3;
-    /* 014 */ u16 mUnk_14_7 : 3;
-    /* 014 */ u16 mUnk_14_10 : 3;
-    /* 014 */ u16 mUnk_14_13 : 3;
+    /* 014 */ u16 mFaceKind : 3;
+    /* 014 */ u16 mFaceVariant : 3;
+    /* 014 */ u16 mHairKind : 3;
+    /* 014 */ u16 mHairVariant : 3;
+    /* 014 */ u16 mCapHandle : 3;
     /* 016 */ u16 mUnk_16_0 : 12;
-    /* 016 */ u16 mUnk_16_12 : 3;
+    /* 016 */ u16 mTopKind : 3;
     /* 016 */ u16 mUnk_16_15 : 1;
-    /* 018 */ u16 mUnk_18_0 : 3;
-    /* 018 */ u16 mUnk_18_3 : 5;
-    /* 018 */ u16 mUnk_18_8 : 3;
-    /* 018 */ u16 mUnk_18_11 : 3;
-    /* 018 */ u16 mUnk_18_14 : 2;
-    /* 01a */ u16 mUnk_1a_0 : 3;
+    /* 018 */ u16 mTopPalette : 3;
+    /* 018 */ u16 mDownKind : 5;
+    /* 018 */ u16 mDownPalette : 3;
+    /* 018 */ u16 mShoesVariant : 3;
+    /* 018 */ u16 mShoesKind : 2;
+    /* 01a */ u16 mSkinPalette : 3;
     /* 01a */ u16 mUnk_1a_3 : 5;
     /* 01a */ u16 mAttribute : 8; // AttrSelScene's choice (sAttribToSaved[mAttrib]); 0..5
     /* 01c */ u32 mMoney;
     /* 020 */ u32 mBattleMoneyTotal;
-    /* 024 */ u8 mUnk_24;
-    /* 025 */ u8 mUnk_25;
+    /* 024 */ u8 mStoreVisited;
+    /* 025 */ u8 mRematchOpponentSet;
     /* 026 */ u8 mLanguage; // written by SaveWindow; nothing in this build reads it back
     union {
         /* 027 */ u8 mRules; // copied to and from gGameData.mRules; mRuleMicEnabled mirrors mMicEnabled
@@ -65,13 +65,13 @@ struct SaveData {
     /* 028 */ u16 mVolume2Index : 3;
     /* 02a */ u16 mName[12]; // player name, UTF-16
     /* 042 */ u8
-        mUnk_42; // indexes data_020b4324 (ScriptPlayer::func_02066814) and the unlock tables; 10 = past the last
-    /* 043 */ u8 mUnk_43; // entry position inside data_020b4324[mUnk_42], reset with each mUnk_42 step
+        mStoryStage; // indexes gStoryStages (ScriptPlayer::ProcessStoryStep) and the unlock tables; 10 = past the last
+    /* 043 */ u8 mStoryStep; // entry position inside gStoryStages[mStoryStage], reset with each mStoryStage step
     /* 044 */ u32 mPlayFrames; // play time in frames (60 per second)
-    // Counters BattleResult raises (capped): its mUnk_b3 is set when BattlePlayer::mUnk_ee of player
+    // Counters BattleResult raises (capped): its mUnk_b3 is set when BattlePlayer::mWinCount of player
     // BattlePlayerList::mLocalPlayer (plus the partner's) reaches gGameData.mSlotsPerPlayer.
-    /* 048 */ u16 mUnk_48; // +1 when mUnk_b3 is set
-    /* 04a */ u16 mUnk_4a; // +1 when mUnk_b3 is clear
+    /* 048 */ u16 mWinCount; // +1 when mUnk_b3 is set
+    /* 04a */ u16 mLossCount; // +1 when mUnk_b3 is clear
     /* 04c */ PAD(0x04c, 0x04e);
     /* 04e */ u16 mUnk_4e;
     /* 050 */ u16 mUnk_50;
@@ -81,15 +81,15 @@ struct SaveData {
     /* 05a */ u8 mFewestRounds;
     /* 05b */ u8 mMostRounds;
     /* 05c */ u16 mUnk_5c;
-    /* 05e */ u16
-        mUnk_5e[17]; // [character id] +1 for each opponent that is not a partner, with mUnk_b3 set; also data_020d444e
-    /* 080 */ u16 mUnk_80; // +1 with mUnk_b3 set, no partners, fewer than 4 players
-    /* 082 */ u16 mUnk_82; // +1 with mUnk_b3 set and partners (gGameData.mHasPartners)
-    /* 084 */ u16 mUnk_84; // +1 with mUnk_b3 set, no partners, 4 players
+    /* 05e */ u16 mWinsAgainstCharacter[17]; // [character id] +1 for each opponent that is not a partner, with mUnk_b3
+                                             // set; also gWinsAgainstCharacter
+    /* 080 */ u16 mBattleWinCount; // +1 with mUnk_b3 set, no partners, fewer than 4 players
+    /* 082 */ u16 mTeamBattleWinCount; // +1 with mUnk_b3 set and partners (gGameData.mHasPartners)
+    /* 084 */ u16 mBattleRoyaleWinCount; // +1 with mUnk_b3 set, no partners, 4 players
     /* 086 */ PAD(0x086, 0x088);
-    /* 088 */ u16 mBakuganEntries[0xf6][2]; // also reached as data_020d4478 (gSaveData + 0x88)
-    /* 460 */ u8 mUnk_460[0xf6];
-    /* 556 */ u8 mUnk_556[0x22];
+    /* 088 */ u16 mBakuganEntries[0xf6][2]; // also reached as gBakuganEntries (gSaveData + 0x88)
+    /* 460 */ u8 mBakuganPowerTens[0xf6];
+    /* 556 */ u8 mOwnedCardBits[0x22];
     /* 578 */ volatile u8 mUnlockedFieldBits;
     /* 579 */ PAD(0x579, 0x580);
     /* 580 */ u8 mUnlockedCharacterLevel2Bits;
@@ -97,7 +97,7 @@ struct SaveData {
     // Flag arrays read and written as `(u8 *) gSaveData[0].mUnlockedBakuganBits` (UnlockStoreItems,
     // UnlockProgressEntry): the cast gives them their own pool word, hoisted after the loop's other tables, while still
     // aliasing gSaveData so the following mUnk_5b9 load stays after the store. Some callers address the same bytes
-    // through the data_020d4976/data_020d497b externs and match that way.
+    // through the gUnlockedBakuganBits and gUnlockedCardBits externs and match that way.
     /* 586 */ u8 mUnlockedBakuganBits[5];
     /* 58b */ u8 mUnlockedCardBits[0x21];
     /* 5ac */ u8 mUnlockedTipBits0;
@@ -105,17 +105,18 @@ struct SaveData {
     /* 5ae */ PAD(0x5ae, 0x5b6);
     /* 5b6 */ u8 mUnlockedEmblemBits0;
     /* 5b7 */ u8 mUnlockedEmblemBits1;
-    /* 5b8 */ u8 mUnk_5b8;
+    // 1..5 by the ranking's mRank, 6 for rank 1 after the credits, 8 with all ten emblems
+    /* 5b8 */ u8 mRankLevel;
     /* 5b9 */ u8 mStoreItemsUnlocked : 1;
     /* 5b9 */ u8 mParkSlotHasProgressEntry : 1;
     /* 5b9 */ u8 mUnk_5b9_2 : 6;
-    /* 5ba */ PAD(0x5ba, 0x5be); // UnkStruct_020d48f0::mRank / mPrevRank (data_020d48f0 = gSaveData + 0x500)
+    /* 5ba */ PAD(0x5ba, 0x5be); // SaveRankData::mRank / mPrevRank (gSaveRankData = gSaveData + 0x500)
     /* 5be */ u8 mTutorialBits;
     union {
-        /* 5bf */ u8 mUnk_5bf;
+        /* 5bf */ u8 mClearFlags;
         struct {
             /* 5bf */ u8 mCreditsDone : 1;
-            /* 5bf */ u8 mUnk_5bf_1 : 7;
+            /* 5bf */ u8 mRematchClearBits : 7;
         };
     };
     /* 5c0 */ PAD(0x5c0, 0x5c1);
@@ -137,25 +138,25 @@ extern u8 gFieldNotNewBits[];
 extern u8 gUnlockedCharacterLevel0Bits[];
 extern u8 gCharacterNotNewBits[];
 extern u8 gTutorialBits[];
-extern u8 gCharacterLook[]; // gSaveData + 0x14, read as a CharacterLook (a different bit layout from the fields above)
+extern u8 gCharacterLook[]; // gSaveData + 0x14, read as a CharacterLook (the same bits as the fields above)
 
 // Records reached through gSaveData by the helpers below.
-struct UnkStruct_020d4478 {
+struct BakuganEntryView {
     /* 0 */ u16 mLevel : 4;
     /* 0 */ u16 mGauge : 12;
     /* 2 */ u16 mPad;
     /* 4 */
 };
 
-extern UnkStruct_020d4478 data_020d4478[];
-extern u8 data_020d4850[];
-extern u8 data_020d49b0[];
+extern BakuganEntryView gBakuganEntries[];
+extern u8 gBakuganPowerTens[];
+extern u8 gUnlockedShootBits[];
 
-// unk3 + unk2 * 6 + unk1 * 0xf6 (id, attribute); 0, entry 0, for unk1 >= 1, unk2 >= 0x29 or unk3 >= 6
+// attribute + id * 6 + set * 0xf6 (id, attribute); 0, entry 0, for set >= 1, id >= 0x29 or attribute >= 6
 int GetBakuganEntryIndex(SaveData *base, u32 unk1, u32 unk2, u32 unk3);
-u16 func_020231f4(SaveData *base, u32 unk1, u8 unk2, u8 unk3);
-void SetSlotEntryIndex(SaveData *base, u32 unk1, u32 unk2, int unk3); // slot unk2 = unk3; 0xffff = empty
-void func_020231c0(SaveData *base, int unk1, u32 unk2);
+u16 GetBakuganPower(SaveData *base, u32 unk1, u8 unk2, u8 unk3);
+void SetSlotEntryIndex(SaveData *base, u32 set, u32 slot, int entryIndex); // sets the slot entry index; 0xffff = empty
+void SetBakuganPower(SaveData *base, int unk1, u32 unk2);
 BakuganEntry *GetBakuganEntry(SaveData *base, u32 unk1, u32 unk2);
 
 static inline BOOL TestFlagBit(const u8 *flags, int index) {

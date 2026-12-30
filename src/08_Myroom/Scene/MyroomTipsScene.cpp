@@ -53,7 +53,7 @@ struct TipsEntry {
 };
 
 extern "C" void InvalidateStorytalkMessageIndex(ScriptPlayer *event);
-extern "C" void func_0206f88c(ScriptPlayer *event, u32 category, s32 value, u32 unk4);
+extern "C" void StartTipsScript(ScriptPlayer *event, u32 category, s32 value, u32 unk4);
 extern "C" void StartMessageScript(ScriptPlayer *event, const char *name, u32 id, u32 unk3, u32 unk4);
 
 const s8 data_ov008_02229658[6] = {0, 11, 17, 24, 31, 44};
@@ -290,7 +290,7 @@ void MyroomTipsScene::Update() {
             Draw();
             return;
         case 11:
-            if (mEvent->mUnk_14f1 == 0) {
+            if (mEvent->mShowCutsceneCell == 0) {
                 TIPS_INFO(context).mState = state + 1;
                 Draw();
             }
@@ -435,7 +435,7 @@ void MyroomTipsScene::Draw() {
     if (mFlags & MYROOM_TIPS_WINDOW_A) {
         mNewCells[0]->Update();
         BOOL show = TRUE;
-        if (!gSaveData[0].mCreditsDone && gSaveData[0].mUnk_42 == 6) {
+        if (!gSaveData[0].mCreditsDone && gSaveData[0].mStoryStage == 6) {
             show = FALSE;
         }
         BOOL first = (show == FALSE);
@@ -469,7 +469,7 @@ void MyroomTipsScene::func_ov008_022271f8() {
     if (mFlags & MYROOM_TIPS_WINDOW_A) {
         BOOL drawn = FALSE;
         mCellAnimA->Update();
-        if (!gSaveData[0].mCreditsDone && gSaveData[0].mUnk_42 == 6 && mUnlocked[0] != 0) {
+        if (!gSaveData[0].mCreditsDone && gSaveData[0].mStoryStage == 6 && mUnlocked[0] != 0) {
             mCellAnimA->Draw(1, 0x14, 0x22, 2);
             drawn = TRUE;
         }
@@ -560,14 +560,14 @@ void MyroomTipsScene::func_ov008_022274f8() {
                 } else if (mUnlocked[category] != 0) {
                     BOOL available = TRUE;
                     if (category == 0) {
-                        if (!gSaveData[0].mCreditsDone && gSaveData[0].mUnk_42 == 6) {
+                        if (!gSaveData[0].mCreditsDone && gSaveData[0].mStoryStage == 6) {
                             available = FALSE;
                         }
                     }
                     if (available) {
                         SoundManager::Get().StartSeqArc(0);
                         s8 current = TIPS_INFO(context).mCategory;
-                        func_0206f88c(mEvent, (u8) current, data_ov008_02229658[current], 10);
+                        StartTipsScript(mEvent, (u8) current, data_ov008_02229658[current], 10);
                         mCount = mUnlocked[(s8) TIPS_INFO(context).mCategory];
                         mWindowB->mCursor->SetupScroll(0x30, 0x90, 4, mCount);
                         if (mCount <= 4) {
@@ -636,7 +636,7 @@ void MyroomTipsScene::func_ov008_022274f8() {
             if (gSaveData[0].mCreditsDone) {
                 message = 0x2b;
             } else {
-                u8 level = gSaveData[0].mUnk_42;
+                u8 level = gSaveData[0].mStoryStage;
                 if (level <= 1) {
                     message = 0x25;
                 } else if (level <= 3) {
@@ -653,7 +653,7 @@ void MyroomTipsScene::func_ov008_022274f8() {
             }
         }
         InvalidateStorytalkMessageIndex(mEvent);
-        mEvent->func_0206f564(message, 11, -1);
+        mEvent->ChangeMessage(message, 11, -1);
         TIPS_INFO(context).mState = 0xb;
         int flag = sMyroomTipsCategoryFirstBits[(s8) TIPS_INFO(context).mCategory] + mIndices[mRow];
         if (!TEST_BIT(data_020d49a1, flag)) {
@@ -820,7 +820,7 @@ void MyroomTipsScene::PrintRows(s32 row) {
 
 void MyroomTipsScene::CreateMessage() {
     mMessageWindow = new MessageWindow("mes_myroom", 1, 0x3800);
-    mMessageWindow->func_02065bd4(0x14, 4, 1);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 1);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0x2d, 0, 1);
 }

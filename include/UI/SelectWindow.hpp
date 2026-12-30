@@ -19,8 +19,8 @@ struct WindowCellRecord {
         u32 mPaletteBaseWord;
     };
     union {
-        /* 10 */ u8 mUnk_10;
-        u32 mUnk_10_word;
+        /* 10 */ u8 mPriority;
+        u32 mPriorityWord;
     };
     /* 14 */ u32 mEnabled;
     /* 18 */ u8 mAnimIndices[4];
@@ -120,7 +120,8 @@ struct SelectWindowCursor {
     /* 14 */
 
     SelectWindowCursor(u32 count, const void *table, u32 unk3);
-    u32 Update(u32 unk1); // UpdateInput(unk1); with unk1 != 0 also the event's sound, and event 6 sets mSelection -1
+    u32 Update(u32 playSound); // UpdateInput(playSound); with playSound != 0 also the event's sound, and event 6 sets
+                               // mSelection -1
     u32 UpdateInput(u32 playSound);
     void SetupScroll(u32 unk1, u32 unk2, u32 unk3, u32 unk4);
     void SetScroll(u32 scroll); // 020304ec, clamps to mScrollMax
@@ -130,12 +131,12 @@ struct SelectWindowCursor {
 
 // An on-screen button of a window; mEnabled toggles whether it can be pressed.
 struct WindowButton {
-    /* 00 */ u8 mUnk_00;
+    /* 00 */ u8 mPriority;
     /* 01 */ PAD(0x01, 0x04);
     /* 04 */ u32 mEnabled;
-    /* 08 */ u8 mUnk_08; // animation index of the idle cell
+    /* 08 */ u8 mIdleAnimIndex; // animation index of the idle cell
     /* 09 */ u8 mResultAnimIndex; // animation index set when the item gives a result (Update events 1-3, SetResultItem)
-    /* 0a */ u8 mUnk_0a;
+    /* 0a */ u8 mHeldAnimIndex;
     /* 0b */ PAD(0x0b, 0x0c);
     /* 0c */
 };
@@ -175,8 +176,9 @@ public:
     BOOL Update(BOOL acceptInput);
     void Draw();
     void Reset(int selection); // SetItems with the current items; also clears mItemTouched
-    void SetResultItem(u32 unk1,
-                       u32 unk2); // selects item unk1 as if chosen: its result animation, mResult = unk2, state 2
+    void SetResultItem(
+        u32 unk1,
+        u32 resultValue); // selects the item as if chosen: its result animation, mResult = resultValue, state 2
     void SetItems(u32 count, WindowItem *items,
                   s32 selection); // new items and selection; cells to the items' positions, slide-in requested
     void FreeCells(); // deletes the 22 cells; mCellCount is left as it is

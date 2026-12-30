@@ -130,7 +130,7 @@ BattleHud::~BattleHud() {
         }
         i++;
     } while (i < 15);
-    mData->mMessageWindow->mUnk_27 = 0;
+    mData->mMessageWindow->mPriority = 0;
 }
 
 extern const u32 gIconCharBase;
@@ -335,7 +335,7 @@ void BattleHud::Init() {
     } else {
         mData->mMessageWindow->StartMessage(6, 0, 1);
     }
-    mData->mMessageWindow->mUnk_27 = 1;
+    mData->mMessageWindow->mPriority = 1;
     SetupCountdown();
     i = 0;
     do {
@@ -414,7 +414,7 @@ void BattleHud::Update() {
                 gGameData.mBattlePlayers->mStorytalkWindow->NextPage(1);
             }
             u32 limit = gGameData.mTutorialNumber == 4 ? 0 : 5;
-            if (!gGameData.mBattlePlayers->mStorytalkWindow->func_02087cac()) {
+            if (!gGameData.mBattlePlayers->mStorytalkWindow->IsOpen()) {
                 gGameData.mBattlePlayers->mStorytalkMessageIndex++;
                 u8 n = gGameData.mBattlePlayers->mStorytalkMessageIndex;
                 if (n > limit) {

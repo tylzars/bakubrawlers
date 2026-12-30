@@ -259,7 +259,7 @@ void MyroomScene::Update() {
             if (mEvent->IsRunning()) {
                 return;
             }
-            mEvent->func_0206ef4c("mes_rm_button", 0, 0xa, 0, 0x15);
+            mEvent->StartMenuScript("mes_rm_button", 0, 0xa, 0, 0x15);
             if (mWindows[0] != NULL) {
                 mWindows[0]->Reset(-1);
                 mWindows[0]->mCursor->mSelection = -1;
@@ -325,18 +325,18 @@ void MyroomScene::Update() {
                 case MYROOM_MENU_RANKING:
                 case MYROOM_MENU_CHARA:
                 case MYROOM_MENU_TIPS:
-                    mEvent->func_020702e0(0x3c, 8, -606, -26, -4, -656);
+                    mEvent->MoveCameraTo(0x3c, 8, -606, -26, -4, -656);
                     break;
                 case MYROOM_MENU_LIST_EDIT:
-                    mEvent->func_020702e0(0x76, -52, -619, 0x1f, -64, -669);
+                    mEvent->MoveCameraTo(0x76, -52, -619, 0x1f, -64, -669);
                     break;
                 case MYROOM_MENU_CHARACTER_EDIT:
-                    mEvent->func_020702e0(0xe0, 8, -595, 0x92, -39, -657);
+                    mEvent->MoveCameraTo(0xe0, 8, -595, 0x92, -39, -657);
                     break;
                 case MYROOM_MENU_GIFT:
                 case MYROOM_MENU_SHOOT:
                 case MYROOM_MENU_LIST_GALLERY:
-                    mEvent->func_020702e0(0xb6, 8, -665, 0x60, -4, -715);
+                    mEvent->MoveCameraTo(0xb6, 8, -665, 0x60, -4, -715);
                     break;
             }
             ctx->mInfo.mState++;
@@ -411,7 +411,7 @@ void MyroomScene::Update() {
         case 12:
             UpdateMenu();
             DrawText();
-            mEvent->func_020702e0(0x3a, 0x10, -667, -28, 4, -717);
+            mEvent->MoveCameraTo(0x3a, 0x10, -667, -28, 4, -717);
             ctx->mInfo.mState++;
             break;
         case 13:
@@ -930,7 +930,7 @@ BOOL MyroomScene::UpdateScroll() {
         items[(s8) ctx->mInfo.mUnk_06].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         window->mCursor->mSelection = ctx->mInfo.mUnk_0a;
         ctx->mInfo.mUnk_06 = ctx->mInfo.mUnk_0a;
-        mEvent->func_0206f564(data_ov008_02228764[MYROOM_INFO(ctx).mPage][(s8) ctx->mInfo.mUnk_06], 0xa, -1);
+        mEvent->ChangeMessage(data_ov008_02228764[MYROOM_INFO(ctx).mPage][(s8) ctx->mInfo.mUnk_06], 0xa, -1);
         if (MYROOM_INFO(ctx).mPage == 0) {
             mEvent->SetMapExtraAnim(sMyroomMenu0MapExtraAnimIndices[(s8) ctx->mInfo.mUnk_06]);
         }
@@ -1026,7 +1026,7 @@ void MyroomScene::SetupText() {
     TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x20, 2, 0x21);
     TextManager::Get().SetColor(1, 0, 0xf);
     mMessageWindow = new MessageWindow("mes_myroom", 1, 0x1800);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     switch (MYROOM_INFO(mContext).mPage) {
         case 0:
@@ -1060,7 +1060,7 @@ void MyroomScene::func_ov008_0221d2c0() {
     if (selection < 0) {
         return;
     }
-    mEvent->func_0206f564(data_ov008_02228764[MYROOM_INFO(ctx).mPage][selection], 0xa, -1);
+    mEvent->ChangeMessage(data_ov008_02228764[MYROOM_INFO(ctx).mPage][selection], 0xa, -1);
 }
 
 void MyroomScene::DrawText() {

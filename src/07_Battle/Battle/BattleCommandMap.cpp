@@ -130,10 +130,10 @@ static inline void SnapshotCamera() {
     manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
 }
 
-BattleCommandMap::BattleCommandMap(u8 unk) : SceneBase(0x7d0, 0) {
+BattleCommandMap::BattleCommandMap(u8 kind) : SceneBase(0x7d0, 0) {
     mMarkerSlideStep = 0;
     mState = 0;
-    mKind = unk;
+    mKind = kind;
     mCursorX = 0;
     mCursorY = 0;
     mUseUnitBakugans = 0;

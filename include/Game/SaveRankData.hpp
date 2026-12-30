@@ -3,7 +3,7 @@
 #include "global.h"
 #include "types.h"
 
-struct UnkStruct_020d48f0 {
+struct SaveRankData {
     /* 00 */ PAD(0x00, 0xba);
     /* ba */ u16 mRank;
     /* bc */ u16 mPrevRank;
@@ -13,4 +13,4 @@ struct UnkStruct_020d48f0 {
     /* 180 */
 };
 
-extern UnkStruct_020d48f0 data_020d48f0;
+extern SaveRankData gSaveRankData;

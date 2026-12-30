@@ -670,8 +670,8 @@ void BattleCommandPage::PrintCardText(u32 index) {
                    0x21, 0xe, 0, 1, 0, 1, 1);
         u16 hh = h1;
         for (u8 i = 1; i < 0x10; i++) {
-            if (text.mUnk_36[i + 1] == 0) {
-                text.mUnk_36[i + 1] = text.mUnk_36[i];
+            if (text.mPreviousLineStarts[i + 1] == 0) {
+                text.mPreviousLineStarts[i + 1] = text.mPreviousLineStarts[i];
             }
         }
         mLastTextPage = (hh - 0xe) / base;

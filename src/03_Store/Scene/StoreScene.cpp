@@ -33,7 +33,7 @@
 #define STORE_MENU_GAUGE 2
 
 s32 UnlockEmblem8Or9();
-BOOL func_02086d48();
+BOOL UpdateRankLevel();
 
 // only ever SetMapExtraAnim's argument (GetAnimObjForSet(1, n))
 static const u8 sSelectScriptIds[3] = {2, 1, 3};
@@ -117,11 +117,11 @@ void StoreScene::Update() {
     SceneContext *ctx = mContext;
     switch (ctx->mInfo.mState) {
         case 0:
-            if (gSaveData[0].mUnk_24 & 1) {
+            if (gSaveData[0].mStoreVisited & 1) {
                 ctx->mInfo.mState = 6;
                 break;
             }
-            *(u8 *) &gSaveData[0].mUnk_24 |= 1;
+            *(u8 *) &gSaveData[0].mStoreVisited |= 1;
             ctx->mInfo.mState++;
             break;
         case 1:
@@ -168,7 +168,7 @@ void StoreScene::Update() {
             if (mEvent->IsRunning()) {
                 break;
             }
-            mEvent->func_0206ef4c("mes_sm_button_a", 0, 0, 1, 5);
+            mEvent->StartMenuScript("mes_sm_button_a", 0, 0, 1, 5);
             PrintStatus();
             ctx->mInfo.mState++;
             break;
@@ -213,16 +213,16 @@ void StoreScene::Update() {
             SpriteManager::Get().StartSubFade(FADE_MODE_DOWN);
             switch (ctx->mInfo.mUnk_06) {
                 case STORE_MENU_BAKUGAN:
-                    mEvent->func_020702e0(sEventPositions[2][0], sEventPositions[2][1], sEventPositions[2][2],
-                                          sEventPositions[2][3], sEventPositions[2][4], sEventPositions[2][5]);
+                    mEvent->MoveCameraTo(sEventPositions[2][0], sEventPositions[2][1], sEventPositions[2][2],
+                                         sEventPositions[2][3], sEventPositions[2][4], sEventPositions[2][5]);
                     break;
                 case STORE_MENU_CARD:
-                    mEvent->func_020702e0(sEventPositions[0][0], sEventPositions[0][1], sEventPositions[0][2],
-                                          sEventPositions[0][3], sEventPositions[0][4], sEventPositions[0][5]);
+                    mEvent->MoveCameraTo(sEventPositions[0][0], sEventPositions[0][1], sEventPositions[0][2],
+                                         sEventPositions[0][3], sEventPositions[0][4], sEventPositions[0][5]);
                     break;
                 case STORE_MENU_GAUGE:
-                    mEvent->func_020702e0(sEventPositions[1][0], sEventPositions[1][1], sEventPositions[1][2],
-                                          sEventPositions[1][3], sEventPositions[1][4], sEventPositions[1][5]);
+                    mEvent->MoveCameraTo(sEventPositions[1][0], sEventPositions[1][1], sEventPositions[1][2],
+                                         sEventPositions[1][3], sEventPositions[1][4], sEventPositions[1][5]);
                     break;
             }
             ctx->mInfo.mState++;
@@ -315,7 +315,7 @@ void StoreScene::Update() {
                 mContext->mRequest = 0;
                 ctx->mInfo.mState++;
             } else {
-                func_02086d48();
+                UpdateRankLevel();
                 ctx->mInfo.mState += 2;
             }
             break;
@@ -464,7 +464,7 @@ void StoreScene::UpdateMenu() {
         }
         if (valid) {
             PrintStatus();
-            mEvent->func_0206f564(sSelectEventIds[info->mSelection], 10, -1);
+            mEvent->ChangeMessage(sSelectEventIds[info->mSelection], 10, -1);
         }
     }
 }
@@ -563,7 +563,7 @@ BOOL StoreScene::ScrollStep() {
         mWindow->mCursor->mSelection = info->mPage;
         info->mSelection = info->mPage;
         mEvent->SetMapExtraAnim(sSelectScriptIds[info->mSelection]);
-        mEvent->func_0206f564(sSelectEventIds[info->mSelection], 10, -1);
+        mEvent->ChangeMessage(sSelectEventIds[info->mSelection], 10, -1);
         if (info->mSelection != 0) {
             mWindow->mButtons[4].mEnabled = 1;
             items[4].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
@@ -655,7 +655,7 @@ void StoreScene::SetupText() {
     TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x10, 2, 0x21);
     TextManager::Get().SetColor(1, 0, 0xf);
     mMessageWindow = new MessageWindow("mes_storecomment", 1, 0x1800);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0xa, 0, 1);
 }

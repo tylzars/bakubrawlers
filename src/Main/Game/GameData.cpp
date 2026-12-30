@@ -2,10 +2,10 @@
 #include "System/WirelessManager.hpp"
 #include "Game/SaveData.hpp"
 #include "Game/GameData.hpp"
-#include "Game/UnkStruct_020d48f0.hpp"
+#include "Game/SaveRankData.hpp"
 #include "System/FrameTask.hpp"
 #include "System/SoundManager.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "System/WirelessManager.hpp"
 
 #include <nitro/mi.h>
@@ -26,13 +26,13 @@ extern const u16 gStarterBakugan[3][6] = {
 GameData gGameData;
 SaveData gSaveData[1];
 #pragma section npdata end
-extern u16 data_020c4250;
+extern u16 gWirelessLocalId;
 void SetInitialEntryFields(u32 index, u32 unk2);
 
 void ResetOptions(SaveData *d);
 void ApplyVolumeOptions(SaveData *d);
 
-void func_02022b0c() {
+void ClearGameData() {
     MI_CpuFill8(&gGameData, 0, 0xb4);
 }
 
@@ -44,20 +44,20 @@ void ResetSaveData() {
     UnlockStoreItems();
     UnlockCharacters();
     UnlockFields();
-    ((UnkStruct_020d48f0 *) (gSaveData[0].mUnk_460 + 0xa0))->mPrevRank = 999;
-    ((UnkStruct_020d48f0 *) (gSaveData[0].mUnk_460 + 0xa0))->mRank = 999;
+    ((SaveRankData *) (gSaveData[0].mBakuganPowerTens + 0xa0))->mPrevRank = 999;
+    ((SaveRankData *) (gSaveData[0].mBakuganPowerTens + 0xa0))->mRank = 999;
     u8 i = 0;
-    gSaveData[0].mUnk_1a_0 = 1;
-    gSaveData[0].mUnk_14_1 = 0;
-    gSaveData[0].mUnk_14_4 = 0;
-    gSaveData[0].mUnk_14_7 = 0;
-    gSaveData[0].mUnk_14_10 = 0;
-    gSaveData[0].mUnk_16_12 = 0;
-    gSaveData[0].mUnk_18_0 = 2;
-    gSaveData[0].mUnk_18_3 = 0;
-    gSaveData[0].mUnk_18_8 = 2;
-    gSaveData[0].mUnk_18_14 = 0;
-    gSaveData[0].mUnk_18_11 = 1;
+    gSaveData[0].mSkinPalette = 1;
+    gSaveData[0].mFaceKind = 0;
+    gSaveData[0].mFaceVariant = 0;
+    gSaveData[0].mHairKind = 0;
+    gSaveData[0].mHairVariant = 0;
+    gSaveData[0].mTopKind = 0;
+    gSaveData[0].mTopPalette = 2;
+    gSaveData[0].mDownKind = 0;
+    gSaveData[0].mDownPalette = 2;
+    gSaveData[0].mShoesKind = 0;
+    gSaveData[0].mShoesVariant = 1;
     gSaveData[0].mRuleFieldVariant = 0;
     gSaveData[0].mRules |= 0x1c;
     gGameData.mRules = gSaveData[0].mRules;
@@ -72,12 +72,12 @@ void ResetSaveData() {
         const u16 *rec = tab[n];
         int idx = GetBakuganEntryIndex(base, tab[n][0] & 0xff, rec[1] & 0xff, rec[2] & 0xff);
         SetSlotEntryIndex(base, 0, n, idx);
-        func_020231c0(base, idx, rec[3]);
+        SetBakuganPower(base, idx, rec[3]);
         SetInitialEntryFields(rec[1] & 0xff, rec[2] & 0xff);
         base->mSlots54Values[n] = rec[4];
-        SetFlagBit((u8 *) gSaveData[0].mUnk_556, rec[4]);
+        SetFlagBit((u8 *) gSaveData[0].mOwnedCardBits, rec[4]);
         base->mSlots6cValues[n] = rec[5];
-        SetFlagBit((u8 *) gSaveData[0].mUnk_556, rec[5]);
+        SetFlagBit((u8 *) gSaveData[0].mOwnedCardBits, rec[5]);
         n++;
     } while (n < 3);
 }
@@ -144,16 +144,16 @@ int GetBakuganEntryIndex(SaveData *d, u32 a, u32 b, u32 c) {
     return (u16) (c + (b * 6 + a * 0xf6));
 }
 
-void func_020231c0(SaveData *d, int idx, u32 v) {
+void SetBakuganPower(SaveData *d, int idx, u32 v) {
     if (v >= 10) {
         v = (u16) ((int) v / 10);
     }
-    d->mUnk_460[idx] = v;
+    d->mBakuganPowerTens[idx] = v;
 }
 
-u16 func_020231f4(SaveData *d, u32 a, u8 b, u8 c) {
+u16 GetBakuganPower(SaveData *d, u32 a, u8 b, u8 c) {
     int idx = GetBakuganEntryIndex(d, a, b, c);
-    return d->mUnk_460[idx] * 10;
+    return d->mBakuganPowerTens[idx] * 10;
 }
 
 void SetBakuganEntry(SaveData *d, const u16 *src, u32 b, u32 c) {
@@ -167,13 +167,13 @@ BakuganEntry *GetBakuganEntry(SaveData *d, u32 a, u32 b) {
     return (BakuganEntry *) &d->mBakuganEntries[idx];
 }
 
-BOOL func_0202326c(SaveData *d) {
+BOOL IsTournamentFinal(SaveData *d) {
     BOOL found = FALSE;
     u8 pairs[6][2] = {{1, 2}, {3, 3}, {6, 2}, {7, 4}, {8, 3}, {9, 6}};
     u8 i = 0;
     u8 flag = gGameData.mScriptMode;
     do {
-        if (flag && d->mUnk_42 == pairs[i][0] && d->mUnk_43 == pairs[i][1]) {
+        if (flag && d->mStoryStage == pairs[i][0] && d->mStoryStep == pairs[i][1]) {
             found = TRUE;
         }
         i++;
@@ -188,7 +188,7 @@ void RefreshRecvBlockIndicesAndLocalSlot(GameData *d) {
     i = 0;
     do {
         WirelessManager::Get();
-        if (i == data_020c4250) {
+        if (i == gWirelessLocalId) {
             d->mLocalSlot = n;
         }
         if (WirelessManager::Get().GetRecvBlock(i)) {
@@ -203,7 +203,7 @@ void RefreshLocalSlot(GameData *d) {
     u8 i = 0;
     do {
         WirelessManager::Get();
-        if (i == data_020c4250) {
+        if (i == gWirelessLocalId) {
             d->mLocalSlot = n;
         }
         if (WirelessManager::Get().GetRecvBlock(i)) {

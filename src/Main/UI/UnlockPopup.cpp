@@ -22,13 +22,13 @@ static const WindowItemRecord sMenuItems[2] = {
 
 static const u8 sMessageIds[4] = {0, 1, 4, 0}; // mIndex 0 / 1 / 2 -> entries 0 / 1 / 4 of mMessages
 
-UnlockPopup::UnlockPopup(s32 unk1) : SceneBase(0x3e8, 0) {
+UnlockPopup::UnlockPopup(s32 popupKind) : SceneBase(0x3e8, 0) {
     mWindow = NULL;
     mMessages = NULL;
     mTextBuffer = NULL;
     mGlyphBuffer = NULL;
     mState = 0;
-    mIndex = unk1;
+    mIndex = popupKind;
 }
 
 UnlockPopup::~UnlockPopup() {

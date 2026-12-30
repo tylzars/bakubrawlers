@@ -2,7 +2,7 @@
 #include "Text/FontData.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include "System/FileSystem.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include <nitro/mi.h>
 
 extern "C" void OS_Terminate();
@@ -78,8 +78,8 @@ u16 TextManager::GetLineStart(u32 index) {
 }
 
 void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u16 height, s16 *outWidth,
-                        s16 *outHeight, u16 *outPixelWidth, u32 unk9, u32 unk10, u32 unk11, u16 unk12, u16 unk13,
-                        u32 unk14, u32 unk15, u32 unk16, u32 unk17) {
+                        s16 *outHeight, u16 *outPixelWidth, u32 eightBit, u32 textColor, u32 layout, u16 lineHeight,
+                        u16 firstDrawChar, u32 recordLineStarts, u32 useShadow, u32 flush, u32 draw) {
     u32 color;
     u16 remaining;
     s32 fontHeight;
@@ -96,9 +96,9 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
     s16 y;
     pixelWidth = width * 8;
     pixelHeight = height * 8;
-    color = unk10;
+    color = textColor;
     maxX = 0;
-    mUseShadow = unk15;
+    mUseShadow = useShadow;
     savedFontMode = mUse4bppFont;
     startX = *outWidth;
     startY = *outHeight;
@@ -106,8 +106,8 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
     drawFlag = 0;
     x = startX;
     y = startY;
-    if (unk14 != 0) {
-        unk17 = 0;
+    if (recordLineStarts != 0) {
+        draw = 0;
     }
     if (mUse4bppFont != 0) {
         fontHeight = 12;
@@ -145,7 +145,7 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
                     more = 0;
                     break;
                 case 0xff80:
-                    if (unk14 != 0) {
+                    if (recordLineStarts != 0) {
                         if (mLineStartCount < 0x10) {
                             mLineStarts[mLineStartCount++] = charCount;
                         }
@@ -160,8 +160,8 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
                     units++;
                     charCount++;
                     remaining -= 2;
-                    PrintNumber(mNumbers[index], 0, 0, buffer, width, height, &tx, &ty, unk9, color, unk11, unk12,
-                                unk15, 0, unk17);
+                    PrintNumber(mNumbers[index], 0, 0, buffer, width, height, &tx, &ty, eightBit, color, layout,
+                                lineHeight, useShadow, 0, draw);
                     break;
                 }
                 case 0xff82: {
@@ -169,8 +169,8 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
                     units++;
                     charCount++;
                     remaining -= 2;
-                    Print(mStrings[index].mText, mStrings[index].mLength, buffer, width, height, &tx, &ty, NULL, unk9,
-                          color, unk11, unk12, 0, 0, unk15, 1, unk17);
+                    Print(mStrings[index].mText, mStrings[index].mLength, buffer, width, height, &tx, &ty, NULL,
+                          eightBit, color, layout, lineHeight, 0, 0, useShadow, 1, draw);
                     break;
                 }
                 case 0xff83:
@@ -207,8 +207,8 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
             if (tx > pixelWidth) {
                 if (x != startX) {
                     x = startX;
-                    y += unk12;
-                    if (unk14 != 0) {
+                    y += lineHeight;
+                    if (recordLineStarts != 0) {
                         if (mLineStartCount < 0x10) {
                             mLineStarts[mLineStartCount++] = charCount - units;
                         }
@@ -227,8 +227,8 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
                 }
                 more = 0;
             }
-            if (charCount >= unk13) {
-                drawFlag = unk17;
+            if (charCount >= firstDrawChar) {
+                drawFlag = draw;
             }
         } while (more != 0);
         if (units != 0) {
@@ -249,28 +249,28 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
                     case 0xff80:
                         if (x != startX) {
                             x = startX;
-                            y += unk12;
+                            y += lineHeight;
                         }
                         break;
                     case 0xff81: {
                         u16 index = *line++;
                         units--;
-                        PrintNumber(mNumbers[index], 0, 0, buffer, width, height, &x, &y, unk9, color, unk11, unk12,
-                                    unk15, 0, unk17);
+                        PrintNumber(mNumbers[index], 0, 0, buffer, width, height, &x, &y, eightBit, color, layout,
+                                    lineHeight, useShadow, 0, draw);
                         break;
                     }
                     case 0xff82: {
                         u16 index = *line++;
                         units--;
-                        Print(mStrings[index].mText, mStrings[index].mLength, buffer, width, height, &x, &y, NULL, unk9,
-                              color, unk11, unk12, 0, 0, unk15, 1, unk17);
+                        Print(mStrings[index].mText, mStrings[index].mLength, buffer, width, height, &x, &y, NULL,
+                              eightBit, color, layout, lineHeight, 0, 0, useShadow, 1, draw);
                         break;
                     }
                     case 0xff83:
                         color = *line++;
                         units--;
                         if (color == 0) {
-                            color = unk10;
+                            color = textColor;
                         }
                         break;
                     case 0xff86: {
@@ -293,11 +293,11 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
                         if (yy + fontHeight <= pixelHeight && code != 0xff87) {
                             if (mUse4bppFont != 0) {
                                 if (drawFlag != 0) {
-                                    Write4bppGlyph(code, buffer, unk9, unk11, x, yy, pixelWidth, pixelHeight);
+                                    Write4bppGlyph(code, buffer, eightBit, layout, x, yy, pixelWidth, pixelHeight);
                                 }
                             } else if (drawFlag != 0) {
-                                Write1bppGlyph(code, buffer, unk9, color, unk11, (s16) (x + mMetrics[code].mLeft), yy,
-                                               pixelWidth, pixelHeight);
+                                Write1bppGlyph(code, buffer, eightBit, color, layout, (s16) (x + mMetrics[code].mLeft),
+                                               yy, pixelWidth, pixelHeight);
                             }
                         }
                         if (code == 0xff87) {
@@ -318,25 +318,25 @@ void TextManager::Print(const void *text, u16 length, void *buffer, u16 width, u
     if (outPixelWidth != NULL) {
         *outPixelWidth = maxX - startX;
     }
-    if (unk16 & drawFlag) {
-        DC_FlushRange(buffer, width * height * (unk9 == 0 ? 0x20 : 0x40));
+    if (flush & drawFlag) {
+        DC_FlushRange(buffer, width * height * (eightBit == 0 ? 0x20 : 0x40));
     }
     mUse4bppFont = savedFontMode;
 }
 
-void TextManager::PrintNumber(u32 value, u8 minDigits, u32 unk3, void *buffer, u16 width, u16 height, s16 *outWidth,
-                              s16 *outHeight, u32 unk9, u32 unk10, u32 unk11, u16 unk12, u32 unk13, u32 unk14,
-                              u32 unk15) {
+void TextManager::PrintNumber(u32 value, u8 minDigits, u32 digitTable, void *buffer, u16 width, u16 height,
+                              s16 *outWidth, s16 *outHeight, u32 eightBit, u32 textColor, u32 layout, u16 lineHeight,
+                              u32 useShadow, u32 flush, u32 draw) {
     u32 count = 0;
     u32 reversed = 0;
-    mUseShadow = unk13;
+    mUseShadow = useShadow;
     do {
         count = (u8) (count + 1);
         reversed *= 10;
         reversed += value % 10;
     } while ((value /= 10) != 0);
     if (minDigits != 0 && minDigits > count) {
-        u32 code = *(u16 *) ((u8 *) mData + *(u16 *) ((u8 *) mData + (u16) unk3 * 4 + 2) + 0x20);
+        u32 code = *(u16 *) ((u8 *) mData + *(u16 *) ((u8 *) mData + (u16) digitTable * 4 + 2) + 0x20);
         s32 advance;
         if (mUse4bppFont != 0) {
             advance = Get4bppGlyphWidth(code);
@@ -345,14 +345,14 @@ void TextManager::PrintNumber(u32 value, u8 minDigits, u32 unk3, void *buffer, u
         }
         *outWidth = *outWidth + advance * (minDigits - count);
     }
-    u32 table = (u16) unk3;
+    u32 table = (u16) digitTable;
     do {
         u16 glyph = reversed % 10 + 0x10;
         u8 *codes = (u8 *) mData;
         codes += *(u16 *) ((u8 *) mData + table * 4 + 2);
         glyph = ((u16 *) codes)[glyph];
-        Print(&glyph, 2, buffer, width, height, outWidth, outHeight, NULL, unk9, unk10, unk11, unk12, 0, 0, unk13,
-              unk14, unk15);
+        Print(&glyph, 2, buffer, width, height, outWidth, outHeight, NULL, eightBit, textColor, layout, lineHeight, 0,
+              0, useShadow, flush, draw);
         reversed = reversed / 10;
         count = (u8) (count - 1);
     } while (count != 0);
@@ -384,19 +384,19 @@ void TextManager::FillScrChars(u32 mode, u16 *map, u32 palette, u32 base, u32 wi
     DC_FlushRange(map, pitch * height * 2);
 }
 
-void TextManager::SetColor(u32 unk1, u32 unk2, u32 unk3) {
-    if (unk2 == 0) {
-        QueueUpload(unk1, UPLOAD_KIND_OBJ_PLTT, unk3 << 5, mPalette, 0x20, 0);
+void TextManager::SetColor(u32 screen, u32 useExtPalette, u32 paletteSlot) {
+    if (useExtPalette == 0) {
+        QueueUpload(screen, UPLOAD_KIND_OBJ_PLTT, paletteSlot << 5, mPalette, 0x20, 0);
     } else {
-        QueueUpload(unk1, UPLOAD_KIND_OBJ_EXT_PLTT, unk3 << 9, mPalette, 0x20, 0);
+        QueueUpload(screen, UPLOAD_KIND_OBJ_EXT_PLTT, paletteSlot << 9, mPalette, 0x20, 0);
     }
 }
 
-void TextManager::UploadBgPalette(u32 unk1, u32 unk2, u32 unk3, u8 unk4) {
-    if (unk2 == 0) {
-        QueueUpload(unk1, UPLOAD_KIND_BG_PLTT, unk3 << 5, mPalette, 0x20, 0);
+void TextManager::UploadBgPalette(u32 screen, u32 useExtPalette, u32 paletteSlot, u8 extSlot) {
+    if (useExtPalette == 0) {
+        QueueUpload(screen, UPLOAD_KIND_BG_PLTT, paletteSlot << 5, mPalette, 0x20, 0);
     } else {
-        QueueUpload(unk1, UPLOAD_KIND_BG_EXT_PLTT, (unk4 << 13) + (unk3 << 9), mPalette, 0x20, 0);
+        QueueUpload(screen, UPLOAD_KIND_BG_EXT_PLTT, (extSlot << 13) + (paletteSlot << 9), mPalette, 0x20, 0);
     }
 }
 
@@ -579,7 +579,7 @@ void TextManager::Write1bppGlyph(u32 glyph, void *buffer, u32 eightBit, u32 colo
     } while (row - y < mFont->mHeight);
 }
 
-void TextManager::Init(void *glyphs, u32 unk2, u32 unk3, u16 width, u16 height, s32 flags) {
+void TextManager::Init(void *glyphs, u32 screen, u32 colorMode, u16 width, u16 height, s32 flags) {
     TextSprite *sprite = (TextSprite *) glyphs;
     u16 unitY = (flags >> 4) & 0xf;
     u16 unitX = flags & 0xf;
@@ -591,11 +591,11 @@ void TextManager::Init(void *glyphs, u32 unk2, u32 unk3, u16 width, u16 height, 
     do {
         u16 x = 0;
         do {
-            sprite->mAttr = gTextSpriteAttrs[tableIndex] | (unk3 << 13);
-            sprite->mTile = SpriteManager::Get().Screen(unk2).GetCharBase(tile);
+            sprite->mAttr = gTextSpriteAttrs[tableIndex] | (colorMode << 13);
+            sprite->mTile = SpriteManager::Get().Screen(screen).GetCharBase(tile);
             sprite->mX = x << 3;
             sprite->mY = y << 3;
-            if (unk3 == 0) {
+            if (colorMode == 0) {
                 tile += (unitY * unitX) << 5;
             } else {
                 tile += (unitY * unitX) << 6;

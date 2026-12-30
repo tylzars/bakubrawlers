@@ -78,7 +78,7 @@ void PM_GoSleepMode(u32 a, u32 b, u32 c);
 void *InitGameHeap(u32 reserve);
 void InitFileSystem(void);
 void SeedRandomFromTick(void);
-void func_02022b0c(void);
+void ClearGameData(void);
 void ResetSaveData(void);
 void InitIdentityMatrices(void);
 void UpdateAsyncLoad(void);
@@ -155,7 +155,7 @@ void GameSystem::Init() {
     SceneManager &manager = SceneManager::Get();
     SceneContext *context = (SceneContext *) manager.Init(&SceneRunner::Get());
     SceneRunner::Get().mContext = context;
-    func_02022b0c();
+    ClearGameData();
     ResetSaveData();
     SpriteManager::Get().SetupMode(0, 1);
     reg_GX_DISPCNT &= ~0x38000000;

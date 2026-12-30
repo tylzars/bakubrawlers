@@ -1,5 +1,5 @@
 #include "Scene/ListScene.hpp"
-#include "Unknown/UnkStruct_02071d24.hpp"
+#include "Scene/LevelUpScene.hpp"
 #include "Battle/BattleCommandList.hpp"
 #include "Battle/BattleCommandPage.hpp"
 #include "Game/GameData.hpp"
@@ -9,13 +9,13 @@
 #include <nitro/gx.h>
 #include <nitro/mi.h>
 #include <nitro/os.h>
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "Graphics/Display.hpp"
 #include "System/FileSystem.hpp"
 #include "System/FrameUpdate.hpp"
 #include "UI/MessageWindow.hpp"
 #include "Game/Random.hpp"
-#include "Game/UnkStruct_020d48f0.hpp"
+#include "Game/SaveRankData.hpp"
 #include "Graphics/AntennaIndicator.hpp"
 #include "System/WirelessManager.hpp"
 #include "System/TouchManager.hpp"
@@ -28,7 +28,8 @@ struct AreaCursorAndBakuganOrder {
 
 struct BakuganPriceEntry {
     /* 0 */ u16 mPriceTens;
-    /* 2 */ u8 mUnk_02; // func_02086548 returns it * 10 (ResetCursorBakuganEntry stores that with func_020231c0)
+    /* 2 */ u8
+        mPowerTens; // GetInitialBakuganPower returns it * 10 (ResetCursorBakuganEntry stores that with SetBakuganPower)
     /* 3 */ u8 mUnk_03; // never read
 };
 
@@ -191,15 +192,15 @@ inline const u16 *Table_020a3ba8() {
 }
 
 // Ten-byte records; GetPrice reads the first halfword.
-struct UnkStruct_020a3860 {
+struct BeforeCreditsPriceEntry {
     /* 0 */ u16 mPriceTens;
-    /* 2 */ u8 mUnk_02;
+    /* 2 */ u8 mPowerTens;
     /* 3 */ u8 mUnk_03;
     /* 4 */ u8 mUnk_04[6];
     /* a */
 };
-inline const UnkStruct_020a3860 *Table_020a3860() {
-    static const UnkStruct_020a3860 data_020a3860[41] = {
+inline const BeforeCreditsPriceEntry *Table_020a3860() {
+    static const BeforeCreditsPriceEntry sBeforeCreditsPrices[41] = {
         {3800, 42, 0, {3, 1, 1, 0, 2, 0}}, {5600, 52, 0, {3, 2, 2, 0, 2, 0}}, {3500, 42, 0, {2, 1, 0, 1, 2, 0}},
         {5200, 52, 0, {3, 2, 0, 1, 2, 0}}, {3500, 38, 0, {1, 1, 3, 2, 0, 0}}, {4800, 48, 0, {0, 1, 3, 2, 2, 0}},
         {4800, 48, 0, {0, 1, 3, 2, 2, 0}}, {3800, 42, 0, {2, 3, 2, 0, 0, 0}}, {5200, 52, 0, {3, 3, 2, 0, 0, 0}},
@@ -215,7 +216,7 @@ inline const UnkStruct_020a3860 *Table_020a3860() {
         {1000, 42, 0, {2, 1, 1, 2, 1, 0}}, {8000, 60, 0, {2, 1, 2, 3, 1, 0}}, {4350, 42, 0, {1, 3, 0, 3, 1, 0}},
         {7200, 60, 0, {1, 3, 1, 3, 2, 0}}, {0, 41, 0, {3, 1, 1, 0, 3, 0}},
     };
-    return data_020a3860;
+    return sBeforeCreditsPrices;
 }
 
 #include "System/SoundManager.hpp"
@@ -223,21 +224,21 @@ inline const UnkStruct_020a3860 *Table_020a3860() {
 #include "System/InputManager.hpp"
 #include "Graphics/SpriteManager.hpp"
 
-extern u8 data_020d43db[];
+extern u8 gCharacterIds[];
 void operator delete(void *ptr);
-extern u8 data_020d4946[];
+extern u8 gOwnedCardBits[];
 extern u8 gCharacterLook[];
 
-class UnkStruct_02076058 {
+class LevelGaugeScene {
 public:
     /* 00 */ PAD(0x00, 0x78);
-    /* 78 */ u8 mUnk_78;
+    /* 78 */ u8 mContinueRequested;
     /* 79 */ PAD(0x79, 0x80);
-    UnkStruct_02076058(u8 unk1);
+    LevelGaugeScene(u8 unk1);
     void SetBakugan(u32 a, u32 b, u32 c, u8 d);
 };
-BOOL func_02078270(UnkStruct_02076058 *obj);
-u32 func_020779ec(void *obj);
+BOOL TakeLevelUpFlag(LevelGaugeScene *obj);
+u32 IsGaugeScreenDone(void *obj);
 
 void ListSceneScrollCallback(void *arg);
 
@@ -252,17 +253,17 @@ static inline void PrintMessage(TextManager &tm, const u8 *data, u32 offset, u32
     tm.Print(data + offset, length, buffer, 0x18, 0x10, &y, &x, NULL, 0, 2, 0x44, 0x10, 0, 0, 0, 1, 1);
 }
 
-extern u8 data_020d4946[];
+extern u8 gOwnedCardBits[];
 
-extern u8 data_020d4976[];
+extern u8 gUnlockedBakuganBits[];
 
-extern u8 data_020d497b[];
+extern u8 gUnlockedCardBits[];
 
 void SetSlotBakugan(SaveData *d, u32 a, u32 b, u32 c, u32 e, u32 f);
 
-void SortListSceneItems(ListScene *self, u32 unk1);
+void SortListSceneItems(ListScene *self, u32 byBakuganOrder);
 
-void FillInitialEntry(ListScene *self, u32 unk1, u32 unk2, BattleCellPair *out);
+void FillInitialEntry(ListScene *self, u32 bakuganId, u32 attribute, BattleCellPair *out);
 
 static inline void PrintMessageF3(TextManager &tm, MessageFile *file, int index, void *buffer, s16 x, s16 y) {
     tm.Print(file->GetText(index), file->GetLength(index), buffer, 0x18, 0x10, &x, &y, NULL, 0, 2, 0x44, 0x10, 0, 0, 1,
@@ -292,7 +293,7 @@ static inline void PrintMessageB(TextManager &tm, MessageFile *file, int index, 
 
 void PrintListSceneSubScreenText(ListScene *self);
 
-u32 GetBakuganTableIndex(ListScene *self, u32 unk1, u32 unk2);
+u32 GetBakuganTableIndex(ListScene *self, u32 bakuganId, u32 attribute);
 
 extern "C" void MIi_CpuCopy16(const void *src, void *dst, u32 size);
 
@@ -306,7 +307,7 @@ static inline void MI_CpuCopy16(const void *src, void *dst, u32 size) {
 struct BattleListMessage {
     /* 00 */ u8 mUnk_00;
     /* 01 */ PAD(0x01, 0x04);
-    /* 04 */ u16 mUnk_04[6]; // each record's BattleRecord::mUnk_04 (func_020231f4 of the slot for mCharacterId 0x15)
+    /* 04 */ u16 mPowers[6]; // each record's BattleRecord::mGp (GetBakuganPower of the slot for mCharacterId 0x15)
     /* 10 */ u8 mBakuganIds[6];
     /* 16 */ u8 mAttributes[6];
     /* 1c */ u8 mRecordCount;
@@ -331,7 +332,7 @@ struct BattleSlotMessage {
 
 u8 GetSlotBakuganId(SaveData *d, u32 a, u32 b);
 
-void FillPickListWithShuffledCards(ListScene *self, u32 unk1);
+void FillPickListWithShuffledCards(ListScene *self, u32 category);
 
 void ShufflePickList(ListScene *self);
 
@@ -345,13 +346,13 @@ void PickSlot8Card(ListScene *self);
 
 void SortPickListByAttributeValue(ListScene *self);
 
-BOOL CardMatchesAttribute(ListScene *self, u32 unk1, u32 unk2);
+BOOL CardMatchesAttribute(ListScene *self, u32 cardId, u32 attribute);
 
-BOOL CardMatchesBakuganIdAndAttribute(ListScene *self, u32 unk1, u32 unk2, u32 unk3);
+BOOL CardMatchesBakuganIdAndAttribute(ListScene *self, u32 cardId, u32 bakuganId, u32 attribute);
 
-BOOL CardMatchesSlotAttributes(ListScene *self, u32 unk1);
+BOOL CardMatchesSlotAttributes(ListScene *self, u32 cardId);
 
-BOOL ListSceneHasAttribute(ListScene *self, u32 unk1);
+BOOL ListSceneHasAttribute(ListScene *self, u32 attribute);
 
 u8 GetCardAttributeValue(u32 id, u32 index);
 
@@ -360,7 +361,7 @@ void PrintListSceneMainScreenText(ListScene *self);
 void SetupListTextKind(ListScene *self, u32 mode);
 void PrintListSceneSubScreenText(ListScene *self);
 void ResetCursorBakuganEntry(ListScene *self);
-void func_020843ac(ListScene *self, u32 unk1);
+void SetupSubScreen(ListScene *self, u32 unk1);
 void CopySlotsToFirstPlayer(ListScene *self);
 BOOL ExchangeRecords(ListScene *self);
 BOOL ExchangeSlots(ListScene *self);
@@ -370,22 +371,22 @@ BOOL ExchangeRecordHeads(ListScene *self);
 void SetupDeckTextKind(ListScene *self, u32 mode);
 void PickSlots(ListScene *self);
 void PickSlot3Card(ListScene *self);
-BOOL CardMatchesBakuganId(ListScene *self, u32 unk1, u32 unk2);
+BOOL CardMatchesBakuganId(ListScene *self, u32 cardId, u32 bakuganId);
 void PickSlot6Card(ListScene *self);
-BOOL CardMatchesAttribute(ListScene *self, u32 unk1, u32 unk2);
+BOOL CardMatchesAttribute(ListScene *self, u32 cardId, u32 attribute);
 void PickSlot7Card(ListScene *self);
-BOOL CardMatchesBakuganIdAndAttribute(ListScene *self, u32 unk1, u32 unk2, u32 unk3);
+BOOL CardMatchesBakuganIdAndAttribute(ListScene *self, u32 cardId, u32 bakuganId, u32 attribute);
 void PickSlot8Card(ListScene *self);
-BOOL CardMatchesSlotAttributes(ListScene *self, u32 unk1);
-BOOL ListSceneHasAttribute(ListScene *self, u32 unk1);
-void FillInitialEntry(ListScene *self, u32 unk1, u32 unk2, BattleCellPair *out);
-u32 GetBakuganTableIndex(ListScene *self, u32 unk1, u32 unk2);
-void SortListSceneItems(ListScene *self, u32 unk1);
-void FillPickListWithShuffledCards(ListScene *self, u32 unk1);
+BOOL CardMatchesSlotAttributes(ListScene *self, u32 cardId);
+BOOL ListSceneHasAttribute(ListScene *self, u32 attribute);
+void FillInitialEntry(ListScene *self, u32 bakuganId, u32 attribute, BattleCellPair *out);
+u32 GetBakuganTableIndex(ListScene *self, u32 bakuganId, u32 attribute);
+void SortListSceneItems(ListScene *self, u32 byBakuganOrder);
+void FillPickListWithShuffledCards(ListScene *self, u32 category);
 void ShufflePickList(ListScene *self);
 void SortPickListByAttributeValue(ListScene *self);
 
-ListScene::ListScene(u32 unk1, u32 unk2) : SceneBase(0x3e8, 0) {
+ListScene::ListScene(u32 mode, u32 player) : SceneBase(0x3e8, 0) {
     mStorecommentMessages = NULL;
     mBakuganNameShortMessages = NULL;
     mBakuganNameMessages = NULL;
@@ -399,14 +400,14 @@ ListScene::ListScene(u32 unk1, u32 unk2) : SceneBase(0x3e8, 0) {
     mAreaCursor = NULL;
     mCommandList = NULL;
     mCommandPage = NULL;
-    mMode = unk1;
+    mMode = mode;
     mState = 0;
     mListWindowResult = 0;
-    mUnk_1e0 = 0;
-    mUnk_1e4 = 0;
+    mLevelGaugeScene = 0;
+    mLevelUpScene = 0;
     mAntenna = NULL;
     mMessageWindow = NULL;
-    mPlayer = unk2;
+    mPlayer = player;
     mFirstSlotOnly = 0;
     mAppliedWndMode = 0;
     mWndMode = 0;
@@ -418,7 +419,7 @@ ListScene::ListScene(u32 unk1, u32 unk2) : SceneBase(0x3e8, 0) {
     mCommandPageClosed = 0;
     mPendingPlanes = -1;
     SpriteManager::Get().SetFade(FADE_MODE_HOLD, -16);
-    mCharacterId = mMode == LIST_MODE_BATTLE_EDIT ? data_020d43db[mPlayer] : 0x15;
+    mCharacterId = mMode == LIST_MODE_BATTLE_EDIT ? gCharacterIds[mPlayer] : 0x15;
     for (u8 i = 0; i < 2; i++) {
         mTextBuffers[i] = NULL;
         mGlyphBuffers[i] = NULL;
@@ -740,7 +741,7 @@ void ListScene::Update() {
                         mState = 0x26;
                         break;
                     case LIST_TEXT_KIND_CARD_NAME:
-                        SetFlagBit(data_020d4946, mItemIds[mCursorItem]);
+                        SetFlagBit(gOwnedCardBits, mItemIds[mCursorItem]);
                         SetupListTextKind(this, LIST_TEXT_KIND_NONE);
                         break;
                     case LIST_TEXT_KIND_READ_SLOTS:
@@ -823,7 +824,7 @@ void ListScene::Update() {
             if (IsCommandListOrPageSettingUp()) {
                 return;
             }
-            func_020843ac(this, 0);
+            SetupSubScreen(this, 0);
             mState++;
             break;
         case 13:
@@ -852,7 +853,7 @@ void ListScene::Update() {
             if (IsCommandListOrPageSettingUp()) {
                 return;
             }
-            func_020843ac(this, 1);
+            SetupSubScreen(this, 1);
             mState++;
             UpdateMainScreenAndDraw();
             return;
@@ -983,20 +984,20 @@ void ListScene::Update() {
                     mCommandList->SetWindowVisible(0);
                 }
                 Release(0);
-                mUnk_1e0 = new UnkStruct_02076058(1);
-                mUnk_1e0->SetBakugan(1, mItemIds[mCursorItem] & 0xff, mListFilter, 1);
+                mLevelGaugeScene = new LevelGaugeScene(1);
+                mLevelGaugeScene->SetBakugan(1, mItemIds[mCursorItem] & 0xff, mListFilter, 1);
                 mContext->mRequest = 0;
                 mState++;
                 return;
             }
             break;
         case 35:
-            if (func_02078270(mUnk_1e0)) {
+            if (TakeLevelUpFlag(mLevelGaugeScene)) {
                 BakuganEntry *pair = GetBakuganEntry(&gSaveData[0], mItemIds[mCursorItem] & 0xff, mListFilter);
-                u16 val = func_020231f4(&gSaveData[0], 0, mItemIds[mCursorItem] & 0xff, mListFilter);
+                u16 val = GetBakuganPower(&gSaveData[0], 0, mItemIds[mCursorItem] & 0xff, mListFilter);
                 SetCommandListValues(mCommandList, mListFilter, val, (BattleCellPair *) pair);
             }
-            if (func_020779ec(mUnk_1e0) == 0) {
+            if (IsGaugeScreenDone(mLevelGaugeScene) == 0) {
                 return;
             }
             if (mCommandList != NULL) {
@@ -1009,7 +1010,7 @@ void ListScene::Update() {
                 if (mContext->mRequest == 0) {
                     return;
                 }
-                mUnk_1e0->mUnk_78 = 1;
+                mLevelGaugeScene->mContinueRequested = 1;
                 mCommandList = NULL;
             }
             mState++;
@@ -1019,7 +1020,7 @@ void ListScene::Update() {
                 return;
             }
             mContext->mRequest = 0;
-            mUnk_1e0 = NULL;
+            mLevelGaugeScene = NULL;
             mState = 0;
             mSelectingPage = 0;
             mMainScreenState = 4;
@@ -1043,8 +1044,8 @@ void ListScene::Update() {
             if (mContext->mRequest == 0) {
                 return;
             }
-            mUnk_1e4 = new UnkStruct_02071d24(2);
-            mUnk_1e4->SetBakugan(0, mItemIds[mCursorItem] & 0xff, mListFilter, 1);
+            mLevelUpScene = new LevelUpScene(2);
+            mLevelUpScene->SetBakugan(0, mItemIds[mCursorItem] & 0xff, mListFilter, 1);
             mContext->mRequest = 0;
             mState++;
             return;
@@ -1053,7 +1054,7 @@ void ListScene::Update() {
                 return;
             }
             mContext->mRequest = 0;
-            mUnk_1e4 = NULL;
+            mLevelUpScene = NULL;
             mState = 0;
             mSelectingPage = 1;
             mMainScreenState = 4;
@@ -1379,7 +1380,7 @@ void ListScene::LoadMessages() {
             break;
     }
     if (mMessageWindow != NULL) {
-        mMessageWindow->func_02065bd4(0x14, 4, 0);
+        mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
         mMessageWindow->SetWidth(0xd8);
     }
 }
@@ -1394,8 +1395,8 @@ void ListScene::PrintRows() {
                 if (index >= mItemCount) {
                     break;
                 }
-                u32 a = func_02086548((u8) mItemIds[index], mListFilter);
-                u32 b = func_02086570((u8) mItemIds[index], mListFilter);
+                u32 a = GetInitialBakuganPower((u8) mItemIds[index], mListFilter);
+                u32 b = GetInitialBakuganLevel((u8) mItemIds[index], mListFilter);
                 PrintBakuganRow((u8) mItemIds[mScroll + i], i, a, b);
             }
             break;
@@ -1405,7 +1406,7 @@ void ListScene::PrintRows() {
                     break;
                 }
                 BakuganEntry *entry = GetBakuganEntry(gSaveData, (u8) mItemIds[mScroll + i], mListFilter);
-                u32 v = func_020231f4(gSaveData, 0, (u8) mItemIds[mScroll + i], mListFilter);
+                u32 v = GetBakuganPower(gSaveData, 0, (u8) mItemIds[mScroll + i], mListFilter);
                 PrintBakuganRow((u8) mItemIds[mScroll + i], i, v, (u8) entry->mLevel);
             }
             break;
@@ -1428,7 +1429,7 @@ void ListScene::PrintRows() {
                         break;
                     }
                     BakuganEntry *entry = GetBakuganEntry(gSaveData, (u8) mItemIds[mScroll + i], mListFilter);
-                    u32 v = func_020231f4(gSaveData, 0, (u8) mItemIds[mScroll + i], mListFilter);
+                    u32 v = GetBakuganPower(gSaveData, 0, (u8) mItemIds[mScroll + i], mListFilter);
                     PrintBakuganRow((u8) mItemIds[mScroll + i], i, v, (u8) entry->mLevel);
                 }
             } else {
@@ -1450,7 +1451,7 @@ void ListScene::PrintRows() {
                         break;
                     }
                     BakuganEntry *entry = GetBakuganEntry(gSaveData, (u8) mItemIds[mScroll + i], mListFilter);
-                    u32 v = func_020231f4(gSaveData, 0, (u8) mItemIds[mScroll + i], mListFilter);
+                    u32 v = GetBakuganPower(gSaveData, 0, (u8) mItemIds[mScroll + i], mListFilter);
                     PrintBakuganRow((u8) mItemIds[mScroll + i], i, v, (u8) entry->mLevel);
                 }
             } else {
@@ -1679,7 +1680,7 @@ void ListScene::UpdateListInput() {
                         mPrice = GetPrice((u8) mItemIds[mCursorItem], mListFilter);
                         if (gSaveData[0].mMoney < mPrice) {
                             SetupListTextKind(this, LIST_TEXT_KIND_PRICE_ABOVE_MONEY);
-                        } else if (func_020231f4(gSaveData, 0, (u8) mItemIds[mCursorItem], mListFilter) != 0) {
+                        } else if (GetBakuganPower(gSaveData, 0, (u8) mItemIds[mCursorItem], mListFilter) != 0) {
                             SetupListTextKind(this, 3);
                         } else {
                             SetupListTextKind(this, LIST_TEXT_KIND_PRICE);
@@ -2202,7 +2203,7 @@ void ListScene::DrawMainScreen() {
                 }
             }
             {
-                s32 n = func_0208644c();
+                s32 n = GetSlotPowerTotal();
                 if ((u32) n < 1000) {
                     mMainScreenCellAnims[5]->DrawFrame(0, n / 100, 0x6e, 0x94, 0);
                     mMainScreenCellAnims[5]->DrawFrame(0, n / 10 % 10, 0x7a, 0x94, 0);
@@ -2357,7 +2358,7 @@ void ListScene::DrawRows() {
         } else {
             switch (mMode) {
                 case LIST_MODE_STORE_BAKUGAN:
-                    if (func_020231f4(gSaveData, 0, (u8) mItemIds[mScroll + i], mListFilter) == 0) {
+                    if (GetBakuganPower(gSaveData, 0, (u8) mItemIds[mScroll + i], mListFilter) == 0) {
                         mSubScreenCellAnims[15]->Draw(1, 0x19, (s16) (mRowSlideY + 0x5b + i * 32), 2);
                     }
                     DrawBakuganMark(mListFilter, (u8) ((mScroll + i) % 4), 2, 0x1d, mRowSlideY + 0x49 + i * 32);
@@ -2652,7 +2653,7 @@ void ListScene::LoadRowGraphics() {
     }
 }
 
-BOOL ListScene::func_02080b48(u32 unk1, u32 unk2) {
+BOOL ListScene::IsBakuganListable(u32 unk1, u32 unk2) {
     BOOL result = FALSE;
     if (unk1 == 0x22) {
         if (unk2 == 0) {
@@ -2675,9 +2676,9 @@ BOOL ListScene::func_02080b48(u32 unk1, u32 unk2) {
 }
 
 // Fills mItemIds for the mode and sorts it, then puts the cursor back (mSavedCursorItems[mPage], or the item already in
-// the slot in LIST_MODE_EDIT / BATTLE_EDIT) and clamps mScroll; unk1 != 0 scrolls to the cursor. Page 0 of those two
-// modes sets mItemCount = 2 with no ids.
-void ListScene::BuildList(u32 unk1) {
+// the slot in LIST_MODE_EDIT / BATTLE_EDIT) and clamps mScroll; scrollToCursor != 0 scrolls to the cursor. Page 0 of
+// those two modes sets mItemCount = 2 with no ids.
+void ListScene::BuildList(u32 scrollToCursor) {
     u8 i = 0;
     mItemCount = 0;
     switch (mMode) {
@@ -2685,8 +2686,8 @@ void ListScene::BuildList(u32 unk1) {
         case LIST_MODE_STORE_GAUGE:
             if (mMode == LIST_MODE_STORE_BAKUGAN) {
                 for (; i < 0x29; i++) {
-                    if (TestFlagBit(data_020d4976, i) && sBakuganAttributeFlags[i][mListFilter] != 0 &&
-                        func_02080b48(i, mListFilter)) {
+                    if (TestFlagBit(gUnlockedBakuganBits, i) && sBakuganAttributeFlags[i][mListFilter] != 0 &&
+                        IsBakuganListable(i, mListFilter)) {
                         mItemIds[mItemCount] = i;
                         mItemCount++;
                     }
@@ -2698,7 +2699,7 @@ void ListScene::BuildList(u32 unk1) {
                 }
             } else if (mMode == LIST_MODE_STORE_GAUGE) {
                 for (; i < 0x29; i++) {
-                    if (func_020231f4(gSaveData, 0, i, mListFilter) != 0) {
+                    if (GetBakuganPower(gSaveData, 0, i, mListFilter) != 0) {
                         mItemIds[mItemCount] = i;
                         mItemCount++;
                     }
@@ -2708,7 +2709,7 @@ void ListScene::BuildList(u32 unk1) {
             break;
         case LIST_MODE_STORE_CARD: {
             for (u16 k = 1; k < 0xd5; k++) {
-                if (TestFlagBit(data_020d497b, k) && !TestFlagBit(data_020d4946, k) &&
+                if (TestFlagBit(gUnlockedCardBits, k) && !TestFlagBit(gOwnedCardBits, k) &&
                     GetCardInfo(k, 1) == mListFilter && GetCardNumber(k) < 0x2bc) {
                     mItemIds[mItemCount] = k;
                     mItemCount++;
@@ -2729,7 +2730,7 @@ void ListScene::BuildList(u32 unk1) {
                     mItemCount = 0;
                 } else {
                     for (; i < 0x29; i++) {
-                        if (func_020231f4(gSaveData, 0, i, mListFilter) != 0) {
+                        if (GetBakuganPower(gSaveData, 0, i, mListFilter) != 0) {
                             mItemIds[mItemCount] = i;
                             mItemCount++;
                         }
@@ -2745,7 +2746,8 @@ void ListScene::BuildList(u32 unk1) {
                 }
             } else {
                 for (u16 k = 1; k < 0xd5; k++) {
-                    if (TestFlagBit(data_020d4946, k) && GetCardInfo(k, 1) == mListFilter && GetCardNumber(k) < 0x2bc) {
+                    if (TestFlagBit(gOwnedCardBits, k) && GetCardInfo(k, 1) == mListFilter &&
+                        GetCardNumber(k) < 0x2bc) {
                         mItemIds[mItemCount] = k;
                         mItemCount++;
                     }
@@ -2764,7 +2766,7 @@ void ListScene::BuildList(u32 unk1) {
             if (mPage != 0) {
                 if (mPage < 7) {
                     for (; i < 0x29; i++) {
-                        if (func_020231f4(gSaveData, 0, i, mListFilter) != 0) {
+                        if (GetBakuganPower(gSaveData, 0, i, mListFilter) != 0) {
                             mItemIds[mItemCount] = i;
                             mItemCount++;
                         }
@@ -2772,7 +2774,7 @@ void ListScene::BuildList(u32 unk1) {
                     SortListSceneItems(this, 1);
                 } else {
                     for (u16 k = 1; k < 0xd5; k++) {
-                        if (TestFlagBit(data_020d4946, k) && GetCardInfo(k, 1) == mListFilter &&
+                        if (TestFlagBit(gOwnedCardBits, k) && GetCardInfo(k, 1) == mListFilter &&
                             GetCardNumber(k) < 0x2bc) {
                             mItemIds[mItemCount] = k;
                             mItemCount++;
@@ -2792,7 +2794,7 @@ void ListScene::BuildList(u32 unk1) {
         mCursorItem = mItemCount - 1;
     }
     mTargetItem = mCursorItem;
-    if (unk1 != 0) {
+    if (scrollToCursor != 0) {
         mScroll = mCursorItem;
     }
     if (mItemCount < 3) {
@@ -2828,8 +2830,8 @@ void ListScene::RefreshCommandList() {
             SetCommandListBakuganHidden(mCommandList, 0);
             FillInitialEntry(this, (u8) mItemIds[mCursorItem], mListFilter, &cell);
             SetCommandListBakugan(mCommandList, (u8) mItemIds[mCursorItem], mListFilter, -1);
-            SetCommandListValues(mCommandList, mListFilter, func_02086548((u8) mItemIds[mCursorItem], mListFilter),
-                                 &cell);
+            SetCommandListValues(mCommandList, mListFilter,
+                                 GetInitialBakuganPower((u8) mItemIds[mCursorItem], mListFilter), &cell);
             return;
         }
         case LIST_MODE_STORE_GAUGE: {
@@ -2845,7 +2847,7 @@ void ListScene::RefreshCommandList() {
             pair = (BattleCellPair *) GetBakuganEntry(gSaveData, (u8) mItemIds[mCursorItem], mListFilter);
             SetCommandListBakugan(mCommandList, (u8) mItemIds[mCursorItem], mListFilter, -1);
             SetCommandListValues(mCommandList, mListFilter,
-                                 func_020231f4(gSaveData, 0, (u8) mItemIds[mCursorItem], mListFilter), pair);
+                                 GetBakuganPower(gSaveData, 0, (u8) mItemIds[mCursorItem], mListFilter), pair);
             return;
         }
         case LIST_MODE_EDIT:
@@ -2871,7 +2873,7 @@ void ListScene::RefreshCommandList() {
                     id = mSlotValues[mPage - 1];
                     kind = mSlotValues[mPage + 8];
                     pair = (BattleCellPair *) GetBakuganEntry(gSaveData, id, kind);
-                    value = func_020231f4(gSaveData, 0, id, kind);
+                    value = GetBakuganPower(gSaveData, 0, id, kind);
                 }
             } else {
                 if (mItemCount == 0) {
@@ -2881,7 +2883,7 @@ void ListScene::RefreshCommandList() {
                 kind = mListFilter;
                 id = mItemIds[mCursorItem];
                 pair = (BattleCellPair *) GetBakuganEntry(gSaveData, id, kind);
-                value = func_020231f4(gSaveData, 0, id, kind);
+                value = GetBakuganPower(gSaveData, 0, id, kind);
             }
             SetCommandListBakuganHidden(mCommandList, 0);
             SetCommandListBakugan(mCommandList, id, kind, -1);
@@ -2907,7 +2909,7 @@ void ListScene::RefreshCommandList() {
             BattleCellPair *pair =
                 (BattleCellPair *) GetBakuganEntry(gSaveData, (u8) mItemIds[mCursorItem], mListFilter);
             SetCommandListBakugan(mCommandList, (u8) mItemIds[mCursorItem], mListFilter, -1);
-            u32 value = func_020231f4(gSaveData, 0, (u8) mItemIds[mCursorItem], mListFilter);
+            u32 value = GetBakuganPower(gSaveData, 0, (u8) mItemIds[mCursorItem], mListFilter);
             SetCommandListValues(mCommandList, mListFilter, value, pair);
             break;
         }
@@ -2965,24 +2967,24 @@ void ListScene::RefreshCommandPage() {
     }
 }
 
-void ListScene::DrawMoneyAmount(u32 unk1, u32 unk2) {
+void ListScene::DrawMoneyAmount(u32 amount, u32 row) {
     u32 over;
     s16 x;
     u8 scale;
     s16 y;
     u8 i;
-    if (unk2 == 4) {
+    if (row == 4) {
         scale = 1;
         x = 0x5a;
         y = 0xaf;
     } else {
-        y = mRowSlideY + (unk2 * 0x20 + 0x56);
+        y = mRowSlideY + (row * 0x20 + 0x56);
         scale = 2;
         x = 0xb0;
     }
-    over = gSaveData[0].mMoney < unk1 ? 1 : 0;
-    if (unk2 != 4) {
-        if (unk1 >= 10000000) {
+    over = gSaveData[0].mMoney < amount ? 1 : 0;
+    if (row != 4) {
+        if (amount >= 10000000) {
             over = 0;
         }
         if (over != 0) {
@@ -2993,7 +2995,7 @@ void ListScene::DrawMoneyAmount(u32 unk1, u32 unk2) {
         mSubScreenCellAnims[13]->Draw(1, x, y, scale);
     }
     x = x + 12;
-    if (unk1 >= 10000000) {
+    if (amount >= 10000000) {
         mSubScreenCellAnims[13]->SetAnimation(3);
         for (i = 0; i < 7; i++) {
             mSubScreenCellAnims[13]->Draw(1, (s16) (x + i * 5), y, scale);
@@ -3003,17 +3005,17 @@ void ListScene::DrawMoneyAmount(u32 unk1, u32 unk2) {
     s8 digits[7] = {-1, -1, -1, -1, -1, -1, -1};
     s8 n = 6;
     do {
-        digits[n] = unk1 % 10;
-        unk1 = unk1 / 10;
+        digits[n] = amount % 10;
+        amount = amount / 10;
         n--;
-    } while (n >= 0 && unk1 != 0);
+    } while (n >= 0 && amount != 0);
     if (over != 0) {
         mSubScreenCellAnims[13]->SetAnimation(1);
     } else {
         mSubScreenCellAnims[13]->SetAnimation(0);
     }
     i = 0;
-    if (unk2 == 4) {
+    if (row == 4) {
         for (; i < 7; i++) {
             if (digits[i] >= 0) {
                 mSubScreenCellAnims[13]->DrawFrame(1, digits[i], x + i * 7, y, scale);
@@ -3029,28 +3031,28 @@ void ListScene::DrawMoneyAmount(u32 unk1, u32 unk2) {
     }
 }
 
-void ListScene::SetItemFlags(u32 unk1, u32 unk2, u32 unk3) {
+void ListScene::SetItemFlags(u32 window, u32 item, u32 flags) {
     WindowItem *items;
-    switch (unk1) {
+    switch (window) {
         case 0:
             items = mListWindow->mCursor->mItems;
-            mListWindow->mButtons[unk2].mEnabled = unk3 != WINDOW_ITEM_CURSOR_SKIP ? 1 : 0;
+            mListWindow->mButtons[item].mEnabled = flags != WINDOW_ITEM_CURSOR_SKIP ? 1 : 0;
             break;
         case 1:
             items = mPromptWindow->mCursor->mItems;
-            mPromptWindow->mButtons[unk2].mEnabled = unk3 != WINDOW_ITEM_CURSOR_SKIP ? 1 : 0;
+            mPromptWindow->mButtons[item].mEnabled = flags != WINDOW_ITEM_CURSOR_SKIP ? 1 : 0;
             break;
         case 2:
             items = mPageAndRowCursor->mItems;
             break;
         case 3:
             items = mDeckWindow->mCursor->mItems;
-            mDeckWindow->mButtons[unk2].mEnabled = unk3 != WINDOW_ITEM_CURSOR_SKIP ? 1 : 0;
+            mDeckWindow->mButtons[item].mEnabled = flags != WINDOW_ITEM_CURSOR_SKIP ? 1 : 0;
             break;
         default:
             return;
     }
-    items[unk2].mFlags = unk3;
+    items[item].mFlags = flags;
 }
 
 void ListSceneScrollCallback(void *arg) {
@@ -3058,42 +3060,42 @@ void ListSceneScrollCallback(void *arg) {
     reg_G2S_DB_BG2OFS = (u32) ((-0x20 - self->mRowSlideY) << 16) & G2_BGOFS_V_MASK;
 }
 
-void ListScene::DrawBakuganMark(u8 unk1, u32 unk2, u32 unk3, s16 unk4, s16 unk5) {
-    BOOL second = unk3 == 0 ? SCREEN_MAIN : SCREEN_SUB;
+void ListScene::DrawBakuganMark(u8 frame, u32 slot, u32 area, s16 posX, s16 posY) {
+    BOOL second = area == 0 ? SCREEN_MAIN : SCREEN_SUB;
     u16 pos = 0;
     u8 priority = 0;
-    switch (unk3) {
+    switch (area) {
         case 0:
-            pos = unk2 * 8 + 0xa0;
+            pos = slot * 8 + 0xa0;
             break;
         case 1:
-            pos = unk2 * 8 + 0x280;
+            pos = slot * 8 + 0x280;
             priority = 1;
             break;
         case 2:
-            pos = unk2 * 8 + 0x2a0;
+            pos = slot * 8 + 0x2a0;
             priority = 2;
             break;
         case 3:
-            pos = unk2 * 8 + 0x320;
+            pos = slot * 8 + 0x320;
             break;
         case 4:
-            pos = unk2 * 8 + 0x2a0;
+            pos = slot * 8 + 0x2a0;
             break;
     }
-    SpriteManager::Get().Screen(second).AddOam((void *) sCardAndMarkOam[1], 1, (s16) (unk4 + 3), (s16) (unk5 + 3),
+    SpriteManager::Get().Screen(second).AddOam((void *) sCardAndMarkOam[1], 1, (s16) (posX + 3), (s16) (posY + 3),
                                                priority, pos, 1, 0);
-    if (unk3 == 0) {
+    if (area == 0) {
         if (mMainScreenCellAnims[4] == NULL) {
             return;
         }
-        mMainScreenCellAnims[4]->DrawFrame(second, unk1, unk4, unk5, priority);
+        mMainScreenCellAnims[4]->DrawFrame(second, frame, posX, posY, priority);
     } else {
-        mSubScreenCellAnims[14]->DrawFrame(second, unk1, unk4, unk5, priority);
+        mSubScreenCellAnims[14]->DrawFrame(second, frame, posX, posY, priority);
     }
 }
 
-void ListScene::LoadBakuganMark(u32 unk1, u32 unk2, u32 unk3) {
+void ListScene::LoadBakuganMark(u32 bakuganId, u32 slot, u32 area) {
     switch (mMode) {
         case LIST_MODE_STORE_CARD:
             return;
@@ -3112,23 +3114,23 @@ void ListScene::LoadBakuganMark(u32 unk1, u32 unk2, u32 unk3) {
             }
             break;
     }
-    BOOL second = unk3 == 0 ? SCREEN_MAIN : SCREEN_SUB;
+    BOOL second = area == 0 ? SCREEN_MAIN : SCREEN_SUB;
     ChangeDir("/Game/Bakugan/mark");
     char path[0x20];
-    sprintf(path, "bakugan_s_%03d_ncg.bin", gBakuganNumbers[unk1]);
+    sprintf(path, "bakugan_s_%03d_ncg.bin", gBakuganNumbers[bakuganId]);
     u32 offset = 0;
-    switch (unk3) {
+    switch (area) {
         case 0:
-            offset = unk2 * 0x400 + 0x5000;
+            offset = slot * 0x400 + 0x5000;
             break;
         case 1:
-            offset = unk2 * 0x400 + 0x14000;
+            offset = slot * 0x400 + 0x14000;
             break;
         case 2:
-            offset = unk2 * 0x400 + 0x15000;
+            offset = slot * 0x400 + 0x15000;
             break;
         case 3:
-            offset = unk2 * 0x400 + 0x19000;
+            offset = slot * 0x400 + 0x19000;
             break;
     }
     LoadAndQueueUpload(second, UPLOAD_KIND_OBJ, offset, path, 0, 0, 0);
@@ -3140,69 +3142,69 @@ static inline void PrintMessageFW(TextManager &tm, MessageFile *file, int index,
              1);
 }
 
-void ListScene::PrintBakuganRow(u32 unk1, u32 unk2, u32 unk3, u32 unk4) {
+void ListScene::PrintBakuganRow(u32 bakuganId, u32 row, u32 power, u32 level) {
     s16 b = 0;
     s16 a = 0;
     u16 w;
     TextManager::Get().mUse4bppFont = 1;
-    a = unk2 << 5;
-    PrintMessageF(TextManager::Get(), (MessageFile *) mBakuganNameShortMessages, unk1, mTextBuffers[0], b, a);
+    a = row << 5;
+    PrintMessageF(TextManager::Get(), (MessageFile *) mBakuganNameShortMessages, bakuganId, mTextBuffers[0], b, a);
     b = 0x73;
     PrintMessageF(TextManager::Get(), (MessageFile *) mStorecommentMessages, 0x18, mTextBuffers[0], b, a);
     b = 0x87;
-    TextManager::Get().PrintNumber(unk3, 3, 0, mTextBuffers[0], 0x18, 0x10, &b, &a, 0, 2, 0x44, 0, 0, 1, 1);
+    TextManager::Get().PrintNumber(power, 3, 0, mTextBuffers[0], 0x18, 0x10, &b, &a, 0, 2, 0x44, 0, 0, 1, 1);
     b = 0;
     a += 12;
     PrintMessageFW(TextManager::Get(), (MessageFile *) mResultMessages, 5, mTextBuffers[0], b, a, &w);
     b += w;
-    if (*(u8 *) &unk4 >= 9) {
+    if (*(u8 *) &level >= 9) {
         PrintMessageF(TextManager::Get(), (MessageFile *) mResultMessages, 6, mTextBuffers[0], b, a);
     } else {
         b += 7;
-        TextManager::Get().PrintNumber(*(u8 *) &unk4 + 1, 1, 0, mTextBuffers[0], 0x18, 0x10, &b, &a, 0, 2, 0x44, 0, 0,
+        TextManager::Get().PrintNumber(*(u8 *) &level + 1, 1, 0, mTextBuffers[0], 0x18, 0x10, &b, &a, 0, 2, 0x44, 0, 0,
                                        1, 1);
     }
     TextManager::Get().mUse4bppFont = 0;
 }
 
-void ListScene::DrawSmallCard(u8 unk1, u8 unk2, u32 unk3, s16 unk4, s16 unk5) {
-    BOOL second = unk3 == 0 ? SCREEN_MAIN : SCREEN_SUB;
+void ListScene::DrawSmallCard(u8 frame, u8 slot, u32 area, s16 posX, s16 posY) {
+    BOOL second = area == 0 ? SCREEN_MAIN : SCREEN_SUB;
     u16 pos = 0;
     u8 priority = 0;
-    switch (unk3) {
+    switch (area) {
         case 0:
-            pos = unk2 * 4 + 0xc0;
+            pos = slot * 4 + 0xc0;
             break;
         case 1:
-            pos = unk2 * 4 + 0x2c0;
+            pos = slot * 4 + 0x2c0;
             priority = 1;
             break;
         case 2:
-            pos = unk2 * 4 + 0x300;
+            pos = slot * 4 + 0x300;
             priority = 2;
             break;
         case 3:
-            pos = unk2 * 4 + 0x340;
+            pos = slot * 4 + 0x340;
             break;
         case 4:
-            pos = unk2 * 4 + 0x300;
+            pos = slot * 4 + 0x300;
             break;
     }
-    SpriteManager::Get().Screen(second).AddOam((void *) sCardAndMarkOam[0], 1, unk4, unk5, priority, pos, 2, 0);
-    if (unk3 == 0) {
+    SpriteManager::Get().Screen(second).AddOam((void *) sCardAndMarkOam[0], 1, posX, posY, priority, pos, 2, 0);
+    if (area == 0) {
         return;
     }
-    mSubScreenCellAnims[6]->DrawFrame(second, unk1, unk4, unk5, priority);
+    mSubScreenCellAnims[6]->DrawFrame(second, frame, posX, posY, priority);
 }
 
-void ListScene::LoadSmallCard(u32 unk1, u32 unk2, u32 unk3) {
+void ListScene::LoadSmallCard(u32 cardId, u32 slot, u32 area) {
     switch (mMode) {
         case LIST_MODE_STORE_BAKUGAN:
         case LIST_MODE_STORE_GAUGE:
             return;
         case LIST_MODE_EDIT:
         case LIST_MODE_BATTLE_EDIT:
-            if (mPage != 0 && mPage < 4 && unk3 != 1) {
+            if (mPage != 0 && mPage < 4 && area != 1) {
                 return;
             }
             break;
@@ -3212,32 +3214,32 @@ void ListScene::LoadSmallCard(u32 unk1, u32 unk2, u32 unk3) {
             }
             break;
     }
-    BOOL second = unk3 == 0 ? SCREEN_MAIN : SCREEN_SUB;
+    BOOL second = area == 0 ? SCREEN_MAIN : SCREEN_SUB;
     ChangeDir("/Game/Card/Graphic/Small");
     char path[0x20];
-    sprintf(path, "card_s_%03d_ncg.bin", GetCardNumber(unk1));
+    sprintf(path, "card_s_%03d_ncg.bin", GetCardNumber(cardId));
     u32 offset = 0;
-    switch (unk3) {
+    switch (area) {
         case 0:
-            offset = unk2 * 0x200 + 0x6000;
+            offset = slot * 0x200 + 0x6000;
             break;
         case 1:
-            offset = unk2 * 0x200 + 0x16000;
+            offset = slot * 0x200 + 0x16000;
             break;
         case 2:
-            offset = unk2 * 0x200 + 0x18000;
+            offset = slot * 0x200 + 0x18000;
             break;
         case 3:
-            offset = unk2 * 0x200 + 0x1a000;
+            offset = slot * 0x200 + 0x1a000;
             break;
     }
     LoadAndQueueUpload(second, UPLOAD_KIND_OBJ, offset, path, 0, 0, 0);
 }
 
-void ListScene::PrintCardNameShort(u32 unk1, u32 unk2) {
+void ListScene::PrintCardNameShort(u32 cardId, u32 row) {
     TextManager::Get().mUse4bppFont = 1;
-    s16 y = unk2 << 5;
-    PrintMessageF(TextManager::Get(), (MessageFile *) mCardNameShortMessages, unk1, mTextBuffers[0], 0, y);
+    s16 y = row << 5;
+    PrintMessageF(TextManager::Get(), (MessageFile *) mCardNameShortMessages, cardId, mTextBuffers[0], 0, y);
     TextManager::Get().mUse4bppFont = 0;
 }
 
@@ -3332,16 +3334,16 @@ void ListScene::InitAndLoadMainScreen() {
     PrintListSceneMainScreenText(this);
 }
 
-BOOL ListScene::IsInSlots(u32 unk1, u32 unk2, u32 unk3) {
-    if (unk1 != 0) {
+BOOL ListScene::IsInSlots(u32 isBakugan, u32 itemId, u32 attribute) {
+    if (isBakugan != 0) {
         for (u8 i = 0; i <= 2; i++) {
-            if (unk2 == mSlotValues[i] && unk3 == mSlotValues[9 + i]) {
+            if (itemId == mSlotValues[i] && attribute == mSlotValues[9 + i]) {
                 return TRUE;
             }
         }
     } else {
         for (u8 i = 3; i <= 8; i++) {
-            if (unk2 == mSlotValues[i]) {
+            if (itemId == mSlotValues[i]) {
                 return TRUE;
             }
         }
@@ -3412,7 +3414,7 @@ void ListScene::RefreshCounts() {
     for (i = 0; i < 0x29; i++) {
         for (j = 0; j < 6; j++) {
             if (sBakuganAttributeFlags[i][j] != 0) {
-                if (func_020231f4(gSaveData, 0, i, j) != 0) {
+                if (GetBakuganPower(gSaveData, 0, i, j) != 0) {
                     mGalleryCounts[j].mCount += 1;
                     mGalleryCounts[6].mCount += 1;
                 }
@@ -3424,7 +3426,7 @@ void ListScene::RefreshCounts() {
             u8 sel = GetCardInfo(k, 1) + 7;
             mGalleryCounts[sel].mTotal += 1;
             mGalleryCounts[13].mTotal += 1;
-            if (TestFlagBit(data_020d4946, k)) {
+            if (TestFlagBit(gOwnedCardBits, k)) {
                 mGalleryCounts[sel].mCount += 1;
                 mGalleryCounts[13].mCount += 1;
             }
@@ -3432,12 +3434,12 @@ void ListScene::RefreshCounts() {
     }
 }
 
-u8 ListScene::GetRatioFrame(u32 unk1) {
-    s32 a = mGalleryCounts[unk1].mCount;
+u8 ListScene::GetRatioFrame(u32 category) {
+    s32 a = mGalleryCounts[category].mCount;
     if (a == 0) {
         return 0;
     }
-    s32 b = mGalleryCounts[unk1].mTotal;
+    s32 b = mGalleryCounts[category].mTotal;
     if (b == 0) {
         return 0;
     }
@@ -3509,7 +3511,7 @@ void SetupListTextKind(ListScene *self, u32 mode) {
             BattleCellPair *pair = (BattleCellPair *) GetBakuganEntry(gSaveData, (u8) self->mItemIds[self->mCursorItem],
                                                                       self->mListFilter);
             SetCommandListBakugan(self->mCommandList, (u8) self->mItemIds[self->mCursorItem], self->mListFilter, -1);
-            u32 value = func_020231f4(gSaveData, state, (u8) self->mItemIds[self->mCursorItem], self->mListFilter);
+            u32 value = GetBakuganPower(gSaveData, state, (u8) self->mItemIds[self->mCursorItem], self->mListFilter);
             SetCommandListValues(self->mCommandList, self->mListFilter, value, pair);
             self->mCommandList->func_02058240(1);
             state = 1;
@@ -3690,11 +3692,11 @@ void ListScene::DrawPromptWindowContents() {
     SpriteManager::Get().Screen(1).AddOam(mGlyphBuffers[0], (u8) mGlyphCounts[0], 0x20, 0x28, 0, 0, 0xf, 0);
 }
 
-// Also stores func_02086548's value with func_020231c0 for the entry's index, outside the entry itself.
+// Also stores GetInitialBakuganPower's value with SetBakuganPower for the entry's index, outside the entry itself.
 void ResetCursorBakuganEntry(ListScene *self) {
     u8 id = self->mItemIds[self->mCursorItem];
     int value = GetBakuganEntryIndex(gSaveData, 0, id, self->mListFilter);
-    func_020231c0(gSaveData, value, self->func_02086548(id, self->mListFilter));
+    SetBakuganPower(gSaveData, value, self->GetInitialBakuganPower(id, self->mListFilter));
     BakuganEntry *entry = GetBakuganEntry(gSaveData, id, self->mListFilter);
     u32 index = GetBakuganTableIndex(self, id, self->mListFilter);
     entry->mLevel = 0;
@@ -3731,7 +3733,7 @@ void ListScene::StoreSlotsInSaveData() {
     }
 }
 
-void func_020843ac(ListScene *self, u32 unk1) {
+void SetupSubScreen(ListScene *self, u32 unk1) {
     SpriteScreen &screen = SpriteManager::Get().Screen(1);
     if (unk1 != 0) {
         ChangeDir("/Game/Battle/Bg/");
@@ -3805,7 +3807,7 @@ void CopySlotsToFirstPlayer(ListScene *self) {
     for (u8 i = 0; i < 3; i++) {
         BattleRecord *record = &gGameData.mBattlePlayers->mPlayers[0]->mRecords[i];
         record->mBakuganId = self->mSlotValues[i];
-        record->mUnk_04 = func_020231f4(gSaveData, 0, (u8) self->mSlotValues[i], (u8) self->mSlotValues[i + 9]);
+        record->mUnk_04 = GetBakuganPower(gSaveData, 0, (u8) self->mSlotValues[i], (u8) self->mSlotValues[i + 9]);
         record->mAttribute = self->mSlotValues[i + 9];
         record->mStatus = 0;
         record->mUnk_0b = record->mUnk_04 / 10;
@@ -3829,11 +3831,12 @@ BOOL ExchangeRecords(ListScene *self) {
         if (self->mCharacterId != 0x15) {
             BattleRecord *record = &gGameData.mBattlePlayers->mPlayers[self->mPlayer]->mRecords[i];
             MESSAGE->mBakuganIds[i] = record->mBakuganId;
-            MESSAGE->mUnk_04[i] = record->mUnk_04;
+            MESSAGE->mPowers[i] = record->mUnk_04;
             MESSAGE->mAttributes[i] = record->mAttribute;
         } else {
             MESSAGE->mBakuganIds[i] = self->mSlotValues[i];
-            MESSAGE->mUnk_04[i] = func_020231f4(gSaveData, 0, (u8) self->mSlotValues[i], (u8) self->mSlotValues[i + 9]);
+            MESSAGE->mPowers[i] =
+                GetBakuganPower(gSaveData, 0, (u8) self->mSlotValues[i], (u8) self->mSlotValues[i + 9]);
             MESSAGE->mAttributes[i] = self->mSlotValues[i + 9];
         }
     }
@@ -3849,7 +3852,7 @@ BOOL ExchangeRecords(ListScene *self) {
                 if (k < length) {
                     record->mBakuganId =
                         ((BattleListMessage *) &gGameData.mBattlePlayers->mPlayers[j]->mMsg)->mBakuganIds[k];
-                    record->mUnk_04 = ((BattleListMessage *) &gGameData.mBattlePlayers->mPlayers[j]->mMsg)->mUnk_04[k];
+                    record->mUnk_04 = ((BattleListMessage *) &gGameData.mBattlePlayers->mPlayers[j]->mMsg)->mPowers[k];
                     record->mAttribute =
                         ((BattleListMessage *) &gGameData.mBattlePlayers->mPlayers[j]->mMsg)->mAttributes[k];
                     record->mStatus = 0;
@@ -4057,9 +4060,9 @@ void SetupDeckTextKind(ListScene *self, u32 mode) {
     self->mState = 0x14;
 }
 
-void ListScene::SetMessage(s32 unk1) {
-    if (unk1 >= 0) {
-        mMessageWindow->StartMessage(unk1, 0, 1);
+void ListScene::SetMessage(s32 messageIndex) {
+    if (messageIndex >= 0) {
+        mMessageWindow->StartMessage(messageIndex, 0, 1);
         return;
     }
     switch (mMode) {
@@ -4083,7 +4086,7 @@ void ListScene::SetMessage(s32 unk1) {
     }
 }
 
-// Fills mSlotValues: [0..2] / [9..11] the bakugan id / attribute pairs with a non-zero func_020231f4, largest first
+// Fills mSlotValues: [0..2] / [9..11] the bakugan id / attribute pairs with a non-zero GetBakuganPower, largest first
 // (ids 0x24 / 0x25 are taken only with gSaveData's mAttribute, and then into [0]), then [3..8] from the cards
 // FillPickListWithShuffledCards(0..5) lists. [3..5] are always written; [6..8] only when PickSlot6/7/8Card finds a
 // match, else they keep their value.
@@ -4094,7 +4097,7 @@ void PickSlots(ListScene *self) {
     self->mPickCount = 0;
     for (i = 0; i < 0x29; i++) {
         for (j = 0; j < 6; j++) {
-            if (func_020231f4(gSaveData, 0, i, j) != 0) {
+            if (GetBakuganPower(gSaveData, 0, i, j) != 0) {
                 if ((u8) (i + 0xdc) <= 1) {
                     if (j == gSaveData[0].mAttribute) {
                         self->mSlotValues[0] = i;
@@ -4115,8 +4118,8 @@ void PickSlots(ListScene *self) {
         for (t = s + 1; t < self->mPickCount; t++) {
             u16 a = self->mPickList[s];
             u16 b = self->mPickList[t];
-            u32 va = func_020231f4(gSaveData, 0, (u8) (a / 6), (u8) (a % 6));
-            u32 vb = func_020231f4(gSaveData, 0, (u8) (b / 6), (u8) (b % 6));
+            u32 va = GetBakuganPower(gSaveData, 0, (u8) (a / 6), (u8) (a % 6));
+            u32 vb = GetBakuganPower(gSaveData, 0, (u8) (b / 6), (u8) (b % 6));
             if (va < vb) {
                 u16 tmp = self->mPickList[s];
                 self->mPickList[s] = self->mPickList[t];
@@ -4175,12 +4178,12 @@ void PickSlot3Card(ListScene *self) {
     self->mSlotValues[3] = self->mPickList[0];
 }
 
-BOOL CardMatchesBakuganId(ListScene *self, u32 unk1, u32 unk2) {
-    u8 value = unk1 - 1;
-    if (unk1 >= 7) {
+BOOL CardMatchesBakuganId(ListScene *self, u32 cardId, u32 bakuganId) {
+    u8 value = cardId - 1;
+    if (cardId >= 7) {
         value = value + 1;
     }
-    return unk2 == value ? 1 : 0;
+    return bakuganId == value ? 1 : 0;
 }
 
 void PickSlot6Card(ListScene *self) {
@@ -4207,49 +4210,49 @@ void PickSlot6Card(ListScene *self) {
     } while (a < 4);
 }
 
-// TRUE for card 0x68 + k, 0x70 + k or 0x80 + k with k == unk2 (0..5), and for 0x6e / 0x6f / 0x76 / 0x77 / 0x86 / 0x87
-// and 0x78..0x7f whatever unk2 is; FALSE for every other card.
-BOOL CardMatchesAttribute(ListScene *self, u32 unk1, u32 unk2) {
-    switch (unk1) {
+// TRUE for card 0x68 + k, 0x70 + k or 0x80 + k with k == attribute (0..5), and for 0x6e / 0x6f / 0x76 / 0x77 / 0x86 /
+// 0x87 and 0x78..0x7f whatever attribute is; FALSE for every other card.
+BOOL CardMatchesAttribute(ListScene *self, u32 cardId, u32 attribute) {
+    switch (cardId) {
         case 0x68:
         case 0x70:
         case 0x80:
-            if (unk2 == 0) {
+            if (attribute == 0) {
                 return TRUE;
             }
             break;
         case 0x69:
         case 0x71:
         case 0x81:
-            if (unk2 == 1) {
+            if (attribute == 1) {
                 return TRUE;
             }
             break;
         case 0x6a:
         case 0x72:
         case 0x82:
-            if (unk2 == 2) {
+            if (attribute == 2) {
                 return TRUE;
             }
             break;
         case 0x6b:
         case 0x73:
         case 0x83:
-            if (unk2 == 3) {
+            if (attribute == 3) {
                 return TRUE;
             }
             break;
         case 0x6c:
         case 0x74:
         case 0x84:
-            if (unk2 == 4) {
+            if (attribute == 4) {
                 return TRUE;
             }
             break;
         case 0x6d:
         case 0x75:
         case 0x85:
-            if (unk2 == 5) {
+            if (attribute == 5) {
                 return TRUE;
             }
             break;
@@ -4338,8 +4341,8 @@ void PickSlot7Card(ListScene *self) {
     } while (a2 < 3 && self->mFirstSlotOnly == 0);
 }
 
-BOOL CardMatchesBakuganIdAndAttribute(ListScene *self, u32 unk1, u32 unk2, u32 unk3) {
-    switch (unk1) {
+BOOL CardMatchesBakuganIdAndAttribute(ListScene *self, u32 cardId, u32 bakuganId, u32 attribute) {
+    switch (cardId) {
         case 0x88:
         case 0x89:
         case 0x8a:
@@ -4352,112 +4355,112 @@ BOOL CardMatchesBakuganIdAndAttribute(ListScene *self, u32 unk1, u32 unk2, u32 u
         case 0x91:
             return TRUE;
         case 0x92:
-            if (unk2 == 0x0 && unk3 == 0) {
+            if (bakuganId == 0x0 && attribute == 0) {
                 return TRUE;
             }
             break;
         case 0x93:
-            if (unk2 == 0x1 && unk3 == 0) {
+            if (bakuganId == 0x1 && attribute == 0) {
                 return TRUE;
             }
             break;
         case 0x9f:
-            if (unk2 == 0x10 && unk3 == 0) {
+            if (bakuganId == 0x10 && attribute == 0) {
                 return TRUE;
             }
             break;
         case 0x96:
-            if (unk2 == 0x4 && unk3 == 1) {
+            if (bakuganId == 0x4 && attribute == 1) {
                 return TRUE;
             }
             break;
         case 0x9e:
-            if (unk2 == 0xf && unk3 == 1) {
+            if (bakuganId == 0xf && attribute == 1) {
                 return TRUE;
             }
             break;
         case 0x97:
-            if (unk2 == 0x7 && unk3 == 2) {
+            if (bakuganId == 0x7 && attribute == 2) {
                 return TRUE;
             }
             break;
         case 0x98:
-            if (unk2 == 0x8 && unk3 == 2) {
+            if (bakuganId == 0x8 && attribute == 2) {
                 return TRUE;
             }
             break;
         case 0x9d:
-            if (unk2 == 0xe && unk3 == 2) {
+            if (bakuganId == 0xe && attribute == 2) {
                 return TRUE;
             }
             break;
         case 0x94:
-            if (unk2 == 0x2 && unk3 == 3) {
+            if (bakuganId == 0x2 && attribute == 3) {
                 return TRUE;
             }
             break;
         case 0x95:
-            if (unk2 == 0x3 && unk3 == 3) {
+            if (bakuganId == 0x3 && attribute == 3) {
                 return TRUE;
             }
             break;
         case 0xa0:
-            if (unk2 == 0x11 && unk3 == 3) {
+            if (bakuganId == 0x11 && attribute == 3) {
                 return TRUE;
             }
             break;
         case 0x9b:
-            if (unk2 == 0xb && unk3 == 4) {
+            if (bakuganId == 0xb && attribute == 4) {
                 return TRUE;
             }
             break;
         case 0x9c:
-            if (unk2 == 0xc && unk3 == 4) {
+            if (bakuganId == 0xc && attribute == 4) {
                 return TRUE;
             }
             break;
         case 0x99:
-            if (unk2 == 0x9 && unk3 == 5) {
+            if (bakuganId == 0x9 && attribute == 5) {
                 return TRUE;
             }
             break;
         case 0x9a:
-            if (unk2 == 0xa && unk3 == 5) {
+            if (bakuganId == 0xa && attribute == 5) {
                 return TRUE;
             }
             break;
         case 0xa1:
-            if (unk2 == 0x12 && unk3 == 5) {
+            if (bakuganId == 0x12 && attribute == 5) {
                 return TRUE;
             }
             break;
         case 0xa2:
-            if (unk2 == 0x24) {
+            if (bakuganId == 0x24) {
                 return TRUE;
             }
             break;
         case 0xa3:
-            if (unk2 == 0x25) {
+            if (bakuganId == 0x25) {
                 return TRUE;
             }
             break;
         case 0xa4:
-            if (unk2 == 0x26) {
+            if (bakuganId == 0x26) {
                 return TRUE;
             }
             break;
         case 0xa5:
-            if (unk2 == 0x27) {
+            if (bakuganId == 0x27) {
                 return TRUE;
             }
             break;
         case 0xa7:
-            if (unk2 == 0xd) {
+            if (bakuganId == 0xd) {
                 return TRUE;
             }
             break;
         case 0xa6:
-            if ((u8) (unk2 + 0xfb) <= 1) {
+            if ((u8) (bakuganId + 0xfb) <= 1) {
                 return TRUE;
             }
             break;
@@ -4479,8 +4482,8 @@ void PickSlot8Card(ListScene *self) {
 
 // TRUE for any card not listed (default); FALSE for 0xc1..0xc6; 0xbe..0xc0, 0xc7 and 0xc8 only when the slot
 // attributes contain their two or three values, and never while mFirstSlotOnly.
-BOOL CardMatchesSlotAttributes(ListScene *self, u32 unk1) {
-    switch (unk1) {
+BOOL CardMatchesSlotAttributes(ListScene *self, u32 cardId) {
+    switch (cardId) {
         case 0xbe:
             if (self->mFirstSlotOnly != 0) {
                 return FALSE;
@@ -4534,10 +4537,10 @@ BOOL CardMatchesSlotAttributes(ListScene *self, u32 unk1) {
     return FALSE;
 }
 
-BOOL ListSceneHasAttribute(ListScene *self, u32 unk1) {
+BOOL ListSceneHasAttribute(ListScene *self, u32 attribute) {
     u8 i = 0;
     do {
-        if (unk1 == self->mSlotValues[9 + i]) {
+        if (attribute == self->mSlotValues[9 + i]) {
             return TRUE;
         }
         i++;
@@ -4545,12 +4548,12 @@ BOOL ListSceneHasAttribute(ListScene *self, u32 unk1) {
     return FALSE;
 }
 
-u32 ListScene::GetEntryPrice(u32 unk1, u32 unk2) {
-    BakuganEntry *pair = GetBakuganEntry(gSaveData, unk1, unk2);
+u32 ListScene::GetEntryPrice(u32 bakuganId, u32 attribute) {
+    BakuganEntry *pair = GetBakuganEntry(gSaveData, bakuganId, attribute);
     if ((s32) pair->mLevel >= 9) {
         return 10000000;
     }
-    u32 cost = GetPrice(unk1, unk2);
+    u32 cost = GetPrice(bakuganId, attribute);
     if (cost == 0) {
         cost = 5000;
     }
@@ -4596,40 +4599,40 @@ BOOL ListScene::ShouldApplyTargetPage() {
     return TRUE;
 }
 
-s32 ListScene::func_0208644c() {
+s32 ListScene::GetSlotPowerTotal() {
     u16 total = 0;
     u8 i = 0;
     do {
         if (mCharacterId != 0x15) {
             total += gGameData.mBattlePlayers->mPlayers[mPlayer]->mRecords[i].mUnk_04;
         } else {
-            total += func_020231f4(gSaveData, 0, (u8) mSlotValues[i], (u8) mSlotValues[9 + i]);
+            total += GetBakuganPower(gSaveData, 0, (u8) mSlotValues[i], (u8) mSlotValues[9 + i]);
         }
         i++;
     } while (i < 3 && mFirstSlotOnly == 0);
     return total;
 }
 
-u32 ListScene::GetPrice(u32 unk1, u32 unk2) {
-    u32 index = GetBakuganTableIndex(this, unk1, unk2);
+u32 ListScene::GetPrice(u32 bakuganId, u32 attribute) {
+    u32 index = GetBakuganTableIndex(this, bakuganId, attribute);
     if (gSaveData[0].mCreditsDone == 0 && index == 0x24) {
         return Table_020a3860()[index].mPriceTens * 10;
     }
     return sBakuganPriceEntries[index].mPriceTens * 10;
 }
 
-u32 ListScene::func_02086548(u32 unk1, u32 unk2) {
+u32 ListScene::GetInitialBakuganPower(u32 unk1, u32 unk2) {
     u32 index = GetBakuganTableIndex(this, unk1, unk2);
-    return (u16) (sBakuganPriceEntries[index].mUnk_02 * 10);
+    return (u16) (sBakuganPriceEntries[index].mPowerTens * 10);
 }
 
-u32 ListScene::func_02086570(u32 unk1, u32 unk2) {
+u32 ListScene::GetInitialBakuganLevel(u32 unk1, u32 unk2) {
     GetBakuganTableIndex(this, unk1, unk2);
     return 0;
 }
 
-void FillInitialEntry(ListScene *self, u32 unk1, u32 unk2, BattleCellPair *out) {
-    u32 index = GetBakuganTableIndex(self, unk1, unk2);
+void FillInitialEntry(ListScene *self, u32 bakuganId, u32 attribute, BattleCellPair *out) {
+    u32 index = GetBakuganTableIndex(self, bakuganId, attribute);
     out->mUnk_00_0 = 0;
     out->mGauge = 0;
     out->mUnk_02_0 = sInitialEntryFields[index][0];
@@ -4639,14 +4642,14 @@ void FillInitialEntry(ListScene *self, u32 unk1, u32 unk2, BattleCellPair *out) 
     out->mUnk_02_9 = sInitialEntryFields[index][4];
 }
 
-u32 GetBakuganTableIndex(ListScene *self, u32 unk1, u32 unk2) {
-    if (unk1 == 0x22 && unk2 == 0) {
+u32 GetBakuganTableIndex(ListScene *self, u32 bakuganId, u32 attribute) {
+    if (bakuganId == 0x22 && attribute == 0) {
         return 0x28;
     }
-    return unk1;
+    return bakuganId;
 }
 
-void SortListSceneItems(ListScene *self, u32 unk1) {
+void SortListSceneItems(ListScene *self, u32 byBakuganOrder) {
     u8 s;
     u8 t;
     for (s = 0; s < self->mItemCount - 1; s++) {
@@ -4655,7 +4658,7 @@ void SortListSceneItems(ListScene *self, u32 unk1) {
             u16 b;
             u32 vb;
             u32 va;
-            if (unk1 != 0) {
+            if (byBakuganOrder != 0) {
                 b = self->mItemIds[t];
                 a = self->mItemIds[s];
                 vb = ((const u8 *) sAreaCursorAndBakuganOrder.mOrder)[b];
@@ -4678,11 +4681,11 @@ void SortListSceneItems(ListScene *self, u32 unk1) {
     }
 }
 
-// Cards 1..0xd4 with GetCardNumber < 0x2bc, their data_020d4946 bit set and GetCardInfo(k, 1) == unk1, shuffled.
-void FillPickListWithShuffledCards(ListScene *self, u32 unk1) {
+// Cards 1..0xd4 with GetCardNumber < 0x2bc, their gOwnedCardBits bit set and GetCardInfo(k, 1) == category, shuffled.
+void FillPickListWithShuffledCards(ListScene *self, u32 category) {
     self->mPickCount = 0;
     for (u16 k = 1; k < 0xd5; k++) {
-        if (GetCardNumber(k) < 0x2bc && TestFlagBit(data_020d4946, k) && GetCardInfo(k, 1) == unk1) {
+        if (GetCardNumber(k) < 0x2bc && TestFlagBit(gOwnedCardBits, k) && GetCardInfo(k, 1) == category) {
             self->mPickList[self->mPickCount] = k;
             self->mPickCount++;
         }

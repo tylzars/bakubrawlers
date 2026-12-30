@@ -1,6 +1,6 @@
 #include "Scene/TournamentScene.hpp"
 
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "Game/Random.hpp"
 #include "Game/ScriptPlayer.hpp"
 #include "Game/GameData.hpp"
@@ -141,7 +141,7 @@ static const WindowItemRecord sWindowItems[3] = {
     {2, WINDOW_ITEM_CURSOR_SKIP, 120, 18, 78, 20, 0, {-1, -1, -1, -1}, 0, 0},
 };
 
-extern const u8 data_020d441a[];
+extern const u8 gPlayerName[];
 
  // text shown in the lower box
 
@@ -263,7 +263,7 @@ void TournamentScene::Update() {
             if (--mTimer != 0) {
                 break;
             }
-            mEvent->SetupBattle(gSaveData[0].mUnk_42, gSaveData[0].mUnk_43);
+            mEvent->SetupBattle(gSaveData[0].mStoryStage, gSaveData[0].mStoryStep);
             if (mEvent->GetSaveRequest()) {
                 mState = 5;
                 break;
@@ -277,7 +277,7 @@ void TournamentScene::Update() {
                 mState++;
             } else {
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
-                if (gSaveData[0].mUnk_42 == 10) {
+                if (gSaveData[0].mStoryStage == 10) {
                     if (mEvent != NULL) {
                         mEvent->RequestFinish();
                         mEvent = NULL;
@@ -298,7 +298,7 @@ void TournamentScene::Update() {
             if (!mEvent->IsRunning()) {
                 mChannelStartPending = 1;
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
-                if (gSaveData[0].mUnk_42 == 10) {
+                if (gSaveData[0].mStoryStage == 10) {
                     if (mEvent != NULL) {
                         mEvent->RequestFinish();
                         mEvent = NULL;
@@ -445,7 +445,7 @@ void TournamentScene::Update() {
             mState++;
             break;
         case 16:
-            if (mEvent->func_0206f9b4("mes_Im_button", 0x15, 0, 6, 10, 4, 0)) {
+            if (mEvent->StartCharacterMessage("mes_Im_button", 0x15, 0, 6, 10, 4, 0)) {
                 SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
                 mState++;
             }
@@ -729,9 +729,9 @@ void TournamentScene::Update() {
             if (SpriteManager::Get().IsFading()) {
                 break;
             }
-            gSaveData[0].mUnk_42 = sModeTables[1][mMode];
-            gSaveData[0].mUnk_43 = 0;
-            gSaveData[0].mUnk_25 = MATH_Rand32(&gRandom, 5);
+            gSaveData[0].mStoryStage = sModeTables[1][mMode];
+            gSaveData[0].mStoryStep = 0;
+            gSaveData[0].mRematchOpponentSet = MATH_Rand32(&gRandom, 5);
             mSelection = 0;
             mLoadMenuVisible = 0;
             mLoadModeMenuVisible = 0;
@@ -769,8 +769,8 @@ void TournamentScene::Update() {
             if (SpriteManager::Get().IsFading()) {
                 break;
             }
-            gSaveData[0].mUnk_42 = 10;
-            gSaveData[0].mUnk_43 = 0;
+            gSaveData[0].mStoryStage = 10;
+            gSaveData[0].mStoryStep = 0;
             mLoadMenuVisible = 0;
             mMainScreenVisible = 0;
             mCellsBVisible = 0;
@@ -790,7 +790,7 @@ void TournamentScene::Update() {
                     int slot;
                     s8 pos;
                     slot = GetBakuganEntryIndex(gSaveData, 0, 0x25, id);
-                    func_020231c0(gSaveData, slot, 0x29e);
+                    SetBakuganPower(gSaveData, slot, 0x29e);
                     idx = GetBakuganEntryIndex(gSaveData, 0, 0x24, id);
                     for (i = 0, pos = -1; i < 3; i++) {
                         if (idx == gSaveData[0].mSlotEntryIndices[i]) {
@@ -805,14 +805,14 @@ void TournamentScene::Update() {
                         } while (pos >= 1);
                     }
                     SetSlotEntryIndex(gSaveData, 0, 0, slot);
-                    data_020d4478[slot].mLevel = 2;
+                    gBakuganEntries[slot].mLevel = 2;
                     BakuganEntry *entry = GetBakuganEntry(gSaveData, 0x25, id);
                     entry->mShotSpeedAdjustIndex = 3;
                     entry->mShootCurveIndex = 2;
                     entry->mPushTableIndex = 3;
                     entry->mRestLimitIndex = 1;
                     entry->mUnk_12 = 2;
-                    data_020d4850[GetBakuganEntryIndex(gSaveData, 0, 0x24, (u8) gSaveData[0].mAttribute)] = 0;
+                    gBakuganPowerTens[GetBakuganEntryIndex(gSaveData, 0, 0x24, (u8) gSaveData[0].mAttribute)] = 0;
                 }
                 RequestScene(SCENE_BATTLE_PLAYER_LIST);
                 mFinished = TRUE;
@@ -902,7 +902,7 @@ void TournamentScene::LoadMainGraphics(BOOL a, BOOL b) {
     }
     u8 idx;
     int count = sCounts[mMode];
-    int x = gSaveData[0].mUnk_43;
+    int x = gSaveData[0].mStoryStep;
     idx = x * count;
     if (x >= sTotals[mMode] / count - 1) {
         x = 6;
@@ -1023,7 +1023,7 @@ void TournamentScene::LoadMenu() {
     LoadSubScreenText("/font/mes_tornament.mes", 1);
     delete mMessageWindow;
     mMessageWindow = new MessageWindow("mes_tornament", 1, 0x9000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(5, 0, 1);
     LoadMainScreenText("/font/mes_Im_button.mes");
@@ -1055,7 +1055,7 @@ void TournamentScene::LoadModeMenu() {
     LoadSubScreenText("/font/mes_town_info.mes", 2);
     delete mMessageWindow;
     mMessageWindow = new MessageWindow("mes_tornament", 1, 0x9000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(7, 0, 1);
     LoadMainScreenText("/font/mes_T_clear.mes");
@@ -1147,7 +1147,7 @@ void TournamentScene::Draw() {
     }
     if (mMainScreenVisible != 0) {
         s16 off = mUnk_a2;
-        u8 idx = gSaveData[0].mUnk_43 * sCounts[mMode];
+        u8 idx = gSaveData[0].mStoryStep * sCounts[mMode];
         for (u8 i = 0; i < 3; i++) {
             if (i == 2) {
                 off = 0;
@@ -1509,8 +1509,8 @@ void TournamentScene::PrintMainScreenText(u32 index) {
     height2 = 0;
     width2 = 0;
     TextManager::Get().mUse4bppFont = 1;
-    TextManager::Get().Print(data_020d441a, 0x18, mTextBuffers[3], 0x18, 2, &height2, &width2, 0, 0, 2, 0x21, 0, 0, 0,
-                             0, 1, 1);
+    TextManager::Get().Print(gPlayerName, 0x18, mTextBuffers[3], 0x18, 2, &height2, &width2, 0, 0, 2, 0x21, 0, 0, 0, 0,
+                             1, 1);
     TextManager::Get().mUse4bppFont = 0;
     QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x1f000, mTextBuffers[3], mTextBufferSizes[3],
                 0);
@@ -1542,7 +1542,7 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
             break;
         case 2: {
             u8 mode = mMode;
-            u8 idx = gSaveData[0].mUnk_43 * sCounts[mode];
+            u8 idx = gSaveData[0].mStoryStep * sCounts[mode];
             mMoveDistanceX = sTournamentMoveTargets[mode].x - (mUnk_a0 + sTournamentCharacterPos[mode][idx].x);
             mMoveDistanceY = sTournamentMoveTargets[mMode].y - sTournamentCharacterPos[mMode][idx].y;
             mMoveFrames = 0;
@@ -1607,11 +1607,11 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
         case 10:
             if (!mEvent->IsRunning()) {
                 u8 mode = mMode;
-                u8 idx = gSaveData[0].mUnk_43 * sCounts[mode];
+                u8 idx = gSaveData[0].mStoryStep * sCounts[mode];
                 u32 pick = MATH_Rand32(&gRandom, 3);
                 u8 id = mCharacterIds[mUnk_c1 + idx];
-                if (mEvent->func_0206f9b4("mes_tm_battle", id, data_ov002_02220a54[0][id],
-                                          data_ov002_02220a6c[id][pick], 2, 3, 0)) {
+                if (mEvent->StartCharacterMessage("mes_tm_battle", id, data_ov002_02220a54[0][id],
+                                                  data_ov002_02220a6c[id][pick], 2, 3, 0)) {
                     SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
                     mBattleStep++;
                 }
@@ -1656,7 +1656,7 @@ void TournamentScene::func_ov002_0221e8f0() {
 }
 
 void TournamentScene::func_ov002_0221e984() {
-    switch (gSaveData[0].mUnk_42) {
+    switch (gSaveData[0].mStoryStage) {
         case 1:
             mMode = 0;
             break;
@@ -1687,11 +1687,11 @@ void TournamentScene::func_ov002_0221e984() {
     u8 c = 1;
     if (mMode == 1) {
         c = 2;
-        mUnk_cb = mEvent->func_02067120(gSaveData[0].mUnk_42, gSaveData[0].mUnk_43, 1, 0);
+        mUnk_cb = mEvent->GetStoryOpponent(gSaveData[0].mStoryStage, gSaveData[0].mStoryStep, 1, 0);
     }
     u8 i = 0;
     do {
-        mCharacterIds[i] = mEvent->func_02067120(gSaveData[0].mUnk_42, a, (u8) (b + c), 0);
+        mCharacterIds[i] = mEvent->GetStoryOpponent(gSaveData[0].mStoryStage, a, (u8) (b + c), 0);
         b++;
         if (b >= sCounts[mMode]) {
             a++;

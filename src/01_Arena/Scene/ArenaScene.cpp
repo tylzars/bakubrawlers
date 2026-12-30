@@ -12,7 +12,7 @@
 #include "System/FileSystem.hpp"
 #include "UI/MessageWindow.hpp"
 #include "UI/SelectWindow.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "Graphics/AntennaIndicator.hpp"
 #include <nitro/gx.h>
 #include <nitro/mi.h>
@@ -32,7 +32,7 @@ struct ScanSnapshotEntry {
 };
 extern ScanSnapshotEntry data_020c3938[];
 extern u8 data_020d43eb[];
-extern u8 data_020d441a[];
+extern u8 gPlayerName[];
 extern "C" void MIi_CpuCopy16(const void *src, void *dest, u32 size);
 extern "C" void MI_CpuCopy8(const void *src, void *dest, u32 size);
 void RefreshLocalSlot(GameData *data);
@@ -242,7 +242,7 @@ void ArenaScene::Update() {
         SetSubMenuMode(2);
     } else if (mode > 1) {
         if (mState < 0xc) {
-            MIi_CpuCopy16(data_020d441a, (u8 *) &gSendMessage + 4, 0x18);
+            MIi_CpuCopy16(gPlayerName, (u8 *) &gSendMessage + 4, 0x18);
             gSendMessage.mUnk_1f = 0;
         }
     }
@@ -556,7 +556,7 @@ void ArenaScene::Update() {
                 }
                 mState++;
             }
-            MIi_CpuCopy16(data_020d441a, (u8 *) &gSendMessage + 4, 0x18);
+            MIi_CpuCopy16(gPlayerName, (u8 *) &gSendMessage + 4, 0x18);
             break;
         case 13:
             MI_CpuCopy8(data_020d43eb, (u8 *) &gSendMessage + 4, 4);
@@ -705,7 +705,7 @@ void ArenaScene::LoadGraphics() {
         delete mMessageWindow;
     }
     mMessageWindow = new MessageWindow("mes_BattleArenaMenu", 1, 0x2000);
-    mMessageWindow->func_02065bd4(0x14, 4, 1);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 1);
     mMessageWindow->SetWidth(0xd8);
 }
 

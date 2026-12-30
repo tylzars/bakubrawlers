@@ -15,7 +15,7 @@
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/Display.hpp"
 #include "System/FileSystem.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "UI/SelectWindow.hpp"
 #include "Graphics/AntennaIndicator.hpp"
 #include "Battle/BattleCharaAct.hpp"
@@ -24,7 +24,7 @@
 #include "Battle/Confront03.hpp"
 #include "Battle/ConfrontBg04.hpp"
 #include "Battle/ConfrontBg05.hpp"
-#include "Game/UnkStruct_020d48f0.hpp"
+#include "Game/SaveRankData.hpp"
 #include "UI/StorytalkWindow.hpp"
 #include "Graphics/Camera.hpp"
 #include "Game/Random.hpp"
@@ -80,7 +80,7 @@ u32 GetTexVariant(u32 a, u32 b);
 void RemoveMarker(BattlePlayerList *list, u8 index);
 u8 PickUnflaggedSlot6c(BattlePlayer *player, u8 mask, s16 x, s16 y);
 
-BattleConfrontCard::BattleConfrontCard(u32 unk) : SceneBase(0x3e8, 0) {
+BattleConfrontCard::BattleConfrontCard(u32 battleMode) : SceneBase(0x3e8, 0) {
     mState = 0;
     mStep = 0;
     mShakeSide = 0;
@@ -125,8 +125,8 @@ BattleConfrontCard::BattleConfrontCard(u32 unk) : SceneBase(0x3e8, 0) {
     } while (i < 3);
     MI_CpuClearFast(mCellAnims, 0x14);
     mData = new BattleData();
-    if (unk != -1) {
-        mBattleMode = unk;
+    if (battleMode != -1) {
+        mBattleMode = battleMode;
     } else {
         mBattleMode = GetMarkerBattleMode();
     }
@@ -801,7 +801,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             if (InputManager::Get().IsPressed(1) || TouchManager::Get().mReleased) {
                 gGameData.mBattlePlayers->mStorytalkWindow->NextPage(1);
             }
-            if (gGameData.mBattlePlayers->mStorytalkWindow->func_02087cac()) {
+            if (gGameData.mBattlePlayers->mStorytalkWindow->IsOpen()) {
                 break;
             }
             gGameData.mBattlePlayers->mStorytalkMessageIndex++;
@@ -1306,8 +1306,8 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                                 if ((int) rec->mGauge < 0xfff - add) {
                                     rec->mGauge += add;
                                 }
-                                if (data_020d48f0.mUnk_d4 < 9999) {
-                                    data_020d48f0.mUnk_d4++;
+                                if (gSaveRankData.mUnk_d4 < 9999) {
+                                    gSaveRankData.mUnk_d4++;
                                 }
                             }
                         }
@@ -1731,8 +1731,8 @@ void BattleConfrontCard::DrawEntriesAndCard() {
     } while (i < 6);
 }
 
-void BattleConfrontCard::DrawEntryNumbers(u8 kind, u32 mode, u32 flag) {
-    if (flag == 0) {
+void BattleConfrontCard::DrawEntryNumbers(u8 kind, u32 mode, u32 alternatePalette) {
+    if (alternatePalette == 0) {
         mData->mCellAnims[4]->mPaletteBase = gEntryNumberPaletteBase[0];
         mData->mCellAnims[3]->mPaletteBase = gEntryNumberPaletteBase[0];
     } else {

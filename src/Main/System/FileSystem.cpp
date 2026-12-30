@@ -1,6 +1,6 @@
 #include "System/FileSystem.hpp"
 #include "System/GameSystem.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 
 #include <nitro/mi.h>
 #include <nitro/os.h>

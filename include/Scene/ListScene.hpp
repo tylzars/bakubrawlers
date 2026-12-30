@@ -11,8 +11,8 @@ class SelectWindow;
 struct SelectWindowCursor;
 class BattleCommandList;
 class BattleCommandPage;
-class UnkStruct_02076058;
-class UnkStruct_02071d24;
+class LevelGaugeScene;
+class LevelUpScene;
 
 // Object with a virtual destructor in the second slot (vtable +4).
 class UnkObject_02078e14 {
@@ -25,11 +25,11 @@ public:
 
 // Modes: the ctor's first argument, held in mMode. The three STORE modes load the list_store_b_* sub-screen files,
 // mes_storecomment and take gSaveData[0].mMoney -= mPrice on a purchase:
-// STORE_BAKUGAN lists bakugan ids picked by the data_020d4976 bits (BuildList), prices them with GetPrice, and a
+// STORE_BAKUGAN lists bakugan ids picked by the gUnlockedBakuganBits bits (BuildList), prices them with GetPrice, and a
 //   purchase resets the bakugan's save entry (ResetCursorBakuganEntry);
-// STORE_GAUGE lists the bakugan with a non-zero func_020231f4, prices them with GetEntryPrice (reduced by the share
-//   the entry's mGauge has of (mLevel + 1) * 300) and a purchase opens UnkStruct_02076058(1) with
-//   SetBakugan(.., 1), which sets mRemainingGauge to (mLevel + 1) * 300 - mGauge (UnkStruct_02076058 later moves
+// STORE_GAUGE lists the bakugan with a non-zero GetBakuganPower, prices them with GetEntryPrice (reduced by the share
+//   the entry's mGauge has of (mLevel + 1) * 300) and a purchase opens LevelGaugeScene(1) with
+//   SetBakugan(.., 1), which sets mRemainingGauge to (mLevel + 1) * 300 - mGauge (LevelGaugeScene later moves
 //   it into the entry);
 // STORE_CARD lists card ids (GetCardInfo) and prints card rows (PrintCardNameShort).
 // EDIT (list_edit_b_* / list_edit_u_*, from MyroomScene) and BATTLE_EDIT (select_arena_b_bg_* and the /Game/Deck/ and
@@ -49,7 +49,7 @@ public:
 // (the list window and mMessageWindow run); PRICE_ABOVE_MONEY: set by a store mode when gSaveData[0].mMoney < mPrice;
 // PRICE: prints mMoney, mPrice and mMoney - mPrice, and state 5 takes mMoney -= mPrice; BAKUGAN_NAME / CARD_NAME:
 // print the cursor item's name from mBakuganNameMessages / mCardNameShortMessages and draw its mark / small card
-// (state 5 runs ResetCursorBakuganEntry / sets the card's data_020d4946 bit); READ_SLOTS / PICK_SLOTS: page 0 items
+// (state 5 runs ResetCursorBakuganEntry / sets the card's gOwnedCardBits bit); READ_SLOTS / PICK_SLOTS: page 0 items
 // 0 / 1 of LIST_MODE_EDIT / BATTLE_EDIT, state 5 runs ReadSlots / PickSlots. Left literals: 3, 7, 10, 11, 12 (one mes
 // entry each; what tells them apart is the producer's condition or an unnamed follow-up state) and 5, which no code
 // stores (every switch handles it with BAKUGAN_NAME); `(u8) (mTextKind + 0xf8) <= 1` (READ_SLOTS, PICK_SLOTS) stays a
@@ -135,8 +135,8 @@ public:
     } mGalleryCounts[14]; // filled by RefreshCounts (LIST_MODE_GALLERY); the ctor does not set it
     /* 1da */ PAD(0x1da, 0x1dc);
     /* 1dc */ u32 mPrice;
-    /* 1e0 */ UnkStruct_02076058 *mUnk_1e0;
-    /* 1e4 */ UnkStruct_02071d24 *mUnk_1e4;
+    /* 1e0 */ LevelGaugeScene *mLevelGaugeScene;
+    /* 1e4 */ LevelUpScene *mLevelUpScene;
     /* 1e8 */ UnkObject_02078e14 *mAntenna;
     /* 1ec */ MessageWindow *mMessageWindow;
     /* 1f0 */ u8 mPlayer;
@@ -182,36 +182,37 @@ public:
     u32 GetPrice(u32 unk1, u32 unk2);
     u32 GetEntryPrice(u32 unk1, u32 unk2); // 10000000 when the entry's mLevel >= 9
     void DrawMoneyAmount(u32 unk1, u32 unk2);
-    BOOL IsInSlots(u32 unk1, u32 unk2, u32 unk3); // unk1 != 0: id and attribute in slots 0-2, else id in 3-8
+    BOOL IsInSlots(u32 isBakugan, u32 itemId,
+                   u32 attribute); // isBakugan != 0: id and attribute in slots 0-2, else id in 3-8
     void DrawPagesAndMovingItem();
     void DrawBakuganMark(u8 unk1, u32 unk2, u32 unk3, s16 unk4, s16 unk5);
     void DrawSmallCard(u8 unk1, u8 unk2, u32 unk3, s16 unk4, s16 unk5);
     // Sum over the bakugan slots (only the first while mFirstSlotOnly) of the player's mRecords[i].mUnk_04, or with
-    // mCharacterId 0x15 of func_020231f4 of the slot's id and attribute
-    s32 func_0208644c();
+    // mCharacterId 0x15 of GetBakuganPower of the slot's id and attribute
+    s32 GetSlotPowerTotal();
     u8 GetRatioFrame(u32 unk1);
     void DrawMainScreenText();
     void UpdateListScroll();
-    // nothing in LIST_MODE_STORE_CARD, in EDIT / BATTLE_EDIT from page 4, in GALLERY on page 0 and from page 7; unk3
+    // nothing in LIST_MODE_STORE_CARD, in EDIT / BATTLE_EDIT from page 4, in GALLERY on page 0 and from page 7; area
     // 0-3 picks the VRAM area (4: offset 0)
     void LoadBakuganMark(u32 unk1, u32 unk2, u32 unk3);
-    // nothing in LIST_MODE_STORE_BAKUGAN / STORE_GAUGE, in EDIT / BATTLE_EDIT on pages 1-3 unless unk3 is 1, in
+    // nothing in LIST_MODE_STORE_BAKUGAN / STORE_GAUGE, in EDIT / BATTLE_EDIT on pages 1-3 unless area is 1, in
     // GALLERY below page 7
     void LoadSmallCard(u32 unk1, u32 unk2, u32 unk3);
     void LoadRowGraphics();
     void RefreshCommandList();
     void RefreshCommandPage();
-    // unk1 >= 0 starts that entry; < 0: LIST_MODE_EDIT / BATTLE_EDIT start entry 6, mCursorItem + 7 or mPage + 8, the
-    // other modes do nothing
+    // messageIndex >= 0 starts that entry; < 0: LIST_MODE_EDIT / BATTLE_EDIT start entry 6, mCursorItem + 7 or mPage +
+    // 8, the other modes do nothing
     void SetMessage(s32 unk1);
     void ApplyTargetPage();
     BOOL ShouldApplyTargetPage();
     BOOL IsCommandListOrPageSettingUp();
-    // windows 0 / 1 / 3 also: mButtons[unk2].mEnabled = unk3 != WINDOW_ITEM_CURSOR_SKIP
+    // windows 0 / 1 / 3 also: mButtons[item].mEnabled = flags != WINDOW_ITEM_CURSOR_SKIP
     void SetItemFlags(u32 unk1, u32 unk2, u32 unk3);
     // LIST_MODE_EDIT / BATTLE_EDIT: the nine slot images with area 1; SetupMainScreenForPage loads area 0
     void LoadSlotGraphics();
-    BOOL func_02080b48(u32 unk1, u32 unk2);
+    BOOL IsBakuganListable(u32 unk1, u32 unk2);
     void ReleaseMainScreenGraphics();
     void SetupMainScreenForPage();
     void ClearMainScreenText();
@@ -220,10 +221,12 @@ public:
     void DrawPromptWindowContents();
     void InitMainScreenText();
     void InitAndLoadMainScreen(); // main engine registers, clears main BG / OBJ VRAM, then the files, cells and text
-    u32 func_02086548(u32 unk1, u32 unk2); // sBakuganPriceEntries[GetBakuganTableIndex(unk1, unk2)].mUnk_02 * 10
-    u32 func_02086570(u32 unk1, u32 unk2);
+    u32 GetInitialBakuganPower(
+        u32 bakuganId,
+        u32 attribute); // sBakuganPriceEntries[GetBakuganTableIndex(bakuganId, attribute)].mPowerTens * 10
+    u32 GetInitialBakuganLevel(u32 unk1, u32 unk2);
     void PrintBakuganRow(u32 unk1, u32 unk2, u32 unk3, u32 unk4);
-    void PrintCardNameShort(u32 unk1, u32 unk2); // the whole text of a card row; unk2 = visible row (32 px down)
+    void PrintCardNameShort(u32 cardId, u32 row); // the whole text of a card row; row = visible row (32 px down)
     void SetupPagesAndList();
     void ReadSlots(); // from the player's battle records and slots, or the save with mCharacterId 0x15
     void BuildList(u32 unk1);
@@ -236,7 +239,7 @@ public:
 // Free functions taking the object, defined in ListScene.cpp after the class functions.
 void SetupListTextKind(ListScene *self, u32 mode);
 void ResetCursorBakuganEntry(ListScene *self);
-void func_020843ac(ListScene *self, u32 unk1);
+void SetupSubScreen(ListScene *self, u32 unk1);
 void CopySlotsToFirstPlayer(ListScene *self);
 BOOL ExchangeRecords(ListScene *self);
 BOOL ExchangeSlots(ListScene *self);

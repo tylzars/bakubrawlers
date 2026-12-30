@@ -6,7 +6,7 @@
 #include "Text/TextManager.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include <nitro/os.h>
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 
 struct AntennaLayout {
     /* 00 */ u32 mCharOffset;

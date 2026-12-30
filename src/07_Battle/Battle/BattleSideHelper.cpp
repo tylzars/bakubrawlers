@@ -2,7 +2,7 @@
 #include "Battle/BattleBase.hpp"
 
 #include "Game/Random.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include <nitro/mi.h>
 
 u32 BattleRand32(u32 max);

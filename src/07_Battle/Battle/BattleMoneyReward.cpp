@@ -76,7 +76,7 @@ BattleMoneyReward::BattleMoneyReward() : SceneBase(0x3e8, 0) {
     mTextBuffer = 0;
     mGlyphBuffer = 0;
     MI_CpuClear16(mSparkleFrames, 0xc);
-    switch (gSaveData[0].mUnk_42) {
+    switch (gSaveData[0].mStoryStage) {
         case 1:
             mKind = 0;
             break;

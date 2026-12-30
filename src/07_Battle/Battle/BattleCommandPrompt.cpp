@@ -466,7 +466,7 @@ void BattleCommandPrompt::Update() {
             }
             mCursorAnim->Update();
             mCursorAnim->Draw(1, (s16) (mSlideX + sEntryRects[mCursorPos].x), sEntryRects[mCursorPos].y, 0);
-            mMessageWindow->func_02065bd4((s16) (mSlideX + 0x20), 0x28, 0);
+            mMessageWindow->SetPositionAndPriority((s16) (mSlideX + 0x20), 0x28, 0);
             mMessageWindow->Update();
             {
                 u8 i = 0;
@@ -566,7 +566,7 @@ void InitPromptSubScreen(BattleCommandPrompt *prompt) {
 
 void BattleCommandPrompt::Load() {
     mMessageWindow = new MessageWindow("mes_Command", 1, 0x1f000);
-    mMessageWindow->func_02065bd4(0x20, 0x28, 0);
+    mMessageWindow->SetPositionAndPriority(0x20, 0x28, 0);
     mMessageWindow->SetVram(0x1f000);
     SpriteScreen &screen = SpriteManager::Get().Screen(1);
     screen.SetObjVramMode(3);

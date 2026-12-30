@@ -383,7 +383,7 @@ void BattleOrderSelect::LoadGraphics() {
         i++;
     } while (i < mCount);
     mMessageWindow = new MessageWindow("mes_Command", 1, 0x10000);
-    mMessageWindow->func_02065bd4(0x14, 4, 1);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 1);
     mMessageWindow->SetWidth(0xd8);
     AntennaIndicator *unk = gGameData.mAntenna;
     if (unk) {

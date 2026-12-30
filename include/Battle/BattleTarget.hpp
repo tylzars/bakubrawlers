@@ -100,7 +100,7 @@ public:
     /* 94 */ VecFx32 mPushVector;
     /* a0 */ VecFx32 mBaseVelocity;
     /* ac */ VecFx32 mPushVelocity;
-    /* b8 */ VecFx32 mUnk_b8;
+    /* b8 */ VecFx32 mUnk_b8; // decays each step; only zeroed or reflected, so it stays 0
     /* c4 */ u32 mGravityPerFrame; // 0x1c3 (ctor), 0x29, 0xa4 or 0x1dc - 0x19 by the handler
     // sum of the pushes added since the last IntegrateMotion, folded into mPushVelocity and cleared there; keeps
     // summing while IntegrateMotion is skipped
@@ -214,7 +214,7 @@ public:
     void UpdateCameraPosition(VecFx32 *target);
     void UpdateCamera();
     void UpdateCameraAndDraw();
-    // the record's mUnk_04 + mUnk_06 (nothing for 0), and mCellAnims[0] when the player's mAbilityId != 0
+    // the record's mGp + mGpBonus (nothing for 0), and mCellAnims[0] when the player's mAbilityId != 0
     void DrawRecordTotal(u32 player, u32 record);
     void DrawRoulette();
     BOOL IsFadingToAbility();

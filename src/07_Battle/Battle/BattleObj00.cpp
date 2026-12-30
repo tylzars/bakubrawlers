@@ -457,7 +457,7 @@ void BattleObj00::Update() {
             if (InputManager::Get().IsPressed(1) || TouchManager::Get().mReleased) {
                 gGameData.mBattlePlayers->mStorytalkWindow->NextPage(1);
             }
-            if (gGameData.mBattlePlayers->mStorytalkWindow->func_02087cac()) {
+            if (gGameData.mBattlePlayers->mStorytalkWindow->IsOpen()) {
                 return;
             }
             gGameData.mBattlePlayers->mStorytalkMessageIndex++;

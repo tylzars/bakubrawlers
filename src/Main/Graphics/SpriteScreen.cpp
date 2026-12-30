@@ -1,7 +1,7 @@
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include "System/FileSystem.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 
 #include <nitro/fx.h>
 #include <nitro/gx.h>

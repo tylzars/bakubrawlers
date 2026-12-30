@@ -1,6 +1,6 @@
 #include "Scene/MyroomCharaScene.hpp"
 #include "Game/SaveData.hpp"
-#include "Game/UnkStruct_020d48f0.hpp"
+#include "Game/SaveRankData.hpp"
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/Display.hpp"
 #include "Graphics/SpriteManager.hpp"
@@ -10,14 +10,14 @@
 #include "System/SoundManager.hpp"
 #include "UI/MessageWindow.hpp"
 #include "UI/SelectWindow.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 
 #include <nitro/gx.h>
 #include <nitro/mi.h>
 #include <nitro/os.h>
 #include <stdio.h>
 
-extern u16 data_020d444e[];
+extern u16 gWinsAgainstCharacter[];
 
 // Where each of the seven list lines is drawn, per tab (x, y and the right edge of the value column; the last row is
 // unused).
@@ -366,7 +366,7 @@ void MyroomCharaScene::LoadSubGraphics() {
     ChangeDir("/");
     ChangeDir("/font/");
     mMessageWindow = new MessageWindow("mes_myroom", 1, 0x13000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0x27, 0, 1);
     ChangeDir("/");
@@ -453,7 +453,7 @@ void MyroomCharaScene::DrawCell() {
 }
 
 u8 MyroomCharaScene::func_ov008_02224a4c() {
-    return gSaveData[0].mUnk_5b8;
+    return gSaveData[0].mRankLevel;
 }
 
 void MyroomCharaScene::LoadText() {
@@ -489,7 +489,7 @@ void MyroomCharaScene::PrintValue(u32 line, u32 value, u8 digits, s16 x, s16 suf
     unused = 0;
     switch (mTab) {
         case 1:
-            if (gSaveData[0].mUnk_48 + gSaveData[0].mUnk_4a == 0) {
+            if (gSaveData[0].mWinCount + gSaveData[0].mLossCount == 0) {
                 special = TRUE;
             }
             break;
@@ -540,13 +540,13 @@ void MyroomCharaScene::PrintLine(u32 line, u32 kind) {
     s32 ratio = 0;
     switch (kind) {
         case 0: {
-            PrintValue(line, gSaveData[0].mUnk_48, 4, x, 2);
+            PrintValue(line, gSaveData[0].mWinCount, 4, x, 2);
             x += 0x30;
-            PrintValue(line, gSaveData[0].mUnk_4a, 4, x, 3);
+            PrintValue(line, gSaveData[0].mLossCount, 4, x, 3);
             x += 0x2a;
             value = 0;
-            if (gSaveData[0].mUnk_48 + gSaveData[0].mUnk_4a > 0) {
-                value = gSaveData[0].mUnk_48 * 1000 / (gSaveData[0].mUnk_48 + gSaveData[0].mUnk_4a);
+            if (gSaveData[0].mWinCount + gSaveData[0].mLossCount > 0) {
+                value = gSaveData[0].mWinCount * 1000 / (gSaveData[0].mWinCount + gSaveData[0].mLossCount);
             }
             s32 rest = value % 10;
             if (rest == 0) {
@@ -578,7 +578,7 @@ void MyroomCharaScene::PrintLine(u32 line, u32 kind) {
             break;
         }
         case 4:
-            PrintValue(line, data_020d48f0.mUnk_d4, 4, 0, -1);
+            PrintValue(line, gSaveRankData.mUnk_d4, 4, 0, -1);
             break;
         case 5:
             PrintValue(line, gSaveData[0].mUnk_5c, 4, 0, -1);
@@ -587,13 +587,13 @@ void MyroomCharaScene::PrintLine(u32 line, u32 kind) {
             PrintValue(line, gSaveData[0].mUnk_52, 4, 0, -1);
             break;
         case 7:
-            PrintValue(line, gSaveData[0].mUnk_80, 3, 0, 6);
+            PrintValue(line, gSaveData[0].mBattleWinCount, 3, 0, 6);
             break;
         case 8:
-            PrintValue(line, gSaveData[0].mUnk_84, 3, 0, 6);
+            PrintValue(line, gSaveData[0].mBattleRoyaleWinCount, 3, 0, 6);
             break;
         case 9:
-            PrintValue(line, gSaveData[0].mUnk_82, 3, 0, 6);
+            PrintValue(line, gSaveData[0].mTeamBattleWinCount, 3, 0, 6);
             break;
         case 10: {
             TextManager::Get().mUse4bppFont = 1;
@@ -607,7 +607,7 @@ void MyroomCharaScene::PrintLine(u32 line, u32 kind) {
             text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[line], 0x20, 2, &width, &height, 0, 0,
                        2, 0x21, 0, 0, 0, 0, 1, 1);
             TextManager::Get().mUse4bppFont = 0;
-            PrintValue(line, data_020d444e[mList[mPage * 7 + line]], 3,
+            PrintValue(line, gWinsAgainstCharacter[mList[mPage * 7 + line]], 3,
                        (s16) (sMyroomCharaTextPos[3][line].mRight - sMyroomCharaTextPos[3][line].mX), 6);
             break;
         }
@@ -693,9 +693,9 @@ void MyroomCharaScene::BuildList() {
     s16 max;
     mListCount = 0;
     for (i = 0; i < 0x11; i++) {
-        if (i != 5 && gSaveData[0].mUnk_5e[i] != 0) {
+        if (i != 5 && gSaveData[0].mWinsAgainstCharacter[i] != 0) {
             ids[mListCount] = i;
-            values[mListCount] = gSaveData[0].mUnk_5e[i];
+            values[mListCount] = gSaveData[0].mWinsAgainstCharacter[i];
             mListCount++;
         }
     }

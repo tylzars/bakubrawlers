@@ -41,7 +41,7 @@ const u8 gCardInfo[213][4] = {
 // One 16x16 OAM cell, drawn once per 16 pixels of the window's width.
 static const CellAnimOam sMessageWindowOam = {0, 0x4000, 0};
 
-MessageWindow::MessageWindow(const char *name, u32 unk2, u32 unk3) {
+MessageWindow::MessageWindow(const char *name, u32 screen, u32 vram) {
     mFile = NULL;
     mBuffer = NULL;
     mGlyphs = NULL;
@@ -53,12 +53,12 @@ MessageWindow::MessageWindow(const char *name, u32 unk2, u32 unk3) {
     mTextWidth = 0;
     mTextX = 0;
     mMessage = -1;
-    mUnk_27 = 0;
-    mScreen = unk2;
+    mPriority = 0;
+    mScreen = screen;
     mWidth = 0xc0;
     mTimer = 0;
     mLoopShortText = 0;
-    SetVram(unk3);
+    SetVram(vram);
     LoadMessageFile(name);
     InitText();
 }
@@ -107,13 +107,13 @@ void MessageWindow::ClearBuffer() {
     MI_CpuClear16(mBuffer, mBufferSize);
 }
 
-void MessageWindow::StartMessage(u32 unk1, u32 unk2, u32 unk3) {
-    mMessage = unk1;
-    mLoopShortText = unk2;
+void MessageWindow::StartMessage(u32 message, u32 loopShortText, u32 fromRight) {
+    mMessage = message;
+    mLoopShortText = loopShortText;
     ClearBuffer();
     mUnk_26 = 0;
     mTimer = 0;
-    mTextX = unk3 != 0 ? mWidth : 2;
+    mTextX = fromRight != 0 ? mWidth : 2;
     mTextWidth = mWidth;
 }
 
@@ -154,7 +154,7 @@ void MessageWindow::Update() {
     SpriteScreen &screen = SpriteManager::Get().Screen(mScreen);
     u8 i = 0;
     do {
-        screen.AddOam((void *) &sMessageWindowOam, 1, (s16) (mX + i * 16), (s16) (mY + 1), mUnk_27,
+        screen.AddOam((void *) &sMessageWindowOam, 1, (s16) (mX + i * 16), (s16) (mY + 1), mPriority,
                       (u16) (i + (mVram >> 7)), 0xf, 0);
         i++;
     } while (i < mWidth / 16);
@@ -164,14 +164,14 @@ void MessageWindow::SetVram(u32 vram) {
     mVram = vram;
 }
 
-void MessageWindow::func_02065bd4(u32 unk1, u32 unk2, u32 unk3) {
+void MessageWindow::SetPositionAndPriority(u32 unk1, u32 unk2, u32 unk3) {
     mX = unk1;
     mY = unk2;
-    mUnk_27 = unk3;
+    mPriority = unk3;
 }
 
-void MessageWindow::SetWidth(u32 unk1) {
-    mWidth = (s32) (unk1 >> 4) << 4;
+void MessageWindow::SetWidth(u32 width) {
+    mWidth = (s32) (width >> 4) << 4;
 }
 
 extern const u8 gCardAttributeValues[213][6] = {

@@ -4,7 +4,7 @@
 #include "Graphics/Display.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include "System/FrameUpdate.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 
 #include <nitro/gx.h>
 #include <nitro/mi.h>

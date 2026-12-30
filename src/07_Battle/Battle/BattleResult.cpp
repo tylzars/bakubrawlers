@@ -13,8 +13,8 @@
 #include "UI/MessageWindow.hpp"
 #include "UI/SelectWindow.hpp"
 #include "Game/Ranking.hpp"
-#include "Game/UnkStruct_020d48f0.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/SaveRankData.hpp"
+#include "Game/MainFunctions.hpp"
 #include "Graphics/AntennaIndicator.hpp"
 #include "Graphics/CharacterIcons.hpp"
 #include <nitro/gx.h>
@@ -72,22 +72,22 @@ static const u16 sPrizeTable[2][6][9] = {
 #include "System/FrameTask.hpp"
 #include "Text/TextManager.hpp"
 
-u32 func_020779ec(void *unk);
+u32 IsGaugeScreenDone(void *unk);
 BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
-BOOL func_0202326c(SaveData *d);
+BOOL IsTournamentFinal(SaveData *d);
 s32 UnlockEmblem();
 s32 UnlockEmblem8Or9();
-BOOL func_02086d48();
+BOOL UpdateRankLevel();
 extern u8 data_020d43e5[];
 extern NetMessage gSendMessage;
 
 class Camera;
-class UnkStruct_02076058 {
+class LevelGaugeScene {
 public:
     /* 00 */ PAD(0x00, 0x78);
-    /* 78 */ u8 mUnk_78;
+    /* 78 */ u8 mContinueRequested;
     /* 79 */ PAD(0x79, 0x80);
-    UnkStruct_02076058(u8 unk1);
+    LevelGaugeScene(u8 unk1);
 };
 struct UnkStruct_020c4230 {
     /* 00 */ PAD(0x00, 0x20);
@@ -135,7 +135,7 @@ public:
     void SetupRetryScreen();
     void DrawRetryText();
     void DrawRetryScreen();
-    void DrawResultScreen(); // draws nothing while func_020779ec(mUnk_68) is non-zero
+    void DrawResultScreen(); // draws nothing while IsGaugeScreenDone(mUnk_68) is non-zero
     void LoadResultTextAndAmounts();
     void ComputeAmounts();
     void PrintResultText();
@@ -301,8 +301,8 @@ void BattleResult::Update() {
         case 3:
             if (gGameData.mScriptMode != 0) {
                 if (gGameData.mNextScene == SCENE_TOURNAMENT && gGameData.mUnk_7d == 3) {
-                    if (gSaveData[0].mUnk_4a < 9999) {
-                        gSaveData[0].mUnk_4a++;
+                    if (gSaveData[0].mLossCount < 9999) {
+                        gSaveData[0].mLossCount++;
                     }
                     mState = 8;
                 } else {
@@ -328,20 +328,20 @@ void BattleResult::Update() {
                 }
             }
             if (mUnk_b3 != 0) {
-                if (gSaveData[0].mUnk_48 < 9999) {
-                    gSaveData[0].mUnk_48++;
+                if (gSaveData[0].mWinCount < 9999) {
+                    gSaveData[0].mWinCount++;
                 }
                 if (gGameData.mHasPartners != 0) {
-                    if (gSaveData[0].mUnk_82 < 999) {
-                        gSaveData[0].mUnk_82++;
+                    if (gSaveData[0].mTeamBattleWinCount < 999) {
+                        gSaveData[0].mTeamBattleWinCount++;
                     }
                 } else if (numPlayers >= 4) {
-                    if (gSaveData[0].mUnk_84 < 999) {
-                        gSaveData[0].mUnk_84++;
+                    if (gSaveData[0].mBattleRoyaleWinCount < 999) {
+                        gSaveData[0].mBattleRoyaleWinCount++;
                     }
                 } else {
-                    if (gSaveData[0].mUnk_80 < 999) {
-                        gSaveData[0].mUnk_80++;
+                    if (gSaveData[0].mBattleWinCount < 999) {
+                        gSaveData[0].mBattleWinCount++;
                     }
                 }
                 k = 1;
@@ -349,8 +349,8 @@ void BattleResult::Update() {
                     u8 idx = (me + k) % numPlayers;
                     if (gGameData.mHasPartners == 0 || idx != partner) {
                         u8 f6 = gGameData.mBattlePlayers->mPlayers[idx]->mCharacterId;
-                        if (gSaveData[0].mUnk_5e[f6] < 999) {
-                            gSaveData[0].mUnk_5e[f6]++;
+                        if (gSaveData[0].mWinsAgainstCharacter[f6] < 999) {
+                            gSaveData[0].mWinsAgainstCharacter[f6]++;
                         }
                     }
                     k++;
@@ -372,8 +372,8 @@ void BattleResult::Update() {
                     }
                 }
             } else {
-                if (gSaveData[0].mUnk_4a < 9999) {
-                    gSaveData[0].mUnk_4a++;
+                if (gSaveData[0].mLossCount < 9999) {
+                    gSaveData[0].mLossCount++;
                 }
             }
             InitMainScreen();
@@ -382,7 +382,7 @@ void BattleResult::Update() {
             SpriteManager::Get();
             SpriteManager::sFade[0] = FADE_MODE_TO_ZERO;
             FrameTask::Get().StartChannel(0, 0x11);
-            mUnk_68 = new UnkStruct_02076058(0);
+            mUnk_68 = new LevelGaugeScene(0);
             mContext->mRequest = 0;
             mState++;
             break;
@@ -400,7 +400,7 @@ void BattleResult::Update() {
             break;
         case 7:
             if (mContext->mRequest != 0) {
-                if (func_020779ec(mUnk_68) != 0) {
+                if (IsGaugeScreenDone(mUnk_68) != 0) {
                     mState++;
                 } else {
                     mState = 10;
@@ -421,7 +421,7 @@ void BattleResult::Update() {
             mContext->mRequest = 1;
             if (gGameData.mNextScene != SCENE_ARENA_WINDOW && gGameData.mNextScene != SCENE_PARK) {
                 if (gGameData.mUnk_7d == 2) {
-                    if (func_0202326c(&gSaveData[0])) {
+                    if (IsTournamentFinal(&gSaveData[0])) {
                         new BattleMoneyReward();
                         mContext->mRequest = 0;
                     }
@@ -436,9 +436,9 @@ void BattleResult::Update() {
             break;
         case 12:
             if (gGameData.mNextScene != SCENE_ARENA_WINDOW) {
-                data_020d48f0.mPrevRank = data_020d48f0.mRank;
+                gSaveRankData.mPrevRank = gSaveRankData.mRank;
                 Ranking *p = new Ranking();
-                data_020d48f0.mRank = p->mPlayerRank;
+                gSaveRankData.mRank = p->mPlayerRank;
                 delete p;
             }
             mState++;
@@ -471,7 +471,7 @@ void BattleResult::Update() {
                 mState++;
                 break;
             }
-            func_02086d48();
+            UpdateRankLevel();
             RequestScene(1);
             mFinished = 1;
             break;
@@ -812,7 +812,7 @@ void BattleResult::SetupRetryScreen() {
     screen1b.LoadPalette("union_b_obj_window_ncl.bin", 0x40, 0);
     ChangeDir("/");
     mMessageWindow = new MessageWindow("mes_BattleArenaMenu", 1, 0x4000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(9, 0, 1);
     if (gGameData.mWireless != 0) {
@@ -871,7 +871,7 @@ void BattleResult::DrawRetryScreen() {
 }
 
 void BattleResult::DrawResultScreen() {
-    if (func_020779ec(mUnk_68)) {
+    if (IsGaugeScreenDone(mUnk_68)) {
         return;
     }
     u8 i = 0;
@@ -939,27 +939,27 @@ void BattleResult::LoadResultTextAndAmounts() {
 void BattleResult::ComputeAmounts() {
     if (mUnk_b3 != 0) {
         if (gGameData.mNextScene == SCENE_TOURNAMENT) {
-            switch (gSaveData[0].mUnk_42) {
+            switch (gSaveData[0].mStoryStage) {
                 case 1:
-                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][0][gSaveData[0].mUnk_43] * 100;
+                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][0][gSaveData[0].mStoryStep] * 100;
                     break;
                 case 3:
-                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][1][gSaveData[0].mUnk_43] * 100;
+                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][1][gSaveData[0].mStoryStep] * 100;
                     break;
                 case 6:
-                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][2][gSaveData[0].mUnk_43] * 100;
+                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][2][gSaveData[0].mStoryStep] * 100;
                     break;
                 case 7:
-                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][3][gSaveData[0].mUnk_43] * 100;
+                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][3][gSaveData[0].mStoryStep] * 100;
                     break;
                 case 8:
-                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][4][gSaveData[0].mUnk_43] * 100;
+                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][4][gSaveData[0].mStoryStep] * 100;
                     break;
                 case 9:
-                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][5][gSaveData[0].mUnk_43] * 100;
+                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][5][gSaveData[0].mStoryStep] * 100;
                     break;
                 case 10:
-                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][0][gSaveData[0].mUnk_43] * 100;
+                    mPrizeMoney = sPrizeTable[gSaveData[0].mCreditsDone][0][gSaveData[0].mStoryStep] * 100;
                     break;
             }
         } else {

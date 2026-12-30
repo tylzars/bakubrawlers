@@ -130,7 +130,7 @@ extern u16 gTextManagerLineStarts[];
 
 void StopAsyncLoad();
 
-BattleCommandList::BattleCommandList(u8 a, u8 b, s32 c, u8 d) : SceneBase(0x3e8, 0) {
+BattleCommandList::BattleCommandList(u8 bakuganId, u8 attribute, s32 player, u8 showPlacedForm) : SceneBase(0x3e8, 0) {
     mBakuganMessages = NULL;
     mBakuganDisplayMessages = NULL;
     mBakuganNameMessages = NULL;
@@ -139,11 +139,11 @@ BattleCommandList::BattleCommandList(u8 a, u8 b, s32 c, u8 d) : SceneBase(0x3e8,
     mWindow = NULL;
     mBakuganModel = NULL;
     mCamera = NULL;
-    mBakuganId = a;
-    mNextBakuganId = a;
-    mAttribute = b;
-    mNextAttribute = b;
-    mPlayer = c;
+    mBakuganId = bakuganId;
+    mNextBakuganId = bakuganId;
+    mAttribute = attribute;
+    mNextAttribute = attribute;
+    mPlayer = player;
     mNameWidth = 0;
     mTextPage = 0;
     mLastTextPage = 0;
@@ -156,7 +156,7 @@ BattleCommandList::BattleCommandList(u8 a, u8 b, s32 c, u8 d) : SceneBase(0x3e8,
     mCloseRequested = 0;
     mBakuganHidden = 0;
     mHideBakuganRequested = 0;
-    mUnk_161 = d;
+    mUnk_161 = showPlacedForm;
     mUnk_162 = 0;
     mFourItems = 0;
     mUnk_164 = 0;
@@ -819,7 +819,7 @@ void BattleCommandList::PrintText(u8 index) {
             u16 w = x;
             for (u8 i = 1; i < 0x10; i++) {
                 if (text.mLineStarts[i] == 0) {
-                    text.mLineStarts[i] = text.mUnk_36[i];
+                    text.mLineStarts[i] = text.mPreviousLineStarts[i];
                 }
             }
             mLastTextPage = (w - 0xe) / 0x80;
@@ -867,7 +867,7 @@ void BattleCommandList::PrintText(u8 index) {
             u16 w = x;
             for (u8 i = 1; i < 0x10; i++) {
                 if (text.mLineStarts[i] == 0) {
-                    text.mLineStarts[i] = text.mUnk_36[i];
+                    text.mLineStarts[i] = text.mPreviousLineStarts[i];
                 }
             }
             mLastTextPage = (w - 0xe) / 0x80;

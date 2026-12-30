@@ -23,7 +23,7 @@
 #include "Game/Random.hpp"
 #include "Battle/BattleCpu.hpp"
 #include "Battle/GimmickTypes.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "Graphics/Display.hpp"
 #include <nitro/gx.h>
 #include <nitro/mi.h>
@@ -401,7 +401,7 @@ void BattleShoot::Update() {
             } else {
                 limit = 4;
             }
-            if (!gGameData.mBattlePlayers->mStorytalkWindow->func_02087cac()) {
+            if (!gGameData.mBattlePlayers->mStorytalkWindow->IsOpen()) {
                 gGameData.mBattlePlayers->mStorytalkMessageIndex++;
                 if (gGameData.mBattlePlayers->mStorytalkMessageIndex > limit) {
                     mState = 3;
@@ -829,7 +829,7 @@ void BattleShoot::LoadGraphics() {
     mWindow->mCursor->mSelection = -1;
     mWindow->Update(1);
     mMessageWindow = new MessageWindow("mes_CardName", 1, 0x9000);
-    mMessageWindow->func_02065bd4(0x20, 0xa2, 2);
+    mMessageWindow->SetPositionAndPriority(0x20, 0xa2, 2);
     mMessageWindow->SetWidth(0xe0);
     mMessageWindow->StartMessage(0, 0, 1);
     if (gGameData.mAntenna) {
@@ -1697,7 +1697,7 @@ void BattleShoot::UpdateMessageAndBall() {
         }
         if (mMessageId != 0) {
             mCells[6].mCellAnim->Draw(1, 0x80, mMessageY, 2);
-            mMessageWindow->func_02065bd4(0x20, (s16) (mMessageY + 0x42), 0);
+            mMessageWindow->SetPositionAndPriority(0x20, (s16) (mMessageY + 0x42), 0);
             mMessageWindow->Update();
             mCells[5].mCellAnim->Draw(1, 0x80, mMessageY, 2);
         }

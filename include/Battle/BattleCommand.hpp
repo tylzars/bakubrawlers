@@ -103,14 +103,14 @@ public:
     // polled after CloseMode: TRUE once the close has ended and OpenNextMode has run; the page and the list are then
     // filled from the cursor cell
     BOOL SwitchMode();
-    // StartMessage(1, or 0x20 when list mUnk_292 is 1) for the local turn player (mTurnPlayer == mLocalPlayer), else
-    // 0x33. Other messages are started inline.
+    // StartMessage(1, or 0x20 when list mClaimStatus is 1) for the local turn player (mTurnPlayer == mLocalPlayer),
+    // else 0x33. Other messages are started inline.
     void SetCommandMessage();
     void DrawTurnCount();
     void CloseMode(BOOL flag);
     void PollModeClosed(); // in COMMAND_MODE_CLOSING any non-zero mContext->mRequest ends the close
     void OpenNextMode(u32 flag);
-    void Draw(); // the cell highlights (func_ov007_0223b874) and mCockpitWindow are drawn by the callers
+    void Draw(); // the cell highlights and mCockpitWindow are drawn by the callers
     void func_ov007_0223a734();
     void RefreshCommandPageOrList();
     void func_ov007_0223b874();
@@ -137,7 +137,7 @@ class BattleCommandMap : public SceneBase {
 public:
     /* 0c */ void *mStartCamFile;
     /* 10 */ BattleMapObj *mMapObj;
-    /* 14 */ BakuganModel *mUnk_14;
+    /* 14 */ BakuganModel *mUnk_14; // never allocated in this build
     /* 18 */ void *mUnk_18[12];
     /* 48 */ BattleMapModel *mMarkerModel;
     /* 4c */ BattleMapModel *mCursorModel;
@@ -190,7 +190,7 @@ public:
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Init();
     void FreeStartCamFile();
-    void FreeF00gatModels(); // deletes and clears the four mUnk_50 models
+    void FreeF00gatModels(); // deletes and clears the four mF00gatModels
     void FreeTimedF00gatModel(u32 index);
     void func_ov007_02245894();
     void func_ov007_022458cc();

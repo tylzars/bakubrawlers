@@ -6,7 +6,7 @@
 #include "System/FileSystem.hpp"
 #include "UI/MessageWindow.hpp"
 #include "UI/SelectWindow.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "Game/Ranking.hpp"
 #include <nitro/mi.h>
 #include <nitro/os.h>
@@ -148,7 +148,7 @@ void ParkMenu::LoadGraphics() {
     TextManager::Get().SetColor(1, 0, 0xf);
     mMessageWindow = new MessageWindow("mes_park", 1, 0x1f000);
     mMessageWindow->StartMessage(3, 0, 1);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
 }
 

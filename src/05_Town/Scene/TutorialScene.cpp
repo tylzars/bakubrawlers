@@ -472,21 +472,21 @@ void TutorialScene::Update() {
                 switch (prev) {
                     case 1:
                     case 2: {
-                        gSaveData[0].mUnk_42 = 0;
-                        gSaveData[0].mUnk_43 = 2;
+                        gSaveData[0].mStoryStage = 0;
+                        gSaveData[0].mStoryStep = 2;
                         gGameData.mUnk_7d = 2;
                         u8 id = gSaveData[0].mAttribute;
                         int slot = GetBakuganEntryIndex(gSaveData, 0, 0x24, id);
-                        func_020231c0(gSaveData, slot, 0x1b8);
+                        SetBakuganPower(gSaveData, slot, 0x1b8);
                         SetSlotEntryIndex(gSaveData, 0, 0, slot);
-                        data_020d4478[slot].mLevel = 2;
+                        gBakuganEntries[slot].mLevel = 2;
                         BakuganEntry *entry = GetBakuganEntry(gSaveData, 0x24, id);
                         entry->mShotSpeedAdjustIndex = 2;
                         entry->mShootCurveIndex = 1;
                         entry->mPushTableIndex = 3;
                         entry->mRestLimitIndex = 2;
                         entry->mUnk_12 = 1;
-                        SetFlagBit(data_020d49b0, id);
+                        SetFlagBit(gUnlockedShootBits, id);
                         break;
                     }
                     case 3:
@@ -638,7 +638,7 @@ void TutorialScene::LoadGraphics() {
     ChangeDir("/");
     delete mMessageWindow;
     mMessageWindow = new MessageWindow("mes_Tutorial", 1, 0x4000);
-    mMessageWindow->func_02065bd4(0x14, 4, 2);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 2);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(2, 0, 1);
 }

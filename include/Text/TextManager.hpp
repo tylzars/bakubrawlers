@@ -76,9 +76,9 @@ public:
     /* 18 */ TextString mStrings[3]; // texts for control code 0xff82
     /* 30 */ PAD(0x30, 0x36);
     union {
-        /* 36 */ u16 mUnk_36[17]; // filled as one run from 0x36 (ov002 02220830); [i] is mLineStarts[i - 1]
+        /* 36 */ u16 mPreviousLineStarts[17]; // filled as one run from 0x36 (ov002 02220830); [i] is mLineStarts[i - 1]
         struct {
-            /* 36 */ u16 mUnk_36_0;
+            /* 36 */ u16 mLineStartBefore;
             // text position where each printed line starts; other units reach it as gTextManagerLineStarts
             /* 38 */ u16 mLineStarts[16];
         };

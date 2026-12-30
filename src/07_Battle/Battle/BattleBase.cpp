@@ -11,7 +11,7 @@
 #include "System/InputManager.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include "System/TouchManager.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include "Graphics/AntennaIndicator.hpp"
 #include <nitro/fx.h>
 #include <nitro/gx.h>

@@ -58,8 +58,8 @@ public:
     virtual void Update();
     void Load();
     void CollectCards(const BattlePromptSlot *slot); // then shows the cursor's card on mCommandPage
-    // Then shows the cursor's record on mCommandList; also sets mCommandList->mUnk_161 when a Bakugan id 5 / 6 record
-    // has mStatus 1.
+    // Then shows the cursor's record on mCommandList; also sets mCommandList->mShowPlacedForm when a Bakugan id 5 / 6
+    // record has mStatus 1.
     void CollectRecords();
 };
 

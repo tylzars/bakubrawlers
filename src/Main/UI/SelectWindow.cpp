@@ -8,7 +8,7 @@ struct WindowCellAnims {
     u8 mAnims[3];
 };
 
-SelectWindow::SelectWindow(u32 itemCount, const WindowItemRecord *items, s32 unk3) {
+SelectWindow::SelectWindow(u32 itemCount, const WindowItemRecord *items, s32 selection) {
     mCellCount = 0;
     mState = 0;
     mSlideStep = 0;
@@ -19,7 +19,7 @@ SelectWindow::SelectWindow(u32 itemCount, const WindowItemRecord *items, s32 unk
     mDisabledButtonsSelectable = 0;
     mResult = 0;
     mItemTouched = 0;
-    mCursor = new SelectWindowCursor(itemCount, items, unk3);
+    mCursor = new SelectWindowCursor(itemCount, items, selection);
     u8 i = 0;
     WindowItem *item = mCursor->mItems;
     do {
@@ -76,7 +76,7 @@ BOOL SelectWindow::Update(BOOL input) {
                     }
                     mCellAnims[newId]->SetAnimation(mButtons[newId].mResultAnimIndex);
                     if (oldId != -1 && newId != oldId) {
-                        mCellAnims[oldId]->SetAnimation(mButtons[oldId].mUnk_08);
+                        mCellAnims[oldId]->SetAnimation(mButtons[oldId].mIdleAnimIndex);
                     }
                     mResult = 1;
                     mInputLocked = 1;
@@ -89,7 +89,7 @@ BOOL SelectWindow::Update(BOOL input) {
                     mCellAnims[newId]->SetAnimation(mButtons[newId].mResultAnimIndex);
                     if (oldId != -1 && newId != oldId) {
                         CellAnimation *cell = mCellAnims[oldId];
-                        u8 anim = mButtons[oldId].mUnk_08;
+                        u8 anim = mButtons[oldId].mIdleAnimIndex;
                         if (anim != cell->mAnimIndex) {
                             cell->SetAnimation(anim);
                         }
@@ -104,7 +104,7 @@ BOOL SelectWindow::Update(BOOL input) {
                     }
                     mCellAnims[newId]->SetAnimation(mButtons[newId].mResultAnimIndex);
                     if (oldId != -1 && newId != oldId && mCursor->HasNeighbor(newSel)) {
-                        mCellAnims[oldId]->SetAnimation(mButtons[oldId].mUnk_08);
+                        mCellAnims[oldId]->SetAnimation(mButtons[oldId].mIdleAnimIndex);
                     }
                     mSavedSelection = oldSel;
                     mResult = 3;
@@ -115,13 +115,13 @@ BOOL SelectWindow::Update(BOOL input) {
                     if (newPrev != oldPrev) {
                         if (newPrevId != -1 && items[newPrev].mTouchKind == 3) {
                             CellAnimation *cell = mCellAnims[newPrevId];
-                            u8 anim = mButtons[newPrevId].mUnk_0a;
+                            u8 anim = mButtons[newPrevId].mHeldAnimIndex;
                             if (anim != cell->mAnimIndex) {
                                 cell->SetAnimation(anim);
                             }
                         }
                         if (oldPrevId != -1 && newPrevId != oldPrevId && oldPrev != newSel) {
-                            mCellAnims[oldPrevId]->SetAnimation(mButtons[oldPrevId].mUnk_08);
+                            mCellAnims[oldPrevId]->SetAnimation(mButtons[oldPrevId].mIdleAnimIndex);
                         }
                     }
                     break;
@@ -130,25 +130,25 @@ BOOL SelectWindow::Update(BOOL input) {
                     if (newSel != oldSel) {
                         if (newId != -1) {
                             CellAnimation *cell = mCellAnims[newId];
-                            u8 anim = mButtons[newId].mUnk_0a;
+                            u8 anim = mButtons[newId].mHeldAnimIndex;
                             if (anim != cell->mAnimIndex) {
                                 cell->SetAnimation(anim);
                             }
                         }
                         if (oldId != -1 && newId != oldId) {
-                            mCellAnims[oldId]->SetAnimation(mButtons[oldId].mUnk_08);
+                            mCellAnims[oldId]->SetAnimation(mButtons[oldId].mIdleAnimIndex);
                         }
                     }
                     if (newPrev != oldPrev) {
                         if (newPrevId != -1) {
                             CellAnimation *cell = mCellAnims[newPrevId];
-                            u8 anim = mButtons[newPrevId].mUnk_0a;
+                            u8 anim = mButtons[newPrevId].mHeldAnimIndex;
                             if (anim != cell->mAnimIndex) {
                                 cell->SetAnimation(anim);
                             }
                         }
                         if (oldPrevId != -1 && newPrevId != oldPrevId && oldPrev != newSel) {
-                            mCellAnims[oldPrevId]->SetAnimation(mButtons[oldPrevId].mUnk_08);
+                            mCellAnims[oldPrevId]->SetAnimation(mButtons[oldPrevId].mIdleAnimIndex);
                         }
                     }
                     break;
@@ -157,32 +157,32 @@ BOOL SelectWindow::Update(BOOL input) {
                     if (newSel != oldSel) {
                         if (newId != -1) {
                             CellAnimation *cell = mCellAnims[newId];
-                            u8 anim = mButtons[newId].mUnk_0a;
+                            u8 anim = mButtons[newId].mHeldAnimIndex;
                             if (anim != cell->mAnimIndex) {
                                 cell->SetAnimation(anim);
                             }
                         }
                         if (oldId != -1 && newId != oldId) {
-                            mCellAnims[oldId]->SetAnimation(mButtons[oldId].mUnk_08);
+                            mCellAnims[oldId]->SetAnimation(mButtons[oldId].mIdleAnimIndex);
                         }
                     }
                     if (newPrev != oldPrev) {
                         if (newPrevId != -1) {
                             CellAnimation *cell = mCellAnims[newPrevId];
-                            u8 anim = mButtons[newPrevId].mUnk_0a;
+                            u8 anim = mButtons[newPrevId].mHeldAnimIndex;
                             if (anim != cell->mAnimIndex) {
                                 cell->SetAnimation(anim);
                             }
                         }
                         if (oldPrevId != -1 && newPrevId != oldPrevId && oldPrev != newSel) {
-                            mCellAnims[oldPrevId]->SetAnimation(mButtons[oldPrevId].mUnk_08);
+                            mCellAnims[oldPrevId]->SetAnimation(mButtons[oldPrevId].mIdleAnimIndex);
                         }
                     }
                     break;
                 case 7:
                     mItemTouched = 0;
                     if (newPrev != oldPrev && oldPrevId != -1 && newPrevId != oldPrevId && oldPrev != newSel) {
-                        mCellAnims[oldPrevId]->SetAnimation(mButtons[oldPrevId].mUnk_08);
+                        mCellAnims[oldPrevId]->SetAnimation(mButtons[oldPrevId].mIdleAnimIndex);
                     }
                     break;
             }
@@ -215,7 +215,7 @@ BOOL SelectWindow::Update(BOOL input) {
             SelectWindowCursor *c = mCursor;
             if (mSlideStep == 2) {
                 if (c->mSelection != -1) {
-                    mCellAnims[GetSelectedId()]->SetAnimation(mButtons[GetSelectedId()].mUnk_08);
+                    mCellAnims[GetSelectedId()]->SetAnimation(mButtons[GetSelectedId()].mIdleAnimIndex);
                 }
             } else if (mSlideStep == 0) {
                 mSlideInRequested = 0;
@@ -232,7 +232,7 @@ BOOL SelectWindow::Update(BOOL input) {
             if (mSavedSelection != mCursor->mSelection) {
                 int id = GetSelectedId();
                 if (id != -1) {
-                    mCellAnims[GetSelectedId()]->SetAnimation(mButtons[GetSelectedId()].mUnk_08);
+                    mCellAnims[GetSelectedId()]->SetAnimation(mButtons[GetSelectedId()].mIdleAnimIndex);
                 }
             }
             mCursor->mSelection = mSavedSelection;
@@ -261,9 +261,9 @@ void SelectWindow::SetCells(u32 count, const WindowCellRecord *cells) {
         }
         WindowButton *button = &mButtons[mCellCount];
         i++;
-        button->mUnk_00 = cell->mUnk_10;
+        button->mPriority = cell->mPriority;
         button->mEnabled = cell->mEnabled;
-        *(WindowCellAnims *) &button->mUnk_08 = *(const WindowCellAnims *) cell->mAnimIndices;
+        *(WindowCellAnims *) &button->mIdleAnimIndex = *(const WindowCellAnims *) cell->mAnimIndices;
         mCellCount++;
     } while (i < count);
 }
@@ -291,7 +291,7 @@ void SelectWindow::Draw() {
         if (mButtons[i].mEnabled != 0) {
             if (mCellAnims[i] != NULL) {
                 mCellAnims[i]->Update();
-                mCellAnims[i]->Draw(1, mCellPos[i].x, mCellPos[i].y, mButtons[i].mUnk_00);
+                mCellAnims[i]->Draw(1, mCellPos[i].x, mCellPos[i].y, mButtons[i].mPriority);
             }
         } else if (mDisabledButtonsSelectable != 0 && mCellAnims[i] != NULL) {
             mCellAnims[i]->Update();
@@ -600,14 +600,14 @@ void SelectWindow::Reset(int selection) {
     mItemTouched = 0;
 }
 
-void SelectWindow::SetResultItem(u32 unk1, u32 unk2) {
+void SelectWindow::SetResultItem(u32 item, u32 resultValue) {
     s8 oldId = GetSelectedId();
-    mCursor->mSelection = unk1;
+    mCursor->mSelection = item;
     s8 sel = mCursor->mSelection;
-    mCellAnims[unk1]->SetAnimation(mButtons[unk1].mResultAnimIndex);
-    if (oldId != -1 && unk1 != oldId && mCursor->HasNeighbor(sel)) {
-        mCellAnims[oldId]->SetAnimation(mButtons[oldId].mUnk_08);
+    mCellAnims[item]->SetAnimation(mButtons[item].mResultAnimIndex);
+    if (oldId != -1 && item != oldId && mCursor->HasNeighbor(sel)) {
+        mCellAnims[oldId]->SetAnimation(mButtons[oldId].mIdleAnimIndex);
     }
-    mResult = unk2;
+    mResult = resultValue;
     mState = 2;
 }

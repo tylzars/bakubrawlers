@@ -232,7 +232,7 @@ void AttrSelScene::LoadGraphics() {
     screen1.LoadPalette("union_b_obj_cockpit_ncl.bin", 0x180, 0);
     ChangeDir("/");
     mMessageWindow = new MessageWindow("mes_chara_edit", 1, 0x1f000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0, 0, 1);
     mSelectWindow = new SelectWindow(1, sAttrSelCockpitItems, -1);

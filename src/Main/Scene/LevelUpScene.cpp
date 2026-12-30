@@ -1,4 +1,4 @@
-#include "Unknown/UnkStruct_02071d24.hpp"
+#include "Scene/LevelUpScene.hpp"
 
 #include "Battle/BattleCommandList.hpp"
 #include "Game/SaveData.hpp"
@@ -18,7 +18,7 @@
 #include "System/InputManager.hpp"
 #include "System/SoundManager.hpp"
 
-static const u8 data_020a2e3c[12] = {0, 10, 10, 20, 20, 30, 30, 40, 40, 50, 0, 0};
+static const u8 sLevelPowerGains[12] = {0, 10, 10, 20, 20, 30, 30, 40, 40, 50, 0, 0};
 
 static const WindowItemRecord sResultWindowItems[7] = {
     {0, WINDOW_ITEM_NO_SLIDE_OUT, 76, 48, 160, 20, 0, {4, 1, -1, -1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
@@ -45,7 +45,7 @@ static const WindowCellRecord sResultWindowCells[7] = {
 extern "C" void DC_FlushRange(void *buffer, u32 size);
 void InitDisplay();
 
-UnkStruct_02071d24::UnkStruct_02071d24(u32 unk1) : SceneBase(2, 0) {
+LevelUpScene::LevelUpScene(u32 unk1) : SceneBase(2, 0) {
     mBakuganNameMessages = NULL;
     mResultMessages = NULL;
     mMessageWindow = NULL;
@@ -57,7 +57,7 @@ UnkStruct_02071d24::UnkStruct_02071d24(u32 unk1) : SceneBase(2, 0) {
     mSelectedId = 0;
     mWindowResult = 0;
     mTimer = 0;
-    mUnk_52 = 0;
+    mInputBlockTimer = 0;
     mTextKind = 0;
     mPendingPlanes = -1;
     mBakuganSubCellAnim = NULL;
@@ -67,13 +67,13 @@ UnkStruct_02071d24::UnkStruct_02071d24(u32 unk1) : SceneBase(2, 0) {
     mGlyphCount = 0;
     MI_CpuClear8(mBakuganIds, 6);
     MI_CpuClear8(mAttributes, 6);
-    MI_CpuClear8(mUnk_64, 6);
+    MI_CpuClear8(mRemainingPicks, 6);
     for (u8 i = 0; i < 6; i++) {
         mSaveEntries[i] = NULL;
     }
 }
 
-UnkStruct_02071d24::~UnkStruct_02071d24() {
+LevelUpScene::~LevelUpScene() {
     delete mBakuganSubCellAnim;
     delete mWindow;
     if (mBakuganNameMessages != NULL) {
@@ -95,14 +95,14 @@ UnkStruct_02071d24::~UnkStruct_02071d24() {
     }
 }
 
-void UnkStruct_02071d24::Update() {
+void LevelUpScene::Update() {
     switch (mState) {
         case 0:
             InitDisplay();
             LoadGraphics();
             LoadMessages();
             RefreshItems();
-            func_02072c40();
+            ShowIntroMessage();
             mState++;
             break;
         case 1:
@@ -120,23 +120,23 @@ void UnkStruct_02071d24::Update() {
             UpdateWindow();
             break;
         case 3:
-            if (func_02072d20()) {
+            if (ShouldUnlockShoot()) {
                 SoundManager::Get().StartSeqArc(0x34);
-                SetFlagBit(data_020d49b0, mAttributes[mBakuganIndex]);
+                SetFlagBit(gUnlockedShootBits, mAttributes[mBakuganIndex]);
             }
             mState++;
             if (mMode != 2) {
-                func_02072b60();
+                AddLevelUpPower();
             }
             UpdateWindow();
             break;
         case 4: {
             WindowItem *items;
             if (mCommandList->IsCountingUp() != 0) {
-                mUnk_52 = 1;
+                mInputBlockTimer = 1;
             } else {
                 items = mWindow->mCursor->mItems;
-                mUnk_52 = 0;
+                mInputBlockTimer = 0;
                 if (mWindowResult == 3) {
                     if ((u8) mWindow->GetSelectedId() == 6) {
                         if (mTextKind == 1) {
@@ -167,7 +167,7 @@ void UnkStruct_02071d24::Update() {
                             mTextKind = 0;
                             PrintText();
                             mState++;
-                            mUnk_52 = 0x1e;
+                            mInputBlockTimer = 0x1e;
                         }
                     }
                 }
@@ -181,8 +181,8 @@ void UnkStruct_02071d24::Update() {
                 GXS_SetVisiblePlane(plane);
                 mPendingPlanes = -1;
             }
-            mUnk_52--;
-            if (mUnk_52 == 0) {
+            mInputBlockTimer--;
+            if (mInputBlockTimer == 0) {
                 mState++;
             }
             UpdateWindow();
@@ -190,9 +190,9 @@ void UnkStruct_02071d24::Update() {
         }
         case 6:
             if (mCommandList->IsCountingUp() != 0) {
-                mUnk_52 = 1;
+                mInputBlockTimer = 1;
             } else {
-                mUnk_52 = 0;
+                mInputBlockTimer = 0;
                 if (mTimer != 0) {
                     if (InputManager::Get().IsPressed(1) | TouchManager::Get().mPressed) {
                         mTimer = 0;
@@ -200,7 +200,7 @@ void UnkStruct_02071d24::Update() {
                         mTimer--;
                     }
                 } else {
-                    func_020733d4();
+                    UpdateStatPick();
                 }
             }
             UpdateWindow();
@@ -253,7 +253,7 @@ void InitDisplay() {
 
 // Also creates the BattleCommandList for the current entry and passes it the entry's save value
 // (RefreshCommandListValues) when it has a record.
-void UnkStruct_02071d24::LoadGraphics() {
+void LevelUpScene::LoadGraphics() {
     ChangeDir("/Game/Battle/Bg/");
     LoadAndQueueUpload(1, UPLOAD_KIND_BG0_SCR, 0, "result_b_bg_01_nsc.bin", 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_BG0_CHAR, 0, "result_b_bg_01_ncg.bin", 0, 0, 0);
@@ -291,32 +291,32 @@ void UnkStruct_02071d24::LoadGraphics() {
     }
 }
 
-void UnkStruct_02071d24::RefreshCommandListValues() {
-    int value = func_020231f4(gSaveData, 0, mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex]);
+void LevelUpScene::RefreshCommandListValues() {
+    int value = GetBakuganPower(gSaveData, 0, mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex]);
     SetCommandListValues(mCommandList, mAttributes[mBakuganIndex], value, mSaveEntries[mBakuganIndex]);
 }
 
-void UnkStruct_02071d24::func_02072b60() {
+void LevelUpScene::AddLevelUpPower() {
     u16 total = 0;
     BattleCellPair *pair = mSaveEntries[mBakuganIndex];
     u8 i = 0;
     do {
-        total += data_020a2e3c[pair->mUnk_00_0 - i];
+        total += sLevelPowerGains[pair->mUnk_00_0 - i];
         i++;
-    } while (i < mUnk_64[mBakuganIndex]);
+    } while (i < mRemainingPicks[mBakuganIndex]);
     int current = GetBakuganEntryIndex(gSaveData, 0, mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex]);
-    u16 base = func_020231f4(gSaveData, 0, mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex]);
+    u16 base = GetBakuganPower(gSaveData, 0, mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex]);
     if (base + total > 0x3de) {
         total = 0x3de - base;
     }
     base += total;
     mCommandList->StartCountUp(total);
-    func_020231c0(gSaveData, current, base);
+    SetBakuganPower(gSaveData, current, base);
 }
 
-void UnkStruct_02071d24::func_02072c40() {
+void LevelUpScene::ShowIntroMessage() {
     WindowItem *items = mWindow->mCursor->mItems;
-    if (func_02072d20()) {
+    if (ShouldUnlockShoot()) {
         mTextKind = 1;
     } else {
         mTextKind = 2;
@@ -343,7 +343,7 @@ void UnkStruct_02071d24::func_02072c40() {
     PrintText();
 }
 
-BOOL UnkStruct_02071d24::func_02072d20() {
+BOOL LevelUpScene::ShouldUnlockShoot() {
     u8 index = mBakuganIndex;
     BattleCellPair *pair = mSaveEntries[index];
     if (pair == NULL) {
@@ -351,7 +351,7 @@ BOOL UnkStruct_02071d24::func_02072d20() {
     }
     s32 count = pair->mUnk_00_0;
     if (count >= 2) {
-        if (count - mUnk_64[index] < 2) {
+        if (count - mRemainingPicks[index] < 2) {
             return TRUE;
         }
     }
@@ -363,7 +363,7 @@ BOOL UnkStruct_02071d24::func_02072d20() {
     return FALSE;
 }
 
-BOOL UnkStruct_02071d24::func_02072d84() {
+BOOL LevelUpScene::AreAllStatsMaxed() {
     BattleCellPair *pair = mSaveEntries[mBakuganIndex];
     if ((s32) pair->mUnk_02_0 < 4) {
         return FALSE;
@@ -380,7 +380,7 @@ BOOL UnkStruct_02071d24::func_02072d84() {
     return (s32) pair->mUnk_02_9 >= 4;
 }
 
-void UnkStruct_02071d24::Draw() {
+void LevelUpScene::Draw() {
     if (mSaveEntries[mBakuganIndex] == NULL) {
         return;
     }
@@ -394,7 +394,7 @@ void UnkStruct_02071d24::Draw() {
     DrawText();
 }
 
-void UnkStruct_02071d24::UpdateWindow() {
+void LevelUpScene::UpdateWindow() {
     if (mSaveEntries[mBakuganIndex] == NULL) {
         return;
     }
@@ -404,11 +404,11 @@ void UnkStruct_02071d24::UpdateWindow() {
     }
     if (mWindow != NULL) {
         BOOL enabled = TRUE;
-        if ((func_02072d84() && (InputManager::Get().IsDown(KEY_UP) | InputManager::Get().IsDown(KEY_DOWN))) ||
+        if ((AreAllStatsMaxed() && (InputManager::Get().IsDown(KEY_UP) | InputManager::Get().IsDown(KEY_DOWN))) ||
             mTimer != 0) {
             enabled = FALSE;
         }
-        if (mUnk_52 != 0) {
+        if (mInputBlockTimer != 0) {
             enabled = FALSE;
         }
         if (mState != 6 && mState != 4) {
@@ -430,7 +430,7 @@ void UnkStruct_02071d24::UpdateWindow() {
     DrawText();
 }
 
-void UnkStruct_02071d24::RefreshItems() {
+void LevelUpScene::RefreshItems() {
     if (mSaveEntries[mBakuganIndex] == NULL) {
         return;
     }
@@ -500,16 +500,16 @@ void UnkStruct_02071d24::RefreshItems() {
     }
 }
 
-void UnkStruct_02071d24::func_020733d4() {
+void LevelUpScene::UpdateStatPick() {
     u8 index = mBakuganIndex;
-    if (mUnk_64[index] == 0) {
+    if (mRemainingPicks[index] == 0) {
         u8 next;
         next = mBakuganIndex = index + 1;
         if (next >= 6) {
             mState++;
             return;
         }
-        if (mUnk_64[next] != 0) {
+        if (mRemainingPicks[next] != 0) {
             if (mCommandList != NULL) {
                 SetCommandListBakugan(mCommandList, mBakuganIds[next], mAttributes[next], -1);
             }
@@ -517,7 +517,7 @@ void UnkStruct_02071d24::func_020733d4() {
             mBakuganSubCellAnim->mFrameIndex = mAttributes[mBakuganIndex];
             RefreshCommandListValues();
             RefreshItems();
-            func_02072c40();
+            ShowIntroMessage();
             mState = 3;
         } else {
             mState++;
@@ -528,7 +528,7 @@ void UnkStruct_02071d24::func_020733d4() {
     if (mWindow == NULL || mSaveEntries[index] == NULL) {
         return;
     }
-    if (func_02072d84()) {
+    if (AreAllStatsMaxed()) {
         if (InputManager::Get().IsPressed(1) | TouchManager::Get().mPressed) {
             mWindowResult = 3;
         }
@@ -566,18 +566,18 @@ void UnkStruct_02071d24::func_020733d4() {
             break;
     }
     RefreshCommandListValues();
-    if (mUnk_64[mBakuganIndex] == 0) {
+    if (mRemainingPicks[mBakuganIndex] == 0) {
         return;
     }
-    mUnk_64[mBakuganIndex]--;
+    mRemainingPicks[mBakuganIndex]--;
     mTimer = 0x78;
-    if (mUnk_64[mBakuganIndex] == 0) {
+    if (mRemainingPicks[mBakuganIndex] == 0) {
         return;
     }
     RefreshItems();
 }
 
-void UnkStruct_02071d24::LoadMessages() {
+void LevelUpScene::LoadMessages() {
     SpriteManager::Get().Screen(1).SetObjVramMode(3);
     ChangeDir("/font/");
     mBakuganNameMessages = (MessageFile *) LoadFile("mes_BakuganName.mes", 0, 0, 0, 0, 0);
@@ -586,7 +586,7 @@ void UnkStruct_02071d24::LoadMessages() {
     mTextBuffer = OS_Alloc(mTextBufferSize);
     MI_CpuClear16(mTextBuffer, mTextBufferSize);
     mMessageWindow = new MessageWindow("mes_Result", 1, 0x2800);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(0x10, 0, 1);
     mGlyphCount = TextManager::Get().GlyphCount(0x24);
@@ -601,7 +601,7 @@ static inline void PrintResultText(TextManager &text, MessageFile *file, u32 ind
                0, 1, 1);
 }
 
-void UnkStruct_02071d24::PrintText() {
+void LevelUpScene::PrintText() {
     s16 curW;
     s16 curH;
     u16 pixelWidth;
@@ -651,7 +651,7 @@ void UnkStruct_02071d24::PrintText() {
 }
 
 // Outside states 2-4 also steps the MessageWindow's text (Update).
-void UnkStruct_02071d24::DrawText() {
+void LevelUpScene::DrawText() {
     BOOL show = FALSE;
     switch (mState) {
         case 2:
@@ -676,13 +676,13 @@ void UnkStruct_02071d24::DrawText() {
     mMessageWindow->Update();
 }
 
-void UnkStruct_02071d24::ClearText() {
+void LevelUpScene::ClearText() {
     if (mTextBuffer != NULL) {
         MI_CpuClear16(mTextBuffer, mTextBufferSize);
     }
 }
 
-void UnkStruct_02071d24::SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4) {
+void LevelUpScene::SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4) {
     if (index >= 6 || unk2 >= 0x29 || unk3 >= 6) {
         return;
     }
@@ -693,5 +693,5 @@ void UnkStruct_02071d24::SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4) {
     if (unk4 > 9) {
         unk4 = 9;
     }
-    mUnk_64[index] = unk4;
+    mRemainingPicks[index] = unk4;
 }

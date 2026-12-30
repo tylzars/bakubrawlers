@@ -95,7 +95,7 @@ public:
     // Also LoadSubScreenText, a new mMessageWindow (mes_tornament), LoadMainScreenText and RefreshCellLayout.
     void LoadMenu();
     void LoadModeMenu();
-    void LoadMainScreenText(const char *mes); // `mes` into [2]; buffer [3] is for the data_020d441a text
+    void LoadMainScreenText(const char *mes); // `mes` into [2]; buffer [3] is for the gPlayerName text
     void LoadSubScreenText(const char *mes, u8 rows); // also frees entry [1] (LoadWindow's text)
     void Draw();
     u8 UpdateScrollInput(u8 input);

@@ -1,5 +1,5 @@
 
-#include "Scene/UnkScene_ov000.hpp"
+#include "Scene/LanguageScene.hpp"
 #include "System/SaveManager.hpp"
 #include "Game/GameData.hpp"
 #include "Graphics/Display.hpp"
@@ -10,18 +10,18 @@
 #include <nitro/gx.h>
 #include "System/FileSystem.hpp"
 
-UnkScene_02226e4c::UnkScene_02226e4c() : SceneBase(1000, 0) {
-    mObj0c = NULL;
+LanguageScene::LanguageScene() : SceneBase(1000, 0) {
+    mMessageScreen = NULL;
     mObj10 = NULL;
     mState = 0;
 }
 
-UnkScene_02226e4c::~UnkScene_02226e4c() {
+LanguageScene::~LanguageScene() {
     delete mObj10;
-    delete mObj0c;
+    delete mMessageScreen;
 }
 
-void UnkScene_02226e4c::Update() {
+void LanguageScene::Update() {
     switch (mState) {
         case 0: {
             InitDisplay();
@@ -35,15 +35,15 @@ void UnkScene_02226e4c::Update() {
                 mState = 8;
             } else {
                 gGameData.mLanguage = 0;
-                mObj0c = new MessageScreen(MESSAGE_SCREEN_TITLE_8);
+                mMessageScreen = new MessageScreen(MESSAGE_SCREEN_TITLE_8);
                 mState = 3;
             }
             break;
         }
         case 3:
             if (InputManager::Get().IsPressed(1) | TouchManager::Get().mPressed) {
-                delete mObj0c;
-                mObj0c = NULL;
+                delete mMessageScreen;
+                mMessageScreen = NULL;
                 mState = 8;
             }
             break;
@@ -54,7 +54,7 @@ void UnkScene_02226e4c::Update() {
     }
 }
 
-void UnkScene_02226e4c::InitDisplay() {
+void LanguageScene::InitDisplay() {
     GX_SetDispSelect(1);
     SpriteManager::Get().SetupMode(1, 1);
     GX_SetGraphicsMode(1, 0, 0);

@@ -55,8 +55,8 @@ struct BattleUnk022637acUnit {
 // 0xd0: plays "defense_up" and sets mUnit's mStatus to 3; BattleTarget's unit checks skip units with mStatus 3.
 #define ABILITY_ID_DEFENSE_UP 0xd0
 // Not named (no word for what they change): 0xcd (no handler; sets mAbilityRequest = 3 when mUnk_0f is 3); 0xd1 (adds
-// the record's mUnk_06 to itself); 0xd2 (sets BattlePlayer::mSpGauge to 0xbe); 0xd3 / 0xd4 ("gp_down" /
-// "gp_pickup2": clear / add to itself the record mUnk_06 of the caster's unit, then of every other placed unit).
+// the record's mGpBonus to itself); 0xd2 (sets BattlePlayer::mSpGauge to 0xbe); 0xd3 / 0xd4 ("gp_down" /
+// "gp_pickup2": clear / add to itself the record mGpBonus of the caster's unit, then of every other placed unit).
 
 // Battle class with vtable 0228a08c (ctor 022637ac, dtor 02263944/022639a8, Update 02263a14, 0x74 bytes). Update
 // switches on mState; state 13 runs sAbilityHandlers[mAbilityIndex] (table at 0228a098, 8-byte entries: function,

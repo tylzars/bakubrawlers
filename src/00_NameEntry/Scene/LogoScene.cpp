@@ -1,7 +1,7 @@
 
 void LoadActivisionLogo();
 #include "Scene/LogoScene.hpp"
-#include "Scene/UnkScene_ov000.hpp"
+#include "Scene/LanguageScene.hpp"
 #include "Game/GameData.hpp"
 #include "Graphics/Display.hpp"
 #include "Graphics/SpriteManager.hpp"
@@ -26,7 +26,7 @@ void LogoScene::Update() {
             SpriteManager::Get().SetFade(FADE_MODE_HOLD, -16);
             if (gGameData.mUnk_81 == 0) {
                 gGameData.mUnk_81 = 1;
-                new UnkScene_02226e4c();
+                new LanguageScene();
                 mContext->mRequest = 0;
                 mState++;
             } else {

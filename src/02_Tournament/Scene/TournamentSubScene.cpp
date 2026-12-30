@@ -77,7 +77,7 @@ TournamentSubScene::TournamentSubScene() : SceneBase(1000, 0) {
     mState = 0;
     mCounter = 0;
     mUnk_58 = 0;
-    mUnk_54 = gSaveData[0].mUnk_42 > 6;
+    mUnk_54 = gSaveData[0].mStoryStage > 6;
     mCount = gGameData.mPlayerCount - 1;
     u32 skip = 0;
     if (gGameData.mHasPartners != 0) {
@@ -272,7 +272,7 @@ void TournamentSubScene::Init() {
     TextManager::Get().SetColor(1, 0, 0xf);
     SetupProfile();
     mMessageWindow = new MessageWindow("mes_tornament", 1, 0xc000);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
     mMessageWindow->StartMessage(6, 0, 1);
     ChangeDir("/");
@@ -401,8 +401,8 @@ void TournamentSubScene::SetupProfile() {
                0x21, 0xe, 0, 1, 0, 1, 1);
     u16 w = width;
     for (u8 i = 1; i < 0x10; i++) {
-        if (text.mUnk_36[i + 1] == 0) {
-            text.mUnk_36[i + 1] = text.mUnk_36[i];
+        if (text.mPreviousLineStarts[i + 1] == 0) {
+            text.mPreviousLineStarts[i + 1] = text.mPreviousLineStarts[i];
         }
     }
     mTextLineCount = w / 14;

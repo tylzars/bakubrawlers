@@ -195,7 +195,7 @@ void BattleData::Load() {
                                   gGameData.mBattlePlayers->mPlayers[mEntries[1].mPlayer]->NameInfo(), 0);
     ChangeDir("/");
     mMessageWindow = new MessageWindow("mes_CardName", 1, 0x1f800);
-    mMessageWindow->func_02065bd4(0x14, 4, 0);
+    mMessageWindow->SetPositionAndPriority(0x14, 4, 0);
     mMessageWindow->SetWidth(0xd8);
 }
 

@@ -5,7 +5,7 @@
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include "System/FileSystem.hpp"
-#include "Unknown/UnkFunctions.hpp"
+#include "Game/MainFunctions.hpp"
 #include <nitro/fx.h>
 
 // Fixed-point conversion of a float value, rounded to nearest.

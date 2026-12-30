@@ -339,7 +339,3 @@ const CriMemBlkVt data_0209e4ac = {
     func_02051094,
     func_020510a4,
 };
-int *data_020b01f8 = 0;
-
-#pragma explicit_zero_data on
-#pragma explicit_zero_data reset

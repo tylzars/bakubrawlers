@@ -1,6 +1,7 @@
 extern int data_020afa58;
 extern int data_020afa5c;
-const char *const data_0209e4a8 = "\nADXCS/NITRO Ver.1.24 Build:Apr 28 2008 14:12:48\n";
+extern char data_020afa60[];
+const char *const data_0209e4a8 = data_020afa60;
 extern int func_02047680(void);
 extern void CriFuncTableRun0(void), CriFuncTableRun1(void), CriFuncTableRun2(void), CriFuncTableRun3(void),
     CriFuncTableRun4(void), CriFuncTableRun5(void), CriFuncTableRun6(void), CriFuncTableRun7(void);

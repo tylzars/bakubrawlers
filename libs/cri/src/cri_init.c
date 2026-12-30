@@ -194,10 +194,11 @@ void func_02040764(void) {
 }
 
 CriDrvObj gCriDrv[4];
-CriStmSlot gCriStm[4];
 
 int data_02215db4[2];
 
 CriSys gCriSys;
 
 int data_02215dc0[5];
+
+CriShutdown data_02215da4;

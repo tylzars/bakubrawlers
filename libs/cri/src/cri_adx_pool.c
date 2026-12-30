@@ -366,3 +366,4 @@ void func_0204f3b4(Obj *o) {
 
 Pool data_02218f40;
 Pool *data_020afa5c = &data_02218f40;
+char data_020afa60[] = "\nADXCS/NITRO Ver.1.24 Build:Apr 28 2008 14:12:48\n";

@@ -389,5 +389,3 @@ void func_020445a8(Pl *o) {
             break;
     }
 }
-
-void (*data_0221683c)(Pl *, int, int, int);

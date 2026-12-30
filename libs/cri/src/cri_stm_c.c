@@ -618,3 +618,5 @@ int func_02041734(CriStm *s) {
 CriStmSys gCriStmSys;
 
 CriHook gCriHook;
+
+CriStm gCriStm[4];

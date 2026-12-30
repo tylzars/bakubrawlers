@@ -386,4 +386,3 @@ void StmSetReadEndCallbackInner(Stm *s, int a, int b) {
     s->i40 = b;
 }
 
-CriShutdown data_02215da4;

@@ -170,7 +170,6 @@ struct {
     int size;
 } data_020ae4ac = {data_020ae4b4, 0x1040};
 extern void (*data_02216808)(MpObj *);
-int data_0221680c[12];
 extern void (*data_0221589c)(MpX *);
 extern void (*data_02215890)(int);
 extern void (*data_02215894)(int);
@@ -563,4 +562,3 @@ L_0204c1e0:
 }
 // clang-format on
 
-void (*data_02216808)(MpObj *);

@@ -226,3 +226,9 @@ void CriSlotRun(CriSlot *p) {
 int data_02216840;
 int data_02216844;
 int data_02216848;
+
+struct MpObj;
+struct Pl;
+void (*data_02216808)(struct MpObj *);
+int data_0221680c[12];
+void (*data_0221683c)(struct Pl *, int, int, int);

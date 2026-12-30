@@ -10,6 +10,7 @@ libs/cri/src/cri_adx_player.c:
 
 libs/cri/src/cri_stm.c:
     .text       start:0x02041744 end:0x02041f50
+    .data       start:0x020acb8c end:0x020acb98
 
 libs/cri/src/cri_init.c:
     .text       start:0x0204046c end:0x020407bc
@@ -18,7 +19,7 @@ libs/cri/src/cri_stm_c.c:
     complete
     .text       start:0x020407bc end:0x02041744
     .data       start:0x020acaf4 end:0x020acb8c
-    .bss        start:0x022160e4 end:0x02216108
+    .bss        start:0x022160e4 end:0x022163d8
 
 libs/cri/src/cri_slot.c:
     .text       start:0x02044614 end:0x02044a20
@@ -52,6 +53,7 @@ libs/cri/src/cri_adx_ctrl.c:
 
 libs/cri/src/cri_adx_ctrl2.c:
     .text       start:0x02043c14 end:0x02044614
+    .data       start:0x020acfc0 end:0x020ad000
 
 libs/cri/src/cri_adx_buf.c:
     complete
@@ -64,6 +66,8 @@ libs/cri/src/cri_adx_hdr.c:
 
 libs/cri/src/cri_adx_dec.c:
     .text       start:0x0203f714 end:0x02040110
+    .rodata     start:0x0209e2e4 end:0x0209e324
+    .bss        start:0x02215c78 end:0x02215c7c
 
 libs/cri/src/cri_adx_err.c:
     .text       start:0x02040110 end:0x0204046c
@@ -81,13 +85,19 @@ libs/cri/src/cri_thread.c:
     .text       start:0x0204713c end:0x020477d8
 
 libs/cri/src/cri_adx_api.c:
+    complete
     .text       start:0x0204e844 end:0x0204ecf0
+    .rodata     start:0x0209e4a8 end:0x0209e4ac
+    .data       start:0x020afa58 end:0x020afa5c
 
 libs/cri/src/cri_file.c:
     .text       start:0x02049150 end:0x02049c34
 
 libs/cri/src/cri_adx_vol.c:
+    complete
     .text       start:0x02050f68 end:0x02051528
+    .rodata     start:0x0209e4ac end:0x0209e4f0
+    .data       start:0x020b0120 end:0x020b01f8
 
 libs/cri/src/cri_file_obj.c:
     complete
@@ -118,7 +128,10 @@ libs/cri/src/cri_ahx_bitrd.c:
     .text       start:0x0204e330 end:0x0204e844
 
 libs/cri/src/cri_adx_pool.c:
+    complete
     .text       start:0x0204ecf0 end:0x0204f3c8
+    .data       start:0x020afa5c end:0x020afc1c
+    .bss        start:0x02218f40 end:0x02218fd0
 
 libs/cri/src/cri_adx_vobj.c:
     complete
@@ -136,6 +149,7 @@ libs/cri/src/cri_mpa_l2.c:
 
 libs/cri/src/cri_mpa_dec.c:
     .text       start:0x0204bdd4 end:0x0204c40c
+    .data       start:0x020ae4ac end:0x020af5a0
 
 libs/cri/src/cri_mpa_win.c:
     complete
@@ -143,6 +157,8 @@ libs/cri/src/cri_mpa_win.c:
 
 libs/cri/src/cri_mpa_synth.c:
     .text       start:0x0204d78c end:0x0204d968
+    .data       start:0x020af5a0 end:0x020af5e0
+    .bss        start:0x02218f20 end:0x02218f30
 
 libs/cri/src/cri_snd_out.c:
     complete

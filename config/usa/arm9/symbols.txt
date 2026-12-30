@@ -4187,10 +4187,10 @@ gMessageScriptCommands kind:data(any) addr:0x020b467c
 @10580 kind:data(any) addr:0x020b48cc local
 gFont4bppGlyphs kind:data(any) addr:0x020b48dc
 _ZTV10SaveWindow kind:data(any) addr:0x020b8ddc
-@1046 kind:data(any) addr:0x020b8df0 local
-@1047 kind:data(any) addr:0x020b8e1c local
-@1044 kind:data(any) addr:0x020b8e48 local
-@1045 kind:data(any) addr:0x020b8e74 local
+@1069 kind:data(any) addr:0x020b8df0 local
+@1070 kind:data(any) addr:0x020b8e1c local
+@1067 kind:data(any) addr:0x020b8e48 local
+@1068 kind:data(any) addr:0x020b8e74 local
 sSaveWindowCells kind:data(any) addr:0x020b8ea0 local
 @1830 kind:data(any) addr:0x020b8f10 local
 @1831 kind:data(any) addr:0x020b8f24 local
@@ -4928,9 +4928,9 @@ gScriptPlayer kind:bss addr:0x02219288
 @198 kind:bss addr:0x022192b4 local
 @371 kind:bss addr:0x022192c0 local
 @211 kind:bss addr:0x022192cc local
-@201 kind:bss addr:0x022192d8 local
-@1064 kind:bss addr:0x022192e4 local
-@79 kind:bss addr:0x022192f0 local
+@143 kind:bss addr:0x022192d8 local
+@17 kind:bss addr:0x022192e4 local
+@228 kind:bss addr:0x022192f0 local
 @124 kind:bss addr:0x022192fc local
 @246 kind:bss addr:0x02219308 local
 @951 kind:bss addr:0x02219314 local

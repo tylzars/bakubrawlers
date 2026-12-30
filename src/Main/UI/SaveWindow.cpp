@@ -1,6 +1,7 @@
+#include "System/FrameTask.hpp"
+#include "Text/TextManager.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include "System/SaveManager.hpp"
-#include "Text/TextManager.hpp"
 #include "UI/SaveWindow.hpp"
 #include "Game/GameData.hpp"
 #include "Game/SaveData.hpp"
@@ -11,9 +12,6 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-const u32 gBgScrUploadKinds[4] = {7, 8, 9, 0xa};
-const u32 gBgCharUploadKinds[4] = {0xb, 0xc, 0xd, 0xe};
-
 static WindowCellRecord sSaveWindowCells[4] = {
     {"/Game/2D/union_b/union_b_obj_window_nce.bin", 3, 0, 0, 0, 1, {3, 5, 4, 0}},
     {"/Game/2D/union_b/union_b_obj_window_nce.bin", 7, 0, 0, 0, 1, {6, 8, 7, 0}},
@@ -21,7 +19,18 @@ static WindowCellRecord sSaveWindowCells[4] = {
     {"/Game/2D/union_b/union_b_obj_window_nce.bin", 12, 0, 0, 0, 1, {12, 12, 12, 0}},
 };
 
-#include "System/FrameTask.hpp"
+// [bg] = UPLOAD_KIND_BG0_SCR..BG3_SCR (7..10)
+extern const u32 gBgScrUploadKinds[4] = {7, 8, 9, 0xa};
+
+extern const WindowItemRecord gSaveWindowItems[4] = {
+    {0, 0x1, 45, 136, 78, 20, 0x0, {-1, -1, 1, 1}, 0, 2},
+    {1, 0x1, 133, 136, 78, 20, 0x0, {-1, -1, 0, 0}, 0, 2},
+    {2, 0x8000, 120, 35, 78, 20, 0x0, {-1, -1, -1, -1}, 0, 0},
+    {3, 0x8000, 256, 192, 0, 0, 0x0, {-1, -1, -1, -1}, 0, 0},
+};
+
+// [bg] = UPLOAD_KIND_BG0_CHAR..BG3_CHAR (11..14)
+extern const u32 gBgCharUploadKinds[4] = {0xb, 0xc, 0xd, 0xe};
 
 SaveWindow::SaveWindow(u32 unk1, u32 unk2, u32 unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7, u32 unk8, u32 unk9)
     : SceneBase(2, 0) {
@@ -66,8 +75,6 @@ SaveWindow::~SaveWindow() {
             break;
     }
 }
-
-extern const u32 gBgCharUploadKinds[]; // [bg] = UPLOAD_KIND_BG0_CHAR..BG3_CHAR (11..14)
 
 static inline void SetCellPos(SelectWindow *window, int index, s16 x, s16 y) {
     window->mCellPos[index].x = x;
@@ -155,14 +162,6 @@ void SaveWindow::Update() {
         mWindow->Draw();
     }
 }
-
-extern const u32 gBgScrUploadKinds[]; // [bg] = UPLOAD_KIND_BG0_SCR..BG3_SCR (7..10)
-extern const WindowItemRecord gSaveWindowItems[4] = {
-    {0, 0x1, 45, 136, 78, 20, 0x0, {-1, -1, 1, 1}, 0, 2},
-    {1, 0x1, 133, 136, 78, 20, 0x0, {-1, -1, 0, 0}, 0, 2},
-    {2, 0x8000, 120, 35, 78, 20, 0x0, {-1, -1, -1, -1}, 0, 0},
-    {3, 0x8000, 256, 192, 0, 0, 0x0, {-1, -1, -1, -1}, 0, 0},
-};
 
 // Loads the window files, creates the SelectWindow, and sets the BG offsets/priorities, visible planes, blend
 // brightness and SpriteManager::sFade/sBrightness (:259-266, :321-328).

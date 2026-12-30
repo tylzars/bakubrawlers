@@ -1061,6 +1061,10 @@ src/Main/System/MicManager.cpp:
     .text       start:0x0202d794 end:0x0202db04
     .bss        start:0x0220f114 end:0x0220f540
 
+src/Main/System/SendMessage.cpp:
+    complete
+    .bss        start:0x0220f540 end:0x0220f560
+
 src/Main/System/WirelessManager.cpp:
     complete
     .text       start:0x0202db04 end:0x0202f420

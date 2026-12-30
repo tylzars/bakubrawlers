@@ -4725,7 +4725,6 @@ sManager kind:bss addr:0x0220f110 local
 @20 kind:bss addr:0x0220f120 local
 gMicBuffer kind:bss addr:0x0220f140
 gSendMessage kind:bss addr:0x0220f540
-data_0220f544 kind:bss addr:0x0220f544
 data_0220f560 kind:bss addr:0x0220f560 local
 data_0220f564 kind:bss addr:0x0220f564 local
 data_0220f568 kind:bss addr:0x0220f568 local

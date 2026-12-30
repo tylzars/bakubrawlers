@@ -10227,7 +10227,7 @@ from:0x0226f0c8 kind:load to:0x020c3030 module:main
 from:0x0226f0cc kind:load to:0x0228bb08 module:overlay(7)
 from:0x0226f0d0 kind:load to:0x02020a2c module:main
 from:0x0226f0d4 kind:load to:0x020c4258 module:main
-from:0x0226f0d8 kind:load to:0x0220f544 module:main
+from:0x0226f0d8 kind:load to:0x0220f540 add:0x4 module:main
 from:0x0226f0dc kind:load to:0x0227bcb8 module:overlay(7)
 from:0x0226f12c kind:arm_call to:0x0202bd40 module:main
 from:0x0226f158 kind:arm_call to:0x020202ec module:main

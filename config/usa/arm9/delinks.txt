@@ -94,7 +94,9 @@ libs/cri/src/cri_adx_err.c:
     .bss        start:0x02215c7c end:0x02215da4
 
 libs/cri/src/cri_adx_finish.c:
+    complete
     .text       start:0x0204035c end:0x0204046c
+    .bss        start:0x02215da4 end:0x02215dbc
 
 libs/cri/src/cri_fs.c:
     complete

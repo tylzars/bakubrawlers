@@ -4809,8 +4809,12 @@ data_02215c78 kind:bss addr:0x02215c78
 data_02215c7c kind:bss addr:0x02215c7c
 data_02215c84 kind:bss addr:0x02215c84
 data_02215ca4 kind:bss addr:0x02215ca4
-data_02215da4 kind:bss addr:0x02215da4
+sFinishDoneFunc kind:bss addr:0x02215da4
+sFinishStartArg kind:bss addr:0x02215da8
+sFinishStartFunc kind:bss addr:0x02215dac
+sFinishUnusedArg kind:bss addr:0x02215db0
 data_02215db4 kind:bss addr:0x02215db4
+sFinishDoneArg kind:bss addr:0x02215db8
 gCriSys kind:bss addr:0x02215dbc
 data_02215dc0 kind:bss addr:0x02215dc0
 gCriDrv kind:bss addr:0x02215dd4

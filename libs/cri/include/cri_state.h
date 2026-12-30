@@ -6,14 +6,6 @@ typedef struct CriLock {
     int f4;
     volatile int cnt;
 } CriLock;
-typedef struct CriShutdown {
-    void (*done)(int);               /* 0x00 */
-    int arg4;
-    void (*pre)(int);                /* 0x08 */
-    int pad0c;
-    int state;                       /* 0x10 */
-    int doneArg;                     /* 0x14 */
-} CriShutdown;
 typedef struct CriHook {         /* 0x022160e4 */
     void (*post)(int);           /* 0x00 */
     int preArg;                  /* 0x04 */

@@ -84,6 +84,7 @@ PATH_DROP_FLAGS = {
     "libs/nds/src/gx/g3_fifo.c": ["-inline on,noauto", "-ipa file"],
     "libs/nns/": ["-inline on,noauto"],
     "libs/msl/": ["-inline on,noauto", "-str noreuse"],
+    "libs/cri/src/cri_adx_finish.c": ["-inline on,noauto"],  # its six variables share one base
     "libs/cri/": ["-inline on,noauto", "-ipa file"],  # defined variables would else be reached through one base
 }
 # Flags added for sources under these paths. A game with Thumb code: "src/": ["-thumb"], with an empty list for an

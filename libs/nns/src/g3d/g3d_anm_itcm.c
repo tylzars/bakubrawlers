@@ -91,10 +91,8 @@ void func_01ff9954(void *out) {
     s->mCallback(out, p, cmd, flags);
 }
 
-extern const u8 data_0208b4bc[][4]; // 4-byte stride tables: output slot for each of a, b, +-b, +-a
-extern const u8 data_0208b4bd[][4];
-extern const u8 data_0208b4be[];
-extern const u8 data_0208b4bf[];
+// per pivot slot of a compressed rotation matrix: the output slots of a, b, +-b and +-a
+extern const u8 pivotUtil_[9][4];
 void MI_Zero36B(void *mtx);
 
 typedef struct PivotOut {
@@ -129,16 +127,16 @@ void func_01ff99e4(PivotOut *out) {
             b = v[1];
             MI_Zero36B(out->mMtx);
             out->mMtx[k] = (p[0] & 0x100) ? -0x1000 : 0x1000;
-            out->mMtx[data_0208b4bc[k][0]] = a;
-            out->mMtx[data_0208b4bd[k][0]] = b;
+            out->mMtx[pivotUtil_[k][0]] = a;
+            out->mMtx[pivotUtil_[k][1]] = b;
             if (p[0] & 0x200) {
                 b = -b;
             }
-            out->mMtx[data_0208b4be[k * 4]] = b;
+            out->mMtx[(&pivotUtil_[0][2])[k * 4]] = b;
             if (p[0] & 0x400) {
                 a = -a;
             }
-            out->mMtx[data_0208b4bf[k * 4]] = a;
+            out->mMtx[(&pivotUtil_[0][3])[k * 4]] = a;
         } else {
             out->mMtx[0] = ((s16 *) p)[1];
             out->mMtx[1] = v[0];
@@ -154,3 +152,6 @@ void func_01ff99e4(PivotOut *out) {
         out->mFlags |= 2;
     }
 }
+
+extern const u8 pivotUtil_[9][4] = {{4, 5, 7, 8}, {3, 5, 6, 8}, {3, 4, 6, 7}, {1, 2, 7, 8}, {0, 2, 6, 8},
+                             {0, 1, 6, 7}, {1, 2, 4, 5}, {0, 2, 3, 5}, {0, 1, 3, 4}};

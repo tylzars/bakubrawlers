@@ -6,7 +6,7 @@
 typedef struct { s16 x, y; } P16;
 typedef struct { s32 x, y; } P32;
 
-extern const u8 data_0208b4bc[][4];   // per pivot slot: output slots for a, b, +-b, +-a
+extern const u8 pivotUtil_[9][4]; // g3d_anm_itcm.c
 extern void VEC_Normalize(const s32 *src, s32 *dst);   // VEC_Normalize
 
 extern void func_01ff9f18(s32 *out, s32 frame, u32 *info, u8 *res);   // one value, no interpolation (defined in another unit)
@@ -692,10 +692,10 @@ int func_01ffaca4(s32 *m, u8 *res1, u8 *res2, u32 idx) {
         b = p[2];
         k = p[0] & 0xf;
         m[k] = (p[0] & 0x10) ? -0x1000 : 0x1000;
-        m[data_0208b4bc[k][0]] = a;
-        m[data_0208b4bc[k][1]] = b;
-        m[data_0208b4bc[k][2]] = (p[0] & 0x20) ? -b : b;
-        m[data_0208b4bc[k][3]] = (p[0] & 0x40) ? -a : a;
+        m[pivotUtil_[k][0]] = a;
+        m[pivotUtil_[k][1]] = b;
+        m[pivotUtil_[k][2]] = (p[0] & 0x20) ? -b : b;
+        m[pivotUtil_[k][3]] = (p[0] & 0x40) ? -a : a;
         return 0;
     } else {
         s16 *q = t2 + (idx & 0x7fff) * 5;

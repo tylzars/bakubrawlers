@@ -2,11 +2,10 @@
 // Compiler: 2.0/sp1p5 (same bytes on sp2p2).
 #include <nnsys/private/g3d_rs.h>
 
-extern const u8 data_0208b500[];
-extern const u8 data_0208b501[];
-extern const u8 data_0208b502[];
-extern const u8 data_0208b503[];
-extern const u32 data_0208b4e0[];
+// material flag bits to the colour mask they select
+extern const u32 matColorMask_[8];
+// per pivot slot of a compressed rotation matrix: the output slots of a, b, +-b and +-a
+extern const u8 sbcPivotUtil_[9][4];
 extern u32 data_02211374[];
 extern MatSt data_020baf04[];
 extern u8 data_022113c0[];
@@ -262,9 +261,9 @@ void func_01ffb2c8(Rs *rs, u32 op, MatRes *md, u32 idx) {
     }
     g = data_02211374;
     {
-        u32 m = data_0208b4e0[(md->flag >> 6) & 7];
+        u32 m = matColorMask_[(md->flag >> 6) & 7];
         cur->diffAmb = (g[0x94 / 4] & ~m) | (md->diffAmb & m);
-        m = data_0208b4e0[(md->flag >> 9) & 7];
+        m = matColorMask_[(md->flag >> 9) & 7];
         cur->specEmi = (g[0x98 / 4] & ~m) | (md->specEmi & m);
         m = md->polyMask;
         cur->polyAttr = (g[0x9c / 4] & ~m) | (md->polyAttr & m);
@@ -464,10 +463,10 @@ void func_01ffb7f8(Rs *rs, u32 op) {
             s32 b = ((s16 *) p)[0];
             MI_Zero36B(s->mtx);
             s->mtx[k] = (n->flag & 0x100) ? -0x1000 : 0x1000;
-            s->mtx[data_0208b500[k * 4]] = b;
-            s->mtx[data_0208b501[k * 4]] = a;
-            s->mtx[data_0208b502[k << 2]] = (n->flag & 0x200) ? -a : a;
-            s->mtx[data_0208b503[k << 2]] = (n->flag & 0x400) ? -b : b;
+            s->mtx[(&sbcPivotUtil_[0][0])[k * 4]] = b;
+            s->mtx[(&sbcPivotUtil_[0][1])[k * 4]] = a;
+            s->mtx[(&sbcPivotUtil_[0][2])[k << 2]] = (n->flag & 0x200) ? -a : a;
+            s->mtx[(&sbcPivotUtil_[0][3])[k << 2]] = (n->flag & 0x400) ? -b : b;
             p += 1;
         } else {
             s->mtx[0] = n->hw02;
@@ -826,3 +825,7 @@ Rs *data_020baf00;
 MatSt data_020baf04[64];
 s32 data_020bbd04[64][6];
 u8 data_020bc304[0x1900];
+
+extern const u32 matColorMask_[8] = {0, 0x7fff, 0x7fff0000, 0x7fff7fff, 0x8000, 0xffff, 0x7fff8000, 0x7fffffff};
+extern const u8 sbcPivotUtil_[9][4] = {{4, 5, 7, 8}, {3, 5, 6, 8}, {3, 4, 6, 7}, {1, 2, 7, 8}, {0, 2, 6, 8},
+                             {0, 1, 6, 7}, {1, 2, 4, 5}, {0, 2, 3, 5}, {0, 1, 3, 4}};

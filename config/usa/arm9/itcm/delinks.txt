@@ -17,6 +17,7 @@ libs/nds/src/gx/g3_fifo.c:
 libs/nns/src/g3d/g3d_anm_itcm.c:
     complete
     .text       start:0x01ff9804 end:0x01ff9b64
+    .mainrodata start:0x0208b4bc end:0x0208b4e0
 
 libs/nns/src/g3d/g3d_anm_itcm_b.c:
     complete
@@ -27,6 +28,7 @@ libs/nns/src/g3d/g3d_sbc_itcm.c:
     .text       start:0x01ffae10 end:0x01ffc93c
     .maindata   start:0x020a4e80 end:0x020a4f20
     .mainbss    start:0x020baf00 end:0x020bdc04
+    .mainrodata start:0x0208b4e0 end:0x0208b524
 
 libs/nds/src/os/os_irq_itcm.c:
     complete

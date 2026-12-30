@@ -54,7 +54,11 @@ libs/cri/src/cri_adx_obj.c:
     .data       start:0x020acbf0 end:0x020acdd8
 
 libs/cri/src/cri_ring2.c:
+    complete
     .text       start:0x020450a4 end:0x02045f90
+    .rodata     start:0x0209e378 end:0x0209e388
+    .data       start:0x020ad284 end:0x020ad7d0
+    .bss        start:0x02217004 end:0x022170ec
 
 libs/cri/src/cri_adx_ctrl.c:
     complete

@@ -92,11 +92,12 @@ extern void CriBufPutBackSpanNoLock(CriBuf *, int, CriSpan *);
 extern int CriBufCanGetNoLock(CriBuf *, int, int, int *);
 extern void func_02045f90(void);
 
+CriLock gLock;
+CriBuf gBufs[6];
+int gBufCount;
+
 /* mode 1 adds s->len to c (what CriRingCanGet mode 1 offers, after mirroring the span into the extra area), mode 0
    to d10 (mode 0); any other mode clears s. */
-extern CriBuf gBufs[6];
-extern int gBufCount;
-extern CriLock gLock;
 void CriRingCommitSpan(CriRing *r, int mode, CriSpan *s) {
     if (r == 0) {
         CriRingSendJoinedText("E2004090213", " : NULL pointer is passed.");
@@ -317,6 +318,20 @@ int CriRingGetExtraNoLock(CriRing *r) {
     CriRingSendJoinedText("E2004090226", " : Specified handle is invalid.");
     return 0;
 }
+
+void CriBufDealloc(CriBuf *b);
+void *func_02045904(CriBuf *b);
+void CriBufReset(CriBuf *b);
+void CriBufGetSpan(CriBuf *b, int mode, int max, CriSpan *s);
+void CriBufPutBackSpan(CriBuf *b, int mode, CriSpan *s);
+void func_02045c2c(CriBuf *b, int mode, CriSpan *s);
+int CriBufGetSideBytes(CriBuf *b, int w);
+int CriBufCanGet(CriBuf *b, int mode, int max, int *out);
+void CriBufSetCallback(CriBuf *b, void (*cb)(void *, int), void *arg);
+CriBufVt data_020ad4a0 = {
+    {0},           CriBufDealloc,      func_02045904, CriBufReset,       CriBufGetSpan, CriBufPutBackSpan,
+    func_02045c2c, CriBufGetSideBytes, CriBufCanGet,  CriBufSetCallback,
+};
 
 void func_0204568c(const char *s) {
     CriSendText(s);
@@ -677,11 +692,3 @@ void func_02045f78(void) {
     func_02045f90();
     func_02045f6c();
 }
-
-CriBufVt data_020ad4a0 = {
-    {0},           CriBufDealloc,      func_02045904, CriBufReset,       CriBufGetSpan, CriBufPutBackSpan,
-    func_02045c2c, CriBufGetSideBytes, CriBufCanGet,  CriBufSetCallback,
-};
-
-CriBuf gBufs[6];
-int gBufCount;

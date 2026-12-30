@@ -23,12 +23,11 @@ extern "C" int CountSoundsWithIdPair(s32 a, s32 b);
 extern "C" void SetHandleVolB(void *handle, s32 a);
 extern "C" void func_02036b88(void *handle, u32 a, s32 b);
 
-extern u32 gSoundHeapBuffer[];
 extern u32 gSeqArcPlayerIndex;
 extern SoundEntry gSeqTable[];
 extern SoundEntry gSeqArcTable[];
 
-u32 gSoundHeapBuffer[0x139000 / sizeof(u32)];
+u32 gSoundHeapBuffer[0x139000 / sizeof(u32)] __attribute__((aligned(32)));
 
 void SoundManager::Init() {
     InitSnd();

@@ -925,8 +925,10 @@ src/Main/System/FileLoader.cpp:
     .bss        start:0x020d5508 end:0x020d5514
 
 src/Main/System/SoundManager.cpp:
+    complete
     .text       start:0x020244cc end:0x02024818
     .data       start:0x020a54b4 end:0x020a54cc
+    .bss        start:0x020d5520 end:0x0220e520
 
 src/Main/System/SceneRunner.cpp:
     complete

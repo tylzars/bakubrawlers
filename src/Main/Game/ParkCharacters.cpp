@@ -28,24 +28,72 @@ struct ParkCategory {
     /* 04 */ ParkGroup *mGroups;
 };
 
+extern const ParkEntry data_020a42c4[3];
+extern const ParkEntry data_020a4348[4];
+extern const ParkEntry data_020a4448[5];
+extern const ParkEntry data_020a4484[5];
+extern const ParkEntry data_020a4840[6];
+extern const ParkEntry data_020a4888[6];
+extern const ParkEntry data_020a48d0[6];
+extern const ParkEntry data_020a4918[6];
+extern const ParkEntry data_020a4960[6];
+extern const ParkEntry data_020a49a8[7];
+extern const ParkEntry data_020a49fc[8];
+extern const ParkEntry data_020a4a5c[9];
+extern const ParkEntry data_020a4ac8[10];
+extern const ParkEntry data_020a4b40[10];
+extern const ParkEntry data_020a4bb8[11];
+extern const ParkEntry data_020a4c3c[12];
+extern const ParkGroup data_020a41ec[3];
+extern const ParkGroup data_020a4204[3];
+extern const ParkGroup data_020a421c[3];
+extern const ParkGroup data_020a4234[3];
+extern const ParkGroup data_020a424c[3];
+extern const ParkGroup data_020a4264[4];
+extern const ParkGroup data_020a4284[4];
+extern const ParkGroup data_020a42a4[4];
+extern const ParkGroup data_020a42e8[6];
+extern const ParkGroup data_020a4318[6];
+extern const ParkGroup data_020a4378[6];
+extern const ParkGroup data_020a43a8[6];
+extern const ParkGroup data_020a43d8[7];
+extern const ParkGroup data_020a4410[7];
+extern const ParkGroup data_020a44c0[8];
+extern const ParkGroup data_020a4500[8];
+extern const ParkGroup data_020a4540[8];
+extern const ParkGroup data_020a4580[8];
+extern const ParkGroup data_020a45c0[8];
+extern const ParkGroup data_020a4600[8];
+extern const ParkGroup data_020a4640[8];
+extern const ParkGroup data_020a4680[8];
+extern const ParkGroup data_020a46c0[8];
+extern const ParkGroup data_020a4700[8];
+extern const ParkGroup data_020a4740[8];
+extern const ParkGroup data_020a4780[8];
+extern const ParkGroup data_020a47c0[8];
+extern const ParkGroup data_020a4800[8];
+
 extern const ParkEntry data_020a42c4[3] = {
     {0, 0, 0, 0xff, 0, 5, 2, 0},
     {1, 0, 0, 0xff, 0, 5, 2, 0x201},
     {2, 0, 0, 0xff, 0, 4, 2, 0x908},
 };
-extern const ParkEntry data_020a4348[4] = {
-    {0, 0, 0, 0xff, 0, 6, 0, 0},
-    {1, 0, 0, 0xff, 0, 4, 1, 0xc0b},
-    {2, 0, 0, 0xff, 0, 5, 1, 0x100d},
-    {3, 0, 0, 0xff, 0, 0, 0, 0},
+extern const ParkGroup data_020a43a8[6] = {
+    {9, 4, 6, (ParkEntry *) data_020a4888},  {14, 1, 6, (ParkEntry *) data_020a4960},
+    {13, 0, 6, (ParkEntry *) data_020a4918}, {8, 2, 4, (ParkEntry *) data_020a4348},
+    {15, 0, 5, (ParkEntry *) data_020a4484}, {12, 2, 5, (ParkEntry *) data_020a4448},
+};
+extern const ParkEntry data_020a4484[5] = {
+    {0, 0, 0, 0xff, 0, 4, 0, 0},     {1, 0, 0, 0xff, 0, 2, 0, 0xe0d}, {2, 0, 0, 0xff, 0, 5, 0, 0xe02},
+    {2, 0, 0, 0xff, 0, 2, 1, 0xa01}, {3, 0, 0, 0xff, 0, 0, 0, 0},
 };
 extern const ParkEntry data_020a4448[5] = {
     {0, 0, 0, 0xff, 0, 6, 1, 0},      {1, 0, 0, 0xff, 0, 3, 1, 0x1003}, {2, 0, 0, 0xff, 0, 1, 1, 0xf0e},
     {1, 0, 0, 4, 0x11, 3, 0, 0x100f}, {3, 0, 0, 0xff, 0, 0, 0, 0},
 };
-extern const ParkEntry data_020a4484[5] = {
-    {0, 0, 0, 0xff, 0, 4, 0, 0},     {1, 0, 0, 0xff, 0, 2, 0, 0xe0d}, {2, 0, 0, 0xff, 0, 5, 0, 0xe02},
-    {2, 0, 0, 0xff, 0, 2, 1, 0xa01}, {3, 0, 0, 0xff, 0, 0, 0, 0},
+extern const ParkEntry data_020a4960[6] = {
+    {0, 0, 0, 0xff, 0, 0, 0, 0},     {1, 0, 0, 0xff, 0, 0, 1, 0x80c}, {2, 0, 0, 0xff, 0, 4, 1, 0xb09},
+    {1, 0, 0, 0xff, 0, 4, 1, 0x607}, {0, 0, 0, 2, 0x11, 4, 1, 0},     {3, 0, 0, 0xff, 0, 0, 0, 0},
 };
 extern const ParkEntry data_020a4840[6] = {
     {0, 0, 0, 0xff, 0, 3, 2, 0},        {1, 0, 0, 0xff, 0, 6, 2, 6},    {2, 0, 0, 0xff, 0, 1, 2, 0xa00},
@@ -62,10 +110,6 @@ extern const ParkEntry data_020a48d0[6] = {
 extern const ParkEntry data_020a4918[6] = {
     {0, 0, 0, 0xff, 0, 0, 0, 0},     {1, 0, 0, 0xff, 0, 4, 0, 0x100f}, {2, 0, 0, 0xff, 0, 3, 0, 0x1008},
     {1, 0, 0, 0xff, 0, 4, 2, 0x600}, {2, 0, 0, 0, 0x11, 4, 0, 0x100e}, {3, 0, 0, 0xff, 0, 0, 0, 0},
-};
-extern const ParkEntry data_020a4960[6] = {
-    {0, 0, 0, 0xff, 0, 0, 0, 0},     {1, 0, 0, 0xff, 0, 0, 1, 0x80c}, {2, 0, 0, 0xff, 0, 4, 1, 0xb09},
-    {1, 0, 0, 0xff, 0, 4, 1, 0x607}, {0, 0, 0, 2, 0x11, 4, 1, 0},     {3, 0, 0, 0xff, 0, 0, 0, 0},
 };
 extern const ParkEntry data_020a49a8[7] = {
     {0, 0, 0, 0xff, 0, 5, 2, 0},     {1, 0, 0, 0xff, 0, 6, 2, 0x20a}, {2, 0, 0, 0xff, 0, 6, 2, 0x700},
@@ -106,30 +150,36 @@ extern const ParkEntry data_020a4c3c[12] = {
     {2, 0, 0, 0x11, 0x1b, 1, 2, 0x90a}, {1, 0, 0, 0x17, 0x1b, 0, 2, 0x607}, {3, 0, 0, 0xff, 0, 0, 0, 0},
     {4, 0, 0, 0xff, 0, 0, 0, 0},        {6, 0, 0, 0xff, 0, 0, 0, 0},        {6, 0, 0, 0xff, 0, 0, 1, 0},
 };
-extern const ParkGroup data_020a41ec[3] = {
-    {16, 5, 8, (ParkEntry *) data_020a49fc},
-    {14, 0, 6, (ParkEntry *) data_020a4960},
-    {13, 0, 6, (ParkEntry *) data_020a4918},
-};
-extern const ParkGroup data_020a4204[3] = {
-    {16, 5, 8, (ParkEntry *) data_020a49fc},
-    {14, 0, 6, (ParkEntry *) data_020a4960},
-    {13, 0, 6, (ParkEntry *) data_020a4918},
-};
 extern const ParkGroup data_020a421c[3] = {
     {8, 3, 4, (ParkEntry *) data_020a4348},
     {13, 1, 6, (ParkEntry *) data_020a4918},
     {16, 0, 8, (ParkEntry *) data_020a49fc},
+};
+extern const ParkGroup data_020a424c[3] = {
+    {0, 10, 12, (ParkEntry *) data_020a4c3c},
+    {1, 8, 11, (ParkEntry *) data_020a4bb8},
+    {14, 0, 6, (ParkEntry *) data_020a4960},
+};
+extern const ParkGroup data_020a41ec[3] = {
+    {16, 5, 8, (ParkEntry *) data_020a49fc},
+    {14, 0, 6, (ParkEntry *) data_020a4960},
+    {13, 0, 6, (ParkEntry *) data_020a4918},
 };
 extern const ParkGroup data_020a4234[3] = {
     {0, 10, 12, (ParkEntry *) data_020a4c3c},
     {13, 5, 6, (ParkEntry *) data_020a4918},
     {14, 0, 6, (ParkEntry *) data_020a4960},
 };
-extern const ParkGroup data_020a424c[3] = {
-    {0, 10, 12, (ParkEntry *) data_020a4c3c},
-    {1, 8, 11, (ParkEntry *) data_020a4bb8},
+extern const ParkGroup data_020a4204[3] = {
+    {16, 5, 8, (ParkEntry *) data_020a49fc},
     {14, 0, 6, (ParkEntry *) data_020a4960},
+    {13, 0, 6, (ParkEntry *) data_020a4918},
+};
+extern const ParkGroup data_020a42a4[4] = {
+    {14, 5, 6, (ParkEntry *) data_020a4960},
+    {15, 0, 5, (ParkEntry *) data_020a4484},
+    {16, 3, 8, (ParkEntry *) data_020a49fc},
+    {12, 0, 5, (ParkEntry *) data_020a4448},
 };
 extern const ParkGroup data_020a4264[4] = {
     {14, 5, 6, (ParkEntry *) data_020a4960},
@@ -143,16 +193,16 @@ extern const ParkGroup data_020a4284[4] = {
     {13, 0, 6, (ParkEntry *) data_020a4918},
     {14, 0, 6, (ParkEntry *) data_020a4960},
 };
-extern const ParkGroup data_020a42a4[4] = {
-    {14, 5, 6, (ParkEntry *) data_020a4960},
-    {15, 0, 5, (ParkEntry *) data_020a4484},
-    {16, 3, 8, (ParkEntry *) data_020a49fc},
-    {12, 0, 5, (ParkEntry *) data_020a4448},
-};
 extern const ParkGroup data_020a42e8[6] = {
     {10, 3, 6, (ParkEntry *) data_020a48d0}, {14, 0, 6, (ParkEntry *) data_020a4960},
     {15, 1, 5, (ParkEntry *) data_020a4484}, {12, 0, 5, (ParkEntry *) data_020a4448},
     {13, 0, 6, (ParkEntry *) data_020a4918}, {16, 0, 8, (ParkEntry *) data_020a49fc},
+};
+extern const ParkEntry data_020a4348[4] = {
+    {0, 0, 0, 0xff, 0, 6, 0, 0},
+    {1, 0, 0, 0xff, 0, 4, 1, 0xc0b},
+    {2, 0, 0, 0xff, 0, 5, 1, 0x100d},
+    {3, 0, 0, 0xff, 0, 0, 0, 0},
 };
 extern const ParkGroup data_020a4318[6] = {
     {1, 9, 11, (ParkEntry *) data_020a4bb8}, {13, 0, 6, (ParkEntry *) data_020a4918},
@@ -163,11 +213,6 @@ extern const ParkGroup data_020a4378[6] = {
     {4, 7, 10, (ParkEntry *) data_020a4b40}, {16, 0, 8, (ParkEntry *) data_020a49fc},
     {12, 0, 5, (ParkEntry *) data_020a4448}, {10, 1, 6, (ParkEntry *) data_020a48d0},
     {13, 2, 6, (ParkEntry *) data_020a4918}, {15, 0, 5, (ParkEntry *) data_020a4484},
-};
-extern const ParkGroup data_020a43a8[6] = {
-    {9, 4, 6, (ParkEntry *) data_020a4888},  {14, 1, 6, (ParkEntry *) data_020a4960},
-    {13, 0, 6, (ParkEntry *) data_020a4918}, {8, 2, 4, (ParkEntry *) data_020a4348},
-    {15, 0, 5, (ParkEntry *) data_020a4484}, {12, 2, 5, (ParkEntry *) data_020a4448},
 };
 extern const ParkGroup data_020a43d8[7] = {
     {16, 6, 8, (ParkEntry *) data_020a49fc}, {1, 0, 11, (ParkEntry *) data_020a4bb8},
@@ -181,6 +226,18 @@ extern const ParkGroup data_020a4410[7] = {
     {14, 2, 6, (ParkEntry *) data_020a4960}, {16, 2, 8, (ParkEntry *) data_020a49fc},
     {8, 0, 4, (ParkEntry *) data_020a4348},
 };
+extern const ParkGroup data_020a4740[8] = {
+    {7, 5, 6, (ParkEntry *) data_020a4840},  {0, 2, 12, (ParkEntry *) data_020a4c3c},
+    {3, 1, 10, (ParkEntry *) data_020a4ac8}, {4, 0, 10, (ParkEntry *) data_020a4b40},
+    {1, 2, 11, (ParkEntry *) data_020a4bb8}, {13, 0, 6, (ParkEntry *) data_020a4918},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {10, 0, 6, (ParkEntry *) data_020a48d0},
+};
+extern const ParkGroup data_020a47c0[8] = {
+    {4, 8, 10, (ParkEntry *) data_020a4b40}, {1, 2, 11, (ParkEntry *) data_020a4bb8},
+    {16, 0, 8, (ParkEntry *) data_020a49fc}, {0, 1, 12, (ParkEntry *) data_020a4c3c},
+    {8, 0, 4, (ParkEntry *) data_020a4348},  {15, 2, 5, (ParkEntry *) data_020a4484},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {9, 0, 6, (ParkEntry *) data_020a4888},
+};
 extern const ParkGroup data_020a44c0[8] = {
     {3, 8, 10, (ParkEntry *) data_020a4ac8}, {4, 1, 10, (ParkEntry *) data_020a4b40},
     {2, 2, 9, (ParkEntry *) data_020a4a5c},  {14, 0, 6, (ParkEntry *) data_020a4960},
@@ -192,12 +249,6 @@ extern const ParkGroup data_020a4500[8] = {
     {2, 0, 9, (ParkEntry *) data_020a4a5c},  {15, 0, 5, (ParkEntry *) data_020a4484},
     {4, 0, 10, (ParkEntry *) data_020a4b40}, {1, 1, 11, (ParkEntry *) data_020a4bb8},
     {11, 0, 3, (ParkEntry *) data_020a42c4}, {8, 2, 4, (ParkEntry *) data_020a4348},
-};
-extern const ParkGroup data_020a4540[8] = {
-    {3, 9, 10, (ParkEntry *) data_020a4ac8}, {14, 2, 6, (ParkEntry *) data_020a4960},
-    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {1, 3, 11, (ParkEntry *) data_020a4bb8},
-    {15, 0, 5, (ParkEntry *) data_020a4484}, {4, 2, 10, (ParkEntry *) data_020a4b40},
-    {8, 0, 4, (ParkEntry *) data_020a4348},  {13, 0, 6, (ParkEntry *) data_020a4918},
 };
 extern const ParkGroup data_020a4580[8] = {
     {10, 5, 6, (ParkEntry *) data_020a48d0}, {4, 0, 10, (ParkEntry *) data_020a4b40},
@@ -211,29 +262,11 @@ extern const ParkGroup data_020a45c0[8] = {
     {1, 0, 11, (ParkEntry *) data_020a4bb8}, {3, 0, 10, (ParkEntry *) data_020a4ac8},
     {2, 0, 9, (ParkEntry *) data_020a4a5c},  {11, 0, 3, (ParkEntry *) data_020a42c4},
 };
-extern const ParkGroup data_020a4600[8] = {
-    {0, 9, 12, (ParkEntry *) data_020a4c3c}, {13, 0, 6, (ParkEntry *) data_020a4918},
-    {3, 2, 10, (ParkEntry *) data_020a4ac8}, {12, 1, 5, (ParkEntry *) data_020a4448},
-    {4, 0, 10, (ParkEntry *) data_020a4b40}, {2, 0, 9, (ParkEntry *) data_020a4a5c},
-    {1, 2, 11, (ParkEntry *) data_020a4bb8}, {9, 0, 6, (ParkEntry *) data_020a4888},
-};
 extern const ParkGroup data_020a4640[8] = {
     {6, 6, 7, (ParkEntry *) data_020a49a8},  {1, 2, 11, (ParkEntry *) data_020a4bb8},
     {2, 0, 9, (ParkEntry *) data_020a4a5c},  {9, 1, 6, (ParkEntry *) data_020a4888},
     {3, 2, 10, (ParkEntry *) data_020a4ac8}, {13, 0, 6, (ParkEntry *) data_020a4918},
     {4, 2, 10, (ParkEntry *) data_020a4b40}, {0, 0, 12, (ParkEntry *) data_020a4c3c},
-};
-extern const ParkGroup data_020a4680[8] = {
-    {0, 8, 12, (ParkEntry *) data_020a4c3c}, {14, 1, 6, (ParkEntry *) data_020a4960},
-    {3, 0, 10, (ParkEntry *) data_020a4ac8}, {15, 2, 5, (ParkEntry *) data_020a4484},
-    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {11, 1, 3, (ParkEntry *) data_020a42c4},
-    {4, 0, 10, (ParkEntry *) data_020a4b40}, {1, 0, 11, (ParkEntry *) data_020a4bb8},
-};
-extern const ParkGroup data_020a46c0[8] = {
-    {2, 8, 9, (ParkEntry *) data_020a4a5c},  {16, 4, 8, (ParkEntry *) data_020a49fc},
-    {8, 1, 4, (ParkEntry *) data_020a4348},  {10, 0, 6, (ParkEntry *) data_020a48d0},
-    {15, 0, 5, (ParkEntry *) data_020a4484}, {11, 0, 3, (ParkEntry *) data_020a42c4},
-    {12, 2, 5, (ParkEntry *) data_020a4448}, {9, 0, 6, (ParkEntry *) data_020a4888},
 };
 extern const ParkGroup data_020a4700[8] = {
     {4, 9, 10, (ParkEntry *) data_020a4b40}, {15, 1, 5, (ParkEntry *) data_020a4484},
@@ -241,11 +274,11 @@ extern const ParkGroup data_020a4700[8] = {
     {16, 0, 8, (ParkEntry *) data_020a49fc}, {14, 0, 6, (ParkEntry *) data_020a4960},
     {8, 0, 4, (ParkEntry *) data_020a4348},  {10, 2, 6, (ParkEntry *) data_020a48d0},
 };
-extern const ParkGroup data_020a4740[8] = {
-    {7, 5, 6, (ParkEntry *) data_020a4840},  {0, 2, 12, (ParkEntry *) data_020a4c3c},
-    {3, 1, 10, (ParkEntry *) data_020a4ac8}, {4, 0, 10, (ParkEntry *) data_020a4b40},
-    {1, 2, 11, (ParkEntry *) data_020a4bb8}, {13, 0, 6, (ParkEntry *) data_020a4918},
-    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {10, 0, 6, (ParkEntry *) data_020a48d0},
+extern const ParkGroup data_020a46c0[8] = {
+    {2, 8, 9, (ParkEntry *) data_020a4a5c},  {16, 4, 8, (ParkEntry *) data_020a49fc},
+    {8, 1, 4, (ParkEntry *) data_020a4348},  {10, 0, 6, (ParkEntry *) data_020a48d0},
+    {15, 0, 5, (ParkEntry *) data_020a4484}, {11, 0, 3, (ParkEntry *) data_020a42c4},
+    {12, 2, 5, (ParkEntry *) data_020a4448}, {9, 0, 6, (ParkEntry *) data_020a4888},
 };
 extern const ParkGroup data_020a4780[8] = {
     {10, 4, 6, (ParkEntry *) data_020a48d0}, {1, 2, 11, (ParkEntry *) data_020a4bb8},
@@ -253,11 +286,23 @@ extern const ParkGroup data_020a4780[8] = {
     {12, 0, 5, (ParkEntry *) data_020a4448}, {13, 0, 6, (ParkEntry *) data_020a4918},
     {11, 2, 3, (ParkEntry *) data_020a42c4}, {14, 1, 6, (ParkEntry *) data_020a4960},
 };
-extern const ParkGroup data_020a47c0[8] = {
-    {4, 8, 10, (ParkEntry *) data_020a4b40}, {1, 2, 11, (ParkEntry *) data_020a4bb8},
-    {16, 0, 8, (ParkEntry *) data_020a49fc}, {0, 1, 12, (ParkEntry *) data_020a4c3c},
-    {8, 0, 4, (ParkEntry *) data_020a4348},  {15, 2, 5, (ParkEntry *) data_020a4484},
-    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {9, 0, 6, (ParkEntry *) data_020a4888},
+extern const ParkGroup data_020a4540[8] = {
+    {3, 9, 10, (ParkEntry *) data_020a4ac8}, {14, 2, 6, (ParkEntry *) data_020a4960},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {1, 3, 11, (ParkEntry *) data_020a4bb8},
+    {15, 0, 5, (ParkEntry *) data_020a4484}, {4, 2, 10, (ParkEntry *) data_020a4b40},
+    {8, 0, 4, (ParkEntry *) data_020a4348},  {13, 0, 6, (ParkEntry *) data_020a4918},
+};
+extern const ParkGroup data_020a4600[8] = {
+    {0, 9, 12, (ParkEntry *) data_020a4c3c}, {13, 0, 6, (ParkEntry *) data_020a4918},
+    {3, 2, 10, (ParkEntry *) data_020a4ac8}, {12, 1, 5, (ParkEntry *) data_020a4448},
+    {4, 0, 10, (ParkEntry *) data_020a4b40}, {2, 0, 9, (ParkEntry *) data_020a4a5c},
+    {1, 2, 11, (ParkEntry *) data_020a4bb8}, {9, 0, 6, (ParkEntry *) data_020a4888},
+};
+extern const ParkGroup data_020a4680[8] = {
+    {0, 8, 12, (ParkEntry *) data_020a4c3c}, {14, 1, 6, (ParkEntry *) data_020a4960},
+    {3, 0, 10, (ParkEntry *) data_020a4ac8}, {15, 2, 5, (ParkEntry *) data_020a4484},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {11, 1, 3, (ParkEntry *) data_020a42c4},
+    {4, 0, 10, (ParkEntry *) data_020a4b40}, {1, 0, 11, (ParkEntry *) data_020a4bb8},
 };
 extern const ParkGroup data_020a4800[8] = {
     {1, 10, 11, (ParkEntry *) data_020a4bb8}, {16, 0, 8, (ParkEntry *) data_020a49fc},

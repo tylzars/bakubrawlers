@@ -59,19 +59,15 @@ typedef struct FObjVt {
     int (*unk60)(int, int);
     void *unk64;
 } FObjVt;
-extern FObjVt data_020add9c;
 
 extern CriUsrA data_02217a5c;
 extern CriUsrB data_02217a9c;
-extern CriFiles data_02217d14;
+CriFiles data_02217d14;
 extern char data_02217ac0[];
-extern char data_0221823c[];
 
-#pragma explicit_zero_data on
-char data_0221823c[528];
-
-void *data_020ade04 = 0;
-#pragma explicit_zero_data reset
+extern char data_020add20[];
+const char *const data_0209e38c = data_020add20;
+const char data_0209e390[] = "\nNITROCI/NITRO Ver.1.04 Build:Apr 28 2008 14:12:41\n\0Append: MW4020\n";
 
 extern int func_02047798(void);
 extern void func_0204e8ac(void);
@@ -95,6 +91,26 @@ extern int sscanf(const char *, const char *, ...);
 
 extern void func_020478a8(void);
 
+extern FObj *FObjAlloc(int name, int unused, int flag);
+extern void FObjDealloc(FObj *o);
+extern int FObjSetPos(FObj *o, int off, int whence);
+extern int FObjGetPos(FObj *o);
+extern int FObjStartRead(FObj *o, int n, int arg);
+extern void FObjStopRead(FObj *o);
+extern int FObjGetState(FObj *o);
+extern int FObjGetBlockSize(FObj *o);
+extern void FObjSetBlockSize(FObj *o, int sz);
+extern int FObjGetLastReadSize(FObj *o);
+void func_02047bf8(void);
+void FObjSetCallback(void (*cb)(void *, const char *, int), void *arg);
+int func_02047c44(char *path);
+int func_02047c94(int a, int code);
+FObjVt data_020add9c = {
+    func_02047bf8,    FObjSetCallback,  func_02047c44,       0,   FObjAlloc,     FObjDealloc,
+    FObjSetPos,       FObjGetPos,       FObjStartRead,       0,   FObjStopRead,  FObjGetState,
+    FObjGetBlockSize, FObjSetBlockSize, FObjGetLastReadSize, {0}, func_02047c94, 0,
+};
+extern void *data_020ade04;
 int CriGetThread0Done(void) {
     return data_02217a9c.flag;
 }
@@ -216,15 +232,19 @@ const char *func_020479f0(void) {
 }
 
 void func_020479fc(void) {
-    data_020ade04 = "\nNITROCI/NITRO Ver.1.04 Build:Apr 28 2008 14:12:41\n\0Append: MW4020\n";
+    data_020ade04 = (void *) data_0209e390;
     __clear(&data_02217d14, 0x738);
 }
 
+#pragma explicit_zero_data on
+void *data_020ade04 = 0;
+#pragma explicit_zero_data reset
+
 void FObjBuildPath(char *dst, char *src) {
     if (src == 0) {
-        func_02015a6c(dst, data_0221823c);
+        func_02015a6c(dst, data_02217d14.drive);
     } else if (src[0] == 0) {
-        func_02015a6c(dst, data_0221823c);
+        func_02015a6c(dst, data_02217d14.drive);
     } else if (src[0] == 0x5c) {
         dst[0] = data_02217d14.drive[0];
         dst[1] = data_02217d14.drive[1];
@@ -232,7 +252,7 @@ void FObjBuildPath(char *dst, char *src) {
     } else if (src[1] == 0x3a) {
         dst[0] = 0;
     } else {
-        func_02015a6c(dst, data_0221823c);
+        func_02015a6c(dst, data_02217d14.drive);
     }
     if (src == 0) {
         return;
@@ -354,26 +374,3 @@ int func_02047d00(char *path, int *a, int *b, int *c) {
     *c = 0;
     return 0;
 }
-
-extern FObj *FObjAlloc(int name, int unused, int flag);
-extern void FObjDealloc(FObj *o);
-extern int FObjSetPos(FObj *o, int off, int whence);
-extern int FObjGetPos(FObj *o);
-extern int FObjStartRead(FObj *o, int n, int arg);
-extern void FObjStopRead(FObj *o);
-extern int FObjGetState(FObj *o);
-extern int FObjGetBlockSize(FObj *o);
-extern void FObjSetBlockSize(FObj *o, int sz);
-extern int FObjGetLastReadSize(FObj *o);
-FObjVt data_020add9c = {
-    func_02047bf8,    FObjSetCallback,  func_02047c44,       0,   FObjAlloc,     FObjDealloc,
-    FObjSetPos,       FObjGetPos,       FObjStartRead,       0,   FObjStopRead,  FObjGetState,
-    FObjGetBlockSize, FObjSetBlockSize, FObjGetLastReadSize, {0}, func_02047c94, 0,
-};
-
-char data_02217b80[0xc0];
-
-char data_02217c40[0xd4];
-
-extern char data_020add20[];
-const char *const data_0209e38c = data_020add20;

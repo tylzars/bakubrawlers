@@ -18,23 +18,22 @@ typedef struct CriThreadCtl {
     int run1, done1;            /* 0x10, 0x14 */
     int f18, f1c;
     int mode;                   /* 0x20 */
-    char pad24[0x264 - 0x24];
+    char thread0[0xc0];         /* 0x24, OSThread */
+    char thread1[0xc0];         /* 0xe4, OSThread */
+    char thread2[0xc0];         /* 0x1a4, OSThread */
     int arg;                    /* 0x264 */
     int cnt0, cnt1, cnt2;       /* 0x268, 0x26c, 0x270 */
 } CriThreadCtl;
 
-extern CriThreadCtl data_02217a9c;
-extern CriCfg data_02217a78;
-extern CriLockCtl data_02217a40;
-extern int data_02217a5c[5];
-extern int data_02217a70;
-extern volatile int data_02217a3c;
+CriThreadCtl data_02217a9c;
+CriCfg data_02217a78;
+int data_02217a70[2];
+int data_02217a5c[5];
+CriLockCtl data_02217a40;
+volatile int data_02217a3c;
 extern const char *const data_0209e38c;
 const char *volatile const data_0209e388 = "\nADXNITROSDK Ver.";
 extern int OSi_ThreadInfo[2];
-extern char data_02217a3c_dummy;
-int data_020add1c = 15;
-extern char data_02217ac0[], data_02217b80[], data_02217c40[];
 
 extern void SendErr(const char *, ...);
 extern void func_020479fc(void);
@@ -108,7 +107,7 @@ void func_020471d0(void) {
     }
     func_02047884();
     data_02217a5c[4] = 0;
-    OS_WakeupThreadDirect(data_02217c40);
+    OS_WakeupThreadDirect(data_02217a9c.thread2);
     OS_SleepThread(0);
 }
 
@@ -126,7 +125,7 @@ void CriDisableIrqMaskNested(void) {
     if (data_02217a40.cnt == 0) {
         int ie = *(volatile int *) 0x4000210;
         OS_DisableIrqMask(1);
-        data_02217a70 = ie;
+        data_02217a70[0] = ie;
     }
     data_02217a40.cnt++;
 }
@@ -147,7 +146,7 @@ void CriThread0Func(void) {
             if (data_02217a9c.done1 == 1) {
                 OS_WakeupThreadDirect((void *) data_02217a9c.arg);
             } else {
-                OS_WakeupThreadDirect(data_02217b80);
+                OS_WakeupThreadDirect(data_02217a9c.thread1);
             }
             CriFuncTableRun1();
             CriFuncTableRun2();
@@ -206,6 +205,9 @@ int func_02047414(unsigned mode, CriCfg *cfg) {
     return 1;
 }
 
+int data_020add1c = 15;
+char data_020add20[] = "\nADXNITRO Ver.1.04 Build:Apr 28 2008 14:12:43\n";
+
 /* Counted: only the first start passes. Installs the lock hooks; data_020add1c is always 15 (the name lookup
    fails); the final else (mode != 2) cannot run, mode is set to 2 above. */
 void CriStartThreads(CriCfg *cfg) {
@@ -240,16 +242,16 @@ void CriStartThreads(CriCfg *cfg) {
         int stk = (int) cfg->stk0;
         int sz = cfg->size0;
         stk = (stk + 3) & ~3;
-        OS_CreateThread(data_02217ac0, (void *) CriThread0Func, 0, stk + sz, sz, data_02217a78.prio0);
+        OS_CreateThread(data_02217a9c.thread0, (void *) CriThread0Func, 0, stk + sz, sz, data_02217a78.prio0);
     }
     data_02217a9c.run1 = 1;
     data_02217a9c.done1 = 0;
-    OS_CreateThread(data_02217b80, (void *) CriThread1Func, 0, (((int) cfg->stk1 + 3) & ~3) + cfg->size1, cfg->size1,
-                    data_02217a78.prio1);
+    OS_CreateThread(data_02217a9c.thread1, (void *) CriThread1Func, 0, (((int) cfg->stk1 + 3) & ~3) + cfg->size1,
+                    cfg->size1, data_02217a78.prio1);
     if (data_02217a9c.mode == 2) {
         data_02217a9c.run2 = 1;
         data_02217a9c.done2 = 0;
-        OS_CreateThread(data_02217c40, (void *) CriThread2Func, 0, (((int) cfg->stk2 + 3) & ~3) + cfg->size2,
+        OS_CreateThread(data_02217a9c.thread2, (void *) CriThread2Func, 0, (((int) cfg->stk2 + 3) & ~3) + cfg->size2,
                         cfg->size2, data_02217a78.prio2);
     } else {
         data_02217a9c.run2 = 0;
@@ -274,20 +276,20 @@ int CriStopThreads(void) {
     func_020477c0();
     if (func_02047798() == 0) {
         data_02217a9c.run2 = 0;
-        OS_SetThreadPriority(data_02217c40, 0);
+        OS_SetThreadPriority(data_02217a9c.thread2, 0);
         while (data_02217a9c.done2 == 0) {
-            OS_WakeupThreadDirect(data_02217c40);
+            OS_WakeupThreadDirect(data_02217a9c.thread2);
         }
         data_02217a9c.run1 = 0;
-        OS_SetThreadPriority(data_02217b80, 0);
+        OS_SetThreadPriority(data_02217a9c.thread1, 0);
         while (data_02217a9c.done1 == 0) {
-            OS_WakeupThreadDirect(data_02217b80);
+            OS_WakeupThreadDirect(data_02217a9c.thread1);
         }
         data_02217a9c.run0 = 0;
-        OS_SetThreadPriority(data_02217ac0, 0);
+        OS_SetThreadPriority(data_02217a9c.thread0, 0);
         if (CriGetThread0Done() == 0) {
             do {
-                OS_WakeupThreadDirect(data_02217ac0);
+                OS_WakeupThreadDirect(data_02217a9c.thread0);
             } while (CriGetThread0Done() == 0);
         }
         func_020466bc();

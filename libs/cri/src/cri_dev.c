@@ -34,7 +34,6 @@ extern CriDevHandle data_022178b4[10];
 extern char data_02217a30[];
 extern char data_02217904[];
 extern int data_022176a8[3];
-extern int data_02217a3c;
 extern int data_0209e388;
 
 extern void CriDevSendText(const char *);
@@ -387,7 +386,3 @@ void func_0204712c(int a, int b) {
 
 CriDevEntry data_022176b4[32];
 CriDevHandle data_022178b4[10];
-
-int data_02217a3c;
-
-CriLockCtl data_02217a40;

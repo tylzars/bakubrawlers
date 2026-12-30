@@ -3664,9 +3664,9 @@ data_020add50 kind:data(any) addr:0x020add50
 data_020add90 kind:data(any) addr:0x020add90
 data_020add9c kind:data(any) addr:0x020add9c
 data_020ade04 kind:data(any) addr:0x020ade04
-data_020ade08 kind:data(any) addr:0x020ade08
-data_020ade34 kind:data(any) addr:0x020ade34
-data_020ade3c kind:data(any) addr:0x020ade3c
+@293 kind:data(any) addr:0x020ade08 local
+@331 kind:data(any) addr:0x020ade34 local
+@332 kind:data(any) addr:0x020ade3c local
 @214 kind:data(any) addr:0x020ade54 local
 @215 kind:data(any) addr:0x020ade7c local
 @216 kind:data(any) addr:0x020adea4 local

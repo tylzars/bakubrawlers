@@ -53,5 +53,6 @@ typedef struct CriLockCtl {
     int pad0, pad4;
     volatile int cnt;
     int active;
+    int unused10[3];
 } CriLockCtl;
 #endif

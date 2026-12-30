@@ -1056,6 +1056,8 @@ src/Main/Video/MobiclipDecoder.cpp:
 
 src/Main/Video/MobiclipFile.cpp:
     .text       start:0x0203b658 end:0x0203c18c
+    .rodata     start:0x0209d578 end:0x0209dabc
+    .bss        start:0x02215860 end:0x02215884
 
 // Hand-written routines of the movie player and their tables, in .rodata: the two audio decoders, the picture
 // decoder (copied whole to RAM and run there) and the edge filter.

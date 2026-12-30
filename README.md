@@ -5,8 +5,8 @@ reproduces the ROM byte for byte: all code and program data are in the source, t
 come from your own ROM.
 The source code was written with AI assistance.
 
-**No game content is included.** The repository holds no ROM and none of the game's files; a few library and startup routines
-are kept as assembly. To build, you need your own dump of the game; see [INSTALL.md](INSTALL.md).
+**No ROM and none of the game's files are included.** The font bitmaps are in the source, because they are part of the
+program's own data. A few library and startup routines are kept as assembly. To build, you need your own dump of the game; see [INSTALL.md](INSTALL.md).
 
 | Version | Game code | SHA-1 |
 | --- | --- | --- |

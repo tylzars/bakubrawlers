@@ -1,78 +1,6 @@
-// NitroSystem G3d / Gfd: last texture SRT builder, default VRAM key hooks, frame texture VRAM manager.
- // 0x02035c68-0x020360c4
+// NitroSystem Gfd: frame texture VRAM manager. 0x02035e10-0x020360c4
 #include <nnsys/private/nns_g3d.h>
-#define P32(p, o) (*(s32 *) ((u8 *) (p) + (o)))
-extern void SendFifoCommand(u32 cmd, const void *params, u32 count);
 u16 data_022115d8;
-
-static inline s32 FxMul(s32 a, s32 b) {
-    return (s32) (((long long) a * b) >> 12);
-}
-
-typedef void (*MtxSampleFn5860)(s32 *out, u8 *p);
-extern MtxSampleFn5860 data_020a5860[8];
-typedef struct {
-    u32 cmd;
-    u32 n;
-    s32 out[16];
-    u32 last;
-} TexCmd;
-void func_02035c68(u32 *m) {   // load the texture matrix, forcing identity parts for unset components
-    TexCmd c;
-    if (m[0] & 8) {
-        c.cmd = 0x101610;
-    } else {
-        c.cmd = 0x101810;
-    }
-    c.n = 3;
-    c.last = 2;
-    c.out[15] = 0x1000;
-    c.out[14] = 0;
-    c.out[11] = 0;
-    c.out[10] = 0;
-    c.out[9] = 0;
-    c.out[8] = 0;
-    c.out[7] = 0;
-    c.out[6] = 0;
-    c.out[3] = 0;
-    c.out[2] = 0;
-    if (m[0] & 1) {
-        m[7] = 0x1000;
-        m[6] = 0x1000;
-    }
-    if (m[0] & 2) {
-        *(s16 *) ((u8 *) m + 0x22) = 0x1000;
-        *(s16 *) ((u8 *) m + 0x20) = 0;
-    }
-    if (m[0] & 4) {
-        m[10] = 0;
-        m[9] = 0;
-    }
-    data_020a5860[m[0] & 7](c.out, (u8 *) m);
-    if (m[12] != 0x1000) {
-        c.out[0] = FxMul(m[12], c.out[0]);
-        c.out[1] = FxMul(m[12], c.out[1]);
-        c.out[12] = FxMul(m[12], c.out[12]);
-    }
-    if (m[13] != 0x1000) {
-        c.out[4] = FxMul(m[13], c.out[4]);
-        c.out[5] = FxMul(m[13], c.out[5]);
-        c.out[13] = FxMul(m[13], c.out[13]);
-    }
-    SendFifoCommand(c.cmd, (u32 *) &c + 1, 0x12);
-}
-u32 func_02035df0(void) {
-    return 0;
-}    // default texture VRAM allocator (fails)
-s32 func_02035df8(void) {
-    return -1;
-}   // default texture VRAM free
-u32 func_02035e00(u32 v1, int v2, u32 v3) {
-    return 0;
-}    // default palette VRAM allocator (fails)
-int func_02035e08(u32 v1) {
-    return -1;
-}   // default palette VRAM free
 
 typedef struct {
     u32 start;
@@ -220,18 +148,6 @@ u32 AllocTexSlotKey(u32 size, int is4x4, u32 opt) {
     return ((aligned >> 4) << 16) | ((key << 13) >> 16) | (is4x4 << 31);
 }
 
-extern void func_02035788(s32 *out, u8 *p);
-extern void func_020358dc(s32 *out, u8 *p);
-extern void func_020359bc(s32 *out, u8 *p);
-extern void func_02035a40(s32 *out, u8 *p);
-extern void func_02035a94(s32 *out, u8 *p);
-extern void func_02035b60(s32 *out, u8 *p);
-extern void func_02035c04(s32 *out, u8 *p);
-extern void func_02035c44(s32 *out, u8 *p);
-MtxSampleFn5860 data_020a5860[8] = {
-    func_02035788, func_020358dc, func_020359bc, func_02035a40,
-    func_02035a94, func_02035b60, func_02035c04, func_02035c44,
-};
 TexSlot *data_020a5890[2] = {&data_020a58ac[0], &data_020a58ac[3]};
 TexSlot *data_020a5898[5] = {&data_020a58ac[4], &data_020a58ac[3], &data_020a58ac[0], &data_020a58ac[2],
                              &data_020a58ac[1]};
@@ -240,6 +156,3 @@ TexSlot data_020a58ac[5] = {
     {0xffffffff, 0xffffffff, 0, 1, 0xffff0002, 0x00030000}, {0xffffffff, 0xffffffff, 0, 0, 0xffff0003, 0x00040000},
     {0xffffffff, 0xffffffff, 0, 0, 0xffff0004, 0x00060000},
 };
-
-GfdAllocFn data_020a5888 = func_02035e00;
-GfdFreeFn data_020a588c = func_02035e08;

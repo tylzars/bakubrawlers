@@ -397,4 +397,60 @@ MtxSampleFn5840 data_020a5840[8] = {
     func_02035144, func_0203524c, func_02035334, func_020353b4,
     func_020353fc, func_020354f4, func_020355cc, func_0203561c,
 };
-s32 data_020bbd04[64][6];
+
+extern MtxSampleFn5840 data_020a5860[8];
+typedef struct {
+    u32 cmd;
+    u32 n;
+    s32 out[16];
+    u32 last;
+} TexCmd;
+void func_02035c68(u32 *m) {   // load the texture matrix, forcing identity parts for unset components
+    TexCmd c;
+    if (m[0] & 8) {
+        c.cmd = 0x101610;
+    } else {
+        c.cmd = 0x101810;
+    }
+    c.n = 3;
+    c.last = 2;
+    c.out[15] = 0x1000;
+    c.out[14] = 0;
+    c.out[11] = 0;
+    c.out[10] = 0;
+    c.out[9] = 0;
+    c.out[8] = 0;
+    c.out[7] = 0;
+    c.out[6] = 0;
+    c.out[3] = 0;
+    c.out[2] = 0;
+    if (m[0] & 1) {
+        m[7] = 0x1000;
+        m[6] = 0x1000;
+    }
+    if (m[0] & 2) {
+        *(s16 *) ((u8 *) m + 0x22) = 0x1000;
+        *(s16 *) ((u8 *) m + 0x20) = 0;
+    }
+    if (m[0] & 4) {
+        m[10] = 0;
+        m[9] = 0;
+    }
+    data_020a5860[m[0] & 7](c.out, (u8 *) m);
+    if (m[12] != 0x1000) {
+        c.out[0] = FxMul(m[12], c.out[0]);
+        c.out[1] = FxMul(m[12], c.out[1]);
+        c.out[12] = FxMul(m[12], c.out[12]);
+    }
+    if (m[13] != 0x1000) {
+        c.out[4] = FxMul(m[13], c.out[4]);
+        c.out[5] = FxMul(m[13], c.out[5]);
+        c.out[13] = FxMul(m[13], c.out[13]);
+    }
+    SendFifoCommand(c.cmd, (u32 *) &c + 1, 0x12);
+}
+
+MtxSampleFn5840 data_020a5860[8] = {
+    func_02035788, func_020358dc, func_020359bc, func_02035a40,
+    func_02035a94, func_02035b60, func_02035c04, func_02035c44,
+};

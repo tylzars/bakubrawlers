@@ -3307,6 +3307,8 @@ data_020a4f44 kind:data(any) addr:0x020a4f44
 data_020a4f4c kind:data(any) addr:0x020a4f4c
 data_020a4f50 kind:data(any) addr:0x020a4f50
 data_020a4f54 kind:data(any) addr:0x020a4f54
+data_020a4f64 kind:data(any) addr:0x020a4f64
+data_020a4f74 kind:data(any) addr:0x020a4f74
 data_020a4f84 kind:data(any) addr:0x020a4f84
 data_020a4f88 kind:data(any) addr:0x020a4f88
 data_020a4fa0 kind:data(any) addr:0x020a4fa0

@@ -341,14 +341,24 @@ libs/nns/src/g3d/g3d_res.c:
     complete
     .text       start:0x02033574 end:0x0203382c
 
+libs/nns/src/g3d/g3d_anm_tables.c:
+    .data       start:0x020a5784 end:0x020a57f8
+
+libs/nns/src/g3d/g3d_cgtool.c:
+    .data       start:0x020a57f8 end:0x020a5820
+
 libs/nns/src/g3d/g3d_anm.c:
     .text       start:0x0203382c end:0x02034d5c
 
 libs/nns/src/g3d/g3d_srt.c:
-    .text       start:0x02034d5c end:0x02035c68
+    .text       start:0x02034d5c end:0x02035df0
+
+libs/nns/src/gfd/gfd_vram_hooks.c:
+    .text       start:0x02035df0 end:0x02035e10
+    .data       start:0x020a5880 end:0x020a5890
 
 libs/nns/src/gfd/gfd_vram.c:
-    .text       start:0x02035c68 end:0x020360c4
+    .text       start:0x02035e10 end:0x020360c4
 
 libs/nns/src/gfd/gfd_lnkvram.c:
     .text       start:0x02036538 end:0x020366f8

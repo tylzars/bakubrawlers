@@ -417,24 +417,19 @@ L_par2:                                 // stage 4: parity function, 20 steps
 }
 // clang-format on
 
-u8 data_020a4f88[24] = {0x34, 0xaa, 0x97, 0x3c, 0xd4, 0xc4, 0xda, 0xa4, 0xf6, 0x1e,
-                        0xeb, 0x2b, 0xdb, 0xad, 0x27, 0x31, 0x65, 0x34, 0x01, 0x6f};
-u8 data_020a4fa0[24] = {0xde, 0xa3, 0x56, 0xa2, 0xcd, 0xdd, 0x90, 0xc7, 0xa7, 0xec,
-                        0xed, 0xc5, 0xeb, 0xb5, 0x63, 0x93, 0x4f, 0x46, 0x04, 0x52};
-u8 data_020a4fb8[24] = {0xa9, 0x99, 0x3e, 0x36, 0x47, 0x06, 0x81, 0x6a, 0xba, 0x3e,
-                        0x25, 0x71, 0x78, 0x50, 0xc2, 0x6c, 0x9c, 0xd0, 0xd8, 0x9d};
-u8 data_020a4fd0[24] = {0x84, 0x98, 0x3e, 0x44, 0x1c, 0x3b, 0xd2, 0x6e, 0xba, 0xae,
-                        0x4a, 0xa1, 0xf9, 0x51, 0x29, 0xe5, 0xe5, 0x46, 0x70, 0xf1};
-typedef struct {
-    u8 *digest[4];
-    char *message[4];
-    int repeat[4];
-} SHA1Tests;
-SHA1Tests data_020a4f54 = {
-    {data_020a4fb8, data_020a4fd0, data_020a4f88, data_020a4fa0},
-    {"abc", "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq", "a",
-     "0123456701234567012345670123456701234567012345670123456701234567"},
-    {1, 1, 1000000, 10},
+// Self-test values: messages, how often each is hashed, and the expected digests.
+char *data_020a4f64[4] = {
+    "abc",
+    "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
+    "a",
+    "0123456701234567012345670123456701234567012345670123456701234567",
+};
+int data_020a4f74[4] = {1, 1, 1000000, 10};
+char *data_020a4f54[4] = {
+    "\xa9\x99\x3e\x36\x47\x06\x81\x6a\xba\x3e\x25\x71\x78\x50\xc2\x6c\x9c\xd0\xd8\x9d",
+    "\x84\x98\x3e\x44\x1c\x3b\xd2\x6e\xba\xae\x4a\xa1\xf9\x51\x29\xe5\xe5\x46\x70\xf1",
+    "\x34\xaa\x97\x3c\xd4\xc4\xda\xa4\xf6\x1e\xeb\x2b\xdb\xad\x27\x31\x65\x34\x01\x6f",
+    "\xde\xa3\x56\xa2\xcd\xdd\x90\xc7\xa7\xec\xed\xc5\xeb\xb5\x63\x93\x4f\x46\x04\x52",
 };
 
 void (*data_020a4f50)(SHA1Ctx *, const void *, u32) = SHA1ProcessBlocks;

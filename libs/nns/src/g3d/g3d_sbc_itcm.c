@@ -822,31 +822,7 @@ SbcFn data_020a4ea0[32] = {
     0,
     0,
 };
-extern void func_0203437c(u32 *m);
-extern void func_02034438(u32 *m);
-extern void func_02034c30(u32 *m);
-SbcSendFn data_020a57f8[3] = {
-    func_0203437c,
-    func_02034438,
-    func_02034c30,
-};
-extern void func_020343f8(u32 *m, s32 *v, u8 *idx, u32 flags);
-extern void func_020344fc(u32 *m, s32 *v, u8 *idx, u32 flags);
-extern void func_02034d5c(u32 *m, s32 *v, u8 *idx, u32 flags);
-SbcTransFn data_020a5804[3] = {
-    func_020343f8,
-    func_020344fc,
-    func_02034d5c,
-};
-extern void func_02034ae8(u32 *m);
-extern void func_02034f78(u32 *mm);
-extern void func_02035640(u32 *mm);
-extern void func_02035c68(u32 *m);
-SbcSendFn data_020a5810[4] = {
-    func_02034ae8,
-    func_02034f78,
-    func_02035640,
-    func_02035c68,
-};
+Rs *data_020baf00;
 MatSt data_020baf04[64];
+s32 data_020bbd04[64][6];
 u8 data_020bc304[0x1900];

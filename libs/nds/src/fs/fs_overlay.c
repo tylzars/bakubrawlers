@@ -51,7 +51,6 @@ void UnpackBackwards(void *p);
 void DC_FlushRange(void *p, u32 n);
 
 #pragma explicit_zero_data on
-u32 data_020baef8[2] = {0, 0};
 #pragma explicit_zero_data reset
 
 BOOL ReadOverlayInfoEntry(FSOverlayInfo *out, int target, int id, FSArchive *arc, u32 off9, u32 size9, u32 off7,

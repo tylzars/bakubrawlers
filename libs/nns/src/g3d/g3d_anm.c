@@ -775,14 +775,3 @@ MtxSampleFn5820 data_020a5820[8] = {
     func_0203464c, func_02034754, func_02034824, func_020348a0,
     func_020348e8, func_020349c8, func_02034a80, func_02034ac4,
 };
-AnmVisFn data_020a5788 = func_02034344;
-
-typedef BOOL (*BlendMatFn)(u32 *out, AnmObj *o, u32 idx);
-typedef BOOL (*BlendJntFn)(u8 *out, AnmObj *list, u32 idx);
-typedef BOOL (*BlendVisFn)(void *out, AnmObj *o, u32 idx);
-extern BOOL func_02032c40(u32 *out, AnmObj *o, u32 idx);
-extern BOOL func_02032854(u8 *out, AnmObj *list, u32 idx);
-extern BOOL func_02032778(void *out, AnmObj *o, u32 idx);
-BlendMatFn data_020a579c = func_02032c40;
-BlendJntFn data_020a57a0 = func_02032854;
-BlendVisFn data_020a57a4 = func_02032778;

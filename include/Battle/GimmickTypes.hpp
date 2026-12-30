@@ -137,8 +137,8 @@ public:
 };
 
 void func_ov007_0226a380(BattlePlayer *player, u8 record, int unk);
-extern "C" void MTX_ApplyRotX43(MtxFx43 *m, u16 angle);                       // rotate about X
-extern "C" void MTX_Concat43(MtxFx43 *a, MtxFx43 *b, MtxFx43 *out);        // a * b
+extern "C" void MTX_ApplyRotX43(MtxFx43 *m, u16 angle); // rotate about X
+extern "C" void MTX_Concat43(MtxFx43 *a, MtxFx43 *b, MtxFx43 *out); // a * b
 extern MtxFx43 gIdentityMtx43;
 
 // Power field (fieldpower_g_0), vtable 0228711c.
@@ -240,7 +240,7 @@ public:
 
     GimmickManager();
     ~GimmickManager();
-    void LoadAll();   // Load() of every object
+    void LoadAll(); // Load() of every object
     void UnloadAll(); // Unload() of every object
     void CountTurnAll();
     void CreateFromFile(GimmickSetFile *file);
@@ -323,7 +323,8 @@ struct GimmickAbilityRow {
     /* 0c */
 };
 extern const GimmickAbilityRow gAbilityRows[];
-extern "C" void func_020331a4(void *nsbmd, u32 value, u32 mask); // sets the bits of `mask` of every material's polygon attribute
+extern "C" void func_020331a4(void *nsbmd, u32 value,
+                              u32 mask); // sets the bits of `mask` of every material's polygon attribute
 
 class GimmickAbilityField : public Gimmick { // 022300dc, vtable 0228750c, models ability_filed0 / ability_filed1
 public:
@@ -387,8 +388,9 @@ public:
     /* 10 */ virtual void Unload();
     /* 14 */ virtual void Finish();
 };
-// Wall pair of the Haos field (haos_wall): mOtherWallEntryIndex is the set-file entry index of the partner wall (its manager node is the index + 1), the
-// target is pulled from the partner's side and the partner gets a mTimer frame cooldown. Vtable 0228af9c.
+// Wall pair of the Haos field (haos_wall): mOtherWallEntryIndex is the set-file entry index of the partner wall (its
+// manager node is the index + 1), the target is pulled from the partner's side and the partner gets a mTimer frame
+// cooldown. Vtable 0228af9c.
 class GimmickHaosWall : public Gimmick { // 02274d78
 public:
     /* 45 */ u8 mTimer; // counts down only on frames without a hit

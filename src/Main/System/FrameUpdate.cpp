@@ -46,16 +46,16 @@ void CallHBlankHooks() {
 
 void QueueFrameCallback(FrameCallback callback, void *arg) {
     GX_VBlankIntr(FALSE);
-    sCallbacks[sQueueWrite]    = callback;
+    sCallbacks[sQueueWrite] = callback;
     sCallbackArgs[sQueueWrite] = arg;
-    sQueueWrite                = (sQueueWrite + 1) % FRAME_CALLBACK_COUNT;
+    sQueueWrite = (sQueueWrite + 1) % FRAME_CALLBACK_COUNT;
     GX_VBlankIntr(TRUE);
 }
 
 void ClearFrameCallbacks() {
     GX_VBlankIntr(FALSE);
     sQueueWrite = 0;
-    sQueueRead  = 0;
+    sQueueRead = 0;
     GX_VBlankIntr(TRUE);
 }
 

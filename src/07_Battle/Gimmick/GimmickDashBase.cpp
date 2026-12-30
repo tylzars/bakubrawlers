@@ -9,15 +9,14 @@ extern "C" void MTX_ApplyRotZ33(MtxFx33 *m, u16 angle);
 
 static ModelResource *sResource;
 
-GimmickDashBase::GimmickDashBase(u8 a)
-    : Gimmick(a, 0) {
+GimmickDashBase::GimmickDashBase(u8 a) : Gimmick(a, 0) {
     mUnk_54 = 0;
     mMarkerNear = 0;
-    mState  = 0;
+    mState = 0;
     mType = GIMMICK_TYPE_DASH_BASE;
-    mDir.x  = 0;
-    mDir.y  = 0;
-    mDir.z  = -0xa000;
+    mDir.x = 0;
+    mDir.y = 0;
+    mDir.z = -0xa000;
 }
 
 GimmickDashBase::~GimmickDashBase() {
@@ -27,7 +26,8 @@ GimmickDashBase::~GimmickDashBase() {
 void GimmickDashBase::Init() {
     char buf[0x804];
     LoadCollisionFile(buf, 0x5e);
-    mCollision = AddCollisionSet(gGameData.mGimmickCollision, COLLISION_GROUP_GIMMICK_HIT_BY_SP5, buf, &mPosition, &mRotX, mType);
+    mCollision = AddCollisionSet(gGameData.mGimmickCollision, COLLISION_GROUP_GIMMICK_HIT_BY_SP5, buf, &mPosition,
+                                 &mRotX, mType);
     RotateDir(0);
 }
 
@@ -50,7 +50,7 @@ void GimmickDashBase::Load() {
 void GimmickDashBase::Unload() {
     if (mModel) {
         ModelInstance *m = mModel;
-        m->mOwnFlags       = MODEL_OWN_ANIM;
+        m->mOwnFlags = MODEL_OWN_ANIM;
         delete m;
         mModel = 0;
     }
@@ -67,54 +67,54 @@ void GimmickDashBase::Finish() {
 
 void GimmickDashBase::Update() {
     switch (mState) {
-    case 0:
-        Init();
-        mState++;
-        break;
-    case 1: {
-        if (mMarkerNear) {
-            return;
+        case 0:
+            Init();
+            mState++;
+            break;
+        case 1: {
+            if (mMarkerNear) {
+                return;
+            }
+            DrawModel();
+            BattleTarget *target = gGameData.mBattlePlayers->mBattleTarget;
+            if (!target) {
+                return;
+            }
+            gGameData.mFlags &= 8;
+            if (gGameData.mFlags) {
+                return;
+            }
+            target = gGameData.mBattlePlayers->mBattleTarget;
+            if (target->mPushScaleZeroFrames > 0x5dc) {
+                return;
+            }
+            if (!(mCollision && mCollision->mHitCount)) {
+                return;
+            }
+            if (target->mAirFrames > 3) {
+                return;
+            }
+            SetTargetVelocity(target, &mDir, 0);
+            SoundManager::Get().StartSeqArc(0x38);
+            mUnk_54 = 3;
+            mState++;
+            break;
         }
-        DrawModel();
-        BattleTarget *target = gGameData.mBattlePlayers->mBattleTarget;
-        if (!target) {
-            return;
-        }
-        gGameData.mFlags &= 8;
-        if (gGameData.mFlags) {
-            return;
-        }
-        target = gGameData.mBattlePlayers->mBattleTarget;
-        if (target->mPushScaleZeroFrames > 0x5dc) {
-            return;
-        }
-        if (!(mCollision && mCollision->mHitCount)) {
-            return;
-        }
-        if (target->mAirFrames > 3) {
-            return;
-        }
-        SetTargetVelocity(target, &mDir, 0);
-        SoundManager::Get().StartSeqArc(0x38);
-        mUnk_54 = 3;
-        mState++;
-        break;
-    }
-    case 2:
-        if (mMarkerNear) {
-            return;
-        }
-        DrawModel();
-        if (!mCollision) {
-            return;
-        }
-        if (mCollision->mHitCount == 0) {
-            mState = 1;
-        }
-        break;
-    case 3:
-        mFinished = 1;
-        break;
+        case 2:
+            if (mMarkerNear) {
+                return;
+            }
+            DrawModel();
+            if (!mCollision) {
+                return;
+            }
+            if (mCollision->mHitCount == 0) {
+                mState = 1;
+            }
+            break;
+        case 3:
+            mFinished = 1;
+            break;
     }
 }
 
@@ -122,7 +122,7 @@ void GimmickDashBase::DrawModel() {
     if (!mModel) {
         return;
     }
-    if ((int)gGameData.mGimmicks->mState < 2) {
+    if ((int) gGameData.mGimmicks->mState < 2) {
         return;
     }
     DrawInstance();

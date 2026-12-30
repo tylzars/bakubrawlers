@@ -36,11 +36,11 @@ s32 UnlockEmblem8Or9();
 BOOL func_02086d48();
 
 // only ever SetMapExtraAnim's argument (GetAnimObjForSet(1, n))
-static const u8 sSelectScriptIds[3]     = {2, 1, 3};
-static const u8 sMessageIndices[3]      = {0x12, 0x13, 0x14};
-static const u8 sIdleAnimIndices[3]     = {3, 0, 6};
+static const u8 sSelectScriptIds[3] = {2, 1, 3};
+static const u8 sMessageIndices[3] = {0x12, 0x13, 0x14};
+static const u8 sIdleAnimIndices[3] = {3, 0, 6};
 static const u8 sSelectedAnimIndices[3] = {4, 1, 7};
-static const u8 sSelectEventIds[3]      = {1, 2, 3};
+static const u8 sSelectEventIds[3] = {1, 2, 3};
 
 static const WindowItemRecord sMenuItems[6] = {
     {0, WINDOW_ITEM_CURSOR_SKIP, 88, 56, 80, 80, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
@@ -67,16 +67,15 @@ static const s16 sEventPositions[3][6] = {
     {0x4c, 0x2c, 0x3c, 0xa6, 2, 0x11},
 };
 
-StoreScene::StoreScene() :
-    SceneBase(2, 0) {
-    mMessages       = NULL;
-    mTextBuffer     = NULL;
-    mGlyphBuffer    = NULL;
+StoreScene::StoreScene() : SceneBase(2, 0) {
+    mMessages = NULL;
+    mTextBuffer = NULL;
+    mGlyphBuffer = NULL;
     mTextBufferSize = 0;
-    mGlyphCount     = 0;
-    mNextScene         = SCENE_MAP;
+    mGlyphCount = 0;
+    mNextScene = SCENE_MAP;
     MI_CpuClear8(&mContext->mInfo, sizeof(SceneInfo));
-    mWindow    = NULL;
+    mWindow = NULL;
     mMessageWindow = NULL;
     for (u8 i = 0; i < 2; i++) {
         mCellAnims[i] = NULL;
@@ -282,7 +281,7 @@ void StoreScene::Update() {
                 break;
             }
             ctx->mInfo.mMenuResult = 0;
-            ctx->mInfo.mState      = 6;
+            ctx->mInfo.mState = 6;
             break;
         case 18:
             ctx->mInfo.mUnk_0a = 0;
@@ -328,7 +327,7 @@ void StoreScene::Update() {
             break;
         case 24:
             ctx->mList->mHead->mRequest->mRequest = mNextScene;
-            mFinished                               = TRUE;
+            mFinished = TRUE;
             break;
     }
 }
@@ -386,13 +385,13 @@ void StoreScene::LoadGraphics() {
     sub.LoadPalette("union_b_obj_point_ncl.bin", 0x160, 0);
     sub.LoadCharacters("union_b_obj_number.nce_ncg1D.bin", 0x11000, 0);
     sub.LoadPalette("union_b_obj_number_ncl.bin", 0x160, 0);
-    mCellAnims[0]            = new CellAnimation("union_b_obj_point_nce.bin", 0, 1, 1);
+    mCellAnims[0] = new CellAnimation("union_b_obj_point_nce.bin", 0, 1, 1);
     mCellAnims[0]->mCharBase = sub.GetCharBase(0x10000);
-    mCellAnims[0]->mPaletteBase   = 11;
+    mCellAnims[0]->mPaletteBase = 11;
     mCellAnims[0]->SetAnimation(0);
-    mCellAnims[1]            = new CellAnimation("union_b_obj_number_nce.bin", 0, 1, 1);
+    mCellAnims[1] = new CellAnimation("union_b_obj_number_nce.bin", 0, 1, 1);
     mCellAnims[1]->mCharBase = sub.GetCharBase(0x11000);
-    mCellAnims[1]->mPaletteBase   = 11;
+    mCellAnims[1]->mPaletteBase = 11;
     mCellAnims[1]->SetAnimation(0);
     CreateMenu();
 }
@@ -407,7 +406,7 @@ void StoreScene::CreateMenu() {
 }
 
 void StoreScene::UpdateMenu() {
-    SceneInfo *info      = &mContext->mInfo;
+    SceneInfo *info = &mContext->mInfo;
     info->mPrevSelection = info->mSelection;
     if (mWindow != NULL) {
         if (info->mState == 10) {
@@ -419,7 +418,7 @@ void StoreScene::UpdateMenu() {
                 break;
             case 2:
                 info->mSelection = 3;
-                info->mState     = 18;
+                info->mState = 18;
                 mWindow->Draw();
                 return;
             case 3: {
@@ -471,8 +470,8 @@ void StoreScene::UpdateMenu() {
 }
 
 void StoreScene::StartScroll() {
-    SceneInfo *info        = &mContext->mInfo;
-    info->mState           = 11;
+    SceneInfo *info = &mContext->mInfo;
+    info->mState = 11;
     info->mScrollRemaining = 0x62;
     u8 i;
     WindowItem *items = mWindow->mCursor->mItems;
@@ -480,7 +479,7 @@ void StoreScene::StartScroll() {
         if (info->mPage == i) {
             mWindow->mCellAnims[i]->ResetAnimation();
             CellAnimation *cell = mWindow->mCellAnims[i];
-            cell->mAnimIndex       = sSelectedAnimIndices[i];
+            cell->mAnimIndex = sSelectedAnimIndices[i];
             cell->ResetAnimation();
         } else if (info->mSelection == i) {
             mWindow->mCellAnims[i]->SetMode(CELL_ANIM_MODE_BACKWARD_ONCE);
@@ -495,11 +494,11 @@ void StoreScene::StartScroll() {
     mWindow->mButtons[2].mEnabled = info->mPage >= 1 ? 1 : 0;
     if (info->mPage == 0) {
         mWindow->mButtons[4].mEnabled = 0;
-        items[4].mFlags             = WINDOW_ITEM_CURSOR_SKIP;
+        items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     }
     if (info->mPage == 2) {
         mWindow->mButtons[5].mEnabled = 0;
-        items[5].mFlags             = WINDOW_ITEM_CURSOR_SKIP;
+        items[5].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     }
 }
 
@@ -521,15 +520,15 @@ void StoreScene::HandleMenuResult() {
     switch (info->mSelection) {
         case 0:
             info->mUnk_06 = STORE_MENU_BAKUGAN;
-            info->mState  = 12;
+            info->mState = 12;
             break;
         case 1:
             info->mUnk_06 = STORE_MENU_CARD;
-            info->mState  = 12;
+            info->mState = 12;
             break;
         case 2:
             info->mUnk_06 = STORE_MENU_GAUGE;
-            info->mState  = 12;
+            info->mState = 12;
             break;
         case 3:
             info->mState = 18;
@@ -539,8 +538,8 @@ void StoreScene::HandleMenuResult() {
 
 BOOL StoreScene::ScrollStep() {
     SceneInfo *info = &mContext->mInfo;
-    s16 step        = 14;
-    BOOL done       = FALSE;
+    s16 step = 14;
+    BOOL done = FALSE;
     if (info->mScrollRemaining < 14) {
         step = info->mScrollRemaining;
     }
@@ -557,31 +556,31 @@ BOOL StoreScene::ScrollStep() {
     }
     if (info->mScrollRemaining == 0) {
         CellAnimation *sel = mWindow->mCellAnims[(u8) info->mSelection];
-        sel->mAnimIndex       = sIdleAnimIndices[info->mSelection];
+        sel->mAnimIndex = sIdleAnimIndices[info->mSelection];
         sel->ResetAnimation();
-        items[info->mPage].mFlags      = WINDOW_ITEM_NO_SLIDE_OUT;
+        items[info->mPage].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         items[info->mSelection].mFlags = WINDOW_ITEM_CURSOR_SKIP;
-        mWindow->mCursor->mSelection     = info->mPage;
-        info->mSelection               = info->mPage;
+        mWindow->mCursor->mSelection = info->mPage;
+        info->mSelection = info->mPage;
         mEvent->SetMapExtraAnim(sSelectScriptIds[info->mSelection]);
         mEvent->func_0206f564(sSelectEventIds[info->mSelection], 10, -1);
         if (info->mSelection != 0) {
             mWindow->mButtons[4].mEnabled = 1;
-            items[4].mFlags             = WINDOW_ITEM_NO_SLIDE_OUT;
+            items[4].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         }
         if (info->mSelection != 2) {
             mWindow->mButtons[5].mEnabled = 1;
-            items[5].mFlags             = WINDOW_ITEM_NO_SLIDE_OUT;
+            items[5].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         }
         mWindow->mCellAnims[4]->Rewind();
         mWindow->mCellAnims[5]->Rewind();
         if (info->mScrollDir == STORE_SCROLL_PREV) {
             CellAnimation *cell = mWindow->mCellAnims[4];
-            cell->mAnimIndex       = 0;
+            cell->mAnimIndex = 0;
             cell->ResetAnimation();
         } else {
             CellAnimation *cell = mWindow->mCellAnims[5];
-            cell->mAnimIndex       = 1;
+            cell->mAnimIndex = 1;
             cell->ResetAnimation();
         }
         PrintStatus();
@@ -591,22 +590,22 @@ BOOL StoreScene::ScrollStep() {
 }
 
 void StoreScene::UpdateSlotLayout() {
-    SceneInfo *info   = &mContext->mInfo;
+    SceneInfo *info = &mContext->mInfo;
     WindowItem *items = mWindow->mCursor->mItems;
-    s16 offset        = info->mSelection * 98;
+    s16 offset = info->mSelection * 98;
     for (u8 i = 0; i < 3; i++) {
         Vec2s pos = mWindow->GetCellPos(i);
-        pos.x     = i * 98 + 0x58 - offset;
+        pos.x = i * 98 + 0x58 - offset;
         mWindow->SetCellPos(i, pos);
         items[i].mX = pos.x;
         if (info->mSelection == i) {
             CellAnimation *cell = mWindow->mCellAnims[i];
-            cell->mAnimIndex       = sSelectedAnimIndices[i];
+            cell->mAnimIndex = sSelectedAnimIndices[i];
             cell->ResetAnimation();
             items[i].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         } else {
             CellAnimation *cell = mWindow->mCellAnims[i];
-            cell->mAnimIndex       = sIdleAnimIndices[i];
+            cell->mAnimIndex = sIdleAnimIndices[i];
             cell->ResetAnimation();
             items[i].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         }
@@ -615,18 +614,18 @@ void StoreScene::UpdateSlotLayout() {
     u32 flags;
     if (info->mSelection != 0) {
         mWindow->mButtons[4].mEnabled = 1;
-        flags                       = WINDOW_ITEM_NO_SLIDE_OUT;
+        flags = WINDOW_ITEM_NO_SLIDE_OUT;
     } else {
         mWindow->mButtons[4].mEnabled = 0;
-        flags                       = WINDOW_ITEM_CURSOR_SKIP;
+        flags = WINDOW_ITEM_CURSOR_SKIP;
     }
     items[4].mFlags = flags;
     if (info->mSelection == 2) {
         mWindow->mButtons[5].mEnabled = 0;
-        flags                       = WINDOW_ITEM_CURSOR_SKIP;
+        flags = WINDOW_ITEM_CURSOR_SKIP;
     } else {
         mWindow->mButtons[5].mEnabled = 1;
-        flags                       = WINDOW_ITEM_NO_SLIDE_OUT;
+        flags = WINDOW_ITEM_NO_SLIDE_OUT;
     }
     items[5].mFlags = flags;
     if (info->mPage >= 2) {
@@ -647,10 +646,10 @@ void StoreScene::SetupText() {
     if (mGlyphBuffer != NULL) {
         OS_Free(mGlyphBuffer);
     }
-    mMessages       = (MessageFile *) LoadFile("/font/mes_storecomment.mes", 0, 0, 0, 0, 0);
+    mMessages = (MessageFile *) LoadFile("/font/mes_storecomment.mes", 0, 0, 0, 0, 0);
     mTextBufferSize = TextManager::Get().BufferSize(0x10, 2);
-    mGlyphCount     = TextManager::Get().GlyphCount(4);
-    mTextBuffer     = OS_Alloc(mTextBufferSize);
+    mGlyphCount = TextManager::Get().GlyphCount(4);
+    mTextBuffer = OS_Alloc(mTextBufferSize);
     ClearTextBuffer();
     mGlyphBuffer = OS_Alloc(mGlyphCount * 0xc);
     TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x10, 2, 0x21);
@@ -664,9 +663,8 @@ void StoreScene::SetupText() {
 void StoreScene::DrawText() {
     SceneContext *ctx = mContext;
     if (mGlyphBuffer != NULL) {
-        SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount,
-                                                     (s16) (0x80 - ((u32) ctx->mInfo.mUnk_00 >> 1)), 0x90, 0, 0x60,
-                                                     0xf, 0);
+        SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) (0x80 - ((u32) ctx->mInfo.mUnk_00 >> 1)),
+                                              0x90, 0, 0x60, 0xf, 0);
     }
     if (mMessageWindow != NULL) {
         mMessageWindow->Update();
@@ -676,17 +674,17 @@ void StoreScene::DrawText() {
 void StoreScene::PrintStatus() {
     u8 index;
     SceneInfo *info = &mContext->mInfo;
-    index           = sMessageIndices[info->mSelection];
+    index = sMessageIndices[info->mSelection];
     ClearTextBuffer();
     TextManager::Get().mUse4bppFont = 1;
-    TextManager &text          = TextManager::Get();
+    TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width              = 0;
-    height             = 0;
+    width = 0;
+    height = 0;
     MessageFile *table = mMessages;
-    text.Print(table->GetText(index), table->GetLength(index), mTextBuffer, 0x10, 2, &height, &width,
-               &info->mUnk_00, 0, 2, 0x21, 0xe, 0, 0, 0, 1, 1);
+    text.Print(table->GetText(index), table->GetLength(index), mTextBuffer, 0x10, 2, &height, &width, &info->mUnk_00, 0,
+               2, 0x21, 0xe, 0, 0, 0, 1, 1);
     TextManager::Get().mUse4bppFont = 0;
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x3000, mTextBuffer, mTextBufferSize, 0);
 }
@@ -698,10 +696,10 @@ void StoreScene::ClearTextBuffer() {
 }
 
 void StoreScene::DrawMoney() {
-    u8 j      = 0;
+    u8 j = 0;
     u32 money = gSaveData[0].mMoney;
     s8 digits[7] = {-1, -1, -1, -1, -1, -1, -1};
-    s8 i      = 6;
+    s8 i = 6;
     do {
         digits[i] = money % 10;
         money /= 10;

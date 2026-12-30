@@ -25,14 +25,17 @@ struct WmCallbackArg {
 // Update starts the current mState's next call when it is WM_CALL_DONE, and on WM_CALL_FAILED (outside mState 9) calls
 // func_0202e544 and sets mState 9 (unless it is 8). 2 (set with mState 6 by the parent callback's event 7) is
 // never read and stays a literal.
-#define WM_CALL_DONE             0 // the last call completed (its callback succeeded, or TestNextChannel ran out of
+#define WM_CALL_DONE                                                                                                   \
+    0 // the last call completed (its callback succeeded, or TestNextChannel ran out of
                                    // channels) and nothing is pending
-#define WM_CALL_SCAN_REQUESTED   1 // RequestScan issued the scan; Update (mState 4) then runs UpdateScanResultTimers
-#define WM_CALL_JOINED           3 // func_0202e288 sets it when it moves mState 5 (Join) to 7; JoinCallback then skips
+#define WM_CALL_SCAN_REQUESTED 1 // RequestScan issued the scan; Update (mState 4) then runs UpdateScanResultTimers
+#define WM_CALL_JOINED                                                                                                 \
+    3 // func_0202e288 sets it when it moves mState 5 (Join) to 7; JoinCallback then skips
                                    // func_0202ea34
-#define WM_CALL_PENDING          4 // a call was issued and its callback has not run yet
-#define WM_CALL_STOPPED          5 // StopCallback succeeded (mState 0); Update in mState 9 sets it every frame
-#define WM_CALL_FAILED           6 // a call or its callback failed, or the mExchangeTimer countdown ran out. BattleShoot and
+#define WM_CALL_PENDING 4 // a call was issued and its callback has not run yet
+#define WM_CALL_STOPPED 5 // StopCallback succeeded (mState 0); Update in mState 9 sets it every frame
+#define WM_CALL_FAILED                                                                                                 \
+    6 // a call or its callback failed, or the mExchangeTimer countdown ran out. BattleShoot and
                                    // BattleCommand write it on purpose (mRequest 2 while gGameData.mWireless is
                                    // set) to send Update down this path; nothing has failed there
 
@@ -49,7 +52,6 @@ struct WmEntry {
     /* 4c */ PAD(0x4c, 0xc0);
 };
 
-
 // Singleton, constructed on first use. It drives the DS wireless library
 // (local multiplayer: scanning for parents, joining; port 0xc carries 4-byte messages and command words (QueueSend /
 // SendNext / Send, RecvCallback); port 0xd carries the per-frame exchange of 0x20-byte blocks (SetSendBlock,
@@ -58,14 +60,17 @@ struct WmEntry {
 class WirelessManager {
 public:
     /* 0000 */ // vptr
-    /* 0004 */ u32 mParentCallback; // set by StartParent, called with (arg->mUnk_10, arg->mUnk_14) on event 7 of the parent
-                                    // callback ParentEventCallback; the only StartParent call passes 0, so it never runs in this build
+    /* 0004 */ u32 mParentCallback; // set by StartParent, called with (arg->mUnk_10, arg->mUnk_14) on event 7 of the
+                                    // parent callback ParentEventCallback; the only StartParent call passes 0, so it
+// never runs in this build
     /* 0008 */ WmEntry mScanResults[WM_ENTRY_COUNT]; // collected scan results
-    /* 0908 */ WmEntry mScanSnapshot[WM_ENTRY_COUNT]; // snapshot handed to the game; ArenaScene reads it as data_020c3938
+    /* 0908 */ WmEntry
+        mScanSnapshot[WM_ENTRY_COUNT]; // snapshot handed to the game; ArenaScene reads it as data_020c3938
     /* 1208 */ u16 mScanResultTimers[WM_ENTRY_COUNT]; // per mScanResults slot: 300 when stored, counted down by
                                                       // UpdateScanResultTimers; 0 = slot free
     /* 1220 */ u16 mSendBlockIndex;
-    /* 1222 */ u16 mTestedChannel; // 1-based channel TestNextChannel last passed to func_020119ec; StartChannelTest resets it to 0
+    /* 1222 */ u16
+        mTestedChannel; // 1-based channel TestNextChannel last passed to func_020119ec; StartChannelTest resets it to 0
     /* 1224 */ u16 mMinTestResult;
     /* 1226 */ u16 mParentChannel;
     /* 1228 */ volatile u8 mState; // 0 off, 1 started, 2 parent starting, 3 channels measured, 4 scanning, 5 joining,

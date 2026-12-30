@@ -112,8 +112,8 @@ public:
     }
     // Glyph slots needed for a width x height tile area, from Init's flags argument (tile unit sizes in its nibbles).
     u16 GlyphCount(s32 width, s32 height, s32 flags) {
-        u16 unitX  = (flags & 0xf) << 4;
-        u16 unitY  = ((flags >> 4) & 0xf) << 4;
+        u16 unitX = (flags & 0xf) << 4;
+        u16 unitY = ((flags >> 4) & 0xf) << 4;
         s32 countX = (unitY + width * 8 - 1) / unitY;
         s32 countY = (unitX + height * 8 - 1) / unitX;
         return countX * countY;
@@ -131,10 +131,12 @@ public:
     void PrintNumber(u32 value, u8 minDigits, u32 unk3, void *buffer, u16 width, u16 height, s16 *outWidth,
                      s16 *outHeight, u32 unk9, u32 unk10, u32 unk11, u16 unk12, u32 unk13, u32 unk14,
                      u32 unk15); // 0202cb50
-    void FillScrChars(u32 mode, u16 *map, u32 palette, u32 base, u32 width, u32 height, u32 stride); // consecutive character numbers from base
+    void FillScrChars(u32 mode, u16 *map, u32 palette, u32 base, u32 width, u32 height,
+                      u32 stride); // consecutive character numbers from base
     void UploadBgPalette(u32 unk1, u32 unk2, u32 unk3, u8 unk4);
     void Write4bppGlyph(u32 glyph, void *buffer, u32 eightBit, s32 layout, s16 x, s16 y, u16 width, u16 height);
     u8 Get4bppGlyphWidth(u32 glyph);
     s32 FindGlyphIndex(u32 code); // index of code in mData's code list (the 4bpp glyphs), -1 when absent
-    void Write1bppGlyph(u32 glyph, void *buffer, u32 eightBit, u32 color, s32 layout, s16 x, s16 y, u16 width, u16 height);
+    void Write1bppGlyph(u32 glyph, void *buffer, u32 eightBit, u32 color, s32 layout, s16 x, s16 y, u16 width,
+                        u16 height);
 };

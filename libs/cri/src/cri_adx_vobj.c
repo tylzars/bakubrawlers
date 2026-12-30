@@ -13,8 +13,6 @@
 
                    /* 0xe0 */
 
-extern Pool *data_020afa5c;
-
 extern void *memset(void *, int, int);
 int PoolObjInit(PoolObj *o, PoolCfg *cfg, char *buf, int size) {
     unsigned long i;

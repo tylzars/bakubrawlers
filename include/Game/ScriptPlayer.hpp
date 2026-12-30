@@ -19,13 +19,13 @@ class TextureFile;
 // Results (StopWithResult, GetResult), named for the scene MapScene::SetNextSceneFromEvent requests for each. 0 = no
 // result yet. 8 (command 230, or func_02066814 when gSaveData mUnk_42 reaches 10) stays a literal: MapScene handles
 // it only in its default case, TournamentScene::HandleEventResult sets mCreditsPending for it.
-#define SCRIPT_RESULT_MYROOM     1 // command 225
-#define SCRIPT_RESULT_STORE      2 // command 226
-#define SCRIPT_RESULT_PARK       3 // command 227
+#define SCRIPT_RESULT_MYROOM 1 // command 225
+#define SCRIPT_RESULT_STORE 2 // command 226
+#define SCRIPT_RESULT_PARK 3 // command 227
 #define SCRIPT_RESULT_TOURNAMENT 4 // command 228
-#define SCRIPT_RESULT_BATTLE     5 // command 231 (also sets the player count), and func_02066814 after SetupBattle
-#define SCRIPT_RESULT_MAP        6 // func_02066814 at the end of a table
-#define SCRIPT_RESULT_TUTORIAL   7 // command 229
+#define SCRIPT_RESULT_BATTLE 5 // command 231 (also sets the player count), and func_02066814 after SetupBattle
+#define SCRIPT_RESULT_MAP 6 // func_02066814 at the end of a table
+#define SCRIPT_RESULT_TUTORIAL 7 // command 229
 
 // Kinds: the ctor's first argument (mKind), each named after the one scene class that passes it; func_02066814
 // runs the story table entry only while it equals data_020b4324[gSaveData mUnk_42]->mScriptKind, which func_020667ec
@@ -36,13 +36,13 @@ class TextureFile;
 // also gets func_0206ef4c's commands from mModelCommandIndex on; MYROOM_TIPS sets mSkipDisabled; for TUTORIAL
 // func_02066f60 returns 0 without reading the table. 7 stays a literal: MapScene, ParkScene and TournamentScene all
 // pass it, func_02066814 writes it at the end of a table and func_020667ec returns it for mUnk_42 >= 11.
-#define SCRIPT_KIND_MAP         0
-#define SCRIPT_KIND_MYROOM      1
-#define SCRIPT_KIND_PARK        2
-#define SCRIPT_KIND_TOURNAMENT  3
-#define SCRIPT_KIND_STORE       4
+#define SCRIPT_KIND_MAP 0
+#define SCRIPT_KIND_MYROOM 1
+#define SCRIPT_KIND_PARK 2
+#define SCRIPT_KIND_TOURNAMENT 3
+#define SCRIPT_KIND_STORE 4
 #define SCRIPT_KIND_MYROOM_TIPS 5
-#define SCRIPT_KIND_TUTORIAL    6
+#define SCRIPT_KIND_TUTORIAL 6
 
 // GetCommandSlot's result, 0 or 1 by command id (not a SCRIPT_KIND_ value): an enum, not BOOL (the final compare's
 // moveq/movne order needs it)
@@ -80,19 +80,19 @@ struct ScriptCameraPoint {
 // mVec[0] is the current value, [1] the start and [2] the end of UpdateWait's interpolation (x pitch, y yaw).
 // In camera mode 0 UpdateCameraAndLight sets the target to eye + 100 * (sin(yaw), sin(pitch), -cos(yaw)).
 struct ScriptCameraAngles {
-  union {
-   Vec3s mVec[3];
-   struct {
-    /* 00 */ u16 mPitch;
     union {
-        /* 02 */ u16 mYaw;
-        /* 02 */ s16 mYawSigned; // s16 view of mYaw
+        Vec3s mVec[3];
+        struct {
+            /* 00 */ u16 mPitch;
+            union {
+                /* 02 */ u16 mYaw;
+                /* 02 */ s16 mYawSigned; // s16 view of mYaw
+            };
+            /* 04 */ PAD(0x04, 0x08);
+            /* 08 */ s16 mYawFrom;
+            /* 0a */ PAD(0x0a, 0x14);
+        };
     };
-    /* 04 */ PAD(0x04, 0x08);
-    /* 08 */ s16 mYawFrom;
-    /* 0a */ PAD(0x0a, 0x14);
-   };
-  };
     /* 14 */
 };
 
@@ -213,7 +213,8 @@ struct ScriptCharacter {
 class ScriptPlayer : public SceneBase {
 public:
     /* 000c */ ScriptCommand mCommands[0x400];
-    /* 100c */ CellAnimation *mCutsceneCellAnim; // made by LoadGraphics when mUnk_14e4 == 0 and (mUnk_14f1 or func_02066c7c())
+    /* 100c */ CellAnimation
+        *mCutsceneCellAnim; // made by LoadGraphics when mUnk_14e4 == 0 and (mUnk_14f1 or func_02066c7c())
     /* 1010 */ ModelInstance *mShadowModel;
     /* 1014 */ ModelLightGroup *mLights;
     /* 1018 */ StorytalkWindow *mStorytalkWindow;
@@ -233,7 +234,8 @@ public:
     /* 12aa */ PAD(0x12aa, 0x12ac);
     /* 12ac */ u16 mLightColor;
     /* 12ae */ PAD(0x12ae, 0x12b0);
-    /* 12b0 */ u32 mFileData; // buffer of the last finished read; ReadScript frees the script data but keeps the pointer
+    /* 12b0 */ u32
+        mFileData; // buffer of the last finished read; ReadScript frees the script data but keeps the pointer
     /* 12b4 */ u32 mFileSize;
     /* 12b8 */ u8 mModelLoadStep;
     /* 12b9 */ u8 mState;
@@ -247,7 +249,8 @@ public:
     // leave them as they were
     /* 12c0 */ u16 mChannel1CommandIndex;
     /* 12c2 */ u16 mModelCommandIndex;
-    /* 12c4 */ u8 mWaitTimer; // command 13 sets it for SCRIPT_WAIT_KIND_TIMER; every SCRIPT_WAIT_KIND_LOAD wait starts it at 0, so that countdown never runs
+    /* 12c4 */ u8 mWaitTimer; // command 13 sets it for SCRIPT_WAIT_KIND_TIMER; every SCRIPT_WAIT_KIND_LOAD wait starts
+                              // it at 0, so that countdown never runs
     /* 12c5 */ u8 mWaitKind;
     /* 12c6 */ u8 mCurrentCommand;
     /* 12c7 */ PAD(0x12c7, 0x12c8);
@@ -260,7 +263,8 @@ public:
     // NextPage, so the 200 there never runs)
     /* 12d0 */ u16 mNextPageTimer;
     /* 12d2 */ s16 mMessageIndices[0x80];
-    /* 13d2 */ s16 mMessageCharacterIds[0x80]; // value command 8 gives the next queued text; StorytalkWindow::SetMessage's second argument
+    /* 13d2 */ s16 mMessageCharacterIds[0x80]; // value command 8 gives the next queued text;
+                                               // StorytalkWindow::SetMessage's second argument
     // the last value command 213 handled; command 214 stops channel 0 without clearing it
     /* 14d2 */ s8 mChannel0FrameTaskId;
     /* 14d3 */ u8 mFadeKind;
@@ -346,7 +350,8 @@ public:
     void UpdateCutsceneAndStorytalkCell2(); // the cell-2 part is skipped every other frame while mUnk_14e4 is set
     void SetCutsceneAnimation(u32 value, u32 force);
     void SkipScript();
-    void UpdateMessages(); // starts with the skip check (key 8 in states 3-4 outside SCRIPT_WAIT_KIND_LOAD calls SkipScript)
+    void
+    UpdateMessages(); // starts with the skip check (key 8 in states 3-4 outside SCRIPT_WAIT_KIND_LOAD calls SkipScript)
     void DrawSpheres();
     void DrawCharacters();
     void UpdateCharacterAnimation(u32 index);
@@ -368,7 +373,8 @@ public:
     // mSkipDisabled.
     void LoadGraphics();
     BOOL ReadScript(); // also starts the read of the script's .mes file
-    void UpdateWait(); // kind 4 runs the interpolation of every slot, the camera, light and FOV; kind 9 calls LoadGraphics
+    void
+    UpdateWait(); // kind 4 runs the interpolation of every slot, the camera, light and FOV; kind 9 calls LoadGraphics
     void SetupSpriteSlots();
     // Every slot kind's models; with unk1 == 0 the map and shadow models stay. The mNextFiles buffers are not freed.
     void ReleaseModels(u32 unk1);

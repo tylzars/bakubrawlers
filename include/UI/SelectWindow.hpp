@@ -91,7 +91,7 @@ struct WindowItem {
     /* 0a */ s16 mY;
     /* 0c */ s16 mWidth;
     /* 0e */ s16 mHeight;
-    /* 10 */ u8 mSlideIn;  // direction the cell moves while sliding in (1 up, 2 down, 3 left, 4 right)
+    /* 10 */ u8 mSlideIn; // direction the cell moves while sliding in (1 up, 2 down, 3 left, 4 right)
     /* 11 */ u8 mSlideOut; // direction the cell moves while sliding out (same values)
     /* 12 */ s8 mNeighbors[4];
     /* 16 */ PAD(0x16, 0x18);
@@ -151,8 +151,10 @@ public:
     /* 062 */ u8 mSlideStep; // step of UpdateSlideIn (state 0) and of UpdateSlideOut (state 3)
     /* 063 */ s8 mSavedSelection;
     /* 064 */ u8 mEnabled; // Update does nothing while 0; Draw does not test it
-    /* 065 */ u8 mInputLocked; // set by results 1 and 2, cleared in state 4; an item with WINDOW_ITEM_NO_SLIDE_OUT returns to state 1 through state 5 with it still set
-    /* 066 */ u8 mSlideInRequested; // set by SetItems / Reset; cleared when the slide-out ends (state 3, and by BattleCommand); state 4 waits for it
+    /* 065 */ u8 mInputLocked; // set by results 1 and 2, cleared in state 4; an item with WINDOW_ITEM_NO_SLIDE_OUT
+                               // returns to state 1 through state 5 with it still set
+    /* 066 */ u8 mSlideInRequested; // set by SetItems / Reset; cleared when the slide-out ends (state 3, and by
+                                    // BattleCommand); state 4 waits for it
     /* 067 */ PAD(0x067, 0x068);
     /* 068 */ u8 mSlideToTarget[22]; // per cell id: 1 = moves to (mSlideTargetX, mSlideTargetY) (SlideCellTo)
     // choose events on disabled buttons pass too; Draw still advances their cells
@@ -173,8 +175,10 @@ public:
     BOOL Update(BOOL acceptInput);
     void Draw();
     void Reset(int selection); // SetItems with the current items; also clears mItemTouched
-    void SetResultItem(u32 unk1, u32 unk2); // selects item unk1 as if chosen: its result animation, mResult = unk2, state 2
-    void SetItems(u32 count, WindowItem *items, s32 selection); // new items and selection; cells to the items' positions, slide-in requested
+    void SetResultItem(u32 unk1,
+                       u32 unk2); // selects item unk1 as if chosen: its result animation, mResult = unk2, state 2
+    void SetItems(u32 count, WindowItem *items,
+                  s32 selection); // new items and selection; cells to the items' positions, slide-in requested
     void FreeCells(); // deletes the 22 cells; mCellCount is left as it is
     void FreeCursor();
     BOOL UpdateSlideIn();
@@ -183,8 +187,8 @@ public:
     // Starts sliding cell `index` towards (x, y).
     void SlideCellTo(u8 index, s16 x, s16 y) {
         mSlideToTarget[index] = 1;
-        mSlideTargetX        = x;
-        mSlideTargetY        = y;
+        mSlideTargetX = x;
+        mSlideTargetY = y;
     }
     Vec2s GetCellPos(int index) {
         return mCellPos[index];

@@ -48,7 +48,7 @@ u32 SaveManager::GetSlotStatus(u32 unk1) {
     u32 magicA;
     u32 magicB;
     u8 *base = 0;
-    id       = (u16) OS_GetLockID();
+    id = (u16) OS_GetLockID();
     func_0200e658(id);
     func_0200ec04((u32) (base + (unk1 << 13)), &magicA, 4, 0, 0, 0, 6, 1, 0);
     BOOL ok = func_0200ec04((u32) (base + (unk1 << 13) + 0x1000), &magicB, 4, 0, 0, 0, 6, 1, 0);
@@ -72,8 +72,8 @@ u32 SaveManager::WriteSlotMarker(u32 unk1) {
     u32 magic = 0x19691015;
     u32 id;
     u32 result = 1; // SAVE_STATUS_ERROR; also the last argument of both calls below
-    u8 *base   = 0;
-    id         = (u16) OS_GetLockID();
+    u8 *base = 0;
+    id = (u16) OS_GetLockID();
     func_0200e658(id);
     if (func_0200ec04((u32) &magic, base + (unk1 << 13), 4, 0, 0, 0, 8, 10, result)) {
         if (func_0200ec04((u32) &magic, base + (unk1 << 13) + 0x1000, 4, 0, 0, 0, 8, 10, result)) {
@@ -133,7 +133,7 @@ void SaveWriter::Update() {
             }
             task->mBase = 0;
             SaveManager::Get().mBusy = 1;
-            task->mTry   = 0;
+            task->mTry = 0;
             task->mState = 5;
             break;
         }
@@ -141,7 +141,7 @@ void SaveWriter::Update() {
             task->mBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, 0x1000);
             MI_CpuCopy8(gSaveData, (u8 *) task->mBuffer + 0xc, 0xff4);
             u16 crc = SaveManager::Get().ComputeCrc((u8 *) task->mBuffer + 0xc, 0xff4);
-            ((UnkStruct_SaveBlock *) task->mBuffer)->mCrc    = crc;
+            ((UnkStruct_SaveBlock *) task->mBuffer)->mCrc = crc;
             ((UnkStruct_SaveBlock *) task->mBuffer)->mMagic0 = 0x20071019;
             ((UnkStruct_SaveBlock *) task->mBuffer)->mMagic1 = 0x19721021;
             task->mLock = OS_GetLockID();
@@ -150,7 +150,8 @@ void SaveWriter::Update() {
             break;
         }
         case 6:
-            func_0200ec04((u32) task->mBuffer, task->mBase + (task->mSlot << 13) + (task->mTry << 12), 0x1000, 0, 0, 1, 8, 10, 2);
+            func_0200ec04((u32) task->mBuffer, task->mBase + (task->mSlot << 13) + (task->mTry << 12), 0x1000, 0, 0, 1,
+                          8, 10, 2);
             task->mState++;
             break;
         case 7:
@@ -199,8 +200,8 @@ void SaveReader::Update() {
             }
             RequestScene(0);
             SaveManager::Get().mBusy = 1;
-            task->mBase  = 0;
-            task->mTry   = 0;
+            task->mBase = 0;
+            task->mTry = 0;
             task->mState = 1;
             break;
         }
@@ -211,7 +212,8 @@ void SaveReader::Update() {
         case 2:
             task->mLock = OS_GetLockID();
             func_0200e658(task->mLock);
-            func_0200ec04((u32) (task->mBase + (task->mSlot << 13) + (task->mTry << 12)), task->mBuffer, 0x1000, 0, 0, 1, 6, 1, 0);
+            func_0200ec04((u32) (task->mBase + (task->mSlot << 13) + (task->mTry << 12)), task->mBuffer, 0x1000, 0, 0,
+                          1, 6, 1, 0);
             task->mState++;
             break;
         case 3: {

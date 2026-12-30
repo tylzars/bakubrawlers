@@ -22,14 +22,13 @@ static const WindowItemRecord sMenuItems[2] = {
 
 static const u8 sMessageIds[4] = {0, 1, 4, 0}; // mIndex 0 / 1 / 2 -> entries 0 / 1 / 4 of mMessages
 
-UnlockPopup::UnlockPopup(s32 unk1) :
-    SceneBase(0x3e8, 0) {
-    mWindow        = NULL;
-    mMessages    = NULL;
-    mTextBuffer  = NULL;
+UnlockPopup::UnlockPopup(s32 unk1) : SceneBase(0x3e8, 0) {
+    mWindow = NULL;
+    mMessages = NULL;
+    mTextBuffer = NULL;
     mGlyphBuffer = NULL;
-    mState       = 0;
-    mIndex       = unk1;
+    mState = 0;
+    mIndex = unk1;
 }
 
 UnlockPopup::~UnlockPopup() {
@@ -71,7 +70,7 @@ void UnlockPopup::Update() {
         case 3:
             if (SpriteManager::Get().sFade[1] <= FADE_MODE_HOLD) {
                 RequestScene(1);
-                draw      = FALSE;
+                draw = FALSE;
                 mFinished = 1;
             }
             break;
@@ -98,10 +97,10 @@ void UnlockPopup::Load() {
     ChangeDir("/Game/2D/union_b/");
     bottom.LoadCharacters("union_b_obj_window.nce_ncg1D.bin", 0, 0);
     bottom.LoadPalette("union_b_obj_window_ncl.bin", 0, 0);
-    mMessages       = (MessageFile *) LoadFile("/font/mes_Unlock.mes", 0, 0, 0, 0, 0);
+    mMessages = (MessageFile *) LoadFile("/font/mes_Unlock.mes", 0, 0, 0, 0, 0);
     mTextBufferSize = TextManager::Get().BufferSize(0x18, 0xc);
-    mGlyphCount     = TextManager::Get().GlyphCount(9);
-    mTextBuffer     = OS_Alloc(mTextBufferSize);
+    mGlyphCount = TextManager::Get().GlyphCount(9);
+    mTextBuffer = OS_Alloc(mTextBufferSize);
     ClearText();
     mGlyphBuffer = OS_Alloc(mGlyphCount * 0xc);
     TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x18, 0xc, 0x42);
@@ -113,7 +112,7 @@ void UnlockPopup::Load() {
     mWindow->SetCells(2, sMenuCells);
     mWindow->mCursor->mSelection = -1;
     mWindow->mCursor->mSelection = 0;
-    mWindow->mEnabled            = 0;
+    mWindow->mEnabled = 0;
 }
 
 void UnlockPopup::Draw() {
@@ -126,9 +125,9 @@ void UnlockPopup::PrintMessage() {
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width              = 0;
-    height             = 0;
-    u8 id              = sMessageIds[mIndex];
+    width = 0;
+    height = 0;
+    u8 id = sMessageIds[mIndex];
     MessageFile *table = mMessages;
     text.Print(table->GetText(id), table->GetLength(id), mTextBuffer, 0x18, 0xc, &height, &width, NULL, 0, 2, 0x42, 0xe,
                0, 0, 1, 1, 1);

@@ -12,17 +12,17 @@
 #include <nitro/math.h>
 
 static const WindowItemRecord sEditMenuItems[22] = {
-    { 2, 0x1, 135, 26, 114, 24, {0x403}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 9, WINDOW_ITEM_NO_SLIDE_OUT, 8, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3 },
-    { 10, WINDOW_ITEM_NO_SLIDE_OUT, 100, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3 },
-    { 11, WINDOW_ITEM_NO_SLIDE_OUT, 40, 170, 56, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 12, 0x2, 225, 170, 30, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 13, WINDOW_ITEM_CURSOR_SKIP, 128, 96, 0, 0, {0}, {-1, -1, -1, -1}, 0, 0 },
+    {2, 0x1, 135, 26, 114, 24, {0x403}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {9, WINDOW_ITEM_NO_SLIDE_OUT, 8, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3},
+    {10, WINDOW_ITEM_NO_SLIDE_OUT, 100, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3},
+    {11, WINDOW_ITEM_NO_SLIDE_OUT, 40, 170, 56, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {12, 0x2, 225, 170, 30, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {13, WINDOW_ITEM_CURSOR_SKIP, 128, 96, 0, 0, {0}, {-1, -1, -1, -1}, 0, 0},
 };
 
 static const WindowItemRecord sStoreLookPromptItems[22] = {
-    { 0, 0x1, 68, 56, 112, 32, {0x403}, {1, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 1, 0x1, 68, 104, 112, 32, {0x304}, {0, 0, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
+    {0, 0x1, 68, 56, 112, 32, {0x403}, {1, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {1, 0x1, 68, 104, 112, 32, {0x304}, {0, 0, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
 };
 
 // Camera position and target (in whole units) of the four views.
@@ -36,127 +36,128 @@ static const s16 sCameraPositionTargets[4][6] = {
 static const u16 sCharacterEditLights[20] = {1, 0x7fff, 0xf666, 0xf5ec, 0xf829};
 
 static const WindowItemRecord sBottomShoesMenuItems[22] = {
-    { 2, 0x1, 135, 26, 114, 24, {0x403}, {2, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 3, 0x1, 140, 54, 114, 24, {0x403}, {0, 2, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 4, 0x1, 140, 82, 114, 24, {0x403}, {1, 0, 2, 2}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 9, WINDOW_ITEM_NO_SLIDE_OUT, 8, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3 },
-    { 10, WINDOW_ITEM_NO_SLIDE_OUT, 100, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3 },
-    { 11, WINDOW_ITEM_NO_SLIDE_OUT, 40, 170, 56, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 8, 0x1, 134, 170, 88, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 12, 0x2, 225, 170, 30, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
+    {2, 0x1, 135, 26, 114, 24, {0x403}, {2, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {3, 0x1, 140, 54, 114, 24, {0x403}, {0, 2, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {4, 0x1, 140, 82, 114, 24, {0x403}, {1, 0, 2, 2}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {9, WINDOW_ITEM_NO_SLIDE_OUT, 8, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3},
+    {10, WINDOW_ITEM_NO_SLIDE_OUT, 100, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3},
+    {11, WINDOW_ITEM_NO_SLIDE_OUT, 40, 170, 56, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {8, 0x1, 134, 170, 88, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {12, 0x2, 225, 170, 30, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
 };
 
 static const WindowCellRecord sWindow0Cells[13] = {
-    { "union_b_obj_edit_nce.bin", {0}, 0x6000, {0}, {0x1}, 0, {0, 2, 1, 0} },
-    { "union_b_obj_edit_nce.bin", {0}, 0x6000, {0}, {0x1}, 0, {0, 2, 1, 0} },
-    { "union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0} },
-    { "union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0} },
-    { "union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0} },
-    { "union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0} },
-    { "union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0} },
-    { "union_b_obj_edit_nce.bin", {0x18}, 0x6000, {0}, {0x1}, 0, {24, 26, 25, 0} },
-    { "union_b_obj_edit_nce.bin", {0x9}, 0x6000, {0}, {0x1}, 0, {9, 11, 10, 0} },
-    { "union_b_obj_edit_nce.bin", {0xc}, 0x6000, {0}, {0x1}, 0, {12, 13, 13, 0} },
-    { "union_b_obj_edit_nce.bin", {0xe}, 0x6000, {0}, {0x1}, 0, {14, 15, 15, 0} },
-    { "union_b_obj_edit_nce.bin", {0x10}, 0x6000, {0}, {0x1}, 0, {16, 17, 16, 0} },
-    { "union_b_obj_cockpit_nce.bin", {0x2}, 0xd000, {0x4}, {0x1}, 0, {2, 3, 3, 0} },
+    {"union_b_obj_edit_nce.bin", {0}, 0x6000, {0}, {0x1}, 0, {0, 2, 1, 0}},
+    {"union_b_obj_edit_nce.bin", {0}, 0x6000, {0}, {0x1}, 0, {0, 2, 1, 0}},
+    {"union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0}},
+    {"union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0}},
+    {"union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0}},
+    {"union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0}},
+    {"union_b_obj_edit_nce.bin", {0x3}, 0x6000, {0}, {0x1}, 0, {3, 5, 4, 0}},
+    {"union_b_obj_edit_nce.bin", {0x18}, 0x6000, {0}, {0x1}, 0, {24, 26, 25, 0}},
+    {"union_b_obj_edit_nce.bin", {0x9}, 0x6000, {0}, {0x1}, 0, {9, 11, 10, 0}},
+    {"union_b_obj_edit_nce.bin", {0xc}, 0x6000, {0}, {0x1}, 0, {12, 13, 13, 0}},
+    {"union_b_obj_edit_nce.bin", {0xe}, 0x6000, {0}, {0x1}, 0, {14, 15, 15, 0}},
+    {"union_b_obj_edit_nce.bin", {0x10}, 0x6000, {0}, {0x1}, 0, {16, 17, 16, 0}},
+    {"union_b_obj_cockpit_nce.bin", {0x2}, 0xd000, {0x4}, {0x1}, 0, {2, 3, 3, 0}},
 };
 
 inline WindowCellRecord *CellTable_020b3a28() {
     static WindowCellRecord data_020b3a28[1] = {
-        { "edit_ch_b_obj_00_nce.bin", {0}, 0xf000, {0x5}, {0x2}, 0, {0, 0, 0, 0} },
+        {"edit_ch_b_obj_00_nce.bin", {0}, 0xf000, {0x5}, {0x2}, 0, {0, 0, 0, 0}},
     };
     return data_020b3a28;
 }
 
 inline WindowCellRecord *CellTable_020b3a44() {
     static WindowCellRecord sGroupButtonCells[7] = {
-        { "edit_ch_b_obj_00_nce.bin", {0x1}, 0xf000, {0x5}, {0x2}, 0, {1, 1, 1, 0} },
-        { "edit_ch_b_obj_00_nce.bin", {0x2}, 0xf000, {0x5}, {0x1}, 0, {2, 2, 2, 0} },
-        { "edit_ch_b_obj_00_nce.bin", {0x3}, 0xf000, {0x5}, {0x1}, 0, {3, 3, 3, 0} },
-        { "edit_ch_b_obj_00_nce.bin", {0x4}, 0xf000, {0x5}, {0x1}, 0, {4, 4, 4, 0} },
-        { "edit_ch_b_obj_00_nce.bin", {0x5}, 0xf000, {0x5}, {0x1}, 0, {5, 5, 5, 0} },
-        { "edit_ch_b_obj_00_nce.bin", {0x6}, 0xf000, {0x5}, {0x1}, 0, {6, 6, 6, 0} },
-        { "edit_ch_b_obj_00_nce.bin", {0x7}, 0xf000, {0x5}, {0x1}, 0, {7, 7, 7, 0} },
+        {"edit_ch_b_obj_00_nce.bin", {0x1}, 0xf000, {0x5}, {0x2}, 0, {1, 1, 1, 0}},
+        {"edit_ch_b_obj_00_nce.bin", {0x2}, 0xf000, {0x5}, {0x1}, 0, {2, 2, 2, 0}},
+        {"edit_ch_b_obj_00_nce.bin", {0x3}, 0xf000, {0x5}, {0x1}, 0, {3, 3, 3, 0}},
+        {"edit_ch_b_obj_00_nce.bin", {0x4}, 0xf000, {0x5}, {0x1}, 0, {4, 4, 4, 0}},
+        {"edit_ch_b_obj_00_nce.bin", {0x5}, 0xf000, {0x5}, {0x1}, 0, {5, 5, 5, 0}},
+        {"edit_ch_b_obj_00_nce.bin", {0x6}, 0xf000, {0x5}, {0x1}, 0, {6, 6, 6, 0}},
+        {"edit_ch_b_obj_00_nce.bin", {0x7}, 0xf000, {0x5}, {0x1}, 0, {7, 7, 7, 0}},
     };
     return sGroupButtonCells;
 }
 
 static const WindowCellRecord sWindow2Cells[3] = {
-    { "union_b_obj_window_nce.bin", {0x3}, 0x19000, {0xd}, {0}, 0, {3, 5, 4, 0} },
-    { "union_b_obj_window_nce.bin", {0x6}, 0x19000, {0xd}, {0}, 0, {6, 8, 7, 0} },
-    { "union_b_obj_window_nce.bin", {0xa}, 0x19000, {0xd}, {0}, 0, {10, 10, 10, 0} },
+    {"union_b_obj_window_nce.bin", {0x3}, 0x19000, {0xd}, {0}, 0, {3, 5, 4, 0}},
+    {"union_b_obj_window_nce.bin", {0x6}, 0x19000, {0xd}, {0}, 0, {6, 8, 7, 0}},
+    {"union_b_obj_window_nce.bin", {0xa}, 0x19000, {0xd}, {0}, 0, {10, 10, 10, 0}},
 };
 
 static const WindowItemRecord sGroupButtonItems[22] = {
-    { 0, WINDOW_ITEM_CURSOR_SKIP, 128, 96, 0, 0, {0}, {-1, -1, -1, -1}, 0, 0 },
-    { 1, WINDOW_ITEM_NO_SLIDE_OUT, 56, 34, 24, 24, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 2, WINDOW_ITEM_NO_SLIDE_OUT, 34, 63, 21, 47, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 3, WINDOW_ITEM_NO_SLIDE_OUT, 81, 63, 21, 47, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 4, WINDOW_ITEM_NO_SLIDE_OUT, 60, 63, 16, 38, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 5, WINDOW_ITEM_NO_SLIDE_OUT, 49, 102, 17, 60, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 6, WINDOW_ITEM_NO_SLIDE_OUT, 70, 102, 17, 60, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
+    {0, WINDOW_ITEM_CURSOR_SKIP, 128, 96, 0, 0, {0}, {-1, -1, -1, -1}, 0, 0},
+    {1, WINDOW_ITEM_NO_SLIDE_OUT, 56, 34, 24, 24, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {2, WINDOW_ITEM_NO_SLIDE_OUT, 34, 63, 21, 47, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {3, WINDOW_ITEM_NO_SLIDE_OUT, 81, 63, 21, 47, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {4, WINDOW_ITEM_NO_SLIDE_OUT, 60, 63, 16, 38, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {5, WINDOW_ITEM_NO_SLIDE_OUT, 49, 102, 17, 60, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {6, WINDOW_ITEM_NO_SLIDE_OUT, 70, 102, 17, 60, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
 };
 
 static const Vec2s sCharacterEditCellPositions[16] = {
-    {145, 52}, {177, 52}, {209, 52}, {145, 84}, {177, 84}, {209, 84}, {145, 116}, {177, 116}, {146, 136}, {146, 152}, {219, 134}, {219, 150}, {145, 52}, {145, 52}, {144, 134}, {144, 150},
+    {145, 52},  {177, 52},  {209, 52},  {145, 84},  {177, 84}, {209, 84}, {145, 116}, {177, 116},
+    {146, 136}, {146, 152}, {219, 134}, {219, 150}, {145, 52}, {145, 52}, {144, 134}, {144, 150},
 };
 
 static const WindowItemRecord sCharacterEditCursorItems[22] = {
-    { 0, WINDOW_ITEM_NO_SLIDE_OUT, 145, 52, 30, 30, {0}, {14, 3, 2, 1}, 0, WINDOW_TOUCH_RELEASE },
-    { 1, WINDOW_ITEM_NO_SLIDE_OUT, 177, 52, 30, 30, {0}, {16, 4, 0, 2}, 0, WINDOW_TOUCH_RELEASE },
-    { 2, WINDOW_ITEM_NO_SLIDE_OUT, 209, 52, 30, 30, {0}, {18, 5, 1, 0}, 0, WINDOW_TOUCH_RELEASE },
-    { 3, WINDOW_ITEM_NO_SLIDE_OUT, 145, 84, 30, 30, {0}, {0, 6, 5, 4}, 0, WINDOW_TOUCH_RELEASE },
-    { 4, WINDOW_ITEM_NO_SLIDE_OUT, 177, 84, 30, 30, {0}, {1, 7, 3, 5}, 0, WINDOW_TOUCH_RELEASE },
-    { 5, WINDOW_ITEM_NO_SLIDE_OUT, 209, 84, 30, 30, {0}, {2, 12, 4, 3}, 0, WINDOW_TOUCH_RELEASE },
-    { 6, WINDOW_ITEM_NO_SLIDE_OUT, 145, 116, 30, 30, {0}, {3, 8, 7, 7}, 0, WINDOW_TOUCH_RELEASE },
-    { 7, WINDOW_ITEM_NO_SLIDE_OUT, 177, 116, 30, 30, {0}, {4, 10, 6, 6}, 0, WINDOW_TOUCH_RELEASE },
-    { 8, WINDOW_ITEM_NO_SLIDE_OUT, 146, 136, 12, 11, {0}, {6, 14, 13, 9}, 0, WINDOW_TOUCH_RELEASE },
-    { 9, WINDOW_ITEM_NO_SLIDE_OUT, 161, 136, 12, 11, {0}, {6, 15, 8, 10}, 0, WINDOW_TOUCH_RELEASE },
-    { 10, WINDOW_ITEM_NO_SLIDE_OUT, 176, 136, 12, 11, {0}, {7, 16, 9, 11}, 0, WINDOW_TOUCH_RELEASE },
-    { 11, WINDOW_ITEM_NO_SLIDE_OUT, 191, 136, 12, 11, {0}, {7, 17, 10, 12}, 0, WINDOW_TOUCH_RELEASE },
-    { 12, WINDOW_ITEM_NO_SLIDE_OUT, 206, 136, 12, 11, {0}, {5, 18, 11, 13}, 0, WINDOW_TOUCH_RELEASE },
-    { 13, WINDOW_ITEM_NO_SLIDE_OUT, 221, 136, 12, 11, {0}, {5, 19, 12, 8}, 0, WINDOW_TOUCH_RELEASE },
-    { 14, WINDOW_ITEM_NO_SLIDE_OUT, 146, 152, 12, 11, {0}, {8, 0, 19, 15}, 0, WINDOW_TOUCH_RELEASE },
-    { 15, WINDOW_ITEM_NO_SLIDE_OUT, 161, 152, 12, 11, {0}, {9, 0, 14, 16}, 0, WINDOW_TOUCH_RELEASE },
-    { 16, WINDOW_ITEM_NO_SLIDE_OUT, 176, 152, 12, 11, {0}, {10, 1, 15, 17}, 0, WINDOW_TOUCH_RELEASE },
-    { 17, WINDOW_ITEM_NO_SLIDE_OUT, 191, 152, 12, 11, {0}, {11, 1, 16, 18}, 0, WINDOW_TOUCH_RELEASE },
-    { 18, WINDOW_ITEM_NO_SLIDE_OUT, 206, 152, 12, 11, {0}, {12, 2, 17, 19}, 0, WINDOW_TOUCH_RELEASE },
-    { 19, WINDOW_ITEM_NO_SLIDE_OUT, 221, 152, 12, 11, {0}, {13, 2, 18, 14}, 0, WINDOW_TOUCH_RELEASE },
+    {0, WINDOW_ITEM_NO_SLIDE_OUT, 145, 52, 30, 30, {0}, {14, 3, 2, 1}, 0, WINDOW_TOUCH_RELEASE},
+    {1, WINDOW_ITEM_NO_SLIDE_OUT, 177, 52, 30, 30, {0}, {16, 4, 0, 2}, 0, WINDOW_TOUCH_RELEASE},
+    {2, WINDOW_ITEM_NO_SLIDE_OUT, 209, 52, 30, 30, {0}, {18, 5, 1, 0}, 0, WINDOW_TOUCH_RELEASE},
+    {3, WINDOW_ITEM_NO_SLIDE_OUT, 145, 84, 30, 30, {0}, {0, 6, 5, 4}, 0, WINDOW_TOUCH_RELEASE},
+    {4, WINDOW_ITEM_NO_SLIDE_OUT, 177, 84, 30, 30, {0}, {1, 7, 3, 5}, 0, WINDOW_TOUCH_RELEASE},
+    {5, WINDOW_ITEM_NO_SLIDE_OUT, 209, 84, 30, 30, {0}, {2, 12, 4, 3}, 0, WINDOW_TOUCH_RELEASE},
+    {6, WINDOW_ITEM_NO_SLIDE_OUT, 145, 116, 30, 30, {0}, {3, 8, 7, 7}, 0, WINDOW_TOUCH_RELEASE},
+    {7, WINDOW_ITEM_NO_SLIDE_OUT, 177, 116, 30, 30, {0}, {4, 10, 6, 6}, 0, WINDOW_TOUCH_RELEASE},
+    {8, WINDOW_ITEM_NO_SLIDE_OUT, 146, 136, 12, 11, {0}, {6, 14, 13, 9}, 0, WINDOW_TOUCH_RELEASE},
+    {9, WINDOW_ITEM_NO_SLIDE_OUT, 161, 136, 12, 11, {0}, {6, 15, 8, 10}, 0, WINDOW_TOUCH_RELEASE},
+    {10, WINDOW_ITEM_NO_SLIDE_OUT, 176, 136, 12, 11, {0}, {7, 16, 9, 11}, 0, WINDOW_TOUCH_RELEASE},
+    {11, WINDOW_ITEM_NO_SLIDE_OUT, 191, 136, 12, 11, {0}, {7, 17, 10, 12}, 0, WINDOW_TOUCH_RELEASE},
+    {12, WINDOW_ITEM_NO_SLIDE_OUT, 206, 136, 12, 11, {0}, {5, 18, 11, 13}, 0, WINDOW_TOUCH_RELEASE},
+    {13, WINDOW_ITEM_NO_SLIDE_OUT, 221, 136, 12, 11, {0}, {5, 19, 12, 8}, 0, WINDOW_TOUCH_RELEASE},
+    {14, WINDOW_ITEM_NO_SLIDE_OUT, 146, 152, 12, 11, {0}, {8, 0, 19, 15}, 0, WINDOW_TOUCH_RELEASE},
+    {15, WINDOW_ITEM_NO_SLIDE_OUT, 161, 152, 12, 11, {0}, {9, 0, 14, 16}, 0, WINDOW_TOUCH_RELEASE},
+    {16, WINDOW_ITEM_NO_SLIDE_OUT, 176, 152, 12, 11, {0}, {10, 1, 15, 17}, 0, WINDOW_TOUCH_RELEASE},
+    {17, WINDOW_ITEM_NO_SLIDE_OUT, 191, 152, 12, 11, {0}, {11, 1, 16, 18}, 0, WINDOW_TOUCH_RELEASE},
+    {18, WINDOW_ITEM_NO_SLIDE_OUT, 206, 152, 12, 11, {0}, {12, 2, 17, 19}, 0, WINDOW_TOUCH_RELEASE},
+    {19, WINDOW_ITEM_NO_SLIDE_OUT, 221, 152, 12, 11, {0}, {13, 2, 18, 14}, 0, WINDOW_TOUCH_RELEASE},
 };
 
 static const WindowItemRecord sWindow2Items[22] = {
-    { 0, 0x1, 45, 152, 78, 20, {0}, {0, 0, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 1, 0x2, 133, 152, 78, 20, {0}, {1, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 2, WINDOW_ITEM_CURSOR_SKIP, 120, 18, 0, 0, {0}, {-1, -1, -1, -1}, 0, 0 },
+    {0, 0x1, 45, 152, 78, 20, {0}, {0, 0, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {1, 0x2, 133, 152, 78, 20, {0}, {1, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {2, WINDOW_ITEM_CURSOR_SKIP, 120, 18, 0, 0, {0}, {-1, -1, -1, -1}, 0, 0},
 };
 
 static const WindowItemRecord sRootMenuItems[22] = {
-    { 7, WINDOW_ITEM_NO_SLIDE_OUT, 135, 26, 114, 24, {0x403}, {4, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 3, 0x1, 135, 54, 114, 24, {0x403}, {0, 2, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 4, 0x1, 135, 82, 114, 24, {0x403}, {1, 3, 2, 2}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 5, 0x1, 135, 110, 114, 24, {0x403}, {2, 4, 3, 3}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 6, 0x1, 135, 138, 114, 24, {0x403}, {3, 0, 4, 4}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 9, WINDOW_ITEM_NO_SLIDE_OUT, 8, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3 },
-    { 10, WINDOW_ITEM_NO_SLIDE_OUT, 100, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3 },
-    { 11, WINDOW_ITEM_NO_SLIDE_OUT, 40, 170, 56, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 8, 0x1, 134, 170, 88, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 12, 0x2, 225, 170, 30, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
+    {7, WINDOW_ITEM_NO_SLIDE_OUT, 135, 26, 114, 24, {0x403}, {4, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {3, 0x1, 135, 54, 114, 24, {0x403}, {0, 2, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {4, 0x1, 135, 82, 114, 24, {0x403}, {1, 3, 2, 2}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {5, 0x1, 135, 110, 114, 24, {0x403}, {2, 4, 3, 3}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {6, 0x1, 135, 138, 114, 24, {0x403}, {3, 0, 4, 4}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {9, WINDOW_ITEM_NO_SLIDE_OUT, 8, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3},
+    {10, WINDOW_ITEM_NO_SLIDE_OUT, 100, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3},
+    {11, WINDOW_ITEM_NO_SLIDE_OUT, 40, 170, 56, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {8, 0x1, 134, 170, 88, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {12, 0x2, 225, 170, 30, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
 };
 
 static const u32 sCharacterEditTextVramOffsets[6] = {0, 0x1000, 0x2000, 0x3000, 0x4000, 0x5000};
 
 static const WindowItemRecord sFaceHairCapGlassesMenuItems[22] = {
-    { 2, 0x1, 135, 26, 114, 24, {0x403}, {4, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 3, 0x1, 140, 54, 114, 24, {0x403}, {0, 2, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 4, 0x1, 140, 82, 114, 24, {0x403}, {1, 3, 2, 2}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 5, 0x1, 140, 110, 114, 24, {0x403}, {2, 4, 3, 3}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 6, 0x1, 140, 138, 114, 24, {0x403}, {3, 0, 4, 4}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED },
-    { 9, WINDOW_ITEM_NO_SLIDE_OUT, 8, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3 },
-    { 10, WINDOW_ITEM_NO_SLIDE_OUT, 100, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3 },
-    { 11, WINDOW_ITEM_NO_SLIDE_OUT, 40, 170, 56, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 8, 0x1, 134, 170, 88, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-    { 12, 0x2, 225, 170, 30, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
+    {2, 0x1, 135, 26, 114, 24, {0x403}, {4, 1, 0, 0}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {3, 0x1, 140, 54, 114, 24, {0x403}, {0, 2, 1, 1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {4, 0x1, 140, 82, 114, 24, {0x403}, {1, 3, 2, 2}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {5, 0x1, 140, 110, 114, 24, {0x403}, {2, 4, 3, 3}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {6, 0x1, 140, 138, 114, 24, {0x403}, {3, 0, 4, 4}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
+    {9, WINDOW_ITEM_NO_SLIDE_OUT, 8, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3},
+    {10, WINDOW_ITEM_NO_SLIDE_OUT, 100, 170, 28, 20, {0x201}, {-1, -1, -1, -1}, 0, 3},
+    {11, WINDOW_ITEM_NO_SLIDE_OUT, 40, 170, 56, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {8, 0x1, 134, 170, 88, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {12, 0x2, 225, 170, 30, 20, {0x201}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
 };
 
 #include "Graphics/SpriteManager.hpp"
@@ -172,19 +173,14 @@ static inline fx32 FxRound(s32 v) {
     return (fx32) (t > 0 ? t + 0.5f : t - 0.5f);
 }
 
-
-
 extern MtxFx43 gIdentityMtx43;
 
-
-
-CharacterEditScene::CharacterEditScene(u32 unk) :
-    SceneBase(2, 0) {
-    mModel   = NULL;
-    mCamera  = NULL;
-    mState   = 0;
-    mStep  = 0;
-    mStepFrames  = 0;
+CharacterEditScene::CharacterEditScene(u32 unk) : SceneBase(2, 0) {
+    mModel = NULL;
+    mCamera = NULL;
+    mState = 0;
+    mStep = 0;
+    mStepFrames = 0;
     mMessages = NULL;
     mMessageWindow = NULL;
     mRotateState = 0;
@@ -196,16 +192,16 @@ CharacterEditScene::CharacterEditScene(u32 unk) :
     GX_SetVisiblePlane(0);
     GXS_SetVisiblePlane(0);
     for (u8 i = 0; i < 6; i++) {
-        mTextBuffers[i]    = NULL;
-        mTexts[i].mVisible  = 0;
-        mTexts[i].mItemIndex  = -1;
+        mTextBuffers[i] = NULL;
+        mTexts[i].mVisible = 0;
+        mTexts[i].mItemIndex = -1;
     }
     mTextGlyphBuffer = NULL;
     mTextBufferSize = 0;
     mTextGlyphCount = 0;
-    mWindow0Result  = 0;
-    mWindow1Result  = 0;
-    mWindow2Result  = 0;
+    mWindow0Result = 0;
+    mWindow1Result = 0;
+    mWindow2Result = 0;
     mLights = new ModelLightGroup(sCharacterEditLights);
     mMenuDepth = 0;
     for (u8 i = 0; i < 3; i++) {
@@ -310,7 +306,6 @@ CharacterEditScene::~CharacterEditScene() {
     SpriteManager::Get().ResetSlots();
 }
 
-
 void CharacterEditScene::ResetTexts() {
     u8 i = 0;
     do {
@@ -339,8 +334,8 @@ void CharacterEditScene::SetText(u32 slot, u32 message, u32 value) {
         if (&mTexts[slot].mHeight != NULL) {
             mTexts[slot].mHeight = b;
         }
-        QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, sCharacterEditTextVramOffsets[slot], mTextBuffers[slot],
-                      mTextBufferSize, 0);
+        QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, sCharacterEditTextVramOffsets[slot],
+                    mTextBuffers[slot], mTextBufferSize, 0);
     }
     mTexts[slot].mItemIndex = value;
     mTexts[slot].mVisible = 1;
@@ -361,9 +356,10 @@ void CharacterEditScene::DrawTexts() {
                 s32 y = pos.y;
                 SpriteScreen &screen = SpriteManager::Get().Screen(1);
                 WindowItem *item = &items[mTexts[i].mItemIndex];
-                screen.AddOam(mTextGlyphBuffer, (u8) mTextGlyphCount, (s16) (pos.x + item->mWidth / 2 - mTexts[i].mWidth / 2),
-                                     (s16) (y + item->mHeight / 2 - mTexts[i].mHeight / 2), 0,
-                                     (u16) (sCharacterEditTextVramOffsets[i] >> 7), 0xf, 0);
+                screen.AddOam(mTextGlyphBuffer, (u8) mTextGlyphCount,
+                              (s16) (pos.x + item->mWidth / 2 - mTexts[i].mWidth / 2),
+                              (s16) (y + item->mHeight / 2 - mTexts[i].mHeight / 2), 0,
+                              (u16) (sCharacterEditTextVramOffsets[i] >> 7), 0xf, 0);
             }
         }
         i++;
@@ -375,63 +371,473 @@ void CharacterEditScene::DrawTexts() {
 
 void CharacterEditScene::UpdateInit() {
     switch (mStep) {
-    case 0:
-        InitDisplayAndCamera();
-        LoadGraphics();
-        mWindows[0]->mEnabled = 0;
-        mWindows[1]->mEnabled = 0;
-        mWindows[2]->mEnabled = 0;
-        mWindows[1]->mButtons[0].mEnabled = 1;
-        GX_SetVisiblePlane(0x1f);
-        GXS_SetVisiblePlane(0x15);
-        PrintName();
-        mStep++;
-        break;
-    case 1:
-        mStepFrames++;
-        if (mStepFrames >= 3) {
-            SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
-            mStepFrames = 0;
-            mState = 1;
-            mStep = 2;
-        }
-        break;
+        case 0:
+            InitDisplayAndCamera();
+            LoadGraphics();
+            mWindows[0]->mEnabled = 0;
+            mWindows[1]->mEnabled = 0;
+            mWindows[2]->mEnabled = 0;
+            mWindows[1]->mButtons[0].mEnabled = 1;
+            GX_SetVisiblePlane(0x1f);
+            GXS_SetVisiblePlane(0x15);
+            PrintName();
+            mStep++;
+            break;
+        case 1:
+            mStepFrames++;
+            if (mStepFrames >= 3) {
+                SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
+                mStepFrames = 0;
+                mState = 1;
+                mStep = 2;
+            }
+            break;
     }
 }
 
 void CharacterEditScene::UpdateRootMenu() {
     switch (mStep) {
-    case 2:
-        SpriteManager::Get();
-        if (SpriteManager::sFade[0] > FADE_MODE_HOLD | SpriteManager::sFade[1] > FADE_MODE_HOLD) {
-            return;
-        }
-        mWindows[0]->mEnabled = 1;
-        mWindows[1]->mEnabled = 1;
-        if (mMenuDepthMove != 2) {
-            mMenuSelection[mMenuDepth] = 0;
-        }
-        mWindows[0]->SetItems(10, (WindowItem *) sRootMenuItems, (s8) mMenuSelection[mMenuDepth]);
-        if (mMenuSelection[mMenuDepth] == 0) {
+        case 2:
+            SpriteManager::Get();
+            if (SpriteManager::sFade[0] > FADE_MODE_HOLD | SpriteManager::sFade[1] > FADE_MODE_HOLD) {
+                return;
+            }
+            mWindows[0]->mEnabled = 1;
+            mWindows[1]->mEnabled = 1;
+            if (mMenuDepthMove != 2) {
+                mMenuSelection[mMenuDepth] = 0;
+            }
+            mWindows[0]->SetItems(10, (WindowItem *) sRootMenuItems, (s8) mMenuSelection[mMenuDepth]);
+            if (mMenuSelection[mMenuDepth] == 0) {
+                mWindows[0]->mCellAnims[(u8) mWindows[0]->GetSelectedId()]->SetAnimation(0x19);
+            } else {
+                mWindows[0]->mCellAnims[(u8) mWindows[0]->GetSelectedId()]->SetAnimation(4);
+            }
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(0);
+            GXS_SetVisiblePlane(0x15);
+            {
+                fx32 posZ = FxRound(sCameraPositionTargets[0][2] * 0x1000);
+                fx32 posY = FxRound(sCameraPositionTargets[0][1] * 0x1000);
+                Camera *cam = mCamera;
+                cam->SetPosition(FxRound(sCameraPositionTargets[0][0] * 0x1000), posY, posZ);
+                mCamera->SetTarget(FxRound(sCameraPositionTargets[0][3] * 0x1000),
+                                   FxRound(sCameraPositionTargets[0][4] * 0x1000),
+                                   FxRound(sCameraPositionTargets[0][5] * 0x1000));
+            }
+            {
+                CameraManager &manager = CameraManager::Get();
+                Camera *camera = manager.mCameras[manager.mCameraIndex];
+                data_02211374.mCameraPosition = camera->mPosition;
+                data_02211374.mCameraUp = camera->mUp;
+                data_02211374.mCameraTarget = camera->mTarget;
+                MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
+                data_02211374.mFlags &= ~0xe8;
+                manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
+                manager.mView[manager.mCameraIndex] = data_02211374.mView;
+                manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+                manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+                manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
+            }
+            ResetTexts();
+            SetText(0, 2, 0);
+            switch (mFixedItem) {
+                case 0:
+                    SetText(1, 7, 0);
+                    break;
+                case 1:
+                    switch (mFromMyroom) {
+                        case 0:
+                            SetText(2, 0x17, 1);
+                            break;
+                        case 1:
+                            SetText(2, 0xf, 1);
+                            break;
+                    }
+                    break;
+                case 2:
+                    switch (mFromMyroom) {
+                        case 0:
+                            SetText(3, 0xf, 2);
+                            break;
+                        case 1:
+                            SetText(3, 0x10, 2);
+                            break;
+                    }
+                    break;
+                case 3:
+                    switch (mFromMyroom) {
+                        case 0:
+                            SetText(4, 0x10, 3);
+                            break;
+                        case 1:
+                            SetText(4, 0x11, 3);
+                            break;
+                    }
+                    break;
+                case 4:
+                    SetText(5, 0x11, 4);
+                    break;
+            }
+            mStep = 3;
+            break;
+        case 3:
+            if (mWindows[0]->mSlideStep != 1) {
+                return;
+            }
+            if (mFixedItem != 0) {
+                SetText(1, 7, 0);
+            }
+            switch (mFromMyroom) {
+                case 0:
+                    if (mFixedItem != 1) {
+                        SetText(2, 0x17, 1);
+                    }
+                    if (mFixedItem != 2) {
+                        SetText(3, 0xf, 2);
+                    }
+                    if (mFixedItem != 3) {
+                        SetText(4, 0x10, 3);
+                    }
+                    if (mFixedItem != 4) {
+                        SetText(5, 0x11, 4);
+                    }
+                    break;
+                case 1:
+                    if (mFixedItem != 1) {
+                        SetText(2, 0xf, 1);
+                    }
+                    if (mFixedItem != 2) {
+                        SetText(3, 0x10, 2);
+                    }
+                    if (mFixedItem != 3) {
+                        SetText(4, 0x11, 3);
+                    }
+                    break;
+            }
+            mStep = 4;
+            break;
+        case 4:
+            if (mWindows[0]->mState == 1) {
+                mStep = 5;
+            }
+            break;
+        case 5:
+            if (mWindow1Result == 3) {
+                if (EnableSelectedGroupButtons()) {
+                    mWindows[0]->mState = 3;
+                    mWindows[1]->mState = 3;
+                    mStep = 10;
+                    return;
+                }
+            } else if (mWindow0Result == 3) {
+                if (mWindows[0]->GetSelectedId() == 7) {
+                    SpriteManager::Get();
+                    SpriteManager::sFade[0] = FADE_MODE_DOWN;
+                    mStep = 6;
+                    mWindows[0]->mEnabled = 0;
+                    mWindows[1]->mEnabled = 0;
+                    return;
+                }
+            } else if (mWindow0Result == 1) {
+                SetupMenuRows(1);
+                SlideToFirstRow();
+                mStep = 10;
+                return;
+            } else if (mWindow0Result == 2) {
+                if (mChoiceApplied != 0 && mFromMyroom == 1) {
+                    mStep = 0xb;
+                    SetRootMenuSlides(1);
+                    return;
+                }
+                if (mFromMyroom == 0) {
+                    StoreLook(NULL);
+                }
+                mStep = 9;
+                SetupMenuRows(1);
+                return;
+            } else if (InputManager::Get().IsPressed(8) && mWindows[0]->mState == 1) {
+                mStoreLookPromptPending = 1;
+                SetupMenuRows(1);
+                mWindows[0]->mState = 3;
+                mStep = 10;
+                SoundManager::Get().StartSeqArc(0);
+                return;
+            }
+            UpdateRotateInput();
+            break;
+        case 6:
+            SpriteManager::Get();
+            if (SpriteManager::sFade[0] > FADE_MODE_HOLD) {
+                return;
+            }
+            RandomizeLook();
+            ApplyCursorItem();
+            mStepFrames = 0;
+            mStep = 7;
+            break;
+        case 7:
+            mStepFrames++;
+            if (mStepFrames != 4) {
+                return;
+            }
+            SpriteManager::Get();
+            SpriteManager::sFade[0] = FADE_MODE_TO_ZERO;
+            mStep = 8;
+            break;
+        case 8:
+            if (SpriteManager::Get().IsFading()) {
+                return;
+            }
+            mWindows[0]->mCellAnims[7]->SetAnimation(0x19);
+            mStep = 5;
+            mWindows[0]->mEnabled = 1;
+            mWindows[1]->mEnabled = 1;
+            break;
+        case 9:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 0xd;
+            mStep = 0x5a;
+            break;
+        case 10:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            if (SwitchToSelectedGroup()) {
+                return;
+            }
+            if (mStoreLookPromptPending != 0) {
+                mState = 0xc;
+                mStep = 0x53;
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 3) {
+                mState = 2;
+                mStep = 0x10;
+                if (mFromMyroom == 1) {
+                    mState = 3;
+                    mStep = 0x16;
+                }
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 4) {
+                mState = 3;
+                mStep = 0x16;
+                if (mFromMyroom == 1) {
+                    mState = 4;
+                    mStep = 0x38;
+                }
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 5) {
+                mState = 4;
+                mStep = 0x38;
+                if (mFromMyroom == 1) {
+                    mState = 5;
+                    mStep = 0x3f;
+                }
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 6) {
+                mState = 5;
+                mStep = 0x3f;
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 8) {
+                mState = 0xc;
+                mStep = 0x53;
+            }
+            break;
+        case 11:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mWindows[0]->mEnabled = 0;
+            mWindows[1]->mEnabled = 0;
+            mWindows[2]->mEnabled = 1;
+            mWindows[2]->mCursor->mSelection = 1;
+            mWindows[2]->mCellAnims[1]->SetAnimation(7);
+            GXS_SetVisiblePlane(0x1d);
+            mWindows[2]->mButtons[0].mEnabled = 1;
+            mWindows[2]->mButtons[1].mEnabled = 1;
+            mWindows[2]->mButtons[2].mEnabled = 1;
+            ResetTexts();
+            PrintWindowText();
+            mStep = 0xc;
+            mRotateState = 0;
+            mWindows[0]->mCellAnims[9]->SetAnimation(0xc);
+            mWindows[0]->mCellAnims[10]->SetAnimation(0xe);
+            break;
+        case 12:
+            if (mWindow2Result == 1) {
+                mStep = 0xd;
+            } else if (mWindow2Result == 2) {
+                mStep = 0xe;
+            }
+            break;
+        case 13:
+            if (mWindows[2]->mState != 4) {
+                return;
+            }
+            SetRootMenuSlides(0);
+            mState = 0xd;
+            mStep = 0x5a;
+            break;
+        case 14:
+            if (mWindows[2]->mState != 4) {
+                return;
+            }
+            mWindows[2]->Reset(-1);
+            mWindows[2]->mEnabled = 0;
+            mWindows[0]->Reset(0);
             mWindows[0]->mCellAnims[(u8) mWindows[0]->GetSelectedId()]->SetAnimation(0x19);
-        } else {
+            mWindows[0]->mEnabled = 1;
+            mWindows[1]->mEnabled = 1;
+            ResetTexts();
+            mStep = 0xf;
+            break;
+        case 15:
+            if (mWindows[0]->mState != 1) {
+                return;
+            }
+            SetRootMenuSlides(0);
+            GXS_SetVisiblePlane(0x15);
+            mWindows[2]->mButtons[0].mEnabled = 0;
+            mWindows[2]->mButtons[1].mEnabled = 0;
+            mWindows[2]->mButtons[2].mEnabled = 0;
+            SetText(0, 2, 0);
+            SetText(1, 7, 0);
+            switch (mFromMyroom) {
+                case 0:
+                    SetText(2, 0x17, 1);
+                    SetText(3, 0xf, 2);
+                    SetText(4, 0x10, 3);
+                    SetText(5, 0x11, 4);
+                    break;
+                case 1:
+                    SetText(2, 0xf, 1);
+                    SetText(3, 0x10, 2);
+                    SetText(4, 0x11, 3);
+                    break;
+            }
+            mStep = 5;
+            break;
+    }
+}
+
+void CharacterEditScene::UpdateSkinEdit() {
+    switch (mStep) {
+        case 0x10:
+            mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(1);
+            SetupChoices();
+            LoadChoiceCells("sub_skin.nce_ncg1D.bin", "sub_skin_ncl.bin", "sub_skin_nce.bin", "color_skin_ncl.bin");
+            ResetTexts();
+            SetText(0, 0x17, 0);
+            if (mFixedItem == 0) {
+                SetText(1, 0x17, 0);
+            }
+            mStep = 0x11;
+            break;
+        case 0x11:
+            if (mWindows[0]->mSlideStep != 1) {
+                return;
+            }
+            if (mFixedItem != 0) {
+                SetText(1, 0x17, 0);
+            }
+            mStep = 0x12;
+            break;
+        case 0x12:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x13;
+            }
+            break;
+        case 0x13:
+            UpdateChoiceInput();
+            if (mWindow1Result == 3) {
+                if (EnableSelectedGroupButtons()) {
+                    mWindows[0]->mState = 3;
+                    mWindows[1]->mState = 3;
+                    mStep = 0x15;
+                    return;
+                }
+            } else if (mWindow0Result == 1) {
+                mStep = 0x15;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            } else if (mWindow0Result == 2) {
+                mStep = 0x14;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            }
+            UpdateRotateInput();
+            break;
+        case 0x14:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 1;
+            mStep = 2;
+            MoveMenuDepth(2);
+            break;
+        case 0x15:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            if (SwitchToSelectedGroup()) {
+                return;
+            }
+            mState = 1;
+            mStep = 2;
+            MoveMenuDepth(2);
+            break;
+    }
+}
+
+void CharacterEditScene::UpdateFaceHairCapGlassesMenu() {
+    switch (mStep) {
+        case 0x16: {
+            if (mMenuDepthMove != 2) {
+                mMenuSelection[mMenuDepth] = 1;
+            }
+            mWindows[0]->SetItems(10, (WindowItem *) sFaceHairCapGlassesMenuItems, (s8) mMenuSelection[mMenuDepth]);
             mWindows[0]->mCellAnims[(u8) mWindows[0]->GetSelectedId()]->SetAnimation(4);
-        }
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(0);
-        GXS_SetVisiblePlane(0x15);
-        {
-            fx32 posZ = FxRound(sCameraPositionTargets[0][2] * 0x1000);
-            fx32 posY = FxRound(sCameraPositionTargets[0][1] * 0x1000);
-            Camera *cam = mCamera;
-            cam->SetPosition(FxRound(sCameraPositionTargets[0][0] * 0x1000), posY, posZ);
-            mCamera->SetTarget(FxRound(sCameraPositionTargets[0][3] * 0x1000), FxRound(sCameraPositionTargets[0][4] * 0x1000), FxRound(sCameraPositionTargets[0][5] * 0x1000));
-        }
-        {
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(0);
+            fx32 posZ = FxRound(sCameraPositionTargets[1][2] * 0x1000);
+            fx32 posY = FxRound(sCameraPositionTargets[1][1] * 0x1000);
+            mCamera->SetPosition(FxRound(sCameraPositionTargets[1][0] * 0x1000), posY, posZ);
+            fx32 tgtZ = FxRound(sCameraPositionTargets[1][5] * 0x1000);
+            fx32 tgtY = FxRound(sCameraPositionTargets[1][4] * 0x1000);
+            mCamera->SetTarget(FxRound(sCameraPositionTargets[1][3] * 0x1000), tgtY, tgtZ);
             CameraManager &manager = CameraManager::Get();
             Camera *camera = manager.mCameras[manager.mCameraIndex];
             data_02211374.mCameraPosition = camera->mPosition;
@@ -444,1421 +850,1029 @@ void CharacterEditScene::UpdateRootMenu() {
             manager.mMtxA[manager.mCameraIndex] = *func_02032710();
             manager.mMtxB[manager.mCameraIndex] = *func_02032604();
             manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
-        }
-        ResetTexts();
-        SetText(0, 2, 0);
-        switch (mFixedItem) {
-        case 0:
-            SetText(1, 7, 0);
-            break;
-        case 1:
-            switch (mFromMyroom) {
-            case 0:
-                SetText(2, 0x17, 1);
-                break;
-            case 1:
-                SetText(2, 0xf, 1);
-                break;
+            ResetTexts();
+            SetText(0, 0xf, 0);
+            switch (mFixedItem) {
+                case 0:
+                    SetText(1, 0xf, 0);
+                    break;
+                case 1:
+                    switch (mFromMyroom) {
+                        case 0:
+                            SetText(2, 0x12, 1);
+                            break;
+                        case 1:
+                            SetText(2, 0x13, 1);
+                            break;
+                    }
+                    break;
+                case 2:
+                    switch (mFromMyroom) {
+                        case 0:
+                            SetText(3, 0x13, 2);
+                            break;
+                        case 1:
+                            SetText(3, 0x18, 2);
+                            break;
+                    }
+                    break;
+                case 3:
+                    switch (mFromMyroom) {
+                        case 0:
+                            SetText(4, 0x18, 3);
+                            break;
+                        case 1:
+                            SetText(4, 0x14, 3);
+                            break;
+                    }
+                    break;
+                case 4:
+                    SetText(5, 0x14, 4);
+                    break;
             }
-            break;
-        case 2:
-            switch (mFromMyroom) {
-            case 0:
-                SetText(3, 0xf, 2);
-                break;
-            case 1:
-                SetText(3, 0x10, 2);
-                break;
-            }
-            break;
-        case 3:
-            switch (mFromMyroom) {
-            case 0:
-                SetText(4, 0x10, 3);
-                break;
-            case 1:
-                SetText(4, 0x11, 3);
-                break;
-            }
-            break;
-        case 4:
-            SetText(5, 0x11, 4);
-            break;
-        }
-        mStep = 3;
-        break;
-    case 3:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 7, 0);
-        }
-        switch (mFromMyroom) {
-        case 0:
-            if (mFixedItem != 1) {
-                SetText(2, 0x17, 1);
-            }
-            if (mFixedItem != 2) {
-                SetText(3, 0xf, 2);
-            }
-            if (mFixedItem != 3) {
-                SetText(4, 0x10, 3);
-            }
-            if (mFixedItem != 4) {
-                SetText(5, 0x11, 4);
-            }
-            break;
-        case 1:
-            if (mFixedItem != 1) {
-                SetText(2, 0xf, 1);
-            }
-            if (mFixedItem != 2) {
-                SetText(3, 0x10, 2);
-            }
-            if (mFixedItem != 3) {
-                SetText(4, 0x11, 3);
-            }
+            mStep = 0x17;
             break;
         }
-        mStep = 4;
-        break;
-    case 4:
-        if (mWindows[0]->mState == 1) {
-            mStep = 5;
-        }
-        break;
-    case 5:
-        if (mWindow1Result == 3) {
-            if (EnableSelectedGroupButtons()) {
-                mWindows[0]->mState = 3;
-                mWindows[1]->mState = 3;
-                mStep = 10;
+        case 0x17:
+            if (mWindows[0]->mSlideStep != 1) {
                 return;
             }
-        } else if (mWindow0Result == 3) {
-            if (mWindows[0]->GetSelectedId() == 7) {
-                SpriteManager::Get();
-                SpriteManager::sFade[0] = FADE_MODE_DOWN;
-                mStep = 6;
-                mWindows[0]->mEnabled = 0;
-                mWindows[1]->mEnabled = 0;
-                return;
+            if (mFixedItem != 0) {
+                SetText(1, 0xf, 0);
             }
-        } else if (mWindow0Result == 1) {
-            SetupMenuRows(1);
-            SlideToFirstRow();
-            mStep = 10;
-            return;
-        } else if (mWindow0Result == 2) {
-            if (mChoiceApplied != 0 && mFromMyroom == 1) {
-                mStep = 0xb;
-                SetRootMenuSlides(1);
-                return;
-            }
-            if (mFromMyroom == 0) {
-                StoreLook(NULL);
-            }
-            mStep = 9;
-            SetupMenuRows(1);
-            return;
-        } else if (InputManager::Get().IsPressed(8) && mWindows[0]->mState == 1) {
-            mStoreLookPromptPending = 1;
-            SetupMenuRows(1);
-            mWindows[0]->mState = 3;
-            mStep = 10;
-            SoundManager::Get().StartSeqArc(0);
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 6:
-        SpriteManager::Get();
-        if (SpriteManager::sFade[0] > FADE_MODE_HOLD) {
-            return;
-        }
-        RandomizeLook();
-        ApplyCursorItem();
-        mStepFrames = 0;
-        mStep = 7;
-        break;
-    case 7:
-        mStepFrames++;
-        if (mStepFrames != 4) {
-            return;
-        }
-        SpriteManager::Get();
-        SpriteManager::sFade[0] = FADE_MODE_TO_ZERO;
-        mStep = 8;
-        break;
-    case 8:
-        if (SpriteManager::Get().IsFading()) {
-            return;
-        }
-        mWindows[0]->mCellAnims[7]->SetAnimation(0x19);
-        mStep = 5;
-        mWindows[0]->mEnabled = 1;
-        mWindows[1]->mEnabled = 1;
-        break;
-    case 9:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 0xd;
-        mStep = 0x5a;
-        break;
-    case 10:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        if (SwitchToSelectedGroup()) {
-            return;
-        }
-        if (mStoreLookPromptPending != 0) {
-            mState = 0xc;
-            mStep = 0x53;
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 3) {
-            mState = 2;
-            mStep = 0x10;
-            if (mFromMyroom == 1) {
-                mState = 3;
-                mStep = 0x16;
-            }
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 4) {
-            mState = 3;
-            mStep = 0x16;
-            if (mFromMyroom == 1) {
-                mState = 4;
-                mStep = 0x38;
-            }
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 5) {
-            mState = 4;
-            mStep = 0x38;
-            if (mFromMyroom == 1) {
-                mState = 5;
-                mStep = 0x3f;
-            }
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 6) {
-            mState = 5;
-            mStep = 0x3f;
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 8) {
-            mState = 0xc;
-            mStep = 0x53;
-        }
-        break;
-    case 11:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mWindows[0]->mEnabled = 0;
-        mWindows[1]->mEnabled = 0;
-        mWindows[2]->mEnabled = 1;
-        mWindows[2]->mCursor->mSelection = 1;
-        mWindows[2]->mCellAnims[1]->SetAnimation(7);
-        GXS_SetVisiblePlane(0x1d);
-        mWindows[2]->mButtons[0].mEnabled = 1;
-        mWindows[2]->mButtons[1].mEnabled = 1;
-        mWindows[2]->mButtons[2].mEnabled = 1;
-        ResetTexts();
-        PrintWindowText();
-        mStep = 0xc;
-        mRotateState = 0;
-        mWindows[0]->mCellAnims[9]->SetAnimation(0xc);
-        mWindows[0]->mCellAnims[10]->SetAnimation(0xe);
-        break;
-    case 12:
-        if (mWindow2Result == 1) {
-            mStep = 0xd;
-        } else if (mWindow2Result == 2) {
-            mStep = 0xe;
-        }
-        break;
-    case 13:
-        if (mWindows[2]->mState != 4) {
-            return;
-        }
-        SetRootMenuSlides(0);
-        mState = 0xd;
-        mStep = 0x5a;
-        break;
-    case 14:
-        if (mWindows[2]->mState != 4) {
-            return;
-        }
-        mWindows[2]->Reset(-1);
-        mWindows[2]->mEnabled = 0;
-        mWindows[0]->Reset(0);
-        mWindows[0]->mCellAnims[(u8) mWindows[0]->GetSelectedId()]->SetAnimation(0x19);
-        mWindows[0]->mEnabled = 1;
-        mWindows[1]->mEnabled = 1;
-        ResetTexts();
-        mStep = 0xf;
-        break;
-    case 15:
-        if (mWindows[0]->mState != 1) {
-            return;
-        }
-        SetRootMenuSlides(0);
-        GXS_SetVisiblePlane(0x15);
-        mWindows[2]->mButtons[0].mEnabled = 0;
-        mWindows[2]->mButtons[1].mEnabled = 0;
-        mWindows[2]->mButtons[2].mEnabled = 0;
-        SetText(0, 2, 0);
-        SetText(1, 7, 0);
-        switch (mFromMyroom) {
-        case 0:
-            SetText(2, 0x17, 1);
-            SetText(3, 0xf, 2);
-            SetText(4, 0x10, 3);
-            SetText(5, 0x11, 4);
-            break;
-        case 1:
-            SetText(2, 0xf, 1);
-            SetText(3, 0x10, 2);
-            SetText(4, 0x11, 3);
-            break;
-        }
-        mStep = 5;
-        break;
-    }
-}
-
-void CharacterEditScene::UpdateSkinEdit() {
-    switch (mStep) {
-    case 0x10:
-        mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(1);
-        SetupChoices();
-        LoadChoiceCells("sub_skin.nce_ncg1D.bin", "sub_skin_ncl.bin", "sub_skin_nce.bin", "color_skin_ncl.bin");
-        ResetTexts();
-        SetText(0, 0x17, 0);
-        if (mFixedItem == 0) {
-            SetText(1, 0x17, 0);
-        }
-        mStep = 0x11;
-        break;
-    case 0x11:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0x17, 0);
-        }
-        mStep = 0x12;
-        break;
-    case 0x12:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x13;
-        }
-        break;
-    case 0x13:
-        UpdateChoiceInput();
-        if (mWindow1Result == 3) {
-            if (EnableSelectedGroupButtons()) {
-                mWindows[0]->mState = 3;
-                mWindows[1]->mState = 3;
-                mStep = 0x15;
-                return;
-            }
-        } else if (mWindow0Result == 1) {
-            mStep = 0x15;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        } else if (mWindow0Result == 2) {
-            mStep = 0x14;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x14:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 1;
-        mStep = 2;
-        MoveMenuDepth(2);
-        break;
-    case 0x15:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        if (SwitchToSelectedGroup()) {
-            return;
-        }
-        mState = 1;
-        mStep = 2;
-        MoveMenuDepth(2);
-        break;
-    }
-}
-
-void CharacterEditScene::UpdateFaceHairCapGlassesMenu() {
-    switch (mStep) {
-    case 0x16: {
-        if (mMenuDepthMove != 2) {
-            mMenuSelection[mMenuDepth] = 1;
-        }
-        mWindows[0]->SetItems(10, (WindowItem *) sFaceHairCapGlassesMenuItems, (s8) mMenuSelection[mMenuDepth]);
-        mWindows[0]->mCellAnims[(u8) mWindows[0]->GetSelectedId()]->SetAnimation(4);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(0);
-        fx32 posZ = FxRound(sCameraPositionTargets[1][2] * 0x1000);
-        fx32 posY = FxRound(sCameraPositionTargets[1][1] * 0x1000);
-        mCamera->SetPosition(FxRound(sCameraPositionTargets[1][0] * 0x1000), posY, posZ);
-        fx32 tgtZ = FxRound(sCameraPositionTargets[1][5] * 0x1000);
-        fx32 tgtY = FxRound(sCameraPositionTargets[1][4] * 0x1000);
-        mCamera->SetTarget(FxRound(sCameraPositionTargets[1][3] * 0x1000), tgtY, tgtZ);
-        CameraManager &manager = CameraManager::Get();
-        Camera *camera = manager.mCameras[manager.mCameraIndex];
-        data_02211374.mCameraPosition = camera->mPosition;
-        data_02211374.mCameraUp = camera->mUp;
-        data_02211374.mCameraTarget = camera->mTarget;
-        MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
-        data_02211374.mFlags &= ~0xe8;
-        manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-        manager.mView[manager.mCameraIndex] = data_02211374.mView;
-        manager.mMtxA[manager.mCameraIndex] = *func_02032710();
-        manager.mMtxB[manager.mCameraIndex] = *func_02032604();
-        manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
-        ResetTexts();
-        SetText(0, 0xf, 0);
-        switch (mFixedItem) {
-        case 0:
-            SetText(1, 0xf, 0);
-            break;
-        case 1:
             switch (mFromMyroom) {
-            case 0:
-                SetText(2, 0x12, 1);
-                break;
-            case 1:
-                SetText(2, 0x13, 1);
-                break;
+                case 0:
+                    if (mFixedItem != 1) {
+                        SetText(2, 0x12, 1);
+                    }
+                    if (mFixedItem != 2) {
+                        SetText(3, 0x13, 2);
+                    }
+                    if (mFixedItem != 3) {
+                        SetText(4, 0x18, 3);
+                    }
+                    if (mFixedItem != 4) {
+                        SetText(5, 0x14, 4);
+                    }
+                    break;
+                case 1:
+                    if (mFixedItem != 1) {
+                        SetText(2, 0x13, 1);
+                    }
+                    if (mFixedItem != 2) {
+                        SetText(3, 0x18, 2);
+                    }
+                    if (mFixedItem != 3) {
+                        SetText(4, 0x14, 3);
+                    }
+                    break;
+            }
+            mStep = 0x18;
+            break;
+        case 0x18:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x19;
             }
             break;
-        case 2:
-            switch (mFromMyroom) {
-            case 0:
-                SetText(3, 0x13, 2);
-                break;
-            case 1:
-                SetText(3, 0x18, 2);
-                break;
-            }
-            break;
-        case 3:
-            switch (mFromMyroom) {
-            case 0:
-                SetText(4, 0x18, 3);
-                break;
-            case 1:
-                SetText(4, 0x14, 3);
-                break;
-            }
-            break;
-        case 4:
-            SetText(5, 0x14, 4);
-            break;
-        }
-        mStep = 0x17;
-        break;
-    }
-    case 0x17:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0xf, 0);
-        }
-        switch (mFromMyroom) {
-        case 0:
-            if (mFixedItem != 1) {
-                SetText(2, 0x12, 1);
-            }
-            if (mFixedItem != 2) {
-                SetText(3, 0x13, 2);
-            }
-            if (mFixedItem != 3) {
-                SetText(4, 0x18, 3);
-            }
-            if (mFixedItem != 4) {
-                SetText(5, 0x14, 4);
-            }
-            break;
-        case 1:
-            if (mFixedItem != 1) {
-                SetText(2, 0x13, 1);
-            }
-            if (mFixedItem != 2) {
-                SetText(3, 0x18, 2);
-            }
-            if (mFixedItem != 3) {
-                SetText(4, 0x14, 3);
-            }
-            break;
-        }
-        mStep = 0x18;
-        break;
-    case 0x18:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x19;
-        }
-        break;
-    case 0x19:
-        if (mWindow1Result == 3) {
-            if (EnableSelectedGroupButtons()) {
-                if (mWindows[1]->GetSelectedId() != 1) {
-                    mWindows[0]->mState = 3;
-                    mWindows[1]->mState = 3;
-                    mStep = 0x1b;
+        case 0x19:
+            if (mWindow1Result == 3) {
+                if (EnableSelectedGroupButtons()) {
+                    if (mWindows[1]->GetSelectedId() != 1) {
+                        mWindows[0]->mState = 3;
+                        mWindows[1]->mState = 3;
+                        mStep = 0x1b;
+                        return;
+                    }
+                }
+            } else if (mWindow0Result == 1) {
+                if (mWindows[0]->GetSelectedId() == 2) {
+                    mStep = 0x1a;
+                    SetupMenuRows(1);
+                    SlideToParent();
                     return;
                 }
-            }
-        } else if (mWindow0Result == 1) {
-            if (mWindows[0]->GetSelectedId() == 2) {
+                mStep = 0x1b;
+                SetupMenuRows(1);
+                SlideToFirstRow();
+                return;
+            } else if (mWindow0Result == 2) {
                 mStep = 0x1a;
                 SetupMenuRows(1);
                 SlideToParent();
                 return;
+            } else if (InputManager::Get().IsPressed(8) && mWindows[0]->mState == 1) {
+                mStoreLookPromptPending = 1;
+                SetupMenuRows(1);
+                mWindows[0]->mState = 3;
+                mStep = 0x1b;
+                return;
             }
-            mStep = 0x1b;
-            SetupMenuRows(1);
-            SlideToFirstRow();
-            return;
-        } else if (mWindow0Result == 2) {
-            mStep = 0x1a;
-            SetupMenuRows(1);
-            SlideToParent();
-            return;
-        } else if (InputManager::Get().IsPressed(8) && mWindows[0]->mState == 1) {
-            mStoreLookPromptPending = 1;
-            SetupMenuRows(1);
-            mWindows[0]->mState = 3;
-            mStep = 0x1b;
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x1a:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 1;
-        mStep = 2;
-        MoveMenuDepth(2);
-        break;
-    case 0x1b:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        if (SwitchToSelectedGroup()) {
-            return;
-        }
-        if (mStoreLookPromptPending != 0) {
-            mState = 0xc;
-            mStep = 0x53;
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 3) {
-            mState = 6;
-            mStep = 0x1c;
-            if (mFromMyroom == 1) {
+            UpdateRotateInput();
+            break;
+        case 0x1a:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 1;
+            mStep = 2;
+            MoveMenuDepth(2);
+            break;
+        case 0x1b:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            if (SwitchToSelectedGroup()) {
+                return;
+            }
+            if (mStoreLookPromptPending != 0) {
+                mState = 0xc;
+                mStep = 0x53;
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 3) {
+                mState = 6;
+                mStep = 0x1c;
+                if (mFromMyroom == 1) {
+                    mState = 7;
+                    mStep = 0x23;
+                }
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 4) {
                 mState = 7;
                 mStep = 0x23;
+                if (mFromMyroom == 1) {
+                    mState = 8;
+                    mStep = 0x2a;
+                }
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
             }
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 4) {
-            mState = 7;
-            mStep = 0x23;
-            if (mFromMyroom == 1) {
+            if (mWindows[0]->GetSelectedId() == 5) {
                 mState = 8;
                 mStep = 0x2a;
+                if (mFromMyroom == 1) {
+                    mState = 9;
+                    mStep = 0x31;
+                }
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
             }
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 5) {
-            mState = 8;
-            mStep = 0x2a;
-            if (mFromMyroom == 1) {
+            if (mWindows[0]->GetSelectedId() == 6) {
                 mState = 9;
                 mStep = 0x31;
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
             }
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 6) {
-            mState = 9;
-            mStep = 0x31;
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 8) {
-            mState = 0xc;
-            mStep = 0x53;
-        }
-        break;
+            if (mWindows[0]->GetSelectedId() == 8) {
+                mState = 0xc;
+                mStep = 0x53;
+            }
+            break;
     }
 }
 
 void CharacterEditScene::UpdateFaceEdit() {
     switch (mStep) {
-    case 0x1c:
-        mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(1);
-        SetupChoices();
-        LoadChoiceCells("sub_face_male.nce_ncg1D.bin", "sub_face_male_ncl.bin", "sub_face_male_nce.bin", "color_face_male_ncl.bin");
-        ResetTexts();
-        SetText(0, 0x12, 0);
-        if (mFixedItem == 0) {
-            SetText(1, 0x12, 0);
-        }
-        mStep = 0x1d;
-        break;
-    case 0x1d:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0x12, 0);
-        }
-        mStep = 0x1e;
-        break;
-    case 0x1e:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x1f;
-        }
-        break;
-    case 0x1f:
-        UpdateChoiceInput();
-        if (mWindow1Result == 3) {
-            if (EnableSelectedGroupButtons()) {
-                if (mWindows[1]->GetSelectedId() != 1) {
-                    mWindows[0]->mState = 3;
-                    mWindows[1]->mState = 3;
-                    mStep = 0x22;
-                    return;
-                }
+        case 0x1c:
+            mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(1);
+            SetupChoices();
+            LoadChoiceCells("sub_face_male.nce_ncg1D.bin", "sub_face_male_ncl.bin", "sub_face_male_nce.bin",
+                            "color_face_male_ncl.bin");
+            ResetTexts();
+            SetText(0, 0x12, 0);
+            if (mFixedItem == 0) {
+                SetText(1, 0x12, 0);
             }
-        } else if (mWindow0Result == 1) {
-            mStep = 0x21;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        } else if (mWindow0Result == 2) {
-            mStep = 0x21;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x20:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 3;
-        mStep = 0x16;
-        MoveMenuDepth(2);
-        break;
-    case 0x21:
-        mStep = 0x20;
-        break;
-    case 0x22:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mChoicesVisible = 0;
-        SwitchToSelectedGroup();
-        break;
+            mStep = 0x1d;
+            break;
+        case 0x1d:
+            if (mWindows[0]->mSlideStep != 1) {
+                return;
+            }
+            if (mFixedItem != 0) {
+                SetText(1, 0x12, 0);
+            }
+            mStep = 0x1e;
+            break;
+        case 0x1e:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x1f;
+            }
+            break;
+        case 0x1f:
+            UpdateChoiceInput();
+            if (mWindow1Result == 3) {
+                if (EnableSelectedGroupButtons()) {
+                    if (mWindows[1]->GetSelectedId() != 1) {
+                        mWindows[0]->mState = 3;
+                        mWindows[1]->mState = 3;
+                        mStep = 0x22;
+                        return;
+                    }
+                }
+            } else if (mWindow0Result == 1) {
+                mStep = 0x21;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            } else if (mWindow0Result == 2) {
+                mStep = 0x21;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            }
+            UpdateRotateInput();
+            break;
+        case 0x20:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 3;
+            mStep = 0x16;
+            MoveMenuDepth(2);
+            break;
+        case 0x21:
+            mStep = 0x20;
+            break;
+        case 0x22:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mChoicesVisible = 0;
+            SwitchToSelectedGroup();
+            break;
     }
 }
 
 void CharacterEditScene::UpdateHairEdit() {
     switch (mStep) {
-    case 0x23:
-        mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(1);
-        SetupChoices();
-        LoadChoiceCells("sub_hair_male.nce_ncg1D.bin", "sub_hair_male_ncl.bin", "sub_hair_male_nce.bin", "color_hair_male_ncl.bin");
-        ResetTexts();
-        SetText(0, 0x13, 0);
-        if (mFixedItem == 0) {
-            SetText(1, 0x13, 0);
-        }
-        mStep = 0x24;
-        break;
-    case 0x24:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0x13, 0);
-        }
-        mStep = 0x25;
-        break;
-    case 0x25:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x26;
-        }
-        break;
-    case 0x26:
-        UpdateChoiceInput();
-        if (mWindow1Result == 3) {
-            if (EnableSelectedGroupButtons()) {
-                if (mWindows[1]->GetSelectedId() != 1) {
-                    mWindows[0]->mState = 3;
-                    mWindows[1]->mState = 3;
-                    mStep = 0x29;
-                    return;
-                }
+        case 0x23:
+            mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(1);
+            SetupChoices();
+            LoadChoiceCells("sub_hair_male.nce_ncg1D.bin", "sub_hair_male_ncl.bin", "sub_hair_male_nce.bin",
+                            "color_hair_male_ncl.bin");
+            ResetTexts();
+            SetText(0, 0x13, 0);
+            if (mFixedItem == 0) {
+                SetText(1, 0x13, 0);
             }
-        } else if (mWindow0Result == 1) {
-            mStep = 0x28;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        } else if (mWindow0Result == 2) {
+            mStep = 0x24;
+            break;
+        case 0x24:
+            if (mWindows[0]->mSlideStep != 1) {
+                return;
+            }
+            if (mFixedItem != 0) {
+                SetText(1, 0x13, 0);
+            }
+            mStep = 0x25;
+            break;
+        case 0x25:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x26;
+            }
+            break;
+        case 0x26:
+            UpdateChoiceInput();
+            if (mWindow1Result == 3) {
+                if (EnableSelectedGroupButtons()) {
+                    if (mWindows[1]->GetSelectedId() != 1) {
+                        mWindows[0]->mState = 3;
+                        mWindows[1]->mState = 3;
+                        mStep = 0x29;
+                        return;
+                    }
+                }
+            } else if (mWindow0Result == 1) {
+                mStep = 0x28;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            } else if (mWindow0Result == 2) {
+                mStep = 0x27;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            }
+            UpdateRotateInput();
+            break;
+        case 0x27:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 3;
+            mStep = 0x16;
+            MoveMenuDepth(2);
+            break;
+        case 0x28:
             mStep = 0x27;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x27:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 3;
-        mStep = 0x16;
-        MoveMenuDepth(2);
-        break;
-    case 0x28:
-        mStep = 0x27;
-        break;
-    case 0x29:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mChoicesVisible = 0;
-        SwitchToSelectedGroup();
-        break;
+            break;
+        case 0x29:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mChoicesVisible = 0;
+            SwitchToSelectedGroup();
+            break;
     }
 }
 
 void CharacterEditScene::UpdateCapEdit() {
     switch (mStep) {
-    case 0x2a:
-        mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(1);
-        SetupChoices();
-        LoadChoiceCells("sub_cap_male.nce_ncg1D.bin", "sub_cap_male_ncl.bin", "sub_cap_male_nce.bin", "color_cap_male_ncl.bin");
-        ResetTexts();
-        SetText(0, 0x18, 0);
-        if (mFixedItem == 0) {
-            SetText(1, 0x18, 0);
-        }
-        mStep = 0x2b;
-        break;
-    case 0x2b:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0x18, 0);
-        }
-        mStep = 0x2c;
-        break;
-    case 0x2c:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x2d;
-        }
-        break;
-    case 0x2d:
-        UpdateChoiceInput();
-        if (mWindow1Result == 3) {
-            if (EnableSelectedGroupButtons()) {
-                if (mWindows[1]->GetSelectedId() != 1) {
-                    mWindows[0]->mState = 3;
-                    mWindows[1]->mState = 3;
-                    mStep = 0x30;
-                    return;
-                }
+        case 0x2a:
+            mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(1);
+            SetupChoices();
+            LoadChoiceCells("sub_cap_male.nce_ncg1D.bin", "sub_cap_male_ncl.bin", "sub_cap_male_nce.bin",
+                            "color_cap_male_ncl.bin");
+            ResetTexts();
+            SetText(0, 0x18, 0);
+            if (mFixedItem == 0) {
+                SetText(1, 0x18, 0);
             }
-        } else if (mWindow0Result == 1) {
-            mStep = 0x2f;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        } else if (mWindow0Result == 2) {
+            mStep = 0x2b;
+            break;
+        case 0x2b:
+            if (mWindows[0]->mSlideStep != 1) {
+                return;
+            }
+            if (mFixedItem != 0) {
+                SetText(1, 0x18, 0);
+            }
+            mStep = 0x2c;
+            break;
+        case 0x2c:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x2d;
+            }
+            break;
+        case 0x2d:
+            UpdateChoiceInput();
+            if (mWindow1Result == 3) {
+                if (EnableSelectedGroupButtons()) {
+                    if (mWindows[1]->GetSelectedId() != 1) {
+                        mWindows[0]->mState = 3;
+                        mWindows[1]->mState = 3;
+                        mStep = 0x30;
+                        return;
+                    }
+                }
+            } else if (mWindow0Result == 1) {
+                mStep = 0x2f;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            } else if (mWindow0Result == 2) {
+                mStep = 0x2e;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            }
+            UpdateRotateInput();
+            break;
+        case 0x2e:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 3;
+            mStep = 0x16;
+            MoveMenuDepth(2);
+            break;
+        case 0x2f:
             mStep = 0x2e;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x2e:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 3;
-        mStep = 0x16;
-        MoveMenuDepth(2);
-        break;
-    case 0x2f:
-        mStep = 0x2e;
-        break;
-    case 0x30:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mChoicesVisible = 0;
-        SwitchToSelectedGroup();
-        break;
+            break;
+        case 0x30:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mChoicesVisible = 0;
+            SwitchToSelectedGroup();
+            break;
     }
 }
 
 void CharacterEditScene::UpdateGlassesEdit() {
     switch (mStep) {
-    case 0x31:
-        mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(1);
-        SetupChoices();
-        LoadChoiceCells("sub_glasses.nce_ncg1D.bin", "sub_glasses_ncl.bin", "sub_glasses_nce.bin", "color_glasses_fr_ncl.bin");
-        ResetTexts();
-        SetText(0, 0x14, 0);
-        if (mFixedItem == 0) {
-            SetText(1, 0x14, 0);
-        }
-        mStep = 0x32;
-        break;
-    case 0x32:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0x14, 0);
-        }
-        mStep = 0x33;
-        break;
-    case 0x33:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x34;
-        }
-        break;
-    case 0x34:
-        UpdateChoiceInput();
-        if (mWindow1Result == 3) {
-            if (EnableSelectedGroupButtons()) {
-                if (mWindows[1]->GetSelectedId() != 1) {
-                    mWindows[0]->mState = 3;
-                    mWindows[1]->mState = 3;
-                    mStep = 0x37;
-                    return;
-                }
+        case 0x31:
+            mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(1);
+            SetupChoices();
+            LoadChoiceCells("sub_glasses.nce_ncg1D.bin", "sub_glasses_ncl.bin", "sub_glasses_nce.bin",
+                            "color_glasses_fr_ncl.bin");
+            ResetTexts();
+            SetText(0, 0x14, 0);
+            if (mFixedItem == 0) {
+                SetText(1, 0x14, 0);
             }
-        } else if (mWindow0Result == 1) {
-            mStep = 0x36;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        } else if (mWindow0Result == 2) {
+            mStep = 0x32;
+            break;
+        case 0x32:
+            if (mWindows[0]->mSlideStep != 1) {
+                return;
+            }
+            if (mFixedItem != 0) {
+                SetText(1, 0x14, 0);
+            }
+            mStep = 0x33;
+            break;
+        case 0x33:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x34;
+            }
+            break;
+        case 0x34:
+            UpdateChoiceInput();
+            if (mWindow1Result == 3) {
+                if (EnableSelectedGroupButtons()) {
+                    if (mWindows[1]->GetSelectedId() != 1) {
+                        mWindows[0]->mState = 3;
+                        mWindows[1]->mState = 3;
+                        mStep = 0x37;
+                        return;
+                    }
+                }
+            } else if (mWindow0Result == 1) {
+                mStep = 0x36;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            } else if (mWindow0Result == 2) {
+                mStep = 0x35;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            }
+            UpdateRotateInput();
+            break;
+        case 0x35:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 3;
+            mStep = 0x16;
+            MoveMenuDepth(2);
+            break;
+        case 0x36:
             mStep = 0x35;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x35:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 3;
-        mStep = 0x16;
-        MoveMenuDepth(2);
-        break;
-    case 0x36:
-        mStep = 0x35;
-        break;
-    case 0x37:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mChoicesVisible = 0;
-        SwitchToSelectedGroup();
-        break;
+            break;
+        case 0x37:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mChoicesVisible = 0;
+            SwitchToSelectedGroup();
+            break;
     }
 }
 
 void CharacterEditScene::UpdateTopEdit() {
     switch (mStep) {
-    case 0x38: {
-        mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(1);
-        SetupChoices();
-        LoadChoiceCells("sub_top_male.nce_ncg1D.bin", "sub_top_male_ncl.bin", "sub_top_male_nce.bin",
-                      "color_top_male_ncl.bin");
-        mCamera->SetPosition(FxRound(sCameraPositionTargets[2][0] * 0x1000), FxRound(sCameraPositionTargets[2][1] * 0x1000), FxRound(sCameraPositionTargets[2][2] * 0x1000));
-        mCamera->SetTarget(FxRound(sCameraPositionTargets[2][3] * 0x1000), FxRound(sCameraPositionTargets[2][4] * 0x1000), FxRound(sCameraPositionTargets[2][5] * 0x1000));
-        CameraManager &manager = CameraManager::Get();
-        Camera *camera = manager.mCameras[manager.mCameraIndex];
-        data_02211374.mCameraPosition = camera->mPosition;
-        data_02211374.mCameraUp = camera->mUp;
-        data_02211374.mCameraTarget = camera->mTarget;
-        MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
-        data_02211374.mFlags &= ~0xe8;
-        manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-        manager.mView[manager.mCameraIndex] = data_02211374.mView;
-        manager.mMtxA[manager.mCameraIndex] = *func_02032710();
-        manager.mMtxB[manager.mCameraIndex] = *func_02032604();
-        manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
-        ResetTexts();
-        SetText(0, 0x10, 0);
-        if (mFixedItem == 0) {
-            SetText(1, 0x10, 0);
-        }
-        mStep = 0x39;
-        break;
-    }
-    case 0x39:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0x10, 0);
-        }
-        mStep = 0x3a;
-        break;
-    case 0x3a:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x3b;
-        }
-        break;
-    case 0x3b:
-        UpdateChoiceInput();
-        if (mWindow1Result == 3) {
-            if (EnableSelectedGroupButtons()) {
-                if (mWindows[1]->GetSelectedId() != 2 && mWindows[1]->GetSelectedId() != 3 &&
-                    mWindows[1]->GetSelectedId() != 4) {
-                    mWindows[0]->mState = 3;
-                    mWindows[1]->mState = 3;
-                    mStep = 0x3e;
-                    return;
-                }
+        case 0x38: {
+            mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(1);
+            SetupChoices();
+            LoadChoiceCells("sub_top_male.nce_ncg1D.bin", "sub_top_male_ncl.bin", "sub_top_male_nce.bin",
+                            "color_top_male_ncl.bin");
+            mCamera->SetPosition(FxRound(sCameraPositionTargets[2][0] * 0x1000),
+                                 FxRound(sCameraPositionTargets[2][1] * 0x1000),
+                                 FxRound(sCameraPositionTargets[2][2] * 0x1000));
+            mCamera->SetTarget(FxRound(sCameraPositionTargets[2][3] * 0x1000),
+                               FxRound(sCameraPositionTargets[2][4] * 0x1000),
+                               FxRound(sCameraPositionTargets[2][5] * 0x1000));
+            CameraManager &manager = CameraManager::Get();
+            Camera *camera = manager.mCameras[manager.mCameraIndex];
+            data_02211374.mCameraPosition = camera->mPosition;
+            data_02211374.mCameraUp = camera->mUp;
+            data_02211374.mCameraTarget = camera->mTarget;
+            MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
+            data_02211374.mFlags &= ~0xe8;
+            manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
+            manager.mView[manager.mCameraIndex] = data_02211374.mView;
+            manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+            manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+            manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
+            ResetTexts();
+            SetText(0, 0x10, 0);
+            if (mFixedItem == 0) {
+                SetText(1, 0x10, 0);
             }
-        } else if (mWindow0Result == 1) {
-            mStep = 0x3d;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        } else if (mWindow0Result == 2) {
+            mStep = 0x39;
+            break;
+        }
+        case 0x39:
+            if (mWindows[0]->mSlideStep != 1) {
+                return;
+            }
+            if (mFixedItem != 0) {
+                SetText(1, 0x10, 0);
+            }
+            mStep = 0x3a;
+            break;
+        case 0x3a:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x3b;
+            }
+            break;
+        case 0x3b:
+            UpdateChoiceInput();
+            if (mWindow1Result == 3) {
+                if (EnableSelectedGroupButtons()) {
+                    if (mWindows[1]->GetSelectedId() != 2 && mWindows[1]->GetSelectedId() != 3 &&
+                        mWindows[1]->GetSelectedId() != 4) {
+                        mWindows[0]->mState = 3;
+                        mWindows[1]->mState = 3;
+                        mStep = 0x3e;
+                        return;
+                    }
+                }
+            } else if (mWindow0Result == 1) {
+                mStep = 0x3d;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            } else if (mWindow0Result == 2) {
+                mStep = 0x3c;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            }
+            UpdateRotateInput();
+            break;
+        case 0x3c:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 1;
+            mStep = 2;
+            MoveMenuDepth(2);
+            break;
+        case 0x3d:
             mStep = 0x3c;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x3c:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 1;
-        mStep = 2;
-        MoveMenuDepth(2);
-        break;
-    case 0x3d:
-        mStep = 0x3c;
-        break;
-    case 0x3e:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mChoicesVisible = 0;
-        SwitchToSelectedGroup();
-        break;
+            break;
+        case 0x3e:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mChoicesVisible = 0;
+            SwitchToSelectedGroup();
+            break;
     }
 }
 
 void CharacterEditScene::UpdateBottomShoesMenu() {
     switch (mStep) {
-    case 0x3f: {
-        if (mMenuDepthMove != 2) {
-            mMenuSelection[mMenuDepth] = 1;
-        }
-        mWindows[0]->SetItems(8, (WindowItem *) sBottomShoesMenuItems, (s8) mMenuSelection[mMenuDepth]);
-        mWindows[0]->mCellAnims[(u8) mWindows[0]->GetSelectedId()]->SetAnimation(4);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(0);
-        mCamera->SetPosition(FxRound(sCameraPositionTargets[3][0] * 0x1000), FxRound(sCameraPositionTargets[3][1] * 0x1000), FxRound(sCameraPositionTargets[3][2] * 0x1000));
-        mCamera->SetTarget(FxRound(sCameraPositionTargets[3][3] * 0x1000), FxRound(sCameraPositionTargets[3][4] * 0x1000), FxRound(sCameraPositionTargets[3][5] * 0x1000));
-        CameraManager &manager = CameraManager::Get();
-        Camera *camera = manager.mCameras[manager.mCameraIndex];
-        data_02211374.mCameraPosition = camera->mPosition;
-        data_02211374.mCameraUp = camera->mUp;
-        data_02211374.mCameraTarget = camera->mTarget;
-        MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
-        data_02211374.mFlags &= ~0xe8;
-        manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-        manager.mView[manager.mCameraIndex] = data_02211374.mView;
-        manager.mMtxA[manager.mCameraIndex] = *func_02032710();
-        manager.mMtxB[manager.mCameraIndex] = *func_02032604();
-        manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
-        ResetTexts();
-        SetText(0, 0x11, 0);
-        switch (mFixedItem) {
-        case 0:
-            SetText(1, 0x11, 0);
+        case 0x3f: {
+            if (mMenuDepthMove != 2) {
+                mMenuSelection[mMenuDepth] = 1;
+            }
+            mWindows[0]->SetItems(8, (WindowItem *) sBottomShoesMenuItems, (s8) mMenuSelection[mMenuDepth]);
+            mWindows[0]->mCellAnims[(u8) mWindows[0]->GetSelectedId()]->SetAnimation(4);
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(0);
+            mCamera->SetPosition(FxRound(sCameraPositionTargets[3][0] * 0x1000),
+                                 FxRound(sCameraPositionTargets[3][1] * 0x1000),
+                                 FxRound(sCameraPositionTargets[3][2] * 0x1000));
+            mCamera->SetTarget(FxRound(sCameraPositionTargets[3][3] * 0x1000),
+                               FxRound(sCameraPositionTargets[3][4] * 0x1000),
+                               FxRound(sCameraPositionTargets[3][5] * 0x1000));
+            CameraManager &manager = CameraManager::Get();
+            Camera *camera = manager.mCameras[manager.mCameraIndex];
+            data_02211374.mCameraPosition = camera->mPosition;
+            data_02211374.mCameraUp = camera->mUp;
+            data_02211374.mCameraTarget = camera->mTarget;
+            MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
+            data_02211374.mFlags &= ~0xe8;
+            manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
+            manager.mView[manager.mCameraIndex] = data_02211374.mView;
+            manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+            manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+            manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
+            ResetTexts();
+            SetText(0, 0x11, 0);
+            switch (mFixedItem) {
+                case 0:
+                    SetText(1, 0x11, 0);
+                    break;
+                case 1:
+                    SetText(2, 0x15, 1);
+                    break;
+                case 2:
+                    SetText(3, 0x16, 2);
+                    break;
+            }
+            mStep = 0x40;
             break;
-        case 1:
-            SetText(2, 0x15, 1);
+        }
+        case 0x40:
+            if (mWindows[0]->mSlideStep != 1) {
+                return;
+            }
+            if (mFixedItem != 0) {
+                SetText(1, 0x11, 0);
+            }
+            if (mFixedItem != 1) {
+                SetText(2, 0x15, 1);
+            }
+            if (mFixedItem != 2) {
+                SetText(3, 0x16, 2);
+            }
+            mStep = 0x41;
             break;
-        case 2:
-            SetText(3, 0x16, 2);
+        case 0x41:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x42;
+            }
             break;
-        }
-        mStep = 0x40;
-        break;
-    }
-    case 0x40:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0x11, 0);
-        }
-        if (mFixedItem != 1) {
-            SetText(2, 0x15, 1);
-        }
-        if (mFixedItem != 2) {
-            SetText(3, 0x16, 2);
-        }
-        mStep = 0x41;
-        break;
-    case 0x41:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x42;
-        }
-        break;
-    case 0x42:
-        if (mWindow1Result == 3) {
-            if (EnableSelectedGroupButtons()) {
-                if (mWindows[1]->GetSelectedId() != 5 && mWindows[1]->GetSelectedId() != 6) {
-                    mWindows[0]->mState = 3;
-                    mWindows[1]->mState = 3;
-                    mStep = 0x44;
+        case 0x42:
+            if (mWindow1Result == 3) {
+                if (EnableSelectedGroupButtons()) {
+                    if (mWindows[1]->GetSelectedId() != 5 && mWindows[1]->GetSelectedId() != 6) {
+                        mWindows[0]->mState = 3;
+                        mWindows[1]->mState = 3;
+                        mStep = 0x44;
+                        return;
+                    }
+                }
+            } else if (mWindow0Result == 1) {
+                if (mWindows[0]->GetSelectedId() == 2) {
+                    mStep = 0x43;
+                    SetupMenuRows(1);
+                    SlideToParent();
                     return;
                 }
-            }
-        } else if (mWindow0Result == 1) {
-            if (mWindows[0]->GetSelectedId() == 2) {
+                mStep = 0x44;
+                SetupMenuRows(1);
+                SlideToFirstRow();
+                return;
+            } else if (mWindow0Result == 2) {
                 mStep = 0x43;
                 SetupMenuRows(1);
                 SlideToParent();
                 return;
+            } else if (InputManager::Get().IsPressed(8) && mWindows[0]->mState == 1) {
+                mStoreLookPromptPending = 1;
+                SetupMenuRows(1);
+                mWindows[0]->mState = 3;
+                mStep = 0x44;
+                return;
             }
-            mStep = 0x44;
-            SetupMenuRows(1);
-            SlideToFirstRow();
-            return;
-        } else if (mWindow0Result == 2) {
-            mStep = 0x43;
-            SetupMenuRows(1);
-            SlideToParent();
-            return;
-        } else if (InputManager::Get().IsPressed(8) && mWindows[0]->mState == 1) {
-            mStoreLookPromptPending = 1;
-            SetupMenuRows(1);
-            mWindows[0]->mState = 3;
-            mStep = 0x44;
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x43:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 1;
-        mStep = 2;
-        MoveMenuDepth(2);
-        break;
-    case 0x44:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        if (SwitchToSelectedGroup()) {
-            return;
-        }
-        if (mStoreLookPromptPending != 0) {
-            mState = 0xc;
-            mStep = 0x53;
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 3) {
-            mState = 0xa;
-            mStep = 0x45;
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 4) {
-            mState = 0xb;
-            mStep = 0x4c;
-            mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
-            MoveMenuDepth(1);
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 8) {
-            mState = 0xc;
-            mStep = 0x53;
-        }
-        break;
+            UpdateRotateInput();
+            break;
+        case 0x43:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 1;
+            mStep = 2;
+            MoveMenuDepth(2);
+            break;
+        case 0x44:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            if (SwitchToSelectedGroup()) {
+                return;
+            }
+            if (mStoreLookPromptPending != 0) {
+                mState = 0xc;
+                mStep = 0x53;
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 3) {
+                mState = 0xa;
+                mStep = 0x45;
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 4) {
+                mState = 0xb;
+                mStep = 0x4c;
+                mMenuSelection[mMenuDepth] = mWindows[0]->mCursor->mSelection;
+                MoveMenuDepth(1);
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 8) {
+                mState = 0xc;
+                mStep = 0x53;
+            }
+            break;
     }
 }
 
 void CharacterEditScene::UpdateBottomEdit() {
     switch (mStep) {
-    case 0x45:
-        mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(1);
-        SetupChoices();
-        LoadChoiceCells("sub_bottom_male.nce_ncg1D.bin", "sub_bottom_male_ncl.bin", "sub_bottom_male_nce.bin", "color_bottom_male_ncl.bin");
-        ResetTexts();
-        SetText(0, 0x15, 0);
-        if (mFixedItem == 0) {
-            SetText(1, 0x15, 0);
-        }
-        mStep = 0x46;
-        break;
-    case 0x46:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0x15, 0);
-        }
-        mStep = 0x47;
-        break;
-    case 0x47:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x48;
-        }
-        break;
-    case 0x48:
-        UpdateChoiceInput();
-        if (mWindow1Result == 3 && EnableSelectedGroupButtons()) {
-            if (mWindows[1]->GetSelectedId() != 5 && mWindows[1]->GetSelectedId() != 6) {
-                mWindows[0]->mState = 3;
-                mWindows[1]->mState = 3;
-                mStep = 0x4b;
+        case 0x45:
+            mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(1);
+            SetupChoices();
+            LoadChoiceCells("sub_bottom_male.nce_ncg1D.bin", "sub_bottom_male_ncl.bin", "sub_bottom_male_nce.bin",
+                            "color_bottom_male_ncl.bin");
+            ResetTexts();
+            SetText(0, 0x15, 0);
+            if (mFixedItem == 0) {
+                SetText(1, 0x15, 0);
+            }
+            mStep = 0x46;
+            break;
+        case 0x46:
+            if (mWindows[0]->mSlideStep != 1) {
                 return;
             }
-        }
-        if (mWindow0Result == 1) {
-            mStep = 0x4a;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        } else if (mWindow0Result == 2) {
+            if (mFixedItem != 0) {
+                SetText(1, 0x15, 0);
+            }
+            mStep = 0x47;
+            break;
+        case 0x47:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x48;
+            }
+            break;
+        case 0x48:
+            UpdateChoiceInput();
+            if (mWindow1Result == 3 && EnableSelectedGroupButtons()) {
+                if (mWindows[1]->GetSelectedId() != 5 && mWindows[1]->GetSelectedId() != 6) {
+                    mWindows[0]->mState = 3;
+                    mWindows[1]->mState = 3;
+                    mStep = 0x4b;
+                    return;
+                }
+            }
+            if (mWindow0Result == 1) {
+                mStep = 0x4a;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            } else if (mWindow0Result == 2) {
+                mStep = 0x49;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            }
+            UpdateRotateInput();
+            break;
+        case 0x49:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 5;
+            mStep = 0x3f;
+            MoveMenuDepth(2);
+            break;
+        case 0x4a:
             mStep = 0x49;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x49:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 5;
-        mStep = 0x3f;
-        MoveMenuDepth(2);
-        break;
-    case 0x4a:
-        mStep = 0x49;
-        break;
-    case 0x4b:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mChoicesVisible = 0;
-        SwitchToSelectedGroup();
-        break;
+            break;
+        case 0x4b:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mChoicesVisible = 0;
+            SwitchToSelectedGroup();
+            break;
     }
 }
 
 void CharacterEditScene::UpdateShoesEdit() {
     switch (mStep) {
-    case 0x4c:
-        mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
-        mWindows[1]->Reset(-1);
-        SetupMenuRows(0);
-        SetupSlideIn();
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(1);
-        SetupChoices();
-        LoadChoiceCells("sub_shoes_male.nce_ncg1D.bin", "sub_shoes_male_ncl.bin", "sub_shoes_male_nce.bin", "color_shoes_male_ncl.bin");
-        ResetTexts();
-        SetText(0, 0x16, 0);
-        if (mFixedItem == 0) {
-            SetText(1, 0x16, 0);
-        }
-        mStep = 0x4d;
-        break;
-    case 0x4d:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
-        }
-        if (mFixedItem != 0) {
-            SetText(1, 0x16, 0);
-        }
-        mStep = 0x4e;
-        break;
-    case 0x4e:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x4f;
-        }
-        break;
-    case 0x4f:
-        UpdateChoiceInput();
-        if (mWindow1Result == 3 && EnableSelectedGroupButtons()) {
-            if (mWindows[1]->GetSelectedId() != 5 && mWindows[1]->GetSelectedId() != 6) {
-                mWindows[0]->mState = 3;
-                mWindows[1]->mState = 3;
-                mStep = 0x52;
+        case 0x4c:
+            mWindows[0]->SetItems(6, (WindowItem *) sEditMenuItems, -1);
+            mWindows[1]->Reset(-1);
+            SetupMenuRows(0);
+            SetupSlideIn();
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(1);
+            SetupChoices();
+            LoadChoiceCells("sub_shoes_male.nce_ncg1D.bin", "sub_shoes_male_ncl.bin", "sub_shoes_male_nce.bin",
+                            "color_shoes_male_ncl.bin");
+            ResetTexts();
+            SetText(0, 0x16, 0);
+            if (mFixedItem == 0) {
+                SetText(1, 0x16, 0);
+            }
+            mStep = 0x4d;
+            break;
+        case 0x4d:
+            if (mWindows[0]->mSlideStep != 1) {
                 return;
             }
-        }
-        if (mWindow0Result == 1) {
-            mStep = 0x51;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        } else if (mWindow0Result == 2) {
+            if (mFixedItem != 0) {
+                SetText(1, 0x16, 0);
+            }
+            mStep = 0x4e;
+            break;
+        case 0x4e:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x4f;
+            }
+            break;
+        case 0x4f:
+            UpdateChoiceInput();
+            if (mWindow1Result == 3 && EnableSelectedGroupButtons()) {
+                if (mWindows[1]->GetSelectedId() != 5 && mWindows[1]->GetSelectedId() != 6) {
+                    mWindows[0]->mState = 3;
+                    mWindows[1]->mState = 3;
+                    mStep = 0x52;
+                    return;
+                }
+            }
+            if (mWindow0Result == 1) {
+                mStep = 0x51;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            } else if (mWindow0Result == 2) {
+                mStep = 0x50;
+                SetupMenuRows(1);
+                SlideToParent();
+                SetChoicesVisible(0);
+                return;
+            }
+            UpdateRotateInput();
+            break;
+        case 0x50:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 5;
+            mStep = 0x3f;
+            MoveMenuDepth(2);
+            break;
+        case 0x51:
             mStep = 0x50;
-            SetupMenuRows(1);
-            SlideToParent();
-            SetChoicesVisible(0);
-            return;
-        }
-        UpdateRotateInput();
-        break;
-    case 0x50:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 5;
-        mStep = 0x3f;
-        MoveMenuDepth(2);
-        break;
-    case 0x51:
-        mStep = 0x50;
-        break;
-    case 0x52:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mChoicesVisible = 0;
-        SwitchToSelectedGroup();
-        break;
+            break;
+        case 0x52:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mChoicesVisible = 0;
+            SwitchToSelectedGroup();
+            break;
     }
 }
 
 void CharacterEditScene::UpdateStoreLookPrompt() {
     switch (mStep) {
-    case 0x53: {
-        mWindows[0]->SetItems(2, (WindowItem *) sStoreLookPromptItems, 0);
-        mWindows[0]->mCellAnims[0]->SetAnimation(1);
-        SetGroupButtonCellPositions();
-        EnableGroupButtons();
-        SetChoicesVisible(0);
-        GXS_SetVisiblePlane(0x14);
-        fx32 posZ = FxRound(sCameraPositionTargets[0][2] * 0x1000);
-        fx32 posY = FxRound(sCameraPositionTargets[0][1] * 0x1000);
-        Camera *cam = mCamera;
-        cam->SetPosition(FxRound(sCameraPositionTargets[0][0] * 0x1000), posY, posZ);
-        mCamera->SetTarget(FxRound(sCameraPositionTargets[0][3] * 0x1000), FxRound(sCameraPositionTargets[0][4] * 0x1000), FxRound(sCameraPositionTargets[0][5] * 0x1000));
-        CameraManager &manager = CameraManager::Get();
-        Camera *camera = manager.mCameras[manager.mCameraIndex];
-        data_02211374.mCameraPosition = camera->mPosition;
-        data_02211374.mCameraUp = camera->mUp;
-        data_02211374.mCameraTarget = camera->mTarget;
-        MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
-        data_02211374.mFlags &= ~0xe8;
-        manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-        manager.mView[manager.mCameraIndex] = data_02211374.mView;
-        manager.mMtxA[manager.mCameraIndex] = *func_02032710();
-        manager.mMtxB[manager.mCameraIndex] = *func_02032604();
-        manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
-        ResetTexts();
-        SetText(0, 3, 0);
-        mStep = 0x54;
-        mStoreLookPromptPending = 0;
-        mRotateState = 3;
-        break;
-    }
-    case 0x54:
-        if (mWindows[0]->mSlideStep != 1) {
-            return;
+        case 0x53: {
+            mWindows[0]->SetItems(2, (WindowItem *) sStoreLookPromptItems, 0);
+            mWindows[0]->mCellAnims[0]->SetAnimation(1);
+            SetGroupButtonCellPositions();
+            EnableGroupButtons();
+            SetChoicesVisible(0);
+            GXS_SetVisiblePlane(0x14);
+            fx32 posZ = FxRound(sCameraPositionTargets[0][2] * 0x1000);
+            fx32 posY = FxRound(sCameraPositionTargets[0][1] * 0x1000);
+            Camera *cam = mCamera;
+            cam->SetPosition(FxRound(sCameraPositionTargets[0][0] * 0x1000), posY, posZ);
+            mCamera->SetTarget(FxRound(sCameraPositionTargets[0][3] * 0x1000),
+                               FxRound(sCameraPositionTargets[0][4] * 0x1000),
+                               FxRound(sCameraPositionTargets[0][5] * 0x1000));
+            CameraManager &manager = CameraManager::Get();
+            Camera *camera = manager.mCameras[manager.mCameraIndex];
+            data_02211374.mCameraPosition = camera->mPosition;
+            data_02211374.mCameraUp = camera->mUp;
+            data_02211374.mCameraTarget = camera->mTarget;
+            MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
+            data_02211374.mFlags &= ~0xe8;
+            manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
+            manager.mView[manager.mCameraIndex] = data_02211374.mView;
+            manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+            manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+            manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
+            ResetTexts();
+            SetText(0, 3, 0);
+            mStep = 0x54;
+            mStoreLookPromptPending = 0;
+            mRotateState = 3;
+            break;
         }
-        SetText(1, 8, 0);
-        SetText(2, 9, 1);
-        mStep = 0x55;
-        break;
-    case 0x55:
-        if (mWindows[0]->mState == 1) {
-            mStep = 0x56;
-        }
-        break;
-    case 0x56:
-        if (mWindow0Result != 1) {
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 0) {
-            StoreLook(NULL);
-            mModel->StartAnim(0x17, 0);
-            gGameData.mSaveDirty = 1;
-            mStep = 0x59;
-            mStepFrames = 0;
-            return;
-        }
-        if (mWindows[0]->GetSelectedId() == 1) {
-            mStep = 0x57;
-        }
-        break;
-    case 0x57:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mState = 1;
-        mStep = 2;
-        mMenuDepth = 0;
-        MoveMenuDepth(0);
-        break;
-    case 0x59:
-        if (mWindows[0]->mState != 4) {
-            return;
-        }
-        mStepFrames++;
-        if (mStepFrames == 100) {
-            FrameTask::Get().StartChannel(1, 0x183);
-        }
-        if (mModel->IsAnimEndReached()) {
-            mNextScene = 1;
-            mState = 0xd;
-            mStep = 0x5a;
-            mStepFrames = 0;
-        }
-        break;
+        case 0x54:
+            if (mWindows[0]->mSlideStep != 1) {
+                return;
+            }
+            SetText(1, 8, 0);
+            SetText(2, 9, 1);
+            mStep = 0x55;
+            break;
+        case 0x55:
+            if (mWindows[0]->mState == 1) {
+                mStep = 0x56;
+            }
+            break;
+        case 0x56:
+            if (mWindow0Result != 1) {
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 0) {
+                StoreLook(NULL);
+                mModel->StartAnim(0x17, 0);
+                gGameData.mSaveDirty = 1;
+                mStep = 0x59;
+                mStepFrames = 0;
+                return;
+            }
+            if (mWindows[0]->GetSelectedId() == 1) {
+                mStep = 0x57;
+            }
+            break;
+        case 0x57:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mState = 1;
+            mStep = 2;
+            mMenuDepth = 0;
+            MoveMenuDepth(0);
+            break;
+        case 0x59:
+            if (mWindows[0]->mState != 4) {
+                return;
+            }
+            mStepFrames++;
+            if (mStepFrames == 100) {
+                FrameTask::Get().StartChannel(1, 0x183);
+            }
+            if (mModel->IsAnimEndReached()) {
+                mNextScene = 1;
+                mState = 0xd;
+                mStep = 0x5a;
+                mStepFrames = 0;
+            }
+            break;
     }
 }
 
 void CharacterEditScene::UpdateFinish() {
     switch (mStep) {
-    case 0x5a:
-        SpriteManager::Get().StartFade(FADE_MODE_DOWN);
-        mStep = 0x5b;
-        break;
-    case 0x5b:
-        if (!SpriteManager::Get().IsFading()) {
-            mStep = 0x5c;
-        }
-        break;
-    case 0x5c:
-        RequestScene(mNextScene);
-        mFinished = TRUE;
-        break;
+        case 0x5a:
+            SpriteManager::Get().StartFade(FADE_MODE_DOWN);
+            mStep = 0x5b;
+            break;
+        case 0x5b:
+            if (!SpriteManager::Get().IsFading()) {
+                mStep = 0x5c;
+            }
+            break;
+        case 0x5c:
+            RequestScene(mNextScene);
+            mFinished = TRUE;
+            break;
     }
 }
 
@@ -1881,48 +1895,48 @@ void CharacterEditScene::Update() {
         ((CharacterModel *) mModel->mCharacter)->SetHeadFrame(value);
     }
     switch (mState) {
-    case 0:
-        UpdateInit();
-        break;
-    case 1:
-        UpdateRootMenu();
-        break;
-    case 2:
-        UpdateSkinEdit();
-        break;
-    case 3:
-        UpdateFaceHairCapGlassesMenu();
-        break;
-    case 6:
-        UpdateFaceEdit();
-        break;
-    case 7:
-        UpdateHairEdit();
-        break;
-    case 8:
-        UpdateCapEdit();
-        break;
-    case 9:
-        UpdateGlassesEdit();
-        break;
-    case 4:
-        UpdateTopEdit();
-        break;
-    case 5:
-        UpdateBottomShoesMenu();
-        break;
-    case 10:
-        UpdateBottomEdit();
-        break;
-    case 11:
-        UpdateShoesEdit();
-        break;
-    case 12:
-        UpdateStoreLookPrompt();
-        break;
-    case 13:
-        UpdateFinish();
-        break;
+        case 0:
+            UpdateInit();
+            break;
+        case 1:
+            UpdateRootMenu();
+            break;
+        case 2:
+            UpdateSkinEdit();
+            break;
+        case 3:
+            UpdateFaceHairCapGlassesMenu();
+            break;
+        case 6:
+            UpdateFaceEdit();
+            break;
+        case 7:
+            UpdateHairEdit();
+            break;
+        case 8:
+            UpdateCapEdit();
+            break;
+        case 9:
+            UpdateGlassesEdit();
+            break;
+        case 4:
+            UpdateTopEdit();
+            break;
+        case 5:
+            UpdateBottomShoesMenu();
+            break;
+        case 10:
+            UpdateBottomEdit();
+            break;
+        case 11:
+            UpdateShoesEdit();
+            break;
+        case 12:
+            UpdateStoreLookPrompt();
+            break;
+        case 13:
+            UpdateFinish();
+            break;
     }
     mWindow0Result = mWindows[0]->Update(1);
     mWindow1Result = mWindows[1]->Update(1);
@@ -1932,27 +1946,27 @@ void CharacterEditScene::Update() {
     u16 angle = data->mRotY;
     u16 delta = angle - 0x2cec;
     switch (mRotateState) {
-    case 1:
-        data->mRotY = angle + 0xcd;
-        break;
-    case 2:
-        data->mRotY = angle - 0xcd;
-        break;
-    case 3:
-        if (delta > 0x8000) {
-            data->mRotY = angle + 0x1000;
-            if (delta > (u16) (data->mRotY - 0x2cec)) {
-                data->mRotY = 0x2cec;
-                mRotateState = 0;
+        case 1:
+            data->mRotY = angle + 0xcd;
+            break;
+        case 2:
+            data->mRotY = angle - 0xcd;
+            break;
+        case 3:
+            if (delta > 0x8000) {
+                data->mRotY = angle + 0x1000;
+                if (delta > (u16) (data->mRotY - 0x2cec)) {
+                    data->mRotY = 0x2cec;
+                    mRotateState = 0;
+                }
+            } else {
+                data->mRotY = angle - 0x1000;
+                if (delta < (u16) (data->mRotY - 0x2cec)) {
+                    data->mRotY = 0x2cec;
+                    mRotateState = 0;
+                }
             }
-        } else {
-            data->mRotY = angle - 0x1000;
-            if (delta < (u16) (data->mRotY - 0x2cec)) {
-                data->mRotY = 0x2cec;
-                mRotateState = 0;
-            }
-        }
-        break;
+            break;
     }
     mModelAngle = data->mRotY;
 }
@@ -1993,7 +2007,8 @@ void CharacterEditScene::InitDisplayAndCamera() {
     fx32 posY = FxRound(sCameraPositionTargets[0][1] * 0x1000);
     Camera *cam = mCamera;
     cam->SetPosition(FxRound(sCameraPositionTargets[0][0] * 0x1000), posY, posZ);
-    mCamera->SetTarget(FxRound(sCameraPositionTargets[0][3] * 0x1000), FxRound(sCameraPositionTargets[0][4] * 0x1000), FxRound(sCameraPositionTargets[0][5] * 0x1000));
+    mCamera->SetTarget(FxRound(sCameraPositionTargets[0][3] * 0x1000), FxRound(sCameraPositionTargets[0][4] * 0x1000),
+                       FxRound(sCameraPositionTargets[0][5] * 0x1000));
     CameraManager::Get().mCameraIndex = 0;
     CameraManager::Get().SetCamerasAndRequestMode(1, mCamera, 0);
     CameraManager &manager = CameraManager::Get();
@@ -2113,12 +2128,12 @@ void CharacterEditScene::LoadGraphics() {
     ResetTexts();
     ChangeDir("/Story/Map/");
     NitroTexture *texture = new NitroTexture("cut_room.nsbtx");
-    NitroModel *model     = new NitroModel();
+    NitroModel *model = new NitroModel();
     model->Load("cut_room.nsbmd", texture);
     texture->FreeFile();
     ModelAnimData *animData = new ModelAnimData("cut_room_data.bin");
-    ModelAnim *anim         = new ModelAnim(animData, model);
-    mCutRoomModel                = model->CreateInstance(anim);
+    ModelAnim *anim = new ModelAnim(animData, model);
+    mCutRoomModel = model->CreateInstance(anim);
     mCutRoomModel->StartAnimWithIncrement(0, 1, 0x1000);
     ChangeDir("/");
     mModel = new UnkStruct_0205401c();
@@ -2146,7 +2161,8 @@ void CharacterEditScene::LoadGraphics() {
     TextManager::Get().SetColor(0, 0, 0xf);
 }
 
-void CharacterEditScene::LoadChoiceCells(const char *chars, const char *palette, const char *cells, const char *palette2) {
+void CharacterEditScene::LoadChoiceCells(const char *chars, const char *palette, const char *cells,
+                                         const char *palette2) {
     u8 i = 0;
     do {
         CellAnimation *cell = mCellAnims[i];
@@ -2306,27 +2322,27 @@ void CharacterEditScene::EnableGroupButtons() {
         i++;
     } while (i < 7);
     switch (mState) {
-    case 3:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-        mWindows[1]->mButtons[1].mEnabled = 1;
-        break;
-    case 4:
-        mWindows[1]->mButtons[2].mEnabled = 1;
-        mWindows[1]->mButtons[3].mEnabled = 1;
-        mWindows[1]->mButtons[4].mEnabled = 1;
-        break;
-    case 5:
-    case 10:
-    case 11:
-        mWindows[1]->mButtons[5].mEnabled = 1;
-        mWindows[1]->mButtons[6].mEnabled = 1;
-        break;
-    case 12:
-        mWindows[1]->mButtons[0].mEnabled = 0;
-        break;
+        case 3:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            mWindows[1]->mButtons[1].mEnabled = 1;
+            break;
+        case 4:
+            mWindows[1]->mButtons[2].mEnabled = 1;
+            mWindows[1]->mButtons[3].mEnabled = 1;
+            mWindows[1]->mButtons[4].mEnabled = 1;
+            break;
+        case 5:
+        case 10:
+        case 11:
+            mWindows[1]->mButtons[5].mEnabled = 1;
+            mWindows[1]->mButtons[6].mEnabled = 1;
+            break;
+        case 12:
+            mWindows[1]->mButtons[0].mEnabled = 0;
+            break;
     }
 }
 
@@ -2347,12 +2363,12 @@ void CharacterEditScene::UpdateRotateInput() {
     }
     if (id != -1) {
         switch (id) {
-        case 9:
-            mRotateState = 1;
-            break;
-        case 10:
-            mRotateState = 2;
-            break;
+            case 9:
+                mRotateState = 1;
+                break;
+            case 10:
+                mRotateState = 2;
+                break;
         }
         return;
     }
@@ -2401,54 +2417,54 @@ void CharacterEditScene::SetChoiceItemNeighbors(u32 i, u32 a, u32 b, u32 c, u32 
 void CharacterEditScene::MoveMenuDepth(u32 v) {
     mMenuDepthMove = v;
     switch (v) {
-    case 0:
-        break;
-    case 1:
-        mMenuDepth++;
-        break;
-    case 2:
-        mMenuDepth--;
-        break;
+        case 0:
+            break;
+        case 1:
+            mMenuDepth++;
+            break;
+        case 2:
+            mMenuDepth--;
+            break;
     }
 }
 
 void CharacterEditScene::SetupMenuRows(u32 arg) {
     u8 count;
     switch (mState) {
-    case 1:
-        count = 5;
-        break;
-    case 3:
-        count = 5;
-        break;
-    case 5:
-        count = 3;
-        break;
-    case 2:
-    case 4:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-        count = 1;
-        break;
-    default:
-        return;
+        case 1:
+            count = 5;
+            break;
+        case 3:
+            count = 5;
+            break;
+        case 5:
+            count = 3;
+            break;
+        case 2:
+        case 4:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+            count = 1;
+            break;
+        default:
+            return;
     }
     u8 i = 0;
     do {
         if (i == 4) {
             switch (mFromMyroom) {
-            case 0:
-                SetItemFlags(i, 1);
-                SetItemSlide(i, 3, 4);
-                break;
-            case 1:
-                SetItemFlags(i, WINDOW_ITEM_CURSOR_SKIP);
-                SetItemSlide(i, 0, 0);
-                break;
+                case 0:
+                    SetItemFlags(i, 1);
+                    SetItemSlide(i, 3, 4);
+                    break;
+                case 1:
+                    SetItemFlags(i, WINDOW_ITEM_CURSOR_SKIP);
+                    SetItemSlide(i, 0, 0);
+                    break;
             }
         } else {
             SetItemSlide(i, 3, 4);
@@ -2543,77 +2559,76 @@ BOOL CharacterEditScene::SwitchToSelectedGroup() {
     return FALSE;
 }
 
-
 void CharacterEditScene::InitLookLists() {
     u8 count = 0;
     u8 value = 0;
     u8 i = 0;
     do {
         switch (i) {
-        case 0:
-            count = 5;
-            value = SAVE_LOOK->mSkinPalette;
-            break;
-        case 1:
-            count = 4;
-            value = SAVE_LOOK->mFaceKind;
-            break;
-        case 2:
-            count = 6;
-            value = SAVE_LOOK->mFaceVariant;
-            break;
-        case 3:
-            count = 8;
-            value = SAVE_LOOK->mHairKind;
-            break;
-        case 4:
-            count = 6;
-            value = SAVE_LOOK->mHairVariant;
-            break;
-        case 5:
-            count = 6;
-            value = SAVE_LOOK->mCapHandle;
-            break;
-        case 6:
-            count = 6;
-            value = SAVE_LOOK->mCapPalette;
-            break;
-        case 7:
-            count = 5;
-            value = SAVE_LOOK->mGlasseHandle;
-            break;
-        case 8:
-            count = 4;
-            value = SAVE_LOOK->mGlassePalette;
-            break;
-        case 9:
-            count = 5;
-            value = SAVE_LOOK->mUnk_02_9;
-            break;
-        case 10:
-            count = 6;
-            value = SAVE_LOOK->mTopKind;
-            break;
-        case 11:
-            count = 6;
-            value = SAVE_LOOK->mTopPalette;
-            break;
-        case 12:
-            count = 6;
-            value = SAVE_LOOK->mDownKind;
-            break;
-        case 13:
-            count = 6;
-            value = SAVE_LOOK->mDownPalette;
-            break;
-        case 14:
-            count = 3;
-            value = SAVE_LOOK->mShoesKind;
-            break;
-        case 15:
-            count = 6;
-            value = SAVE_LOOK->mShoesVariant;
-            break;
+            case 0:
+                count = 5;
+                value = SAVE_LOOK->mSkinPalette;
+                break;
+            case 1:
+                count = 4;
+                value = SAVE_LOOK->mFaceKind;
+                break;
+            case 2:
+                count = 6;
+                value = SAVE_LOOK->mFaceVariant;
+                break;
+            case 3:
+                count = 8;
+                value = SAVE_LOOK->mHairKind;
+                break;
+            case 4:
+                count = 6;
+                value = SAVE_LOOK->mHairVariant;
+                break;
+            case 5:
+                count = 6;
+                value = SAVE_LOOK->mCapHandle;
+                break;
+            case 6:
+                count = 6;
+                value = SAVE_LOOK->mCapPalette;
+                break;
+            case 7:
+                count = 5;
+                value = SAVE_LOOK->mGlasseHandle;
+                break;
+            case 8:
+                count = 4;
+                value = SAVE_LOOK->mGlassePalette;
+                break;
+            case 9:
+                count = 5;
+                value = SAVE_LOOK->mUnk_02_9;
+                break;
+            case 10:
+                count = 6;
+                value = SAVE_LOOK->mTopKind;
+                break;
+            case 11:
+                count = 6;
+                value = SAVE_LOOK->mTopPalette;
+                break;
+            case 12:
+                count = 6;
+                value = SAVE_LOOK->mDownKind;
+                break;
+            case 13:
+                count = 6;
+                value = SAVE_LOOK->mDownPalette;
+                break;
+            case 14:
+                count = 3;
+                value = SAVE_LOOK->mShoesKind;
+                break;
+            case 15:
+                count = 6;
+                value = SAVE_LOOK->mShoesVariant;
+                break;
         }
         mLists[i].mCount = 0;
         u8 j = 0;
@@ -2639,67 +2654,67 @@ void CharacterEditScene::SetupChoices() {
     SetChoiceItemNeighbors(11, 7, 0x11, 10, 0xc);
     SetChoiceItemNeighbors(12, 5, 0x12, 11, 0xd);
     switch (mState) {
-    case 2:
-        mStyleIndex = 0;
-        mStyleCount = 1;
-        mStyleAnimIndices = NULL;
-        mColorIndex = mLists[0].mIndex;
-        mColorCount = mLists[0].mCount;
-        SetChoiceItemNeighbors(10, 0, 0, 9, 0xb);
-        SetChoiceItemNeighbors(11, 0, 0, 10, 0xc);
-        SetChoiceItemNeighbors(12, 0, 0, 11, 0xd);
-        break;
-    case 6:
-        mStyleIndex = mLists[1].mIndex;
-        mStyleCount = mLists[1].mCount;
-        mStyleAnimIndices = mLists[1].mValues;
-        mColorIndex = mLists[2].mIndex;
-        mColorCount = mLists[2].mCount;
-        break;
-    case 7:
-        mStyleIndex = mLists[3].mIndex;
-        mStyleCount = mLists[3].mCount;
-        mStyleAnimIndices = mLists[3].mValues;
-        mColor2Index = mLists[4].mIndex;
-        mColor2Count = mLists[4].mCount;
-        break;
-    case 8:
-        mStyleIndex = mLists[5].mIndex;
-        mStyleCount = mLists[5].mCount;
-        mStyleAnimIndices = mLists[5].mValues;
-        mColorIndex = mLists[6].mIndex;
-        mColorCount = mLists[6].mCount;
-        break;
-    case 9:
-        mStyleIndex = mLists[7].mIndex;
-        mStyleCount = mLists[7].mCount;
-        mStyleAnimIndices = mLists[7].mValues;
-        mColorIndex = mLists[8].mIndex;
-        mColorCount = mLists[8].mCount;
-        mColor2Index = mLists[9].mIndex;
-        mColor2Count = mLists[9].mCount;
-        break;
-    case 4:
-        mStyleIndex = mLists[10].mIndex;
-        mStyleCount = mLists[10].mCount;
-        mStyleAnimIndices = mLists[10].mValues;
-        mColorIndex = mLists[11].mIndex;
-        mColorCount = mLists[11].mCount;
-        break;
-    case 10:
-        mStyleIndex = mLists[12].mIndex;
-        mStyleCount = mLists[12].mCount;
-        mStyleAnimIndices = mLists[12].mValues;
-        mColorIndex = mLists[13].mIndex;
-        mColorCount = mLists[13].mCount;
-        break;
-    case 11:
-        mStyleIndex = mLists[14].mIndex;
-        mStyleCount = mLists[14].mCount;
-        mStyleAnimIndices = mLists[14].mValues;
-        mColorIndex = mLists[15].mIndex;
-        mColorCount = mLists[15].mCount;
-        break;
+        case 2:
+            mStyleIndex = 0;
+            mStyleCount = 1;
+            mStyleAnimIndices = NULL;
+            mColorIndex = mLists[0].mIndex;
+            mColorCount = mLists[0].mCount;
+            SetChoiceItemNeighbors(10, 0, 0, 9, 0xb);
+            SetChoiceItemNeighbors(11, 0, 0, 10, 0xc);
+            SetChoiceItemNeighbors(12, 0, 0, 11, 0xd);
+            break;
+        case 6:
+            mStyleIndex = mLists[1].mIndex;
+            mStyleCount = mLists[1].mCount;
+            mStyleAnimIndices = mLists[1].mValues;
+            mColorIndex = mLists[2].mIndex;
+            mColorCount = mLists[2].mCount;
+            break;
+        case 7:
+            mStyleIndex = mLists[3].mIndex;
+            mStyleCount = mLists[3].mCount;
+            mStyleAnimIndices = mLists[3].mValues;
+            mColor2Index = mLists[4].mIndex;
+            mColor2Count = mLists[4].mCount;
+            break;
+        case 8:
+            mStyleIndex = mLists[5].mIndex;
+            mStyleCount = mLists[5].mCount;
+            mStyleAnimIndices = mLists[5].mValues;
+            mColorIndex = mLists[6].mIndex;
+            mColorCount = mLists[6].mCount;
+            break;
+        case 9:
+            mStyleIndex = mLists[7].mIndex;
+            mStyleCount = mLists[7].mCount;
+            mStyleAnimIndices = mLists[7].mValues;
+            mColorIndex = mLists[8].mIndex;
+            mColorCount = mLists[8].mCount;
+            mColor2Index = mLists[9].mIndex;
+            mColor2Count = mLists[9].mCount;
+            break;
+        case 4:
+            mStyleIndex = mLists[10].mIndex;
+            mStyleCount = mLists[10].mCount;
+            mStyleAnimIndices = mLists[10].mValues;
+            mColorIndex = mLists[11].mIndex;
+            mColorCount = mLists[11].mCount;
+            break;
+        case 10:
+            mStyleIndex = mLists[12].mIndex;
+            mStyleCount = mLists[12].mCount;
+            mStyleAnimIndices = mLists[12].mValues;
+            mColorIndex = mLists[13].mIndex;
+            mColorCount = mLists[13].mCount;
+            break;
+        case 11:
+            mStyleIndex = mLists[14].mIndex;
+            mStyleCount = mLists[14].mCount;
+            mStyleAnimIndices = mLists[14].mValues;
+            mColorIndex = mLists[15].mIndex;
+            mColorCount = mLists[15].mCount;
+            break;
     }
     u8 selected = mStyleIndex;
     mCursorItem = selected;
@@ -2748,48 +2763,53 @@ void CharacterEditScene::DrawChoices() {
         if (mCellAnims[j] != NULL) {
             mCellAnims[j]->Update();
             switch (j - 8) {
-            case 0:
-                if (mColorCount != 0) {
-                    mCellAnims[j]->DrawFrame(1, mColorCount - 1, sCharacterEditCellPositions[j].x, sCharacterEditCellPositions[j].y, 1);
+                case 0:
+                    if (mColorCount != 0) {
+                        mCellAnims[j]->DrawFrame(1, mColorCount - 1, sCharacterEditCellPositions[j].x,
+                                                 sCharacterEditCellPositions[j].y, 1);
+                    }
+                    break;
+                case 1:
+                    if (mColor2Count != 0) {
+                        mCellAnims[j]->DrawFrame(1, mColor2Count - 1, sCharacterEditCellPositions[j].x,
+                                                 sCharacterEditCellPositions[j].y, 1);
+                    }
+                    break;
+                case 2:
+                case 3:
+                    if (mState == 9) {
+                        mCellAnims[j]->Draw(1, sCharacterEditCellPositions[j].x, sCharacterEditCellPositions[j].y, 1);
+                    }
+                    break;
+                case 4: {
+                    u8 v = mCursorItem;
+                    if (v < 8) {
+                        mCellAnims[j]->Draw(1, (s16) (v % 3 * 32 + 0x91), (s16) (v / 3 * 32 + 0x34), 0);
+                    } else if (v < 0xe) {
+                        mCellAnims[j]->Draw(1, (s16) ((v - 8) * 15 + 0x90), 0x86, 0);
+                    } else {
+                        mCellAnims[j]->Draw(1, (s16) ((v - 0xe) * 15 + 0x90), 0x96, 0);
+                    }
+                    break;
                 }
-                break;
-            case 1:
-                if (mColor2Count != 0) {
-                    mCellAnims[j]->DrawFrame(1, mColor2Count - 1, sCharacterEditCellPositions[j].x, sCharacterEditCellPositions[j].y, 1);
+                case 5: {
+                    u8 v = mStyleIndex;
+                    mCellAnims[j]->Draw(1, (s16) (sCharacterEditCellPositions[j].x + v % 3 * 32),
+                                        (s16) (sCharacterEditCellPositions[j].y + v / 3 * 32), 0);
+                    break;
                 }
-                break;
-            case 2:
-            case 3:
-                if (mState == 9) {
-                    mCellAnims[j]->Draw(1, sCharacterEditCellPositions[j].x, sCharacterEditCellPositions[j].y, 1);
-                }
-                break;
-            case 4: {
-                u8 v = mCursorItem;
-                if (v < 8) {
-                    mCellAnims[j]->Draw(1, (s16) (v % 3 * 32 + 0x91), (s16) (v / 3 * 32 + 0x34), 0);
-                } else if (v < 0xe) {
-                    mCellAnims[j]->Draw(1, (s16) ((v - 8) * 15 + 0x90), 0x86, 0);
-                } else {
-                    mCellAnims[j]->Draw(1, (s16) ((v - 0xe) * 15 + 0x90), 0x96, 0);
-                }
-                break;
-            }
-            case 5: {
-                u8 v = mStyleIndex;
-                mCellAnims[j]->Draw(1, (s16) (sCharacterEditCellPositions[j].x + v % 3 * 32), (s16) (sCharacterEditCellPositions[j].y + v / 3 * 32), 0);
-                break;
-            }
-            case 6:
-                if (mColorCount != 0) {
-                    mCellAnims[j]->Draw(1, (s16) (sCharacterEditCellPositions[j].x + mColorIndex * 15), sCharacterEditCellPositions[j].y, 0);
-                }
-                break;
-            case 7:
-                if (mColor2Count != 0) {
-                    mCellAnims[j]->Draw(1, (s16) (sCharacterEditCellPositions[j].x + mColor2Index * 15), sCharacterEditCellPositions[j].y, 0);
-                }
-                break;
+                case 6:
+                    if (mColorCount != 0) {
+                        mCellAnims[j]->Draw(1, (s16) (sCharacterEditCellPositions[j].x + mColorIndex * 15),
+                                            sCharacterEditCellPositions[j].y, 0);
+                    }
+                    break;
+                case 7:
+                    if (mColor2Count != 0) {
+                        mCellAnims[j]->Draw(1, (s16) (sCharacterEditCellPositions[j].x + mColor2Index * 15),
+                                            sCharacterEditCellPositions[j].y, 0);
+                    }
+                    break;
             }
         }
         j++;
@@ -2826,63 +2846,63 @@ void CharacterEditScene::ApplyCursorItem() {
         mColor2Index = v - 0xe;
     }
     switch (mState) {
-    case 2:
-        if (mCursorItem >= 8) {
-            mLists[0].mIndex = mColorIndex;
-        }
-        break;
-    case 6:
-        if (mCursorItem < 8) {
-            mLists[1].mIndex = mStyleIndex;
-        } else {
-            mLists[2].mIndex = mColorIndex;
-        }
-        break;
-    case 7:
-        if (mCursorItem >= 8) {
-            mLists[4].mIndex = mColor2Index;
-        } else {
-            mLists[3].mIndex = mStyleIndex;
-            mLists[5].mIndex = 0;
-        }
-        break;
-    case 8:
-        if (mCursorItem < 8) {
-            mLists[5].mIndex = mStyleIndex;
-        } else {
-            mLists[6].mIndex = mColorIndex;
-        }
-        break;
-    case 9:
-        if (mCursorItem < 8) {
-            mLists[7].mIndex = mStyleIndex;
-        } else if (mCursorItem < 0xe) {
-            mLists[8].mIndex = mColorIndex;
-        } else {
-            mLists[9].mIndex = mColor2Index;
-        }
-        break;
-    case 4:
-        if (mCursorItem < 8) {
-            mLists[10].mIndex = mStyleIndex;
-        } else {
-            mLists[11].mIndex = mColorIndex;
-        }
-        break;
-    case 10:
-        if (mCursorItem < 8) {
-            mLists[12].mIndex = mStyleIndex;
-        } else {
-            mLists[13].mIndex = mColorIndex;
-        }
-        break;
-    case 11:
-        if (mCursorItem < 8) {
-            mLists[14].mIndex = mStyleIndex;
-        } else {
-            mLists[15].mIndex = mColorIndex;
-        }
-        break;
+        case 2:
+            if (mCursorItem >= 8) {
+                mLists[0].mIndex = mColorIndex;
+            }
+            break;
+        case 6:
+            if (mCursorItem < 8) {
+                mLists[1].mIndex = mStyleIndex;
+            } else {
+                mLists[2].mIndex = mColorIndex;
+            }
+            break;
+        case 7:
+            if (mCursorItem >= 8) {
+                mLists[4].mIndex = mColor2Index;
+            } else {
+                mLists[3].mIndex = mStyleIndex;
+                mLists[5].mIndex = 0;
+            }
+            break;
+        case 8:
+            if (mCursorItem < 8) {
+                mLists[5].mIndex = mStyleIndex;
+            } else {
+                mLists[6].mIndex = mColorIndex;
+            }
+            break;
+        case 9:
+            if (mCursorItem < 8) {
+                mLists[7].mIndex = mStyleIndex;
+            } else if (mCursorItem < 0xe) {
+                mLists[8].mIndex = mColorIndex;
+            } else {
+                mLists[9].mIndex = mColor2Index;
+            }
+            break;
+        case 4:
+            if (mCursorItem < 8) {
+                mLists[10].mIndex = mStyleIndex;
+            } else {
+                mLists[11].mIndex = mColorIndex;
+            }
+            break;
+        case 10:
+            if (mCursorItem < 8) {
+                mLists[12].mIndex = mStyleIndex;
+            } else {
+                mLists[13].mIndex = mColorIndex;
+            }
+            break;
+        case 11:
+            if (mCursorItem < 8) {
+                mLists[14].mIndex = mStyleIndex;
+            } else {
+                mLists[15].mIndex = mColorIndex;
+            }
+            break;
     }
     ApplyLookToModel();
     mRebuildModel = 1;
@@ -2939,9 +2959,10 @@ void CharacterEditScene::PrintWindowText() {
     b = 0;
     a = 0;
     MessageFile *file = (MessageFile *) mMessages;
-    text.Print(file->GetText(0x1c), file->GetLength(0x1c), mWindowTextBuffer, 0x18, 8, &a, &b, NULL, 0, 2, 0x21, 0x10, 0, 0,
-               1, 1, 1);
-    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x1000, mWindowTextBuffer, mWindowTextBufferSize, 0);
+    text.Print(file->GetText(0x1c), file->GetLength(0x1c), mWindowTextBuffer, 0x18, 8, &a, &b, NULL, 0, 2, 0x21, 0x10,
+               0, 0, 1, 1, 1);
+    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x1000, mWindowTextBuffer,
+                mWindowTextBufferSize, 0);
     mWindowTextVisible = 1;
 }
 

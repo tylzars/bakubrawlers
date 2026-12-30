@@ -82,12 +82,13 @@ struct BattleRecord {
     /* 06 */ u16 mUnk_06;
     /* 08 */ u8 mBakuganId;
     /* 09 */ u8 mAttribute; // also written raw by BattleAbility (rec2[0x15])
-    /* 0a */ u8 mStatus; // 0 free, 1 placed, 2 (BattlePlayer set-up, RemoveUnit), 3 (ListScene: past the received list);
-                         // BattlePlayer may set 2 back to 0 when none of the first mSlotsPerPlayer is 0
+    /* 0a */ u8 mStatus; // 0 free, 1 placed, 2 (BattlePlayer set-up, RemoveUnit), 3 (ListScene: past the received
+                         // list); BattlePlayer may set 2 back to 0 when none of the first mSlotsPerPlayer is 0
     /* 0b */ u8 mUnk_0b;
 };
 
-class BattleCpu; // created by BattlePlayer's ctor for an index at or past the limit (1, or GetRecvBlockCount() in wireless mode); ctor 02230f58
+class BattleCpu; // created by BattlePlayer's ctor for an index at or past the limit (1, or GetRecvBlockCount() in
+ // wireless mode); ctor 02230f58
 
 struct BattlePlayer : public SceneBase {
     /* 00 SceneBase */
@@ -123,7 +124,8 @@ struct BattlePlayer : public SceneBase {
     /* f5 */ u8 mRecord;
     /* f6 */ u8 mCharacterId;
     /* f7 */ u8 mCharacterLevel; // 0..2, copied from gGameData.mCharacterLevels; see there
-    /* f8 */ u8 mSlots54Remaining; // mSlots54 entries (of the first gGameData.mSlotsPerPlayer) with mFlag 0; also read raw at +0xf8 (BattleAbility)
+    /* f8 */ u8 mSlots54Remaining; // mSlots54 entries (of the first gGameData.mSlotsPerPlayer) with mFlag 0; also read
+                                   // raw at +0xf8 (BattleAbility)
     /* f9 */ u8 mSlots6cRemaining; // the same for mSlots6c
     /* fa */ u16 mAbilityId; // also the message id BattleShoot shows
     /* fc */ u8 mFieldPowerSHitCount;
@@ -138,7 +140,8 @@ struct BattlePlayer : public SceneBase {
     virtual ~BattlePlayer();
     /* 08 */ virtual void Update(); // 02269c98
 
-    // Name text at +b0 and the 8-byte character look at +a8 (read as CharacterParams by Create) (both overlap mRecords, which is probably only 4 long).
+    // Name text at +b0 and the 8-byte character look at +a8 (read as CharacterParams by Create) (both overlap mRecords,
+    // which is probably only 4 long).
     const u8 *NameText() {
         return (const u8 *) this + 0xb0;
     }
@@ -164,7 +167,7 @@ struct BattlePlayer : public SceneBase {
     // Appends (id, kind) to the 6-byte history entries at +84; mHistoryCount counts them.
     void PushHistory(u16 id, u8 kind) {
         *(u16 *) ((u8 *) this + mHistoryCount * 6 + 0x84) = id;
-        *((u8 *) this + mHistoryCount * 6 + 0x86)          = kind;
+        *((u8 *) this + mHistoryCount * 6 + 0x86) = kind;
         mHistoryCount++;
     }
 
@@ -222,8 +225,10 @@ struct BattlePlayerList : public SceneBase {
     /* 07c */ BattleUnit mUnits[12];
     /* 16c */ s8 mMarkerHandles[14][10]; // index + 1 into mMarkers, 0 = none; [cell x][cell y]
     /* 1f8 */ s8 mUnitHandles[14][10]; // index + 1 into mUnits, 0 = none; [cell x][cell y]
-    /* 284 */ u8 mTurnOrder[4]; // read at (mTurnCount - 1) % mPlayerCount, positions 1 and 2 swapped while mHasPartners is set
-    /* 288 */ u16 mTurnCount; // +1 per new turn player (not for an extra turn, mRepeatTurn); BattleCommand draws (mTurnCount - 1) / mPlayerCount + 1
+    /* 284 */ u8
+        mTurnOrder[4]; // read at (mTurnCount - 1) % mPlayerCount, positions 1 and 2 swapped while mHasPartners is set
+    /* 288 */ u16 mTurnCount; // +1 per new turn player (not for an extra turn, mRepeatTurn); BattleCommand draws
+                              // (mTurnCount - 1) / mPlayerCount + 1
     /* 28a */ u8 mTurnPlayer;
     /* 28b */ u8 mCursorX;
     /* 28c */ u8 mCursorY;
@@ -242,7 +247,8 @@ struct BattlePlayerList : public SceneBase {
     /* 2a0 */ Camera *mCamera;
     /* 2a4 */ StorytalkWindow *mStorytalkWindow;
     /* 2a8 */ u8 mState;
-    /* 2a9 */ u8 mLocalPlayer; // player index: gGameData.mUnk_ae in wireless mode, else 0 (CreateObjects); compared with mTurnPlayer and units' mPlayer
+    /* 2a9 */ u8 mLocalPlayer; // player index: gGameData.mUnk_ae in wireless mode, else 0 (CreateObjects); compared
+                               // with mTurnPlayer and units' mPlayer
     /* 2aa */ u8 mTexVariant;
     /* 2ab */ u8 mSecondTexVariant;
     /* 2ac */ u8 mAbilityRequest;
@@ -309,7 +315,8 @@ struct GimmickCollision : public SceneBase {
     /* 10 */ GimmickSetData *mSetRing[0x80]; // slot ring
     /* 210 */ u8 mRingWriteIndex; // ring position where a released slot is put back
     /* 211 */ u8 mRingReadIndex; // ring position of the next slot to hand out
-    /* 212 */ u8 mEnabled; // Update tests the sets only while set (BattleTarget sets it, its destructor clears it); the hit counts are cleared either way
+    /* 212 */ u8 mEnabled; // Update tests the sets only while set (BattleTarget sets it, its destructor clears it); the
+                           // hit counts are cleared either way
     /* 213 */ PAD(0x213, 0x214);
 
     GimmickCollision(); // 02271bb4
@@ -320,7 +327,8 @@ struct GimmickCollision : public SceneBase {
     // reset per obstacle of a, so after a's first obstacle each further one is tested once, against b's entry
     // j = count, count + 1, ... (past b's list).
     void TestSets(GimmickSetData *a, GimmickSetData *b);
-    BOOL TestObstacles(BattleObstacle *a, BattleObstacle *b); // 0 for type 0 against a non-zero type and for a first type >= 2
+    BOOL TestObstacles(BattleObstacle *a,
+                       BattleObstacle *b); // 0 for type 0 against a non-zero type and for a first type >= 2
 };
 
 // Runtime game state (0xb4 bytes): cleared whole by func_02022b0c; never copied to the card (FileLoader copies
@@ -355,8 +363,9 @@ struct GameData {
     /* 7d */ u8 mUnk_7d;
     /* 7e */ u8 mMapTab : 4;
     /* 7e */ u8 mTitleMenuSelection : 4;
-    /* 7f */ u8 mMyroomNextScene; // SCENE_* id MyroomScene requests when it ends (TitleScene stores SCENE_TITLE, MapScene
-                         // SCENE_MAP); with SCENE_TITLE and mFlags & 2 (mSaveDirty) it opens a SaveWindow first
+    /* 7f */ u8
+        mMyroomNextScene; // SCENE_* id MyroomScene requests when it ends (TitleScene stores SCENE_TITLE, MapScene
+                          // SCENE_MAP); with SCENE_TITLE and mFlags & 2 (mSaveDirty) it opens a SaveWindow first
     /* 80 */ u8 mSkipTitleMovie;
     /* 81 */ u8 mUnk_81;
     /* 82 */ u8 mUnk_82;
@@ -397,11 +406,12 @@ struct GameData {
     };
     /* 9b */ u8 mPartners[4]; // also data_020d43d7; read only while mHasPartners is set
     /* 9f */ u8 mCharacterIds[4]; // also data_020d43db
-    /* a3 */ u8 mCharacterLevels[4]; // also data_020d43df: per player 0..2, copied to BattlePlayer::mCharacterLevel; second index of the
-                            // player templates, a BattleShoot multiplier index, BattleCpu tests, a cell frame drawn by
-                            // FieldSelectScene / BattleResult
+    /* a3 */ u8 mCharacterLevels[4]; // also data_020d43df: per player 0..2, copied to BattlePlayer::mCharacterLevel;
+                                     // second index of the player templates, a BattleShoot multiplier index, BattleCpu
+                                     // tests, a cell frame drawn by FieldSelectScene / BattleResult
     /* a7 */ u8 mUnk_a7;
-    /* a8 */ u8 mWireless; // set by ArenaScene when it starts the wireless session; cleared by ArenaScene, ArenaWindowScene, BattlePlayerList
+    /* a8 */ u8 mWireless; // set by ArenaScene when it starts the wireless session; cleared by ArenaScene,
+                           // ArenaWindowScene, BattlePlayerList
     /* a9 */ u8 mUnk_a9[4];
     // TitleScene state 0 then runs the credits, sets gSaveData[0].mCreditsDone, GiftUnlockScene and a SaveWindow, and
     // clears it before SCENE_LOGO

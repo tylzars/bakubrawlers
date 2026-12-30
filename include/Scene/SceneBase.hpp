@@ -62,7 +62,8 @@ struct SceneInfo {
     /* 0c */
 };
 
-// One entry of the scene manager's list (0x40 bytes, SceneManager::mNodes). Scenes keep a pointer to theirs in mContext.
+// One entry of the scene manager's list (0x40 bytes, SceneManager::mNodes). Scenes keep a pointer to theirs in
+// mContext.
 struct SceneContext {
     /* 00 */ SceneBase *mScene;
     /* 04 */ SceneContext *mPrev;

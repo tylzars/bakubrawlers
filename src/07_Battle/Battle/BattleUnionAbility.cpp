@@ -27,18 +27,17 @@ static const WindowItemRecord sUnionTwoButtonItems[2] = {
 
 static const u8 sTwoButtonAnimPositions[2][2] = {{0x38, 0x58}, {0x38, 0x78}};
 
-BattleUnionAbility::BattleUnionAbility(u8 kind, u32 charOffset, u16 palette)
-    : SceneBase(0x3e8, 0) {
+BattleUnionAbility::BattleUnionAbility(u8 kind, u32 charOffset, u16 palette) : SceneBase(0x3e8, 0) {
     mCellAnimA = 0;
     mCellAnimB = 0;
     mSlide = 0x104;
     mStateFrames = 0;
     mState = 0;
-    mKind  = kind;
+    mKind = kind;
     mNextScene = 0;
     mCancel = 0;
     mCharOffset = charOffset;
-    mPalette    = palette;
+    mPalette = palette;
     if (kind != 5) {
         mWindow = new SelectWindow(2, sUnionTwoButtonItems, 0);
     } else {
@@ -177,18 +176,18 @@ void BattleUnionAbility::func_ov007_022344a4() {
         LoadAndQueueUpload(1, UPLOAD_KIND_OBJ, mCharOffset, "battle_b_obj_union_ability.nce_ncg1D.bin", 0, 0, 0);
         u8 i = 0;
         do {
-            mCellAnims[i]            = new CellAnimation("battle_b_obj_union_ability_nce.bin", 9, 1, 1);
+            mCellAnims[i] = new CellAnimation("battle_b_obj_union_ability_nce.bin", 9, 1, 1);
             mCellAnims[i]->mCharBase = screen.GetCharBase(mCharOffset);
-            mCellAnims[i]->mPaletteBase   = mPalette;
+            mCellAnims[i]->mPaletteBase = mPalette;
             i++;
         } while (i < 2);
     } else if (mKind == 5) {
         mWindow->SetCells(1, sUnionOneButtonCells);
         mWindow->mCellAnims[0]->SetAnimation(7);
         LoadAndQueueUpload(1, UPLOAD_KIND_OBJ, mCharOffset, "battle_b_obj_union_ability.nce_ncg1D.bin", 0, 0, 0);
-        mCellAnims[0]            = new CellAnimation("battle_b_obj_union_ability_nce.bin", 9, 1, 1);
+        mCellAnims[0] = new CellAnimation("battle_b_obj_union_ability_nce.bin", 9, 1, 1);
         mCellAnims[0]->mCharBase = screen.GetCharBase(mCharOffset);
-        mCellAnims[0]->mPaletteBase   = mPalette;
+        mCellAnims[0]->mPaletteBase = mPalette;
     }
     LoadAndQueueUpload(1, UPLOAD_KIND_OBJ_PLTT, mPalette << 5, "battle_b_obj_ability_ncl.bin", 0, 0, 0);
     ChangeDir("/");
@@ -234,9 +233,9 @@ void BattleUnionAbility::LoadGraphics() {
     }
     ChangeDir("/");
     mCellAnimA->mCharBase = screen.GetCharBase(mCharOffset);
-    mCellAnimA->mPaletteBase   = mPalette;
+    mCellAnimA->mPaletteBase = mPalette;
     mCellAnimB->mCharBase = screen.GetCharBase(mCharOffset);
-    mCellAnimB->mPaletteBase   = mPalette;
+    mCellAnimB->mPaletteBase = mPalette;
 }
 
 void BattleUnionAbility::Draw() {
@@ -257,7 +256,8 @@ void BattleUnionAbility::Draw() {
             u8 i = 0;
             do {
                 mCellAnims[i]->Update();
-                mCellAnims[i]->Draw(1, (s16) (mSlide + sTwoButtonAnimPositions[i][0]), sTwoButtonAnimPositions[i][1], 0);
+                mCellAnims[i]->Draw(1, (s16) (mSlide + sTwoButtonAnimPositions[i][0]), sTwoButtonAnimPositions[i][1],
+                                    0);
                 i++;
             } while (i < 2);
             mWindow->Draw();

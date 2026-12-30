@@ -58,7 +58,8 @@ extern "C" void StartMessageScript(ScriptPlayer *event, const char *name, u32 id
 
 const s8 data_ov008_02229658[6] = {0, 11, 17, 24, 31, 44};
 
-const u8 sMyroomTipsCategoryPos[6][2] = {{0x14, 0x22}, {0x64, 0x22}, {0xb4, 0x22}, {0x14, 0x68}, {0x64, 0x68}, {0xb4, 0x68}};
+const u8 sMyroomTipsCategoryPos[6][2] = {{0x14, 0x22}, {0x64, 0x22}, {0xb4, 0x22},
+                                         {0x14, 0x68}, {0x64, 0x68}, {0xb4, 0x68}};
 
 const WindowCellRecord sMyroomTipsWindowBCells[5] = {
     {"/Game/2D/union_b/union_b_obj_cockpit_nce.bin", 2, 0, 4, 3, 1, {2, 3, 3, 0}},
@@ -97,13 +98,12 @@ const WindowCellRecord sMyroomTipsWindowACells[1] = {
     {"/Game/2D/union_b/union_b_obj_cockpit_nce.bin", 2, 0, 4, 3, 1, {2, 3, 3, 0}},
 };
 
-MyroomTipsScene::MyroomTipsScene() :
-    SceneBase(2, 0) {
+MyroomTipsScene::MyroomTipsScene() : SceneBase(2, 0) {
     mRowGlyphCount = 0;
-    mFlags  = 0;
+    mFlags = 0;
     mScroll = 0;
-    mRow    = 0;
-    mCount  = 5;
+    mRow = 0;
+    mCount = 5;
     mUnk_85 = 0;
     MI_CpuFill8(&mContext->mInfo, 0, 5);
     MI_CpuClear16(mTextWidth, 8);
@@ -111,10 +111,10 @@ MyroomTipsScene::MyroomTipsScene() :
     MI_CpuFill8(mTimers, 0x3c, 4);
     mWindowA = NULL;
     mWindowB = NULL;
-    mEvent   = NULL;
-    mCellAnimB   = NULL;
+    mEvent = NULL;
+    mCellAnimB = NULL;
     mMessageWindow = NULL;
-    mCellAnimA   = NULL;
+    mCellAnimA = NULL;
     u8 i;
     for (i = 0; i < 6; i++) {
         mCellAnims[i] = NULL;
@@ -125,7 +125,7 @@ MyroomTipsScene::MyroomTipsScene() :
     for (i = 0; i < 2; i++) {
         mNewCells[i] = NULL;
     }
-    mMessages    = NULL;
+    mMessages = NULL;
     mGlyphBuffer = NULL;
     for (i = 0; i < 4; i++) {
         mTextBuffers[i] = NULL;
@@ -187,7 +187,7 @@ MyroomTipsScene::~MyroomTipsScene() {
 
 void MyroomTipsScene::Update() {
     SceneContext *context = mContext;
-    u8 state                        = TIPS_INFO(context).mState;
+    u8 state = TIPS_INFO(context).mState;
     switch (state) {
         case 0:
             InitDisplay();
@@ -227,7 +227,7 @@ void MyroomTipsScene::Update() {
                     }
                     StartMessageScript(mEvent, "mes_tips_Dan", id, 10, 0x15);
                     SpriteManager::Get().sFade[0] = FADE_MODE_TO_ZERO;
-                    TIPS_INFO(context).mState             = 5;
+                    TIPS_INFO(context).mState = 5;
                 }
             }
             Draw();
@@ -266,7 +266,7 @@ void MyroomTipsScene::Update() {
             return;
         case 9: {
             u8 i = 0;
-            mRow    = 0;
+            mRow = 0;
             mScroll = 0;
             do {
                 mIndices[i] = GetUnlockedTip((u8) (mScroll + i));
@@ -275,11 +275,11 @@ void MyroomTipsScene::Update() {
             PrintRows(-1);
             GXS_SetVisiblePlane(0x11);
             mWindowB->mCursor->SetScroll(mScroll);
-            SelectWindow *window  = mWindowB;
-            u8 y                  = window->mCursor->mScrollItemY;
+            SelectWindow *window = mWindowB;
+            u8 y = window->mCursor->mScrollItemY;
             window->mCellPos[1].x = 0xe4;
             window->mCellPos[1].y = y;
-            mUnk_85               = 0;
+            mUnk_85 = 0;
             TIPS_INFO(context).mState++;
             Draw();
             return;
@@ -360,29 +360,29 @@ void MyroomTipsScene::LoadGraphics() {
     ChangeDir("/Game/Myroom/");
     sub.LoadCharacters("myroom_tips_obj_00.nce_ncg1D.bin", 0x2000, 0);
     sub.LoadPalette("myroom_tips_obj_00_ncl.bin", 0, 0);
-    mCellAnimA            = new CellAnimation("myroom_tips_obj_00_nce.bin", 0, 1, 1);
+    mCellAnimA = new CellAnimation("myroom_tips_obj_00_nce.bin", 0, 1, 1);
     mCellAnimA->mCharBase = sub.GetCharBase(0x2000);
-    mCellAnimA->mPaletteBase   = 0;
+    mCellAnimA->mPaletteBase = 0;
     for (u8 i = 0; i < 6; i++) {
-        mCellAnims[i]            = new CellAnimation("myroom_tips_obj_00_nce.bin", 0, 1, 1);
+        mCellAnims[i] = new CellAnimation("myroom_tips_obj_00_nce.bin", 0, 1, 1);
         mCellAnims[i]->mCharBase = sub.GetCharBase(0x2000);
-        mCellAnims[i]->mPaletteBase   = 0;
+        mCellAnims[i]->mPaletteBase = 0;
         mCellAnims[i]->SetAnimation(i + 2);
     }
-    mCellAnimB            = new CellAnimation("myroom_tips_obj_00_nce.bin", 0, 1, 1);
+    mCellAnimB = new CellAnimation("myroom_tips_obj_00_nce.bin", 0, 1, 1);
     mCellAnimB->mCharBase = sub.GetCharBase(0x2000);
-    mCellAnimB->mPaletteBase   = 0;
+    mCellAnimB->mPaletteBase = 0;
     mCellAnimB->SetAnimation(1);
-    mNewCells[0]            = new CellAnimation("myroom_tips_obj_00_nce.bin", 8, 1, 1);
+    mNewCells[0] = new CellAnimation("myroom_tips_obj_00_nce.bin", 8, 1, 1);
     mNewCells[0]->mCharBase = sub.GetCharBase(0x2000);
-    mNewCells[0]->mPaletteBase   = 0;
+    mNewCells[0]->mPaletteBase = 0;
     ChangeDir("/Game/Tutorial/obj/");
     sub.LoadCharacters("tutorial_b_obj_00.nce_ncg1D.bin", 0x5000, 0);
     sub.LoadPalette("tutorial_b_obj_00_ncl.bin", 0xa0, 0);
     for (u8 i = 0; i < 2; i++) {
-        mRowCells[i]            = new CellAnimation("tutorial_b_obj_00_nce.bin", 0, 1, 1);
+        mRowCells[i] = new CellAnimation("tutorial_b_obj_00_nce.bin", 0, 1, 1);
         mRowCells[i]->mCharBase = sub.GetCharBase(0x5000);
-        mRowCells[i]->mPaletteBase   = 5;
+        mRowCells[i]->mPaletteBase = 5;
     }
     mRowCells[0]->SetAnimation(1);
     mRowCells[1]->SetAnimation(2);
@@ -392,21 +392,21 @@ void MyroomTipsScene::LoadGraphics() {
     sub.LoadCharacters("union_b_obj_cockpit.nce_ncg1D.bin", 0, 0);
     sub.LoadCharacters("union_b_obj_new.nce_ncg1D.bin", 0xc000, 0);
     sub.LoadPalette("union_b_obj_new_ncl.bin", 0x100, 0);
-    mNewCells[1]            = new CellAnimation("union_b_obj_new_nce.bin", 0, 1, 1);
+    mNewCells[1] = new CellAnimation("union_b_obj_new_nce.bin", 0, 1, 1);
     mNewCells[1]->mCharBase = sub.GetCharBase(0xc000);
-    mNewCells[1]->mPaletteBase   = 8;
+    mNewCells[1]->mPaletteBase = 8;
     ChangeDir("/");
     mWindowA = new SelectWindow(1, sMyroomTipsWindowAItems, 0);
     mWindowA->SetCells(1, sMyroomTipsWindowACells);
     mWindowA->mCursor->mSelection = -1;
-    mWindowA->mEnabled            = 0;
-    mWindowB                      = new SelectWindow(5, sMyroomTipsWindowBItems, -1);
+    mWindowA->mEnabled = 0;
+    mWindowB = new SelectWindow(5, sMyroomTipsWindowBItems, -1);
     mWindowB->SetCells(5, sMyroomTipsWindowBCells);
     mWindowB->mCursor->mSelection = -1;
     mWindowB->mCursor->mSelection = mScroll;
     mWindowB->mCursor->SetupScroll(0x30, 0x90, 4, mCount);
     mWindowB->mEnabled = 0;
-    mRow               = 0;
+    mRow = 0;
     LoadText();
     mFlags = MYROOM_TIPS_WINDOW_A;
 }
@@ -415,8 +415,8 @@ void MyroomTipsScene::LoadText() {
     ChangeDir("/font/");
     mMessages = (MessageFile *) LoadFile("mes_TIPS_sys.mes", 0, 0, 0, 0, 0);
     mTextBufferSize = TextManager::Get().BufferSize(0x30, 2);
-    mGlyphCount     = TextManager::Get().GlyphCount(0x30, 2, 0x11);
-    mRowGlyphCount         = mGlyphCount / 2;
+    mGlyphCount = TextManager::Get().GlyphCount(0x30, 2, 0x11);
+    mRowGlyphCount = mGlyphCount / 2;
     for (u8 i = 0; i < 4; i++) {
         mTextBuffers[i] = OS_Alloc(mTextBufferSize);
         MI_CpuClear16(mTextBuffers[i], mTextBufferSize);
@@ -439,7 +439,7 @@ void MyroomTipsScene::Draw() {
             show = FALSE;
         }
         BOOL first = (show == FALSE);
-        u8 i       = first;
+        u8 i = first;
         do {
             if (mNew[i] == 0) {
                 i++;
@@ -456,7 +456,7 @@ void MyroomTipsScene::Draw() {
     u8 j = 0;
     do {
         SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mRowGlyphCount, 0x26, (s16) (j * 32 + 0x29), 1,
-                                                     (u16) ((j * 3 * 0x400 + 0x8000) >> 7), 0xf, 0);
+                                              (u16) ((j * 3 * 0x400 + 0x8000) >> 7), 0xf, 0);
         if (!TEST_BIT(data_020d49a1, sMyroomTipsCategoryFirstBits[(s8) TIPS_INFO(context).mCategory] + mIndices[j])) {
             mNewCells[1]->Draw(1, 0x20, (s16) (j * 32 + 0x20), 1);
         }
@@ -588,16 +588,16 @@ void MyroomTipsScene::func_ov008_022274f8() {
     if (mUnk_85 == 0) {
         mWindowA->mEnabled = 0;
         mWindowB->mEnabled = 1;
-        BOOL changed       = FALSE;
+        BOOL changed = FALSE;
         switch (*(u8 *) &TIPS_INFO(context).mMenuResult) {
             case 1:
                 mWindowB->mState = 4;
-                changed            = TRUE;
+                changed = TRUE;
                 mWindowB->Reset(0);
                 break;
             case 2:
                 SpriteManager::Get().sFade[0] = FADE_MODE_DOWN;
-                TIPS_INFO(context).mState             = 2;
+                TIPS_INFO(context).mState = 2;
                 break;
             case 0:
                 if (UpdateRowSelection() == 1) {
@@ -612,10 +612,10 @@ void MyroomTipsScene::func_ov008_022274f8() {
         mRowCells[1]->SetAnimation(3);
         mWindowB->mCursor->SetScroll(mScroll);
         SelectWindow *window = mWindowB;
-        u8 y                 = window->mCursor->mScrollItemY;
+        u8 y = window->mCursor->mScrollItemY;
         window->mCellPos[1].x = 0xe4;
         window->mCellPos[1].y = y;
-        mUnk_85                 = 1;
+        mUnk_85 = 1;
     } else {
         if (second == 0) {
             return;
@@ -630,8 +630,8 @@ void MyroomTipsScene::func_ov008_022274f8() {
         cell->SetAnimation(2);
         mUnk_85 = 0;
         s32 category = (s8) TIPS_INFO(context).mCategory;
-        u8 entry     = mIndices[mRow];
-        u16 message  = sMyroomTipsEntries[category][entry].mMessage;
+        u8 entry = mIndices[mRow];
+        u16 message = sMyroomTipsEntries[category][entry].mMessage;
         if (category == 4 && sMyroomTipsEntries[category][entry].mText == 0x20) {
             if (gSaveData[0].mCreditsDone) {
                 message = 0x2b;
@@ -655,7 +655,7 @@ void MyroomTipsScene::func_ov008_022274f8() {
         InvalidateStorytalkMessageIndex(mEvent);
         mEvent->func_0206f564(message, 11, -1);
         TIPS_INFO(context).mState = 0xb;
-        int flag             = sMyroomTipsCategoryFirstBits[(s8) TIPS_INFO(context).mCategory] + mIndices[mRow];
+        int flag = sMyroomTipsCategoryFirstBits[(s8) TIPS_INFO(context).mCategory] + mIndices[mRow];
         if (!TEST_BIT(data_020d49a1, flag)) {
             SET_BIT(data_020d49a1, flag);
             mNew[(s8) TIPS_INFO(context).mCategory]--;
@@ -665,7 +665,7 @@ void MyroomTipsScene::func_ov008_022274f8() {
 
 s8 MyroomTipsScene::UpdateCategorySelection(const u8 *pos, u8 count) {
     SceneContext *context = mContext;
-    u8 saved                        = TIPS_INFO(context).mCategory;
+    u8 saved = TIPS_INFO(context).mCategory;
     if (TouchManager::Get().mPressed != 0) {
         u8 i = 0;
         do {
@@ -712,9 +712,9 @@ s8 MyroomTipsScene::UpdateCategorySelection(const u8 *pos, u8 count) {
 
 BOOL MyroomTipsScene::UpdateRowSelection() {
     u8 confirm = FALSE;
-    u8 row       = mRow;
-    u8 scroll    = mScroll;
-    mScroll      = mWindowB->mCursor->mScroll;
+    u8 row = mRow;
+    u8 scroll = mScroll;
+    mScroll = mWindowB->mCursor->mScroll;
     if (InputManager::Get().IsTrigger(KEY_UP)) {
         if (mRow != 0) {
             mRow--;
@@ -780,8 +780,8 @@ BOOL MyroomTipsScene::UpdateRowSelection() {
         }
         PrintRows(-1);
         mWindowB->mCursor->SetScroll(mScroll);
-        SelectWindow *window  = mWindowB;
-        u8 y                  = window->mCursor->mScrollItemY;
+        SelectWindow *window = mWindowB;
+        u8 y = window->mCursor->mScrollItemY;
         window->mCellPos[1].x = 0xe4;
         window->mCellPos[1].y = y;
         SoundManager::Get().StartSeqArc(5);
@@ -793,10 +793,10 @@ BOOL MyroomTipsScene::UpdateRowSelection() {
 void MyroomTipsScene::PrintRows(s32 row) {
     s16 *widths;
     SceneContext *context = mContext;
-    u8 i   = 0;
+    u8 i = 0;
     u8 end = 4;
     if (row >= 0) {
-        i   = row;
+        i = row;
         end = i;
     }
     widths = mTextWidth;
@@ -811,8 +811,8 @@ void MyroomTipsScene::PrintRows(s32 row) {
         s8 menu = TIPS_INFO(context).mCategory;
         u16 index = sMyroomTipsEntries[menu][mIndices[i]].mText;
         MessageFile *file = mMessages;
-        text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[i], 0x30, 2, &width, &height, pixelWidth, 0, 2,
-                   0x11, 0x10, 0, 0, 1, 1, 1);
+        text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[i], 0x30, 2, &width, &height, pixelWidth,
+                   0, 2, 0x11, 0x10, 0, 0, 1, 1, 1);
         QueueUpload(1, UPLOAD_KIND_OBJ, 0x8000 + i * 0xc00, mTextBuffers[i], mTextBufferSize, 0);
         i++;
     } while (i < end);
@@ -845,10 +845,10 @@ void MyroomTipsScene::ClearMessageBuffer() {
 void MyroomTipsScene::CountTips() {
     for (u8 i = 0; i < 6; i++) {
         mUnlocked[i] = 0;
-        mNew[i]      = 0;
-        s8 count     = sMyroomTipsCategoryCounts[i];
-        u8 start     = sMyroomTipsCategoryFirstBits[i];
-        u8 j         = 0;
+        mNew[i] = 0;
+        s8 count = sMyroomTipsCategoryCounts[i];
+        u8 start = sMyroomTipsCategoryFirstBits[i];
+        u8 j = 0;
         do {
             if (TEST_BIT(gUnlockedTipBits, start + j)) {
                 mUnlocked[i]++;
@@ -863,7 +863,7 @@ void MyroomTipsScene::CountTips() {
 
 u32 MyroomTipsScene::GetUnlockedTip(s16 index) {
     SceneContext *context = mContext;
-    u8 i        = 0;
+    u8 i = 0;
     do {
         if (TEST_BIT(gUnlockedTipBits, sMyroomTipsCategoryFirstBits[(s8) TIPS_INFO(context).mCategory] + i)) {
             index--;

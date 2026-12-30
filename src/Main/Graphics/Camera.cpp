@@ -42,47 +42,14 @@ extern MtxFx33 data_02211430; // G3dGlb base rotation
 extern const VecFx32 gDefaultBaseTrans = {0, 0, 0};
 extern const VecFx32 gDefaultBaseScale = {0x1000, 0x1000, 0x1000};
 
-void UpdateSpriteFade();
-void EndFrameCallback(void *arg);
-
 // VRAM bank mapping and engine setup (NitroSDK GX_SetBankFor* and related).
 extern "C" void GX_SetBankForBG(u32 banks);
-extern "C" void GX_SetBankForTex(u32 banks);
-extern "C" void GX_SetBankForOBJ(u32 banks);
-extern "C" void GX_SetBankForBGExtPltt(u32 banks);
-extern "C" void GX_SetBankForOBJExtPltt(u32 banks);
-extern "C" void GX_SetBankForTexPltt(u32 banks);
 extern "C" void GX_SetBankForLCDC(u32 banks);
 extern "C" void GX_SetBankForSubBG(u32 banks);
 extern "C" void GX_SetBankForSubOBJ(u32 banks);
-extern "C" void GX_SetBankForSubBGExtPltt(u32 banks);
-extern "C" void GX_SetBankForSubOBJExtPltt(u32 banks);
 extern "C" void GX_ResetBankForBG();
-extern "C" void GX_ResetBankForOBJ();
-extern "C" void GX_ResetBankForBGExtPltt();
-extern "C" void GX_ResetBankForOBJExtPltt();
-extern "C" void GX_ResetBankForTex();
-extern "C" void GX_ResetBankForTexPltt();
-extern "C" void GX_ResetBankForSubBG();
-extern "C" void GX_ResetBankForSubOBJ();
-extern "C" void GX_ResetBankForLCDC();
 extern "C" void func_02002dec();
 extern "C" void func_02002e00();
-extern "C" void GX_ResetBankForSubBGExtPltt();
-extern "C" void GX_ResetBankForSubOBJExtPltt();
-s32 GetGameHeapHandle();
-extern "C" void InitOSHeapAllocator(void *obj, u32 unk2, s32 heap);
-extern "C" void SetupTexSlots(u32 unk1, u32 unk2);
-extern "C" void SetupPlttLnkMan(u32 unk1, void *buffer, u32 size, u32 unk4);
-extern "C" void ResetTexSlots();
-extern "C" void SaveTexSlotRanges(TexSlotRanges *slot);
-extern "C" void RestoreTexSlotRanges(TexSlotRanges *slot);
-extern "C" void InitG3d();
-extern "C" void G3X_InitMtxStack();
-extern "C" void G3X_SetToonTable(const void *unk1);
-extern "C" void G3X_SetEdgeColorTable(const void *unk1);
-extern "C" void G3X_SetClearColor(int rgb, int alpha, int depth, int polygonId, BOOL fog); // G3X_SetClearColor
-extern "C" void G3_Shininess(const void *unk1);
 
 struct UnkStruct_020c2acc {
     u32 mAttr;
@@ -91,10 +58,6 @@ struct UnkStruct_020c2acc {
 
 #define REG_G3_DISP3DCNT (reg_G3X_DISP3DCNT)
 #define REG_G3_SWAP_BUFFERS (reg_G3_SWAP_BUFFERS)
-
-extern const u8 gEdgeColorTable[];
-extern const u8 gToonTable[];
-extern const u8 gShininessTable[];
 
 #define INT_TO_FX(n) ((fx32) ((n) > 0 ? (float) ((n) << 12) + 0.5f : (float) ((n) << 12) - 0.5f))
 

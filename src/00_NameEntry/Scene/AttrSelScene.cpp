@@ -35,8 +35,7 @@ static const WindowCellRecord sAttrSelCockpitCells[1] = {
 void operator delete(void *ptr);
 extern "C" u32 FX_Atan2Idx(s32 x, s32 y);
 
-AttrSelScene::AttrSelScene() :
-    SceneBase(1000, 0) {
+AttrSelScene::AttrSelScene() : SceneBase(1000, 0) {
     mState = 0;
     mAttrib = sSavedToAttrib[gSaveData[0].mAttribute];
     mPulseState = 0;
@@ -244,9 +243,11 @@ void AttrSelScene::LoadGraphics() {
         mBufferSize[i] = (u16) TextManager::Get().BufferSize((s16) sAttrSelTextWidths[i], (s16) sAttrSelTextHeights[i]);
         mTextBuffer[i] = OS_Alloc(mBufferSize[i]);
         MI_CpuClear16(mTextBuffer[i], mBufferSize[i]);
-        mGlyphCount[i] = TextManager::Get().GlyphCount(sAttrSelTextWidths[i], sAttrSelTextHeights[i], sAttrSelTextUnitSizes[i]);
+        mGlyphCount[i] =
+            TextManager::Get().GlyphCount(sAttrSelTextWidths[i], sAttrSelTextHeights[i], sAttrSelTextUnitSizes[i]);
         mGlyphBuffer[i] = OS_Alloc(mGlyphCount[i] * 0xc);
-        TextManager::Get().Init(mGlyphBuffer[i], 0, 0, sAttrSelTextWidths[i], sAttrSelTextHeights[i], sAttrSelTextUnitSizes[i]);
+        TextManager::Get().Init(mGlyphBuffer[i], 0, 0, sAttrSelTextWidths[i], sAttrSelTextHeights[i],
+                                sAttrSelTextUnitSizes[i]);
     }
     PrintName(mTextBuffer[0], mBufferSize[0], 0x2000, 0x10, 2, 0x21);
     mMessages = (MessageFile *) LoadFile("/font/mes_chara_edit.mes", 0, 0, 0, 0, 0);
@@ -264,7 +265,8 @@ void AttrSelScene::PrintName(void *buffer, u32 size, u32 vram, u16 width, u16 he
     QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, vram, buffer, size, 0);
 }
 
-void AttrSelScene::PrintMessage(MessageFile *file, u16 index, void *buffer, u32 size, u32 vram, u16 width, u16 height, u32 unk) {
+void AttrSelScene::PrintMessage(MessageFile *file, u16 index, void *buffer, u32 size, u32 vram, u16 width, u16 height,
+                                u32 unk) {
     MI_CpuClear16(buffer, size);
     TextManager &text = TextManager::Get();
     s16 outWidth;

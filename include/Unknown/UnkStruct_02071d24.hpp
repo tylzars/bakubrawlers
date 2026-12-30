@@ -62,5 +62,7 @@ public:
     void PrintText(); // prints nothing when the entry's mSaveEntries is NULL
     void DrawText();
     void ClearText();
-    void SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4); // nothing for index >= 6, unk2 >= 0x29 or unk3 >= 6; else fills entry index, mBakuganIndex = 0
+    void
+    SetBakugan(u32 index, u32 unk2, u32 unk3,
+               u8 unk4); // nothing for index >= 6, unk2 >= 0x29 or unk3 >= 6; else fills entry index, mBakuganIndex = 0
 };

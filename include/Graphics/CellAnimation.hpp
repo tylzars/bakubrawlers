@@ -75,11 +75,11 @@ struct SpriteTransform {
 // Playback modes (CellAnimation::mMode, SetMode; ResetAnimation copies CellAnimFrame::mMode). The ONCE modes set
 // mFinished at the end. 4 stays a literal: Update steps it to the same frames as CELL_ANIM_MODE_FORWARD_ONCE (it
 // increments, then clamps to the last frame), so the code gives it no word of its own.
-#define CELL_ANIM_MODE_FORWARD_ONCE  0
-#define CELL_ANIM_MODE_FORWARD_LOOP  1 // wraps to frame 0; never sets mFinished (SelectWindow state 2 takes it as done)
+#define CELL_ANIM_MODE_FORWARD_ONCE 0
+#define CELL_ANIM_MODE_FORWARD_LOOP 1 // wraps to frame 0; never sets mFinished (SelectWindow state 2 takes it as done)
 #define CELL_ANIM_MODE_BACKWARD_ONCE 2 // to frame 0
 #define CELL_ANIM_MODE_BACKWARD_LOOP 3 // wraps to the last frame
-#define CELL_ANIM_MODE_STOP          5 // Update returns at once
+#define CELL_ANIM_MODE_STOP 5 // Update returns at once
 
 // A cell animation loaded from an NCE file.
 class CellAnimation {

@@ -27,7 +27,8 @@ public:
     /* 28 */ ModelInstance *mFieldopModel;
     /* 2c */ u32 mEdited;
     /* 30 */ u16 mFrameTaskId;
-    /* 32 */ u16 mActFrames; // kind 0: +1 per frame while no fade runs, 0xffff = stopped; past 0x5a the brightness rises every 7th
+    /* 32 */ u16 mActFrames; // kind 0: +1 per frame while no fade runs, 0xffff = stopped; past 0x5a the brightness
+ // rises every 7th
     /* 34 */ u8 mFrameTaskTimer;
     /* 35 */ u8 mState;
     /* 36 */ u8 mKind;
@@ -35,7 +36,8 @@ public:
     /* 38 */ u8 mCharacterId;
     /* 39 */ u8 mPlayer;
     /* 3a */ u8 mActDrawFrames;
-    /* 3b */ u8 mTexVariant; // T_sphe_NN for kinds 0 / 3 / 15 and 7-10, ab_NN for kinds 1 / 6 only when 1-2; 0 = no swap
+    /* 3b */ u8
+        mTexVariant; // T_sphe_NN for kinds 0 / 3 / 15 and 7-10, ab_NN for kinds 1 / 6 only when 1-2; 0 = no swap
     /* 3c */ u8 mSecondTexVariant; // kind 8 only; 1 = no swap (0 swaps in T_sphe_00)
     /* 3d */ s8 mFadeBrightness;
     /* 3e */ u8 mNextScene;

@@ -16,7 +16,6 @@
 #pragma dont_inline on
 
 extern Adx gCriDrv[4];
-extern int data_0221683c_unused;
 
 extern void func_02043554(Adx *, int, int);
 extern void func_02043558(Adx *, int *, int *);

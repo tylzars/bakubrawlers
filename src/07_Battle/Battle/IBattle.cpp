@@ -5,8 +5,6 @@
 #include "System/TouchManager.hpp"
 #include "System/WirelessManager.hpp"
 
-extern "C" s32 FX_Atan2Idx(s32 y, s32 x);
-
 // Battle message of the communication buffer gSendMessage (the layout used by the battle).
 struct BattleNetMessage {
     /* 00 */ u8 mType;
@@ -17,11 +15,9 @@ struct BattleNetMessage {
     /* 18 */ u8 mUnk_18;
 };
 
-IBattle::IBattle() {
-}
+IBattle::IBattle() {}
 
-IBattle::~IBattle() {
-}
+IBattle::~IBattle() {}
 
 void WriteNetMessage(BattleBase *scene, u16 *a, u16 *b, u16 *c, u8 flag) {
     BattleNetMessage *msg = (BattleNetMessage *) &gSendMessage;
@@ -77,4 +73,3 @@ void ApplyNetMessages(BattleBase *scene) {
     scene->PushSideFromMessages(0, first);
     scene->PushSideFromMessages(1, second);
 }
-

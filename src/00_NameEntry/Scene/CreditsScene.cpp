@@ -12,8 +12,7 @@
 #include "Unknown/UnkFunctions.hpp"
 #include <nitro/mi.h>
 
-CreditsScene::CreditsScene() :
-    SceneBase(2, 0) {
+CreditsScene::CreditsScene() : SceneBase(2, 0) {
     mMessages = NULL;
     mState = 0;
     mTick = 0;
@@ -193,14 +192,14 @@ void CreditsScene::PrintLine(u32 message, u32 row, u32 column, u32 shadow) {
         outHeight = 0;
         TextManager::Get();
         const u8 *text = mMessages->GetText((u16) message);
-        TextManager::Get().Print(text, mMessages->GetLength(message), mBuffers[column], 0x20, 2, &outWidth,
-                                 &outHeight, (u16 *) &pixelWidth, 0, 2, 0x21, 0, 0xffff, 0, 0, 1, 1);
+        TextManager::Get().Print(text, mMessages->GetLength(message), mBuffers[column], 0x20, 2, &outWidth, &outHeight,
+                                 (u16 *) &pixelWidth, 0, 2, 0x21, 0, 0xffff, 0, 0, 1, 1);
         TextManager &tm = TextManager::Get();
         outHeight2 = 0;
         outWidth2 = (0x100 - (u16) pixelWidth) / 2;
         MessageFile *file = mMessages;
         tm.Print(file->GetText((u16) message), file->GetLength((u16) message), mBuffers[column], 0x20, 2, &outWidth2,
-                                 &outHeight2, NULL, 0, 2, 0, 0x10, 0, 0, 0, 1, 1);
+                 &outHeight2, NULL, 0, 2, 0, 0x10, 0, 0, 0, 1, 1);
     }
     QueueUpload(column, UPLOAD_KIND_BG1_CHAR, offset, mBuffers[column], mBufferSize, 0);
 }

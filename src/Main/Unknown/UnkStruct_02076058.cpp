@@ -80,8 +80,7 @@ void ClearText(UnkStruct_02076058 *object);
 extern "C" void DC_FlushRange(void *buffer, u32 size);
 void DrawText(UnkStruct_02076058 *object);
 
-UnkStruct_02076058::UnkStruct_02076058(u8 unk1) :
-    SceneBase(0x3e8, 0) {
+UnkStruct_02076058::UnkStruct_02076058(u8 unk1) : SceneBase(0x3e8, 0) {
     mBakuganNameMessages = NULL;
     mResultMessages = NULL;
     mTextBuffer = NULL;
@@ -115,7 +114,8 @@ UnkStruct_02076058::UnkStruct_02076058(u8 unk1) :
     u8 slot = 0;
     do {
         if (mMode == 0 && gGameData.mBattlePlayers != NULL) {
-            BattleRecord *record = &gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mLocalPlayer]->mRecords[slot];
+            BattleRecord *record =
+                &gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mLocalPlayer]->mRecords[slot];
             mBakuganIds[slot] = record->mBakuganId;
             if (mBakuganIds[slot] == 6) {
                 mBakuganIds[slot] = 5;
@@ -279,7 +279,6 @@ void UnkStruct_02076058::InitDisplay() {
     G2S_BlendNone();
 }
 
-
 void UnkStruct_02076058::LoadGraphics() {
     ChangeDir("/Game/Battle/Bg/");
     LoadAndQueueUpload(1, UPLOAD_KIND_BG_EXT_PLTT, 0, "result_b_bg_00_ncl.bin", 0, 0, 0);
@@ -333,7 +332,9 @@ void UnkStruct_02076058::LoadGraphics() {
                 if (entry != NULL) {
                     int gauge = entry->mGauge;
                     u16 rest = gauge % 300;
-                    mCellAnims[i]->mFrameIndex = (u8) ((float) (rest * (mCellAnims[i]->mFrames[mCellAnims[i]->mAnimIndex].mFrameCount - 1)) / 300.0f);
+                    mCellAnims[i]->mFrameIndex =
+                        (u8) ((float) (rest * (mCellAnims[i]->mFrames[mCellAnims[i]->mAnimIndex].mFrameCount - 1)) /
+                              300.0f);
                 }
                 break;
             }
@@ -449,7 +450,8 @@ void UnkStruct_02076058::Draw() {
         u8 slot = i;
         if (mSaveEntries[i + mSlotOffset] != NULL && mCellAnims[slot] != NULL) {
             mCellAnims[slot]->Update();
-            mCellAnims[slot]->DrawTransformed(1, sResultCellPositions[slot][0], sResultCellPositions[slot][1], 1, 0x800, 0x800, 0);
+            mCellAnims[slot]->DrawTransformed(1, sResultCellPositions[slot][0], sResultCellPositions[slot][1], 1, 0x800,
+                                              0x800, 0);
         }
     }
     for (u32 i = 0; i < 3; i = (u8) (i + 1)) {
@@ -476,7 +478,8 @@ void UnkStruct_02076058::Draw() {
     }
     for (u8 i = 0; i < 3; i++) {
         u8 slot = i + 6;
-        if (mSaveEntries[i + mSlotOffset] != NULL && (s32) mSaveEntries[i + mSlotOffset]->mLevel < 9 && mCellAnims[slot] != NULL) {
+        if (mSaveEntries[i + mSlotOffset] != NULL && (s32) mSaveEntries[i + mSlotOffset]->mLevel < 9 &&
+            mCellAnims[slot] != NULL) {
             mCellAnims[slot]->Draw(1, sResultCellPositions[slot][0], sResultCellPositions[slot][1], 1);
         }
     }
@@ -599,7 +602,8 @@ void UnkStruct_02076058::PrintText() {
             nameY = y;
             nameX = x;
             MessageFile *names = mBakuganNameMessages;
-            text.Print(names->GetText(id), names->GetLength(id), mTextBuffer, 0x18, 0x10, &nameX, &nameY, 0, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+            text.Print(names->GetText(id), names->GetLength(id), mTextBuffer, 0x18, 0x10, &nameX, &nameY, 0, 0, 2, 0x21,
+                       0, 0, 0, 0, 1, 1);
             y += 12;
             TextManager &text2 = TextManager::Get();
             s16 labelX;
@@ -607,11 +611,13 @@ void UnkStruct_02076058::PrintText() {
             labelY = y;
             labelX = x;
             MessageFile *labels = mResultMessages;
-            text2.Print(labels->GetText(5), labels->GetLength(5), mTextBuffer, 0x18, 0x10, &labelX, &labelY, &pixelWidth, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+            text2.Print(labels->GetText(5), labels->GetLength(5), mTextBuffer, 0x18, 0x10, &labelX, &labelY,
+                        &pixelWidth, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
             x += pixelWidth;
             u8 level = mSaveEntries[i + mSlotOffset]->mLevel;
             if (level < 9) {
-                TextManager::Get().PrintNumber(level + 1, 1, 0, mTextBuffer, 0x18, 0x10, &x, &y, 0, 2, 0x21, 0, 0, 1, 1);
+                TextManager::Get().PrintNumber(level + 1, 1, 0, mTextBuffer, 0x18, 0x10, &x, &y, 0, 2, 0x21, 0, 0, 1,
+                                               1);
             } else {
                 TextManager &text3 = TextManager::Get();
                 s16 maxX;
@@ -619,7 +625,8 @@ void UnkStruct_02076058::PrintText() {
                 maxY = y;
                 maxX = x;
                 MessageFile *labels2 = mResultMessages;
-                text3.Print(labels2->GetText(6), labels2->GetLength(6), mTextBuffer, 0x18, 0x10, &maxX, &maxY, 0, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+                text3.Print(labels2->GetText(6), labels2->GetLength(6), mTextBuffer, 0x18, 0x10, &maxX, &maxY, 0, 0, 2,
+                            0x21, 0, 0, 0, 0, 1, 1);
             }
         }
     }

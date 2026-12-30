@@ -45,7 +45,8 @@ public:
     /* b2 */ u8 mMode;
     /* b3 */ u8 mSelection;
     /* b4 */ PAD(0xb4, 0xb5);
-    /* b5 */ u8 mLoadMenuVisible; // draws mMenuWindow for the LoadMenu page; mLoadModeMenuVisible does so for the LoadModeMenu page
+    /* b5 */ u8 mLoadMenuVisible; // draws mMenuWindow for the LoadMenu page; mLoadModeMenuVisible does so for the
+ // LoadModeMenu page
     /* b6 */ u8 mMainScreenVisible;
     /* b7 */ u8 mCellsBVisible; // mCellAnimsB are drawn only while this and mMainScreenVisible are both set
     /* b8 */ u8 mWindowOpen;

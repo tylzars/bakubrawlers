@@ -56,10 +56,9 @@ static const WindowCellRecord sMapMenuCells[5] = {
     {"/Game/2D/union_b/union_b_obj_quit_nce.bin", 0, 0x4000, 12, 2, 1, {0, 1, 1, 0}},
 };
 
-MapScene::MapScene() :
-    SceneBase(1000, 0) {
-    mEvent       = NULL;
-    mMenuWindow        = NULL;
+MapScene::MapScene() : SceneBase(1000, 0) {
+    mEvent = NULL;
+    mMenuWindow = NULL;
     mPanelWindow = NULL;
     mGlyphBuffer = NULL;
     mText[0].mMessages = NULL;
@@ -72,24 +71,24 @@ MapScene::MapScene() :
     mText[1].mGlyphBuffer = NULL;
     mText[1].mTextBufferSize = 0;
     mText[1].mGlyphCount = 0;
-    mState      = 0;
-    mTimer      = 0;
-    mNextScene   = SCENE_MAP;
-    mUnk_68      = 0;
-    mUnk_69      = 0;
-    mScrollPos   = 0;
+    mState = 0;
+    mTimer = 0;
+    mNextScene = SCENE_MAP;
+    mUnk_68 = 0;
+    mUnk_69 = 0;
+    mScrollPos = 0;
     mScrollTarget = 0;
-    mParallax    = 0;
-    mDragging    = 0;
-    mLastTouchX  = 0;
-    mUnk_74      = -1;
-    mSkipDraw      = 0;
-    mPage        = 0;
-    mPanelVisible      = 0;
-    mTextWidth   = 0;
-    mUnk_7c      = 0;
-    mSaveWindowPending      = 0;
-    mPopupBits      = 0;
+    mParallax = 0;
+    mDragging = 0;
+    mLastTouchX = 0;
+    mUnk_74 = -1;
+    mSkipDraw = 0;
+    mPage = 0;
+    mPanelVisible = 0;
+    mTextWidth = 0;
+    mUnk_7c = 0;
+    mSaveWindowPending = 0;
+    mPopupBits = 0;
     MI_CpuClear32(mCellAnims, sizeof(mCellAnims));
     mTab = gGameData.mMapTab;
     gGameData.mLastBattle = 0;
@@ -407,7 +406,7 @@ void MapScene::Init() {
     LoadPanelText();
     mEvent = new ScriptPlayer(SCRIPT_KIND_MAP, 0, 0);
     SetupMap();
-    mGlyphCount  = TextManager::Get().GlyphCount(8);
+    mGlyphCount = TextManager::Get().GlyphCount(8);
     mGlyphBuffer = OS_Alloc((s16) mGlyphCount * (s16) 0xc);
 }
 
@@ -431,7 +430,7 @@ void MapScene::SetupMap() {
             break;
     }
     mScrollTarget = func_ov005_0221b760(mTab) << 4;
-    mScrollPos    = mScrollTarget;
+    mScrollPos = mScrollTarget;
     QueueFrameCallback((FrameCallback) MapScrollCallback, this);
     CreateMenu();
 }
@@ -582,7 +581,7 @@ BOOL MapScene::SetNextSceneFromEvent() {
     if (result != 0) {
         switch (result) {
             case SCRIPT_RESULT_MYROOM:
-                mNextScene            = SCENE_MYROOM;
+                mNextScene = SCENE_MYROOM;
                 gGameData.mMyroomNextScene = SCENE_MAP;
                 break;
             case SCRIPT_RESULT_STORE:
@@ -595,9 +594,9 @@ BOOL MapScene::SetNextSceneFromEvent() {
                 mNextScene = SCENE_TOURNAMENT;
                 break;
             case SCRIPT_RESULT_BATTLE:
-                gGameData.mRules   = 0x11;
+                gGameData.mRules = 0x11;
                 gGameData.mMicEnabled = gSaveData[0].mMicEnabled;
-                mNextScene              = SCENE_BATTLE_PLAYER_LIST;
+                mNextScene = SCENE_BATTLE_PLAYER_LIST;
                 break;
             case SCRIPT_RESULT_MAP:
                 mNextScene = SCENE_MAP;
@@ -606,7 +605,7 @@ BOOL MapScene::SetNextSceneFromEvent() {
                 gGameData.mTutorialNumber = 1;
                 gGameData.mTutorialPart = 0;
                 gGameData.mUnk_82 = 1;
-                mNextScene            = SCENE_TUTORIAL;
+                mNextScene = SCENE_TUTORIAL;
                 break;
             default:
                 mNextScene = SCENE_TITLE;
@@ -622,16 +621,16 @@ BOOL MapScene::func_ov005_0221b2ac() {
         return FALSE;
     }
     mSkipDraw = 1;
-    mTab    = MAP_TAB_PARK;
+    mTab = MAP_TAB_PARK;
     return TRUE;
 }
 
 u8 MapScene::UpdateMenu() {
-    u8 result       = 0;
-    u8 prev         = mMenuWindow->mCursor->mSelection;
+    u8 result = 0;
+    u8 prev = mMenuWindow->mCursor->mSelection;
     mMenuWindow->mEnabled = 1;
-    u8 status       = mMenuWindow->Update(1);
-    u8 sel          = mMenuWindow->mCursor->mSelection;
+    u8 status = mMenuWindow->Update(1);
+    u8 sel = mMenuWindow->mCursor->mSelection;
     if (sel < 4) {
         mTab = sel;
     }
@@ -671,12 +670,12 @@ void MapScene::CreateMenu() {
     mMenuWindow = new SelectWindow(5, sMapMenuItems, -1);
     mMenuWindow->SetCells(5, sMapMenuCells);
     mMenuWindow->mCursor->mSelection = -1;
-    mMenuWindow->mEnabled            = 0;
+    mMenuWindow->mEnabled = 0;
     mMenuWindow->mCursor->mSelection = mTab;
     for (u8 i = 0; i < 4; i++) {
-        u32 state           = i == mTab ? 2 : 0;
+        u32 state = i == mTab ? 2 : 0;
         CellAnimation *cell = mMenuWindow->mCellAnims[i];
-        cell->mAnimIndex       = sMapMenuCells[i].mAnimIndices[state];
+        cell->mAnimIndex = sMapMenuCells[i].mAnimIndices[state];
         cell->ResetAnimation();
     }
     func_ov005_0221b364(mTab, TRUE);
@@ -711,7 +710,7 @@ void MapScene::UpdateDrag() {
         mLastTouchX = cur;
     }
     mScrollPos = (mScrollPos * 15 + mScrollTarget) / 16;
-    mParallax  = (mParallax - 3) % 0x8000;
+    mParallax = (mParallax - 3) % 0x8000;
 }
 
 void MapScrollCallback(MapScene *scene) {
@@ -723,7 +722,7 @@ void MapScrollCallback(MapScene *scene) {
 BOOL MapScene::SetNextSceneFromTab() {
     switch (mTab) {
         case MAP_TAB_MYROOM:
-            mNextScene            = SCENE_MYROOM;
+            mNextScene = SCENE_MYROOM;
             gGameData.mMyroomNextScene = SCENE_MAP;
             break;
         case MAP_TAB_STORE:
@@ -778,8 +777,8 @@ void MapScene::DrawPopup() {
     switch (mTab) {
         case MAP_TAB_MYROOM:
             if (mMyroomPopupVisible) {
-                SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) mPopupTextX, (s16) mPopupTextY, 0,
-                                                             0xa0, 0xf, 0);
+                SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) mPopupTextX, (s16) mPopupTextY,
+                                                      0, 0xa0, 0xf, 0);
                 mCellAnims[4]->Draw(1, 0x80, 0x60, 1);
                 mCellAnims[5]->Draw(1, 0x80, 0x64, 0);
                 mPageVisible = 0;
@@ -787,24 +786,24 @@ void MapScene::DrawPopup() {
             break;
         case MAP_TAB_STORE:
             if (mStorePopupVisible) {
-                SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) mPopupTextX, (s16) mPopupTextY, 0,
-                                                             0xa0, 0xf, 0);
+                SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) mPopupTextX, (s16) mPopupTextY,
+                                                      0, 0xa0, 0xf, 0);
                 mCellAnims[4]->Draw(1, 0x80, 0x60, 1);
                 mPageVisible = 0;
             }
             break;
         case MAP_TAB_PARK:
             if (mParkPopupVisible) {
-                SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) mPopupTextX, (s16) mPopupTextY, 0,
-                                                             0xa0, 0xf, 0);
+                SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) mPopupTextX, (s16) mPopupTextY,
+                                                      0, 0xa0, 0xf, 0);
                 mCellAnims[4]->Draw(1, 0x80, 0x60, 1);
                 mPageVisible = 0;
             }
             break;
         case MAP_TAB_TOURNAMENT:
             if (mTournamentPopupVisible) {
-                SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) mPopupTextX, (s16) mPopupTextY, 0,
-                                                             0xa0, 0xf, 0);
+                SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) mPopupTextX, (s16) mPopupTextY,
+                                                      0, 0xa0, 0xf, 0);
                 mCellAnims[4]->Draw(1, 0x80, 0x60, 1);
                 mPageVisible = 0;
             }
@@ -817,15 +816,14 @@ void MapScene::DrawPopup() {
         return;
     }
     mCellAnims[1]->Update();
-    mCellAnims[1]->Draw(1, (s16) (sMapMenuItems[mUnk_74].mX + 10), (s16) (sMapMenuItems[mUnk_74].mY - 0x18),
-                        0);
+    mCellAnims[1]->Draw(1, (s16) (sMapMenuItems[mUnk_74].mX + 10), (s16) (sMapMenuItems[mUnk_74].mY - 0x18), 0);
 }
 
 void MapScene::DrawMoney() {
-    u8 i         = 0;
-    u32 value    = gSaveData[0].mMoney;
+    u8 i = 0;
+    u32 value = gSaveData[0].mMoney;
     s8 digits[7] = {-1, -1, -1, -1, -1, -1, -1};
-    s8 pos       = 6;
+    s8 pos = 6;
     do {
         digits[pos] = value % 10;
         value /= 10;
@@ -899,21 +897,21 @@ void MapScene::ShowNumbers() {
         TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x20, 0x10, 0x44);
     }
     MessageFile *file = (MessageFile *) LoadFile("/font/mes_town_info.mes", 0, 0, 0, 0, 0);
-    u32 size          = TextManager::Get().BufferSize(0x20, 0x10);
-    void *buffer      = OS_Alloc(size);
+    u32 size = TextManager::Get().BufferSize(0x20, 0x10);
+    void *buffer = OS_Alloc(size);
     MI_CpuClearFast(buffer, size);
     TextManager &text = TextManager::Get();
-    width  = 0;
+    width = 0;
     height = 0;
-    text.Print(file->GetText(15), file->GetLength(15), buffer, 0x18, 0x10, &height, &width, &mPopupTextX, 0, 2,
-               0x44, 0x10, 0, 0, 0, 1, 1);
+    text.Print(file->GetText(15), file->GetLength(15), buffer, 0x18, 0x10, &height, &width, &mPopupTextX, 0, 2, 0x44,
+               0x10, 0, 0, 0, 1, 1);
     if (&mPopupTextY != NULL) {
         mPopupTextY = width;
     }
     mPopupTextX = (256 - mPopupTextX) / 2;
     mPopupTextY = 0x20;
     mPopupTextY = (0x6c - mPopupTextY) / 2 + 0x1e;
-    y       = 0x20;
+    y = 0x20;
     if (data_020d48f0.mPrevRank >= 100) {
         x = 0x58 - mPopupTextX;
     } else if (data_020d48f0.mPrevRank >= 10) {
@@ -921,7 +919,8 @@ void MapScene::ShowNumbers() {
     } else {
         x = 0x60 - mPopupTextX;
     }
-    TextManager::Get().PrintNumber(data_020d48f0.mPrevRank, 0, 0, buffer, 0x18, 0x10, &x, &y, 0, 2, 0x44, 0x10, 0, 1, 1);
+    TextManager::Get().PrintNumber(data_020d48f0.mPrevRank, 0, 0, buffer, 0x18, 0x10, &x, &y, 0, 2, 0x44, 0x10, 0, 1,
+                                   1);
     if (data_020d48f0.mRank >= 100) {
         x2 = 0x90 - mPopupTextX;
     } else if (data_020d48f0.mRank >= 10) {
@@ -945,14 +944,14 @@ void MapScene::ShowText(u16 index, s32 unk2) {
         mGlyphCount = TextManager::Get().GlyphCount(cols, 0x10, 0x44);
         TextManager::Get().Init(mGlyphBuffer, 1, 0, cols, 0x10, 0x44);
     }
-    file   = (MessageFile *) LoadFile("/font/mes_town_info.mes", 0, 0, 0, 0, 0);
-    size   = TextManager::Get().BufferSize(cols, 0x10);
+    file = (MessageFile *) LoadFile("/font/mes_town_info.mes", 0, 0, 0, 0, 0);
+    size = TextManager::Get().BufferSize(cols, 0x10);
     buffer = OS_Alloc(size);
     MI_CpuClearFast(buffer, size);
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width  = 0;
+    width = 0;
     height = 0;
     text.Print(file->GetText(index), file->GetLength(index), buffer, cols, 0x10, &height, &width, &mPopupTextX, 0, 2,
                0x44, 0x10, 0, 0, 0, 1, 1);
@@ -1000,36 +999,36 @@ void MapScene::CreatePanelWindow() {
     mPanelWindow->SetCells(4, sMapPanelWindowCells);
     mPanelWindow->mCursor->mSelection = -1;
     mPanelWindow->mCursor->mSelection = 1;
-    mPanelWindow->mEnabled            = 0;
-    mPanelVisible                           = 1;
+    mPanelWindow->mEnabled = 0;
+    mPanelVisible = 1;
 }
 
 void MapScene::LoadPanelText() {
     if (mText[0].mMessages == NULL) {
         ChangeDir("/");
-        mText[0].mMessages       = (MessageFile *) LoadFile("font/mes_town_info.mes", 0, 0, 0, 0, 0);
+        mText[0].mMessages = (MessageFile *) LoadFile("font/mes_town_info.mes", 0, 0, 0, 0, 0);
         mText[0].mTextBufferSize = TextManager::Get().BufferSize(0x18, 4);
-        mText[0].mTextBuffer     = OS_Alloc(mText[0].mTextBufferSize);
+        mText[0].mTextBuffer = OS_Alloc(mText[0].mTextBufferSize);
         MI_CpuClear16(mText[0].mTextBuffer, mText[0].mTextBufferSize);
-        mText[0].mGlyphCount  = TextManager::Get().GlyphCount(0x18);
+        mText[0].mGlyphCount = TextManager::Get().GlyphCount(0x18);
         mText[0].mGlyphBuffer = OS_Alloc((s16) mText[0].mGlyphCount * (s16) 12);
         TextManager::Get().Init(mText[0].mGlyphBuffer, 1, 0, 0x18, 4, 0x11);
     }
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width             = 0;
-    height            = 0;
+    width = 0;
+    height = 0;
     MessageFile *file = mText[0].mMessages;
-    text.Print(file->GetText(16), file->GetLength(16), mText[0].mTextBuffer, 0x18, 4, &height, &width, 0, 0,
-               2, 0x11, 0xe, 0, 0, 1, 1, 1);
-    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0xc000, mText[0].mTextBuffer, mText[0].mTextBufferSize, 0);
+    text.Print(file->GetText(16), file->GetLength(16), mText[0].mTextBuffer, 0x18, 4, &height, &width, 0, 0, 2, 0x11,
+               0xe, 0, 0, 1, 1, 1);
+    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0xc000, mText[0].mTextBuffer,
+                mText[0].mTextBufferSize, 0);
     TextManager::Get().SetColor(1, 0, 0xf);
 }
 
 void MapScene::DrawPanelText() {
-    SpriteManager::Get().Screen(1).AddOam(mText[0].mGlyphBuffer, mText[0].mGlyphCount, 0x20, 0x38, 0, 0x180, 0xf,
-                                                 0);
+    SpriteManager::Get().Screen(1).AddOam(mText[0].mGlyphBuffer, mText[0].mGlyphCount, 0x20, 0x38, 0, 0x180, 0xf, 0);
 }
 
 void MapScene::LoadPanelText2(int index) {
@@ -1050,33 +1049,34 @@ void MapScene::LoadPanelText2(int index) {
     }
     MI_CpuClear16(mText[1].mTextBuffer, mText[1].mTextBufferSize);
     TextManager::Get().mUse4bppFont = 1;
-    TextManager &text          = TextManager::Get();
+    TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width             = 0;
-    height            = 0;
+    width = 0;
+    height = 0;
     MessageFile *file = (MessageFile *) mText[1].mMessages;
-    text.Print(file->GetText(id), file->GetLength(id), mText[1].mTextBuffer, 0x20, 4, &height, &width,
-               &mTextWidth, 0, 2, 0x21, 0xe, 0, 0, 0, 1, 1);
+    text.Print(file->GetText(id), file->GetLength(id), mText[1].mTextBuffer, 0x20, 4, &height, &width, &mTextWidth, 0,
+               2, 0x21, 0xe, 0, 0, 0, 1, 1);
     TextManager::Get().mUse4bppFont = 0;
-    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0xd000, mText[1].mTextBuffer, mText[1].mTextBufferSize, 0);
+    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0xd000, mText[1].mTextBuffer,
+                mText[1].mTextBufferSize, 0);
 }
 
 void MapScene::DrawPanelText2(s16 x) {
-    u8 type   = mPage;
+    u8 type = mPage;
     u32 width = mTextWidth;
-    s16 left  = x - (width >> 1);
+    s16 left = x - (width >> 1);
     int right = sMapPagePos[type].mX + (width >> 1);
     if (right > 0x1fc) {
         left = left - (right - 0x1fc);
     }
     SpriteManager::Get().Screen(1).AddOam(mText[1].mGlyphBuffer, mText[1].mGlyphCount, left,
-                                                 (s16) (sMapPagePos[mPage].mY - 0x28), 2, 0x1a0, 0xf, 0);
+                                          (s16) (sMapPagePos[mPage].mY - 0x28), 2, 0x1a0, 0xf, 0);
 }
 
 u32 MapScene::UpdatePanelWindow() {
     mPanelWindow->mEnabled = 1;
-    u32 result             = 0;
+    u32 result = 0;
     if (mPanelWindow->Update(TRUE) == 1) {
         result = mPanelWindow->mCursor->mSelection == 0 ? 1 : 2;
     }

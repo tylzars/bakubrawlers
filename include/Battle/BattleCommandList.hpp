@@ -135,7 +135,7 @@ void SetInitialEntryFields(u32 index, u32 unk2);
 void CloseCommandList(BattleCommandList *list); // asks the list to end (mCloseRequested)
 void SetCommandListBakuganHidden(BattleCommandList *list, u32 a);
 void func_02058248(BattleCommandList *list, u8 b);
-// Also sets mPlayer = c % 4 (-1, with mUnk_16 cleared, when c < 0) and clears mHideBakuganRequested (and mBakuganHidden in state 1 or
-// when the ids are unchanged).
+// Also sets mPlayer = c % 4 (-1, with mUnk_16 cleared, when c < 0) and clears mHideBakuganRequested (and mBakuganHidden
+// in state 1 or when the ids are unchanged).
 void SetCommandListBakugan(BattleCommandList *list, u8 a, u8 b, s32 c);
 void CreateCommandListWindow(BattleCommandList *list, u32 a, u32 b, s16 c, s16 d, s16 e, s16 f, u32 g);

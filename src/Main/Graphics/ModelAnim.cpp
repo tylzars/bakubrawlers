@@ -23,7 +23,7 @@ void ModelAnim::Init() {
         mAnimFiles[i] = NULL;
         mAnimObjs[i] = NULL;
         mAnimObjHandles[i] = NULL;
-        mSet    = 0;
+        mSet = 0;
     }
     mPaused = 0;
     mLoop = 1;
@@ -50,23 +50,23 @@ void ModelAnim::InitChannel(u32 channel, ModelAnimFile *anim, u8 *table) {
         return;
     }
     mAnimFiles[channel] = anim;
-    u8 count         = 0;
+    u8 count = 0;
     switch (channel) {
-    case 0:
-        count = func_02033810(anim->mFile)->mCount;
-        break;
-    case 1:
-        count = func_020336a0(anim->mFile)->mCount;
-        break;
-    case 2:
-        count = func_020337f4(anim->mFile)->mCount;
-        break;
-    case 3:
-        count = func_020337bc(anim->mFile)->mCount;
-        break;
-    case 4:
-        count = func_020337d8(anim->mFile)->mCount;
-        break;
+        case 0:
+            count = func_02033810(anim->mFile)->mCount;
+            break;
+        case 1:
+            count = func_020336a0(anim->mFile)->mCount;
+            break;
+        case 2:
+            count = func_020337f4(anim->mFile)->mCount;
+            break;
+        case 3:
+            count = func_020337bc(anim->mFile)->mCount;
+            break;
+        case 4:
+            count = func_020337d8(anim->mFile)->mCount;
+            break;
     }
     if (count == 0) {
         return;
@@ -90,14 +90,14 @@ void ModelAnim::ResetFrames() {
         }
         obj->mFrame = 0;
         switch (channel) {
-        case 0:
-            func_020299ec();
-            break;
-        case 2:
-            for (u8 i = 0; i < ((u8 *) mNitroModel->mResModel)[0x18]; i++) {
-                func_02031518(obj, i);
-            }
-            break;
+            case 0:
+                func_020299ec();
+                break;
+            case 2:
+                for (u8 i = 0; i < ((u8 *) mNitroModel->mResModel)[0x18]; i++) {
+                    func_02031518(obj, i);
+                }
+                break;
         }
     }
 }
@@ -170,7 +170,7 @@ void ModelAnim::FreeAnimObjs() {
         }
         mAnimObjs[i] = NULL;
         mAnimObjHandles[i] = NULL;
-        mSet    = 0;
+        mSet = 0;
     }
 }
 
@@ -220,8 +220,8 @@ void ModelAnim::SelectSet(u32 set) {
         if (mAnimObjHandles[channel] != NULL && mAnimObjHandles[channel][set] != 0) {
             u8 index = mAnimObjHandles[channel][set] - 1;
             if (mAnimObjs[channel][index] == NULL) {
-                mAnimObjs[channel][index] =
-                    (NNSG3dAnmObj *) mAnimData->mAnims[channel]->CreateAnimObj(index, mNitroModel, mNitroModel->mTexture);
+                mAnimObjs[channel][index] = (NNSG3dAnmObj *) mAnimData->mAnims[channel]->CreateAnimObj(
+                    index, mNitroModel, mNitroModel->mTexture);
             }
         }
     }

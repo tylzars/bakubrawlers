@@ -54,9 +54,9 @@ MessageScreen::MessageScreen(u32 unk1) {
     s16 width;
     s16 height;
     height = 0x40;
-    width  = 0x20;
-    text.Print(file->GetText(index), file->GetLength(index), glyphs, 0x20, 0x18, &width, &height, NULL, 1, 2, 0, 0x10, 0,
-               0, 0, 1, 1);
+    width = 0x20;
+    text.Print(file->GetText(index), file->GetLength(index), glyphs, 0x20, 0x18, &width, &height, NULL, 1, 2, 0, 0x10,
+               0, 0, 0, 1, 1);
     OS_Free(file);
     TextManager::Get().FillScrChars(1, (u16 *) map, 0, 0, 0x20, 0x18, 0x20);
     GXS_LoadBG0Char(glyphs, 0, 0xc000);
@@ -72,6 +72,4 @@ MessageScreen::MessageScreen(u32 unk1) {
     }
 }
 
-MessageScreen::~MessageScreen() {
-}
-
+MessageScreen::~MessageScreen() {}

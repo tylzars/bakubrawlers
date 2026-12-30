@@ -6,8 +6,8 @@
 struct Player;
 
 // Movie player object (0x114 bytes, ctor 0203c18c, dtor 0203c1b8): wraps the Mobiclip decoder. Update writes blocks
-// from MobiclipReadAudioBlock into the ring mBuffer (and mBuffer2), which StartSound hands to func_02008160, with CountTick as
-// func_02008098's callback; DrawFrame passes GetVideoTarget() to MobiclipConvertFrame.
+// from MobiclipReadAudioBlock into the ring mBuffer (and mBuffer2), which StartSound hands to func_02008160, with
+// CountTick as func_02008098's callback; DrawFrame passes GetVideoTarget() to MobiclipConvertFrame.
 class MoviePlayer {
 public:
     /* 00 */ volatile s64 mTickCount; // CountTick calls since Open or the last reset
@@ -31,7 +31,8 @@ public:
     /* fc */ u32 mBlockLength; // in u16 elements (MobiclipGetAudioBlockLength: 0, 0x80 or 0x100)
     /* 100 */ u16 *mBuffer;
     /* 104 */ u16 *mBuffer2;
-    /* 108 */ u8 mUseBuffer2; // always 1 in this build (MovieScene passes c = 1); Update steps the audio channel loop by mUseBuffer2 + 1
+    /* 108 */ u8 mUseBuffer2; // always 1 in this build (MovieScene passes c = 1); Update steps the audio channel loop
+ // by mUseBuffer2 + 1
     /* 109 */ u8 mSoundStarted;
     /* 10a */ u8 mLastFrameSkipped;
     /* 10b */ u8 mSeekedToEnd;
@@ -54,8 +55,8 @@ public:
     void DrawFrame();
     void Open(void *a, void *b, u8 c, u32 d); // d: only the low byte is used
     void Close();
-    // Sets mFrameIndex = mFrameCount (and mSeekedToEnd, which nothing reads), so Update returns TRUE on its next frame; the
-    // decoder is not moved.
+    // Sets mFrameIndex = mFrameCount (and mSeekedToEnd, which nothing reads), so Update returns TRUE on its next frame;
+    // the decoder is not moved.
     void SeekToEnd();
     BOOL Update();
 };

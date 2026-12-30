@@ -19,7 +19,6 @@ char data_02217904[300];
 CriDevHandle data_022178b4[10];
 CriDevEntry data_022176b4[32];
 extern int data_022176a8[3];
-extern int data_0209e388;
 
 extern int func_02015a50(const char *);
 extern void *CopyBytes(void *, const void *, int);

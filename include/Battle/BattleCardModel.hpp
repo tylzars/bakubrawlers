@@ -13,9 +13,9 @@ class BattleRealBaku;
 class ModelLightGroup;
 
 // How BattleCardModel::UpdateEffects places a part's effect (BattleCardModelPart::mKind).
-#define CARD_MODEL_PART_KIND_POS         0 // at mPos
-#define CARD_MODEL_PART_KIND_BONE        1 // mPos taken through the matrix of the bone mName (mBones)
-#define CARD_MODEL_PART_KIND_ROT         2 // matrix from mRot and mPos
+#define CARD_MODEL_PART_KIND_POS 0 // at mPos
+#define CARD_MODEL_PART_KIND_BONE 1 // mPos taken through the matrix of the bone mName (mBones)
+#define CARD_MODEL_PART_KIND_ROT 2 // matrix from mRot and mPos
 #define CARD_MODEL_PART_KIND_BONE_TARGET 3 // as BONE, then rotated toward mTarget
 
 // One effect or bone attachment of a card model (0x28 bytes, tables at 0227f050 and following).
@@ -57,7 +57,8 @@ public:
     /* 18 */ void *mCamFile; // camera animation file
     /* 1c */ BattleCardModelEntry *mEntry;
     /* 20 */ BattleCardModelPart *mParts;
-    /* 24 */ u32 mCurrentCamKey; // key in use: advanced after each use, back to mEntry->mCamKeys at {-1, -1}; 0 = stopped
+    /* 24 */ u32
+        mCurrentCamKey; // key in use: advanced after each use, back to mEntry->mCamKeys at {-1, -1}; 0 = stopped
     /* 28 */ ModelLightGroup *mLights;
     /* 2c */ VecFx32 mPos[5];
     /* 68 */ void *mTextBuffer;
@@ -102,4 +103,5 @@ public:
     }
 };
 
-void CloseCardModel(BattleCardModel *model); // nothing once mState >= 3; else state 3 and sFade[0] = FADE_MODE_DOWN; frees nothing
+void CloseCardModel(
+    BattleCardModel *model); // nothing once mState >= 3; else state 3 and sFade[0] = FADE_MODE_DOWN; frees nothing

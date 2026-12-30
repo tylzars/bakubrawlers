@@ -18,7 +18,8 @@ public:
     /* 28 */ u32 mTextBufferSizes[2];
     /* 30 */ u8 mState; // state
     /* 31 */ u8 mUnk_31;
-    /* 32 */ u8 mSlideTimer; // 12 when the slide-in starts, -1 per Update in state 3; the box is drawn t * t / 8 pixels higher
+    /* 32 */ u8
+        mSlideTimer; // 12 when the slide-in starts, -1 per Update in state 3; the box is drawn t * t / 8 pixels higher
     /* 33 */ PAD(0x33, 0x34);
     /* 34 */ s16 mMessageIndex;
     /* 36 */ u8 mUnk_36;
@@ -39,8 +40,10 @@ public:
     /* 42 */ s16 mCharacterId;
     // set when a message index >= 0 is set (:235), cleared for -1 (:232) and when its last page is done (:121)
     /* 44 */ u8 mHasMessage;
-    /* 45 */ u8 mLastPageDone; // set by NextPage on the last page; Update then (with mKeepLastPage == 0) clears mHasMessage, state 2
-    /* 46 */ u8 mCell1Visible; // draw gate of mCellAnims[1]; it is also hidden while mTextOnly is set and on blink frames
+    /* 45 */ u8 mLastPageDone; // set by NextPage on the last page; Update then (with mKeepLastPage == 0) clears
+                               // mHasMessage, state 2
+    /* 46 */ u8
+        mCell1Visible; // draw gate of mCellAnims[1]; it is also hidden while mTextOnly is set and on blink frames
     /* 47 */ u8 mCloseRequested;
     /* 48 */ u8 mBlink;
     /* 49 */ u8 mBlinkHidden;

@@ -8,7 +8,6 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-
 extern "C" void GX_LoadOAM(const void *src, u32 offset, u32 size);
 
 extern "C" void GXS_LoadOAM(const void *src, u32 offset, u32 size);
@@ -75,7 +74,7 @@ static inline void GXS_SetOBJVRamModeBmp(GXOBJVRamModeBmp mode) {
 }
 void SpriteScreen::SetObjVramMode(s32 mode) {
     static u16 sCharSizes[9] = {0x20, 0x20, 0x40, 0x80, 0x100, 0x80, 0x100, 0x80, 0x100};
-    static u32 sObjVramModeBits[9]  = {0x0, 0x10, 0x100010, 0x200010, 0x300010, 0x40, 0x400040, 0x0, 0x20};
+    static u32 sObjVramModeBits[9] = {0x0, 0x10, 0x100010, 0x200010, 0x300010, 0x40, 0x400040, 0x0, 0x20};
     mObjVramMode = mode;
     mCharSize = sCharSizes[mode];
     if (mode < 5) {
@@ -99,14 +98,11 @@ u32 SpriteScreen::GetCharBase(u32 offset) {
         result = result / mCharSize;
     } else {
         u32 size = mCharSize;
-        u32 rem  = result % (size * 2);
-        result   = (result / (size * 8)) * 32 + rem / 16;
+        u32 rem = result % (size * 2);
+        result = (result / (size * 8)) * 32 + rem / 16;
     }
     return result;
 }
-
-
-
 
 void SpriteScreen::ResetOam() {
     MIi_CpuClear16(0xc0, this, 0x400);
@@ -130,7 +126,7 @@ void SpriteScreen::AddOam(void *buffer, u8 count, s16 unk3, s16 unk4, u32 unk5, 
     u16 tileBase = *(u16 *) &unk6;
     s16 offsetY = unk4;
     u8 priority = *(u8 *) &unk5;
-    for (; ; ) {
+    for (;;) {
         if (mOamCount >= 0x80) {
             return;
         }
@@ -157,42 +153,42 @@ void SpriteScreen::AddOam(void *buffer, u8 count, s16 unk3, s16 unk4, u32 unk5, 
             s16 base = source->mY + offsetY;
             s32 height;
             switch (shape) {
-            case 0:
-                height = 0x8000;
-                break;
-            case 0x40000000:
-                height = 0x10000;
-                break;
-            case (s32) 0x80000000:
-                height = 0x20000;
-                break;
-            case (s32) 0xC0000000:
-                height = 0x40000;
-                break;
-            case 0x4000:
-                height = 0x8000;
-                break;
-            case 0x40004000:
-                height = 0x8000;
-                break;
-            case (s32) 0x80004000:
-                height = 0x10000;
-                break;
-            case (s32) 0xC0004000:
-                height = 0x20000;
-                break;
-            case 0x8000:
-                height = 0x10000;
-                break;
-            case 0x40008000:
-                height = 0x20000;
-                break;
-            case (s32) 0x80008000:
-                height = 0x20000;
-                break;
-            case (s32) 0xC0008000:
-                height = 0x40000;
-                break;
+                case 0:
+                    height = 0x8000;
+                    break;
+                case 0x40000000:
+                    height = 0x10000;
+                    break;
+                case (s32) 0x80000000:
+                    height = 0x20000;
+                    break;
+                case (s32) 0xC0000000:
+                    height = 0x40000;
+                    break;
+                case 0x4000:
+                    height = 0x8000;
+                    break;
+                case 0x40004000:
+                    height = 0x8000;
+                    break;
+                case (s32) 0x80004000:
+                    height = 0x10000;
+                    break;
+                case (s32) 0xC0004000:
+                    height = 0x20000;
+                    break;
+                case 0x8000:
+                    height = 0x10000;
+                    break;
+                case 0x40008000:
+                    height = 0x20000;
+                    break;
+                case (s32) 0x80008000:
+                    height = 0x20000;
+                    break;
+                case (s32) 0xC0008000:
+                    height = 0x40000;
+                    break;
             }
             s16 adjust = (float) FX_Div(height - FX_Mul(height, transform->mScaleY), 0x2000) / 4096.0f;
             if (source->mY >= 0) {
@@ -215,10 +211,12 @@ void SpriteScreen::AddOam(void *buffer, u8 count, s16 unk3, s16 unk4, u32 unk5, 
             u32 value;
             if (flip == 0x100 || flip == 0x300) {
                 if (mode == 3) {
-                    value = (px & 0xff) | (matrix << 25) | (mode << 10) | (mosaic << 12) | shape | ((py & 0x1ff) << 16) | flip;
+                    value = (px & 0xff) | (matrix << 25) | (mode << 10) | (mosaic << 12) | shape |
+                            ((py & 0x1ff) << 16) | flip;
                     entry->mAttr01 = value;
                 } else {
-                    value = (matrix << 25) | (colorBit << 13) | (px & 0xff) | (mode << 10) | (mosaic << 12) | shape | ((py & 0x1ff) << 16) | flip;
+                    value = (matrix << 25) | (colorBit << 13) | (px & 0xff) | (mode << 10) | (mosaic << 12) | shape |
+                            ((py & 0x1ff) << 16) | flip;
                     entry->mAttr01 = value;
                 }
             } else {
@@ -226,7 +224,8 @@ void SpriteScreen::AddOam(void *buffer, u8 count, s16 unk3, s16 unk4, u32 unk5, 
                     value = (px & 0xff) | (mode << 10) | (mosaic << 12) | shape | ((py & 0x1ff) << 16) | flip;
                     entry->mAttr01 = value;
                 } else {
-                    value = (px & 0xff) | (colorBit << 13) | (mode << 10) | (mosaic << 12) | shape | ((py & 0x1ff) << 16) | flip;
+                    value = (px & 0xff) | (colorBit << 13) | (mode << 10) | (mosaic << 12) | shape |
+                            ((py & 0x1ff) << 16) | flip;
                     entry->mAttr01 = value;
                 }
             }
@@ -268,65 +267,60 @@ void ComputeTransformMatrix(MtxFx22 *out, SpriteTransform *transform) {
     MTX_Concat22(&scale, &rotation, out);
 }
 
-
-
-
-
-
 void ApplySpriteTransform(s32 *x, s32 *y, s32 shape, SpriteTransform *transform) {
     fx32 cx = *x << 12;
     fx32 cy = *y << 12;
     fx32 width;
     fx32 height;
     switch (shape) {
-    case 0:
-        width = 0x4000;
-        height = 0x4000;
-        break;
-    case 0x4000:
-        width = 0x8000;
-        height = 0x4000;
-        break;
-    case 0x8000:
-        width = 0x4000;
-        height = 0x8000;
-        break;
-    case 0x40000000:
-        width = 0x8000;
-        height = 0x8000;
-        break;
-    case (s32) 0x80008000:
-        width = 0x8000;
-        height = 0x10000;
-        break;
-    case 0x40004000:
-        width = 0x10000;
-        height = 0x4000;
-        break;
-    case 0x40008000:
-        width = 0x4000;
-        height = 0x10000;
-        break;
-    case (s32) 0x80000000:
-        width = 0x10000;
-        height = 0x10000;
-        break;
-    case (s32) 0x80004000:
-        width = 0x10000;
-        height = 0x8000;
-        break;
-    case (s32) 0xC0000000:
-        width = 0x20000;
-        height = 0x20000;
-        break;
-    case (s32) 0xC0004000:
-        width = 0x20000;
-        height = 0x10000;
-        break;
-    case (s32) 0xC0008000:
-        width = 0x10000;
-        height = 0x20000;
-        break;
+        case 0:
+            width = 0x4000;
+            height = 0x4000;
+            break;
+        case 0x4000:
+            width = 0x8000;
+            height = 0x4000;
+            break;
+        case 0x8000:
+            width = 0x4000;
+            height = 0x8000;
+            break;
+        case 0x40000000:
+            width = 0x8000;
+            height = 0x8000;
+            break;
+        case (s32) 0x80008000:
+            width = 0x8000;
+            height = 0x10000;
+            break;
+        case 0x40004000:
+            width = 0x10000;
+            height = 0x4000;
+            break;
+        case 0x40008000:
+            width = 0x4000;
+            height = 0x10000;
+            break;
+        case (s32) 0x80000000:
+            width = 0x10000;
+            height = 0x10000;
+            break;
+        case (s32) 0x80004000:
+            width = 0x10000;
+            height = 0x8000;
+            break;
+        case (s32) 0xC0000000:
+            width = 0x20000;
+            height = 0x20000;
+            break;
+        case (s32) 0xC0004000:
+            width = 0x20000;
+            height = 0x10000;
+            break;
+        case (s32) 0xC0008000:
+            width = 0x10000;
+            height = 0x20000;
+            break;
     }
     *x = cx >> 12;
     *y = cy >> 12;
@@ -344,8 +338,8 @@ void ApplySpriteTransform(s32 *x, s32 *y, s32 shape, SpriteTransform *transform)
 }
 
 SpriteTransform::SpriteTransform(s32 scaleX, s32 scaleY, u16 rotation) {
-    mScaleX   = scaleX;
-    mScaleY   = scaleY;
+    mScaleX = scaleX;
+    mScaleY = scaleY;
     mRotation = rotation;
 }
 
@@ -358,7 +352,6 @@ u32 SpriteScreen::LoadCharacters(const char *path, u32 offset, u32 unk3) {
     return QueueUpload(mBgIndex, UPLOAD_KIND_OBJ, offset, data, size, 1);
 }
 
-
 u32 SpriteScreen::LoadPalette(const char *path, u32 offset, u32 unk3) {
     u32 size;
     void *data = LoadFile(path, 0, 0, 0, &size, 0);
@@ -368,13 +361,7 @@ u32 SpriteScreen::LoadPalette(const char *path, u32 offset, u32 unk3) {
     return QueueUpload(mBgIndex, UPLOAD_KIND_OBJ_PLTT, offset, data, size, 1);
 }
 
-
-
-
-
-
 extern "C" fx32 FX_Div(fx32 num, fx32 den);
-float _fdiv(float a, float b);
 
 void SpriteScreen::LoadExtPalette(const char *path, u32 unk2, u32 unk3) {
     u32 size;
@@ -384,8 +371,6 @@ void SpriteScreen::LoadExtPalette(const char *path, u32 unk2, u32 unk3) {
     }
     QueueUpload(mBgIndex, UPLOAD_KIND_OBJ_EXT_PLTT, unk2, data, size, 1);
 }
-
-
 
 void *SpriteScreen::DownsampleCharacters(u8 *data) {
     u8 *buffer = (u8 *) OS_Alloc(0x1000);

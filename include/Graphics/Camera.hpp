@@ -60,7 +60,7 @@ public:
     }
     void SetClip(fx32 nearPlane, fx32 farPlane) {
         mNear = nearPlane;
-        mFar  = farPlane;
+        mFar = farPlane;
     }
 };
 

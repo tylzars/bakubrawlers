@@ -10,13 +10,12 @@
 #include <nitro/gx.h>
 #include <stdio.h>
 
-ConfrontBg04::ConfrontBg04()
-    : BattleBase() {
+ConfrontBg04::ConfrontBg04() : BattleBase() {
     mSpeedSum = 0;
-    mAngle  = 0;
-    mSpeed  = 0;
-    mData   = 0;
-    mBlend  = new BattleBlend(1, 7, 0x2f);
+    mAngle = 0;
+    mSpeed = 0;
+    mData = 0;
+    mBlend = new BattleBlend(1, 7, 0x2f);
 }
 
 ConfrontBg04::~ConfrontBg04() {
@@ -145,17 +144,16 @@ u8 ConfrontBg04::UpdateTouch(int a) {
     return result;
 }
 
-void ConfrontBg04::vfunc_44(int index, u16 count) {
-}
+void ConfrontBg04::vfunc_44(int index, u16 count) {}
 
 void ConfrontBg04Rotate(ConfrontBg04 *scene) {
     MtxFx22 mtx;
     u16 speed = scene->mSpeed;
     scene->mAngle += speed;
     s32 idx = scene->mAngle >> 4;
-    s32 s   = FX_SinCosTable_[idx * 2];
+    s32 s = FX_SinCosTable_[idx * 2];
     MTX_Identity22_(&mtx);
-    s32 c    = FX_SinCosTable_[idx * 2 + 1];
+    s32 c = FX_SinCosTable_[idx * 2 + 1];
     mtx._[2] = -s;
     mtx._[1] = s;
     mtx._[0] = c;
@@ -180,8 +178,7 @@ void ConfrontBg04::SlowDown() {
     }
 }
 
-void ConfrontBg04::UpdateEmblems() {
-}
+void ConfrontBg04::UpdateEmblems() {}
 
 BOOL ConfrontBg04::func_ov007_0221bd84() {
     return FALSE;

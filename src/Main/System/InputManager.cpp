@@ -7,7 +7,7 @@
 
 void InputManager::Init() {
     MI_CpuClear16(this, sizeof(InputManager));
-    mRepeatDelay    = 30;
+    mRepeatDelay = 30;
     mRepeatInterval = 5;
 }
 
@@ -16,9 +16,9 @@ void InputManager::Update(BOOL enabled) {
     if (enabled == 0) {
         keys = 0;
     }
-    mPressed     = keys & (keys ^ mKeys);
+    mPressed = keys & (keys ^ mKeys);
     mReleased = ~keys & (keys ^ mKeys);
-    mKeys     = keys;
+    mKeys = keys;
 
     u16 i = INPUT_KEY_COUNT;
     do {
@@ -29,13 +29,13 @@ void InputManager::Update(BOOL enabled) {
             }
         }
         if (mReleased & (1 << i)) {
-            mHoldCount[i]   = 0;
+            mHoldCount[i] = 0;
             mRepeatCount[i] = 0;
         }
     } while (i > 0);
 
     mTrigger = 0;
-    i        = INPUT_KEY_COUNT;
+    i = INPUT_KEY_COUNT;
     do {
         i--;
         if (mHoldCount[i] > mRepeatDelay) {

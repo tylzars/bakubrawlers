@@ -21,7 +21,6 @@ struct UploadEntry {
     /* 0d */ u8 mFree;
 };
 
-
 // VRAM/BG upload helpers (GX/G2 region of main).
 extern "C" void GX_LoadOBJPltt(void *data, u32 offset, u32 size);
 extern "C" void GX_LoadOBJ(void *data, u32 offset, u32 size);
@@ -64,16 +63,17 @@ extern "C" void GX_BeginLoadTexPltt();
 extern "C" void GX_BeginLoadSubOBJExtPltt();
 extern "C" void GX_BeginLoadSubBGExtPltt();
 
-BankFunc gEndLoadFuncs[8]  = {GX_EndLoadOBJExtPltt, GX_EndLoadBGExtPltt, GX_EndLoadTex, GX_EndLoadTexPltt,
-                              GX_EndLoadSubOBJExtPltt, GX_EndLoadSubBGExtPltt, GX_EndLoadTex, GX_EndLoadTexPltt};
-BankFunc gBeginLoadFuncs[8]  = {GX_BeginLoadOBJExtPltt, GX_BeginLoadBGExtPltt, GX_BeginLoadTex, GX_BeginLoadTexPltt,
-                              GX_BeginLoadSubOBJExtPltt, GX_BeginLoadSubBGExtPltt, GX_BeginLoadTex, GX_BeginLoadTexPltt};
+BankFunc gEndLoadFuncs[8] = {GX_EndLoadOBJExtPltt,    GX_EndLoadBGExtPltt,    GX_EndLoadTex, GX_EndLoadTexPltt,
+                             GX_EndLoadSubOBJExtPltt, GX_EndLoadSubBGExtPltt, GX_EndLoadTex, GX_EndLoadTexPltt};
+BankFunc gBeginLoadFuncs[8] = {GX_BeginLoadOBJExtPltt, GX_BeginLoadBGExtPltt,     GX_BeginLoadTex,
+                               GX_BeginLoadTexPltt,    GX_BeginLoadSubOBJExtPltt, GX_BeginLoadSubBGExtPltt,
+                               GX_BeginLoadTex,        GX_BeginLoadTexPltt};
 UploadFunc gUploadFuncs[30] = {
-    GX_LoadOBJExtPltt, GX_LoadBGExtPltt, GX_LoadTex, GX_LoadTexPltt, GX_LoadOBJ, GX_LoadOBJPltt, GX_LoadBGPltt,
-    GX_LoadBG0Scr, GX_LoadBG1Scr, GX_LoadBG2Scr, GX_LoadBG3Scr, GX_LoadBG0Char, GX_LoadBG1Char, GX_LoadBG2Char,
-    GX_LoadBG3Char, GX_LoadSubOBJExtPltt, GX_LoadSubBGExtPltt, GX_LoadTex, GX_LoadTexPltt, GXS_LoadOBJ, GXS_LoadOBJPltt,
-    GXS_LoadBGPltt, GXS_LoadBG0Scr, GXS_LoadBG1Scr, GXS_LoadBG2Scr, GXS_LoadBG3Scr, GXS_LoadBG0Char, GXS_LoadBG1Char,
-    GXS_LoadBG2Char, GXS_LoadBG3Char};
+    GX_LoadOBJExtPltt, GX_LoadBGExtPltt, GX_LoadTex,      GX_LoadTexPltt,       GX_LoadOBJ,          GX_LoadOBJPltt,
+    GX_LoadBGPltt,     GX_LoadBG0Scr,    GX_LoadBG1Scr,   GX_LoadBG2Scr,        GX_LoadBG3Scr,       GX_LoadBG0Char,
+    GX_LoadBG1Char,    GX_LoadBG2Char,   GX_LoadBG3Char,  GX_LoadSubOBJExtPltt, GX_LoadSubBGExtPltt, GX_LoadTex,
+    GX_LoadTexPltt,    GXS_LoadOBJ,      GXS_LoadOBJPltt, GXS_LoadBGPltt,       GXS_LoadBG0Scr,      GXS_LoadBG1Scr,
+    GXS_LoadBG2Scr,    GXS_LoadBG3Scr,   GXS_LoadBG0Char, GXS_LoadBG1Char,      GXS_LoadBG2Char,     GXS_LoadBG3Char};
 #pragma explicit_zero_data on
 void *gPendingFrees[UPLOAD_FREE_COUNT] = {0};
 #pragma explicit_zero_data reset
@@ -90,13 +90,13 @@ void FlushUploadQueue() {
     u32 head = gUploadReadIndex;
     do {
         UploadEntry *e = &gUploadQueue[(u8) head];
-        u32 kind       = e->mKind;
+        u32 kind = e->mKind;
         if (kind % UPLOAD_KIND_COUNT < 4) {
-            u8 k    = kind;
+            u8 k = kind;
             u8 bank = k % UPLOAD_KIND_COUNT + (k >= UPLOAD_KIND_COUNT) * 4;
             gBeginLoadFuncs[bank]();
             gUploadFuncs[kind](gUploadQueue[gUploadReadIndex].mData, gUploadQueue[gUploadReadIndex].mOffset,
-                                gUploadQueue[gUploadReadIndex].mSize);
+                               gUploadQueue[gUploadReadIndex].mSize);
             gEndLoadFuncs[bank]();
         } else {
             gUploadFuncs[kind](gUploadQueue[(u8) head].mData, e->mOffset, e->mSize);
@@ -105,7 +105,7 @@ void FlushUploadQueue() {
             u32 n = gPendingFreeCount++;
             gPendingFrees[n] = gUploadQueue[gUploadReadIndex].mData;
         }
-        head          = (gUploadReadIndex + 1) % UPLOAD_QUEUE_SIZE;
+        head = (gUploadReadIndex + 1) % UPLOAD_QUEUE_SIZE;
         gUploadReadIndex = head;
     } while (--gUploadCount != 0);
 }
@@ -127,7 +127,7 @@ BOOL TryUploadNow(u32 screen, u32 kind, u32 offset, void *data, u32 size, u32 fr
     if (immediate) {
         u32 slot = kind + screen * UPLOAD_KIND_COUNT;
         if (slot % UPLOAD_KIND_COUNT < 4) {
-            u8 s    = slot;
+            u8 s = slot;
             u8 bank = s % UPLOAD_KIND_COUNT + (s >= UPLOAD_KIND_COUNT) * 4;
             gBeginLoadFuncs[bank]();
             gUploadFuncs[slot](data, offset, size);
@@ -148,20 +148,20 @@ BOOL ReplaceQueuedUpload(u32 screen, u32 kind, u32 offset, void *data, u32 size,
         return FALSE;
     }
     u32 slot = kind + screen * UPLOAD_KIND_COUNT;
-    u32 end  = offset + size;
-    u8 i     = gUploadReadIndex;
+    u32 end = offset + size;
+    u8 i = gUploadReadIndex;
     do {
         if (slot == gUploadQueue[i].mKind) {
-            BOOL after  = offset <= gUploadQueue[i].mOffset;
+            BOOL after = offset <= gUploadQueue[i].mOffset;
             BOOL before = end >= gUploadQueue[i].mOffset + gUploadQueue[i].mSize;
             if (after & before) {
                 if (gUploadQueue[i].mFree != 0) {
                     OS_Free(gUploadQueue[i].mData);
                 }
                 gUploadQueue[i].mOffset = offset;
-                gUploadQueue[i].mData   = data;
-                gUploadQueue[i].mSize   = size;
-                gUploadQueue[i].mFree   = freeData;
+                gUploadQueue[i].mData = data;
+                gUploadQueue[i].mSize = size;
+                gUploadQueue[i].mFree = freeData;
                 return TRUE;
             }
         }
@@ -192,11 +192,11 @@ u32 QueueUpload(u32 screen, u32 kind, u32 offset, void *data, u32 size, u32 free
     if (ReplaceQueuedUpload(screen, kind, offset, data, size, freeData)) {
         return offset + size;
     }
-    gUploadQueue[gUploadWriteIndex].mKind   = kind + screen * UPLOAD_KIND_COUNT;
+    gUploadQueue[gUploadWriteIndex].mKind = kind + screen * UPLOAD_KIND_COUNT;
     gUploadQueue[gUploadWriteIndex].mOffset = offset;
-    gUploadQueue[gUploadWriteIndex].mData   = data;
-    gUploadQueue[gUploadWriteIndex].mSize   = size;
-    gUploadQueue[gUploadWriteIndex].mFree   = freeData;
+    gUploadQueue[gUploadWriteIndex].mData = data;
+    gUploadQueue[gUploadWriteIndex].mSize = size;
+    gUploadQueue[gUploadWriteIndex].mFree = freeData;
     gUploadWriteIndex = (gUploadWriteIndex + 1) % UPLOAD_QUEUE_SIZE;
     gUploadCount++;
     gQueuedBytes += size;

@@ -282,8 +282,7 @@ double ScanDouble(int maxw, ReadFn rd, void *ctx, int *nread, int *ovf) {
                     case 0x8000:
                         switch (hexst) {
                             case 1:
-                                mp = (unsigned char *) &mant; /* placeholder: through &mant so the clears below go
-                                                                 through mp; the real form is unknown */
+                                mp = (unsigned char *) &mant;
                                 mp[0] = 0;
                                 mp[1] = 0;
                                 mp[2] = 0;

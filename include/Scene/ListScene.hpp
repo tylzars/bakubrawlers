@@ -38,11 +38,11 @@ public:
 // mGalleryCounts.
 // Created by StoreScene (the STORE modes), MyroomScene (EDIT, GALLERY) and BattlePlayerList (BATTLE_EDIT).
 #define LIST_MODE_STORE_BAKUGAN 0
-#define LIST_MODE_STORE_GAUGE   1
-#define LIST_MODE_STORE_CARD    2
-#define LIST_MODE_EDIT          3
-#define LIST_MODE_GALLERY       4
-#define LIST_MODE_BATTLE_EDIT   5
+#define LIST_MODE_STORE_GAUGE 1
+#define LIST_MODE_STORE_CARD 2
+#define LIST_MODE_EDIT 3
+#define LIST_MODE_GALLERY 4
+#define LIST_MODE_BATTLE_EDIT 5
 
 // Text kinds (mTextKind; SetupListTextKind / SetupDeckTextKind store them): what PrintListSceneSubScreenText prints
 // in mPromptWindow and what Update state 5 (mPromptWindow result 1) does once the window has closed. NONE: no prompt
@@ -54,13 +54,13 @@ public:
 // entry each; what tells them apart is the producer's condition or an unnamed follow-up state) and 5, which no code
 // stores (every switch handles it with BAKUGAN_NAME); `(u8) (mTextKind + 0xf8) <= 1` (READ_SLOTS, PICK_SLOTS) stays a
 // literal.
-#define LIST_TEXT_KIND_NONE              0
+#define LIST_TEXT_KIND_NONE 0
 #define LIST_TEXT_KIND_PRICE_ABOVE_MONEY 1
-#define LIST_TEXT_KIND_PRICE             2
-#define LIST_TEXT_KIND_BAKUGAN_NAME      4
-#define LIST_TEXT_KIND_CARD_NAME         6
-#define LIST_TEXT_KIND_READ_SLOTS        8
-#define LIST_TEXT_KIND_PICK_SLOTS        9
+#define LIST_TEXT_KIND_PRICE 2
+#define LIST_TEXT_KIND_BAKUGAN_NAME 4
+#define LIST_TEXT_KIND_CARD_NAME 6
+#define LIST_TEXT_KIND_READ_SLOTS 8
+#define LIST_TEXT_KIND_PICK_SLOTS 9
 
 class ListScene : public SceneBase {
 public:
@@ -228,7 +228,8 @@ public:
     void ReadSlots(); // from the player's battle records and slots, or the save with mCharacterId 0x15
     void BuildList(u32 unk1);
     void RefreshCounts();
-    void LoadSubScreenGraphics(); // with gGameData.mWireless set also creates mAntenna (AntennaIndicator layout 3) or re-lays it
+    void LoadSubScreenGraphics(); // with gGameData.mWireless set also creates mAntenna (AntennaIndicator layout 3) or
+                                  // re-lays it
     void UpdateListInput();
 };
 

@@ -4,7 +4,6 @@
 
 void *operator new(size_t size);
 
-
 static inline u32 *GetResData(NNSG3dResMdlSet *set, u32 index) {
     NNSG3dResDict *dict = &set->mDict;
     if (dict != NULL && index < set->mDict.mCount) {
@@ -24,15 +23,15 @@ static inline void *GetModelByIdx(NNSG3dResMdlSet *set, u32 index) {
 }
 
 ModelFile::ModelFile() {
-    mFile     = NULL;
-    mResModel   = NULL;
-    mTexture   = NULL;
+    mFile = NULL;
+    mResModel = NULL;
+    mTexture = NULL;
     mOwnsFile = 0;
 }
 
 BOOL ModelFile::Load(const char *name, TextureFile *texture) {
     void *file = LoadFile(name, 0, 0, 0, 0, 0);
-    mOwnsFile  = 1;
+    mOwnsFile = 1;
     return LoadData(file, texture);
 }
 
@@ -69,7 +68,7 @@ void ModelFile::Release() {
         OS_Free(mFile);
         mOwnsFile = 0;
     }
-    mFile   = NULL;
+    mFile = NULL;
     mResModel = NULL;
     mTexture = NULL;
 }

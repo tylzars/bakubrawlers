@@ -73,7 +73,7 @@ static const u32 sCameraHeights[8] = {0x4b000, 0x3a000, 0x46000, 0x46000, 0x4600
 static const VecFx32 sPyPtFontObjOffset = {-0xf000, 0, 0};
 // Start camera file per stage.
 static const char *sStartCamFiles[] = {
-    "StaStartCam0.cam", "pyruStartCam0.cam", "aquStartCam0.cam", "VenStartCam0.cam",
+    "StaStartCam0.cam", "pyruStartCam0.cam", "aquStartCam0.cam",  "VenStartCam0.cam",
     "SubStartCam0.cam", "HaoStartCam0.cam",  "DarkStartCam0.cam", "aniStartCam0.cam",
 };
 // Map cursor start position per stage, indexed by the player's corner.
@@ -108,7 +108,6 @@ extern "C" void DrawCursorUnitFontObjs(BattleCommandMap *map);
 extern "C" void DrawStatusPanels(BattleCommandMap *map);
 void PredictPosition(VecFx32 *a, VecFx32 *b, int c, VecFx32 *d);
 
-
 struct Rot16 {
     u16 x, y, z;
 };
@@ -117,24 +116,23 @@ static inline void ApplyRot(BakuganModel *obj, Rot16 *rot, u16 base);
 
 // Copies the active camera into the 3D engine state and the camera manager's snapshot of it.
 static inline void SnapshotCamera() {
-    CameraManager &manager        = CameraManager::Get();
-    Camera *camera                = manager.mCameras[manager.mCameraIndex];
+    CameraManager &manager = CameraManager::Get();
+    Camera *camera = manager.mCameras[manager.mCameraIndex];
     data_02211374.mCameraPosition = camera->mPosition;
-    data_02211374.mCameraUp       = camera->mUp;
-    data_02211374.mCameraTarget   = camera->mTarget;
+    data_02211374.mCameraUp = camera->mUp;
+    data_02211374.mCameraTarget = camera->mTarget;
     MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
     data_02211374.mFlags &= ~0xe8;
     manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-    manager.mView[manager.mCameraIndex]       = data_02211374.mView;
-    manager.mMtxA[manager.mCameraIndex]       = *func_02032710();
-    manager.mMtxB[manager.mCameraIndex]       = *func_02032604();
-    manager.mMtxC[manager.mCameraIndex]       = *func_020323b8();
+    manager.mView[manager.mCameraIndex] = data_02211374.mView;
+    manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+    manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+    manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
 }
 
-BattleCommandMap::BattleCommandMap(u8 unk)
-    : SceneBase(0x7d0, 0) {
+BattleCommandMap::BattleCommandMap(u8 unk) : SceneBase(0x7d0, 0) {
     mMarkerSlideStep = 0;
-    mState   = 0;
+    mState = 0;
     mKind = unk;
     mCursorX = 0;
     mCursorY = 0;
@@ -353,7 +351,7 @@ void BattleCommandMap::UpdateCameraMove() {
     Camera *camera = gGameData.mBattlePlayers->mCamera;
     if (camera) {
         VecFx32 target = *(VecFx32 *) mCameraEndTarget;
-        VecFx32 pos    = *(VecFx32 *) mCameraEndPosition;
+        VecFx32 pos = *(VecFx32 *) mCameraEndPosition;
         VecFx32 delta;
         mCameraMoveTimer--;
         if (mCameraMoveTimer != 0) {
@@ -365,7 +363,7 @@ void BattleCommandMap::UpdateCameraMove() {
             VEC_Subtract(&target, &delta, &target);
             VEC_Subtract(&pos, &delta, &pos);
         }
-        camera->mTarget   = target;
+        camera->mTarget = target;
         camera->mPosition = pos;
     }
     SnapshotCamera();
@@ -373,30 +371,30 @@ void BattleCommandMap::UpdateCameraMove() {
 
 void BattleCommandMap::UpdatePredictPositions() {
     float step = (float) mStopStepCount / 8.0f;
-    u8 i       = 0;
+    u8 i = 0;
     do {
-        PredictPosition((VecFx32 *) mCornerPosition, (VecFx32 *) mVelocity, (u32) (mPredictOffset + (float) i * step), (VecFx32 *) &mPredictPositions[i * 0xc]);
+        PredictPosition((VecFx32 *) mCornerPosition, (VecFx32 *) mVelocity, (u32) (mPredictOffset + (float) i * step),
+                        (VecFx32 *) &mPredictPositions[i * 0xc]);
         i++;
     } while (i < 8);
     float limit = (float) mStopStepCount / 8.0f;
-    mPredictOffset    = mPredictOffset + limit / 30.0f;
+    mPredictOffset = mPredictOffset + limit / 30.0f;
     if (mPredictOffset >= limit) {
         mPredictOffset = 0;
     }
 }
 
-
 void BattleCommandMap::func_ov007_02245f08() {
     if (mUnk_150 == 0) {
         return;
     }
-    BakuganModel *obj; 
+    BakuganModel *obj;
     obj = mUnk_14;
     if (obj == 0) {
         return;
     }
-    u16 angle = 0; 
-    BattlePlayer *player; 
+    u16 angle = 0;
+    BattlePlayer *player;
     s32 dy;
     s32 sx;
     s32 sy;
@@ -404,8 +402,8 @@ void BattleCommandMap::func_ov007_02245f08() {
     s32 dx;
     float fx;
     player = gGameData.mBattlePlayers->Current();
-    dy     = -player->mPushSumZ;
-    dx     = player->mPushSumX;
+    dy = -player->mPushSumZ;
+    dx = player->mPushSumX;
     s32 ay = dy;
     if (ay < 0) {
         ay = -ay;
@@ -429,8 +427,8 @@ void BattleCommandMap::func_ov007_02245f08() {
         sx = 1;
     }
 
-    fy     = (float) dy / 4096.0f;
-    fx     = (float) dx / 4096.0f;
+    fy = (float) dy / 4096.0f;
+    fx = (float) dx / 4096.0f;
     if (sx != 0) {
         if (fx < 0.0f) {
             fx = 0.0f - fx;
@@ -498,9 +496,6 @@ void BattleCommandMap::func_ov007_02245f08() {
     dst->mRotZ = obj->mRotZ;
 }
 
-
-
-
 static inline void ApplyRot(BakuganModel *obj, Rot16 *rot, u16 base) {
     u16 x = obj->mRotX + rot->x;
     u16 y = obj->mRotY + rot->y;
@@ -541,8 +536,8 @@ extern "C" void DrawStatusPanels(BattleCommandMap *map) {
 }
 
 extern "C" void DrawCursorUnitFontObjs(BattleCommandMap *map) {
-    s8 index               = gGameData.mBattlePlayers->mUnitHandles[map->mCursorX][map->mCursorY];
-    u8 current             = gGameData.mBattlePlayers->mLocalPlayer;
+    s8 index = gGameData.mBattlePlayers->mUnitHandles[map->mCursorX][map->mCursorY];
+    u8 current = gGameData.mBattlePlayers->mLocalPlayer;
     if (index <= 0) {
         return;
     }
@@ -558,10 +553,10 @@ extern "C" void DrawCursorUnitFontObjs(BattleCommandMap *map) {
     pos.y += 0xa000;
     CameraManager::Get();
     MtxFx43 mtx = data_020c1cf4;
-    VecFx32 v   = sPyPtFontObjOffset;
-    mtx._[11]   = 0;
-    mtx._[10]   = 0;
-    mtx._[9]    = 0;
+    VecFx32 v = sPyPtFontObjOffset;
+    mtx._[11] = 0;
+    mtx._[10] = 0;
+    mtx._[9] = 0;
     MTX_MultVec43(&v, &mtx, &v);
     VEC_Add(&pos, &v, &pos);
     if (unit->mPlayer == current) {
@@ -595,7 +590,6 @@ extern "C" void DrawPredictPieces(BattleCommandMap *map) {
     map->mLandingPiece->DrawInstance();
 }
 
-
 extern "C" void UpdateAndDrawMapModels(BattleCommandMap *map) {
     if (map->mUseMapModels == 0) {
         return;
@@ -618,7 +612,7 @@ extern "C" void UpdateAndDrawMapModels(BattleCommandMap *map) {
         map->mCursorModel->DrawInstance();
     }
     s32 neg = -0x6000;
-    u8 j    = 0;
+    u8 j = 0;
     do {
         BattleMarker *marker = &gGameData.mBattlePlayers->Markers()[j];
         if (marker->mStatus == 1) {
@@ -680,11 +674,11 @@ extern "C" void DrawMapObj(BattleCommandMap *map) {
 
 void SetupMapCamera(BattleCommandMap *map, u32 mode) {
     Camera *camera = gGameData.mBattlePlayers->mCamera;
-    camera->mUp.x  = 0;
-    camera->mUp.y  = 0x1000;
-    camera->mUp.z  = 0;
-    camera->mNear  = 0x1000;
-    camera->mFar   = 0x800000;
+    camera->mUp.x = 0;
+    camera->mUp.y = 0x1000;
+    camera->mUp.z = 0;
+    camera->mNear = 0x1000;
+    camera->mFar = 0x800000;
     switch (mode) {
         case 3:
             func_ov007_02246d88(map);
@@ -722,12 +716,12 @@ extern "C" void func_ov007_02246ddc(BattleCommandMap *map) {
     camera->mPosition = map->mUnk_14->mPosition;
     camera->ComputeDistanceAndAngles();
     VecFx32 v;
-    v.x       = camera->mPosition.x;
-    v.y       = camera->mPosition.y;
-    v.z       = camera->mPosition.z;
+    v.x = camera->mPosition.x;
+    v.y = camera->mPosition.y;
+    v.z = camera->mPosition.z;
     s32 index = (camera->mYaw >> 4) * 2;
-    v.x       = (fx32) ((float) v.x + 156.0f * (float) FX_SinCosTable_[index]);
-    v.z       = (fx32) ((float) v.z + 156.0f * (float) FX_SinCosTable_[index + 1]);
+    v.x = (fx32) ((float) v.x + 156.0f * (float) FX_SinCosTable_[index]);
+    v.z = (fx32) ((float) v.z + 156.0f * (float) FX_SinCosTable_[index + 1]);
     FlipToCornerQuadrant(map, &v);
     fx32 z = v.z;
     camera->mPosition.x = v.x;
@@ -735,13 +729,13 @@ extern "C" void func_ov007_02246ddc(BattleCommandMap *map) {
     camera->mPosition.z = z;
 }
 
-
 extern "C" void SetCornerCameraOverCursorCell(BattleCommandMap *map) {
     Camera *camera = gGameData.mBattlePlayers->mCamera;
     if (camera) {
         camera->SetFov(sCommandCamAngles[1]);
-        VecFx32 v = sCornerCameraPositions[gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mLocalPlayer]->mCorner];
-        v.y       = sCameraHeights[map->mKind];
+        VecFx32 v =
+            sCornerCameraPositions[gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mLocalPlayer]->mCorner];
+        v.y = sCameraHeights[map->mKind];
         camera->mPosition = v;
         camera->mTarget.x = 0;
         camera->mTarget.y = 0;
@@ -853,7 +847,7 @@ extern "C" void RotateCameraYaw(BattleCommandMap *map, u32 direction) {
     } else {
         delta = delta - 1;
     }
-    u16 old       = map->mCameraYawDegrees;
+    u16 old = map->mCameraYawDegrees;
     map->mCameraYawDegrees = old + (delta + 360);
     map->mCameraYawDegrees = map->mCameraYawDegrees % 360;
     if (old != map->mCameraYawDegrees) {
@@ -869,14 +863,14 @@ extern "C" void ApplyCameraYaw(BattleCommandMap *map) {
     }
     u16 angle = (u16) (65536.0f * (float) (s32) map->mCameraYawDegrees / 360.0f);
     s32 index = (angle >> 4) * 2;
-    s32 sinv  = FX_SinCosTable_[index];
-    s32 cosv  = FX_SinCosTable_[index + 1];
+    s32 sinv = FX_SinCosTable_[index];
+    s32 cosv = FX_SinCosTable_[index + 1];
     if (map->mCameraDistance == 0) {
         return;
     }
     s32 radius = (s32) ((float) map->mCameraDistance / 4096.0f);
-    s32 x      = (s32) ((float) radius * (float) sinv);
-    s32 z      = (s32) ((float) radius * (float) cosv);
+    s32 x = (s32) ((float) radius * (float) sinv);
+    s32 z = (s32) ((float) radius * (float) cosv);
     x += camera->mTarget.x;
     z += camera->mTarget.z;
     VecFx32 p;
@@ -896,9 +890,9 @@ extern "C" void StartCameraMove(BattleCommandMap *map, VecFx32 *target, VecFx32 
         return;
     }
     VecFx32 cur;
-    cur.x         = camera->mPosition.x;
-    cur.y         = camera->mPosition.y;
-    cur.z         = camera->mPosition.z;
+    cur.x = camera->mPosition.x;
+    cur.y = camera->mPosition.y;
+    cur.z = camera->mPosition.z;
     map->mCameraMoveTimer = frames;
     *(VecFx32 *) map->mCameraEndTarget = *target;
     *(VecFx32 *) map->mCameraEndPosition = *pos;
@@ -906,7 +900,7 @@ extern "C" void StartCameraMove(BattleCommandMap *map, VecFx32 *target, VecFx32 
     if (map->mCameraMoveTimer != 0) {
         return;
     }
-    camera->mTarget   = *(VecFx32 *) map->mCameraEndTarget;
+    camera->mTarget = *(VecFx32 *) map->mCameraEndTarget;
     camera->mPosition = *(VecFx32 *) map->mCameraEndPosition;
 }
 
@@ -917,9 +911,9 @@ extern "C" void ComputeCameraDistance(BattleCommandMap *map) {
     }
     VecFx32 pos;
     VecFx32 target;
-    pos.x    = camera->mPosition.x;
-    pos.y    = camera->mPosition.y;
-    pos.z    = camera->mPosition.z;
+    pos.x = camera->mPosition.x;
+    pos.y = camera->mPosition.y;
+    pos.z = camera->mPosition.z;
     target.x = camera->mTarget.x;
     target.y = camera->mTarget.y;
     target.z = camera->mTarget.z;
@@ -945,9 +939,9 @@ extern "C" void CreateStatusPanels(BattleCommandMap *map) {
         return;
     }
     map->mStatusPanels = new BattleStatusPanels(0, 0, 0, 1);
-    u8 i         = 0;
+    u8 i = 0;
     do {
-        u8 index             = gGameData.mBattlePlayers->mTurnOrder[i];
+        u8 index = gGameData.mBattlePlayers->mTurnOrder[i];
         BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[index];
         map->mStatusPanels->SetupPanel(index, (s8) player->mCharacterId, data_ov007_02279eb0[i], 2);
         i++;
@@ -958,8 +952,8 @@ extern "C" void CreateUnitBakugansAndShadow(BattleCommandMap *map) {
     if (map->mUseUnitBakugans == 0) {
         return;
     }
-    VecFx32 pos; 
-    u8 i = 0;    
+    VecFx32 pos;
+    u8 i = 0;
     do {
         BattleUnit *unit = &gGameData.mBattlePlayers->Units()[i];
         if (unit->mStatus != 0) {
@@ -1060,14 +1054,14 @@ extern "C" void SetupTimedF00gatModelAndCamera(BattleCommandMap *map) {
         return;
     }
     BattleMapModel *model = new BattleMapModel(MAP_MODEL_KIND_F00GAT_000_TIMED);
-    map->mF00gatModels[0]       = model;
-    model->mAnimEnabled        = 0;
+    map->mF00gatModels[0] = model;
+    model->mAnimEnabled = 0;
     map->mF00gatModels[0]->StartAnim(0, 0);
     VecFx32 a;
     GetCellPosition(&a, gGameData.mBattlePlayers->mCursorX, gGameData.mBattlePlayers->mCursorY);
     map->mF00gatModels[0]->mPosition = a;
-    map->mF00gatTimer              = 0x97;
-    Camera *camera             = gGameData.mBattlePlayers->mCamera;
+    map->mF00gatTimer = 0x97;
+    Camera *camera = gGameData.mBattlePlayers->mCamera;
     if (camera) {
         camera->mTarget = a;
         a.y += 0x50000;
@@ -1084,13 +1078,13 @@ extern "C" void SetupF00gatModelsAndCamera(BattleCommandMap *map) {
         return;
     }
     map->FreeF00gatModels();
-    u8 count    = gGameData.mPlayerCount;
+    u8 count = gGameData.mPlayerCount;
     u8 coords[4][2] = {{6, 4}, {7, 5}, {7, 4}, {6, 5}};
     if (gGameData.mLastBattle != 0) {
         if (map->mF00gatModels[0] == 0) {
             BattleMapModel *model = new BattleMapModel(MAP_MODEL_KIND_F00GAT_000);
-            map->mF00gatModels[0]       = model;
-            model->mAnimEnabled        = 1;
+            map->mF00gatModels[0] = model;
+            model->mAnimEnabled = 1;
             map->mF00gatModels[0]->StartAnim(0, 0);
             VecFx32 a;
             GetCellPosition(&a, coords[0][0], coords[0][1]);
@@ -1101,8 +1095,8 @@ extern "C" void SetupF00gatModelsAndCamera(BattleCommandMap *map) {
         do {
             if (gGameData.mBattlePlayers->mPlayers[i]->mSlots54Remaining != 0 && map->mF00gatModels[i] == 0) {
                 BattleMapModel *model = new BattleMapModel((u8) (i + MAP_MODEL_KIND_F00GAT_000));
-                map->mF00gatModels[i]       = model;
-                model->mAnimEnabled        = 1;
+                map->mF00gatModels[i] = model;
+                model->mAnimEnabled = 1;
                 map->mF00gatModels[i]->StartAnim(0, 0);
                 VecFx32 b;
                 GetCellPosition(&b, coords[i][0], coords[i][1]);
@@ -1115,16 +1109,16 @@ extern "C" void SetupF00gatModelsAndCamera(BattleCommandMap *map) {
     if (camera) {
         camera->SetFov(0x2aaa);
         if (gGameData.mLastBattle != 0) {
-            camera->mTarget.x   = -0x11800;
-            camera->mTarget.y   = 0;
-            camera->mTarget.z   = -0x17800;
+            camera->mTarget.x = -0x11800;
+            camera->mTarget.y = 0;
+            camera->mTarget.z = -0x17800;
             camera->mPosition.x = -0x11800;
             camera->mPosition.y = 0x58000;
             camera->mPosition.z = 0x4c800;
         } else {
-            camera->mTarget.x   = 0;
-            camera->mTarget.y   = 0;
-            camera->mTarget.z   = 0;
+            camera->mTarget.x = 0;
+            camera->mTarget.y = 0;
+            camera->mTarget.z = 0;
             camera->mPosition.x = 0;
             camera->mPosition.y = 0x58000;
             camera->mPosition.z = 0x64000;
@@ -1137,18 +1131,17 @@ extern "C" void SetupF00gatModelsAndCamera(BattleCommandMap *map) {
 
 extern "C" void DrawShadowPiece(BattleCommandMap *map, VecFx32 *v, u32 mode);
 
-
 extern "C" void StartStartCamPath(BattleCommandMap *map) {
     ChangeDir("/Game/Battle/3d/MapCam");
-    map->mUseStatusPanels  = 0;
+    map->mUseStatusPanels = 0;
     Camera *camera = gGameData.mBattlePlayers->mCamera;
     if (camera) {
         map->FreeStartCamFile();
         map->mStartCamFile = LoadFile(sStartCamFiles[map->mKind], 0, 0, 0, 0, 0);
         camera->SetPath(map->mStartCamFile, 0);
-        u8 index      = map->mKind;
+        u8 index = map->mKind;
         camera->mNear = sClipPlanes[index][0];
-        camera->mFar  = sClipPlanes[index][1];
+        camera->mFar = sClipPlanes[index][1];
         new BattleCardEffect(0, 0, 3, 0);
     }
     CameraManager::Get().mCameraIndex = 0;
@@ -1172,8 +1165,8 @@ extern "C" void SetPredictVisible(BattleCommandMap *map, u32 flag) {
 
 extern "C" void DrawShadowPieceXZ(BattleCommandMap *map, VecFx32 *v) {
     VecFx32 w = {0, 0, 0};
-    w.x       = v->x;
-    w.z       = v->z;
+    w.x = v->x;
+    w.z = v->z;
     DrawShadowPiece(map, &w, 0);
 }
 
@@ -1190,9 +1183,9 @@ extern "C" void DrawShadowPiece(BattleCommandMap *map, VecFx32 *v, u32 mode) {
     }
     map->mShadowPiece->mScale = scale;
     VecFx32 *dst = &map->mShadowPiece->mPosition;
-    dst->x       = x;
-    dst->y       = y;
-    dst->z       = z;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
     map->mShadowPiece->DrawInstance();
 }
 
@@ -1223,8 +1216,8 @@ extern "C" void PredictLandingAndSetCameraTarget(BattleCommandMap *map) {
     VecFx32 tmp;
     PredictLanding((VecFx32 *) map->mCornerPosition, (VecFx32 *) map->mVelocity, (VecFx32 *) map->mLandingPosition);
     map->mLandingPosition[1] = 0x24cd;
-    map->mStopStepCount   = PredictStop((VecFx32 *) map->mCornerPosition, (VecFx32 *) map->mVelocity, &tmp, 0, 0);
-    Camera *camera  = gGameData.mBattlePlayers->mCamera;
+    map->mStopStepCount = PredictStop((VecFx32 *) map->mCornerPosition, (VecFx32 *) map->mVelocity, &tmp, 0, 0);
+    Camera *camera = gGameData.mBattlePlayers->mCamera;
     if (camera == 0) {
         return;
     }
@@ -1235,15 +1228,15 @@ extern "C" void SetDirAndPredict(BattleCommandMap *map, u32 a, u32 b, u32 c) {
     u8 changed = 0;
     if (a != map->mDirRotY) {
         map->mDirRotY = a;
-        changed       = 1;
+        changed = 1;
     }
     if (b != map->mDirRotZ) {
         map->mDirRotZ = b;
-        changed       = 1;
+        changed = 1;
     }
     if (c != map->mDirScale) {
         map->mDirScale = c;
-        changed       = 1;
+        changed = 1;
     }
     if (changed == 0) {
         return;
@@ -1262,8 +1255,8 @@ void GetCellPosition(VecFx32 *out, u8 a, u8 b) {
     if (a >= 14 || b >= 10) {
         return;
     }
-    s8 x    = a - 6;
-    s8 z    = b - 4;
+    s8 x = a - 6;
+    s8 z = b - 4;
     out->x = x * 0x23000 - 0x11800;
     out->y = 0x24cd;
     out->z = z * 0x2f000 - 0x17800;

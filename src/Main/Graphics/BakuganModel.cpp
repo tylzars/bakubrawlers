@@ -23,7 +23,7 @@ BakuganModel::BakuganModel() {
     mSpinStep = 0;
     mSpinTurnCount = 0;
     mKind = 0;
-    u8 i    = 0;
+    u8 i = 0;
     do {
         mUnk_38[i].mUnk_06 = 0;
         mUnk_38[i].mUnk_00 = 0;
@@ -79,7 +79,7 @@ void BakuganModel::Setup(u32 kind, u32 value, u32 mode) {
     LoadModel(kind);
     ChangeDir("/Game/Bakugan/tex");
     TextureFile *texture = mModel->mModelFile->mTexture;
-    u8 id                       = gBakuganNumbers[(u8) kind];
+    u8 id = gBakuganNumbers[(u8) kind];
     if ((u8) (mode + 0xff) <= 1) { // BAKUGAN_MODEL_MODE_M or BAKUGAN_MODEL_MODE_L
         if (kind == 0x22 && value == 0) {
             sprintf(name, "L_sphe83");
@@ -172,8 +172,8 @@ BOOL BakuganModel::LoadModel(u8 kind) {
     if (mMode != BAKUGAN_MODEL_MODE_L && mMode != BAKUGAN_MODEL_MODE_M) {
         sprintf(path, "H_sphe%02d_data.bin", id);
         ModelAnimData *data = new ModelAnimData(path);
-        ModelAnim *anim     = new ModelAnim(data, model);
-        mModel              = model->CreateInstance(anim);
+        ModelAnim *anim = new ModelAnim(data, model);
+        mModel = model->CreateInstance(anim);
     } else {
         mModel = model->CreateInstance(NULL);
     }
@@ -230,9 +230,9 @@ void BakuganModel::DrawModel() {
         return;
     }
     VecFx32 pos;
-    fx32 z      = mPosition.z;
-    fx32 y      = mPosition.y;
-    fx32 x      = mPosition.x;
+    fx32 z = mPosition.z;
+    fx32 y = mPosition.y;
+    fx32 x = mPosition.x;
     MtxFx43 mtx = gIdentityMtx43;
     pos.x = x;
     pos.y = y;
@@ -258,9 +258,9 @@ void BakuganModel::SetPositionOutOfLine(const VecFx32 *pos) {
 
 void SetTransformPosition(void *obj, fx32 x, fx32 y, fx32 z) {
     VecFx32 *pos = (VecFx32 *) ((u8 *) obj + 4);
-    pos->x       = x;
-    pos->y       = y;
-    pos->z       = z;
+    pos->x = x;
+    pos->y = y;
+    pos->z = z;
 }
 
 void BakuganModel::SetRotationOutOfLine(const u16 *rot) {

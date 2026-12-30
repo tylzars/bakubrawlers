@@ -8,15 +8,14 @@
 #include <nitro/gx.h>
 #include <stdio.h>
 
-ConfrontBg01::ConfrontBg01()
-    : BattleBase() {
+ConfrontBg01::ConfrontBg01() : BattleBase() {
     mSoundTimer = 0;
     mUnk_69 = 0;
     mUnk_6a = 0;
     mDistanceSum = 0;
-    mData   = 0;
-    mBlend  = 0;
-    mBlend  = new BattleBlend(1, 5, 0x28);
+    mData = 0;
+    mBlend = 0;
+    mBlend = new BattleBlend(1, 5, 0x28);
 }
 
 ConfrontBg01::~ConfrontBg01() {
@@ -92,7 +91,7 @@ u8 ConfrontBg01::UpdateTouch(int a) {
             limit = 0x14;
         }
         mDistanceSum += PointDistance(TouchManager::Get().mPrevX, TouchManager::Get().mPrevY,
-                                       (s16) TouchManager::Get().mX, (s16) TouchManager::Get().mY);
+                                      (s16) TouchManager::Get().mX, (s16) TouchManager::Get().mY);
         if (mDistanceSum >= limit) {
             mDistanceSum = 0;
             SetTouched();
@@ -122,11 +121,9 @@ u8 ConfrontBg01::UpdateTouch(int a) {
     return hit;
 }
 
-void ConfrontBg01::vfunc_44(int index, u16 count) {
-}
+void ConfrontBg01::vfunc_44(int index, u16 count) {}
 
-void ConfrontBg01::UpdateEmblems() {
-}
+void ConfrontBg01::UpdateEmblems() {}
 
 BOOL ConfrontBg01::func_ov007_0221bd84() {
     return FALSE;

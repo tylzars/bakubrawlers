@@ -6,27 +6,27 @@ extern "C" void MI_CpuCopy8(const void *src, void *dst, u32 size);
 void *operator new[](size_t size);
 
 ModelResource::ModelResource(const char *nsbmd, const char *data, const char *nsbtx, u32 unk4) {
-    mModelFile   = NULL;
+    mModelFile = NULL;
     mTextureFile = NULL;
-    mDataFile    = NULL;
-    mTexture     = NULL;
-    mModel       = NULL;
-    mAnimData    = NULL;
-    mRefs        = 0;
-    mUnk_1a      = unk4;
+    mDataFile = NULL;
+    mTexture = NULL;
+    mModel = NULL;
+    mAnimData = NULL;
+    mRefs = 0;
+    mUnk_1a = unk4;
     if (nsbmd != NULL) {
-        u32 len    = func_02012328(nsbmd);
+        u32 len = func_02012328(nsbmd);
         mModelFile = new char[len + 1];
         MI_CpuCopy8(nsbmd, mModelFile, len + 1);
     }
     if (nsbtx != NULL) {
-        u32 len      = func_02012328(nsbtx);
+        u32 len = func_02012328(nsbtx);
         mTextureFile = new char[len + 1];
         MI_CpuCopy8(nsbtx, mTextureFile, len + 1);
         mUnk_1a = 0;
     }
     if (data != NULL) {
-        u32 len   = func_02012328(data);
+        u32 len = func_02012328(data);
         mDataFile = new char[len + 1];
         MI_CpuCopy8(data, mDataFile, len + 1);
     }
@@ -55,7 +55,7 @@ u16 ModelResource::AddRef(u8 freeTexture) {
         if (mModelFile != NULL) {
             if (mUnk_1a != 0) {
                 NitroModel *model = new NitroModel;
-                mModel            = model;
+                mModel = model;
                 model->LoadAndSetupResFile(mModelFile);
             } else {
                 mModel = new NitroModel(mModelFile, mTexture);
@@ -89,7 +89,7 @@ BOOL ModelResource::ReleaseRef() {
             delete anim;
         }
         mAnimData = NULL;
-        result    = TRUE;
+        result = TRUE;
     }
     return result;
 }

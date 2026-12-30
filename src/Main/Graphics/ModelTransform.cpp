@@ -6,7 +6,7 @@ extern MtxFx43 gIdentityMtx43;
 ModelTransform::ModelTransform() {
     mAnimEnabled = 0;
     mAnimRunning = 0;
-    mModel  = NULL;
+    mModel = NULL;
     mPosition.x = 0;
     mPosition.y = 0;
     mPosition.z = 0;
@@ -29,16 +29,16 @@ ModelTransform::~ModelTransform() {
 
 void ModelTransform::LoadFiles(const char *nsbtx, const char *nsbmd, const char *data, u32 unk0) {
     NitroTexture *texture = new NitroTexture(nsbtx);
-    NitroModel *model     = new NitroModel(nsbmd, texture);
+    NitroModel *model = new NitroModel(nsbmd, texture);
     texture->FreeFile();
     if (data != NULL) {
         ModelAnimData *animData = new ModelAnimData(data);
-        ModelAnim *anim         = new ModelAnim(animData, model);
-        mModel                  = model->CreateInstance(anim);
+        ModelAnim *anim = new ModelAnim(animData, model);
+        mModel = model->CreateInstance(anim);
         mModel->StartAnimWithIncrement(0, 1, 0x1000);
         mAnimEnabled = unk0;
     } else {
-        mModel  = model->CreateInstance(NULL);
+        mModel = model->CreateInstance(NULL);
         mAnimEnabled = 0;
     }
 }

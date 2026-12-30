@@ -3,10 +3,10 @@
 // item table of the page window (positions are patched by CreateCommandPageWindow)
 inline WindowItemRecord *PageItems() {
     static WindowItemRecord sItems[4] = {
-        { 0, 0x208, 0, 0, 0x20, 0x10, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-        { 1, 0x408, 0, 0, 0x20, 0x10, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE },
-        { 2, WINDOW_ITEM_CURSOR_SKIP, 0, 0, 0x20, 0x10, {0}, {-1, -1, -1, -1}, 0, 0 },
-        { 3, WINDOW_ITEM_CURSOR_SKIP, 0, 0, 0x20, 0x10, {0}, {-1, -1, -1, -1}, 0, 0 },
+        {0, 0x208, 0, 0, 0x20, 0x10, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+        {1, 0x408, 0, 0, 0x20, 0x10, {0}, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+        {2, WINDOW_ITEM_CURSOR_SKIP, 0, 0, 0x20, 0x10, {0}, {-1, -1, -1, -1}, 0, 0},
+        {3, WINDOW_ITEM_CURSOR_SKIP, 0, 0, 0x20, 0x10, {0}, {-1, -1, -1, -1}, 0, 0},
     };
     return sItems;
 }
@@ -21,10 +21,10 @@ static const u16 data_0209e558[3][6] = {
 #define PAGE "/Game/2D/union_b/union_b_obj_page_nce.bin"
 inline WindowCellRecord *PageCells() {
     static WindowCellRecord sCells[4] = {
-        { PAGE, {0}, 0, {0}, {0}, 1, {0, 1, 1, 0} },
-        { PAGE, {3}, 0, {0}, {0}, 1, {3, 4, 4, 0} },
-        { PAGE, {6}, 0, {0}, {0}, 1, {6, 6, 6, 0} },
-        { PAGE, {7}, 0, {0}, {0}, 1, {7, 7, 7, 0} },
+        {PAGE, {0}, 0, {0}, {0}, 1, {0, 1, 1, 0}},
+        {PAGE, {3}, 0, {0}, {0}, 1, {3, 4, 4, 0}},
+        {PAGE, {6}, 0, {0}, {0}, 1, {6, 6, 6, 0}},
+        {PAGE, {7}, 0, {0}, {0}, 1, {7, 7, 7, 0}},
     };
     return sCells;
 }
@@ -38,18 +38,12 @@ inline WindowCellRecord *PageCells() {
 // paths loaded by LoadGraphics and LoadLargeCard
 inline const char **PagePaths() {
     static const char *sPaths[12] = {
-        "/Game/Card/Graphic/cardspec_u_obj_00_ncl.bin",
-        "/Game/Card/Graphic/cardspec_u_obj_00.nce_ncg1D.bin",
-        "/Game/Card/Graphic/cardspec_u_obj_00_nce.bin",
-        "/Game/Card/Graphic/icon_cbattle_ncl.bin",
-        "/Game/Card/Graphic/icon_cbattle.nce_ncg1D.bin",
-        "/Game/Card/Graphic/icon_cbattle_nce.bin",
-        "/Game/2D/union_b/union_b_obj_you_ncl.bin",
-        "/Game/2D/union_b/union_b_obj_you.nce_ncg1D.bin",
-        "/Game/2D/union_b/union_b_obj_you_nce.bin",
-        "/Game/Card/Graphic/cardspec_u_bg_00_ncl.bin",
-        "/Game/Card/Graphic/cardspec_u_bg_00_ncg.bin",
-        "/Game/Card/Graphic/cardspec_u_bg_00_nsc.bin",
+        "/Game/Card/Graphic/cardspec_u_obj_00_ncl.bin",  "/Game/Card/Graphic/cardspec_u_obj_00.nce_ncg1D.bin",
+        "/Game/Card/Graphic/cardspec_u_obj_00_nce.bin",  "/Game/Card/Graphic/icon_cbattle_ncl.bin",
+        "/Game/Card/Graphic/icon_cbattle.nce_ncg1D.bin", "/Game/Card/Graphic/icon_cbattle_nce.bin",
+        "/Game/2D/union_b/union_b_obj_you_ncl.bin",      "/Game/2D/union_b/union_b_obj_you.nce_ncg1D.bin",
+        "/Game/2D/union_b/union_b_obj_you_nce.bin",      "/Game/Card/Graphic/cardspec_u_bg_00_ncl.bin",
+        "/Game/Card/Graphic/cardspec_u_bg_00_ncg.bin",   "/Game/Card/Graphic/cardspec_u_bg_00_nsc.bin",
     };
     return sPaths;
 }
@@ -66,8 +60,7 @@ u16 GetCardNumber(u32 id);
 u8 GetCardInfo(u32 id, u32 kind);
 extern u16 gTextManagerLineStarts[0x10];
 
-BattleCommandPage::BattleCommandPage(u16 a, s32 b) :
-    SceneBase(0x3e8, 0) {
+BattleCommandPage::BattleCommandPage(u16 a, s32 b) : SceneBase(0x3e8, 0) {
     mWindow = NULL;
     mCardMessages = NULL;
     mCardTextMessages = NULL;
@@ -166,7 +159,7 @@ void BattleCommandPage::Update() {
                 if (mHideCardRequested == 0) {
                     mCardHidden = 0;
                 }
-                mDrawnCardId  = mCardId;
+                mDrawnCardId = mCardId;
                 mUnk_109 = mUnk_10a;
                 if (mCloseFadeKind == 0) {
                     SpriteManager::Get().sFade[0] = FADE_MODE_TO_ZERO;
@@ -179,10 +172,10 @@ void BattleCommandPage::Update() {
                 mCardHidden = 1;
             }
             if (mNextCardId != mCardId) {
-                mCardId  = mNextCardId;
+                mCardId = mNextCardId;
                 mHideCardRequested = 0;
-                mTextPage  = 0;
-                mState  = 2;
+                mTextPage = 0;
+                mState = 2;
             }
             if (mCloseFadeKind != 0) {
                 mState = 5;
@@ -196,12 +189,12 @@ void BattleCommandPage::Update() {
                 case 2:
                     SpriteManager::Get();
                     SpriteManager::sFade[0] = FADE_MODE_UP;
-                    SpriteManager::sFade[1]  = FADE_MODE_UP;
+                    SpriteManager::sFade[1] = FADE_MODE_UP;
                     break;
                 case 3:
                     SpriteManager::Get();
                     SpriteManager::sFade[0] = FADE_MODE_DOWN;
-                    SpriteManager::sFade[1]  = FADE_MODE_DOWN;
+                    SpriteManager::sFade[1] = FADE_MODE_DOWN;
                     break;
             }
             mState++;
@@ -243,7 +236,7 @@ void CloseCommandPage(BattleCommandPage *page, u32 a) {
 }
 
 void SetCommandPageCardHidden(BattleCommandPage *page, u32 a) {
-    u8 value         = a;
+    u8 value = a;
     page->mHideCardRequested = value;
     if (page->mState < 2) {
         page->mCardHidden = value;
@@ -262,9 +255,9 @@ u16 BattleCommandPage::func_02055644(u16 id) {
 void SetCommandPageCard(BattleCommandPage *page, u16 a, s32 b) {
     page->mPlayer = b;
     if (page->mState == 0) {
-        u16 value      = page->func_02055644(a);
-        page->mCardId  = value;
-        page->mNextCardId  = value;
+        u16 value = page->func_02055644(a);
+        page->mCardId = value;
+        page->mNextCardId = value;
         page->mCardHidden = 0;
         page->mHideCardRequested = 0;
         return;
@@ -311,14 +304,14 @@ void CreateCommandPageWindow(BattleCommandPage *page, u32 a, u32 b, s16 c, s16 d
     PageItems()[2].mTouchKind = 0;
     PageItems()[3].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     PageItems()[3].mTouchKind = 0;
-    PageItems()[0].mX      = c;
-    PageItems()[0].mY      = d;
-    PageItems()[1].mX      = e;
-    PageItems()[1].mY      = f;
-    PageItems()[2].mX      = c;
-    PageItems()[2].mY      = d;
-    PageItems()[3].mX      = e;
-    PageItems()[3].mY      = f;
+    PageItems()[0].mX = c;
+    PageItems()[0].mY = d;
+    PageItems()[1].mX = e;
+    PageItems()[1].mY = f;
+    PageItems()[2].mX = c;
+    PageItems()[2].mY = d;
+    PageItems()[3].mX = e;
+    PageItems()[3].mY = f;
     PageCells()[0].mCharOffset = a;
     PageCells()[0].mPaletteBase = b;
     PageCells()[1].mCharOffset = a;
@@ -337,7 +330,7 @@ void CreateCommandPageWindow(BattleCommandPage *page, u32 a, u32 b, s16 c, s16 d
     page->mWindow = new SelectWindow(count, PageItems(), -1);
     page->mWindow->SetCells(count, PageCells());
     page->mWindow->mCursor->mSelection = -1;
-    page->mWindowVisible                      = 1;
+    page->mWindowVisible = 1;
     page->UpdatePageItems();
 }
 
@@ -364,7 +357,7 @@ void BattleCommandPage::UpdatePageItems() {
         return;
     }
     u8 selected = mTextPage;
-    u8 count    = mLastTextPage;
+    u8 count = mLastTextPage;
     WindowItem *items = mWindow->mCursor->mItems;
     if (selected < count) {
         if (IsPageItemEnabled(1) == 0) {
@@ -475,9 +468,9 @@ BOOL BattleCommandPage::LoadGraphics() {
                 if (cell != NULL) {
                     delete cell;
                 }
-                mCellAnims[i]            = new CellAnimation(mCellFiles[0], 0);
+                mCellAnims[i] = new CellAnimation(mCellFiles[0], 0);
                 mCellAnims[i]->mCharBase = screen.GetCharBase(0x8000);
-                mCellAnims[i]->mPaletteBase   = 0;
+                mCellAnims[i]->mPaletteBase = 0;
             }
             mCellAnims[0]->SetAnimation(0);
             mCellAnims[1]->SetAnimation(1);
@@ -505,9 +498,9 @@ BOOL BattleCommandPage::LoadGraphics() {
             if (cell != NULL) {
                 delete cell;
             }
-            mCellAnims[6]            = new CellAnimation(mCellFiles[1], 0);
+            mCellAnims[6] = new CellAnimation(mCellFiles[1], 0);
             mCellAnims[6]->mCharBase = screen.GetCharBase(0x14000);
-            mCellAnims[6]->mPaletteBase   = 10;
+            mCellAnims[6]->mPaletteBase = 10;
         }
     }
     QueueUpload(screen.mBgIndex, UPLOAD_KIND_OBJ_PLTT, 0x100, mFiles[6], mFileSizes[6], 1);
@@ -529,9 +522,9 @@ BOOL BattleCommandPage::LoadGraphics() {
                 if (cell != NULL) {
                     delete cell;
                 }
-                mCellAnims[i]            = new CellAnimation(mCellFiles[2], 0);
+                mCellAnims[i] = new CellAnimation(mCellFiles[2], 0);
                 mCellAnims[i]->mCharBase = screen.GetCharBase(0x12000);
-                mCellAnims[i]->mPaletteBase   = 8;
+                mCellAnims[i]->mPaletteBase = 8;
             }
             mCellAnims[7]->SetAnimation(1);
             mCellAnims[8]->SetAnimation(3);
@@ -631,21 +624,21 @@ void BattleCommandPage::PrintCardText(u32 index) {
     u16 height;
     int total;
     if (id < 0xd5) {
-        id2      = id;
+        id2 = id;
         textFile = (MessageFile **) &mCardTextMessages;
         nameFile = (MessageFile **) &mCardNameMessages;
         if (GetCardInfo(id, 0) == 0) {
             mGlyphBufferIndex = 0;
-            total    = 0x58;
-            height   = 0xc;
+            total = 0x58;
+            height = 0xc;
         } else {
             mGlyphBufferIndex = 1;
-            total    = 0x80;
-            height   = 0x10;
+            total = 0x80;
+            height = 0x10;
         }
     } else {
         textFile = (MessageFile **) &mCardMessages;
-        s32 t    = id - 0xd7;
+        s32 t = id - 0xd7;
         nameFile = textFile;
         u32 clamped;
         if (t > 5) {
@@ -655,13 +648,13 @@ void BattleCommandPage::PrintCardText(u32 index) {
         } else {
             clamped = t;
         }
-        id       = clamped;
-        id2      = t % 6 + 6;
+        id = clamped;
+        id2 = t % 6 + 6;
         mGlyphBufferIndex = 1;
-        total    = 0x80;
-        height   = 0x10;
+        total = 0x80;
+        height = 0x10;
     }
-    u8 rem  = total % 14;
+    u8 rem = total % 14;
     u8 base = (total / 14) * 14;
     if (mTextPage == 0) {
         u16 w1;
@@ -673,8 +666,8 @@ void BattleCommandPage::PrintCardText(u32 index) {
         MessageFile *file = *textFile;
         MI_CpuClear16(gTextManagerLineStarts, 0x20);
         text.mLineStartCount = 1;
-        text.Print(file->GetText(id), file->GetLength(id), buffer, 0x10, height, (s16 *) &w1, (s16 *) &h1, NULL, 0, 2, 0x21, 0xe, 0, 1, 0,
-                   1, 1);
+        text.Print(file->GetText(id), file->GetLength(id), buffer, 0x10, height, (s16 *) &w1, (s16 *) &h1, NULL, 0, 2,
+                   0x21, 0xe, 0, 1, 0, 1, 1);
         u16 hh = h1;
         for (u8 i = 1; i < 0x10; i++) {
             if (text.mUnk_36[i + 1] == 0) {
@@ -690,8 +683,8 @@ void BattleCommandPage::PrintCardText(u32 index) {
         h2 = rem - base * mTextPage;
         w2 = 0x10;
         MessageFile *file = *textFile;
-        text.Print(file->GetText(id), file->GetLength(id), mTextBuffers[1], 0x10, height, (s16 *) &w2, (s16 *) &h2, NULL, 0, 2, 0x21, 0xe, 0, 0,
-                   0, 1, 1);
+        text.Print(file->GetText(id), file->GetLength(id), mTextBuffers[1], 0x10, height, (s16 *) &w2, (s16 *) &h2,
+                   NULL, 0, 2, 0x21, 0xe, 0, 0, 0, 1, 1);
     }
     TextManager::Get().mUse4bppFont = 1;
     {
@@ -701,12 +694,13 @@ void BattleCommandPage::PrintCardText(u32 index) {
         h3 = 0;
         w3 = 0;
         MessageFile *file = *nameFile;
-        text.Print(file->GetText(id2), file->GetLength(id2), mTextBuffers[2], 0x40, 2, (s16 *) &w3, (s16 *) &h3, &mNameWidth, 0, 2,
-                                 0x21, 0xe, 0, 0, 0, 1, 1);
+        text.Print(file->GetText(id2), file->GetLength(id2), mTextBuffers[2], 0x40, 2, (s16 *) &w3, (s16 *) &h3,
+                   &mNameWidth, 0, 2, 0x21, 0xe, 0, 0, 0, 1, 1);
     }
     TextManager::Get().mUse4bppFont = 0;
     QueueUpload(SpriteManager::Get().mScreens[0].mBgIndex, UPLOAD_KIND_OBJ, 0, mTextBuffers[1], mTextBufferSizes[1], 0);
-    QueueUpload(SpriteManager::Get().mScreens[0].mBgIndex, UPLOAD_KIND_OBJ, 0x4000, mTextBuffers[2], mTextBufferSizes[2], 0);
+    QueueUpload(SpriteManager::Get().mScreens[0].mBgIndex, UPLOAD_KIND_OBJ, 0x4000, mTextBuffers[2],
+                mTextBufferSizes[2], 0);
 }
 
 void BattleCommandPage::DrawText() {
@@ -716,7 +710,8 @@ void BattleCommandPage::DrawText() {
     if (mCardHidden != 0) {
         return;
     }
-    SpriteManager::Get().mScreens[0].AddOam(mGlyphBuffers[mGlyphBufferIndex], mGlyphCounts[mGlyphBufferIndex], 0x73, 0x20, 3, 0, 0xf, 0);
+    SpriteManager::Get().mScreens[0].AddOam(mGlyphBuffers[mGlyphBufferIndex], mGlyphCounts[mGlyphBufferIndex], 0x73,
+                                            0x20, 3, 0, 0xf, 0);
     if ((s32) mNameWidth > 0xf0) {
         mNameX--;
         if (mNameX < -(s32) mNameWidth) {
@@ -729,7 +724,8 @@ void BattleCommandPage::DrawText() {
     do {
         s16 x = mNameX + (i << 5);
         if ((x < 0x120) & (x > -0x20)) {
-            SpriteManager::Get().mScreens[0].AddOam((void *) data_0209e558[2], 1, x, 8, 1, (u16) (0x80 + i * 2), 0xf, 0);
+            SpriteManager::Get().mScreens[0].AddOam((void *) data_0209e558[2], 1, x, 8, 1, (u16) (0x80 + i * 2), 0xf,
+                                                    0);
         }
         i++;
     } while (i < (s32) ((u32) mNameWidth >> 5) + 1);
@@ -773,13 +769,13 @@ void BattleCommandPage::DrawCard() {
         return;
     }
     if (mPlayer > -1) {
-        u8 cur   = gGameData.mBattlePlayers->mLocalPlayer;
+        u8 cur = gGameData.mBattlePlayers->mLocalPlayer;
         BOOL has;
         if (mPlayer == cur) {
             mCellAnims[8]->DrawFrame(0, mPlayer, 0x24, 0x18, 0);
         } else {
             has = 0;
-            if (gGameData.mBattlePlayers->mPlayers[(u8)mPlayer]->mCpu != NULL) {
+            if (gGameData.mBattlePlayers->mPlayers[(u8) mPlayer]->mCpu != NULL) {
                 has = 1;
             }
             if (has == 1) {
@@ -833,7 +829,7 @@ void BattleCommandPage::DrawCard() {
             ty += d;
             left = c;
             left += b;
-            i    = 0;
+            i = 0;
             do {
                 mCellAnims[2]->DrawFrame(0, (s32) v % 10, y + (3 - i) * 7, 0xb0, 0);
                 mCellAnims[5]->DrawFrame(0, (s32) v % 10, left + (cnt - i) * 4 + half, ty, 0);

@@ -11,7 +11,7 @@ ModelInstance::ModelInstance(ModelFile *model) {
     InitRenderObj(mRenderObj, model->mResModel);
     mUserData = this;
     mExtraAnim = NULL;
-    mAnim   = NULL;
+    mAnim = NULL;
     mCallbackMtx = NULL;
     mAnimStarted = 0;
 }
@@ -78,7 +78,7 @@ void ModelInstance::StartAnim(u32 a, u32 b) {
         }
     }
     mAnim->mLoop = b;
-    mAnimStarted        = 1;
+    mAnimStarted = 1;
 }
 
 void ModelInstance::StartAnimWithIncrement(u32 a, u32 b, fx32 c) {
@@ -131,7 +131,7 @@ void ModelInstance::AttachExtraAnim(NNSG3dAnmObj *obj) {
         return;
     }
     AddAnmObjToRenderObj(mRenderObj, obj);
-    mExtraAnim     = obj;
+    mExtraAnim = obj;
     obj->mFrame = 0;
 }
 

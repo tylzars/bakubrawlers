@@ -46,7 +46,9 @@ const WindowCellRecord sMyroomGiftCellsFromItem10[4] = {
 };
 
 const GiftLayout sMyroomGiftLayout = {
-    {{{0x2d, 0x23}, {0x59, 0x23}, {0x85, 0x23}, {0xb1, 0x23}}, {{0x2d, 0x4f}, {0x59, 0x4f}, {0x85, 0x4f}, {0xb1, 0x4f}}, {{0x2d, 0x7b}, {0x59, 0x7b}, {0x00, 0x00}, {0x00, 0x00}}},
+    {{{0x2d, 0x23}, {0x59, 0x23}, {0x85, 0x23}, {0xb1, 0x23}},
+     {{0x2d, 0x4f}, {0x59, 0x4f}, {0x85, 0x4f}, {0xb1, 0x4f}},
+     {{0x2d, 0x7b}, {0x59, 0x7b}, {0x00, 0x00}, {0x00, 0x00}}},
     {6, 1, 4, 5, 0, 2, 3, 7, 8, 9, 0, 0},
     {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0},
     {4, 1, 5, 6, 2, 3, 0, 7, 8, 9, 0, 0},
@@ -81,27 +83,26 @@ const WindowItemRecord sMyroomGiftWindowItems[14] = {
 #include <nitro/os.h>
 #include <stdio.h>
 
-MyroomGiftScene::MyroomGiftScene() :
-    SceneBase(1000, 0) {
+MyroomGiftScene::MyroomGiftScene() : SceneBase(1000, 0) {
     mMessages = NULL;
-    mMessageWindow  = NULL;
-    mWindow   = NULL;
-    mResult   = 0;
-    mTextWidth   = 0;
-    mTextX   = 0x100;
-    mTextEndY   = 0;
-    mEmblem   = -1;
-    mCol   = 0;
-    mRow   = 0;
-    mState    = 0;
-    mTimer    = 0;
-    mTextPage   = 0;
+    mMessageWindow = NULL;
+    mWindow = NULL;
+    mResult = 0;
+    mTextWidth = 0;
+    mTextX = 0x100;
+    mTextEndY = 0;
+    mEmblem = -1;
+    mCol = 0;
+    mRow = 0;
+    mState = 0;
+    mTimer = 0;
+    mTextPage = 0;
     mCellAnim = NULL;
     for (u8 i = 0; i < 2; i++) {
-        mTextBuffers[i]    = NULL;
-        mGlyphBuffers[i]   = NULL;
+        mTextBuffers[i] = NULL;
+        mGlyphBuffers[i] = NULL;
         mTextBufferSize[i] = 0;
-        mGlyphCount[i]     = 0;
+        mGlyphCount[i] = 0;
     }
     InitEmblems();
 }
@@ -224,9 +225,9 @@ void MyroomGiftScene::LoadGraphics() {
     ChangeDir("/Game/Myroom/");
     main.LoadCharacters("myroom_gift_u_obj_00.nce_ncg1D.bin", 0x3000, 0);
     main.LoadPalette("myroom_gift_u_obj_00_ncl.bin", 0, 0);
-    mCellAnim            = new CellAnimation("myroom_gift_u_obj_00_nce.bin", 0, 1, 1);
+    mCellAnim = new CellAnimation("myroom_gift_u_obj_00_nce.bin", 0, 1, 1);
     mCellAnim->mCharBase = main.GetCharBase(0x3000);
-    mCellAnim->mPaletteBase   = 0;
+    mCellAnim->mPaletteBase = 0;
     mCellAnim->SetAnimation(0);
     ChangeDir("/");
     mWindow = NULL;
@@ -263,12 +264,15 @@ void MyroomGiftScene::LoadGraphics() {
         mMessages = (MessageFile *) LoadFile("mes_myroom.mes", 0, 0, 0, 0, 0);
     }
     for (u8 i = 0; i < 2; i++) {
-        mTextBufferSize[i] = (u16) TextManager::Get().BufferSize((s16) sMyroomGiftTextDimensions[i][0], (s16) sMyroomGiftTextDimensions[i][1]);
-        mGlyphCount[i]     = TextManager::Get().GlyphCount(sMyroomGiftTextDimensions[i][0], sMyroomGiftTextDimensions[i][1], sMyroomGiftTextUnitSizes[i]);
-        mTextBuffers[i]    = OS_Alloc(mTextBufferSize[i]);
+        mTextBufferSize[i] = (u16) TextManager::Get().BufferSize((s16) sMyroomGiftTextDimensions[i][0],
+                                                                 (s16) sMyroomGiftTextDimensions[i][1]);
+        mGlyphCount[i] = TextManager::Get().GlyphCount(sMyroomGiftTextDimensions[i][0], sMyroomGiftTextDimensions[i][1],
+                                                       sMyroomGiftTextUnitSizes[i]);
+        mTextBuffers[i] = OS_Alloc(mTextBufferSize[i]);
         ClearTextBuffers(i);
         mGlyphBuffers[i] = OS_Alloc(mGlyphCount[i] * 0xc);
-        TextManager::Get().Init(mGlyphBuffers[i], 0, 0, sMyroomGiftTextDimensions[i][0], sMyroomGiftTextDimensions[i][1], sMyroomGiftTextUnitSizes[i]);
+        TextManager::Get().Init(mGlyphBuffers[i], 0, 0, sMyroomGiftTextDimensions[i][0],
+                                sMyroomGiftTextDimensions[i][1], sMyroomGiftTextUnitSizes[i]);
     }
     TextManager::Get().SetColor(0, 0, 0xf);
     mMessageWindow = new MessageWindow("mes_myroom", 1, 0x6000);
@@ -324,9 +328,10 @@ void MyroomGiftScene::DrawMainScreen() {
     u8 i = 0;
     do {
         int y = i * 32 + 0x24;
-        j     = 0;
+        j = 0;
         do {
-            SpriteManager::Get().Screen(0).AddOam((void *) sMyroomGiftEmblemOam, 1, j * 32 + 0xe, y, 0, (u16) (i * 0x18 + j * 8), 0, 0);
+            SpriteManager::Get().Screen(0).AddOam((void *) sMyroomGiftEmblemOam, 1, j * 32 + 0xe, y, 0,
+                                                  (u16) (i * 0x18 + j * 8), 0, 0);
             j++;
         } while (j < 3);
         i++;
@@ -337,7 +342,7 @@ void MyroomGiftScene::DrawMainScreen() {
     u8 last;
     x = 0x80 - mTextWidth / 2;
     if ((s32) mTextWidth > 0xf0) {
-        x       = mTextX;
+        x = mTextX;
         mTextX = x - 1;
         if (mTextX <= -mTextWidth) {
             mTextX = 0x100;
@@ -372,29 +377,31 @@ void MyroomGiftScene::PrintEmblemText() {
     TextManager &text = TextManager::Get();
     s16 width;
     s16 height;
-    height            = 2 - mTextPage * 0x7e;
-    width             = 0x10;
-    u16 index         = mEmblem;
+    height = 2 - mTextPage * 0x7e;
+    width = 0x10;
+    u16 index = mEmblem;
     MessageFile *file = mMessages;
-    text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[0], 0x10, 0x12, &width, &height, 0, 0, 2, 0x44,
-               0xe, 0, 0, 0, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[0], 0x10, 0x12, &width, &height, 0, 0, 2,
+               0x44, 0xe, 0, 0, 0, 1, 1);
     if (&mTextEndY != NULL) {
         mTextEndY = height;
     }
-    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x5000, mTextBuffers[0], mTextBufferSize[0], 0);
+    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x5000, mTextBuffers[0], mTextBufferSize[0],
+                0);
     ClearTextBuffers(1);
     TextManager::Get().mUse4bppFont = 1;
-    TextManager &text2         = TextManager::Get();
+    TextManager &text2 = TextManager::Get();
     s16 height2;
     s16 width2;
-    width2     = 0;
-    height2    = 0;
+    width2 = 0;
+    height2 = 0;
     u16 index2 = mEmblem + 11;
-    file       = mMessages;
-    text2.Print(file->GetText(index2), file->GetLength(index2), mTextBuffers[1], 0x40, 2, &height2, &width2, &mTextWidth, 0, 2,
-                0x21, 0xe, 0, 0, 0, 1, 1);
+    file = mMessages;
+    text2.Print(file->GetText(index2), file->GetLength(index2), mTextBuffers[1], 0x40, 2, &height2, &width2,
+                &mTextWidth, 0, 2, 0x21, 0xe, 0, 0, 0, 1, 1);
     TextManager::Get().mUse4bppFont = 0;
-    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x8000, mTextBuffers[1], mTextBufferSize[1], 0);
+    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x8000, mTextBuffers[1], mTextBufferSize[1],
+                0);
     if (mHasEmblem[mEmblem] == 0) {
         mTextEndY = 0;
     }
@@ -406,7 +413,7 @@ s32 MyroomGiftScene::UpdateInput() {
     if (mResult == 3) {
         s8 id = mWindow->GetSelectedId();
         if (id >= 0 && id <= 9) {
-            result  = sMyroomGiftLayout.slots[id];
+            result = sMyroomGiftLayout.slots[id];
             mCol = result % 4;
             mRow = result / 4;
             u8 emblem = sMyroomGiftLayout.order[result];
@@ -439,7 +446,7 @@ s32 MyroomGiftScene::UpdateInput() {
 }
 
 s8 MyroomGiftScene::UpdateKeySelection() {
-    s8 result  = -1;
+    s8 result = -1;
     BOOL moved = FALSE;
     if (InputManager::Get().IsTrigger(KEY_UP)) {
         moved = TRUE;

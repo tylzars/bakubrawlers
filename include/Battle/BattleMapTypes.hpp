@@ -9,16 +9,16 @@
 #include "Graphics/BakuganModel.hpp"
 
 // BattleMapModel::mKind: the /Game/Battle/3d/MapObj model LoadModel loads.
-#define MAP_MODEL_KIND_CARD_00_00       0 // "card_00_00"
-#define MAP_MODEL_KIND_CARD_FUTI        1 // "card_futi"
-#define MAP_MODEL_KIND_O00BTL_000       2 // "o00btl_000"
+#define MAP_MODEL_KIND_CARD_00_00 0 // "card_00_00"
+#define MAP_MODEL_KIND_CARD_FUTI 1 // "card_futi"
+#define MAP_MODEL_KIND_O00BTL_000 2 // "o00btl_000"
 // "f00gat_000" as well; the only kind BattleCommandMap::FreeTimedF00gatModel deletes, which it does once mF00gatTimer
 // (0x97 when this model is created) has counted down to 0.
 #define MAP_MODEL_KIND_F00GAT_000_TIMED 3
-#define MAP_MODEL_KIND_F00GAT_000       4 // "f00gat_000"; SetupF00gatModelsAndCamera creates this kind + player index
-#define MAP_MODEL_KIND_F00GAT_001       5 // "f00gat_001"
-#define MAP_MODEL_KIND_F00GAT_002       6 // "f00gat_002"
-#define MAP_MODEL_KIND_F00GAT_003       7 // "f00gat_003"
+#define MAP_MODEL_KIND_F00GAT_000 4 // "f00gat_000"; SetupF00gatModelsAndCamera creates this kind + player index
+#define MAP_MODEL_KIND_F00GAT_001 5 // "f00gat_001"
+#define MAP_MODEL_KIND_F00GAT_002 6 // "f00gat_002"
+#define MAP_MODEL_KIND_F00GAT_003 7 // "f00gat_003"
 
 class BattleMapModel : public ModelTransform { // 0x30 bytes, ctor 02248c84 (1 argument), dtor 02248cb0
 public:
@@ -33,8 +33,8 @@ public:
 };
 
 // Kinds of a BattleMapPiece (constructor / LoadModel argument `type`): the /Game/Battle/3d/MapObj model it loads.
-#define MAP_PIECE_KIND_LPOINT_01_00  0 // "Lpoint_01_00" (BattleCommandMap::mPredictPiece)
-#define MAP_PIECE_KIND_LPOINT_00_00  1 // "Lpoint_00_00" (BattleCommandMap::mLandingPiece)
+#define MAP_PIECE_KIND_LPOINT_01_00 0 // "Lpoint_01_00" (BattleCommandMap::mPredictPiece)
+#define MAP_PIECE_KIND_LPOINT_00_00 1 // "Lpoint_00_00" (BattleCommandMap::mLandingPiece)
 #define MAP_PIECE_KIND_SPHERE_SHADOW 2 // "sphere_shadow"
 
 // Piece of the battle map (ctor 02263xxx, destructor 022636b0), deleted by pointer.

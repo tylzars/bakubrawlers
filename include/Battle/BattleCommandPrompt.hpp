@@ -48,7 +48,8 @@ public:
     /* 90 */ u8 mScroll;
     /* 91 */ u8 mUnk_91;
     /* 92 */ u8 mCount;
-    /* 93 */ u8 mCollectMode; // 0 only kind-0 slots / free records, 1 every slot, 2 every slot with 0 (0xd6 in mode 7) for kinds other than 2
+    /* 93 */ u8 mCollectMode; // 0 only kind-0 slots / free records, 1 every slot, 2 every slot with 0 (0xd6 in mode 7)
+                              // for kinds other than 2
     /* 94 */ u8 mDisabledBits[4];
     /* 98 */
 
@@ -62,5 +63,6 @@ public:
     void CollectRecords();
 };
 
-void CloseCommandPrompt(BattleCommandPrompt *prompt, u32 flag); // state 7: the prompt ends on its next Update; flag is unused
+void CloseCommandPrompt(BattleCommandPrompt *prompt,
+                        u32 flag); // state 7: the prompt ends on its next Update; flag is unused
 extern "C" u8 GetLowByte(u32 v);

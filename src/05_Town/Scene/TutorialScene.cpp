@@ -47,8 +47,6 @@ static const WindowCellRecord sTutorialThreeItemCells[3] = {
 #include "Text/TextManager.hpp"
 #include "System/InputManager.hpp"
 
-
-
 extern "C" void RecordSndHeapState(u32 a);
 void FillParkSlots();
 void SetupFourPlayerBattle();
@@ -58,24 +56,23 @@ void InitScriptDisplay(TutorialScene *scene);
 void InitWindowDisplay(TutorialScene *scene);
 u8 GetTutorialId(TutorialScene *scene);
 
-TutorialScene::TutorialScene() :
-    SceneBase(1000, 0) {
-    mEvent        = NULL;
-    mWindow        = NULL;
+TutorialScene::TutorialScene() : SceneBase(1000, 0) {
+    mEvent = NULL;
+    mWindow = NULL;
     mMessageWindow = NULL;
-    mMessages[0]      = NULL;
-    mMessages[1]     = NULL;
-    mGlyphs[0].mBuffer   = NULL;
-    mGlyphs[0].mCount    = 0;
-    mGlyphs[1].mBuffer  = NULL;
-    mGlyphs[1].mCount   = 0;
-    mState        = 0;
-    mUnk_48        = 0;
-    mSelection     = 0;
-    mScroll        = 0;
-    mUnk_4b        = 0;
-    mUnk_4c        = 0;
-    mUnk_4d        = 0;
+    mMessages[0] = NULL;
+    mMessages[1] = NULL;
+    mGlyphs[0].mBuffer = NULL;
+    mGlyphs[0].mCount = 0;
+    mGlyphs[1].mBuffer = NULL;
+    mGlyphs[1].mCount = 0;
+    mState = 0;
+    mUnk_48 = 0;
+    mSelection = 0;
+    mScroll = 0;
+    mUnk_4b = 0;
+    mUnk_4c = 0;
+    mUnk_4d = 0;
     MI_CpuClear32(mCellAnims, sizeof(mCellAnims));
     for (u8 i = 0; i < 7; i++) {
         if (TestFlagBit(gTutorialBits, i)) {
@@ -84,7 +81,7 @@ TutorialScene::TutorialScene() :
             mFlags[i] = 0;
         }
     }
-    gGameData.mRules   = 0x11;
+    gGameData.mRules = 0x11;
     gGameData.mMicEnabled = gSaveData[0].mMicEnabled;
 }
 
@@ -585,10 +582,10 @@ void TutorialScene::LoadGraphics() {
     if (mCellAnims[3] != NULL) {
         delete mCellAnims[3];
     }
-    mCellAnims[3]            = new CellAnimation("tutorial_u_obj_00_nce.bin", 0, 1, 1);
+    mCellAnims[3] = new CellAnimation("tutorial_u_obj_00_nce.bin", 0, 1, 1);
     mCellAnims[3]->mCharBase = main.GetCharBase(0);
-    mCellAnims[3]->mPaletteBase   = 0;
-    SpriteScreen &sub    = SpriteManager::Get().Screen(1);
+    mCellAnims[3]->mPaletteBase = 0;
+    SpriteScreen &sub = SpriteManager::Get().Screen(1);
     sub.SetObjVramMode(3);
     sub.LoadCharacters("tutorial_b_obj_00.nce_ncg1D.bin", 0, 0);
     sub.LoadPalette("tutorial_b_obj_00_ncl.bin", 0, 0);
@@ -596,17 +593,17 @@ void TutorialScene::LoadGraphics() {
         if (mCellAnims[i] != NULL) {
             delete mCellAnims[i];
         }
-        mCellAnims[i]            = new CellAnimation("tutorial_b_obj_00_nce.bin", 0, 1, 1);
+        mCellAnims[i] = new CellAnimation("tutorial_b_obj_00_nce.bin", 0, 1, 1);
         mCellAnims[i]->mCharBase = sub.GetCharBase(0);
-        mCellAnims[i]->mPaletteBase   = 0;
+        mCellAnims[i]->mPaletteBase = 0;
     }
     CellAnimation *cell = mCellAnims[1];
-    cell->mAnimIndex       = 2;
+    cell->mAnimIndex = 2;
     cell->ResetAnimation();
-    cell          = mCellAnims[0];
+    cell = mCellAnims[0];
     cell->mAnimIndex = 1;
     cell->ResetAnimation();
-    cell          = mCellAnims[2];
+    cell = mCellAnims[2];
     cell->mAnimIndex = 0;
     cell->ResetAnimation();
     ChangeDir("/Game/2D/union_b/");
@@ -665,53 +662,53 @@ void TutorialScene::LoadListWindow() {
     if (mGlyphs[1].mBuffer != NULL) {
         OS_Free(mGlyphs[1].mBuffer);
     }
-    mMessages[1]     = (MessageFile *) LoadFile("font/mes_Tutorial.mes", 0, 0, 0, 0, 0);
-    mGlyphs[1].mCount   = TextManager::Get().GlyphCount(12);
-    mGlyphs[1].mBuffer  = OS_Alloc((s16) mGlyphs[1].mCount * (s16) 12);
+    mMessages[1] = (MessageFile *) LoadFile("font/mes_Tutorial.mes", 0, 0, 0, 0, 0);
+    mGlyphs[1].mCount = TextManager::Get().GlyphCount(12);
+    mGlyphs[1].mBuffer = OS_Alloc((s16) mGlyphs[1].mCount * (s16) 12);
     TextManager::Get().Init(mGlyphs[1].mBuffer, 1, 0, 0x18, 4, 0x21);
     TextManager::Get().SetColor(1, 0, 0xf);
     delete mWindow;
     mWindow = new SelectWindow(3, sTutorialThreeItems, -1);
     mWindow->SetCells(3, sTutorialThreeItemCells);
     mWindow->mCursor->mSelection = -1;
-    mWindow->mEnabled             = 0;
+    mWindow->mEnabled = 0;
     mWindow->mCursor->mSelection = 1;
 }
 
 void TutorialScene::ShowText(int index) {
-    u32 size     = TextManager::Get().BufferSize(0x18, 4);
+    u32 size = TextManager::Get().BufferSize(0x18, 4);
     void *buffer = OS_Alloc(size);
     MI_CpuClear16(buffer, size);
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width             = 0;
-    height            = 0;
+    width = 0;
+    height = 0;
     MessageFile *file = mMessages[1];
-    text.Print(file->GetText(index), file->GetLength(index), buffer, 0x18, 4, &height,
-                             &width, 0, 0, 2, 0x21, 0x10, 0, 0, 1, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), buffer, 0x18, 4, &height, &width, 0, 0, 2, 0x21, 0x10, 0,
+               0, 1, 1, 1);
     QueueUpload(1, UPLOAD_KIND_OBJ, 0x1000, buffer, size, 1);
 }
 
 void TutorialScene::LoadListText() {
     u8 i;
     ChangeDir("/");
-    mMessages[0]     = (MessageFile *) LoadFile("font/mes_Tutorial.mes", 0, 0, 0, 0, 0);
-    mGlyphs[0].mCount   = TextManager::Get().GlyphCount(8);
-    mGlyphs[0].mBuffer  = OS_Alloc((s16) mGlyphs[0].mCount * (s16) 12);
+    mMessages[0] = (MessageFile *) LoadFile("font/mes_Tutorial.mes", 0, 0, 0, 0, 0);
+    mGlyphs[0].mCount = TextManager::Get().GlyphCount(8);
+    mGlyphs[0].mBuffer = OS_Alloc((s16) mGlyphs[0].mCount * (s16) 12);
     TextManager::Get().Init(mGlyphs[0].mBuffer, 1, 0, 0x20, 2, 0x21);
     for (i = 0; i < 6; i++) {
-        u32 size     = TextManager::Get().BufferSize(0x20, 2);
+        u32 size = TextManager::Get().BufferSize(0x20, 2);
         void *buffer = OS_Alloc(size);
         MI_CpuClear16(buffer, size);
         TextManager &text = TextManager::Get();
         s16 height;
         s16 width;
-        width  = 0;
+        width = 0;
         height = 0;
         MessageFile *file = mMessages[0];
-        text.Print(file->GetText((u16) (i + 5)), file->GetLength((u16) (i + 5)), buffer, 0x20, 2, &height,
-                   &width, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+        text.Print(file->GetText((u16) (i + 5)), file->GetLength((u16) (i + 5)), buffer, 0x20, 2, &height, &width, 0, 0,
+                   2, 0x21, 0, 0, 0, 1, 1, 1);
         QueueUpload(1, UPLOAD_KIND_OBJ, 0x8000 + i * 0x800, buffer, size, 1);
     }
     TextManager::Get().SetColor(1, 0, 0xf);
@@ -723,16 +720,16 @@ u8 TutorialScene::UpdateList() {
     if (result != 0) {
         if (result == 1) {
             CellAnimation *cell = mCellAnims[1];
-            cell->mAnimIndex       = 3;
+            cell->mAnimIndex = 3;
             cell->ResetAnimation();
         }
         return result;
     }
     u8 prevScroll = mScroll;
-    u8 scroll     = mWindow->mCursor->mScroll;
-    mScroll       = scroll;
-    u8 prevSel    = mSelection;
-    int bottom    = scroll + 3;
+    u8 scroll = mWindow->mCursor->mScroll;
+    mScroll = scroll;
+    u8 prevSel = mSelection;
+    int bottom = scroll + 3;
     if (prevSel <= bottom) {
         if (prevSel >= scroll) {
             scroll = prevSel;
@@ -778,11 +775,11 @@ u8 TutorialScene::UpdateList() {
 void TutorialScene::UpdateScroll() {
     mWindow->mCursor->SetScroll(mScroll);
     SelectWindow *window = mWindow;
-    u8 y                 = window->mCursor->mScrollItemY;
+    u8 y = window->mCursor->mScrollItemY;
     window->mCellPos[2].x = 0xe4;
     window->mCellPos[2].y = y;
     CellAnimation *cell = mCellAnims[1];
-    cell->mAnimIndex       = 2;
+    cell->mAnimIndex = 2;
     cell->ResetAnimation();
 }
 
@@ -793,7 +790,7 @@ void TutorialScene::DrawList() {
     for (u8 i = 0; i < 4; i++) {
         u8 index = base + i;
         SpriteManager::Get().Screen(1).AddOam(mGlyphs[0].mBuffer, mGlyphs[0].mCount, 0x28, (s16) (i * 32 + 0x29), 2,
-                                                     (u16) ((index * 0x800 + 0x8000) >> 7), 0xf, 0);
+                                              (u16) ((index * 0x800 + 0x8000) >> 7), 0xf, 0);
         if (mFlags[index + 1] != 0) {
             mCellAnims[2]->Draw(1, 8, (s16) (i * 32 + 0x24), 2);
         }

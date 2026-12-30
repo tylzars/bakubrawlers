@@ -48,12 +48,9 @@ static const WindowCellRecord sWindowCells[3] = {
 };
 // Power multipliers (fx32) by battle mode (row, mode - 1) and attribute (column).
 static const s32 sAttributeRates[6][6] = {
-    {0x1333, 0xccd, 0x1000, 0x1000, 0x1000, 0x1000},
-    {0xccd, 0x1333, 0x1000, 0x1000, 0x1000, 0x1000},
-    {0x1000, 0x1000, 0xccd, 0x1000, 0x1000, 0x1333},
-    {0x1000, 0x1000, 0x1333, 0x1000, 0x1000, 0xccd},
-    {0x1000, 0x1000, 0x1000, 0x1333, 0xccd, 0x1000},
-    {0x1000, 0x1000, 0x1000, 0xccd, 0x1333, 0x1000},
+    {0x1333, 0xccd, 0x1000, 0x1000, 0x1000, 0x1000}, {0xccd, 0x1333, 0x1000, 0x1000, 0x1000, 0x1000},
+    {0x1000, 0x1000, 0xccd, 0x1000, 0x1000, 0x1333}, {0x1000, 0x1000, 0x1333, 0x1000, 0x1000, 0xccd},
+    {0x1000, 0x1000, 0x1000, 0x1333, 0xccd, 0x1000}, {0x1000, 0x1000, 0x1000, 0xccd, 0x1333, 0x1000},
 };
 
 void SetSlot6cFlag(BattlePlayer *player, u8 index, int flag);
@@ -83,45 +80,43 @@ u32 GetTexVariant(u32 a, u32 b);
 void RemoveMarker(BattlePlayerList *list, u8 index);
 u8 PickUnflaggedSlot6c(BattlePlayer *player, u8 mask, s16 x, s16 y);
 
-
-BattleConfrontCard::BattleConfrontCard(u32 unk)
-    : SceneBase(0x3e8, 0) {
-    mState    = 0;
-    mStep   = 0;
-    mShakeSide   = 0;
-    mShakeBaseX   = 0;
-    mStepTimer   = 0;
-    mStepFrameCount   = 0;
-    mBattleMode   = 0;
-    mUnk_21   = -1;
-    mHidden   = 0;
-    mUnk_23   = 0;
-    mData     = 0;
-    mCardCamera   = 0;
-    mCommandPage   = 0;
-    mCardSpec   = 0;
-    mConfront   = 0;
-    mUnionAbility   = 0;
-    mMarkerCardKind   = 0;
-    mCardPickStep   = 0;
-    mLocalSide   = 0;
-    mSlot6cIndex   = 0;
-    mCardId   = 0;
-    mUnk_56   = 0;
-    mPromptCardPicked   = 0;
-    mAttributeValuesVisible   = 0;
-    mDisabledBits   = 0;
-    mCardValueDoubled   = 0;
-    mUnk_66   = 0;
-    mUnk_68   = 0;
-    mWindowOpen   = 0;
-    mTextBufferSize   = 0;
-    mGlyphCount   = 0;
-    mTextBuffer   = 0;
-    mGlyphBuffer   = 0;
-    mWindow   = 0;
-    mMessages   = 0;
-    mUnk_74   = 0;
+BattleConfrontCard::BattleConfrontCard(u32 unk) : SceneBase(0x3e8, 0) {
+    mState = 0;
+    mStep = 0;
+    mShakeSide = 0;
+    mShakeBaseX = 0;
+    mStepTimer = 0;
+    mStepFrameCount = 0;
+    mBattleMode = 0;
+    mUnk_21 = -1;
+    mHidden = 0;
+    mUnk_23 = 0;
+    mData = 0;
+    mCardCamera = 0;
+    mCommandPage = 0;
+    mCardSpec = 0;
+    mConfront = 0;
+    mUnionAbility = 0;
+    mMarkerCardKind = 0;
+    mCardPickStep = 0;
+    mLocalSide = 0;
+    mSlot6cIndex = 0;
+    mCardId = 0;
+    mUnk_56 = 0;
+    mPromptCardPicked = 0;
+    mAttributeValuesVisible = 0;
+    mDisabledBits = 0;
+    mCardValueDoubled = 0;
+    mUnk_66 = 0;
+    mUnk_68 = 0;
+    mWindowOpen = 0;
+    mTextBufferSize = 0;
+    mGlyphCount = 0;
+    mTextBuffer = 0;
+    mGlyphBuffer = 0;
+    mWindow = 0;
+    mMessages = 0;
+    mUnk_74 = 0;
     u8 i = 0;
     do {
         mDrawX[i] = -0x60;
@@ -140,10 +135,10 @@ BattleConfrontCard::BattleConfrontCard(u32 unk)
     mUnk_64 = 0;
     mUnk_65 = 0;
     SpriteManager::Get();
-    SpriteManager::sFade[0]       = FADE_MODE_HOLD;
+    SpriteManager::sFade[0] = FADE_MODE_HOLD;
     SpriteManager::sBrightness[0] = -16;
     SpriteManager::Get();
-    SpriteManager::sFade[1]       = FADE_MODE_HOLD;
+    SpriteManager::sFade[1] = FADE_MODE_HOLD;
     SpriteManager::sBrightness[1] = -16;
 }
 
@@ -172,10 +167,10 @@ BattleConfrontCard::~BattleConfrontCard() {
     }
     SoundManager::Get().LoadSoundGroup(6);
     SpriteManager::Get();
-    SpriteManager::sFade[0]       = FADE_MODE_HOLD;
+    SpriteManager::sFade[0] = FADE_MODE_HOLD;
     SpriteManager::sBrightness[0] = -16;
     SpriteManager::Get();
-    SpriteManager::sFade[1]       = FADE_MODE_HOLD;
+    SpriteManager::sFade[1] = FADE_MODE_HOLD;
     SpriteManager::sBrightness[1] = -16;
     SpriteManager::Get().ResetSlots();
 }
@@ -252,8 +247,8 @@ void BattleConfrontCard::Init() {
     InitDisplay();
     mData->Load();
     LoadGraphics();
-    u16 a   = data->mEntries[0].mBakuganId | (data->mEntries[0].mAttribute << 8);
-    u16 b   = data->mEntries[1].mBakuganId | (data->mEntries[1].mAttribute << 8);
+    u16 a = data->mEntries[0].mBakuganId | (data->mEntries[0].mAttribute << 8);
+    u16 b = data->mEntries[1].mBakuganId | (data->mEntries[1].mAttribute << 8);
     mCardCamera = new BattleCardCamera(a, b);
 }
 
@@ -328,10 +323,10 @@ void BattleConfrontCard::LoadGraphics() {
     if (mCellAnims[4]) {
         delete mCellAnims[4];
     }
-    mCellAnims[4]            = 0;
-    mCellAnims[4]            = new CellAnimation("vs_b_obj_00_nce.bin", 0, 1, 1);
+    mCellAnims[4] = 0;
+    mCellAnims[4] = new CellAnimation("vs_b_obj_00_nce.bin", 0, 1, 1);
     mCellAnims[4]->mCharBase = screen.GetCharBase(0x13000);
-    mCellAnims[4]->mPaletteBase   = 5;
+    mCellAnims[4]->mPaletteBase = 5;
     mCellAnims[4]->SetAnimation(0);
     LoadAndQueueUpload(1, UPLOAD_KIND_OBJ_PLTT, 0x120, "cardspec_b_obj_00_ncl.bin", 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_OBJ, 0x18000, "cardspec_b_obj_00.nce_ncg1D.bin", 0, 0, 0);
@@ -340,10 +335,10 @@ void BattleConfrontCard::LoadGraphics() {
         if (mCellAnims[i]) {
             delete mCellAnims[i];
         }
-        mCellAnims[i]            = 0;
-        mCellAnims[i]            = new CellAnimation("cardspec_b_obj_00_nce.bin", 0, 1, 1);
+        mCellAnims[i] = 0;
+        mCellAnims[i] = new CellAnimation("cardspec_b_obj_00_nce.bin", 0, 1, 1);
         mCellAnims[i]->mCharBase = screen.GetCharBase(0x18000);
-        mCellAnims[i]->mPaletteBase   = 9;
+        mCellAnims[i]->mPaletteBase = 9;
         i++;
     } while (i < 4);
     mCellAnims[2]->SetAnimation(0);
@@ -375,10 +370,10 @@ void BattleConfrontCard::LoadCardGraphic(u16 card) {
     if (old) {
         delete old;
     }
-    mCellAnims[0]            = 0;
-    mCellAnims[0]            = new CellAnimation(buffer, 0, 1, 1);
+    mCellAnims[0] = 0;
+    mCellAnims[0] = new CellAnimation(buffer, 0, 1, 1);
     mCellAnims[0]->mCharBase = screen.GetCharBase(0x10000);
-    mCellAnims[0]->mPaletteBase   = 2;
+    mCellAnims[0]->mPaletteBase = 2;
     ChangeDir("/");
 }
 
@@ -401,8 +396,8 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             G2S_SetWnd0InsidePlane(0x3f, FALSE);
             G2S_SetWnd0Position(0, 0, 0xff, 0xbf);
             StartStepTimer(0x100);
-            if (gGameData.mBattlePlayers->mPlayers[e[0].mPlayer]->IsCpu() == 1
-                && gGameData.mBattlePlayers->mPlayers[e[1].mPlayer]->IsCpu() == 1) {
+            if (gGameData.mBattlePlayers->mPlayers[e[0].mPlayer]->IsCpu() == 1 &&
+                gGameData.mBattlePlayers->mPlayers[e[1].mPlayer]->IsCpu() == 1) {
                 mUnk_68 = 1;
                 WirelessManager::Get();
                 if (IsWirelessMode(&data_020c4030.mUnk_228)) {
@@ -425,7 +420,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                 OpenWindow();
                 if (mWindow) {
                     mWindow->mCursor->mSelection = -1;
-                    mWindow->mState            = 4;
+                    mWindow->mState = 4;
                     mWindow->Reset(1);
                 }
                 mStep = 2;
@@ -463,7 +458,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                 if (w->mState == 2 && w->mResult == 1 && w->mCursor->mSelection == 0) {
                     WirelessManager::Get();
                     if (IsWirelessMode(mode)) {
-                        gSendMessage.mType     = 0x16;
+                        gSendMessage.mType = 0x16;
                         gSendMessage.mTouchDown = 1; // byte 4 of message 0x16: 1 = window selection 0 chosen
                     } else {
                         CloseWindow();
@@ -476,7 +471,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                     if (w->mCursor->mSelection != 0) {
                         WirelessManager::Get();
                         if (IsWirelessMode(mode)) {
-                            gSendMessage.mType     = 0x16;
+                            gSendMessage.mType = 0x16;
                             gSendMessage.mTouchDown = 0;
                         } else {
                             CloseWindow();
@@ -628,7 +623,8 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                     }
                     break;
             }
-            mCardSpec = new BattleCardSpec(kind, e[side].mBakuganId, e[side].mAttribute, e[side].mCharacterId == 0x15 ? 1 : 0);
+            mCardSpec =
+                new BattleCardSpec(kind, e[side].mBakuganId, e[side].mAttribute, e[side].mCharacterId == 0x15 ? 1 : 0);
             mContext->mRequest = 0;
             StartStepTimer(0x40);
             mStep++;
@@ -649,13 +645,13 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                     spec->mUnk_1e = 0;
                     CloseCardModel(spec->mCardModel);
                     mContext->mRequest = 0;
-                    mStep           = 0x14;
+                    mStep = 0x14;
                 } else if (mData->mMarkerCardId == 0x55) {
                     BattleCardSpec *spec = mCardSpec;
                     spec->mUnk_1e = 0;
                     CloseCardModel(spec->mCardModel);
                     mContext->mRequest = 0;
-                    mStep           = 0x14;
+                    mStep = 0x14;
                 } else {
                     mData->mEntries[0].mUnk_02 = e[0].mUnk_00 + e[0].mUnk_08;
                     mData->mEntries[1].mUnk_02 = e[1].mUnk_00 + e[1].mUnk_08;
@@ -715,7 +711,8 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                 kind = 10;
             }
             if (make) {
-                mCardSpec = new BattleCardSpec(kind, e[side].mBakuganId, e[side].mAttribute, e[side].mCharacterId == 0x15 ? 1 : 0);
+                mCardSpec = new BattleCardSpec(kind, e[side].mBakuganId, e[side].mAttribute,
+                                               e[side].mCharacterId == 0x15 ? 1 : 0);
             }
             mStep++;
             break;
@@ -724,7 +721,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             if (mMarkerCardKind == 5) {
                 mData->mEntries[0].mUnk_02 = e[1].mUnk_04 + e[0].mUnk_00 - e[0].mUnk_04;
                 mData->mEntries[1].mUnk_02 = e[0].mUnk_04 + e[1].mUnk_00 - e[1].mUnk_04;
-                u16 t                      = e[1].mUnk_04;
+                u16 t = e[1].mUnk_04;
                 mData->mEntries[1].mUnk_04 = e[0].mUnk_04;
                 mData->mEntries[0].mUnk_04 = t;
             }
@@ -748,7 +745,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                     spec->mUnk_1e = 0;
                     CloseCardModel(spec->mCardModel);
                     mContext->mRequest = 0;
-                    mStep           = 0x17;
+                    mStep = 0x17;
                 }
             } else {
                 if (mSide0MarkerCardApplied == 0) {
@@ -756,7 +753,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                     spec->mUnk_1e = 0;
                     CloseCardModel(spec->mCardModel);
                     mContext->mRequest = 0;
-                    mStep           = 0x17;
+                    mStep = 0x17;
                 }
             }
             break;
@@ -766,7 +763,8 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                 break;
             }
             u8 side = gGameData.mBattlePlayers->LocalPlayer() == e[1].mPlayer ? 1 : 0;
-            mCardSpec = new BattleCardSpec(3, e[side].mBakuganId, e[side].mAttribute, e[side].mCharacterId == 0x15 ? 1 : 0);
+            mCardSpec =
+                new BattleCardSpec(3, e[side].mBakuganId, e[side].mAttribute, e[side].mCharacterId == 0x15 ? 1 : 0);
             StartStepTimer(0x40);
             mStep++;
             break;
@@ -836,17 +834,17 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
         }
         case 29: {
             u8 *bits = &mDisabledBits;
-            u8 j     = 0;
-            u8 bit   = 0;
+            u8 j = 0;
+            u8 bit = 0;
             u8 count = 0;
-            mDisabledBits  = 0;
+            mDisabledBits = 0;
             do {
-                BattlePlayerList *list  = gGameData.mBattlePlayers;
-                u8 idx                  = count ? list->mLocalPlayer : gGameData.mBattlePlayers->mLocalPlayer;
-                u32 off                 = j << 2;
+                BattlePlayerList *list = gGameData.mBattlePlayers;
+                u8 idx = count ? list->mLocalPlayer : gGameData.mBattlePlayers->mLocalPlayer;
+                u32 off = j << 2;
                 BattlePlayerSlot *slots = list->mPlayers[idx]->mSlots6c;
-                u8 flag                 = *((u8 *) slots + off + 2);
-                u16 id                  = *(u16 *) ((u32) slots + off);
+                u8 flag = *((u8 *) slots + off + 2);
+                u16 id = *(u16 *) ((u32) slots + off);
                 if (flag == 0) {
                     if (TestCardCondition(mLocalSide, id)) {
                         count++;
@@ -915,7 +913,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                     *((u8 *) &gSendMessage + 0xa) = mSlot6cIndex;
                 }
             }
-            u8 i    = 0;
+            u8 i = 0;
             u8 done = 0;
             do {
                 if ((&mSide0CardDone)[i] == 0) {
@@ -931,14 +929,14 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                             if (p->mMsg.mType == 7) {
                                 mData->mEntries[i].mCardId = *(u32 *) ((u8 *) p + 0x104);
                                 mData->mEntries[i].mSlot6cIndex = *((u8 *) p + 0x10a);
-                                mData->mEntries[i].mUnk_0a = GetCardValue(i, (u16) *(u32 *) ((u8 *) p + 0x104));
-                                (&mSide0CardDone)[i]              = 1;
+                                mData->mEntries[i].mUnk_0a = GetCardValue(i, (u16) * (u32 *) ((u8 *) p + 0x104));
+                                (&mSide0CardDone)[i] = 1;
                             }
                         } else {
                             mData->mEntries[i].mCardId = mCardId;
                             mData->mEntries[i].mSlot6cIndex = mSlot6cIndex;
                             mData->mEntries[i].mUnk_0a = GetCardValue(i, mCardId);
-                            (&mSide0CardDone)[i]              = 1;
+                            (&mSide0CardDone)[i] = 1;
                         }
                     }
                 } else {
@@ -960,7 +958,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             u8 i = 0;
             do {
                 BattleEntry *ent = &e[i];
-                
+
                 if (gGameData.mBattlePlayers->mPlayers[ent->mPlayer]->IsCpu()) {
                     if (e[i].mSkipCardPick) {
                         mUnk_56 = 0;
@@ -969,22 +967,25 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                         k = 0;
                         u8 mask = 0;
                         do {
-                            if (!TestCardCondition(i, gGameData.mBattlePlayers->mPlayers[e[i].mPlayer]->mSlots6c[j].mValue)) {
+                            if (!TestCardCondition(
+                                    i, gGameData.mBattlePlayers->mPlayers[e[i].mPlayer]->mSlots6c[j].mValue)) {
                                 (&mask)[k / 8] |= 1 << (k % 8);
                             }
                             k++;
                             j++;
                         } while (j < gGameData.mSlotsPerPlayer);
                         u8 other = (i + 1) % 2;
-                        u8 pick  = PickUnflaggedSlot6c(gGameData.mBattlePlayers->mPlayers[ent->mPlayer], mask,
-                                                       (s16) (e[other].mUnk_04 - e[i].mUnk_04), (s16) (e[other].mUnk_00 - e[i].mUnk_00));
+                        u8 pick = PickUnflaggedSlot6c(gGameData.mBattlePlayers->mPlayers[ent->mPlayer], mask,
+                                                      (s16) (e[other].mUnk_04 - e[i].mUnk_04),
+                                                      (s16) (e[other].mUnk_00 - e[i].mUnk_00));
                         if (pick == 0xff) {
                             mUnk_56 = 0;
                         } else {
                             BattlePlayer *p = gGameData.mBattlePlayers->mPlayers[e[i].mPlayer];
                             mData->mEntries[i].mCardId = p->mSlots6c[pick].mValue;
                             mData->mEntries[i].mSlot6cIndex = pick;
-                            mData->mEntries[i].mUnk_0a = GetCardValue(i, gGameData.mBattlePlayers->mPlayers[e[i].mPlayer]->mSlots6c[pick].mValue);
+                            mData->mEntries[i].mUnk_0a = GetCardValue(
+                                i, gGameData.mBattlePlayers->mPlayers[e[i].mPlayer]->mSlots6c[pick].mValue);
                         }
                     }
                 } else if (gGameData.mUnk_9a_2) {
@@ -995,15 +996,17 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                         k = 0;
                         u8 mask = 0;
                         do {
-                            if (!TestCardCondition(i, gGameData.mBattlePlayers->mPlayers[e[i].mPlayer]->mSlots6c[j].mValue)) {
+                            if (!TestCardCondition(
+                                    i, gGameData.mBattlePlayers->mPlayers[e[i].mPlayer]->mSlots6c[j].mValue)) {
                                 (&mask)[k / 8] |= 1 << (k % 8);
                             }
                             k++;
                             j++;
                         } while (j < gGameData.mSlotsPerPlayer);
                         u8 other = (i + 1) % 2;
-                        u8 pick  = PickUnflaggedSlot6c(gGameData.mBattlePlayers->mPlayers[ent->mPlayer], mask,
-                                                       (s16) (e[other].mUnk_04 - e[i].mUnk_04), (s16) (e[other].mUnk_00 - e[i].mUnk_00));
+                        u8 pick = PickUnflaggedSlot6c(gGameData.mBattlePlayers->mPlayers[ent->mPlayer], mask,
+                                                      (s16) (e[other].mUnk_04 - e[i].mUnk_04),
+                                                      (s16) (e[other].mUnk_00 - e[i].mUnk_00));
                         if (pick == 0xff) {
                             mCardId = 0;
                         } else {
@@ -1030,7 +1033,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                 CloseCardModel(spec->mCardModel);
             }
             mContext->mRequest = 0;
-            mStep           = 0x25;
+            mStep = 0x25;
             break;
         case 37:
             if (mContext->mRequest == 0) {
@@ -1172,7 +1175,8 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                     kind = 1;
                 }
             }
-            new BattleCardSpec(kind, e[mUnk_21].mBakuganId, e[mUnk_21].mAttribute, e[mUnk_21].mCharacterId == 0x15 ? 1 : 0);
+            new BattleCardSpec(kind, e[mUnk_21].mBakuganId, e[mUnk_21].mAttribute,
+                               e[mUnk_21].mCharacterId == 0x15 ? 1 : 0);
             mContext->mRequest = 0;
             u8 x;
             if (mUnk_21 == 0) {
@@ -1215,10 +1219,11 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             } else {
                 mShakeSide = 0;
             }
-            new BattleCardSpec(2, e[mShakeSide].mBakuganId, e[mShakeSide].mAttribute, e[mShakeSide].mCharacterId == 0x15 ? 1 : 0);
+            new BattleCardSpec(2, e[mShakeSide].mBakuganId, e[mShakeSide].mAttribute,
+                               e[mShakeSide].mCharacterId == 0x15 ? 1 : 0);
             mContext->mRequest = 0;
-            mShakeBaseX           = mUnk_21 == 0 ? 0xb7 : 8;
-            mStepTimer           = 0;
+            mShakeBaseX = mUnk_21 == 0 ? 0xb7 : 8;
+            mStepTimer = 0;
             mStep++;
             break;
         case 47:
@@ -1268,12 +1273,12 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
         case 51: {
             if (mUnk_21 != -1) {
                 u8 found = 0;
-                u8 idx   = 0;
-                u8 i     = 0;
+                u8 idx = 0;
+                u8 i = 0;
                 u8 owner = gGameData.mBattlePlayers->mLocalPlayer;
                 do {
                     if (owner == e[i].mPlayer) {
-                        idx   = i;
+                        idx = i;
                         found = 1;
                     }
                     i++;
@@ -1317,7 +1322,8 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                     }
                 } else {
                     u32 v = GetTexVariant(e[mUnk_21].mBakuganId, e[mUnk_21].mAttribute);
-                    new BattleCharaAct(gGameData.mBattlePlayers->mCamera, e[mUnk_21].mPlayer, e[mUnk_21].mPlayer + 0x10, v, 0);
+                    new BattleCharaAct(gGameData.mBattlePlayers->mCamera, e[mUnk_21].mPlayer, e[mUnk_21].mPlayer + 0x10,
+                                       v, 0);
                 }
                 mContext->mRequest = 0;
             } else {
@@ -1332,15 +1338,17 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             }
             if (mUnk_21 != -1) {
                 BattlePlayer *p = gGameData.mBattlePlayers->mPlayers[e[mUnk_21].mPlayer];
-                u8 other        = 0;
-                p->mUnk_fe      = 1;
+                u8 other = 0;
+                p->mUnk_fe = 1;
                 p->mUnk_ee++;
                 if (mUnk_21 == 0) {
                     other = 1;
                 }
-                gGameData.mBattlePlayers->mPlayers[e[mUnk_21].mPlayer]->PushHistory(e[other].mUnk_04, e[other].mAttribute);
+                gGameData.mBattlePlayers->mPlayers[e[mUnk_21].mPlayer]->PushHistory(e[other].mUnk_04,
+                                                                                    e[other].mAttribute);
             }
-            RemoveMarker(gGameData.mBattlePlayers, gGameData.mBattlePlayers->mUnits[gGameData.mBattlePlayers->mUnitA].mMarker);
+            RemoveMarker(gGameData.mBattlePlayers,
+                         gGameData.mBattlePlayers->mUnits[gGameData.mBattlePlayers->mUnitA].mMarker);
             RemoveUnit(gGameData.mBattlePlayers, gGameData.mBattlePlayers->mUnitA, 2);
             RemoveUnit(gGameData.mBattlePlayers, gGameData.mBattlePlayers->mUnitB, 2);
             mStep = 0x35;
@@ -1353,15 +1361,15 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
 }
 
 int BattleConfrontCard::UpdateCardPick() {
-    int result      = 0;
-    BattleEntry *e  = mData->mEntries;
+    int result = 0;
+    BattleEntry *e = mData->mEntries;
     switch (mCardPickStep) {
         case 0:
             if (gGameData.mTutorialNumber == 4) {
                 mContext->mRequest = 0;
-                mCardPickStep           = 2;
+                mCardPickStep = 2;
                 BattleCardSpec *spec = mCardSpec;
-                spec->mUnk_1e        = 0;
+                spec->mUnk_1e = 0;
                 CloseCardModel(spec->mCardModel);
             } else {
                 new BattleUnionAbility(0, 0x1a000, 0xc);
@@ -1377,9 +1385,9 @@ int BattleConfrontCard::UpdateCardPick() {
             mContext->mRequest = 0;
             switch (v) {
                 case 1: {
-                    mCardPickStep              = 2;
+                    mCardPickStep = 2;
                     BattleCardSpec *spec = mCardSpec;
-                    spec->mUnk_1e        = 0;
+                    spec->mUnk_1e = 0;
                     CloseCardModel(spec->mCardModel);
                     break;
                 }
@@ -1408,12 +1416,12 @@ int BattleConfrontCard::UpdateCardPick() {
             if (v != 10) {
                 GXS_SetVisiblePlane(0x11);
                 mSlot6cIndex = GetLowByte(v);
-                result  = 1;
+                result = 1;
                 mCardId = gGameData.mBattlePlayers->mPlayers[e[mLocalSide].mPlayer]->Slot6c(mSlot6cIndex);
             } else {
                 CloseCommandPage(mCommandPage, 1);
                 mContext->mRequest = 0;
-                mCardPickStep           = 6;
+                mCardPickStep = 6;
             }
             break;
         }
@@ -1445,9 +1453,10 @@ int BattleConfrontCard::UpdateCardPick() {
             }
             SpriteManager::Get().SetupMode(0, 7);
             GX_SetGraphicsMode(1, 0, 1);
-            mCardSpec = new BattleCardSpec(3, e[mLocalSide].mBakuganId, e[mLocalSide].mAttribute, e[mLocalSide].mCharacterId == 0x15 ? 1 : 0);
+            mCardSpec = new BattleCardSpec(3, e[mLocalSide].mBakuganId, e[mLocalSide].mAttribute,
+                                           e[mLocalSide].mCharacterId == 0x15 ? 1 : 0);
             mContext->mRequest = 0;
-            mCardPickStep           = 0;
+            mCardPickStep = 0;
             break;
         }
     }
@@ -1459,17 +1468,17 @@ u8 BattleConfrontCard::ApplyMarkerCard(u16 card) {
     u8 result = 0;
     u8 type;
     u16 power;
-    mSide0MarkerCardApplied   = 0;
-    mSide1MarkerCardApplied   = 0;
-    mCardValueDoubled   = 0;
-    u8 i           = 0;
+    mSide0MarkerCardApplied = 0;
+    mSide1MarkerCardApplied = 0;
+    mCardValueDoubled = 0;
+    u8 i = 0;
     u8 side;
     BattleEntry *e = mData->mEntries;
     do {
-        side  = 0;
+        side = 0;
         u8 other = 1;
         if (i == 1) {
-            side  = 1;
+            side = 1;
             other = 0;
         }
         BattleEntry *opp;
@@ -1477,70 +1486,70 @@ u8 BattleConfrontCard::ApplyMarkerCard(u16 card) {
         BattleEntry *self = e;
         self += side;
         u8 selfLevel = gGameData.mBattlePlayers->mPlayers[self->mPlayer]->mUnk_ee;
-        opp          = e;
+        opp = e;
         opp += other;
         oppLevel = gGameData.mBattlePlayers->mPlayers[opp->mPlayer]->mUnk_ee;
-        type              = GetCardInfo(card, 3);
+        type = GetCardInfo(card, 3);
         switch (type) {
-        case 1: {
-            u8 want = card - 1;
-            if (card >= 7) {
-                want++;
-            } else if (card == 6) {
-                if (e[i].mBakuganId == 6) {
-                    want = 6;
+            case 1: {
+                u8 want = card - 1;
+                if (card >= 7) {
+                    want++;
+                } else if (card == 6) {
+                    if (e[i].mBakuganId == 6) {
+                        want = 6;
+                    }
                 }
-            }
-            if (want == e[i].mBakuganId) {
-                power     = GetCardAttributeValue(card, e[i].mAttribute) * 10;
-                u16 alt   = 0;
-                if (e[i].mBakuganId == 5) {
-                    alt = GetCardAttributeValue(card, 3) * 10;
-                } else if (e[i].mBakuganId == 6) {
-                    alt = GetCardAttributeValue(card, 0) * 10;
+                if (want == e[i].mBakuganId) {
+                    power = GetCardAttributeValue(card, e[i].mAttribute) * 10;
+                    u16 alt = 0;
+                    if (e[i].mBakuganId == 5) {
+                        alt = GetCardAttributeValue(card, 3) * 10;
+                    } else if (e[i].mBakuganId == 6) {
+                        alt = GetCardAttributeValue(card, 0) * 10;
+                    }
+                    if (power < alt) {
+                        power = alt;
+                    }
+                    mData->mEntries[i].mUnk_08 = power;
+                    (&mSide0MarkerCardApplied)[i] = 1;
                 }
-                if (power < alt) {
-                    power = alt;
+                break;
+            }
+            case 4:
+                if (e[side].mUnk_00 < e[other].mUnk_00) {
+                    mData->mEntries[side].mUnk_08 = e[side].mUnk_00;
+                    (&mSide0MarkerCardApplied)[side] = 1;
                 }
-                mData->mEntries[i].mUnk_08 = power;
-                (&mSide0MarkerCardApplied)[i]              = 1;
-            }
-            break;
-        }
-        case 4:
-            if (e[side].mUnk_00 < e[other].mUnk_00) {
-                mData->mEntries[side].mUnk_08 = e[side].mUnk_00;
-                (&mSide0MarkerCardApplied)[side]              = 1;
-            }
-            break;
+                break;
         }
         switch (card) {
             case 0x48:
                 mData->mEntries[i].mSkipCardPick = 1;
-                (&mSide0MarkerCardApplied)[i]                = 1;
+                (&mSide0MarkerCardApplied)[i] = 1;
                 break;
             case 0x49:
                 if (selfLevel > oppLevel) {
                     mData->mEntries[side].mSkipCardPick = 1;
-                    (&mSide0MarkerCardApplied)[side]                = 1;
+                    (&mSide0MarkerCardApplied)[side] = 1;
                 }
                 break;
             case 0x4a:
                 if (e[side].mUnk_06 > e[other].mUnk_06) {
                     mData->mEntries[side].mSkipCardPick = 1;
-                    (&mSide0MarkerCardApplied)[side]                = 1;
+                    (&mSide0MarkerCardApplied)[side] = 1;
                 }
                 break;
             case 0x4b:
                 if (e[side].mUnk_04 > e[other].mUnk_04) {
                     mData->mEntries[side].mSkipCardPick = 1;
-                    (&mSide0MarkerCardApplied)[side]                = 1;
+                    (&mSide0MarkerCardApplied)[side] = 1;
                 }
                 break;
             case 0x4c:
                 if (e[side].mUnk_06 < e[other].mUnk_06) {
                     mData->mEntries[side].mSkipCardPick = 1;
-                    (&mSide0MarkerCardApplied)[side]                = 1;
+                    (&mSide0MarkerCardApplied)[side] = 1;
                 }
                 break;
             case 0x4d: {
@@ -1591,7 +1600,7 @@ u8 BattleConfrontCard::ApplyMarkerCard(u16 card) {
                 }
                 break;
             case 0x55:
-                mCardValueDoubled       = 1;
+                mCardValueDoubled = 1;
                 (&mSide0MarkerCardApplied)[i] = 1;
                 break;
             case 0x5d:
@@ -1636,7 +1645,7 @@ u8 BattleConfrontCard::ApplyMarkerCard(u16 card) {
                 break;
             case 0x62: {
                 u8 j = 0;
-                u8 n            = 0;
+                u8 n = 0;
                 do {
                     if (gGameData.mBattlePlayers->mPlayers[self->mPlayer]->mSlots6c[j].mFlag == 2) {
                         n++;
@@ -1644,16 +1653,16 @@ u8 BattleConfrontCard::ApplyMarkerCard(u16 card) {
                     j++;
                 } while (j < gGameData.mSlotsPerPlayer);
                 mData->mEntries[side].mUnk_08 = n * 100;
-                (&mSide0MarkerCardApplied)[side]              = 1;
+                (&mSide0MarkerCardApplied)[side] = 1;
                 break;
             }
             case 0x66:
                 mData->mEntries[side].mUnk_08 = selfLevel * 100;
-                (&mSide0MarkerCardApplied)[side]              = 1;
+                (&mSide0MarkerCardApplied)[side] = 1;
                 break;
             case 0x67: {
                 u8 j = 0;
-                u8 n            = 0;
+                u8 n = 0;
                 do {
                     if (gGameData.mBattlePlayers->mPlayers[self->mPlayer]->mRecords[j].mStatus == 1) {
                         n++;
@@ -1661,7 +1670,7 @@ u8 BattleConfrontCard::ApplyMarkerCard(u16 card) {
                     j++;
                 } while (j < gGameData.mSlotsPerPlayer);
                 mData->mEntries[side].mUnk_08 = n * 150;
-                (&mSide0MarkerCardApplied)[side]              = 1;
+                (&mSide0MarkerCardApplied)[side] = 1;
                 break;
             }
         }
@@ -1709,10 +1718,10 @@ void BattleConfrontCard::DrawEntriesAndCard() {
             value *= 10;
             value &= 0xffff;
             margin = (3 - digits) * 4;
-            j      = 0;
+            j = 0;
             do {
                 mCellAnims[3]->DrawFrame(1, (s32) value % 10, (s16) ((digits - j) * 4 + 0x50 + margin / 2),
-                                          (s16) (i * 17 + 0x28), 2);
+                                         (s16) (i * 17 + 0x28), 2);
                 value /= 10;
                 j++;
             } while (j < digits);
@@ -1740,14 +1749,14 @@ u8 BattleConfrontCard::GetMarkerBattleMode() {
 }
 
 BOOL BattleConfrontCard::TestCardCondition(u8 side, u16 id) {
-    BOOL result        = FALSE;
-    u8 i               = 0;
-    u8 found           = 0;
-    u32 type           = 0;
-    BattleEntry *self  = &mData->mEntries[side];
-    u8 opponent        = side ^ 1;
+    BOOL result = FALSE;
+    u8 i = 0;
+    u8 found = 0;
+    u32 type = 0;
+    BattleEntry *self = &mData->mEntries[side];
+    u8 opponent = side ^ 1;
     BattleEntry *other = &mData->mEntries[opponent];
-    u8 owner           = mData->mMarkerPlayer;
+    u8 owner = mData->mMarkerPlayer;
     u8 pattern[3];
     switch (id) {
         case 0x68:
@@ -1795,8 +1804,10 @@ BOOL BattleConfrontCard::TestCardCondition(u8 side, u16 id) {
         case 0x6e:
         case 0x76:
         case 0x86:
-            if ((self->mBakuganId == 5 && other->mAttribute == 3) || (self->mBakuganId == 6 && other->mAttribute == 0) ||
-                (other->mBakuganId == 5 && self->mAttribute == 3) || (other->mBakuganId == 6 && self->mAttribute == 0)) {
+            if ((self->mBakuganId == 5 && other->mAttribute == 3) ||
+                (self->mBakuganId == 6 && other->mAttribute == 0) ||
+                (other->mBakuganId == 5 && self->mAttribute == 3) ||
+                (other->mBakuganId == 6 && self->mAttribute == 0)) {
                 result = TRUE;
             }
             if (self->mAttribute == other->mAttribute) {
@@ -1807,8 +1818,10 @@ BOOL BattleConfrontCard::TestCardCondition(u8 side, u16 id) {
         case 0x77:
         case 0x87:
             if (self->mAttribute != other->mAttribute) {
-                if (!(self->mBakuganId == 5 && other->mAttribute == 3) && !(self->mBakuganId == 6 && other->mAttribute == 0) &&
-                    !(other->mBakuganId == 5 && self->mAttribute == 3) && !(other->mBakuganId == 6 && self->mAttribute == 0)) {
+                if (!(self->mBakuganId == 5 && other->mAttribute == 3) &&
+                    !(self->mBakuganId == 6 && other->mAttribute == 0) &&
+                    !(other->mBakuganId == 5 && self->mAttribute == 3) &&
+                    !(other->mBakuganId == 6 && self->mAttribute == 0)) {
                     result = TRUE;
                 }
             }
@@ -2015,12 +2028,12 @@ BOOL BattleConfrontCard::TestCardCondition(u8 side, u16 id) {
         case 0xc0:
             pattern[0] = 2;
             pattern[1] = 1;
-        scan2 : {
+        scan2: {
             BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[self->mPlayer];
-            u8 playerCount       = gGameData.mSlotsPerPlayer;
+            u8 playerCount = gGameData.mSlotsPerPlayer;
             do {
                 u8 kind = player->mRecords[i].mAttribute;
-                u8 j    = 0;
+                u8 j = 0;
                 do {
                     if (kind == pattern[j]) {
                         found++;
@@ -2033,8 +2046,7 @@ BOOL BattleConfrontCard::TestCardCondition(u8 side, u16 id) {
                 } while (j < 2);
                 i++;
             } while (i < playerCount);
-        }
-            break;
+        } break;
         case 0xc7:
             pattern[0] = 0;
             pattern[1] = 1;
@@ -2044,12 +2056,12 @@ BOOL BattleConfrontCard::TestCardCondition(u8 side, u16 id) {
             pattern[0] = 2;
             pattern[1] = 4;
             pattern[2] = 5;
-        scan3 : {
+        scan3: {
             BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[self->mPlayer];
-            u8 playerCount       = gGameData.mSlotsPerPlayer;
+            u8 playerCount = gGameData.mSlotsPerPlayer;
             do {
                 u8 kind = player->mRecords[i].mAttribute;
-                u8 j    = 0;
+                u8 j = 0;
                 do {
                     if (kind == pattern[j]) {
                         found++;
@@ -2062,14 +2074,13 @@ BOOL BattleConfrontCard::TestCardCondition(u8 side, u16 id) {
                 } while (j < 3);
                 i++;
             } while (i < playerCount);
-        }
-            break;
+        } break;
     }
     return result;
 }
 
 u16 BattleConfrontCard::GetCardValue(u8 side, u32 id) {
-    u16 value      = 0;
+    u16 value = 0;
     BattleEntry *e = &mData->mEntries[side];
     switch (id) {
         case 0x92:
@@ -2133,7 +2144,7 @@ u16 BattleConfrontCard::GetCardValue(u8 side, u32 id) {
         case 0xbb:
         case 0xbc:
         case 0xbd: {
-            value   = GetCardAttributeValue(id, e->mAttribute) * 10;
+            value = GetCardAttributeValue(id, e->mAttribute) * 10;
             u16 old = value;
             if (e->mBakuganId == 5) {
                 if (value < GetCardAttributeValue(id, 3) * 10) {
@@ -2216,10 +2227,10 @@ void BattleConfrontCard::LoadWindow(const char *path, u32 mode) {
     if (old) {
         delete old;
     }
-    mCellAnims[1]            = 0;
-    mCellAnims[1]            = new CellAnimation("union_b_obj_window_nce.bin", 0, 1, 1);
+    mCellAnims[1] = 0;
+    mCellAnims[1] = new CellAnimation("union_b_obj_window_nce.bin", 0, 1, 1);
     mCellAnims[1]->mCharBase = screen.GetCharBase(0xc000);
-    mCellAnims[1]->mPaletteBase   = 7;
+    mCellAnims[1]->mPaletteBase = 7;
     mCellAnims[1]->SetAnimation(0xc);
     if (mMessages) {
         OS_Free(mMessages);
@@ -2244,7 +2255,7 @@ void BattleConfrontCard::LoadWindow(const char *path, u32 mode) {
         mWindow = new SelectWindow(3, sWindowItems, 1);
         mWindow->SetCells(3, sWindowCells);
         mWindow->mCursor->mSelection = -1;
-        mWindow->mEnabled            = 0;
+        mWindow->mEnabled = 0;
     }
     ChangeDir("/");
 }
@@ -2254,17 +2265,18 @@ void BattleConfrontCard::PrintMessage(u32 index) {
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width              = 0;
-    height             = 0;
+    width = 0;
+    height = 0;
     MessageFile *file = mMessages;
-    text.Print(file->GetText(index), file->GetLength(index), mTextBuffer, 0x18, 0xc, &height, &width, 0, 0, 2, 0x42, 0x10, 0, 0, 0, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), mTextBuffer, 0x18, 0xc, &height, &width, 0, 0, 2, 0x42,
+               0x10, 0, 0, 0, 1, 1);
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0xd000, mTextBuffer, mTextBufferSize, 0);
 }
 
 u8 BattleConfrontCard::func_ov007_02244440() {
     BattleData *data = mData;
-    BattleEntry *e   = data->mEntries;
-    mMarkerCardKind          = ApplyMarkerCard(data->mMarkerCardId);
+    BattleEntry *e = data->mEntries;
+    mMarkerCardKind = ApplyMarkerCard(data->mMarkerCardId);
     if (mMarkerCardKind == 5) {
         mData->mEntries[0].mUnk_02 = e[1].mUnk_04 + e[0].mUnk_00 - e[0].mUnk_04;
         mData->mEntries[1].mUnk_02 = e[0].mUnk_04 + e[1].mUnk_00 - e[1].mUnk_04;
@@ -2279,8 +2291,8 @@ u8 BattleConfrontCard::func_ov007_02244440() {
         if (e[i].mSkipCardPick) {
             mUnk_56 = 0;
         } else {
-            u8 j    = 0;
-            u8 k    = 0;
+            u8 j = 0;
+            u8 k = 0;
             u8 mask = 0;
             do {
                 if (!TestCardCondition(i, gGameData.mBattlePlayers->mPlayers[e[i].mPlayer]->mSlots6c[j].mValue)) {
@@ -2290,8 +2302,9 @@ u8 BattleConfrontCard::func_ov007_02244440() {
                 j++;
             } while (j < gGameData.mSlotsPerPlayer);
             u8 other = (i + 1) % 2;
-            mSlot6cIndex = PickUnflaggedSlot6c(gGameData.mBattlePlayers->mPlayers[cur->mPlayer], mask,
-                                          (s16) (e[other].mUnk_04 - e[i].mUnk_04), (s16) (e[other].mUnk_00 - e[i].mUnk_00));
+            mSlot6cIndex =
+                PickUnflaggedSlot6c(gGameData.mBattlePlayers->mPlayers[cur->mPlayer], mask,
+                                    (s16) (e[other].mUnk_04 - e[i].mUnk_04), (s16) (e[other].mUnk_00 - e[i].mUnk_00));
             if (mSlot6cIndex == 0xff) {
                 mUnk_56 = 0;
             } else {
@@ -2313,9 +2326,9 @@ u8 BattleConfrontCard::func_ov007_02244440() {
     u8 mode = gGameData.mFieldId;
     if (mode != 0 && mode != 7) {
         const s32 *row = sAttributeRates[(u8) (mode - 1)];
-        u8 m           = 0;
+        u8 m = 0;
         do {
-            float f  = (float) row[e[m].mAttribute] / 4096.0f;
+            float f = (float) row[e[m].mAttribute] / 4096.0f;
             power[m] = (u16) (f * (float) power[m]);
             m++;
         } while (m < 2);

@@ -13,11 +13,10 @@ extern MtxFx43 data_020c1cf4;
 
 static ModelResource *sResources[2];
 
-GimmickSuteWall::GimmickSuteWall(u8 a)
-    : Gimmick(a, 0) {
+GimmickSuteWall::GimmickSuteWall(u8 a) : Gimmick(a, 0) {
     mModelB = 0;
     mMarkerNear = 0;
-    mState  = 0;
+    mState = 0;
     mType = GIMMICK_TYPE_SUTE_WALL;
 }
 
@@ -39,7 +38,8 @@ void GimmickSuteWall::Load() {
     }
     if (!mCollision) {
         LoadCollisionFile(buf, 0x3c);
-        mCollision = AddCollisionSet(gGameData.mGimmickCollision, COLLISION_GROUP_GIMMICK, buf, &mPosition, &mRotX, mType);
+        mCollision =
+            AddCollisionSet(gGameData.mGimmickCollision, COLLISION_GROUP_GIMMICK, buf, &mPosition, &mRotX, mType);
     }
     if (!sResources[1]) {
         sResources[1] = new ModelResource("sutewall_n.nsbmd", "sutewall_n_data.bin", "sutewall_n.nsbtx", 1);
@@ -60,10 +60,10 @@ void GimmickSuteWall::Load() {
 void GimmickSuteWall::Unload() {
     if (mModel) {
         ModelInstance *m = mModelB;
-        m->mOwnFlags       = MODEL_OWN_ANIM;
+        m->mOwnFlags = MODEL_OWN_ANIM;
         delete m;
         mModelB = 0;
-        m       = mModel;
+        m = mModel;
         m->mOwnFlags = MODEL_OWN_ANIM;
         delete m;
         mModel = 0;
@@ -74,7 +74,7 @@ void GimmickSuteWall::Unload() {
             ModelResource *r = sResources[1];
             delete r;
             sResources[1] = 0;
-            r             = sResources[0];
+            r = sResources[0];
             delete r;
             sResources[0] = 0;
         }
@@ -87,44 +87,44 @@ void GimmickSuteWall::Finish() {
 
 void GimmickSuteWall::Update() {
     switch (mState) {
-    case 0:
-        LoadCollision(0x3c, COLLISION_GROUP_GIMMICK);
-        mState++;
-        break;
-    case 1: {
-        if (mMarkerNear) {
-            return;
+        case 0:
+            LoadCollision(0x3c, COLLISION_GROUP_GIMMICK);
+            mState++;
+            break;
+        case 1: {
+            if (mMarkerNear) {
+                return;
+            }
+            if (mModel && (int) gGameData.mGimmicks->mState >= 2) {
+                DrawInstance();
+            }
+            BattleTarget *target = gGameData.mBattlePlayers->mBattleTarget;
+            if (!(target && mCollision && mCollision->mHitCount)) {
+                return;
+            }
+            if (VEC_Mag(&target->mVelocity) < 0x5000) {
+                return;
+            }
+            RemoveCollisionSet(gGameData.mGimmickCollision, mCollision);
+            SoundManager::Get().StartSeqArc(4);
+            mState++;
+            break;
         }
-        if (mModel && (int)gGameData.mGimmicks->mState >= 2) {
-            DrawInstance();
-        }
-        BattleTarget *target = gGameData.mBattlePlayers->mBattleTarget;
-        if (!(target && mCollision && mCollision->mHitCount)) {
-            return;
-        }
-        if (VEC_Mag(&target->mVelocity) < 0x5000) {
-            return;
-        }
-        RemoveCollisionSet(gGameData.mGimmickCollision, mCollision);
-        SoundManager::Get().StartSeqArc(4);
-        mState++;
-        break;
-    }
-    case 2:
-        if (mMarkerNear) {
-            return;
-        }
-        if (!mModel) {
-            return;
-        }
-        if ((int)gGameData.mGimmicks->mState < 2) {
-            return;
-        }
-        UpdateModelBThenRemove();
-        break;
-    case 3:
-        mFinished = 1;
-        break;
+        case 2:
+            if (mMarkerNear) {
+                return;
+            }
+            if (!mModel) {
+                return;
+            }
+            if ((int) gGameData.mGimmicks->mState < 2) {
+                return;
+            }
+            UpdateModelBThenRemove();
+            break;
+        case 3:
+            mFinished = 1;
+            break;
     }
 }
 

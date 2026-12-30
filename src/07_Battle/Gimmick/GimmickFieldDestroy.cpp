@@ -10,9 +10,9 @@ void RemoveCollisionSet(GimmickCollision *data, GimmickSetData *set);
 void LoadCollisionFile(void *buf, u8 id);
 GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 unk);
 
-static const u8 sDestroyTurnLimits[4]  = {3, 4, 5, 0};
+static const u8 sDestroyTurnLimits[4] = {3, 4, 5, 0};
 static const u16 data_ov007_022793d4[3] = {30, 50, 50};
-static const u8 sKindStepCounts[4]  = {1, 3, 5, 0};
+static const u8 sKindStepCounts[4] = {1, 3, 5, 0};
 static const u16 data_ov007_022793da[3] = {0, 0x1555, 0};
 static const u16 data_ov007_022793e6[3] = {30, 50, 0};
 static ModelResource *sResources[3];
@@ -21,18 +21,16 @@ static const u16 sKindStepIntervals[3] = {10, 10, 6};
 extern MtxFx43 data_020c1cf4;
 extern MtxFx43 gIdentityMtx43;
 
-
-GimmickFieldDestroy::GimmickFieldDestroy(u8 a)
-    : Gimmick(a, 0) {
+GimmickFieldDestroy::GimmickFieldDestroy(u8 a) : Gimmick(a, 0) {
     mModelB = 0;
     mModelE = 0;
-    mState  = 0;
+    mState = 0;
     mType = GIMMICK_TYPE_FIELD_DESTROY;
     mModelB = 0;
     mModelE = 0;
-    mKind   = 0;
-    mStep   = 0;
-    mSequenceFrames  = 0;
+    mKind = 0;
+    mStep = 0;
+    mSequenceFrames = 0;
 }
 
 GimmickFieldDestroy::~GimmickFieldDestroy() {
@@ -42,9 +40,10 @@ GimmickFieldDestroy::~GimmickFieldDestroy() {
 void GimmickFieldDestroy::func_ov007_0222accc() {
     char buf[0x804];
     LoadCollisionFile(buf, 0x32);
-    mCollision = AddCollisionSet(gGameData.mGimmickCollision, COLLISION_GROUP_GIMMICK_HIT_BY_SP5, buf, &mPosition, &mRotX, mType);
+    mCollision = AddCollisionSet(gGameData.mGimmickCollision, COLLISION_GROUP_GIMMICK_HIT_BY_SP5, buf, &mPosition,
+                                 &mRotX, mType);
     VecFx32 v = {0x1000, 0x1000, 0x1000};
-    mScale    = v;
+    mScale = v;
 }
 
 void GimmickFieldDestroy::Load() {
@@ -60,11 +59,12 @@ void GimmickFieldDestroy::Load() {
         sprintf(nsbmd, "fielddestroy_b_%d.nsbmd", n);
         sprintf(data, "fielddestroy_b_%d_data.bin", n);
         sResources[0] = new ModelResource(nsbmd, data, 0, 0);
-        sResources[1] = new ModelResource("fielddestroy_e_0.nsbmd", "fielddestroy_e_0_data.bin", "fielddestroy_e_0.nsbtx", 1);
+        sResources[1] =
+            new ModelResource("fielddestroy_e_0.nsbmd", "fielddestroy_e_0_data.bin", "fielddestroy_e_0.nsbtx", 1);
     }
     ChangeDir("/Game/Gimmick");
     sResources[2]->AddRef(0);
-    mModel  = sResources[2]->mModel->CreateInstance(new ModelAnim(sResources[2]->mAnimData, sResources[2]->mModel));
+    mModel = sResources[2]->mModel->CreateInstance(new ModelAnim(sResources[2]->mAnimData, sResources[2]->mModel));
     mModel->StartAnimWithIncrement(0, 1, 0x1000);
     mAnimEnabled = 1;
     sResources[0]->AddRef(1);
@@ -88,15 +88,15 @@ void GimmickFieldDestroy::Unload() {
     }
     if (mModel) {
         ModelInstance *m = mModelE;
-        m->mOwnFlags       = MODEL_OWN_ANIM;
+        m->mOwnFlags = MODEL_OWN_ANIM;
         delete m;
         mModelE = 0;
-        m               = mModelB;
-        m->mOwnFlags      = MODEL_OWN_ANIM;
+        m = mModelB;
+        m->mOwnFlags = MODEL_OWN_ANIM;
         delete m;
         mModelB = 0;
-        m               = mModel;
-        m->mOwnFlags      = MODEL_OWN_ANIM;
+        m = mModel;
+        m->mOwnFlags = MODEL_OWN_ANIM;
         delete m;
         mModel = 0;
     }
@@ -107,10 +107,10 @@ void GimmickFieldDestroy::Unload() {
             ModelResource *r = sResources[2];
             delete r;
             sResources[2] = 0;
-            r             = sResources[0];
+            r = sResources[0];
             delete r;
             sResources[0] = 0;
-            r             = sResources[1];
+            r = sResources[1];
             delete r;
             sResources[1] = 0;
         }
@@ -123,63 +123,63 @@ void GimmickFieldDestroy::Finish() {
 
 void GimmickFieldDestroy::Update() {
     switch (mState) {
-    case 0:
-        func_ov007_0222accc();
-        mState++;
-        break;
-    case 1: {
-        if ((int)gGameData.mGimmicks->mState >= 2) {
-            DrawInstance();
-        }
-        GimmickSetData *set = mCollision;
-        if (set && set->mHitCount) {
-            RemoveCollisionSet(gGameData.mGimmickCollision, set);
-            mCollision = 0;
-            func_ov007_0222b8b4();
-            mSequenceFrames++;
-            SoundManager::Get().StartSeqArc(4);
+        case 0:
+            func_ov007_0222accc();
             mState++;
-        }
-        break;
-    }
-    case 2:
-        if ((int)gGameData.mGimmicks->mState >= 2) {
-            UpdateModelBAndE();
-        }
-        break;
-    case 3:
-        mCountingTurns = 1;
-        mState++;
-        break;
-    case 4: {
-        u8 players = gGameData.mPlayerCount;
-        if (players < 2 || players > 4) {
+            break;
+        case 1: {
+            if ((int) gGameData.mGimmicks->mState >= 2) {
+                DrawInstance();
+            }
+            GimmickSetData *set = mCollision;
+            if (set && set->mHitCount) {
+                RemoveCollisionSet(gGameData.mGimmickCollision, set);
+                mCollision = 0;
+                func_ov007_0222b8b4();
+                mSequenceFrames++;
+                SoundManager::Get().StartSeqArc(4);
+                mState++;
+            }
             break;
         }
-        u32 limit;
-        if (gGameData.mHasPartners) {
-            limit = 3;
-        } else {
-            limit = sDestroyTurnLimits[players - 2];
-        }
-        if (mTurnCount < limit) {
+        case 2:
+            if ((int) gGameData.mGimmicks->mState >= 2) {
+                UpdateModelBAndE();
+            }
+            break;
+        case 3:
+            mCountingTurns = 1;
+            mState++;
+            break;
+        case 4: {
+            u8 players = gGameData.mPlayerCount;
+            if (players < 2 || players > 4) {
+                break;
+            }
+            u32 limit;
+            if (gGameData.mHasPartners) {
+                limit = 3;
+            } else {
+                limit = sDestroyTurnLimits[players - 2];
+            }
+            if (mTurnCount < limit) {
+                break;
+            }
+            func_ov007_0222accc();
+            mCountingTurns = 0;
+            mState = 1;
+            mTurnCount = 0;
             break;
         }
-        func_ov007_0222accc();
-        mCountingTurns = 0;
-        mState  = 1;
-        mTurnCount = 0;
-        break;
-    }
-    case 5:
-        mFinished = 1;
-        break;
+        case 5:
+            mFinished = 1;
+            break;
     }
     UpdateKindSequence();
 }
 
 u8 GimmickFieldDestroy::PickKind() {
-    u8 flag   = gGameData.mScriptMode;
+    u8 flag = gGameData.mScriptMode;
     u32 total = 0;
     u8 i;
     for (i = 0; i < 3; i++) {
@@ -190,7 +190,7 @@ u8 GimmickFieldDestroy::PickKind() {
         }
     }
     u32 r = MATH_Rand32(&gRandom, total + 1);
-    i     = 0;
+    i = 0;
     u32 acc = i;
     for (; i < 3; i++) {
         if (flag) {
@@ -216,62 +216,62 @@ void GimmickFieldDestroy::UpdateKindSequence() {
         u8 kind = mKind;
         if ((mSequenceFrames - 1) % sKindStepIntervals[kind] == 0) {
             BattlePlayerList *plist = gGameData.mBattlePlayers;
-            p                       = plist->mPlayers[plist->mTurnPlayer];
+            p = plist->mPlayers[plist->mTurnPlayer];
             switch (kind) {
-            case 0:
-                SoundManager::Get().StartSeqArc(0x34);
-                break;
-            case 1: {
-                SoundManager::Get().StartSeqArc(0x35);
-                func_ov007_0226a380(p, p->mRecord, 0x1e);
-                CameraManager::Get();
-                MtxFx43 mtx    = data_020c1cf4;
-                VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
-                VecFx32 v      = {0, 0xf000, -0xa000};
-                u8 handle      = StartEffect(gGameData.mEffects, 1, 3, 0, 0);
-                if (handle) {
-                    mtx._[11] = 0;
-                    mtx._[10] = 0;
-                    mtx._[9]  = 0;
-                    MTX_MultVec43(&v, &mtx, &v);
-                    VEC_Add(&camPos, &v, &camPos);
-                    MTX_SetTranslation43(&mtx, &camPos);
-                    SetEffectMatrix(gGameData.mEffects, handle, &mtx);
-                }
-                break;
-            }
-            case 2: {
-                SoundManager::Get().StartSeqArc(0x36);
-                u8 handle = StartEffect(gGameData.mEffects, 1, 0xe, 0, 1);
-                BattleRecord *rec = &p->mRecords[p->mRecord];
-                if ((int)rec->mGauge < 0xfd7) {
-                    rec->mGauge += 0x28;
-                }
-                if (handle) {
-                    VecFx32 d;
-                    VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
+                case 0:
+                    SoundManager::Get().StartSeqArc(0x34);
+                    break;
+                case 1: {
+                    SoundManager::Get().StartSeqArc(0x35);
+                    func_ov007_0226a380(p, p->mRecord, 0x1e);
                     CameraManager::Get();
                     MtxFx43 mtx = data_020c1cf4;
-                    MTX_SetTranslation43(&mtx, &mPosition);
-                    Camera *h = gGameData.mBattlePlayers->mBattleTarget->mCamera;
-                    d.x                 = h->mPosition.x;
-                    d.y                 = h->mPosition.y;
-                    d.z                 = h->mPosition.z;
-                    VEC_Subtract(&d, &camPos, &d);
-                    VEC_Normalize(&d, &d);
-                    d.x = FX_Mul(d.x, 0x1e000);
-                    d.y = FX_Mul(d.y, 0x1e000);
-                    d.z = FX_Mul(d.z, 0x1e000);
-                    VEC_Add(&d, &gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition, &d);
-                    MTX_SetTranslation43(&mtx, &d);
-                    SetEffectMatrix(gGameData.mEffects, handle, &mtx);
+                    VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
+                    VecFx32 v = {0, 0xf000, -0xa000};
+                    u8 handle = StartEffect(gGameData.mEffects, 1, 3, 0, 0);
+                    if (handle) {
+                        mtx._[11] = 0;
+                        mtx._[10] = 0;
+                        mtx._[9] = 0;
+                        MTX_MultVec43(&v, &mtx, &v);
+                        VEC_Add(&camPos, &v, &camPos);
+                        MTX_SetTranslation43(&mtx, &camPos);
+                        SetEffectMatrix(gGameData.mEffects, handle, &mtx);
+                    }
+                    break;
                 }
-                break;
-            }
+                case 2: {
+                    SoundManager::Get().StartSeqArc(0x36);
+                    u8 handle = StartEffect(gGameData.mEffects, 1, 0xe, 0, 1);
+                    BattleRecord *rec = &p->mRecords[p->mRecord];
+                    if ((int) rec->mGauge < 0xfd7) {
+                        rec->mGauge += 0x28;
+                    }
+                    if (handle) {
+                        VecFx32 d;
+                        VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
+                        CameraManager::Get();
+                        MtxFx43 mtx = data_020c1cf4;
+                        MTX_SetTranslation43(&mtx, &mPosition);
+                        Camera *h = gGameData.mBattlePlayers->mBattleTarget->mCamera;
+                        d.x = h->mPosition.x;
+                        d.y = h->mPosition.y;
+                        d.z = h->mPosition.z;
+                        VEC_Subtract(&d, &camPos, &d);
+                        VEC_Normalize(&d, &d);
+                        d.x = FX_Mul(d.x, 0x1e000);
+                        d.y = FX_Mul(d.y, 0x1e000);
+                        d.z = FX_Mul(d.z, 0x1e000);
+                        VEC_Add(&d, &gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition, &d);
+                        MTX_SetTranslation43(&mtx, &d);
+                        SetEffectMatrix(gGameData.mEffects, handle, &mtx);
+                    }
+                    break;
+                }
             }
             mStep++;
             if (mStep >= sKindStepCounts[mKind]) {
-                mStep  = 0;
+                mStep = 0;
                 mSequenceFrames = 0;
                 return;
             }
@@ -284,62 +284,62 @@ void GimmickFieldDestroy::UpdateKindSequence() {
 
 void GimmickFieldDestroy::func_ov007_0222b8b4() {
     BattlePlayerList *plist = gGameData.mBattlePlayers;
-    BattlePlayer *p         = plist->mPlayers[plist->mTurnPlayer];
-    mKind                   = PickKind();
+    BattlePlayer *p = plist->mPlayers[plist->mTurnPlayer];
+    mKind = PickKind();
     switch (mKind) {
-    case 0: {
-        int v = p->mSpGauge + 0xbe;
-        if (v >= 0xbe) {
-            v = 0xbe;
+        case 0: {
+            int v = p->mSpGauge + 0xbe;
+            if (v >= 0xbe) {
+                v = 0xbe;
+            }
+            p->mSpGauge = v;
+            u8 handle = StartEffect(gGameData.mEffects, 1, 0xc, 0, 1);
+            if (!handle) {
+                return;
+            }
+            CameraManager::Get();
+            MtxFx43 mtx2 = data_020c1cf4;
+            BattlePlayerList *list = gGameData.mBattlePlayers;
+            MtxFx43 mtx = gIdentityMtx43;
+            VecFx32 camPos = list->mBattleTarget->mBakugan->mPosition;
+            VecFx32 v2 = {0, 0, 0x1e000};
+            mtx2._[11] = 0;
+            mtx2._[10] = 0;
+            mtx2._[9] = 0;
+            MTX_MultVec43(&v2, &mtx2, &v2);
+            VEC_Add(&camPos, &v2, &camPos);
+            MTX_ApplyRotX43(&mtx, data_ov007_022793da[1]);
+            MTX_Concat43(&mtx, &mtx2, &mtx2);
+            MTX_SetTranslation43(&mtx2, &camPos);
+            SetEffectMatrix(gGameData.mEffects, handle, &mtx2);
+            break;
         }
-        p->mSpGauge = v;
-        u8 handle  = StartEffect(gGameData.mEffects, 1, 0xc, 0, 1);
-        if (!handle) {
-            return;
+        case 1: {
+            u8 handle = StartEffect(gGameData.mEffects, 1, 0xd, 0, 1);
+            if (!handle) {
+                return;
+            }
+            VecFx32 d;
+            VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
+            CameraManager::Get();
+            MtxFx43 mtx = data_020c1cf4;
+            MTX_SetTranslation43(&mtx, &mPosition);
+            Camera *h = gGameData.mBattlePlayers->mBattleTarget->mCamera;
+            d.x = h->mPosition.x;
+            d.y = h->mPosition.y;
+            d.z = h->mPosition.z;
+            VEC_Subtract(&d, &camPos, &d);
+            VEC_Normalize(&d, &d);
+            d.x = FX_Mul(d.x, 0x1e000);
+            d.y = FX_Mul(d.y, 0x1e000);
+            d.z = FX_Mul(d.z, 0x1e000);
+            VEC_Add(&d, &gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition, &d);
+            MTX_SetTranslation43(&mtx, &d);
+            SetEffectMatrix(gGameData.mEffects, handle, &mtx);
+            break;
         }
-        CameraManager::Get();
-        MtxFx43 mtx2           = data_020c1cf4;
-        BattlePlayerList *list = gGameData.mBattlePlayers;
-        MtxFx43 mtx            = gIdentityMtx43;
-        VecFx32 camPos         = list->mBattleTarget->mBakugan->mPosition;
-        VecFx32 v2             = {0, 0, 0x1e000};
-        mtx2._[11]             = 0;
-        mtx2._[10]             = 0;
-        mtx2._[9]              = 0;
-        MTX_MultVec43(&v2, &mtx2, &v2);
-        VEC_Add(&camPos, &v2, &camPos);
-        MTX_ApplyRotX43(&mtx, data_ov007_022793da[1]);
-        MTX_Concat43(&mtx, &mtx2, &mtx2);
-        MTX_SetTranslation43(&mtx2, &camPos);
-        SetEffectMatrix(gGameData.mEffects, handle, &mtx2);
-        break;
-    }
-    case 1: {
-        u8 handle = StartEffect(gGameData.mEffects, 1, 0xd, 0, 1);
-        if (!handle) {
-            return;
-        }
-        VecFx32 d;
-        VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
-        CameraManager::Get();
-        MtxFx43 mtx = data_020c1cf4;
-        MTX_SetTranslation43(&mtx, &mPosition);
-        Camera *h = gGameData.mBattlePlayers->mBattleTarget->mCamera;
-        d.x                 = h->mPosition.x;
-        d.y                 = h->mPosition.y;
-        d.z                 = h->mPosition.z;
-        VEC_Subtract(&d, &camPos, &d);
-        VEC_Normalize(&d, &d);
-        d.x = FX_Mul(d.x, 0x1e000);
-        d.y = FX_Mul(d.y, 0x1e000);
-        d.z = FX_Mul(d.z, 0x1e000);
-        VEC_Add(&d, &gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition, &d);
-        MTX_SetTranslation43(&mtx, &d);
-        SetEffectMatrix(gGameData.mEffects, handle, &mtx);
-        break;
-    }
-    case 2:
-        break;
+        case 2:
+            break;
     }
 }
 
@@ -357,8 +357,8 @@ int GimmickFieldDestroy::UpdateModelBAndE() {
     VecFx32 dir;
     VecFx32 cp;
     Camera *cam = CameraManager::Get().mCameras[0];
-    cp          = cam->mPosition;
-    cp          = cam->mTarget;
+    cp = cam->mPosition;
+    cp = cam->mTarget;
     VEC_Subtract(&dir, &cp, &dir);
     VEC_Normalize(&dir, &dir);
     dir.x = 0;
@@ -369,4 +369,3 @@ int GimmickFieldDestroy::UpdateModelBAndE() {
     mModelE->AdvanceAnim();
     mModelE->Draw(&mtx, &mScale);
 }
-

@@ -12,11 +12,11 @@
 // scales the given velocity; each frame BattleUnitModels::Update adds it to the model's position (all but IDLE). The
 // LAUNCH modes normalise it, scale it to the speed below, set an upward y velocity and a spin, then subtract 0x800
 // from the y velocity each frame and hide the model below y 0x899a. No code stores LAUNCH_SPIN_X in this build.
-#define MOVE_MODE_IDLE               1 // no motion step; the only mode func_ov007_0226ff08 measures distances for
-#define MOVE_MODE_DAMPED             2 // velocity * 0xccd at the start, * 0xf0a each frame, no gravity
-#define MOVE_MODE_LAUNCH_SPIN_Y      3 // speed 0xa000, up 0x8000, spins about y
+#define MOVE_MODE_IDLE 1 // no motion step; the only mode func_ov007_0226ff08 measures distances for
+#define MOVE_MODE_DAMPED 2 // velocity * 0xccd at the start, * 0xf0a each frame, no gravity
+#define MOVE_MODE_LAUNCH_SPIN_Y 3 // speed 0xa000, up 0x8000, spins about y
 #define MOVE_MODE_SLOW_LAUNCH_SPIN_X 4 // speed 0x5000, up 0x5800, spins about x
-#define MOVE_MODE_LAUNCH_SPIN_X      5 // speed 0xa000, up 0x8000, spins about x
+#define MOVE_MODE_LAUNCH_SPIN_X 5 // speed 0xa000, up 0x8000, spins about x
 
 // Motion record of one mBakugans model (0x14 bytes, allocated by CreateBakugan).
 struct BattleMoveState {
@@ -26,7 +26,8 @@ struct BattleMoveState {
     /* 13 */ u8 mUnk_13;
 };
 
-// Models drawn at the units: bakugans, shadow, name plates, st icons and py / pt marks (BattleCommand, BattleTarget, BattleAbility) (0xa4 bytes, ctor 0226fb74, dtor 0226fc18).
+// Models drawn at the units: bakugans, shadow, name plates, st icons and py / pt marks (BattleCommand, BattleTarget,
+// BattleAbility) (0xa4 bytes, ctor 0226fb74, dtor 0226fc18).
 struct BattleUnitModels {
     /* 00 */ BakuganModel *mBakugans[12];
     /* 30 */ BattleMoveState *mMoveStates[12];

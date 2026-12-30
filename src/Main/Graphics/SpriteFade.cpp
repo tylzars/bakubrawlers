@@ -22,14 +22,14 @@ void SetScreen0Brightness(int brightness) {
 
 SpriteFadeDefaults::SpriteFadeDefaults() {
     for (u8 i = 0; i < 2; i++) {
-        SpriteManager::sFade[i]       = FADE_MODE_HOLD;
+        SpriteManager::sFade[i] = FADE_MODE_HOLD;
         SpriteManager::sBrightness[i] = 16;
     }
 }
 
 void UpdateSpriteFade() {
     for (s8 i = 1; i >= 0; i--) {
-        s8 *fade       = &SpriteManager::sFade[i];
+        s8 *fade = &SpriteManager::sFade[i];
         s8 *brightness = &SpriteManager::sBrightness[i];
         switch (*fade) {
             case FADE_MODE_HOLD:
@@ -64,4 +64,3 @@ void UpdateSpriteFade() {
         }
     }
 }
-

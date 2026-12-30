@@ -18,44 +18,44 @@ void operator delete[](void *ptr);
 static EffectManager *sManager;
 
 Effect::Effect(EffectManager *manager, u32 group, u8 *script) {
-    mCursor       = script;
-    mMtx          = gIdentityMtx43;
-    mPos.x        = 0;
-    mPos.y        = 0;
-    mPos.z        = 0;
-    mScale.x      = 0x1000;
-    mScale.y      = 0x1000;
-    mScale.z      = 0x1000;
-    mRot[0]       = 0;
-    mRot[1]       = 0;
-    mRot[2]       = 0;
-    mMtxSet       = 1;
-    mScaleSet     = 1;
-    mSavedPos.x   = 0;
-    mSavedPos.y   = 0;
-    mSavedPos.z   = 0;
+    mCursor = script;
+    mMtx = gIdentityMtx43;
+    mPos.x = 0;
+    mPos.y = 0;
+    mPos.z = 0;
+    mScale.x = 0x1000;
+    mScale.y = 0x1000;
+    mScale.z = 0x1000;
+    mRot[0] = 0;
+    mRot[1] = 0;
+    mRot[2] = 0;
+    mMtxSet = 1;
+    mScaleSet = 1;
+    mSavedPos.x = 0;
+    mSavedPos.y = 0;
+    mSavedPos.z = 0;
     mSavedScale.x = 0x1000;
     mSavedScale.y = 0x1000;
     mSavedScale.z = 0x1000;
-    mSavedRot[0]  = 0;
-    mSavedRot[1]  = 0;
-    mSavedRot[2]  = 0;
-    mModelPos     = mSavedPos;
-    mModelScale   = mSavedScale;
-    mModelRot[0]  = mSavedRot[0];
-    mModelRot[1]  = mSavedRot[1];
-    mModelRot[2]  = mSavedRot[2];
+    mSavedRot[0] = 0;
+    mSavedRot[1] = 0;
+    mSavedRot[2] = 0;
+    mModelPos = mSavedPos;
+    mModelScale = mSavedScale;
+    mModelRot[0] = mSavedRot[0];
+    mModelRot[1] = mSavedRot[1];
+    mModelRot[2] = mSavedRot[2];
     MI_CpuClear32(mModels, sizeof(mModels));
-    mGroup     = group;
-    mWaiting   = 0;
+    mGroup = group;
+    mWaiting = 0;
     mLoopDepth = 0;
     MI_CpuClearFast(mAnims, sizeof(mAnims));
     mSavedLoop = 0;
-    mLoop      = 0;
+    mLoop = 0;
     mSavedAnimSpeed = 0x1000;
-    mAnimSpeed      = 0x1000;
-    mFrame          = 0;
-    sManager        = manager;
+    mAnimSpeed = 0x1000;
+    mFrame = 0;
+    sManager = manager;
 }
 
 Effect::~Effect() {
@@ -89,122 +89,122 @@ BOOL Effect::Update() {
         do {
             u8 op = *mCursor++;
             switch (op) {
-            case 1:
-                run    = FALSE;
-                result = FALSE;
-                break;
-            case 2: {
-                u8 slot;
-                for (slot = 0; slot < 10; slot++) {
-                    if (mModels[slot] == NULL) {
-                        break;
+                case 1:
+                    run = FALSE;
+                    result = FALSE;
+                    break;
+                case 2: {
+                    u8 slot;
+                    for (slot = 0; slot < 10; slot++) {
+                        if (mModels[slot] == NULL) {
+                            break;
+                        }
                     }
+                    u8 id = *mCursor++;
+                    keep = *mCursor++;
+                    mModels[slot] = sManager->CreateModelInstance(mGroup, id);
+                    mModels[slot]->StartAnimWithIncrement(keep, 0, mAnimSpeed);
+                    u16 frame = mFrame;
+                    if (frame != 0) {
+                        mModels[slot]->SetAnimFrame(FX32_CONST((float) frame));
+                    }
+                    mLocal[slot] = gIdentityMtx43;
+                    if (mModelRot[1] != 0) {
+                        MTX_ApplyRotY43(&mLocal[slot], mModelRot[1]);
+                    }
+                    if (mModelRot[0] != 0) {
+                        MTX_ApplyRotX43(&mLocal[slot], mModelRot[0]);
+                    }
+                    if (mModelRot[2] != 0) {
+                        MTX_ApplyRotZ43(&mLocal[slot], mModelRot[2]);
+                    }
+                    MTX_SetTranslation43(&mLocal[slot], &mModelPos);
+                    mLocalScale[slot] = mModelScale;
+                    mWorldDone[slot] = 0;
+                    mScaleDone[slot] = 0;
+                    mAnims[slot].mLoop = mLoop;
+                    mAnims[slot].mAnim = keep;
+                    mAnims[slot].mFrame = mFrame;
+                    mAnims[slot].mSpeed = mAnimSpeed;
+                    mModelScale = mSavedScale;
+                    mModelPos = mSavedPos;
+                    mModelRot[0] = mSavedRot[0];
+                    mModelRot[1] = mSavedRot[1];
+                    mModelRot[2] = mSavedRot[2];
+                    mLoop = mSavedLoop;
+                    mAnimSpeed = mSavedAnimSpeed;
+                    mFrame = 0;
+                    break;
                 }
-                u8 id   = *mCursor++;
-                keep = *mCursor++;
-                mModels[slot] = sManager->CreateModelInstance(mGroup, id);
-                mModels[slot]->StartAnimWithIncrement(keep, 0, mAnimSpeed);
-                u16 frame = mFrame;
-                if (frame != 0) {
-                    mModels[slot]->SetAnimFrame(FX32_CONST((float) frame));
+                case 3: {
+                    keep = *mCursor++;
+                    ReadVecArg(&mModelScale);
+                    if (keep == 1) {
+                        mSavedScale = mModelScale;
+                    }
+                    break;
                 }
-                mLocal[slot] = gIdentityMtx43;
-                if (mModelRot[1] != 0) {
-                    MTX_ApplyRotY43(&mLocal[slot], mModelRot[1]);
+                case 4: {
+                    keep = *mCursor++;
+                    ReadVecArg(&mModelPos);
+                    if (keep == 1) {
+                        mSavedPos = mModelPos;
+                    }
+                    break;
                 }
-                if (mModelRot[0] != 0) {
-                    MTX_ApplyRotX43(&mLocal[slot], mModelRot[0]);
+                case 5: {
+                    keep = *mCursor++;
+                    mModelRot[0] = (u16) ((float) ReadU16Arg() * 65536.0f / 360.0f);
+                    mModelRot[1] = (u16) ((float) ReadU16Arg() * 65536.0f / 360.0f);
+                    mModelRot[2] = (u16) ((float) ReadU16Arg() * 65536.0f / 360.0f);
+                    if (keep == 1) {
+                        mSavedRot[0] = mModelRot[0];
+                        mSavedRot[1] = mModelRot[1];
+                        mSavedRot[2] = mModelRot[2];
+                    }
+                    break;
                 }
-                if (mModelRot[2] != 0) {
-                    MTX_ApplyRotZ43(&mLocal[slot], mModelRot[2]);
-                }
-                MTX_SetTranslation43(&mLocal[slot], &mModelPos);
-                mLocalScale[slot]  = mModelScale;
-                mWorldDone[slot]   = 0;
-                mScaleDone[slot]   = 0;
-                mAnims[slot].mLoop = mLoop;
-                mAnims[slot].mAnim   = keep;
-                mAnims[slot].mFrame  = mFrame;
-                mAnims[slot].mSpeed  = mAnimSpeed;
-                mModelScale          = mSavedScale;
-                mModelPos            = mSavedPos;
-                mModelRot[0]         = mSavedRot[0];
-                mModelRot[1]         = mSavedRot[1];
-                mModelRot[2]         = mSavedRot[2];
-                mLoop           = mSavedLoop;
-                mAnimSpeed           = mSavedAnimSpeed;
-                mFrame               = 0;
-                break;
-            }
-            case 3: {
-                keep = *mCursor++;
-                ReadVecArg(&mModelScale);
-                if (keep == 1) {
-                    mSavedScale = mModelScale;
-                }
-                break;
-            }
-            case 4: {
-                keep = *mCursor++;
-                ReadVecArg(&mModelPos);
-                if (keep == 1) {
-                    mSavedPos = mModelPos;
-                }
-                break;
-            }
-            case 5: {
-                keep = *mCursor++;
-                mModelRot[0] = (u16) ((float) ReadU16Arg() * 65536.0f / 360.0f);
-                mModelRot[1] = (u16) ((float) ReadU16Arg() * 65536.0f / 360.0f);
-                mModelRot[2] = (u16) ((float) ReadU16Arg() * 65536.0f / 360.0f);
-                if (keep == 1) {
-                    mSavedRot[0] = mModelRot[0];
-                    mSavedRot[1] = mModelRot[1];
-                    mSavedRot[2] = mModelRot[2];
-                }
-                break;
-            }
-            case 7:
-                mLoopCount[mLoopDepth] = ReadU16Arg();
-                mLoopStart[mLoopDepth] = mCursor;
-                mLoopDepth++;
-                break;
-            case 8:
-                if (mLoopCount[mLoopDepth - 1] == 0) {
-                    mCursor = mLoopStart[mLoopDepth - 1];
-                } else {
-                    mLoopCount[mLoopDepth - 1]--;
+                case 7:
+                    mLoopCount[mLoopDepth] = ReadU16Arg();
+                    mLoopStart[mLoopDepth] = mCursor;
+                    mLoopDepth++;
+                    break;
+                case 8:
                     if (mLoopCount[mLoopDepth - 1] == 0) {
-                        mLoopDepth--;
-                    } else {
                         mCursor = mLoopStart[mLoopDepth - 1];
+                    } else {
+                        mLoopCount[mLoopDepth - 1]--;
+                        if (mLoopCount[mLoopDepth - 1] == 0) {
+                            mLoopDepth--;
+                        } else {
+                            mCursor = mLoopStart[mLoopDepth - 1];
+                        }
                     }
+                    break;
+                case 10: {
+                    keep = *mCursor++;
+                    mLoop = ReadU16Arg();
+                    if (keep == 1) {
+                        mSavedLoop = mLoop;
+                    }
+                    break;
                 }
-                break;
-            case 10: {
-                keep = *mCursor++;
-                mLoop = ReadU16Arg();
-                if (keep == 1) {
-                    mSavedLoop = mLoop;
+                case 11: {
+                    keep = *mCursor++;
+                    mAnimSpeed = ReadS32Arg();
+                    if (keep == 1) {
+                        mSavedAnimSpeed = mAnimSpeed;
+                    }
+                    break;
                 }
-                break;
-            }
-            case 11: {
-                keep = *mCursor++;
-                mAnimSpeed = ReadS32Arg();
-                if (keep == 1) {
-                    mSavedAnimSpeed = mAnimSpeed;
-                }
-                break;
-            }
-            case 12:
-                mFrame = ReadU16Arg();
-                break;
-            case 9:
-                mWait    = ReadU16Arg();
-                mWaiting = 1;
-                run      = FALSE;
-                break;
+                case 12:
+                    mFrame = ReadU16Arg();
+                    break;
+                case 9:
+                    mWait = ReadU16Arg();
+                    mWaiting = 1;
+                    run = FALSE;
+                    break;
             }
         } while (run);
     }
@@ -234,7 +234,7 @@ BOOL Effect::Update() {
             mWorldScale[i].x = FX_Mul(mScale.x, mLocalScale[i].x);
             mWorldScale[i].y = FX_Mul(mScale.y, mLocalScale[i].y);
             mWorldScale[i].z = FX_Mul(mScale.z, mLocalScale[i].z);
-            mScaleDone[i]    = 1;
+            mScaleDone[i] = 1;
         }
         mModels[i]->Draw(&mWorld[i], &mWorldScale[i]);
         mAnimEnded = mModels[i]->AdvanceAnim() == 0;
@@ -247,7 +247,7 @@ BOOL Effect::Update() {
                 }
             } else {
                 ModelInstance *model = mModels[i];
-                model->mOwnFlags       = MODEL_OWN_ANIM;
+                model->mOwnFlags = MODEL_OWN_ANIM;
                 delete model;
                 mModels[i] = NULL;
             }
@@ -255,19 +255,19 @@ BOOL Effect::Update() {
             mRunning++;
         }
     }
-    mMtxSet   = 1;
+    mMtxSet = 1;
     mScaleSet = 1;
     return result;
 }
 
 void Effect::SetPosition(VecFx32 *pos) {
-    mPos       = *pos;
-    mMtxSet    = 0;
+    mPos = *pos;
+    mMtxSet = 0;
 }
 
 void Effect::SetScale(VecFx32 *scale) {
-    mScale     = *scale;
-    mScaleSet  = 0;
+    mScale = *scale;
+    mScaleSet = 0;
 }
 
 void Effect::SetRotation(u16 *rot) {
@@ -278,9 +278,9 @@ void Effect::SetRotation(u16 *rot) {
 }
 
 void Effect::SetMatrix(MtxFx43 *mtx) {
-    mMtx    = *mtx;
+    mMtx = *mtx;
     mMtxSet = 1;
-    u8 i    = 0;
+    u8 i = 0;
     do {
         mWorldDone[i] = 0;
         i++;
@@ -311,12 +311,12 @@ s32 Effect::ReadRandom() {
     u32 rawMin = ReadU32();
     u32 rawMax = ReadU32();
     u32 rawStep = ReadU32();
-    float min  = *(float *) &rawMin;
-    float max  = *(float *) &rawMax;
+    float min = *(float *) &rawMin;
+    float max = *(float *) &rawMax;
     float step = *(float *) &rawStep;
     float zero = 0.0f;
     if (step != zero) {
-        u32 r     = MATH_Rand32(&gRandom, (u32) ((max - min) / step) + 1);
+        u32 r = MATH_Rand32(&gRandom, (u32) ((max - min) / step) + 1);
         float rnd = r;
         return FX32_CONST(min + rnd * step);
     }
@@ -339,7 +339,7 @@ u32 Effect::ReadU32() {
 }
 
 EffectManager::EffectManager() : SceneBase(1000, 0) {
-    mNext    = 0;
+    mNext = 0;
     mEffects = new Effect *[64];
     MI_CpuClear32(mEffects, 0x100);
     MI_CpuClear32(mFiles, sizeof(mFiles));
@@ -364,7 +364,7 @@ void LoadEffectGroup(EffectManager *manager, u32 slot, const char *name) {
     EffectFile *file = (EffectFile *) LoadFile(path, 0, 0, 0, 0, 0);
     manager->mFiles[slot] = file;
     file->mNames += (u32) file;
-    u8 i                  = 0;
+    u8 i = 0;
     do {
         EffectFile *f = manager->mFiles[slot];
         f->mScripts[i] += (u32) f;
@@ -375,7 +375,7 @@ void LoadEffectGroup(EffectManager *manager, u32 slot, const char *name) {
     manager->mTextures[slot] = texture;
     sprintf(path, "%s_data.bin", name);
     manager->mAnimData[slot] = new ModelAnimData(path);
-    manager->mModels[slot]   = new NitroModel *[manager->mFiles[slot]->mNumModels];
+    manager->mModels[slot] = new NitroModel *[manager->mFiles[slot]->mNumModels];
     MI_CpuClear32(manager->mModels[slot], manager->mFiles[slot]->mNumModels * 4);
     char *modelName = manager->mFiles[slot]->mNames;
     i = 0;
@@ -406,13 +406,13 @@ void FreeEffectGroup(EffectManager *manager, u32 slot) {
     } while (i < manager->mFiles[slot]->mNumModels);
     delete manager->mModels[slot];
     manager->mModels[slot] = NULL;
-    ModelAnimData *anim    = manager->mAnimData[slot];
+    ModelAnimData *anim = manager->mAnimData[slot];
     if (anim != NULL) {
         anim->~ModelAnimData();
         operator delete(anim);
     }
     manager->mAnimData[slot] = NULL;
-    NitroTexture *texture    = manager->mTextures[slot];
+    NitroTexture *texture = manager->mTextures[slot];
     if (texture != NULL) {
         texture->Release();
         delete texture;
@@ -426,14 +426,14 @@ u16 StartEffect(EffectManager *manager, u32 group, u32 script, u32 position, u32
     u16 start;
     u16 i;
     start = manager->mNext;
-    i     = manager->mNext;
+    i = manager->mNext;
     do {
         if (manager->mEffects[i] == NULL) {
-            Effect *effect       = new Effect(manager, group, manager->mFiles[group]->mScripts[script]);
+            Effect *effect = new Effect(manager, group, manager->mFiles[group]->mScripts[script]);
             manager->mEffects[i] = effect;
-            manager->mTags[i]    = tag;
-            s32 handle           = i + 1;
-            manager->mNext       = handle % 64;
+            manager->mTags[i] = tag;
+            s32 handle = i + 1;
+            manager->mNext = handle % 64;
             if (position != 0) {
                 SetEffectPosition(manager, handle, (VecFx32 *) position);
             }
@@ -463,7 +463,7 @@ void EffectManager::FreeAllEffects() {
 }
 
 void FreeEffect(EffectManager *manager, u16 handle) {
-    u32 i          = handle - 1;
+    u32 i = handle - 1;
     Effect *effect = manager->mEffects[i];
     if (effect != NULL) {
         effect->~Effect();

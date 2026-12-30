@@ -2,9 +2,9 @@
 #include "Graphics/ModelInternal.hpp"
 
 ModelLight::ModelLight(u32 index, u32 enabled, u16 color, const s16 *direction) {
-    mEnabled      = enabled;
-    mIndex        = index;
-    mColor        = color;
+    mEnabled = enabled;
+    mIndex = index;
+    mColor = color;
     mDirection[0] = direction[0];
     mDirection[1] = direction[1];
     mDirection[2] = direction[2];
@@ -50,9 +50,9 @@ void ModelLight::SetDirection(const s16 *direction) {
 
 ModelLightGroup::ModelLightGroup(const void *data) {
     for (u8 i = 0; i < 4; i++) {
-        const u8 *table   = (const u8 *) data;
-        ModelLight *light = new ModelLight(i, table[i * 10], *(const u16 *) (table + i * 10 + 2),
-                                           (const s16 *) (table + i * 10 + 4));
+        const u8 *table = (const u8 *) data;
+        ModelLight *light =
+            new ModelLight(i, table[i * 10], *(const u16 *) (table + i * 10 + 2), (const s16 *) (table + i * 10 + 4));
         mLights[i] = light;
         light->Apply();
     }

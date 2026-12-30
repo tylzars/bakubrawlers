@@ -68,7 +68,8 @@ public:
     void func_0203dd60(u32 channel);
     void StopChannel(u32 channel); // 0 stops mHandle0; any other channel stops mHandle1
     void StopAllChannels();
-    void SetChannelVolume(u32 channel, u32 level); // gVolumeScales[level] (level < 10); channel 1 scales mVolume2, 2 mVolume1
+    void SetChannelVolume(u32 channel,
+                          u32 level); // gVolumeScales[level] (level < 10); channel 1 scales mVolume2, 2 mVolume1
 };
 
 // TRUE while CriHdlGetState of the channel's handle (channel 0: mHandle0, else mHandle1) == 2; every caller waits

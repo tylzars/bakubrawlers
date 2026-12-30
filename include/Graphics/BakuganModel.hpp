@@ -25,13 +25,13 @@ struct UnkStruct_0203d374_38 {
 // H_LOOP (also sets mAnimUpdateEnabled; no caller passes H_LOOP in this build), StartAnim(0, 0) with
 // mAnimUpdateEnabled cleared for H_NO_LOOP and H_SPIN (for H_SPIN, Update runs UpdateSpin). The pair tests
 // `(u8) (mode + 0xff) <= 1` (M, L), `+ 0xfd` (H_HOLD_FRAME, H_LOOP) and `+ 0xfb` (H_NO_LOOP, H_SPIN) stay literals.
-#define BAKUGAN_MODEL_MODE_H            0
-#define BAKUGAN_MODEL_MODE_M            1
-#define BAKUGAN_MODEL_MODE_L            2
+#define BAKUGAN_MODEL_MODE_H 0
+#define BAKUGAN_MODEL_MODE_M 1
+#define BAKUGAN_MODEL_MODE_L 2
 #define BAKUGAN_MODEL_MODE_H_HOLD_FRAME 3
-#define BAKUGAN_MODEL_MODE_H_LOOP       4
-#define BAKUGAN_MODEL_MODE_H_NO_LOOP    5
-#define BAKUGAN_MODEL_MODE_H_SPIN       6
+#define BAKUGAN_MODEL_MODE_H_LOOP 4
+#define BAKUGAN_MODEL_MODE_H_NO_LOOP 5
+#define BAKUGAN_MODEL_MODE_H_SPIN 6
 
 // A posed Bakugan sphere model (0x54 bytes, ctor 0203d374, destructor 0203d3e8): a ModelTransform plus the loading
 // state of the sphere model (kind, value, BAKUGAN_MODEL_MODE_*). Set up with Setup, moved with
@@ -46,7 +46,8 @@ public:
     /* 34 */ u8 mUnk_34;
     /* 35 */ PAD(0x35, 0x38);
     /* 38 */ UnkStruct_0203d374_38 mUnk_38[2];
-    /* 48 */ u8 mFreeInstanceOnly; // only ever written 0 in this build; when set, deletes free only the instance (mOwnFlags 0)
+    /* 48 */ u8
+        mFreeInstanceOnly; // only ever written 0 in this build; when set, deletes free only the instance (mOwnFlags 0)
     /* 49 */ u8 mAnimUpdateEnabled; // gates Update's animation advance; separate from ModelTransform::mAnimEnabled
     /* 4a */ u8 mVisible; // visible
     /* 4b */ u8 mUnk_4b;

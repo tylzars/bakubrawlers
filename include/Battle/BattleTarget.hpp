@@ -37,11 +37,12 @@ struct BattleHitBox {
 // BattleTarget::GetObstacleNormal. Types 2 and 3 have no literal site: TestObstacles reaches them only through
 // sTests[type - 1] (2: the first object's position inside the second's rotated x/z box; 3: inside its x/z radius).
 // When both objects are type 0, TestObstacles still tests the second one as a sphere (TestBoxSphere(a, b)).
-#define OBSTACLE_TYPE_BOX      0 // centre, half sizes and rotation, tested as a BattleHitBox
-#define OBSTACLE_TYPE_SPHERE   1 // centre and radius mHalfX, tested as a BattleSphere
+#define OBSTACLE_TYPE_BOX 0 // centre, half sizes and rotation, tested as a BattleHitBox
+#define OBSTACLE_TYPE_SPHERE 1 // centre and radius mHalfX, tested as a BattleSphere
 #define OBSTACLE_TYPE_CYLINDER 4 // x/z radius mHalfX around the centre, y within +-mHalfY
 
-// One 0x20-byte obstacle record of a gimmick set file (at set + 0x10 + 0x20 * i): box centre, half sizes, rotation, shape.
+// One 0x20-byte obstacle record of a gimmick set file (at set + 0x10 + 0x20 * i): box centre, half sizes, rotation,
+// shape.
 struct BattleObstacle {
     /* 00 */ VecFx32 mPos;
     /* 0c */ fx32 mHalfX;
@@ -152,8 +153,8 @@ public:
     /* 1ca */ u8 mForceAirborne;
     /* 1cb */ u8 mPushInputStopped;
     /* 1cc */ u8 mPushMode;
-    // cleared as UpdateCollisions starts (once mMoveFrames != 0) and by func_ov007_02258448 when mUnk_1dd is 5, set by field-set
-    // contacts; 0 at the end of the pass ends the shot
+    // cleared as UpdateCollisions starts (once mMoveFrames != 0) and by func_ov007_02258448 when mUnk_1dd is 5, set by
+    // field-set contacts; 0 at the end of the pass ends the shot
     /* 1cd */ u8 mInField;
     /* 1ce */ u8 mKind2ObstaclesEnabled;
     /* 1cf */ u8 mRestOnCellDisabled;
@@ -241,7 +242,8 @@ public:
     BOOL TryRestOnCell(); // on TRUE the ball is stopped on the cell (velocity 0, y 0x899a) and the shot ends
     void UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d);
     // One step: ++*counter, the mPushPerFrame fold-in, ground bounce and friction (mLanded) or gravity, the stop after
-    // 0x28 motionless steps (mResult 1, mResultFrames), the mMicCharge + mOtherMicCharge extra along x/z; flag forces the air branch
+    // 0x28 motionless steps (mResult 1, mResultFrames), the mMicCharge + mOtherMicCharge extra along x/z; flag forces
+    // the air branch
     void IntegrateMotion(VecFx32 *pos, u16 *rot, VecFx32 *vel, VecFx32 *a, VecFx32 *b, u32 *counter, u8 flag, u32 mode);
     void LimitSumLength(VecFx32 *a, VecFx32 *b);
     void StopSoundAfterVentKaze(); // stops seq 0xf the step after the last VENT_KAZE hit (the tornado also uses 0xf)
@@ -258,7 +260,8 @@ public:
     void MoveClearOfUnit(u8 a, u8 b, VecFx32 *out, VecFx32 *ref);
     BOOL IntersectSegmentPlane(VecFx32 *a, VecFx32 *b, BattlePlane *plane, fx32 *t, VecFx32 *hit);
     // plane of c, d, e (normal (d - c) x (e - c)); FALSE when normal . (a - b) <= 0, else IntersectSegmentPlane
-    BOOL IntersectSegmentTrianglePlane(VecFx32 *a, VecFx32 *b, VecFx32 *c, VecFx32 *d, VecFx32 *e, fx32 *t, VecFx32 *hit);
+    BOOL IntersectSegmentTrianglePlane(VecFx32 *a, VecFx32 *b, VecFx32 *c, VecFx32 *d, VecFx32 *e, fx32 *t,
+                                       VecFx32 *hit);
     void StartLandingSound(); // seq 4 when mAirFrames is back to 0 after 10 or more air steps
     void func_ov007_02255b78(VecFx32 *b, VecFx32 *c, VecFx32 *in, VecFx32 *out);
     void func_ov007_02255c04(VecFx32 *vec, s32 *out);

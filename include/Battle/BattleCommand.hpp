@@ -18,27 +18,27 @@ class BattleCommandPrompt;
 // Values of BattleCommand::mMode and mNextMode: which sub object of the command screen is open. OpenNextMode creates
 // the mNextMode object and copies mNextMode into mMode; CloseMode closes the open MAP / PAGE / LIST object, clears
 // mContext->mRequest and sets CLOSING; PollModeClosed sets NONE once mContext->mRequest is non-zero again.
-#define COMMAND_MODE_NONE    0 // no sub object open
+#define COMMAND_MODE_NONE 0 // no sub object open
 #define COMMAND_MODE_CLOSING 1 // closed by CloseMode, waiting for mContext->mRequest
-#define COMMAND_MODE_MAP     2 // mCommandMap (BattleCommandMap)
-#define COMMAND_MODE_PAGE    3 // mCommandPage (BattleCommandPage)
-#define COMMAND_MODE_LIST    4 // mCommandList (BattleCommandList)
+#define COMMAND_MODE_MAP 2 // mCommandMap (BattleCommandMap)
+#define COMMAND_MODE_PAGE 3 // mCommandPage (BattleCommandPage)
+#define COMMAND_MODE_LIST 4 // mCommandList (BattleCommandList)
 
 // What BattleCommand hands back when it ends: mNextScene, passed to RequestScene and so written into the parent
 // BattlePlayerList's mContext->mRequest (not a SCENE_* id), which its state 13 switches on.
 // SHOOT: a record was picked in the BattleCommandList prompt; the list opens BattleShoot.
 // SHOOT_FROM_MSG: the turn player's mMsg (type 8) gave the record; the list opens BattleShoot with the shot in mMsg.
 // CPU_SHOOT: the turn player's BattleCpu picked the record; the list opens BattleShoot with the shot it computes.
-#define COMMAND_RESULT_SHOOT          1
+#define COMMAND_RESULT_SHOOT 1
 // NEXT_TURN: the list goes to its state 26 (turn set-up: mTurnCount++ unless mRepeatTurn is set, then mTurnPlayer).
-#define COMMAND_RESULT_NEXT_TURN      2
+#define COMMAND_RESULT_NEXT_TURN 2
 #define COMMAND_RESULT_SHOOT_FROM_MSG 3
-#define COMMAND_RESULT_CPU_SHOOT      4
-#define COMMAND_RESULT_BATTLE_RESULT  5 // func_ov007_02263150 held; the list opens BattleResult
-#define COMMAND_RESULT_NO_MARKERS     6 // no marker has a non-zero mStatus; the list opens BattleObj00(1)
+#define COMMAND_RESULT_CPU_SHOOT 4
+#define COMMAND_RESULT_BATTLE_RESULT 5 // func_ov007_02263150 held; the list opens BattleResult
+#define COMMAND_RESULT_NO_MARKERS 6 // no marker has a non-zero mStatus; the list opens BattleObj00(1)
 // 7 (state 50: BattlePopup returned 2 and gGameData.mWireless is 0) is left a literal: the list goes to
-// its state 36 (also entered from its state 17), which requests SCENE_MAP or, in wireless mode or when gGameData.mNextScene is
-// SCENE_ARENA_WINDOW, goes to its state 32.
+// its state 36 (also entered from its state 17), which requests SCENE_MAP or, in wireless mode or when
+// gGameData.mNextScene is SCENE_ARENA_WINDOW, goes to its state 32.
 
 // Main battle command screen (battle_b_obj_00, mes_Command, union_b cockpit): the command windows, the turn
 // counter and the sub objects of the current mode. Vtable 02287ad0, at least 0x13c bytes.
@@ -54,7 +54,8 @@ public:
     /* 24 */ CellAnimation *mTurnDigitsCellAnim;
     /* 28 */ CellAnimation *mTutorialCellAnim;
     /* 2c */ CellAnimation *mPlayerCellAnims[4];
-    /* 3c */ CellAnimation *mUnitCellAnims[12]; // [k] drawn for the k-th occupied cell each frame, frame = the unit's mPlayer
+    /* 3c */ CellAnimation
+        *mUnitCellAnims[12]; // [k] drawn for the k-th occupied cell each frame, frame = the unit's mPlayer
     /* 6c */ SelectWindow *mCommandWindow;
     /* 70 */ SelectWindow *mCockpitWindow;
     /* 74 */ SelectWindow *mPromptWindow;
@@ -102,8 +103,8 @@ public:
     // polled after CloseMode: TRUE once the close has ended and OpenNextMode has run; the page and the list are then
     // filled from the cursor cell
     BOOL SwitchMode();
-    // StartMessage(1, or 0x20 when list mUnk_292 is 1) for the local turn player (mTurnPlayer == mLocalPlayer), else 0x33.
-    // Other messages are started inline.
+    // StartMessage(1, or 0x20 when list mUnk_292 is 1) for the local turn player (mTurnPlayer == mLocalPlayer), else
+    // 0x33. Other messages are started inline.
     void SetCommandMessage();
     void DrawTurnCount();
     void CloseMode(BOOL flag);
@@ -140,7 +141,8 @@ public:
     /* 18 */ void *mUnk_18[12];
     /* 48 */ BattleMapModel *mMarkerModel;
     /* 4c */ BattleMapModel *mCursorModel;
-    /* 50 */ BattleMapModel *mF00gatModels[4]; // F00GAT models at cells (one or one per player); freed by 022455c0 / 0224560c
+    /* 50 */ BattleMapModel
+        *mF00gatModels[4]; // F00GAT models at cells (one or one per player); freed by 022455c0 / 0224560c
     /* 60 */ ModelLightGroup *mLights; // created and deleted only; never applied by this class
     /* 64 */ BattleMapPiece *mPredictPiece;
     /* 68 */ BattleMapPiece *mLandingPiece;
@@ -165,7 +167,8 @@ public:
     /* 142 */ u16 mF00gatTimer;
     /* 144 */ u16 mCameraMoveTimer;
     /* 146 */ u16 mCameraYawDegrees;
-    /* 148 */ u8 mCursorX; // with mCursorY: written by SetCursorCellAndMoveCamera and BattleTarget::CreateCursorModelAtCell
+    /* 148 */ u8
+        mCursorX; // with mCursorY: written by SetCursorCellAndMoveCamera and BattleTarget::CreateCursorModelAtCell
     /* 149 */ u8 mCursorY;
     /* 14a */ u8 mState;
     /* 14b */ u8 mKind;

@@ -21,7 +21,10 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 #include "Scene/GiftUnlockScene.hpp"
-static const u8 sRankTable[19][3] = {{44, 90, 120}, {19, 38, 82}, {21, 38, 86}, {35, 60, 110}, {27, 47, 89}, {1, 2, 3}, {47, 82, 120}, {70, 140, 180}, {23, 42, 72}, {40, 61, 100}, {33, 54, 92}, {30, 48, 85}, {28, 47, 86}, {9, 25, 50}, {4, 15, 37}, {13, 29, 59}, {14, 31, 59}, {1, 2, 3}, {0, 0, 0}};
+static const u8 sRankTable[19][3] = {{44, 90, 120}, {19, 38, 82},  {21, 38, 86},   {35, 60, 110}, {27, 47, 89},
+                                     {1, 2, 3},     {47, 82, 120}, {70, 140, 180}, {23, 42, 72},  {40, 61, 100},
+                                     {33, 54, 92},  {30, 48, 85},  {28, 47, 86},   {9, 25, 50},   {4, 15, 37},
+                                     {13, 29, 59},  {14, 31, 59},  {1, 2, 3},      {0, 0, 0}};
 static const WindowCellRecord sResultCells[3] = {
     {"/Game/Battle/Obj/retry_b_obj_00_nce.bin", 1, 0, 0, 0, 1, {0, 2, 1, 0}},
     {"/Game/Battle/Obj/retry_b_obj_00_nce.bin", 3, 0, 0, 0, 1, {3, 5, 4, 0}},
@@ -38,7 +41,9 @@ static const WindowCellRecord sRetryCells[3] = {
     {"/Game/2D/union_b/union_b_obj_window_nce.bin", 7, 0x5000, 2, 0, 1, {6, 8, 7, 0}},
     {"/Game/2D/union_b/union_b_obj_window_nce.bin", 10, 0x5000, 2, 0, 1, {10, 10, 10, 0}},
 };
-static const u8 sAnimPos[17][2] = {{170, 74}, {170, 90}, {110, 26}, {110, 42}, {110, 58}, {170, 26}, {170, 42}, {170, 58}, {0, 8}, {0, 24}, {0, 72}, {0, 104}, {0, 120}, {0, 136}, {0, 166}, {8, 40}, {16, 56}};
+static const u8 sAnimPos[17][2] = {{170, 74}, {170, 90}, {110, 26}, {110, 42}, {110, 58}, {170, 26},
+                                   {170, 42}, {170, 58}, {0, 8},    {0, 24},   {0, 72},   {0, 104},
+                                   {0, 120},  {0, 136},  {0, 166},  {8, 40},   {16, 56}};
 static const WindowItemRecord sResultItems[3] = {
     {0, 1, 48, 58, 160, 20, {0}, {2, 1, -1, -1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
     {1, 1, 48, 86, 160, 20, {0}, {0, 2, -1, -1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
@@ -135,15 +140,14 @@ public:
     void ComputeAmounts();
     void PrintResultText();
     void PrintMoney(); // does not clear mTextBuffers[1] itself (UpdateMoneyCount does)
-    // Step 16 adds mMoneyTotal (capped 9999990) to gSaveData[0].mMoney and mBattleMoneyTotal; step 17 ends with mState + 1
-    // and *((u8 *) mUnk_68 + 0x78) = 1.
+    // Step 16 adds mMoneyTotal (capped 9999990) to gSaveData[0].mMoney and mBattleMoneyTotal; step 17 ends with mState
+    // + 1 and *((u8 *) mUnk_68 + 0x78) = 1.
     void UpdateMoneyCount();
     void DrawResultText();
     void ClearTextBuffers();
 };
 
-BattleResult::BattleResult()
-    : SceneBase(0x3e8, 0) {
+BattleResult::BattleResult() : SceneBase(0x3e8, 0) {
     mWindow = 0;
     mMessageWindow = 0;
     mUnk_68 = 0;
@@ -661,7 +665,7 @@ void BattleResult::LoadResultGraphics() {
     do {
         mCellAnims[i] = new CellAnimation("result_u_obj_00_nce.bin", 0, 1, 1);
         mCellAnims[i]->mCharBase = screen.GetCharBase(0);
-        mCellAnims[i]->mPaletteBase   = 12;
+        mCellAnims[i]->mPaletteBase = 12;
         mCellAnims[i]->SetAnimation(7);
         i++;
     } while (i < 2);
@@ -671,7 +675,7 @@ void BattleResult::LoadResultGraphics() {
         if (*(u16 *) (rec + i * 6) != 0) {
             mCellAnims[i + 2] = new CellAnimation("bakugan_sub_s_nce.bin", 0, 1, 1);
             mCellAnims[i + 2]->mCharBase = screen.GetCharBase(0x2000);
-            mCellAnims[i + 2]->mPaletteBase   = 0;
+            mCellAnims[i + 2]->mPaletteBase = 0;
             mCellAnims[i + 2]->SetMode(CELL_ANIM_MODE_STOP);
             mCellAnims[i + 2]->mFrameIndex = rec[i * 6 + 2];
         }
@@ -722,16 +726,16 @@ void BattleResult::SetupRetryScreen() {
     screen0.LoadPalette("retry_u_obj_00_ncl.bin", 0x1c0, 0);
     mCellAnimsB[3] = new CellAnimation("retry_u_obj_00_nce.bin", 0, 1, 1);
     mCellAnimsB[3]->mCharBase = screen0.GetCharBase(0x4000);
-    mCellAnimsB[3]->mPaletteBase   = 14;
+    mCellAnimsB[3]->mPaletteBase = 14;
     ChangeDir("/Game/Battle/Obj/");
     screen0.LoadCharacters("select_ch_u_obj_00.nce_ncg1D.bin", 0x1400, 0);
     screen0.LoadPalette("select_ch_u_obj_00_ncl.bin", 0x40, 0);
     mCellAnimsB[0] = new CellAnimation("select_ch_u_obj_00_nce.bin", 0, 1, 1);
     mCellAnimsB[0]->mCharBase = screen0.GetCharBase(0x1400);
-    mCellAnimsB[0]->mPaletteBase   = 2;
+    mCellAnimsB[0]->mPaletteBase = 2;
     mCellAnimsB[4] = new CellAnimation("select_ch_u_obj_00_nce.bin", 2, 1, 1);
     mCellAnimsB[4]->mCharBase = screen0.GetCharBase(0x1400);
-    mCellAnimsB[4]->mPaletteBase   = 2;
+    mCellAnimsB[4]->mPaletteBase = 2;
     mIcons = new CharacterIcons(0x5000, 10, 0);
     u8 i = 0;
     do {
@@ -746,10 +750,10 @@ void BattleResult::SetupRetryScreen() {
     screen0.LoadPalette("icon_ch_base_ncl.bin", 0, 0);
     mCellAnimsB[1] = new CellAnimation("icon_ch_base_nce.bin", 7, 1, 1);
     mCellAnimsB[1]->mCharBase = screen0.GetCharBase(0);
-    mCellAnimsB[1]->mPaletteBase   = 0;
+    mCellAnimsB[1]->mPaletteBase = 0;
     mCellAnimsB[2] = new CellAnimation("icon_ch_base_nce.bin", 0, 1, 1);
     mCellAnimsB[2]->mCharBase = screen0.GetCharBase(0);
-    mCellAnimsB[2]->mPaletteBase   = 0;
+    mCellAnimsB[2]->mPaletteBase = 0;
     MessageFile *file = (MessageFile *) LoadFile("/font/mes_BattleArenaMenu.mes", 0, 0, 0, 0, 0);
     TextManager::Get().UploadBgPalette(0, 0, 0, 0);
     void *map = OS_Alloc(TextManager::Get().GlyphCount(0x600));
@@ -764,7 +768,9 @@ void BattleResult::SetupRetryScreen() {
         s16 x = 0x48;
         u32 base = j * 0x28;
         s16 y = base + 0x2b;
-        TextManager::Get().Print(gGameData.mBattlePlayers->mPlayers[j]->NameText(), gGameData.mBattlePlayers->mPlayers[j]->mNameLength, buffer, 0x20, 0x18, &x, &y, 0, 0, 2, 0, 0x10, 0, 0, 0, 1, 1);
+        TextManager::Get().Print(gGameData.mBattlePlayers->mPlayers[j]->NameText(),
+                                 gGameData.mBattlePlayers->mPlayers[j]->mNameLength, buffer, 0x20, 0x18, &x, &y, 0, 0,
+                                 2, 0, 0x10, 0, 0, 0, 1, 1);
         x = 0x80;
         u32 base2 = j * 0x28 + 0x35;
         y = base2;
@@ -790,10 +796,12 @@ void BattleResult::SetupRetryScreen() {
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width  = 0;
+    width = 0;
     height = 0;
-    text.Print(file->GetText(13), file->GetLength(13), mTextBuffers[2], 0x18, 4, &height, &width, 0, 0, 2, 0x11, 0xe, 0, 0, 1, 1, 1);
-    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x7000, mTextBuffers[2], mTextBufferSizes[2], 0);
+    text.Print(file->GetText(13), file->GetLength(13), mTextBuffers[2], 0x18, 4, &height, &width, 0, 0, 2, 0x11, 0xe, 0,
+               0, 1, 1, 1);
+    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x7000, mTextBuffers[2], mTextBufferSizes[2],
+                0);
     OS_Free(file);
     ChangeDir("/Game/2D/union_b/");
     LoadAndQueueUpload(1, UPLOAD_KIND_BG_EXT_PLTT, 0, "union_b_bg_window_ncl.bin", 0, 0, 0);
@@ -827,8 +835,8 @@ void BattleResult::DrawRetryScreen() {
         s16 x;
         s16 y;
         s32 base = i * 0x28;
-        s32 top  = base + 0x21;
-        y        = top;
+        s32 top = base + 0x21;
+        y = top;
         x = 0x1e;
         mCellAnimsB[1]->SetAnimation(i + 7);
         mCellAnimsB[1]->mFrameIndex = 0;
@@ -873,7 +881,8 @@ void BattleResult::DrawResultScreen() {
             switch (i) {
                 case 0:
                     if (mMoneyStep >= 9) {
-                        mCellAnims[i]->DrawFrame(0, 0, ((const u8 *) sAnimPos)[i * 2], ((const u8 *) sAnimPos)[i * 2 + 1], 1);
+                        mCellAnims[i]->DrawFrame(0, 0, ((const u8 *) sAnimPos)[i * 2],
+                                                 ((const u8 *) sAnimPos)[i * 2 + 1], 1);
                     }
                     break;
                 case 1:
@@ -889,9 +898,11 @@ void BattleResult::DrawResultScreen() {
                 case 7:
                     if (mMoneyStep >= (u8) (i - 2) + 3) {
                         if (mHistoryValues[3] != 0) {
-                            mCellAnims[i]->Draw(0, ((const u8 *) sAnimPos)[i * 2], ((const u8 *) sAnimPos)[i * 2 + 1], 1);
+                            mCellAnims[i]->Draw(0, ((const u8 *) sAnimPos)[i * 2], ((const u8 *) sAnimPos)[i * 2 + 1],
+                                                1);
                         } else {
-                            mCellAnims[i]->Draw(0, ((const u8 *) sAnimPos)[i * 2 + 6], ((const u8 *) sAnimPos)[i * 2 + 7], 1);
+                            mCellAnims[i]->Draw(0, ((const u8 *) sAnimPos)[i * 2 + 6],
+                                                ((const u8 *) sAnimPos)[i * 2 + 7], 1);
                         }
                     }
                     break;
@@ -952,7 +963,7 @@ void BattleResult::ComputeAmounts() {
                     break;
             }
         } else {
-            const u8 (*tbl)[3] = sRankTable;
+            const u8(*tbl)[3] = sRankTable;
             u32 count = gGameData.mPlayerCount;
             u8 i = 1;
             u32 me = gGameData.mBattlePlayers->mLocalPlayer;
@@ -1039,7 +1050,8 @@ void BattleResult::PrintResultText() {
         s16 y2;
         y2 = y;
         x2 = x;
-        t2.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &x2, &y2, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+        t2.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &x2, &y2, 0,
+                 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
     }
     {
         TextManager &t3 = TextManager::Get();
@@ -1047,7 +1059,8 @@ void BattleResult::PrintResultText() {
         s16 y3;
         y3 = y;
         x3 = 0;
-        t3.Print(mResultMessages->GetText(7), mResultMessages->GetLength(7), mTextBuffers[0], 0x20, 0x16, &x3, &y3, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+        t3.Print(mResultMessages->GetText(7), mResultMessages->GetLength(7), mTextBuffers[0], 0x20, 0x16, &x3, &y3, 0,
+                 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
     }
     if (mMoneyStep >= 2) {
         u8 n = mMoneyStep - 2;
@@ -1064,13 +1077,15 @@ void BattleResult::PrintResultText() {
                 x -= 0x3c;
             }
             ly = (i % 3) * 16 + 16;
-            TextManager::Get().PrintNumber(mHistoryValues[i], 7, 0, mTextBuffers[0], 0x20, 0x16, &x, &ly, 0, 2, 0x21, 0, 1, 1, 1);
+            TextManager::Get().PrintNumber(mHistoryValues[i], 7, 0, mTextBuffers[0], 0x20, 0x16, &x, &ly, 0, 2, 0x21, 0,
+                                           1, 1, 1);
             TextManager &t4 = TextManager::Get();
             s16 x2;
             s16 y2;
             y2 = ly;
             x2 = x;
-            t4.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &x2, &y2, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+            t4.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &x2, &y2,
+                     0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
             i++;
         } while (i < n);
         {
@@ -1079,7 +1094,8 @@ void BattleResult::PrintResultText() {
             s16 b;
             b = 0x10;
             a = 0;
-            t5.Print(mResultMessages->GetText(8), mResultMessages->GetLength(8), mTextBuffers[0], 0x20, 0x16, &a, &b, 0, 0, 2, 0x21, 0xe, 0, 0, 1, 1, 1);
+            t5.Print(mResultMessages->GetText(8), mResultMessages->GetLength(8), mTextBuffers[0], 0x20, 0x16, &a, &b, 0,
+                     0, 2, 0x21, 0xe, 0, 0, 1, 1, 1);
         }
         {
             TextManager &t6 = TextManager::Get();
@@ -1087,7 +1103,8 @@ void BattleResult::PrintResultText() {
             s16 b;
             b = 0x20;
             a = 8;
-            t6.Print(mResultMessages->GetText(9), mResultMessages->GetLength(9), mTextBuffers[0], 0x20, 0x16, &a, &b, 0, 0, 2, 0x21, 0xe, 0, 0, 1, 1, 1);
+            t6.Print(mResultMessages->GetText(9), mResultMessages->GetLength(9), mTextBuffers[0], 0x20, 0x16, &a, &b, 0,
+                     0, 2, 0x21, 0xe, 0, 0, 1, 1, 1);
         }
         {
             TextManager &t7 = TextManager::Get();
@@ -1095,7 +1112,8 @@ void BattleResult::PrintResultText() {
             s16 b;
             b = 0x30;
             a = 0x10;
-            t7.Print(mResultMessages->GetText(10), mResultMessages->GetLength(10), mTextBuffers[0], 0x20, 0x16, &a, &b, 0, 0, 2, 0x21, 0xe, 0, 0, 1, 1, 1);
+            t7.Print(mResultMessages->GetText(10), mResultMessages->GetLength(10), mTextBuffers[0], 0x20, 0x16, &a, &b,
+                     0, 0, 2, 0x21, 0xe, 0, 0, 1, 1, 1);
         }
     }
     if (mMoneyStep >= 9) {
@@ -1108,7 +1126,8 @@ void BattleResult::PrintResultText() {
             s16 y2;
             y2 = y;
             x2 = x;
-            t8.Print(mResultMessages->GetText(3), mResultMessages->GetLength(3), mTextBuffers[0], 0x20, 0x16, &x2, &y2, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+            t8.Print(mResultMessages->GetText(3), mResultMessages->GetLength(3), mTextBuffers[0], 0x20, 0x16, &x2, &y2,
+                     0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
         }
         x += 0x10;
         TextManager::Get().PrintNumber(mUnk_ad, 0, 0, mTextBuffers[0], 0x20, 0x16, &x, &y, 0, 2, 0x21, 0, 1, 1, 1);
@@ -1118,7 +1137,8 @@ void BattleResult::PrintResultText() {
             s16 y3;
             y3 = y;
             x3 = 0;
-            t9.Print(mResultMessages->GetText(11), mResultMessages->GetLength(11), mTextBuffers[0], 0x20, 0x16, &x3, &y3, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+            t9.Print(mResultMessages->GetText(11), mResultMessages->GetLength(11), mTextBuffers[0], 0x20, 0x16, &x3,
+                     &y3, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
         }
     }
     if (mMoneyStep >= 0xb) {
@@ -1131,7 +1151,8 @@ void BattleResult::PrintResultText() {
             s16 y2;
             y2 = y;
             x2 = x;
-            t10.Print(mResultMessages->GetText(3), mResultMessages->GetLength(3), mTextBuffers[0], 0x20, 0x16, &x2, &y2, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+            t10.Print(mResultMessages->GetText(3), mResultMessages->GetLength(3), mTextBuffers[0], 0x20, 0x16, &x2, &y2,
+                      0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
         }
         x += 0x10;
         TextManager::Get().PrintNumber(mUnk_ae, 0, 0, mTextBuffers[0], 0x20, 0x16, &x, &y, 0, 2, 0x21, 0, 1, 1, 1);
@@ -1146,7 +1167,8 @@ void BattleResult::PrintResultText() {
             s16 y2;
             y2 = y;
             x2 = x;
-            t11.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &x2, &y2, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+            t11.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &x2, &y2,
+                      0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
         }
         x = 0x94;
         y = 0x60;
@@ -1156,7 +1178,8 @@ void BattleResult::PrintResultText() {
             s16 y3;
             y3 = y;
             x3 = 0;
-            t12.Print(mResultMessages->GetText(12), mResultMessages->GetLength(12), mTextBuffers[0], 0x20, 0x16, &x3, &y3, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+            t12.Print(mResultMessages->GetText(12), mResultMessages->GetLength(12), mTextBuffers[0], 0x20, 0x16, &x3,
+                      &y3, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
         }
     }
     if (mMoneyStep >= 0xe) {
@@ -1168,7 +1191,8 @@ void BattleResult::PrintResultText() {
             s16 y2;
             y2 = y;
             x2 = x;
-            t13.Print(mResultMessages->GetText(4), mResultMessages->GetLength(4), mTextBuffers[0], 0x20, 0x16, &x2, &y2, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+            t13.Print(mResultMessages->GetText(4), mResultMessages->GetLength(4), mTextBuffers[0], 0x20, 0x16, &x2, &y2,
+                      0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
         }
         x = 0xa2;
         y = 0x70;
@@ -1177,7 +1201,8 @@ void BattleResult::PrintResultText() {
         s16 y3;
         y3 = y;
         x3 = 0;
-        t14.Print(mResultMessages->GetText(13), mResultMessages->GetLength(13), mTextBuffers[0], 0x20, 0x16, &x3, &y3, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+        t14.Print(mResultMessages->GetText(13), mResultMessages->GetLength(13), mTextBuffers[0], 0x20, 0x16, &x3, &y3,
+                  0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
     }
     {
         TextManager &t15 = TextManager::Get();
@@ -1185,7 +1210,8 @@ void BattleResult::PrintResultText() {
         s16 b;
         b = 0x80;
         a = 0xcc;
-        t15.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &a, &b, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+        t15.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &a, &b, 0, 0,
+                  2, 0x21, 0, 0, 0, 1, 1, 1);
     }
     {
         TextManager &t16 = TextManager::Get();
@@ -1193,7 +1219,8 @@ void BattleResult::PrintResultText() {
         s16 b;
         b = 0x80;
         a = 0;
-        t16.Print(mResultMessages->GetText(14), mResultMessages->GetLength(14), mTextBuffers[0], 0x20, 0x16, &a, &b, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+        t16.Print(mResultMessages->GetText(14), mResultMessages->GetLength(14), mTextBuffers[0], 0x20, 0x16, &a, &b, 0,
+                  0, 2, 0x21, 0, 0, 0, 1, 1, 1);
     }
     {
         TextManager &t17 = TextManager::Get();
@@ -1201,7 +1228,8 @@ void BattleResult::PrintResultText() {
         s16 b;
         b = 0x9e;
         a = 0xcc;
-        t17.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &a, &b, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+        t17.Print(mResultMessages->GetText(2), mResultMessages->GetLength(2), mTextBuffers[0], 0x20, 0x16, &a, &b, 0, 0,
+                  2, 0x21, 0, 0, 0, 1, 1, 1);
     }
     {
         TextManager &t18 = TextManager::Get();
@@ -1209,11 +1237,13 @@ void BattleResult::PrintResultText() {
         s16 b;
         b = 0x9e;
         a = 0;
-        t18.Print(mResultMessages->GetText(15), mResultMessages->GetLength(15), mTextBuffers[0], 0x20, 0x16, &a, &b, 0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
+        t18.Print(mResultMessages->GetText(15), mResultMessages->GetLength(15), mTextBuffers[0], 0x20, 0x16, &a, &b, 0,
+                  0, 2, 0x21, 0, 0, 0, 1, 1, 1);
     }
     TextManager::Get().mUse4bppFont = 0;
     DC_FlushRange(mTextBuffers[0], mTextBufferSizes[0]);
-    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x8000, mTextBuffers[0], mTextBufferSizes[0], 0);
+    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x8000, mTextBuffers[0], mTextBufferSizes[0],
+                0);
 }
 
 void BattleResult::PrintMoney() {
@@ -1221,39 +1251,44 @@ void BattleResult::PrintMoney() {
     s16 outW = 0;
     TextManager::Get().mUse4bppFont = 1;
     if (mMoneyStep >= 0x11) {
-        TextManager::Get().PrintNumber(mMoneyRemaining, 7, 0, mTextBuffers[1], 0x10, 6, &outH, &outW, 0, 2, 0x21, 0, 1, 1, 1);
+        TextManager::Get().PrintNumber(mMoneyRemaining, 7, 0, mTextBuffers[1], 0x10, 6, &outH, &outW, 0, 2, 0x21, 0, 1,
+                                       1, 1);
     } else {
-        TextManager::Get().PrintNumber(mMoneyTotal, 7, 0, mTextBuffers[1], 0x10, 6, &outH, &outW, 0, 2, 0x21, 0, 1, 1, 1);
+        TextManager::Get().PrintNumber(mMoneyTotal, 7, 0, mTextBuffers[1], 0x10, 6, &outH, &outW, 0, 2, 0x21, 0, 1, 1,
+                                       1);
     }
     outH = 0;
     outW = 0x1e;
     if (mMoneyStep >= 0x11) {
-        TextManager::Get().PrintNumber(gSaveData[0].mMoney - mMoneyRemaining, 7, 0, mTextBuffers[1], 0x10, 6, &outH, &outW, 0, 2, 0x21, 0, 1, 1, 1);
+        TextManager::Get().PrintNumber(gSaveData[0].mMoney - mMoneyRemaining, 7, 0, mTextBuffers[1], 0x10, 6, &outH,
+                                       &outW, 0, 2, 0x21, 0, 1, 1, 1);
     } else {
-        TextManager::Get().PrintNumber(gSaveData[0].mMoney, 7, 0, mTextBuffers[1], 0x10, 6, &outH, &outW, 0, 2, 0x21, 0, 1, 1, 1);
+        TextManager::Get().PrintNumber(gSaveData[0].mMoney, 7, 0, mTextBuffers[1], 0x10, 6, &outH, &outW, 0, 2, 0x21, 0,
+                                       1, 1, 1);
     }
     TextManager::Get().mUse4bppFont = 0;
     DC_FlushRange(mTextBuffers[1], mTextBufferSizes[1]);
-    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0xf000, mTextBuffers[1], mTextBufferSizes[1], 0);
+    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0xf000, mTextBuffers[1], mTextBufferSizes[1],
+                0);
 }
 
-#define COUNT_STEP(CLEAR_ONLY)                                                         \
-    if ((u32) mMoneyRemaining < 10 || (InputManager::Get().IsPressed(1) | TouchManager::Get().mPressed)) { \
-        if (!(CLEAR_ONLY)) {                                                           \
-            mMoneyTotal += mMoneyRemaining;                                                        \
-        }                                                                              \
-        mMoneyRemaining = 0;                                                                   \
-    } else {                                                                           \
-        mMoneyRemaining -= 10;                                                                 \
-        if (!(CLEAR_ONLY)) {                                                           \
-            mMoneyTotal += 10;                                                             \
-        }                                                                              \
-    }                                                                                  \
-    if (mSoundTimer != 0) {                                                                \
-        mSoundTimer--;                                                                     \
-    } else {                                                                           \
-        SoundManager::Get().StartSeqArc(8);                                          \
-        mSoundTimer = 4;                                                                   \
+#define COUNT_STEP(CLEAR_ONLY)                                                                                         \
+    if ((u32) mMoneyRemaining < 10 || (InputManager::Get().IsPressed(1) | TouchManager::Get().mPressed)) {             \
+        if (!(CLEAR_ONLY)) {                                                                                           \
+            mMoneyTotal += mMoneyRemaining;                                                                            \
+        }                                                                                                              \
+        mMoneyRemaining = 0;                                                                                           \
+    } else {                                                                                                           \
+        mMoneyRemaining -= 10;                                                                                         \
+        if (!(CLEAR_ONLY)) {                                                                                           \
+            mMoneyTotal += 10;                                                                                         \
+        }                                                                                                              \
+    }                                                                                                                  \
+    if (mSoundTimer != 0) {                                                                                            \
+        mSoundTimer--;                                                                                                 \
+    } else {                                                                                                           \
+        SoundManager::Get().StartSeqArc(8);                                                                            \
+        mSoundTimer = 4;                                                                                               \
     }
 
 void BattleResult::UpdateMoneyCount() {

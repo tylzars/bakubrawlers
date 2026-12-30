@@ -6,7 +6,7 @@
 void *operator new(size_t size);
 
 void ModelAnimFile::Init() {
-    mFile     = NULL;
+    mFile = NULL;
     mOwnsFile = 0;
 }
 
@@ -23,7 +23,7 @@ BOOL ModelAnimFile::SetFile(void *file) {
 
 void *ModelAnimFile::CreateAnimObj(u32 index, ModelFile *model, TextureFile *texture) {
     void *modelRes = NULL;
-    void *texRes   = NULL;
+    void *texRes = NULL;
     if (model != NULL) {
         modelRes = model->mResModel;
     }
@@ -95,7 +95,7 @@ void ModelAnimData::CreateAnimFiles() {
             if (anim != NULL) {
                 anim->Init();
             }
-            mAnims[i]                = anim;
+            mAnims[i] = anim;
             anim->SetFile((void *) mFile[i].mFile);
         }
     }

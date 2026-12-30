@@ -1,5 +1,6 @@
 #include "UI/SelectWindow.hpp"
-const u8 sMyroomRankingRowCellPos[6][2] = {{0x10, 0x2e}, {0x10, 0x42}, {0x10, 0x56}, {0x10, 0x6a}, {0x10, 0x7e}, {0x10, 0x92}};
+const u8 sMyroomRankingRowCellPos[6][2] = {{0x10, 0x2e}, {0x10, 0x42}, {0x10, 0x56},
+                                           {0x10, 0x6a}, {0x10, 0x7e}, {0x10, 0x92}};
 
 // Cell 7 is the union_b cockpit cell; the others are myroom_ranking_b_obj_00 cells.
 const WindowCellRecord sMyroomRankingObj00Cells[9] = {
@@ -46,12 +47,40 @@ const RankingDigitPos sMyroomRankingDigitPos[6][10] = {
     {{46, 50}, {38, 50}, {30, 50}, {208, 50}, {202, 50}, {196, 50}, {190, 50}, {184, 50}, {178, 50}, {172, 50}},
     {{46, 70}, {38, 70}, {30, 70}, {208, 70}, {202, 70}, {196, 70}, {190, 70}, {184, 70}, {178, 70}, {172, 70}},
     {{46, 90}, {38, 90}, {30, 90}, {208, 90}, {202, 90}, {196, 90}, {190, 90}, {184, 90}, {178, 90}, {172, 90}},
-    {{46, 110}, {38, 110}, {30, 110}, {208, 110}, {202, 110}, {196, 110}, {190, 110}, {184, 110}, {178, 110}, {172, 110}},
-    {{46, 130}, {38, 130}, {30, 130}, {208, 130}, {202, 130}, {196, 130}, {190, 130}, {184, 130}, {178, 130}, {172, 130}},
-    {{46, 150}, {38, 150}, {30, 150}, {208, 150}, {202, 150}, {196, 150}, {190, 150}, {184, 150}, {178, 150}, {172, 150}},
+    {{46, 110},
+     {38, 110},
+     {30, 110},
+     {208, 110},
+     {202, 110},
+     {196, 110},
+     {190, 110},
+     {184, 110},
+     {178, 110},
+     {172, 110}},
+    {{46, 130},
+     {38, 130},
+     {30, 130},
+     {208, 130},
+     {202, 130},
+     {196, 130},
+     {190, 130},
+     {184, 130},
+     {178, 130},
+     {172, 130}},
+    {{46, 150},
+     {38, 150},
+     {30, 150},
+     {208, 150},
+     {202, 150},
+     {196, 150},
+     {190, 150},
+     {184, 150},
+     {178, 150},
+     {172, 150}},
 };
 
-const u8 sMyroomRankingRowTextPos[6][2] = {{0x37, 0x31}, {0x37, 0x45}, {0x37, 0x59}, {0x37, 0x6d}, {0x37, 0x81}, {0x37, 0x95}};
+const u8 sMyroomRankingRowTextPos[6][2] = {{0x37, 0x31}, {0x37, 0x45}, {0x37, 0x59},
+                                           {0x37, 0x6d}, {0x37, 0x81}, {0x37, 0x95}};
 
 #include "Text/TextManager.hpp"
 #include "Scene/MyroomRankingScene.hpp"
@@ -96,40 +125,39 @@ inline void MyroomRankingScene::UpdateRowAnimations() {
     }
 }
 
-MyroomRankingScene::MyroomRankingScene() :
-    SceneBase(1000, 0) {
+MyroomRankingScene::MyroomRankingScene() : SceneBase(1000, 0) {
     u8 j = 0;
     u8 i = 0;
-    mRanking   = NULL;
-    mCharacterView   = NULL;
-    mResult   = 0;
+    mRanking = NULL;
+    mCharacterView = NULL;
+    mResult = 0;
     mMessages = NULL;
-    mMessageWindow  = NULL;
-    mState  = 0;
-    mScroll  = 0;
-    mRow  = 0;
-    mEntryIndex  = 0;
-    mPrintedScroll  = -1;
-    mEntryCount  = 0;
-    mTimer  = 0;
-    mUnk_1c0  = 0;
+    mMessageWindow = NULL;
+    mState = 0;
+    mScroll = 0;
+    mRow = 0;
+    mEntryIndex = 0;
+    mPrintedScroll = -1;
+    mEntryCount = 0;
+    mTimer = 0;
+    mUnk_1c0 = 0;
     for (; i < 6; i++) {
         for (j = 0; j < 10; j++) {
             mRows[i].mCellAnims[j] = NULL;
         }
     }
-    mPlayerRank  = mRows[0].mRank;
-    mPlayerScore  = mRows[0].mScore;
-    mPlayerCharacterId  = mRows[0].mCharacterId;
+    mPlayerRank = mRows[0].mRank;
+    mPlayerScore = mRows[0].mScore;
+    mPlayerCharacterId = mRows[0].mCharacterId;
     mSelectedRank = mRows[0].mRank;
     mSelectedScore = mRows[0].mScore;
     mSelectedCharacterId = mRows[0].mCharacterId;
     for (i = 0; i < 6; i++) {
-        mTextBuffers[i]  = NULL;
+        mTextBuffers[i] = NULL;
         mGlyphBuffers[i] = NULL;
     }
     mTextBufferSize = 0;
-    mGlyphCount     = 0;
+    mGlyphCount = 0;
 }
 
 MyroomRankingScene::~MyroomRankingScene() {
@@ -185,7 +213,7 @@ void MyroomRankingScene::Update() {
             if (mUnk_1c0 != 0) {
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 mCharacterView->mFinishRequested = 1;
-                mState         = 4;
+                mState = 4;
             } else {
                 if (UpdateSelection() != -1) {
                     s32 index = mScroll + mRow;
@@ -231,7 +259,7 @@ void MyroomRankingScene::Update() {
     }
     if (draw) {
         u8 scroll = mWindow->mCursor->mScroll;
-        mResult   = mWindow->Update(FALSE);
+        mResult = mWindow->Update(FALSE);
         if (scroll != mWindow->mCursor->mScroll) {
             switch (mWindow->mCursor->mInputItem) {
                 case 10:
@@ -284,20 +312,20 @@ void MyroomRankingScene::InitDisplay() {
 
 void MyroomRankingScene::Init() {
     Ranking *list = new Ranking();
-    mRanking                  = list;
-    mPlayerCharacterId                  = list->mPlayerCharacterId;
-    mPlayerRank                  = list->mPlayerRank;
-    mPlayerScore                  = list->mPlayerScore;
+    mRanking = list;
+    mPlayerCharacterId = list->mPlayerCharacterId;
+    mPlayerRank = list->mPlayerRank;
+    mPlayerScore = list->mPlayerScore;
     for (u8 i = 0; i < 6; i++) {
         RankingEntry *entry = mRanking->GetEntry(i);
-        mRows[i].mCharacterId                = entry->mCharacterId;
-        mRows[i].mRank                = entry->mRank;
-        mRows[i].mScore                = entry->mScore;
+        mRows[i].mCharacterId = entry->mCharacterId;
+        mRows[i].mRank = entry->mRank;
+        mRows[i].mScore = entry->mScore;
     }
     mSelectedCharacterId = mPlayerCharacterId;
     mSelectedRank = mPlayerRank;
     mSelectedScore = mPlayerScore;
-    mCharacterView  = new RankingCharacterView(mSelectedCharacterId, mSelectedRank, mSelectedScore, 0);
+    mCharacterView = new RankingCharacterView(mSelectedCharacterId, mSelectedRank, mSelectedScore, 0);
     ChangeDir("/Game/Myroom/");
     LoadAndQueueUpload(1, UPLOAD_KIND_BG0_SCR, 0, "myroom_b_bg_00_nsc.bin", 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_BG0_CHAR, 0, "myroom_b_bg_00_ncg.bin", 0, 0, 0);
@@ -325,17 +353,17 @@ void MyroomRankingScene::Init() {
     sub.LoadPalette("union_b_obj_number_ncl.bin", 0x160, 0);
     for (u8 i = 0; i < 6; i++) {
         for (u8 j = 0; j < 10; j++) {
-            mRows[i].mCellAnims[j]            = new CellAnimation("union_b_obj_number_nce.bin", 0, 1, 1);
+            mRows[i].mCellAnims[j] = new CellAnimation("union_b_obj_number_nce.bin", 0, 1, 1);
             mRows[i].mCellAnims[j]->mCharBase = sub.GetCharBase(0x7000);
-            mRows[i].mCellAnims[j]->mPaletteBase   = 11;
+            mRows[i].mCellAnims[j]->mPaletteBase = 11;
             mRows[i].mCellAnims[j]->SetAnimation(0);
             mRows[i].mCellAnims[j]->SetMode(CELL_ANIM_MODE_STOP);
         }
     }
     ChangeDir("/font/");
-    mMessages       = (MessageFile *) LoadFile("mes_StoryCharaName.mes", 0, 0, 0, 0, 0);
+    mMessages = (MessageFile *) LoadFile("mes_StoryCharaName.mes", 0, 0, 0, 0, 0);
     mTextBufferSize = TextManager::Get().BufferSize(0x10, 4);
-    mGlyphCount     = TextManager::Get().GlyphCount(2);
+    mGlyphCount = TextManager::Get().GlyphCount(2);
     for (u8 i = 0; i < 6; i++) {
         mTextBuffers[i] = OS_Alloc(mTextBufferSize);
         MI_CpuClear16(mTextBuffers[i], mTextBufferSize);
@@ -377,20 +405,20 @@ void MyroomRankingScene::Draw() {
 
 void MyroomRankingScene::DrawSubScreen() {
     for (u8 i = 0; i < 6; i++) {
-        u8 y        = sMyroomRankingRowTextPos[i][1];
-        u8 x        = sMyroomRankingRowTextPos[i][0];
-        u32 base    = (i << 11) + 0x8000;
+        u8 y = sMyroomRankingRowTextPos[i][1];
+        u8 x = sMyroomRankingRowTextPos[i][0];
+        u32 base = (i << 11) + 0x8000;
         for (u8 j = 0; j < 2; j++) {
-            SpriteManager::Get().Screen(1).AddOam(mGlyphBuffers[i], 1,
-                                                         (s16) (x + (j % 2) * 64), y, 0, (u16) (j * 8 + (base >> 7)), 0xf, 0);
+            SpriteManager::Get().Screen(1).AddOam(mGlyphBuffers[i], 1, (s16) (x + (j % 2) * 64), y, 0,
+                                                  (u16) (j * 8 + (base >> 7)), 0xf, 0);
         }
     }
     for (u8 i = 0; i < 6; i++) {
         u16 a;
         u32 b;
         u8 digit;
-        a             = mRows[i].mRank;
-        b             = mRows[i].mScore;
+        a = mRows[i].mRank;
+        b = mRows[i].mScore;
         for (u8 j = 0; j < 10; j++) {
             digit = 0;
             if (mRows[i].mCellAnims[j] == NULL) {
@@ -399,20 +427,21 @@ void MyroomRankingScene::DrawSubScreen() {
             if (j < 3) {
                 if (a != 0) {
                     digit = a % 10;
-                    a     = a / 10;
+                    a = a / 10;
                 } else if (j != 0) {
                     continue;
                 }
             } else {
                 if (b != 0) {
                     digit = b % 10;
-                    b     = b / 10;
+                    b = b / 10;
                 } else if (j != 3) {
                     continue;
                 }
             }
             mRows[i].mCellAnims[j]->Update();
-            mRows[i].mCellAnims[j]->DrawFrame(1, digit, sMyroomRankingDigitPos[i][j].mX, sMyroomRankingDigitPos[i][j].mY, 0);
+            mRows[i].mCellAnims[j]->DrawFrame(1, digit, sMyroomRankingDigitPos[i][j].mX,
+                                              sMyroomRankingDigitPos[i][j].mY, 0);
         }
     }
     SelectWindow *window = mWindow;
@@ -439,7 +468,7 @@ s32 MyroomRankingScene::UpdateSelection() {
                     SoundManager::Get().StartSeqArc(0);
                 }
                 mRow = row;
-                result   = (s8) (mScroll + mRow);
+                result = (s8) (mScroll + mRow);
                 break;
             }
             case 10:
@@ -469,10 +498,10 @@ s32 MyroomRankingScene::UpdateKeySelection() {
     BOOL scrolled;
     BOOL moved;
     u8 scroll;
-    scroll   = mWindow->mCursor->mScroll;
-    result   = -1;
+    scroll = mWindow->mCursor->mScroll;
+    result = -1;
     scrolled = FALSE;
-    moved    = TRUE;
+    moved = TRUE;
     if (InputManager::Get().IsTrigger(KEY_UP)) {
         if (mRow == 0) {
             if (scroll == 0) {
@@ -540,23 +569,24 @@ void MyroomRankingScene::PrintNames() {
         if (mRows[i].mCharacterId == 0x15) {
             s16 width;
             s16 height;
-            width  = 0;
+            width = 0;
             height = 0;
-            TextManager::Get().Print(gSaveData[0].mName, 0x18, mTextBuffers[i], 0x10, 4, &width, &height, 0, 0, 2, 0x42, 0,
-                                     0, 0, 0, 1, 1);
+            TextManager::Get().Print(gSaveData[0].mName, 0x18, mTextBuffers[i], 0x10, 4, &width, &height, 0, 0, 2, 0x42,
+                                     0, 0, 0, 0, 1, 1);
         } else {
             TextManager &text = TextManager::Get();
             s16 height;
             s16 width;
-            width             = 0;
-            height            = 0;
+            width = 0;
+            height = 0;
             MessageFile *file = mMessages;
-            u8 index          = mRows[i].mCharacterId;
-            text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[i], 0x10, 4, &height, &width, 0, 0, 2, 0x42,
-                       0, 0, 0, 0, 1, 1);
+            u8 index = mRows[i].mCharacterId;
+            text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[i], 0x10, 4, &height, &width, 0, 0, 2,
+                       0x42, 0, 0, 0, 0, 1, 1);
         }
         TextManager::Get().mUse4bppFont = 0;
-        QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x8000 + i * 0x800, mTextBuffers[i], mTextBufferSize, 0);
+        QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x8000 + i * 0x800, mTextBuffers[i],
+                    mTextBufferSize, 0);
         i++;
     } while (i < 6);
 }

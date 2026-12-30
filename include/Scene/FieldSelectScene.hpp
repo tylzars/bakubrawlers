@@ -75,7 +75,10 @@ public:
     /* 1e4 */ u32 mFileSizes[10][3];
     union {
         /* 25c */ u8 mUnk_25c[10];
-        /* 25c */ struct { u8 mValue; u8 mCount; } mOptions[5];
+        /* 25c */ struct {
+            u8 mValue;
+            u8 mCount;
+        } mOptions[5];
         /* 25c */ u8 mOptionBytes[5][2];
     };
     /* 266 */ u8 mCharaUnlocked[4][0x12]; // 0 = blocked; 1-3 (flag set k + 1) also picks SetWindowOpen's window set
@@ -153,7 +156,6 @@ public:
     u32 UpdateFieldPage();
     u32 UpdateNumberPage();
     u32 FindCharaItem(u32 unk1);
-    // provisional declarations (signatures guessed from callers; fix when decompiling the function)
     void ResetPage();
     void SetupPage();
     void SetCursorItem(u32 slot, u32 value, u32 playSound);

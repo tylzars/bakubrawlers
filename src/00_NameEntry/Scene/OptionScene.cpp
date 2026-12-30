@@ -26,10 +26,16 @@ static const WindowCellRecord sOptionMainMenuCells[6] = {
 };
 // [0..2] the cells; [3] the sub BG1 / BG2 offset (SlideStep then gives BG2 an x offset 0x20 below BG1's).
 static const Vec2s sOptionMenu3StartPos[4] = {
-    {301, 136}, {389, 136}, {376, 35}, {0, 0},
+    {301, 136},
+    {389, 136},
+    {376, 35},
+    {0, 0},
 };
 static const Vec2s sOptionMenu3SlidePerFrame[4] = {
-    {-32, 0}, {-32, 0}, {-32, 0}, {32, 0},
+    {-32, 0},
+    {-32, 0},
+    {-32, 0},
+    {32, 0},
 };
 static const u8 sOptionSettingsRowY[4] = {0x34, 0x54, 0x74, 0x0};
 static const WindowItemRecord sOptionSettingsItems[2] = {
@@ -92,9 +98,7 @@ static const WindowItemRecord sOptionMenu2Items[4] = {
 #include "System/SoundManager.hpp"
 #include "System/FrameTask.hpp"
 
-
-OptionScene::OptionScene() :
-    SceneBase(2, 0) {
+OptionScene::OptionScene() : SceneBase(2, 0) {
     mWindow = NULL;
     mSelectedId = 0;
     mFile = NULL;
@@ -494,7 +498,6 @@ void OptionScene::DrawSettings() {
 
 void ApplyVolumeOptions(SaveData *d);
 
-
 void OptionScene::UpdateSettings() {
     BOOL changed;
     u8 prev;
@@ -632,7 +635,8 @@ void OptionScene::BuildMenu3() {
     outHeight = 0x38;
     outWidth = 0;
     MessageFile *file = mFile;
-    text.Print(file->GetText(3), file->GetLength(3), mBuf0c, 0x18, 0x18, &outWidth, &outHeight, NULL, 0, 2, 0, 0x10, 0, 0, 1, 1, 1);
+    text.Print(file->GetText(3), file->GetLength(3), mBuf0c, 0x18, 0x18, &outWidth, &outHeight, NULL, 0, 2, 0, 0x10, 0,
+               0, 1, 1, 1);
     QueueUpload(1, UPLOAD_KIND_BG2_CHAR, 0, mBuf0c, mBufSize, 0);
 }
 
@@ -663,12 +667,6 @@ void OptionScene::ResetDisplay() {
     GXS_SetVisiblePlane(0x11);
 }
 
-
-
-
-
-
-
 void OptionScene::BuildMenu4() {
     PrintMessage(4);
     SpriteManager::Get();
@@ -687,10 +685,6 @@ void OptionScene::BuildMenu4() {
     mWindow->mCellAnims[(u8) sel]->SetAnimation(sOptionMenu4Cells[sel].mAnimIndices[2]);
 }
 
-
-
-
-
 void OptionScene::DrawMenu4() {
     if (mSlideTimer != 0) {
         mPosY[0] += 2;
@@ -708,7 +702,8 @@ void OptionScene::PrintMessage(u32 index) {
     outHeight = 0x38;
     outWidth = 0;
     MessageFile *file = mFile;
-    text.Print(file->GetText(index), file->GetLength(index), mBuf0c, 0x18, 0x18, &outWidth, &outHeight, &pixelWidth, 0, 2, 0, 0x10, 0, 0, 0, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), mBuf0c, 0x18, 0x18, &outWidth, &outHeight, &pixelWidth, 0,
+               2, 0, 0x10, 0, 0, 0, 1, 1);
     QueueUpload(0, UPLOAD_KIND_BG1_CHAR, 0, mBuf0c, mBufSize, 0);
     G2_SetBG1Offset((pixelWidth - 0x100) / 2, 0);
 }

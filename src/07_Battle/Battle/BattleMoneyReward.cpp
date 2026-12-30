@@ -37,61 +37,43 @@ static const WindowItemRecord sItems[1] = {
 };
 
 static const u32 sRewards[6][2] = {
-    {3000, 25000},
-    {8000, 40000},
-    {10000, 65000},
-    {15000, 35000},
-    {20000, 30000},
-    {50000, 40000},
+    {3000, 25000}, {8000, 40000}, {10000, 65000}, {15000, 35000}, {20000, 30000}, {50000, 40000},
 };
 
 static const s8 sSparkleSteps[15][4] = {
-    {1, 1, 10, 2},
-    {1, 1, 10, 3},
-    {1, 1, 10, 4},
-    {0, 0, 0, 0},
-    {0, 0, 0, 0},
-    {0, 0, 0, 0},
-    {0, 0, 0, 0},
-    {0, 0, 0, 0},
-    {0, 0, 0, 0},
-    {0, -1, 0, 2},
-    {0, -1, 0, 3},
-    {0, -1, 0, 4},
-    {0, -1, 0, 2},
-    {0, -1, 0, 3},
-    {0, -1, 0, 4},
+    {1, 1, 10, 2}, {1, 1, 10, 3}, {1, 1, 10, 4}, {0, 0, 0, 0},  {0, 0, 0, 0},
+    {0, 0, 0, 0},  {0, 0, 0, 0},  {0, 0, 0, 0},  {0, 0, 0, 0},  {0, -1, 0, 2},
+    {0, -1, 0, 3}, {0, -1, 0, 4}, {0, -1, 0, 2}, {0, -1, 0, 3}, {0, -1, 0, 4},
 };
 
-BattleMoneyReward::BattleMoneyReward()
-    : SceneBase(0x3e8, 0) {
-    mWindow     = 0;
+BattleMoneyReward::BattleMoneyReward() : SceneBase(0x3e8, 0) {
+    mWindow = 0;
     mTextBufferSize = 0;
     mGlyphCount = 0;
-    mTimer      = 0xf0;
-    mSlideA     = 0;
-    mSlideB     = 0;
-    mScroll     = 0;
-    mHold       = 0x78;
-    mAmountVisible     = 0;
-    mState      = 0;
-    mTransferTimer     = 0;
-    mFade       = 0x40;
-    mFading     = 0;
-    mSparkleSoundTimer     = 0;
-    mTransferSoundTimer     = 0;
+    mTimer = 0xf0;
+    mSlideA = 0;
+    mSlideB = 0;
+    mScroll = 0;
+    mHold = 0x78;
+    mAmountVisible = 0;
+    mState = 0;
+    mTransferTimer = 0;
+    mFade = 0x40;
+    mFading = 0;
+    mSparkleSoundTimer = 0;
+    mTransferSoundTimer = 0;
     for (u8 i = 0; i < 9; i++) {
         mCellAnims[i] = 0;
     }
     for (u8 i = 0; i < 15; i++) {
-        mCellAnimsB[i]      = 0;
-        mPos[i][0]      = 0;
-        mPos[i][1]      = 0;
-        mTimers[i][0]   = 0;
-        mTimers[i][1]   = 0;
+        mCellAnimsB[i] = 0;
+        mPos[i][0] = 0;
+        mPos[i][1] = 0;
+        mTimers[i][0] = 0;
+        mTimers[i][1] = 0;
     }
-    mMessages    = 0;
-    mTextBuffer  = 0;
+    mMessages = 0;
+    mTextBuffer = 0;
     mGlyphBuffer = 0;
     MI_CpuClear16(mSparkleFrames, 0xc);
     switch (gSaveData[0].mUnk_42) {
@@ -122,7 +104,7 @@ BattleMoneyReward::BattleMoneyReward()
     } else {
         mAmount = sRewards[mKind][0];
     }
-    mTotal  = gSaveData[0].mMoney;
+    mTotal = gSaveData[0].mMoney;
     u32 add = mAmount;
     if (add > 9999990) {
         add = 9999990;
@@ -186,7 +168,7 @@ void BattleMoneyReward::Update() {
             mSlideB = 0x108;
             SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
             mFade = 0x40;
-            draw  = 0;
+            draw = 0;
             mState++;
             break;
         case 1:
@@ -251,7 +233,7 @@ void BattleMoneyReward::Update() {
                 mWindow->mEnabled = 1;
                 if (mHold > 0) {
                     mFading = 1;
-                    mHold   = 0;
+                    mHold = 0;
                 }
                 mState = 7;
             }
@@ -295,7 +277,7 @@ void BattleMoneyReward::Update() {
                             if (frame == sSparkleFrames[k][m]) {
                                 SoundManager::Get().StartSeqArc(0x70);
                                 mSparkleSoundTimer = 30;
-                                hit     = 1;
+                                hit = 1;
                                 break;
                             }
                         }
@@ -384,14 +366,14 @@ void BattleMoneyReward::Init() {
     if (kind == 1) {
         kind = 13;
     }
-    mCellAnims[0]            = new CellAnimation("tournament_u_obj_01_nce.bin", kind, 1, 1);
+    mCellAnims[0] = new CellAnimation("tournament_u_obj_01_nce.bin", kind, 1, 1);
     mCellAnims[0]->mCharBase = screen.GetCharBase(0);
-    mCellAnims[0]->mPaletteBase   = 0;
-    mCellAnims[0]->mFrameIndex   = mCellAnims[0]->mFrames[mCellAnims[0]->mAnimIndex].mFrameCount - 1;
+    mCellAnims[0]->mPaletteBase = 0;
+    mCellAnims[0]->mFrameIndex = mCellAnims[0]->mFrames[mCellAnims[0]->mAnimIndex].mFrameCount - 1;
     for (u8 i = 1; i < 9; i++) {
-        mCellAnims[i]            = new CellAnimation("tournament_u_obj_02_nce.bin", 2, 1, 1);
+        mCellAnims[i] = new CellAnimation("tournament_u_obj_02_nce.bin", 2, 1, 1);
         mCellAnims[i]->mCharBase = screen.GetCharBase(0x7000);
-        mCellAnims[i]->mPaletteBase   = 6;
+        mCellAnims[i]->mPaletteBase = 6;
     }
     mCellAnims[1]->SetAnimation(0);
     mCellAnims[2]->SetAnimation(1);
@@ -403,9 +385,9 @@ void BattleMoneyReward::Init() {
     screen2.LoadCharacters("map_b_obj_02.nce_ncg1D.bin", 0x2000, 0);
     screen2.LoadPalette("map_b_obj_02_ncl.bin", 0x20, 0);
     for (u8 i = 0; i < 15; i++) {
-        mCellAnimsB[i]            = new CellAnimation("map_b_obj_02_nce.bin", i, 1, 1);
+        mCellAnimsB[i] = new CellAnimation("map_b_obj_02_nce.bin", i, 1, 1);
         mCellAnimsB[i]->mCharBase = screen2.GetCharBase(0x2000);
-        mCellAnimsB[i]->mPaletteBase   = 1;
+        mCellAnimsB[i]->mPaletteBase = 1;
     }
     for (u8 i = 3; i < 9; i++) {
         mCellAnimsB[i]->GetDuration();
@@ -424,7 +406,7 @@ void BattleMoneyReward::Init() {
     mWindow = new SelectWindow(1, sItems, -1);
     mWindow->SetCells(1, sCells);
     mWindow->mCursor->mSelection = -1;
-    mWindow->mEnabled            = 0;
+    mWindow->mEnabled = 0;
 }
 
 void BattleMoneyReward::Draw() {
@@ -436,10 +418,10 @@ void BattleMoneyReward::Draw() {
         mCellAnims[2]->Update();
         mCellAnims[2]->Draw(0, (s16) (mSlideA + 0x80), 0x60, 2);
         u32 value = mAmount;
-        u8 i      = 0;
+        u8 i = 0;
         do {
             u8 digit = value % 10;
-            value    = value / 10;
+            value = value / 10;
             mCellAnims[i + 3]->DrawFrame(0, digit, (s16) (mSlideA + (0xaf + i * -0x13)), 0x80, 2);
             if (value == 0) {
                 break;
@@ -456,7 +438,7 @@ void BattleMoneyReward::Draw() {
             mTimers[i][j]--;
             if (mTimers[i][j] <= 0) {
                 mTimers[i][j] = sSparkleSteps[i][j + 2];
-                mPos[i][j]    = mPos[i][j] + sSparkleSteps[i][j];
+                mPos[i][j] = mPos[i][j] + sSparkleSteps[i][j];
             }
         }
         mCellAnimsB[i]->Update();
@@ -480,11 +462,13 @@ void BattleMoneyReward::PrintTotal() {
     TextManager &text = TextManager::Get();
     x2 = x;
     y2 = y;
-    text.Print(mMessages->GetText(2), mMessages->GetLength(2), mTextBuffer, 0x20, 2, &y2, &x2, 0, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+    text.Print(mMessages->GetText(2), mMessages->GetLength(2), mTextBuffer, 0x20, 2, &y2, &x2, 0, 0, 2, 0x21, 0, 0, 0,
+               0, 1, 1);
     TextManager &text2 = TextManager::Get();
     x3 = x;
     y3 = 0;
-    text2.Print(mMessages->GetText(15), mMessages->GetLength(15), mTextBuffer, 0x20, 2, &y3, &x3, 0, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+    text2.Print(mMessages->GetText(15), mMessages->GetLength(15), mTextBuffer, 0x20, 2, &y3, &x3, 0, 0, 2, 0x21, 0, 0,
+                0, 0, 1, 1);
     TextManager::Get().mUse4bppFont = 0;
     QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0xa000, mTextBuffer, mTextBufferSize, 0);
 }

@@ -26,7 +26,6 @@ struct AsyncLoadState {
     /* 36 */ u8 mActive;
 };
 
-
 u32 gLoadHeader; // compression header read by the blocking loader
 UncompContextLZ gLoadFileUncompContext;
 AsyncLoadState gAsyncLoad;

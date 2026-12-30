@@ -55,7 +55,7 @@ ParkMenu::ParkMenu(u8 current) {
     mWindow = NULL;
     mMessageWindow = NULL;
     for (u8 i = 0; i < 8; i++) {
-        mSlots[i]     = NULL;
+        mSlots[i] = NULL;
         mSlots[i + 6] = NULL;
     }
     mSlots[2] = NULL;
@@ -99,13 +99,13 @@ void ParkMenu::LoadGraphics() {
     screen.LoadPalette("park_b_obj_ncl.bin", 0, 0);
     mCellAnims[4] = new CellAnimation("park_b_obj_nce.bin", 4, 1, 1);
     mCellAnims[4]->mCharBase = screen.GetCharBase(0);
-    mCellAnims[4]->mPaletteBase   = 0;
+    mCellAnims[4]->mPaletteBase = 0;
     mCellAnims[5] = new CellAnimation("park_b_obj_nce.bin", 3, 1, 1);
     mCellAnims[5]->mCharBase = screen.GetCharBase(0);
-    mCellAnims[5]->mPaletteBase   = 0;
+    mCellAnims[5]->mPaletteBase = 0;
     u32 charBase = 0x8000;
-    u32 palette  = 7;
-    u8 i         = 0;
+    u32 palette = 7;
+    u8 i = 0;
     do {
         char name[64];
         int id = GetParkGroupId(i);
@@ -114,11 +114,11 @@ void ParkMenu::LoadGraphics() {
         sprintf(name, "park_b_ch_obj_%02d_ncl.bin", id);
         screen.LoadPalette(name, palette << 5, 0);
         sprintf(name, "park_b_ch_obj_%02d_nce.bin", id);
-        mCellAnims[i]            = new CellAnimation(name, 2, 1, 1);
+        mCellAnims[i] = new CellAnimation(name, 2, 1, 1);
         mCellAnims[i]->mCharBase = screen.GetCharBase(charBase);
         charBase += 0x1000;
         mCellAnims[i]->mPaletteBase = palette;
-        palette            = (u8) (palette + 2);
+        palette = (u8) (palette + 2);
         i++;
     } while (i < mCount);
     ChangeDir("/Game/2D/union_b/");
@@ -128,13 +128,13 @@ void ParkMenu::LoadGraphics() {
     screen.LoadPalette("union_b_obj_cockpit_ncl.bin", 0xc0, 0);
     screen.LoadCharacters("union_b_obj_point.nce_ncg1D.bin", 0x13000, 0);
     screen.LoadPalette("union_b_obj_point_ncl.bin", 0x80, 0);
-    mCellAnims[6]            = new CellAnimation("union_b_obj_point_nce.bin", 0, 1, 1);
+    mCellAnims[6] = new CellAnimation("union_b_obj_point_nce.bin", 0, 1, 1);
     mCellAnims[6]->mCharBase = screen.GetCharBase(0x13000);
-    mCellAnims[6]->mPaletteBase   = 4;
+    mCellAnims[6]->mPaletteBase = 4;
     screen.LoadCharacters("union_b_obj_number.nce_ncg1D.bin", 0x14000, 0);
-    mCellAnims[7]            = new CellAnimation("union_b_obj_number_nce.bin", 0, 1, 1);
+    mCellAnims[7] = new CellAnimation("union_b_obj_number_nce.bin", 0, 1, 1);
     mCellAnims[7]->mCharBase = screen.GetCharBase(0x14000);
-    mCellAnims[7]->mPaletteBase   = 4;
+    mCellAnims[7]->mPaletteBase = 4;
     ChangeDir("/");
     mMessages[0] = (MessageFile *) LoadFile("font/mes_park.mes", 0, 0, 0, 0, 0);
     mMessages[1] = (MessageFile *) LoadFile("font/mes_StoryCharaName.mes", 0, 0, 0, 0, 0);
@@ -142,7 +142,7 @@ void ParkMenu::LoadGraphics() {
     mTextBuffers[0] = OS_Alloc(mTextBufferSize);
     mTextBuffers[1] = OS_Alloc(mTextBufferSize);
     ClearBuffers();
-    mGlyphCount  = TextManager::Get().GlyphCount(6);
+    mGlyphCount = TextManager::Get().GlyphCount(6);
     mGlyphBuffer = OS_Alloc((s16) mGlyphCount * (s16) 0xc);
     TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x18, 2, 0x21);
     TextManager::Get().SetColor(1, 0, 0xf);
@@ -154,7 +154,7 @@ void ParkMenu::LoadGraphics() {
 
 u32 ParkMenu::UpdateSelection(u32 mode) {
     u8 result = 0;
-    mTarget   = mCurrent;
+    mTarget = mCurrent;
     if (mode == 3) {
         switch (mWindow->GetSelectedId()) {
             case 4:
@@ -193,7 +193,8 @@ u32 ParkMenu::UpdateSelection(u32 mode) {
             } else if (mCurrent == k) {
                 mWindow->mCellAnims[k]->ResetAnimation();
                 mWindow->mCellAnims[k]->SetAnimation(1);
-                mWindow->mCellAnims[k]->mFrameIndex = mWindow->mCellAnims[k]->mFrames[mWindow->mCellAnims[k]->mAnimIndex].mFrameCount;
+                mWindow->mCellAnims[k]->mFrameIndex =
+                    mWindow->mCellAnims[k]->mFrames[mWindow->mCellAnims[k]->mAnimIndex].mFrameCount;
                 mWindow->mCellAnims[k]->SetMode(CELL_ANIM_MODE_BACKWARD_ONCE);
                 mCellAnims[k]->ResetAnimation();
                 mCellAnims[k]->SetAnimation(1);
@@ -205,11 +206,11 @@ u32 ParkMenu::UpdateSelection(u32 mode) {
         } while (k <= mCount);
         if (mTarget == 0) {
             mWindow->mButtons[4].mEnabled = 0;
-            items[4].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+            items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         }
         if (mTarget == mCount - 1) {
             mWindow->mButtons[5].mEnabled = 0;
-            items[5].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+            items[5].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         }
         mSlideRemaining = 0x62;
     }
@@ -238,7 +239,7 @@ int ParkMenu::HandleInput() {
 
 void ParkMenu::Setup() {
     WindowItem *items = mWindow->mCursor->mItems;
-    s16 base          = mCurrent * 0x62;
+    s16 base = mCurrent * 0x62;
     u8 i = 0;
     do {
         SelectWindow *w = mWindow;
@@ -252,13 +253,13 @@ void ParkMenu::Setup() {
             CellAnimation *c = mWindow->mCellAnims[i];
             c->SetAnimation(1);
             items[i].mFlags = 5;
-            c               = mCellAnims[i];
+            c = mCellAnims[i];
             c->SetAnimation(1);
         } else {
             CellAnimation *c = mWindow->mCellAnims[i];
             c->SetAnimation(0);
             items[i].mFlags = WINDOW_ITEM_CURSOR_SKIP;
-            c               = mCellAnims[i];
+            c = mCellAnims[i];
             c->SetAnimation(0);
         }
         mWindow->mCellAnims[i]->ResetAnimation();
@@ -268,17 +269,17 @@ void ParkMenu::Setup() {
     } while (i < mCount);
     if (mCurrent == 0) {
         mWindow->mButtons[4].mEnabled = 0;
-        items[4].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+        items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     } else {
         mWindow->mButtons[4].mEnabled = 1;
-        items[4].mFlags               = WINDOW_ITEM_NO_SLIDE_OUT;
+        items[4].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
     }
     if (mCurrent == mCount - 1) {
         mWindow->mButtons[5].mEnabled = 0;
-        items[5].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+        items[5].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     } else {
         mWindow->mButtons[5].mEnabled = 1;
-        items[5].mFlags               = WINDOW_ITEM_NO_SLIDE_OUT;
+        items[5].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
     }
     mWindow->mCursor->mSelection = mCurrent;
     DrawText();
@@ -287,7 +288,7 @@ void ParkMenu::Setup() {
 
 BOOL ParkMenu::Slide() {
     BOOL result = FALSE;
-    s16 step    = 0xe;
+    s16 step = 0xe;
     if (mSlideRemaining < 0xe) {
         step = mSlideRemaining;
     }
@@ -310,24 +311,24 @@ BOOL ParkMenu::Slide() {
     if (mSlideRemaining == 0) {
         CellAnimation *cell = mWindow->mCellAnims[mCurrent];
         cell->SetAnimation(0);
-        items[mTarget].mFlags  = 5;
+        items[mTarget].mFlags = 5;
         items[mCurrent].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         mWindow->mCursor->mSelection = mTarget;
         mCurrent = mTarget;
         GetParkEntry(mCurrent, mUnk_0c);
         if (mCurrent == 0) {
             mWindow->mButtons[4].mEnabled = 0;
-            items[4].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+            items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         } else {
             mWindow->mButtons[4].mEnabled = 1;
-            items[4].mFlags               = WINDOW_ITEM_NO_SLIDE_OUT;
+            items[4].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         }
         if (mTarget == mCount - 1) {
             mWindow->mButtons[5].mEnabled = 0;
-            items[5].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+            items[5].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         } else {
             mWindow->mButtons[5].mEnabled = 1;
-            items[5].mFlags               = WINDOW_ITEM_NO_SLIDE_OUT;
+            items[5].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         }
         mWindow->mCellAnims[5]->Rewind();
         mWindow->mCellAnims[4]->Rewind();
@@ -369,10 +370,12 @@ void ParkMenu::DrawText() {
         h = 0;
         w = 0;
         MessageFile *file = mMessages[i];
-        text.Print(file->GetText(entry), file->GetLength(entry), mTextBuffers[i], 0x18, 2, &w, &h, &mTextWidth[i], 0, 2, 0x21, 0xe, 0, 0, 0, 1, 1);
+        text.Print(file->GetText(entry), file->GetLength(entry), mTextBuffers[i], 0x18, 2, &w, &h, &mTextWidth[i], 0, 2,
+                   0x21, 0xe, 0, 0, 0, 1, 1);
 
         TextManager::Get().mUse4bppFont = 0;
-        QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, sTextVramOffsets[i], mTextBuffers[i], mTextBufferSize, 0);
+        QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, sTextVramOffsets[i], mTextBuffers[i],
+                    mTextBufferSize, 0);
     }
 }
 
@@ -411,8 +414,8 @@ void ParkMenu::Draw() {
     } while (i < mCount);
     mWindow->Draw();
     for (i = 0; i < 2; i++) {
-        SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, 6, (s16) (0x80 - ((u32) mTextWidth[i] >> 1)),
-                                                     sTextY[i], 0, (u16) (sTextVramOffsets[i] >> 7), 0xf, 0);
+        SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, 6, (s16) (0x80 - ((u32) mTextWidth[i] >> 1)), sTextY[i], 0,
+                                              (u16) (sTextVramOffsets[i] >> 7), 0xf, 0);
     }
     DrawNumber();
     mMessageWindow->Update();

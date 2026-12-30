@@ -150,7 +150,6 @@ void DrawStorytalkTextAndCell1(StorytalkWindow *self);
 void DrawStorytalkCells0And2(StorytalkWindow *self);
 void SetNoStorytalkMessage(StorytalkWindow *self);
 void SetStorytalkBlink(StorytalkWindow *self, u8 unk1);
-u8 GetStageParkCategory();
 
 BOOL StorytalkWindow::func_02087cac() {
     return mState > 2;

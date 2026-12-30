@@ -388,9 +388,6 @@ void func_02011450(u16 *m);
 int func_02011108(u8 *buf, void *pa, void *pb);
 u8 *func_020119bc(u8 *buf, u32 mask, u8 *base, u32 n);
 u8 *func_02011968(u8 *buf, u16 *p, u32 n);
-int func_02011b10(void);
-int func_02011b28(void);
-int func_02011ae8(void);
 
 int func_0201075c(WMCb cb, WMParent *p) {
     int r = func_0200fd68(1, 2);

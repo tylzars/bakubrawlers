@@ -67,20 +67,19 @@ public:
     BOOL IsInRect(int x, int y, int rx, s16 ry, u8 w, u8 h);
 };
 
-BattleOrderSelect::BattleOrderSelect()
-    : SceneBase(0x3e8, 0) {
-    mIcons   = 0;
+BattleOrderSelect::BattleOrderSelect() : SceneBase(0x3e8, 0) {
+    mIcons = 0;
     mMessageWindow = 0;
-    mState   = 0;
-    mTimer   = 0;
-    u8 n     = gGameData.mPlayerCount;
+    mState = 0;
+    mTimer = 0;
+    u8 n = gGameData.mPlayerCount;
     if (n > 4) {
         n = 4;
     } else if (n < 1) {
         n = 1;
     }
     mCount = n;
-    u8 i   = 0;
+    u8 i = 0;
     do {
         mCharacterIds[i] = gGameData.mBattlePlayers->mPlayers[i]->mCharacterId;
         i++;
@@ -238,8 +237,8 @@ void BattleOrderSelect::WriteTouchMessage() {
     if (IsWirelessMode(&data_020c4030.mUnk_228)) {
         gSendMessage.mType = 10;
         gSendMessage.mTouchDown = TouchManager::Get().mPressed;
-        gSendMessage.mTouchX    = TouchManager::Get().mX;
-        gSendMessage.mTouchY    = TouchManager::Get().mY;
+        gSendMessage.mTouchX = TouchManager::Get().mX;
+        gSendMessage.mTouchY = TouchManager::Get().mY;
     }
 }
 
@@ -257,8 +256,8 @@ void BattleOrderSelect::ShuffleOrder() {
         mItemOrder[i] = MATH_Rand32(&gRandom, mCount);
         if (i != 0) {
             u8 same = 0;
-            u8 j    = 0;
-            u8 v    = mItemOrder[i];
+            u8 j = 0;
+            u8 v = mItemOrder[i];
             do {
                 if (v == mItemOrder[j]) {
                     same = 1;
@@ -322,12 +321,12 @@ void BattleOrderSelect::LoadGraphics() {
     u8 i = 0;
     do {
         CellAnimation *anim = new CellAnimation("icon_ch_base_nce.bin", 0, 1, 1);
-        mA[i].mCellAnim         = anim;
+        mA[i].mCellAnim = anim;
         mA[i].mCellAnim->mCharBase = screen0.GetCharBase(0xb000);
-        mA[i].mCellAnim->mPaletteBase   = 11;
-        mA[i].mX               = 0;
-        mA[i].mY               = 0;
-        mA[i].mUnk_08          = 0;
+        mA[i].mCellAnim->mPaletteBase = 11;
+        mA[i].mX = 0;
+        mA[i].mY = 0;
+        mA[i].mUnk_08 = 0;
         i++;
     } while (i < 2);
     mA[0].mCellAnim->SetAnimation(7);
@@ -341,43 +340,43 @@ void BattleOrderSelect::LoadGraphics() {
     ShuffleOrder();
     i = 0;
     do {
-        u32 a                  = i & 0xff;
-        mC[a].mCellAnim            = new CellAnimation("select_order_b_obj_00_nce.bin", 0, 1, 1);
+        u32 a = i & 0xff;
+        mC[a].mCellAnim = new CellAnimation("select_order_b_obj_00_nce.bin", 0, 1, 1);
         mC[a].mCellAnim->mCharBase = screen1.GetCharBase(0);
-        mC[a].mCellAnim->mPaletteBase   = 0;
-        mC[a].mX               = 0x84 - mCount * 0x20 + i * 0x40;
-        mC[a].mY               = 0x60;
-        mC[a].mUnk_08          = 0;
+        mC[a].mCellAnim->mPaletteBase = 0;
+        mC[a].mX = 0x84 - mCount * 0x20 + i * 0x40;
+        mC[a].mY = 0x60;
+        mC[a].mUnk_08 = 0;
         mC[a].mCellAnim->SetAnimation(i + 4);
         u8 b = i + 4;
-        mC[b].mCellAnim            = new CellAnimation("select_order_b_obj_00_nce.bin", 0, 1, 1);
+        mC[b].mCellAnim = new CellAnimation("select_order_b_obj_00_nce.bin", 0, 1, 1);
         mC[b].mCellAnim->mCharBase = screen1.GetCharBase(0);
-        mC[b].mCellAnim->mPaletteBase   = 0;
-        mC[b].mX               = 0x84 - mCount * 0x20 + i * 0x40;
-        mC[b].mY               = 0x40;
-        mC[b].mUnk_08          = 2;
+        mC[b].mCellAnim->mPaletteBase = 0;
+        mC[b].mX = 0x84 - mCount * 0x20 + i * 0x40;
+        mC[b].mY = 0x40;
+        mC[b].mUnk_08 = 2;
         mC[b].mCellAnim->SetAnimation(mItemOrder[i]);
         i++;
     } while (i < mCount);
     ChangeDir("/Game/2D/union_b/");
     screen0.LoadCharacters("union_b_obj_you.nce_ncg1D.bin", 0x10000, 0);
     screen0.LoadPalette("union_b_obj_you_ncl.bin", 0x140, 0);
-    mB[0].mCellAnim            = new CellAnimation("union_b_obj_you_nce.bin", 3, 1, 1);
+    mB[0].mCellAnim = new CellAnimation("union_b_obj_you_nce.bin", 3, 1, 1);
     mB[0].mCellAnim->mCharBase = screen0.GetCharBase(0x10000);
-    mB[0].mCellAnim->mPaletteBase   = 10;
-    mB[0].mUnk_09          = 0;
-    mB[0].mCellAnim->mFrameIndex   = gGameData.mBattlePlayers->mLocalPlayer;
-    mB[1].mCellAnim            = new CellAnimation("union_b_obj_you_nce.bin", 2, 1, 1);
+    mB[0].mCellAnim->mPaletteBase = 10;
+    mB[0].mUnk_09 = 0;
+    mB[0].mCellAnim->mFrameIndex = gGameData.mBattlePlayers->mLocalPlayer;
+    mB[1].mCellAnim = new CellAnimation("union_b_obj_you_nce.bin", 2, 1, 1);
     mB[1].mCellAnim->mCharBase = screen0.GetCharBase(0x10000);
-    mB[1].mCellAnim->mPaletteBase   = 10;
-    mB[1].mUnk_09          = 0;
-    mB[2].mCellAnim            = new CellAnimation("union_b_obj_you_nce.bin", 4, 1, 1);
+    mB[1].mCellAnim->mPaletteBase = 10;
+    mB[1].mUnk_09 = 0;
+    mB[2].mCellAnim = new CellAnimation("union_b_obj_you_nce.bin", 4, 1, 1);
     mB[2].mCellAnim->mCharBase = screen0.GetCharBase(0x10000);
-    mB[2].mCellAnim->mPaletteBase   = 10;
-    mB[2].mUnk_09          = 0;
+    mB[2].mCellAnim->mPaletteBase = 10;
+    mB[2].mUnk_09 = 0;
     ChangeDir("/");
     mIcons = new CharacterIcons(0xa000, 6, 0);
-    i      = 0;
+    i = 0;
     do {
         mIcons->SetCharacter(i, mCharacterIds[i], gGameData.mBattlePlayers->mPlayers[i]->NameInfo(), 0);
         mIcons->SetVisible(i, 0);
@@ -418,13 +417,13 @@ BOOL BattleOrderSelect::UpdateTouchSelection() {
             WirelessManager::Get();
             if (IsWirelessMode(&data_020c4258)) {
                 BattlePlayer *p = gGameData.mBattlePlayers->mPlayers[i];
-                down            = p->mMsg.mTouchDown;
-                x               = p->mMsg.mTouchX;
-                y               = p->mMsg.mTouchY;
+                down = p->mMsg.mTouchDown;
+                x = p->mMsg.mTouchX;
+                y = p->mMsg.mTouchY;
             } else {
                 down = TouchManager::Get().mPressed;
-                x    = TouchManager::Get().mX;
-                y    = TouchManager::Get().mY;
+                x = TouchManager::Get().mX;
+                y = TouchManager::Get().mY;
             }
             if (down) {
                 u8 j = 0;
@@ -495,9 +494,9 @@ void BattleOrderSelect::Draw() {
                 if (mUnk_c4[slot] < 0x10) {
                     mUnk_c4[slot]++;
                 }
-                s16 v  = mUnk_c4[slot];
+                s16 v = mUnk_c4[slot];
                 s8 off = v * v / 8 - 0x2c;
-                u8 p   = gGameData.mBattlePlayers->mLocalPlayer;
+                u8 p = gGameData.mBattlePlayers->mLocalPlayer;
                 if (i == p) {
                     mB[0].mCellAnim->Draw(0, (s16) (mC[slot].mX + 0xc), (s16) (mC[slot].mY - 0xe - off), 2);
                 } else {

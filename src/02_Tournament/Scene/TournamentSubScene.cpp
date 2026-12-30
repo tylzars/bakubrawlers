@@ -64,20 +64,19 @@ static const u8 sMessageIds[1][24] = {{0, 1, 2, 3, 4, 5, 6, 7, 0x0a, 8, 9, 0x0b,
 #include <nitro/os.h>
 #include <stdio.h>
 
-TournamentSubScene::TournamentSubScene() :
-    SceneBase(1000, 0) {
-    mRanking         = NULL;
-    mCharacterView         = NULL;
-    mMessages       = NULL;
-    mMessageWindow         = NULL;
-    mCharacterIcons         = NULL;
-    mResult         = 0;
-    mTextLineCount         = 0;
-    mScroll         = -1;
-    mEntryIndex       = 0;
-    mState          = 0;
-    mCounter        = 0;
-    mUnk_58         = 0;
+TournamentSubScene::TournamentSubScene() : SceneBase(1000, 0) {
+    mRanking = NULL;
+    mCharacterView = NULL;
+    mMessages = NULL;
+    mMessageWindow = NULL;
+    mCharacterIcons = NULL;
+    mResult = 0;
+    mTextLineCount = 0;
+    mScroll = -1;
+    mEntryIndex = 0;
+    mState = 0;
+    mCounter = 0;
+    mUnk_58 = 0;
     mUnk_54 = gSaveData[0].mUnk_42 > 6;
     mCount = gGameData.mPlayerCount - 1;
     u32 skip = 0;
@@ -87,18 +86,16 @@ TournamentSubScene::TournamentSubScene() :
     }
     u8 i = 0;
     do {
-        mEntries[i].mId     = gGameData.mCharacterIds[1 + skip + i];
+        mEntries[i].mId = gGameData.mCharacterIds[1 + skip + i];
         mEntries[i].mRank = 0;
         mEntries[i].mScore = 0;
         i++;
     } while (i < mCount);
-    mTextBuffer     = NULL;
-    mGlyphBuffer    = NULL;
+    mTextBuffer = NULL;
+    mGlyphBuffer = NULL;
     mTextBufferSize = 0;
-    mGlyphCount     = 0;
+    mGlyphCount = 0;
 }
-
-
 
 TournamentSubScene::~TournamentSubScene() {
     delete mRanking;
@@ -119,7 +116,6 @@ TournamentSubScene::~TournamentSubScene() {
     MI_CpuClearFast((void *) 0x6200000, 0x20000);
     SpriteManager::Get().ResetSlots();
 }
-
 
 void TournamentSubScene::Update() {
     BOOL input = TRUE;
@@ -143,13 +139,12 @@ void TournamentSubScene::Update() {
             if (mUnk_58 != 0) {
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 mCharacterView->mFinishRequested = 1;
-                mState           = 4;
+                mState = 4;
             } else {
                 if (UpdateEntrySelection() != -1) {
                     u8 id = mEntries[mEntryIndex].mId;
                     if (id != mCharacterView->mCharacterId) {
-                        mCharacterView->ChangeCharacter(id, mEntries[mEntryIndex].mRank,
-                                               mEntries[mEntryIndex].mScore);
+                        mCharacterView->ChangeCharacter(id, mEntries[mEntryIndex].mRank, mEntries[mEntryIndex].mScore);
                         mState = 3;
                     }
                 }
@@ -183,7 +178,6 @@ void TournamentSubScene::Update() {
         Draw();
     }
 }
-
 
 void TournamentSubScene::InitDisplay() {
     MI_CpuClearFast((void *) 0x6000000, 0x80000);
@@ -229,7 +223,7 @@ void TournamentSubScene::Init() {
         i++;
     } while (i < mCount);
     mCharacterView = new RankingCharacterView(mEntries[mEntryIndex].mId, mEntries[mEntryIndex].mRank,
-                                     mEntries[mEntryIndex].mScore, 1);
+                                              mEntries[mEntryIndex].mScore, 1);
     ChangeDir("/Game/Myroom/");
     LoadAndQueueUpload(1, UPLOAD_KIND_BG0_SCR, 0, "myroom_b_bg_00_nsc.bin", 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_BG0_CHAR, 0, "myroom_b_bg_00_ncg.bin", 0, 0, 0);
@@ -270,8 +264,8 @@ void TournamentSubScene::Init() {
     ChangeDir("/font/");
     mMessages = (MessageFile *) LoadFile("mes_Profile.mes", 0, 0, 0, 0, 0);
     mTextBufferSize = TextManager::Get().BufferSize(0x14, 0xe);
-    mGlyphCount     = TextManager::Get().GlyphCount(0x23);
-    mTextBuffer     = OS_Alloc(mTextBufferSize);
+    mGlyphCount = TextManager::Get().GlyphCount(0x23);
+    mTextBuffer = OS_Alloc(mTextBufferSize);
     MI_CpuClear16(mTextBuffer, mTextBufferSize);
     mGlyphBuffer = OS_Alloc(mGlyphCount * 0xc);
     TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x14, 0xe, 0x21);
@@ -284,11 +278,9 @@ void TournamentSubScene::Init() {
     ChangeDir("/");
 }
 
-
 void TournamentSubScene::Draw() {
     DrawSubScreen();
 }
-
 
 void TournamentSubScene::DrawSubScreen() {
     u8 i = 0;
@@ -296,14 +288,14 @@ void TournamentSubScene::DrawSubScreen() {
         u8 j = 0;
         do {
             SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, 1, j * 0x20 + 0x3c, i * 0x10 + 0x2c, 2,
-                                                          (u16) ((j + i * 5) * 2 + 0x100), 0xf, 0);
+                                                  (u16) ((j + i * 5) * 2 + 0x100), 0xf, 0);
             j++;
         } while (j < 5);
         i++;
     } while (i < 7);
     SelectWindow *window = mWindow;
     s16 x = TouchItems()[2].mX;
-    u8 y  = window->mCursor->mScrollItemY;
+    u8 y = window->mCursor->mScrollItemY;
     window->mCellPos[2].x = x;
     window->mCellPos[2].y = y;
     mCharacterIcons->DrawIcons();
@@ -311,13 +303,12 @@ void TournamentSubScene::DrawSubScreen() {
     mMessageWindow->Update();
 }
 
-
 s32 TournamentSubScene::UpdateEntrySelection() {
     s32 result = -1;
-    u8 i       = 0;
+    u8 i = 0;
     do {
         if (TouchManager::Get().IsPressedIn((&TouchItems()[i])[6].mX, (&TouchItems()[i])[6].mY,
-                                              (&TouchItems()[i])[6].mWidth, (&TouchItems()[i])[6].mHeight)) {
+                                            (&TouchItems()[i])[6].mWidth, (&TouchItems()[i])[6].mHeight)) {
             result = (s8) i;
         }
         i++;
@@ -330,8 +321,6 @@ s32 TournamentSubScene::UpdateEntrySelection() {
     }
     return result;
 }
-
-
 
 s32 TournamentSubScene::UpdateEntryKeySelection() {
     s8 next = -1;
@@ -361,7 +350,6 @@ s32 TournamentSubScene::UpdateEntryKeySelection() {
     return next;
 }
 
-
 void TournamentSubScene::func_ov002_02220618() {
     u8 x = sCellPos[mCount - 1][mEntryIndex].x;
     u8 y = sCellPos[mCount - 1][mEntryIndex].y;
@@ -375,21 +363,19 @@ void TournamentSubScene::func_ov002_02220618() {
     }
 }
 
-
-
 void TournamentSubScene::PrintProfile() {
     MI_CpuClear16(mTextBuffer, mTextBufferSize);
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width  = mScroll * -14;
+    width = mScroll * -14;
     height = 0;
-    u8 index          = sMessageIds[0][mEntries[mEntryIndex].mId];
+    u8 index = sMessageIds[0][mEntries[mEntryIndex].mId];
     MessageFile *file = mMessages;
-    u16 length        = file->GetLength(index);
+    u16 length = file->GetLength(index);
     const u8 *message = file->GetText(index);
-    void *buffer      = mTextBuffer;
-    u16 half          = 0xffff;
+    void *buffer = mTextBuffer;
+    u16 half = 0xffff;
     if (length < half * 2) {
         half = length / 2;
     }
@@ -398,18 +384,17 @@ void TournamentSubScene::PrintProfile() {
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x8000, mTextBuffer, mTextBufferSize, 0);
 }
 
-
 void TournamentSubScene::SetupProfile() {
     u16 pixelWidth;
     s16 height;
     s16 width;
     TextManager &text = TextManager::Get();
-    width  = 0;
+    width = 0;
     height = 0;
-    u8 index          = sMessageIds[0][mEntries[mEntryIndex].mId];
+    u8 index = sMessageIds[0][mEntries[mEntryIndex].mId];
     MessageFile *file;
     void *buffer = mTextBuffer;
-    file         = mMessages;
+    file = mMessages;
     MI_CpuClear16(text.mLineStarts, 0x20);
     text.mLineStartCount = 1;
     text.Print(file->GetText(index), file->GetLength(index), buffer, 0x14, 0xe, &height, &width, &pixelWidth, 0, 2,
@@ -436,8 +421,6 @@ void TournamentSubScene::SetupProfile() {
     PrintProfile();
 }
 
-
 void TournamentSubScene::ClearTextBuffer() {
     MI_CpuClear16(mTextBuffer, mTextBufferSize);
 }
-

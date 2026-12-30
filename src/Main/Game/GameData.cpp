@@ -66,7 +66,7 @@ void ResetSaveData() {
         i++;
     } while (i < 3);
     u8 n = 0;
-    const u16 (*tab)[6] = gStarterBakugan;
+    const u16(*tab)[6] = gStarterBakugan;
     SaveData *base = gSaveData;
     do {
         const u16 *rec = tab[n];

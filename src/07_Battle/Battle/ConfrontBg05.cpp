@@ -14,13 +14,13 @@
 ConfrontEmblem05::ConfrontEmblem05(u8 emblem) {
     char path[0x80];
     mMirrored = 0;
-    mAngle    = 0;
-    mSpeed    = 0x50;
+    mAngle = 0;
+    mSpeed = 0x50;
     SpriteScreen &sub = SpriteManager::Get().Screen(1);
     sub.SetObjVramMode(3);
     ChangeDir("/Game/Confrontation/Obj/");
     sprintf(path, "vs_emblem_%02d_nce.bin", emblem);
-    mCellAnim          = new CellAnimation(path, 0, 1, 1);
+    mCellAnim = new CellAnimation(path, 0, 1, 1);
     mCellAnim->mCharBase = sub.GetCharBase(0x1c000);
     mCellAnim->mPaletteBase = 0xb;
     mCellAnim->SetAnimation(0);
@@ -79,13 +79,12 @@ void ConfrontEmblem05::SlowDown() {
     mSpeed = speed;
 }
 
-ConfrontBg05::ConfrontBg05()
-    : BattleBase() {
+ConfrontBg05::ConfrontBg05() : BattleBase() {
     mSoundTimer = 0;
     mUnk_6a = 0;
-    mData   = 0;
+    mData = 0;
     mEmblem = 0;
-    mBlend  = new BattleBlend(5, 7, 0x26);
+    mBlend = new BattleBlend(5, 7, 0x26);
 }
 
 ConfrontBg05::~ConfrontBg05() {
@@ -228,8 +227,7 @@ u8 ConfrontBg05::UpdateTouch(int a) {
     return hit;
 }
 
-void ConfrontBg05::vfunc_44(int index, u16 count) {
-}
+void ConfrontBg05::vfunc_44(int index, u16 count) {}
 
 BOOL ConfrontBg05::func_ov007_0221bd84() {
     return FALSE;

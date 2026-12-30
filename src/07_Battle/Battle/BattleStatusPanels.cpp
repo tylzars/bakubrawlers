@@ -10,17 +10,17 @@
 #include <nitro/os.h>
 
 BattleStatusPanels::BattleStatusPanels(u32 charBase, u8 palette, u8 mode, u8 flag) {
-    mIcons      = 0;
-    mCellAnimC      = 0;
-    mCellAnimD      = 0;
-    mCharBase   = charBase;
-    mPalette    = palette;
-    mUnk_f1     = flag;
-    mUnk_f2     = 0;
+    mIcons = 0;
+    mCellAnimC = 0;
+    mCellAnimD = 0;
+    mCharBase = charBase;
+    mPalette = palette;
+    mUnk_f1 = flag;
+    mUnk_f2 = 0;
     mBufferSize = 0;
     mGlyphCount = 0;
-    mMode       = mode;
-    mUnk_fd     = 0;
+    mMode = mode;
+    mUnk_fd = 0;
     MI_CpuClear32(mPanels, 0xe0);
     u8 i = 0;
     do {
@@ -92,9 +92,9 @@ void BattleStatusPanels::LoadGraphics() {
     do {
         j = 0;
         do {
-            mPanels[i].mCellAnims[j]            = new CellAnimation("battle_u_nce.bin", 0, 1, 1);
+            mPanels[i].mCellAnims[j] = new CellAnimation("battle_u_nce.bin", 0, 1, 1);
             mPanels[i].mCellAnims[j]->mCharBase = screen.GetCharBase(mCharBase);
-            mPanels[i].mCellAnims[j]->mPaletteBase   = mPalette;
+            mPanels[i].mCellAnims[j]->mPaletteBase = mPalette;
             j++;
         } while (j < 6);
         mPanels[i].mCellAnims[0]->SetAnimation(mPanels[i].mMirrored + 6);
@@ -106,22 +106,22 @@ void BattleStatusPanels::LoadGraphics() {
         mPanels[i].mCellAnims[5]->SetAnimation(3);
         mPanels[i].mCellAnims[5]->mFrameIndex = i;
         if (gGameData.mHasPartners) {
-            mPanels[i].mCellAnims[6]            = new CellAnimation("battle_u_team_nce.bin", 0, 1, 1);
+            mPanels[i].mCellAnims[6] = new CellAnimation("battle_u_team_nce.bin", 0, 1, 1);
             mPanels[i].mCellAnims[6]->mCharBase = screen.GetCharBase(mCharBase + 0x4000);
-            mPanels[i].mCellAnims[6]->mPaletteBase   = mPalette;
+            mPanels[i].mCellAnims[6]->mPaletteBase = mPalette;
             mPanels[i].mCellAnims[6]->SetAnimation(i);
         }
         i++;
     } while (i < 4);
     if (gGameData.mHasPartners) {
-        mCellAnimC            = new CellAnimation("battle_u_team_nce.bin", 0, 1, 1);
+        mCellAnimC = new CellAnimation("battle_u_team_nce.bin", 0, 1, 1);
         mCellAnimC->mCharBase = screen.GetCharBase(mCharBase + 0x4000);
-        mCellAnimC->mPaletteBase   = mPalette;
+        mCellAnimC->mPaletteBase = mPalette;
         mCellAnimC->SetAnimation(4);
     }
-    mCellAnimD            = new CellAnimation("battle_u_nce.bin", 0, 1, 1);
+    mCellAnimD = new CellAnimation("battle_u_nce.bin", 0, 1, 1);
     mCellAnimD->mCharBase = screen.GetCharBase(mCharBase);
-    mCellAnimD->mPaletteBase   = mPalette;
+    mCellAnimD->mPaletteBase = mPalette;
     mCellAnimD->SetAnimation(1);
     ChangeDir("/");
 }
@@ -130,11 +130,11 @@ void BattleStatusPanels::SetupPanel(u32 index, s32 character, u32 team, u8 side)
     if (index >= 4) {
         return;
     }
-    mPanels[index].mCharacterId     = character;
+    mPanels[index].mCharacterId = character;
     if (team == 4) {
         mPanels[index].mCol = index & 1;
         mPanels[index].mRow = index >> 1;
-        team       = index;
+        team = index;
     } else {
         mPanels[index].mCol = team & 1;
         mPanels[index].mRow = team >> 1;
@@ -148,7 +148,7 @@ void BattleStatusPanels::SetupPanel(u32 index, s32 character, u32 team, u8 side)
     mPanels[index].mOffset[1] = 0;
     mPanels[index].mOffset[2] = 0;
     mPanels[index].mOffset[3] = 0;
-    BOOL c        = FALSE;
+    BOOL c = FALSE;
     if (mUnk_f1 == 1) {
         c = TRUE;
     }
@@ -160,7 +160,7 @@ void BattleStatusPanels::SetupPanel(u32 index, s32 character, u32 team, u8 side)
     mPanels[index].mCellAnims[2]->SetAnimation(mPanels[index].mMirrored + 4);
     u8 level = GetLevel(index);
     if (level >= 0x13) {
-        u8 cur  = gGameData.mBattlePlayers->mTurnPlayer;
+        u8 cur = gGameData.mBattlePlayers->mTurnPlayer;
         u8 cur2 = gGameData.mBattlePlayers->mLocalPlayer;
         if ((index == cur) & (cur == cur2)) {
             mPanels[index].mCellAnims[2]->SetAnimation(mPanels[index].mMirrored + 0x16);
@@ -174,15 +174,15 @@ void BattleStatusPanels::SetupPanel(u32 index, s32 character, u32 team, u8 side)
     BattlePlayer *pl = gGameData.mBattlePlayers->mPlayers[index];
     if (pl->mUnk_fe != 0) {
         pl->mUnk_fe = 0;
-        mPanels[index].mUnk_36  = 1;
-        mUnk_fd     = 1;
+        mPanels[index].mUnk_36 = 1;
+        mUnk_fd = 1;
     }
 }
 
 void BattleStatusPanels::DrawPanels() {
     int shown1 = 0;
     int shown2 = 0;
-    u8 i        = 0;
+    u8 i = 0;
     do {
         if (mPanels[i].mCharacterId > -1) {
             if (mPanels[i].mOffset[0] != mPanels[i].mOffset[2]) {
@@ -202,14 +202,16 @@ void BattleStatusPanels::DrawPanels() {
             s16 x = mPanels[i].mCol * 0xd8 + 6;
             s16 y = mPanels[i].mRow * 0x90 + 8;
             x += mPanels[i].mOffset[0];
-            s8 dir    = 1 - mPanels[i].mMirrored * 2;
+            s8 dir = 1 - mPanels[i].mMirrored * 2;
             y += mPanels[i].mOffset[1];
-            s16 q     = x + 0xe;
+            s16 q = x + 0xe;
             if (i == gGameData.mBattlePlayers->mLocalPlayer) {
-                mPanels[i].mCellAnims[4]->Draw(0, (s16) (dir * (mPanels[i].mMirrored * 0x24 - 0x10) + q), (s16) (y + 0x22), mUnk_f2);
+                mPanels[i].mCellAnims[4]->Draw(0, (s16) (dir * (mPanels[i].mMirrored * 0x24 - 0x10) + q),
+                                               (s16) (y + 0x22), mUnk_f2);
             } else if (gGameData.mHasPartners &&
                        i == gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mLocalPlayer]->mPartner) {
-                mPanels[i].mCellAnims[6]->Draw(0, (s16) (dir * (mPanels[i].mMirrored * 0x24 - 0x10) + q), (s16) (y + 0x22), mUnk_f2);
+                mPanels[i].mCellAnims[6]->Draw(0, (s16) (dir * (mPanels[i].mMirrored * 0x24 - 0x10) + q),
+                                               (s16) (y + 0x22), mUnk_f2);
             }
             if (gGameData.mHasPartners && mMode == 0) {
                 if (i == 0 || i == gGameData.mBattlePlayers->mPlayers[0]->mPartner) {
@@ -294,7 +296,9 @@ void BattleStatusPanels::DrawPanels() {
                         }
                         mCellAnimD->Update();
                     }
-                    mCellAnimD->Draw(0, (s16) (dir * ((mPanels[i].mMirrored + (mPanels[i].mUnk_28 - 1)) * 9 + 0x14) + q), (s16) (y + 0xc), mUnk_f2);
+                    mCellAnimD->Draw(0,
+                                     (s16) (dir * ((mPanels[i].mMirrored + (mPanels[i].mUnk_28 - 1)) * 9 + 0x14) + q),
+                                     (s16) (y + 0xc), mUnk_f2);
                 }
                 u8 k = 0;
                 do {
@@ -322,7 +326,7 @@ void BattleStatusPanels::DrawPanels() {
                 } else {
                     mPanels[i].mCellAnims[2]->DrawFrame(0, level - 1, x - 2, y - 2, mUnk_f2);
                     if (level >= 0x13) {
-                        u8 cur  = gGameData.mBattlePlayers->mTurnPlayer;
+                        u8 cur = gGameData.mBattlePlayers->mTurnPlayer;
                         u8 cur2 = gGameData.mBattlePlayers->mLocalPlayer;
                         if ((i == cur) & (cur == cur2)) {
                             mPanels[i].mCellAnims[2]->SetAnimation(mPanels[i].mMirrored + 0x18);
@@ -333,9 +337,11 @@ void BattleStatusPanels::DrawPanels() {
                 }
             }
             mPanels[i].mPrevLevel = level;
-                        mPanels[i].mCellAnims[3]->Draw(0, (s16) (q + dir * mPanels[i].mMirrored * 16 + dir * -0x12), (s16) (y - 8), mUnk_f2);
+            mPanels[i].mCellAnims[3]->Draw(0, (s16) (q + dir * mPanels[i].mMirrored * 16 + dir * -0x12), (s16) (y - 8),
+                                           mUnk_f2);
             if (gGameData.mBattlePlayers->mPlayers[i]->IsCpu()) {
-                mPanels[i].mCellAnims[5]->Draw(0, (s16) (dir * (mPanels[i].mMirrored * 0x18 - 2) + q), (s16) (int) (y - 8), mUnk_f2);
+                mPanels[i].mCellAnims[5]->Draw(0, (s16) (dir * (mPanels[i].mMirrored * 0x18 - 2) + q),
+                                               (s16) (int) (y - 8), mUnk_f2);
             }
             s16 px = dir * (mPanels[i].mNameWidth * mPanels[i].mMirrored + 0xe) + q;
             if (dir < 0) {
@@ -351,13 +357,13 @@ void BattleStatusPanels::DrawPanels() {
             }
             switch (mMode) {
                 case 0:
-                    SpriteManager::Get().Screen(0).AddOam(mPanels[i].mBuffer2, (u8) mGlyphCount, px, (s16) (y - 1), mUnk_f2,
-                                                                 (u16) ((mCharBase + 0x2000 + (i << 11)) >> 5), 0xf,
-                                                                 0);
+                    SpriteManager::Get().Screen(0).AddOam(mPanels[i].mBuffer2, (u8) mGlyphCount, px, (s16) (y - 1),
+                                                          mUnk_f2, (u16) ((mCharBase + 0x2000 + (i << 11)) >> 5), 0xf,
+                                                          0);
                     break;
                 case 1:
-                    SpriteManager::Get().Screen(0).AddOam(mPanels[i].mBuffer2, (u8) mGlyphCount, px, (s16) (y - 1), mUnk_f2,
-                                                                 (u16) ((mCharBase + 0x2000) >> 5), 0xf, 0);
+                    SpriteManager::Get().Screen(0).AddOam(mPanels[i].mBuffer2, (u8) mGlyphCount, px, (s16) (y - 1),
+                                                          mUnk_f2, (u16) ((mCharBase + 0x2000) >> 5), 0xf, 0);
                     break;
             }
             mIcons->SetDrawArgs(i, x, y, mUnk_f2);
@@ -367,11 +373,11 @@ void BattleStatusPanels::DrawPanels() {
     mIcons->DrawIcons();
     u8 j = 0;
     do {
-        s16 baseX      = mPanels[j].mCol * 0xd8 + 6;
-        s16 baseY      = mPanels[j].mRow * 0x90 + 8;
-        s8 character   = mPanels[j].mCharacterId;
-        s16 x          = mPanels[j].mOffset[0] + baseX;
-        s16 y          = mPanels[j].mOffset[1] + baseY;
+        s16 baseX = mPanels[j].mCol * 0xd8 + 6;
+        s16 baseY = mPanels[j].mRow * 0x90 + 8;
+        s8 character = mPanels[j].mCharacterId;
+        s16 x = mPanels[j].mOffset[0] + baseX;
+        s16 y = mPanels[j].mOffset[1] + baseY;
         if (character > -1) {
             mPanels[j].mCellAnims[0]->Update();
             mPanels[j].mCellAnims[0]->Draw(0, (s16) (x - 2), (s16) (y - 2), mUnk_f2);
@@ -389,14 +395,14 @@ void BattleStatusPanels::DrawPanels() {
 
 void BattleStatusPanels::InitNameText() {
     mBufferSize = TextManager::Get().BufferSize(0x10, 2);
-    u8 i        = 0;
+    u8 i = 0;
     do {
         mPanels[i].mBuffer = OS_Alloc(mBufferSize);
         MI_CpuClear16(mPanels[i].mBuffer, mBufferSize);
         i++;
     } while (i < 4);
     mGlyphCount = TextManager::Get().GlyphCount(0x10, 2, 0x21);
-    i           = 0;
+    i = 0;
     do {
         mPanels[i].mBuffer2 = OS_Alloc(mGlyphCount * 0xc);
         TextManager::Get().Init(mPanels[i].mBuffer2, 0, 0, 0x10, 2, 0x21);
@@ -414,8 +420,8 @@ void BattleStatusPanels::ClearNameText(u32 index) {
 void BattleStatusPanels::PrintName(u32 index) {
     s16 height;
     s16 width;
-    height                 = 0;
-    width                  = 0;
+    height = 0;
+    width = 0;
     mPanels[index].mNameWidth = 0;
     ClearNameText(index);
     TextManager::Get().mUse4bppFont = 1;
@@ -426,11 +432,11 @@ void BattleStatusPanels::PrintName(u32 index) {
     switch (mMode) {
         case 0:
             QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, mCharBase + 0x2000 + (index << 11),
-                          mPanels[index].mBuffer, mBufferSize, 0);
+                        mPanels[index].mBuffer, mBufferSize, 0);
             break;
         case 1:
-            QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, mCharBase + 0x2000, mPanels[index].mBuffer,
-                          mBufferSize, 0);
+            QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, mCharBase + 0x2000,
+                        mPanels[index].mBuffer, mBufferSize, 0);
             break;
     }
 }

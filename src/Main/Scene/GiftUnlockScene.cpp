@@ -22,14 +22,13 @@ static const WindowCellRecord sOkCells[1] = {
     {"/Game/2D/union_b/union_b_obj_cockpit_nce.bin", 0, 0, 0, 3, 1, {0, 1, 1, 0}},
 };
 
-GiftUnlockScene::GiftUnlockScene(s32 unk1) :
-    SceneBase(0x3e8, 0) {
-    mWindow   = NULL;
+GiftUnlockScene::GiftUnlockScene(s32 unk1) : SceneBase(0x3e8, 0) {
+    mWindow = NULL;
     mOffset = 0x108;
     mUnk_1e = 0;
-    mState  = 0;
-    mIndex  = unk1;
-    mCell   = NULL;
+    mState = 0;
+    mIndex = unk1;
+    mCell = NULL;
     for (u8 i = 0; i < 2; i++) {
         mCellAnims[i] = NULL;
     }
@@ -84,7 +83,7 @@ void GiftUnlockScene::Update() {
         case 4:
             if (!SpriteManager::Get().IsFading()) {
                 RequestScene(1);
-                draw      = FALSE;
+                draw = FALSE;
                 mFinished = 1;
             }
             break;
@@ -127,9 +126,9 @@ void GiftUnlockScene::LoadGraphics() {
     top.LoadCharacters(path, 0, 0);
     top.LoadPalette("gift_unlock_u_ob_ncl.bin", 0, 0);
     sprintf(path, "gift_unlock_u_ob_0%d_nce.bin", sEmblemFiles[mIndex]);
-    mCell            = new CellAnimation(path, 0, 1, 1);
+    mCell = new CellAnimation(path, 0, 1, 1);
     mCell->mCharBase = top.GetCharBase(0);
-    mCell->mPaletteBase   = 0;
+    mCell->mPaletteBase = 0;
     SpriteScreen &bottom = SpriteManager::Get().Screen(1);
     ChangeDir("/Game/2D/union_b/");
     bottom.LoadCharacters("union_b_obj_cockpit.nce_ncg1D.bin", 0, 0);
@@ -140,21 +139,21 @@ void GiftUnlockScene::LoadGraphics() {
     sprintf(name, "myroom_gift_u_obj_emblem_%02d_ncl.bin", mIndex + 1);
     bottom.LoadExtPalette(name, 0, 0);
     sprintf(name, "myroom_gift_u_obj_emblem_%02d_nce.bin", mIndex + 1);
-    mCellAnims[0]            = new CellAnimation(name, 0, 1, 1);
+    mCellAnims[0] = new CellAnimation(name, 0, 1, 1);
     mCellAnims[0]->mCharBase = bottom.GetCharBase(0x2000);
-    mCellAnims[0]->mPaletteBase   = 0;
+    mCellAnims[0]->mPaletteBase = 0;
     ChangeDir("/Game/Giftunlock/Obj/");
     bottom.LoadCharacters("gift_unlock_b_ob.nce_ncg1D.bin", 0x5000, 0);
     bottom.LoadPalette("gift_unlock_b_ob_ncl.bin", 0x20, 0);
-    mCellAnims[1]            = new CellAnimation("gift_unlock_b_ob_nce.bin", 0, 1, 1);
+    mCellAnims[1] = new CellAnimation("gift_unlock_b_ob_nce.bin", 0, 1, 1);
     mCellAnims[1]->mCharBase = bottom.GetCharBase(0x5000);
-    mCellAnims[1]->mPaletteBase   = 1;
+    mCellAnims[1]->mPaletteBase = 1;
     ChangeDir("/");
     delete mWindow;
     mWindow = new SelectWindow(1, sOkItems, -1);
     mWindow->SetCells(1, sOkCells);
     mWindow->mCursor->mSelection = -1;
-    mWindow->mEnabled            = 0;
+    mWindow->mEnabled = 0;
 }
 
 void GiftUnlockScene::Draw() {

@@ -61,7 +61,9 @@ struct MyroomSceneInfo {
 
 // The three entries of pages 1 and 2 only (sMyroomMenu1Items / sMyroomMenu2Items, the touch test, mCellAnim).
 static const Vec2s sMyroomMenuEntryPos[3] = {
-    {16, 72}, {96, 72}, {176, 72},
+    {16, 72},
+    {96, 72},
+    {176, 72},
 };
 static const u8 sMyroomMenu2StatusTextIndices[3] = {0x3b, 0x3a, 0x39};
 extern const s16 data_ov008_02228740[2][3] = {{58, 16, -667}, {-28, 4, -717}};
@@ -85,7 +87,9 @@ static const u8 sMyroomMenu0SelectedAnimIndices[5] = {0x2, 0x5, 0x8, 0xb, 0xe};
 static const u8 sMyroomMenu0MapExtraAnimIndices[5] = {0x4, 0x5, 0x2, 0x1, 0x3};
 static const u8 sMyroomMenu0AnimIndices[5] = {0x1, 0x4, 0x7, 0xa, 0xd};
 static const u8 data_ov008_02228764[3][8] = {
-    {3, 6, 8, 10, 4}, {5, 14, 11}, {13, 12, 15},
+    {3, 6, 8, 10, 4},
+    {5, 14, 11},
+    {13, 12, 15},
 };
 static const WindowCellRecord sMyroomMenu0Cells[8] = {
     {"/Game/Myroom/myroom_b_obj_00_nce.bin", 1, 0x5000, 2, 2, 1, {2, 3, 2, 0}},
@@ -99,9 +103,36 @@ static const WindowCellRecord sMyroomMenu0Cells[8] = {
 };
 #pragma section npdata begin
 WindowItemRecord sMyroomMenu1Items[5] = {
-    {0, WINDOW_ITEM_CURSOR_SKIP, sMyroomMenuEntryPos[0].x, sMyroomMenuEntryPos[0].y, 56, 48, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
-    {1, WINDOW_ITEM_CURSOR_SKIP, sMyroomMenuEntryPos[1].x, sMyroomMenuEntryPos[1].y, 56, 48, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
-    {2, WINDOW_ITEM_CURSOR_SKIP, sMyroomMenuEntryPos[2].x, sMyroomMenuEntryPos[2].y, 56, 48, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {0,
+     WINDOW_ITEM_CURSOR_SKIP,
+     sMyroomMenuEntryPos[0].x,
+     sMyroomMenuEntryPos[0].y,
+     56,
+     48,
+     0x0,
+     {-1, -1, -1, -1},
+     0,
+     WINDOW_TOUCH_RELEASE},
+    {1,
+     WINDOW_ITEM_CURSOR_SKIP,
+     sMyroomMenuEntryPos[1].x,
+     sMyroomMenuEntryPos[1].y,
+     56,
+     48,
+     0x0,
+     {-1, -1, -1, -1},
+     0,
+     WINDOW_TOUCH_RELEASE},
+    {2,
+     WINDOW_ITEM_CURSOR_SKIP,
+     sMyroomMenuEntryPos[2].x,
+     sMyroomMenuEntryPos[2].y,
+     56,
+     48,
+     0x0,
+     {-1, -1, -1, -1},
+     0,
+     WINDOW_TOUCH_RELEASE},
     {3, 0x2, 225, 170, 30, 20, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
     {4, WINDOW_ITEM_CURSOR_SKIP, 128, 96, 80, 80, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
 };
@@ -115,9 +146,36 @@ static const WindowCellRecord sMyroomMenu1Cells[5] = {
 };
 #pragma section npdata begin
 WindowItemRecord sMyroomMenu2Items[5] = {
-    {0, WINDOW_ITEM_CURSOR_SKIP, sMyroomMenuEntryPos[0].x, sMyroomMenuEntryPos[0].y, 56, 48, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
-    {1, WINDOW_ITEM_CURSOR_SKIP, sMyroomMenuEntryPos[1].x, sMyroomMenuEntryPos[1].y, 56, 48, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
-    {2, WINDOW_ITEM_CURSOR_SKIP, sMyroomMenuEntryPos[2].x, sMyroomMenuEntryPos[2].y, 56, 48, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
+    {0,
+     WINDOW_ITEM_CURSOR_SKIP,
+     sMyroomMenuEntryPos[0].x,
+     sMyroomMenuEntryPos[0].y,
+     56,
+     48,
+     0x0,
+     {-1, -1, -1, -1},
+     0,
+     WINDOW_TOUCH_RELEASE},
+    {1,
+     WINDOW_ITEM_CURSOR_SKIP,
+     sMyroomMenuEntryPos[1].x,
+     sMyroomMenuEntryPos[1].y,
+     56,
+     48,
+     0x0,
+     {-1, -1, -1, -1},
+     0,
+     WINDOW_TOUCH_RELEASE},
+    {2,
+     WINDOW_ITEM_CURSOR_SKIP,
+     sMyroomMenuEntryPos[2].x,
+     sMyroomMenuEntryPos[2].y,
+     56,
+     48,
+     0x0,
+     {-1, -1, -1, -1},
+     0,
+     WINDOW_TOUCH_RELEASE},
     {3, 0x2, 225, 170, 30, 20, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
     {4, WINDOW_ITEM_CURSOR_SKIP, 128, 96, 80, 80, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE_IF_SELECTED},
 };
@@ -137,19 +195,18 @@ static const WindowCellRecord sMyroomMenu2Cells[5] = {
 #include "Text/TextManager.hpp"
 #include "Graphics/SpriteManager.hpp"
 
-MyroomScene::MyroomScene() :
-    SceneBase(2, 0) {
-    mMessages       = NULL;
-    mTextBuffer     = NULL;
-    mGlyphBuffer    = NULL;
+MyroomScene::MyroomScene() : SceneBase(2, 0) {
+    mMessages = NULL;
+    mTextBuffer = NULL;
+    mGlyphBuffer = NULL;
     mTextBufferSize = 0;
-    mGlyphCount     = 0;
-    mCellAnim       = NULL;
+    mGlyphCount = 0;
+    mCellAnim = NULL;
     MI_CpuClear8(&mContext->mInfo, sizeof(SceneInfo));
     mWindows[0] = NULL;
     mWindows[1] = NULL;
     mWindows[2] = NULL;
-    mMessageWindow  = NULL;
+    mMessageWindow = NULL;
     gGameData.mSaveDirty = 0;
     FrameTask::Get().StartChannel(0, 0x13);
 }
@@ -207,7 +264,8 @@ void MyroomScene::Update() {
                 mWindows[0]->Reset(-1);
                 mWindows[0]->mCursor->mSelection = -1;
                 mWindows[0]->mCursor->mSelection = *(s8 *) &ctx->mInfo.mUnk_06;
-                mWindows[0]->mCellAnims[(u8) (s8) ctx->mInfo.mUnk_06]->SetAnimation(sMyroomMenu0SelectedAnimIndices[(s8) ctx->mInfo.mUnk_06]);
+                mWindows[0]->mCellAnims[(u8) (s8) ctx->mInfo.mUnk_06]->SetAnimation(
+                    sMyroomMenu0SelectedAnimIndices[(s8) ctx->mInfo.mUnk_06]);
             }
             PrintStatus();
             ctx->mInfo.mState++;
@@ -348,7 +406,7 @@ void MyroomScene::Update() {
                 return;
             }
             MYROOM_INFO(ctx).mMenuResult = 0;
-            ctx->mInfo.mState         = 0;
+            ctx->mInfo.mState = 0;
             break;
         case 12:
             UpdateMenu();
@@ -372,7 +430,7 @@ void MyroomScene::Update() {
                 return;
             }
             GXS_SetVisiblePlane(0x11);
-            ctx->mInfo.mState         = 1;
+            ctx->mInfo.mState = 1;
             MYROOM_INFO(ctx).mMenuResult = 0;
             FrameTask::Get().StartChannel(0, 0x13);
             break;
@@ -462,9 +520,9 @@ void MyroomScene::LoadGraphics() {
     sub.SetObjVramMode(3);
     sub.LoadCharacters("myroom_b_obj_00.nce_ncg1D.bin", 0x5000, 0);
     sub.LoadPalette("myroom_b_obj_00_ncl.bin", 0x40, 0);
-    mCellAnim            = new CellAnimation("myroom_b_obj_00_nce.bin", 0, 1, 1);
+    mCellAnim = new CellAnimation("myroom_b_obj_00_nce.bin", 0, 1, 1);
     mCellAnim->mCharBase = sub.GetCharBase(0x5000);
-    mCellAnim->mPaletteBase   = 2;
+    mCellAnim->mPaletteBase = 2;
     ChangeDir("/Game/2D/union_b/");
     SpriteScreen &sub2 = SpriteManager::Get().Screen(1);
     sub2.SetObjVramMode(3);
@@ -474,7 +532,7 @@ void MyroomScene::LoadGraphics() {
     sub2.LoadPalette("union_b_obj_arrow_ncl.bin", 0x20, 0);
     ChangeDir("/");
     SceneContext *ctx = mContext;
-    s32 selection1              = 0;
+    s32 selection1 = 0;
     if (MYROOM_INFO(ctx).mPage == 1) {
         selection1 = (s8) ctx->mInfo.mUnk_06;
     }
@@ -482,7 +540,7 @@ void MyroomScene::LoadGraphics() {
     mWindows[1]->SetCells(5, sMyroomMenu1Cells);
     mWindows[1]->mCursor->mSelection = -1;
     mWindows[1]->mCursor->mSelection = selection1;
-    s32 selection2                 = 0;
+    s32 selection2 = 0;
     if (MYROOM_INFO(ctx).mPage == 2) {
         selection2 = (s8) ctx->mInfo.mUnk_06;
     }
@@ -515,7 +573,7 @@ void MyroomScene::SwitchPage(u8 page) {
             mWindows[0] = new SelectWindow(8, sMyroomMenu0Items, (s8) ctx->mInfo.mUnk_06);
             mWindows[0]->SetCells(8, sMyroomMenu0Cells);
             mWindows[0]->mCursor->mSelection = -1;
-            MYROOM_INFO(ctx).mMenuResult      = 0;
+            MYROOM_INFO(ctx).mMenuResult = 0;
             break;
         case 1:
             delete mWindows[1];
@@ -537,34 +595,34 @@ void MyroomScene::SwitchPage(u8 page) {
 
 void MyroomScene::UpdateMenu() {
     SceneContext *ctx = mContext;
-    u8 first                    = 0;
-    u8 last                     = 0;
-    u8 count                    = 0;
-    SelectWindow *window        = NULL;
-    ctx->mInfo.mSelection       = *(s8 *) &ctx->mInfo.mUnk_06;
+    u8 first = 0;
+    u8 last = 0;
+    u8 count = 0;
+    SelectWindow *window = NULL;
+    ctx->mInfo.mSelection = *(s8 *) &ctx->mInfo.mUnk_06;
     switch (MYROOM_INFO(ctx).mPage) {
         case 0:
-            first  = 6;
+            first = 6;
             window = mWindows[0];
-            last   = 7;
-            count  = 5;
+            last = 7;
+            count = 5;
             break;
         case 1:
-            count  = 3;
+            count = 3;
             window = mWindows[1];
-            last   = 2;
+            last = 2;
             break;
         case 2:
-            count  = 3;
+            count = 3;
             window = mWindows[2];
-            last   = 2;
+            last = 2;
             break;
     }
     if (window == NULL) {
         return;
     }
     if (ctx->mInfo.mState == 4) {
-        u8 hit    = window->Update(TRUE);
+        u8 hit = window->Update(TRUE);
         if ((u8) MYROOM_INFO(ctx).mMenuResult != 2) {
             MYROOM_INFO(ctx).mMenuResult = hit;
         }
@@ -625,8 +683,8 @@ void MyroomScene::UpdateMenu() {
                             u8 n = last - first + 1;
                             u8 k = 0;
                             do {
-                                if (TouchManager::Get().IsPressedIn(sMyroomMenuEntryPos[k].x, sMyroomMenuEntryPos[k].y, 0x38,
-                                                                      0x30)) {
+                                if (TouchManager::Get().IsPressedIn(sMyroomMenuEntryPos[k].x, sMyroomMenuEntryPos[k].y,
+                                                                    0x38, 0x30)) {
                                     s8 selection = (s8) ctx->mInfo.mUnk_06;
                                     if (k != selection) {
                                         delta = (s8) (k - selection - first);
@@ -680,8 +738,8 @@ void MyroomScene::UpdateMenu() {
 
 void MyroomScene::StartScroll() {
     SceneContext *ctx = mContext;
-    ctx->mInfo.mState           = 5;
-    MYROOM_INFO(ctx).mScrollRemaining       = 0x62;
+    ctx->mInfo.mState = 5;
+    MYROOM_INFO(ctx).mScrollRemaining = 0x62;
     if (MYROOM_INFO(ctx).mPage != 0) {
         return;
     }
@@ -699,11 +757,11 @@ void MyroomScene::StartScroll() {
     }
     if (ctx->mInfo.mUnk_0a == 0) {
         window->mButtons[6].mEnabled = 0;
-        items[6].mFlags              = WINDOW_ITEM_CURSOR_SKIP;
+        items[6].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     }
     if (ctx->mInfo.mUnk_0a == 4) {
         window->mButtons[7].mEnabled = 0;
-        items[7].mFlags              = WINDOW_ITEM_CURSOR_SKIP;
+        items[7].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     }
     if (MYROOM_INFO(ctx).mPage != 0) {
         return;
@@ -764,11 +822,11 @@ void MyroomScene::HandleWindowResult() {
                             break;
                         case 2:
                             MYROOM_INFO(ctx).mMenuEntry = MYROOM_MENU_LIST_EDIT;
-                            ctx->mInfo.mState  = 6;
+                            ctx->mInfo.mState = 6;
                             break;
                         case 3:
                             MYROOM_INFO(ctx).mMenuEntry = MYROOM_MENU_CHARACTER_EDIT;
-                            ctx->mInfo.mState  = 6;
+                            ctx->mInfo.mState = 6;
                             break;
                         case 4:
                             ctx->mInfo.mUnk_06 = 0;
@@ -785,15 +843,15 @@ void MyroomScene::HandleWindowResult() {
                     switch (selection) {
                         case 0:
                             MYROOM_INFO(ctx).mMenuEntry = MYROOM_MENU_TIPS;
-                            ctx->mInfo.mState  = 6;
+                            ctx->mInfo.mState = 6;
                             break;
                         case 1:
                             MYROOM_INFO(ctx).mMenuEntry = MYROOM_MENU_RANKING;
-                            ctx->mInfo.mState  = 6;
+                            ctx->mInfo.mState = 6;
                             break;
                         case 2:
                             MYROOM_INFO(ctx).mMenuEntry = MYROOM_MENU_CHARA;
-                            ctx->mInfo.mState  = 6;
+                            ctx->mInfo.mState = 6;
                             break;
                         case 3:
                             if (mWindows[1]->mCellAnims[3]->mFinished == 0) {
@@ -808,15 +866,15 @@ void MyroomScene::HandleWindowResult() {
                     switch (selection) {
                         case 0:
                             MYROOM_INFO(ctx).mMenuEntry = MYROOM_MENU_LIST_GALLERY;
-                            ctx->mInfo.mState  = 6;
+                            ctx->mInfo.mState = 6;
                             break;
                         case 1:
                             MYROOM_INFO(ctx).mMenuEntry = MYROOM_MENU_SHOOT;
-                            ctx->mInfo.mState  = 6;
+                            ctx->mInfo.mState = 6;
                             break;
                         case 2:
                             MYROOM_INFO(ctx).mMenuEntry = MYROOM_MENU_GIFT;
-                            ctx->mInfo.mState  = 6;
+                            ctx->mInfo.mState = 6;
                             break;
                         case 3:
                             if (mWindows[2]->mCellAnims[3]->mFinished == 0) {
@@ -866,22 +924,23 @@ BOOL MyroomScene::UpdateScroll() {
         items[i].mX = step + items[i].mX;
     }
     if (MYROOM_INFO(ctx).mScrollRemaining == 0) {
-        window->mCellAnims[(u8) (s8) ctx->mInfo.mUnk_06]->SetAnimation(sMyroomMenu0AnimIndices[(s8) ctx->mInfo.mUnk_06]);
-        items[ctx->mInfo.mUnk_0a].mFlags     = WINDOW_ITEM_NO_SLIDE_OUT;
-        items[(s8) ctx->mInfo.mUnk_06].mFlags     = WINDOW_ITEM_CURSOR_SKIP;
-        window->mCursor->mSelection          = ctx->mInfo.mUnk_0a;
-        ctx->mInfo.mUnk_06                   = ctx->mInfo.mUnk_0a;
+        window->mCellAnims[(u8) (s8) ctx->mInfo.mUnk_06]->SetAnimation(
+            sMyroomMenu0AnimIndices[(s8) ctx->mInfo.mUnk_06]);
+        items[ctx->mInfo.mUnk_0a].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
+        items[(s8) ctx->mInfo.mUnk_06].mFlags = WINDOW_ITEM_CURSOR_SKIP;
+        window->mCursor->mSelection = ctx->mInfo.mUnk_0a;
+        ctx->mInfo.mUnk_06 = ctx->mInfo.mUnk_0a;
         mEvent->func_0206f564(data_ov008_02228764[MYROOM_INFO(ctx).mPage][(s8) ctx->mInfo.mUnk_06], 0xa, -1);
         if (MYROOM_INFO(ctx).mPage == 0) {
             mEvent->SetMapExtraAnim(sMyroomMenu0MapExtraAnimIndices[(s8) ctx->mInfo.mUnk_06]);
         }
         if ((s8) ctx->mInfo.mUnk_06 != 0) {
             window->mButtons[6].mEnabled = 1;
-            items[6].mFlags              = WINDOW_ITEM_NO_SLIDE_OUT;
+            items[6].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         }
         if ((s8) ctx->mInfo.mUnk_06 != 4) {
             window->mButtons[7].mEnabled = 1;
-            items[7].mFlags              = WINDOW_ITEM_NO_SLIDE_OUT;
+            items[7].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         }
         window->mCellAnims[6]->Rewind();
         window->mCellAnims[7]->Rewind();
@@ -899,12 +958,12 @@ BOOL MyroomScene::UpdateScroll() {
 
 void MyroomScene::RefreshCellLayout() {
     SceneContext *ctx = mContext;
-    s16 offset                  = (s8) ctx->mInfo.mUnk_06 * 0x62;
+    s16 offset = (s8) ctx->mInfo.mUnk_06 * 0x62;
     if (MYROOM_INFO(ctx).mPage != 0) {
         return;
     }
-    SelectWindow *window  = mWindows[0];
-    WindowItem *items     = window->mCursor->mItems;
+    SelectWindow *window = mWindows[0];
+    WindowItem *items = window->mCursor->mItems;
     for (u8 i = 0; i < 5; i++) {
         Vec2s pos = window->mCellPos[i];
         pos.x = 0x62 * i + 0x58 - offset;
@@ -921,17 +980,17 @@ void MyroomScene::RefreshCellLayout() {
     }
     if ((s8) ctx->mInfo.mUnk_06 != 0) {
         window->mButtons[6].mEnabled = 1;
-        items[6].mFlags              = WINDOW_ITEM_NO_SLIDE_OUT;
+        items[6].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
     } else {
         window->mButtons[6].mEnabled = 0;
-        items[6].mFlags              = WINDOW_ITEM_CURSOR_SKIP;
+        items[6].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     }
     if ((s8) ctx->mInfo.mUnk_06 == 4) {
         window->mButtons[7].mEnabled = 0;
-        items[7].mFlags              = WINDOW_ITEM_CURSOR_SKIP;
+        items[7].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     } else {
         window->mButtons[7].mEnabled = 1;
-        items[7].mFlags              = WINDOW_ITEM_NO_SLIDE_OUT;
+        items[7].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
     }
     if (MYROOM_INFO(ctx).mPage == 0) {
         if ((s32) ctx->mInfo.mUnk_0a >= 3) {
@@ -958,10 +1017,10 @@ void MyroomScene::SetupText() {
     if (mGlyphBuffer != NULL) {
         OS_Free(mGlyphBuffer);
     }
-    mMessages       = (MessageFile *) LoadFile("/font/mes_myroom.mes", 0, 0, 0, 0, 0);
+    mMessages = (MessageFile *) LoadFile("/font/mes_myroom.mes", 0, 0, 0, 0, 0);
     mTextBufferSize = TextManager::Get().BufferSize(0x20, 2);
-    mGlyphCount     = TextManager::Get().GlyphCount(8);
-    mTextBuffer     = OS_Alloc(mTextBufferSize);
+    mGlyphCount = TextManager::Get().GlyphCount(8);
+    mTextBuffer = OS_Alloc(mTextBufferSize);
     ClearTextBuffer();
     mGlyphBuffer = OS_Alloc(mGlyphCount * 0xc);
     TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x20, 2, 0x21);
@@ -1007,9 +1066,8 @@ void MyroomScene::func_ov008_0221d2c0() {
 void MyroomScene::DrawText() {
     SceneContext *ctx = mContext;
     if (mGlyphBuffer != NULL) {
-        SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount,
-                                                     (s16) (0x80 - ((u32) ctx->mInfo.mUnk_00 >> 1)), 0x90, 0, 0x60,
-                                                     0xf, 0);
+        SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) (0x80 - ((u32) ctx->mInfo.mUnk_00 >> 1)),
+                                              0x90, 0, 0x60, 0xf, 0);
     }
     if (mMessageWindow != NULL) {
         mMessageWindow->Update();
@@ -1038,14 +1096,14 @@ void MyroomScene::PrintStatus() {
     }
     ClearTextBuffer();
     TextManager::Get().mUse4bppFont = 1;
-    TextManager &text          = TextManager::Get();
+    TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width              = 0;
-    height             = 0;
+    width = 0;
+    height = 0;
     MessageFile *table = mMessages;
-    text.Print(table->GetText(index), table->GetLength(index), mTextBuffer, 0x20, 2, &height, &width, &info->mUnk_00, 0, 2,
-               0x21, 0xe, 0, 0, 0, 1, 1);
+    text.Print(table->GetText(index), table->GetLength(index), mTextBuffer, 0x20, 2, &height, &width, &info->mUnk_00, 0,
+               2, 0x21, 0xe, 0, 0, 0, 1, 1);
     TextManager::Get().mUse4bppFont = 0;
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x3000, mTextBuffer, mTextBufferSize, 0);
 }

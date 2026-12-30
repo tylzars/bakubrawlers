@@ -69,9 +69,9 @@ BOOL TestBoxSphere(BattleObstacle *a, BattleObstacle *b) {
     box.mHalfX = a->mHalfX;
     box.mHalfY = a->mHalfY;
     box.mHalfZ = a->mHalfZ;
-    box.mRotX  = a->mRotX;
-    box.mRotY  = a->mRotY;
-    box.mRotZ  = a->mRotZ;
+    box.mRotX = a->mRotX;
+    box.mRotY = a->mRotY;
+    box.mRotZ = a->mRotZ;
     fx32 d = GetBoxDistance((BattleSphere *) b, &box);
     fx32 r = b->mHalfX;
     if (r < 0) {
@@ -87,8 +87,8 @@ BOOL TestSphereSphere(BattleObstacle *a, BattleObstacle *b) {
     VecFx32 d;
     VEC_Subtract(&a->mPos, &b->mPos, &d);
     fx32 mag = VEC_Mag(&d);
-    fx32 rb  = b->mHalfX;
-    fx32 ra  = a->mHalfX;
+    fx32 rb = b->mHalfX;
+    fx32 ra = a->mHalfX;
     if (rb < 0) {
         rb = -rb;
     }
@@ -115,9 +115,9 @@ void GetNearestPointOnBox(BattleSphere *sphere, BattleHitBox *box, VecFx32 *out)
     half[1] = box->mHalfY;
     half[2] = box->mHalfZ;
     VEC_Subtract(&sphere->mPos, &box->mPos, &d);
-    out->x    = box->mPos.x;
-    out->y    = box->mPos.y;
-    out->z    = box->mPos.z;
+    out->x = box->mPos.x;
+    out->y = box->mPos.y;
+    out->z = box->mPos.z;
     axes[0].x = 0x1000;
     axes[0].y = 0;
     axes[0].z = 0;
@@ -127,7 +127,7 @@ void GetNearestPointOnBox(BattleSphere *sphere, BattleHitBox *box, VecFx32 *out)
     axes[2].x = 0;
     axes[2].y = 0;
     axes[2].z = 0x1000;
-    mtx       = gIdentityMtx33;
+    mtx = gIdentityMtx33;
     MTX_ApplyRotY33(&mtx, box->mRotY);
     MTX_ApplyRotX33(&mtx, box->mRotX);
     MTX_ApplyRotZ33(&mtx, box->mRotZ);

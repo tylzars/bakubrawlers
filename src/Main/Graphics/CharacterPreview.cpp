@@ -113,7 +113,7 @@ void UnkStruct_0205401c::Create(u32 unk1, u32 unk2, u32 unk3, u32 unk4) {
         ((StoryCharacterModel *) mStoryCharacter)->mVisible = 1;
     } else {
         CharacterModel *character = new CharacterModel();
-        mCharacter                   = (UnkStruct_0205401c_04 *) character;
+        mCharacter = (UnkStruct_0205401c_04 *) character;
         SetParams((const CharacterParams *) unk3);
         ((CharacterModel *) mCharacter)->LoadPart(0, unk4);
         ((CharacterModel *) mCharacter)->LoadPart(1, unk4);
@@ -202,12 +202,12 @@ void UnkStruct_0205401c::Draw() {
     MtxFx43 mtx = gIdentityMtx43;
     VecFx32 scale;
     VecFx32 pos;
-    scale.x     = 0x4000;
-    scale.y     = 0x4000;
-    scale.z     = 0x4000;
-    pos.x       = 0;
-    pos.y       = -0x800;
-    pos.z       = 0;
+    scale.x = 0x4000;
+    scale.y = 0x4000;
+    scale.z = 0x4000;
+    pos.x = 0;
+    pos.y = -0x800;
+    pos.z = 0;
     MTX_SetTranslation43(&mtx, &pos);
     mShadow->AdvanceAnim();
     mShadow->Draw(&mtx, &scale);
@@ -280,18 +280,18 @@ s32 UnkStruct_0205401c::IsAnimEndReached() {
 void UnkStruct_0205401c::LoadShadow() {
     ChangeDir("/story/mdl");
     NitroTexture *texture = new NitroTexture("cut_shadow.nsbtx");
-    NitroModel *model     = new NitroModel("cut_shadow.nsbmd", texture);
+    NitroModel *model = new NitroModel("cut_shadow.nsbmd", texture);
     texture->FreeFile();
     mShadow = model->CreateInstance(NULL);
 }
 
 StoryCharacterModel::StoryCharacterModel() {
-    mTextureData  = NULL;
-    mModelData  = NULL;
-    mAnimData  = NULL;
-    mVisible  = 0;
-    mExtraAnimSet  = 0;
-    mExtraAnimEnabled  = 0;
+    mTextureData = NULL;
+    mModelData = NULL;
+    mAnimData = NULL;
+    mVisible = 0;
+    mExtraAnimSet = 0;
+    mExtraAnimEnabled = 0;
     mLoadStep = 0;
 }
 
@@ -391,13 +391,13 @@ void StoryCharacterModel::CreateModel() {
         return;
     }
     TextureFile *texture = new NitroTextureData(mTextureData);
-    NitroModel *model           = new NitroModelData(mModelData, texture);
+    NitroModel *model = new NitroModelData(mModelData, texture);
     texture->FreeFile();
     OS_Free(mTextureData);
-    mTextureData                 = NULL;
+    mTextureData = NULL;
     ModelAnimData *animData = new ModelAnimData(mAnimData);
-    ModelAnim *anim         = new ModelAnim(animData, model);
-    mModel                  = model->CreateInstance(anim);
+    ModelAnim *anim = new ModelAnim(animData, model);
+    mModel = model->CreateInstance(anim);
     mModel->StartAnimWithIncrement(0, 1, 0x1000);
     mAnimEnabled = 1;
     mModel->mUseBoxTest = 0;
@@ -414,8 +414,8 @@ void StoryCharacterModel::SetExtraAnimEnabled(u32 flag) {
     mExtraAnimEnabled = flag;
     if (!(flag & 0xff)) {
         ModelAnim *anim = mModel->mAnim;
-        u8 channel      = GetSet(mModel);
-        u32 loop        = anim->mLoop;
+        u8 channel = GetSet(mModel);
+        u32 loop = anim->mLoop;
         NNSG3dAnmObj *obj;
         s32 frame;
         obj = anim->GetAnimObj(0);

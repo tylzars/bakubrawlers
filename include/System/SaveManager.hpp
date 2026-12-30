@@ -8,7 +8,8 @@
 // means "no result yet" and stays a literal.
 #define SAVE_STATUS_ERROR 1    // a card read or write call failed (GetSlotStatus: only the read of the second copy)
 #define SAVE_STATUS_NO_MAGIC 2 // neither 0x19691015 nor the save magic 0x20071019 in the first word of either copy
-#define SAVE_STATUS_CORRUPT 3  // load scene: neither copy passed the CRC and magic-word check (FileLoader.cpp:226); its
+#define SAVE_STATUS_CORRUPT                                                                                            \
+    3  // load scene: neither copy passed the CRC and magic-word check (FileLoader.cpp:226); its
                                // read result (:221) is not tested, so a failed read also ends here
 #define SAVE_STATUS_OK 4       // save magic found / both writes done / CRC and magic words match
 #define SAVE_STATUS_MARKER 5   // the marker 0x19691015 that WriteSlotMarker writes found in a copy

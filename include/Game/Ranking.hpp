@@ -34,4 +34,3 @@ public:
     u32 ComputeScore(u8 index);
     u16 GetRankForScore(u32 score);
 };
-

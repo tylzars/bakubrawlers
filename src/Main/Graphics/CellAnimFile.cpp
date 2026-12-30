@@ -36,9 +36,9 @@ CellAnimFile::CellAnimFile(const char *path, u16 scaleDen, u16 scaleNum) {
     }
     FSFileID id;
     FS_ConvertPathToFileID(&id, path);
-    BOOL found                = FALSE;
+    BOOL found = FALSE;
     u8 i;
-    u64 key                   = id.file_id;
+    u64 key = id.file_id;
     for (i = 0; i < 64; i++) {
         if (sCache[i].mRefs != 0 && key == sCache[i].mKey) {
             mData = sCache[i].mData;
@@ -52,7 +52,7 @@ CellAnimFile::CellAnimFile(const char *path, u16 scaleDen, u16 scaleNum) {
             CellAnimCacheEntry *e = &sCache[i];
             if (e->mRefs == 0) {
                 e->mKey = id.file_id;
-                mData   = LoadCellAnimFile(path);
+                mData = LoadCellAnimFile(path);
                 if (scaleDen != scaleNum) {
                     ScaleCellAnimChars(this, mData, scaleDen, scaleNum);
                 }
@@ -91,12 +91,12 @@ CellAnimFile::~CellAnimFile() {
 
 // Scales by num / den the character numbers of the OAM entries up to the last one a cel uses (at least one).
 void ScaleCellAnimChars(CellAnimFile *file, CellAnimData *data, u16 den, s32 num) {
-    u16 count            = data->mNumFrames;
+    u16 count = data->mNumFrames;
     CellAnimFrame *frame = data->mFrames;
-    CellAnimCel *cel     = data->mCels;
-    CellAnimOam *oam     = data->mOams;
-    u32 total            = 1;
-    u32 i                = 0;
+    CellAnimCel *cel = data->mCels;
+    CellAnimOam *oam = data->mOams;
+    u32 total = 1;
+    u32 i = 0;
     do {
         u32 j = 0;
         do {
@@ -113,7 +113,7 @@ void ScaleCellAnimChars(CellAnimFile *file, CellAnimData *data, u16 den, s32 num
     i = 0;
     do {
         u16 chr = oam->mChar & 0x3ff;
-        u16 v   = chr * num / den;
+        u16 v = chr * num / den;
         oam->mChar &= ~0x3ff;
         oam->mChar |= v;
         i++;
@@ -136,18 +136,18 @@ CellAnimData *LoadCellAnimData(void *data) {
 // Turns the offsets of a loaded file into pointers.
 CellAnimData *RelocateCellAnimData(void *data) {
     CellAnimData *file = (CellAnimData *) data;
-    u32 oams           = (u32) file->mOams;
-    u32 cels           = (u32) file->mCels;
-    u32 frames         = (u32) file->mFrames;
-    file->mOams        = (CellAnimOam *) ((u32) file + oams);
-    file->mCels        = (CellAnimCel *) ((u32) file + cels);
+    u32 oams = (u32) file->mOams;
+    u32 cels = (u32) file->mCels;
+    u32 frames = (u32) file->mFrames;
+    file->mOams = (CellAnimOam *) ((u32) file + oams);
+    file->mCels = (CellAnimCel *) ((u32) file + cels);
     CellAnimFrame *frame = (CellAnimFrame *) ((u32) file + frames);
-    file->mFrames        = frame;
-    u32 i                = 0;
+    file->mFrames = frame;
+    u32 i = 0;
     do {
-        u32 j            = 0;
+        u32 j = 0;
         CellAnimCel *cel = (CellAnimCel *) ((u32) file->mCels + (u32) frame->mCels * sizeof(CellAnimCel));
-        frame->mCels     = cel;
+        frame->mCels = cel;
         do {
             cel->mOam = (void *) ((u32) file->mOams + (u32) cel->mOam * sizeof(CellAnimOam));
             j++;

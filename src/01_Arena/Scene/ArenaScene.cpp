@@ -41,7 +41,6 @@ void RefreshRecvBlockIndicesAndLocalSlot(GameData *data);
 #define MINU(a, b) ((u32) (b) > (u32) (a) ? (u32) (a) : (u32) (b))
 extern UnkStruct_020c4230 data_020c4230;
 
-
 static const WindowItemRecord sArenaMenuItems[2][2] = {
     {
         {0, 5, 169, 170, 52, 20, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
@@ -300,7 +299,7 @@ void ArenaScene::Update() {
             }
             mSlots[0].mTargetX = 0x108;
             mSlots[1].mTargetX = -200;
-            mTimer           = 10;
+            mTimer = 10;
             mState++;
             break;
         case 4:
@@ -328,10 +327,10 @@ void ArenaScene::Update() {
                             gSendMessage.mType = 0xb;
                             if (mSelection == 0) {
                                 mVariant = 2;
-                                mState    = 5;
+                                mState = 5;
                             } else {
                                 mVariant = 3;
-                                mState    = 8;
+                                mState = 8;
                             }
                             gGameData.mAntenna = new AntennaIndicator(1);
                             MI_CpuClearFast((void *) 0x6600000, 0x2000);
@@ -399,7 +398,7 @@ void ArenaScene::Update() {
                     SoundManager::Get().StartSeqArc(0);
                     WirelessManager::Get().func_0202f184();
                     mUnk_b6 = 10;
-                    mState   = 7;
+                    mState = 7;
                 }
             }
             if (menu != 0) {
@@ -416,7 +415,7 @@ void ArenaScene::Update() {
                 break;
             }
             gSendMessage.mUnk_1f = 1;
-            mState                 = 0xb;
+            mState = 0xb;
             break;
         case 8:
             if (mode >= 1) {
@@ -426,7 +425,7 @@ void ArenaScene::Update() {
             break;
         case 9: {
             mSlots[2].mVisible = 0;
-            u32 menu           = (u8) UpdateMenu();
+            u32 menu = (u8) UpdateMenu();
             if (menu == 2) {
                 ResetMenu();
                 SetSubMenuMode(1);
@@ -477,8 +476,8 @@ void ArenaScene::Update() {
                         touched = 1;
                     }
                     mSlots[2].mVisible = 1;
-                    mSlots[2].mTargetX  = 0x20;
-                    mSlots[2].mTargetY  = mSelection * 0x18 + 0x34;
+                    mSlots[2].mTargetX = 0x20;
+                    mSlots[2].mTargetY = mSelection * 0x18 + 0x34;
                     if (touched) {
                         SoundManager::Get().StartSeqArc(0);
                         mMessageWindow->StartMessage(4, 1, 1);
@@ -491,7 +490,7 @@ void ArenaScene::Update() {
                         mPlayerCount = 0;
                         ResetNames();
                         mSlots[2].mVisible = 0;
-                        mSlots[2].mFrame   = 0xd;
+                        mSlots[2].mFrame = 0xd;
                         mState++;
                     }
                 }
@@ -508,14 +507,14 @@ void ArenaScene::Update() {
         }
         case 10: {
             mMenuWindow->mButtons[0].mEnabled = 0;
-            u8 menu                     = UpdateMenu();
+            u8 menu = UpdateMenu();
             if (menu == 2) {
                 ResetMenu();
                 StopWirelessAndReset();
                 SetSubMenuMode(2);
                 return;
             }
-            u8 flag  = 0;
+            u8 flag = 0;
             u8 count = 1;
             for (u8 i = 0; i < 4; i++) {
                 u8 *p = WirelessManager::Get().GetRecvBlock(i);
@@ -648,33 +647,33 @@ void ArenaScene::LoadGraphics() {
     if (mSlots[0].mCellAnim != NULL) {
         delete mSlots[0].mCellAnim;
     }
-    mSlots[0].mCellAnim            = new CellAnimation("select_wireless_b_obj_00_nce.bin", 0, 1, 1);
+    mSlots[0].mCellAnim = new CellAnimation("select_wireless_b_obj_00_nce.bin", 0, 1, 1);
     mSlots[0].mCellAnim->mCharBase = sub.GetCharBase(0x4000);
-    mSlots[0].mCellAnim->mPaletteBase   = 1;
-    mSlots[0].mX               = 0x20;
-    mSlots[0].mY               = 0x30;
-    mSlots[0].mTargetX          = 0x20;
-    mSlots[0].mTargetY          = 0x30;
+    mSlots[0].mCellAnim->mPaletteBase = 1;
+    mSlots[0].mX = 0x20;
+    mSlots[0].mY = 0x30;
+    mSlots[0].mTargetX = 0x20;
+    mSlots[0].mTargetY = 0x30;
     if (mSlots[1].mCellAnim != NULL) {
         delete mSlots[1].mCellAnim;
     }
-    mSlots[1].mCellAnim            = new CellAnimation("select_wireless_b_obj_00_nce.bin", 0, 1, 1);
+    mSlots[1].mCellAnim = new CellAnimation("select_wireless_b_obj_00_nce.bin", 0, 1, 1);
     mSlots[1].mCellAnim->mCharBase = sub.GetCharBase(0x4000);
-    mSlots[1].mCellAnim->mPaletteBase   = 1;
-    mSlots[1].mX               = 0x20;
-    mSlots[1].mY               = 0x60;
-    mSlots[1].mTargetX          = 0x20;
-    mSlots[1].mTargetY          = 0x60;
+    mSlots[1].mCellAnim->mPaletteBase = 1;
+    mSlots[1].mX = 0x20;
+    mSlots[1].mY = 0x60;
+    mSlots[1].mTargetX = 0x20;
+    mSlots[1].mTargetY = 0x60;
     if (mSlots[2].mCellAnim != NULL) {
         delete mSlots[2].mCellAnim;
     }
-    mSlots[2].mCellAnim            = new CellAnimation("select_wireless_b_obj_00_nce.bin", 12, 1, 1);
+    mSlots[2].mCellAnim = new CellAnimation("select_wireless_b_obj_00_nce.bin", 12, 1, 1);
     mSlots[2].mCellAnim->mCharBase = sub.GetCharBase(0x4000);
-    mSlots[2].mCellAnim->mPaletteBase   = 1;
-    mSlots[2].mX               = 0x70;
-    mSlots[2].mY               = 0x60;
-    mSlots[2].mTargetX          = 0x70;
-    mSlots[2].mTargetY          = 0x60;
+    mSlots[2].mCellAnim->mPaletteBase = 1;
+    mSlots[2].mX = 0x70;
+    mSlots[2].mY = 0x60;
+    mSlots[2].mTargetX = 0x70;
+    mSlots[2].mTargetY = 0x60;
     ChangeDir("/Game/Battle/Obj/");
     SpriteScreen &main = SpriteManager::Get().Screen(0);
     main.SetObjVramMode(3);
@@ -683,13 +682,13 @@ void ArenaScene::LoadGraphics() {
     if (mMain.mCellAnim != NULL) {
         delete mMain.mCellAnim;
     }
-    mMain.mCellAnim            = new CellAnimation("select_arena_u_obj_00_nce.bin", 1, 1, 1);
+    mMain.mCellAnim = new CellAnimation("select_arena_u_obj_00_nce.bin", 1, 1, 1);
     mMain.mCellAnim->mCharBase = main.GetCharBase(0);
-    mMain.mCellAnim->mPaletteBase   = 0;
-    mMain.mX               = 0x80;
-    mMain.mY               = 0x60;
-    mMain.mTargetX          = 0x80;
-    mMain.mTargetY          = 0x60;
+    mMain.mCellAnim->mPaletteBase = 0;
+    mMain.mX = 0x80;
+    mMain.mY = 0x60;
+    mMain.mTargetX = 0x80;
+    mMain.mTargetY = 0x60;
     mMain.mUnk_0c = 0;
     mMain.mVisible = 1;
     ChangeDir("/Game/2D/union_b/");
@@ -713,7 +712,7 @@ void ArenaScene::LoadGraphics() {
 void ArenaScene::SetupVariant() {
     for (u8 i = 0; i < 3; i++) {
         mSlots[i].mVisible = 0;
-        mSlots[i].mFrame   = -1;
+        mSlots[i].mFrame = -1;
     }
     mResult = 0;
     mSelection = 0;
@@ -753,28 +752,28 @@ void ArenaScene::SetupVariant() {
     switch (mVariant) {
         case 0:
         case 1:
-        mSlots[0].mX      = -200;
-        mSlots[0].mY      = 0x30;
-        mSlots[1].mX      = 0x108;
-        mSlots[1].mY      = 0x60;
-        mSlots[0].mTargetX = 0x20;
-        mSlots[0].mTargetY = 0x30;
-        mSlots[1].mTargetX = 0x20;
-        mSlots[1].mTargetY = 0x60;
-        SelectWindowCursor *p = mCursor;
-        p->mInputItem        = -1;
-        p->mPressedItem        = -1;
-        p->mPressedOnSelection        = 0;
-        mCursor->mSelection = mSelection;
-        RefreshSlotAnimations();
-        break;
+            mSlots[0].mX = -200;
+            mSlots[0].mY = 0x30;
+            mSlots[1].mX = 0x108;
+            mSlots[1].mY = 0x60;
+            mSlots[0].mTargetX = 0x20;
+            mSlots[0].mTargetY = 0x30;
+            mSlots[1].mTargetX = 0x20;
+            mSlots[1].mTargetY = 0x60;
+            SelectWindowCursor *p = mCursor;
+            p->mInputItem = -1;
+            p->mPressedItem = -1;
+            p->mPressedOnSelection = 0;
+            mCursor->mSelection = mSelection;
+            RefreshSlotAnimations();
+            break;
         case 3:
-        mSlots[2].mVisible = 0;
-        mSlots[2].mX       = 0x20;
-        mSlots[2].mY       = 0x34;
-        mSlots[2].mTargetX  = 0x20;
-        mSlots[2].mTargetY  = 0x34;
-        break;
+            mSlots[2].mVisible = 0;
+            mSlots[2].mX = 0x20;
+            mSlots[2].mY = 0x34;
+            mSlots[2].mTargetX = 0x20;
+            mSlots[2].mTargetY = 0x34;
+            break;
     }
     u8 sel = mVariant != 2 ? 1 : 0;
     if (mMenuWindow != NULL) {
@@ -782,9 +781,9 @@ void ArenaScene::SetupVariant() {
     }
     mMenuWindow = new SelectWindow(2, sArenaMenuItems[sel], 0);
     mMenuWindow->SetCells(2, sArenaMenuCells);
-    mMenuWindow->mCursor->mSelection       = -1;
-    mMenuWindow->mEnabled                  = 0;
-    mMenuWindow->mButtons[0].mEnabled      = 0;
+    mMenuWindow->mCursor->mSelection = -1;
+    mMenuWindow->mEnabled = 0;
+    mMenuWindow->mButtons[0].mEnabled = 0;
 }
 
 void ArenaScene::RefreshSlotAnimations() {
@@ -801,10 +800,10 @@ void ArenaScene::RefreshSlotAnimations() {
 
 u32 ArenaScene::UpdateSelection() {
     u32 result = 0;
-    u8 key     = mCursor->Update(0);
-    u8 oldSel  = mSelection;
-    u8 newSel  = mCursor->mSelection;
-    u8 menu    = UpdateMenu();
+    u8 key = mCursor->Update(0);
+    u8 oldSel = mSelection;
+    u8 newSel = mCursor->mSelection;
+    u8 menu = UpdateMenu();
     if (oldSel != newSel) {
         mSelection = newSel;
         if (newSel < 2) {
@@ -849,9 +848,10 @@ void ArenaScene::ResetMenu() {
     } while (!((state <= 2) | (state == 4)));
     mMenuWindow->Reset(-1);
     mMenuWindow->mCursor->mSelection = -1;
-    mMenuWindow->mEnabled            = 0;
+    mMenuWindow->mEnabled = 0;
     for (u8 i = 0; i < 2; i++) {
-        mMenuWindow->mCellAnims[i]->SetAnimation(sArenaMenuCells[((const WindowItem *) sArenaMenuItems)[i].mId].mAnimIndices[0]);
+        mMenuWindow->mCellAnims[i]->SetAnimation(
+            sArenaMenuCells[((const WindowItem *) sArenaMenuItems)[i].mId].mAnimIndices[0]);
     }
 }
 
@@ -910,12 +910,12 @@ void ArenaScene::PrintNames() {
             TextManager &text = TextManager::Get();
             text.mUse4bppFont = 1;
             height = 0x1c;
-            TextManager::Get().Print(&gGameData.mNames[i], 0x18, mBuffers[i], 0x20, 2, &height, &width, 0, 0, 2, 0x21, 0x10,
-                                     0, 0, 0, 0, 1);
+            TextManager::Get().Print(&gGameData.mNames[i], 0x18, mBuffers[i], 0x20, 2, &height, &width, 0, 0, 2, 0x21,
+                                     0x10, 0, 0, 0, 0, 1);
             TextManager::Get().mUse4bppFont = 0;
         }
         height = 0;
-        width  = 0;
+        width = 0;
         TextManager::Get().PrintNumber(i + 1, 0, 0, mBuffers[i], 0x20, 2, &height, &width, 0, 2, 0x21, 0, 0, 0, 1);
         DC_FlushRange(mBuffers[i], mTextBufferSize);
         QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, i << 11, mBuffers[i], mTextBufferSize, 0);
@@ -926,8 +926,8 @@ void ArenaScene::DrawNames() {
     SpriteManager::Get();
     for (u8 i = 0; i < 4; i++) {
         SpriteScreen &screen = SpriteManager::Get().Screen(1);
-        screen.AddOam(mGlyphBuffer, (u8) mGlyphCount, 0x24, (s16) (i * 0x18 + 0x38), 0, (u16) (u32) screen.GetCharBase(i << 11), 0xf,
-                             0);
+        screen.AddOam(mGlyphBuffer, (u8) mGlyphCount, 0x24, (s16) (i * 0x18 + 0x38), 0,
+                      (u16) (u32) screen.GetCharBase(i << 11), 0xf, 0);
     }
 }
 
@@ -942,8 +942,8 @@ void ArenaScene::ResetNames() {
 
 u32 ArenaScene::SetMessageTypeAndCheckAll(u32 unk1) {
     gSendMessage.mType = unk1;
-    u32 needed    = WirelessManager::Get().GetRecvBlockCount();
-    u8 count      = 0;
+    u32 needed = WirelessManager::Get().GetRecvBlockCount();
+    u8 count = 0;
     for (u8 i = 0; i < 4; i++) {
         u8 *p = WirelessManager::Get().GetRecvBlock(i);
         if (p != NULL && *p == unk1) {
@@ -972,11 +972,13 @@ void ArenaScene::PrintMessage(u32 unk1) {
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width             = 0;
-    height            = 0;
+    width = 0;
+    height = 0;
     MessageFile *file = mMessages;
-    text.Print(file->GetText(unk1), file->GetLength(unk1), mMessageTextBuffer, 0x18, 8, &height, &width, 0, 0, 2, 0x11, 0xe, 0, 0, 1, 1, 1);
-    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0xe000, mMessageTextBuffer, mMessageTextBufferSize, 0);
+    text.Print(file->GetText(unk1), file->GetLength(unk1), mMessageTextBuffer, 0x18, 8, &height, &width, 0, 0, 2, 0x11,
+               0xe, 0, 0, 1, 1, 1);
+    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0xe000, mMessageTextBuffer,
+                mMessageTextBufferSize, 0);
 }
 
 void ArenaScene::DrawMessage() {

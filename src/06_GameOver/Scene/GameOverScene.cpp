@@ -47,17 +47,16 @@ static const WindowCellRecord sRetryCells[3] = {
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-GameOverScene::GameOverScene() :
-    SceneBase(1000, 0) {
-    mResultWindow   = NULL;
-    mRetryWindow    = NULL;
-    mMessages       = NULL;
-    mTextBuffer     = NULL;
-    mGlyphBuffer    = NULL;
+GameOverScene::GameOverScene() : SceneBase(1000, 0) {
+    mResultWindow = NULL;
+    mRetryWindow = NULL;
+    mMessages = NULL;
+    mTextBuffer = NULL;
+    mGlyphBuffer = NULL;
     mTextBufferSize = 0;
-    mGlyphCount     = 0;
-    mState          = 0;
-    mSelection      = 0;
+    mGlyphCount = 0;
+    mState = 0;
+    mSelection = 0;
     MI_CpuClear32(mCellAnims, sizeof(mCellAnims));
     if (gGameData.mUnk_8a_4 != 0) {
         mResultWindowKind = GAME_OVER_RESULT_WINDOW_NO_MAP;
@@ -215,9 +214,9 @@ void GameOverScene::LoadGraphics() {
     SpriteScreen &main = SpriteManager::Get().Screen(0);
     main.LoadCharacters("gameover_u_obj_00.nce_ncg1D.bin", 0, 0);
     main.LoadPalette("gameover_u_obj_00_ncl.bin", 0, 0);
-    mCellAnims[0]            = new CellAnimation("gameover_u_obj_00_nce.bin", 0, 1, 1);
+    mCellAnims[0] = new CellAnimation("gameover_u_obj_00_nce.bin", 0, 1, 1);
     mCellAnims[0]->mCharBase = main.GetCharBase(0);
-    mCellAnims[0]->mPaletteBase   = 0;
+    mCellAnims[0]->mPaletteBase = 0;
     mCellAnims[0]->SetAnimation(0);
     ChangeDir("/Game/2D/union_b/");
     LoadAndQueueUpload(1, UPLOAD_KIND_BG_EXT_PLTT, 0x2000, "union_b_bg_window_ncl.bin", 0, 0, 0);
@@ -235,18 +234,18 @@ void GameOverScene::CreateResultWindow() {
     mResultWindow = new SelectWindow(count, sResultItems[mResultWindowKind], -1);
     mResultWindow->SetCells(count, sResultCells[mResultWindowKind]);
     mResultWindow->mCursor->mSelection = -1;
-    mResultWindow->mEnabled            = 0;
+    mResultWindow->mEnabled = 0;
     mResultWindow->mCursor->mSelection = 0;
 }
 
 void GameOverScene::SetupText() {
     SpriteManager::Get().Screen(1).SetObjVramMode(3);
     ChangeDir("/");
-    mMessages       = (MessageFile *) LoadFile("font/mes_System.mes", 0, 0, 0, 0, 0);
+    mMessages = (MessageFile *) LoadFile("font/mes_System.mes", 0, 0, 0, 0, 0);
     mTextBufferSize = TextManager::Get().BufferSize(0x18, 8);
-    mTextBuffer     = OS_Alloc(mTextBufferSize);
+    mTextBuffer = OS_Alloc(mTextBufferSize);
     MI_CpuClear16(mTextBuffer, mTextBufferSize);
-    mGlyphCount  = TextManager::Get().GlyphCount(0x30);
+    mGlyphCount = TextManager::Get().GlyphCount(0x30);
     mGlyphBuffer = OS_Alloc((s16) mGlyphCount * (s16) 0xc);
     TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x18, 8, 0x11);
     TextManager::Get().SetColor(1, 0, 0xf);
@@ -254,10 +253,11 @@ void GameOverScene::SetupText() {
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width             = 0;
-    height            = 0;
+    width = 0;
+    height = 0;
     MessageFile *file = mMessages;
-    text.Print(file->GetText(10), file->GetLength(10), mTextBuffer, 0x18, 8, &height, &width, 0, 0, 2, 0x11, 0xe, 0, 0, 1, 1, 1);
+    text.Print(file->GetText(10), file->GetLength(10), mTextBuffer, 0x18, 8, &height, &width, 0, 0, 2, 0x11, 0xe, 0, 0,
+               1, 1, 1);
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x4000, mTextBuffer, mTextBufferSize, 0);
 }
 

@@ -57,9 +57,7 @@ static const WindowCellRecord sNameEntryConfirmCells[2] = {
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-
-NameEntryScene::NameEntryScene(u8 mode) :
-    SceneBase(2, 0) {
+NameEntryScene::NameEntryScene(u8 mode) : SceneBase(2, 0) {
     mCharTable = NULL;
     mMessages = NULL;
     mMessageWindow = NULL;
@@ -188,15 +186,15 @@ void NameEntryScene::LoadGraphics() {
     screen.LoadPalette("keyboard_b_obj_00_ncl.bin", 0x140, 0);
     mCellAnims[2] = new CellAnimation("keyboard_b_obj_00_nce.bin", 0, 1, 1);
     mCellAnims[2]->mCharBase = screen.GetCharBase(0);
-    mCellAnims[2]->mPaletteBase   = 10;
+    mCellAnims[2]->mPaletteBase = 10;
     mCellAnims[2]->SetAnimation(8);
-    mCellAnims[1]            = new CellAnimation("keyboard_b_obj_00_nce.bin", 0, 1, 1);
+    mCellAnims[1] = new CellAnimation("keyboard_b_obj_00_nce.bin", 0, 1, 1);
     mCellAnims[1]->mCharBase = screen.GetCharBase(0);
-    mCellAnims[1]->mPaletteBase   = 10;
+    mCellAnims[1]->mPaletteBase = 10;
     mCellAnims[1]->SetAnimation(7);
-    mCellAnims[0]            = new CellAnimation("keyboard_b_obj_00_nce.bin", 0, 1, 1);
+    mCellAnims[0] = new CellAnimation("keyboard_b_obj_00_nce.bin", 0, 1, 1);
     mCellAnims[0]->mCharBase = screen.GetCharBase(0);
-    mCellAnims[0]->mPaletteBase   = 10;
+    mCellAnims[0]->mPaletteBase = 10;
     mCellAnims[0]->SetAnimation(6);
     u32 n = mCellAnims[0]->mFrames[mCellAnims[0]->mAnimIndex].mFrameCount;
     if (n != 0) {
@@ -341,7 +339,7 @@ void NameEntryScene::Update() {
                                 mCol = 6;
                                 break;
                         }
-                        mRow    = 3;
+                        mRow = 3;
                         mScroll = 8;
                         mKeyboard->mCursor->SetScroll(mScroll);
                         mCellAnims[2]->SetAnimation(8);
@@ -359,7 +357,7 @@ void NameEntryScene::Update() {
                                 mCol = 6;
                                 break;
                         }
-                        mRow    = 0;
+                        mRow = 0;
                         mScroll = 0;
                         mKeyboard->mCursor->SetScroll(0);
                         mCellAnims[2]->SetAnimation(8);
@@ -796,7 +794,6 @@ void NameEntryScene::CheckSpecialName() {
     }
 }
 
-
 void NameEntryScene::PrintMessage() {
     ClearTextBuffer();
     int index;
@@ -812,7 +809,8 @@ void NameEntryScene::PrintMessage() {
     width = 0;
     height = 0;
     MessageFile *file = mMessages;
-    text.Print(file->GetText(index), file->GetLength(index), mTextBuffer, 0x18, 8, &height, &width, 0, 0, 2, 0x44, 0x10, 0, 0, 1, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), mTextBuffer, 0x18, 8, &height, &width, 0, 0, 2, 0x44, 0x10,
+               0, 0, 1, 1, 1);
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x4000, mTextBuffer, mTextBufferSize, 0);
 }
 

@@ -39,8 +39,6 @@ static const u16 sCardOam[6] = {0x2000, 0xc000, 0, 0, 0, 0};
 extern MtxFx22 gIdentityMtx22;
 extern "C" void MTX_ScaleRot22(MtxFx22 *mtx, fx32 scaleX, fx32 scaleY, u16 angle);
 
-
-
 BattleCommandPrompt::BattleCommandPrompt(u32 mode, void *target, u32 flags, u32 charOffset, u8 player)
     : SceneBase(0x3e8, 0) {
     mCharacterIcons = 0;
@@ -193,10 +191,10 @@ void BattleCommandPrompt::Update() {
             WindowItem *items = win->mCursor->mItems;
             if (mMode == 0 || gGameData.mTutorialNumber == 4) {
                 win->mButtons[1].mEnabled = 0;
-                items[1].mFlags           = WINDOW_ITEM_CURSOR_SKIP;
+                items[1].mFlags = WINDOW_ITEM_CURSOR_SKIP;
             } else {
                 win->mButtons[1].mEnabled = 1;
-                items[1].mFlags           = 2;
+                items[1].mFlags = 2;
             }
             if (mMode >= 5) {
                 mWindow->mButtons[0].mEnabled = 0;
@@ -256,16 +254,16 @@ void BattleCommandPrompt::Update() {
                     QueueFrameCallback((FrameCallback) ApplySlideX, &mSlideX);
                     break;
                 case 1: {
-                    int idx            = mCursorPos + mScroll;
-                    SelectWindow *win  = mWindow;
-                    WindowItem *items  = win->mCursor->mItems;
+                    int idx = mCursorPos + mScroll;
+                    SelectWindow *win = mWindow;
+                    WindowItem *items = win->mCursor->mItems;
                     u8 bits = mDisabledBits[idx / 8];
                     if ((bits & (1 << (idx % 8))) || mMode >= 5) {
                         win->mButtons[0].mEnabled = 0;
-                        items[0].mFlags           = WINDOW_ITEM_CURSOR_SKIP;
+                        items[0].mFlags = WINDOW_ITEM_CURSOR_SKIP;
                     } else {
                         win->mButtons[0].mEnabled = 1;
-                        items[0].mFlags           = 5;
+                        items[0].mFlags = 5;
                     }
                     switch ((u8) mWindow->Update(1)) {
                         case 1:
@@ -304,9 +302,12 @@ void BattleCommandPrompt::Update() {
                                     case 2:
                                     case 6: {
                                         BattleRecord *rec = mRecords[sel];
-                                        SetCommandListBakugan(mCommandList, rec->mBakuganId, rec->mAttribute, (s8) mShownPlayer);
+                                        SetCommandListBakugan(mCommandList, rec->mBakuganId, rec->mAttribute,
+                                                              (s8) mShownPlayer);
                                         rec = mRecords[sel];
-                                        SetCommandListValues(mCommandList, rec->mAttribute, (u16) (rec->mUnk_04 + rec->mUnk_06), (BattleCellPair *) rec);
+                                        SetCommandListValues(mCommandList, rec->mAttribute,
+                                                             (u16) (rec->mUnk_04 + rec->mUnk_06),
+                                                             (BattleCellPair *) rec);
                                         break;
                                     }
                                 }
@@ -341,9 +342,12 @@ void BattleCommandPrompt::Update() {
                                     case 2:
                                     case 6: {
                                         BattleRecord *rec = mRecords[sel];
-                                        SetCommandListBakugan(mCommandList, rec->mBakuganId, rec->mAttribute, (s8) mShownPlayer);
+                                        SetCommandListBakugan(mCommandList, rec->mBakuganId, rec->mAttribute,
+                                                              (s8) mShownPlayer);
                                         rec = mRecords[sel];
-                                        SetCommandListValues(mCommandList, rec->mAttribute, (u16) (rec->mUnk_04 + rec->mUnk_06), (BattleCellPair *) rec);
+                                        SetCommandListValues(mCommandList, rec->mAttribute,
+                                                             (u16) (rec->mUnk_04 + rec->mUnk_06),
+                                                             (BattleCellPair *) rec);
                                         break;
                                     }
                                 }
@@ -356,7 +360,8 @@ void BattleCommandPrompt::Update() {
                         do {
                             u32 tx = TouchManager::Get().mX;
                             u32 ty = TouchManager::Get().mY;
-                            if (sEntryRects[i].x < tx && tx < sEntryRects[i].x + sEntryRects[i].w && sEntryRects[i].y < ty && ty < sEntryRects[i].y + sEntryRects[i].h) {
+                            if (sEntryRects[i].x < tx && tx < sEntryRects[i].x + sEntryRects[i].w &&
+                                sEntryRects[i].y < ty && ty < sEntryRects[i].y + sEntryRects[i].h) {
                                 if (TouchManager::Get().mReleased) {
                                     if (i <= mCount - 1) {
                                         if (mCursorPos != i) {
@@ -373,13 +378,18 @@ void BattleCommandPrompt::Update() {
                                             case 3:
                                             case 5:
                                             case 7:
-                                                SetCommandPageCard(mCommandPage, mCardIds[mCursorPos + mScroll], (s8) mShownPlayer);
+                                                SetCommandPageCard(mCommandPage, mCardIds[mCursorPos + mScroll],
+                                                                   (s8) mShownPlayer);
                                                 break;
                                             case 2:
                                             case 6: {
-                                                SetCommandListBakugan(mCommandList, mRecords[mCursorPos + mScroll]->mBakuganId, mRecords[mCursorPos + mScroll]->mAttribute, (s8) mShownPlayer);
+                                                SetCommandListBakugan(
+                                                    mCommandList, mRecords[mCursorPos + mScroll]->mBakuganId,
+                                                    mRecords[mCursorPos + mScroll]->mAttribute, (s8) mShownPlayer);
                                                 BattleRecord *rec = mRecords[mCursorPos + mScroll];
-                                                SetCommandListValues(mCommandList, rec->mAttribute, (u16) (rec->mUnk_04 + rec->mUnk_06), (BattleCellPair *) rec);
+                                                SetCommandListValues(mCommandList, rec->mAttribute,
+                                                                     (u16) (rec->mUnk_04 + rec->mUnk_06),
+                                                                     (BattleCellPair *) rec);
                                                 break;
                                             }
                                         }
@@ -492,8 +502,9 @@ void BattleCommandPrompt::Update() {
                     }
                     u8 i = 0;
                     do {
-                        screen.AddOam((void *)sCardOam, 1, (s16) (mSlideX + sEntryRects[i].x), sEntryRects[i].y, 0,
-                                             ((mCharOffset + (i + mScroll) * 0x1800) << 9) >> 16, (s8) (mScroll + (i + 10)), 0);
+                        screen.AddOam((void *) sCardOam, 1, (s16) (mSlideX + sEntryRects[i].x), sEntryRects[i].y, 0,
+                                      ((mCharOffset + (i + mScroll) * 0x1800) << 9) >> 16, (s8) (mScroll + (i + 10)),
+                                      0);
                         i++;
                     } while (i < n);
                     return;
@@ -507,20 +518,21 @@ void BattleCommandPrompt::Update() {
                     u8 i = 0;
                     do {
                         BattleRecord *rec = mRecords[i + mScroll];
-                        u8 q              = (u8) ((rec->mUnk_04 + rec->mUnk_06) / 10);
+                        u8 q = (u8) ((rec->mUnk_04 + rec->mUnk_06) / 10);
                         u8 digits[3];
                         digits[0] = q / 10;
                         digits[1] = q % 10;
                         digits[2] = 0;
-                        u8 j      = 0;
+                        u8 j = 0;
                         do {
                             mDigitCellAnim->DrawFrame(1, digits[j], (s16) (mSlideX + sEntryRects[i].x + 4 + j * 13),
-                                                   (s16) (sEntryRects[i].y + 0x36), 0);
+                                                      (s16) (sEntryRects[i].y + 0x36), 0);
                             j++;
                         } while (j < 3);
                         mBakuganSubCellAnims[i + mScroll]->Update();
-                        mBakuganSubCellAnims[i + mScroll]->DrawFrame(1, mRecords[i + mScroll]->mAttribute, (s16) (mSlideX + sEntryRects[i].x),
-                                                            sEntryRects[i].y, 0);
+                        mBakuganSubCellAnims[i + mScroll]->DrawFrame(1, mRecords[i + mScroll]->mAttribute,
+                                                                     (s16) (mSlideX + sEntryRects[i].x),
+                                                                     sEntryRects[i].y, 0);
                         i++;
                     } while (i < n);
                     return;
@@ -571,13 +583,13 @@ void BattleCommandPrompt::Load() {
     LoadAndQueueUpload(1, UPLOAD_KIND_OBJ_PLTT, 0x100, "battle_b_obj_state_ncl.bin", 0, 0, 0);
     mStateCellAnims[0] = new CellAnimation("battle_b_obj_state_nce.bin", 0, 1, 1);
     mStateCellAnims[0]->mCharBase = screen.GetCharBase(0x19000);
-    mStateCellAnims[0]->mPaletteBase   = 8;
+    mStateCellAnims[0]->mPaletteBase = 8;
     mStateCellAnims[1] = new CellAnimation("battle_b_obj_state_nce.bin", 1, 1, 1);
     mStateCellAnims[1]->mCharBase = screen.GetCharBase(0x19000);
-    mStateCellAnims[1]->mPaletteBase   = 8;
+    mStateCellAnims[1]->mPaletteBase = 8;
     mStateCellAnims[2] = new CellAnimation("battle_b_obj_state_nce.bin", 2, 1, 1);
     mStateCellAnims[2]->mCharBase = screen.GetCharBase(0x19000);
-    mStateCellAnims[2]->mPaletteBase   = 8;
+    mStateCellAnims[2]->mPaletteBase = 8;
     switch (mMode) {
         case 0:
         case 1:
@@ -595,7 +607,8 @@ void BattleCommandPrompt::Load() {
                 u32 size;
                 sprintf(name, "card_l_%03d.nce_ncg1D.bin", GetCardNumber(mCardIds[i]));
                 void *data = LoadFile(name, 0, 0, 0, &size, 0);
-                QueueUpload(1, UPLOAD_KIND_OBJ, mCharOffset + i * 0x1800, screen.DownsampleCharacters((u8 *) data), 0x1000, 1);
+                QueueUpload(1, UPLOAD_KIND_OBJ, mCharOffset + i * 0x1800, screen.DownsampleCharacters((u8 *) data),
+                            0x1000, 1);
                 sprintf(name, "card_l_%03d_ncl.bin", GetCardNumber(mCardIds[i]));
                 LoadAndQueueUpload(1, UPLOAD_KIND_OBJ_EXT_PLTT, 0x1400 + i * 0x200, name, 0, 0, 0);
                 i++;
@@ -603,7 +616,7 @@ void BattleCommandPrompt::Load() {
             ChangeDir("/Game/2D/union_b");
             mCursorAnim = new CellAnimation("union_b_obj_cursor_nce.bin", 0, 1, 1);
             mCursorAnim->mCharBase = screen.GetCharBase(0x1b800);
-            mCursorAnim->mPaletteBase   = 0xd;
+            mCursorAnim->mPaletteBase = 0xd;
             if (mDisabledBits[0]) {
                 GXS_SetVisibleWnd(4);
                 G2S_SetWndOBJInsidePlane(0x10, TRUE);
@@ -625,43 +638,43 @@ void BattleCommandPrompt::Load() {
             do {
                 mBakuganSubCellAnims[i] = new CellAnimation("bakugan_sub_nce.bin", 0, 1, 1);
                 mBakuganSubCellAnims[i]->mCharBase = screen.GetCharBase(0);
-                mBakuganSubCellAnims[i]->mPaletteBase   = 1;
+                mBakuganSubCellAnims[i]->mPaletteBase = 1;
                 i++;
             } while (i < mCount);
             ChangeDir("/Game/2D/union_b");
             mCursorAnim = new CellAnimation("union_b_obj_cursor_nce.bin", 1, 1, 1);
             mCursorAnim->mCharBase = screen.GetCharBase(0x1b800);
-            mCursorAnim->mPaletteBase   = 0xd;
+            mCursorAnim->mPaletteBase = 0xd;
             mDigitCellAnim = new CellAnimation("union_b_obj_gp_nce.bin", 2, 1, 1);
             mDigitCellAnim->mCharBase = screen.GetCharBase(0x1a000);
-            mDigitCellAnim->mPaletteBase   = 0xc;
+            mDigitCellAnim->mPaletteBase = 0xc;
             break;
         }
     }
     switch (mMode) {
-      case 5:
-      case 6:
-      case 7: {
-        ChangeDir("/Game/Character/Icon");
-        LoadAndQueueUpload(1, UPLOAD_KIND_OBJ, 0x14000, "icon_ch_base.nce_ncg1D.bin", 0, 0, 0);
-        LoadAndQueueUpload(1, UPLOAD_KIND_OBJ_PLTT, 0x120, "icon_ch_base_ncl.bin", 0, 0, 0);
-        u8 j = 0;
-        do {
-            mCharacterIconCellAnims[j] = new CellAnimation("icon_ch_base_nce.bin", 0, 1, 1);
-            mCharacterIconCellAnims[j]->mCharBase = screen.GetCharBase(0x14000);
-            mCharacterIconCellAnims[j]->mPaletteBase   = 9;
-            j++;
-        } while (j < 3);
-        mCharacterIconCellAnims[0]->SetAnimation(0);
-        mCharacterIconCellAnims[1]->SetAnimation(mPlayer + 7);
-        mCharacterIconCellAnims[2]->SetAnimation(0xb);
-        mCharacterIconCellAnims[2]->mFrameIndex = mPlayer;
-        ChangeDir("/");
-        mCharacterIcons = new CharacterIcons(0x16000, 0xb, 1);
-        BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[mPlayer];
-        mCharacterIcons->SetCharacter(0, (s8) player->mCharacterId, player->NameInfo(), 0);
-        mCharacterIcons->SetDrawArgs(0, 0x88, 5, 0);
-    }
+        case 5:
+        case 6:
+        case 7: {
+            ChangeDir("/Game/Character/Icon");
+            LoadAndQueueUpload(1, UPLOAD_KIND_OBJ, 0x14000, "icon_ch_base.nce_ncg1D.bin", 0, 0, 0);
+            LoadAndQueueUpload(1, UPLOAD_KIND_OBJ_PLTT, 0x120, "icon_ch_base_ncl.bin", 0, 0, 0);
+            u8 j = 0;
+            do {
+                mCharacterIconCellAnims[j] = new CellAnimation("icon_ch_base_nce.bin", 0, 1, 1);
+                mCharacterIconCellAnims[j]->mCharBase = screen.GetCharBase(0x14000);
+                mCharacterIconCellAnims[j]->mPaletteBase = 9;
+                j++;
+            } while (j < 3);
+            mCharacterIconCellAnims[0]->SetAnimation(0);
+            mCharacterIconCellAnims[1]->SetAnimation(mPlayer + 7);
+            mCharacterIconCellAnims[2]->SetAnimation(0xb);
+            mCharacterIconCellAnims[2]->mFrameIndex = mPlayer;
+            ChangeDir("/");
+            mCharacterIcons = new CharacterIcons(0x16000, 0xb, 1);
+            BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[mPlayer];
+            mCharacterIcons->SetCharacter(0, (s8) player->mCharacterId, player->NameInfo(), 0);
+            mCharacterIcons->SetDrawArgs(0, 0x88, 5, 0);
+        }
     }
     ChangeDir("/");
 }
@@ -684,7 +697,7 @@ void BattleCommandPrompt::CollectCards(const BattlePromptSlot *slot) {
             case 0:
                 if (slot->mKind == 0) {
                     mCardIds[mCount] = slot->mId;
-                    add              = 1;
+                    add = 1;
                 }
                 break;
             case 2:
@@ -697,7 +710,7 @@ void BattleCommandPrompt::CollectCards(const BattlePromptSlot *slot) {
                 break;
             case 1:
                 mCardIds[mCount] = slot->mId;
-                add              = 1;
+                add = 1;
                 break;
         }
         if (add) {
@@ -718,7 +731,7 @@ void BattleCommandPrompt::CollectRecords() {
     mCount = 0;
     do {
         rec = &gGameData.mBattlePlayers->mPlayers[mPlayer]->mRecords[i];
-        ok  = 1;
+        ok = 1;
         if (mCollectMode == 0) {
             if (rec->mStatus != 0) {
                 ok = 0;
@@ -737,7 +750,8 @@ void BattleCommandPrompt::CollectRecords() {
         }
         i++;
     } while (i < gGameData.mSlotsPerPlayer);
-    SetCommandListBakugan(mCommandList, mRecords[mCursorPos + mScroll]->mBakuganId, mRecords[mCursorPos + mScroll]->mAttribute, (s8) mShownPlayer);
+    SetCommandListBakugan(mCommandList, mRecords[mCursorPos + mScroll]->mBakuganId,
+                          mRecords[mCursorPos + mScroll]->mAttribute, (s8) mShownPlayer);
     BattleRecord *r = mRecords[mCursorPos + mScroll];
     SetCommandListValues(mCommandList, r->mAttribute, (u16) (r->mUnk_04 + r->mUnk_06), (BattleCellPair *) r);
 }

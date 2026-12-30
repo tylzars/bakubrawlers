@@ -65,7 +65,7 @@ void ArenaWindowScene::Update() {
                 WirelessManager::Get();
                 if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
                     mState = 5;
-                    done    = TRUE;
+                    done = TRUE;
                 }
             }
             if (!done) {
@@ -81,7 +81,7 @@ void ArenaWindowScene::Update() {
             if (!done) {
                 if (gGameData.mUnk_88_0 != 0 && gGameData.mUnk_87 != 0) {
                     mState = 0xa;
-                    done    = TRUE;
+                    done = TRUE;
                 }
             }
             if (!done) {
@@ -159,7 +159,7 @@ void ArenaWindowScene::Update() {
                 return;
             }
             gGameData.mWireless = 0;
-            mWindow->mEnabled       = 1;
+            mWindow->mEnabled = 1;
             mState++;
             break;
         case 7:
@@ -198,7 +198,7 @@ void ArenaWindowScene::Update() {
             }
             LoadWindowGraphics();
             new SaveWindow(1, 1, 0, 0x2000, 0, 0, 0, 0, 0);
-            mContext->mRequest     = 0;
+            mContext->mRequest = 0;
             gGameData.mUnk_87 = 0;
             gGameData.mSaveDirty = 0;
             mState++;
@@ -289,7 +289,7 @@ void ArenaWindowScene::SetupWindow() {
     mWindow = new SelectWindow(2, sArenaWindowTwoItems, -1);
     mWindow->SetCells(2, sArenaWindowTwoItemCells);
     mWindow->mCursor->mSelection = -1;
-    mWindow->mEnabled            = 0;
+    mWindow->mEnabled = 0;
     mWindow->mCursor->mSelection = 0;
 }
 
@@ -318,9 +318,9 @@ void ArenaWindowScene::LoadMessages() {
     SpriteManager::Get().Screen(1).SetObjVramMode(3);
     if (mMessages == NULL) {
         ChangeDir("/");
-        mMessages       = (MessageFile *) LoadFile("font/mes_BattleArenaMenu.mes", 0, 0, 0, 0, 0);
+        mMessages = (MessageFile *) LoadFile("font/mes_BattleArenaMenu.mes", 0, 0, 0, 0, 0);
         mTextBufferSize = TextManager::Get().BufferSize(0x18, 4);
-        mTextBuffer     = OS_Alloc(mTextBufferSize);
+        mTextBuffer = OS_Alloc(mTextBufferSize);
         MI_CpuClear16(mTextBuffer, mTextBufferSize);
         mGlyphCount = TextManager::Get().GlyphCount(0x18);
         mGlyphBuffer = OS_Alloc(mGlyphCount * 12);
@@ -334,8 +334,8 @@ void ArenaWindowScene::PrintMessage() {
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width             = 0;
-    height            = 0;
+    width = 0;
+    height = 0;
     MessageFile *file = mMessages;
     text.Print(file->GetText(11), file->GetLength(11), mTextBuffer, 0x18, 4, &height, &width, 0, 0, 2, 0x11, 0xe, 0, 0,
                1, 1, 1);
@@ -345,7 +345,6 @@ void ArenaWindowScene::PrintMessage() {
 void ArenaWindowScene::DrawMessage() {
     SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, (u8) mGlyphCount, 0x20, 0x28, 0, 0, 0xf, 0);
 }
-
 
 void ArenaWindowScene::ClearTextBuffer() {
     if (mTextBuffer != NULL) {

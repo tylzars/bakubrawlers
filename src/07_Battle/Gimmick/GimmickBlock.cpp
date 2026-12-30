@@ -4,9 +4,8 @@
 
 static ModelResource *sResource;
 
-GimmickBlock::GimmickBlock(u8 a)
-    : Gimmick(a, 0) {
-    mState  = 0;
+GimmickBlock::GimmickBlock(u8 a) : Gimmick(a, 0) {
+    mState = 0;
     mType = GIMMICK_TYPE_BLOCK;
 }
 
@@ -55,21 +54,21 @@ void GimmickBlock::Finish() {
 
 void GimmickBlock::Update() {
     switch (mState) {
-    case 0:
-        LoadCollision(0x5a, COLLISION_GROUP_GIMMICK_HIT_BY_SP5);
-        mState++;
-        break;
-    case 1:
-        if (!mModel) {
-            return;
-        }
-        if ((int)gGameData.mGimmicks->mState < 2) {
-            return;
-        }
-        DrawInstance();
-        break;
-    case 2:
-        mFinished = 1;
-        break;
+        case 0:
+            LoadCollision(0x5a, COLLISION_GROUP_GIMMICK_HIT_BY_SP5);
+            mState++;
+            break;
+        case 1:
+            if (!mModel) {
+                return;
+            }
+            if ((int) gGameData.mGimmicks->mState < 2) {
+                return;
+            }
+            DrawInstance();
+            break;
+        case 2:
+            mFinished = 1;
+            break;
     }
 }

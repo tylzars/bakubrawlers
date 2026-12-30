@@ -3,7 +3,6 @@
 #include "Video/MobiclipCodeTable.hpp"
 #include "Video/MobiclipPlayer.hpp"
 
-extern "C" void func_0203b64c(Reader *r);
 extern "C" void *MobiclipAlloc(u32 size);
 extern "C" void MobiclipFree(void *p);
 extern "C" u32 GetDecodeFunc();

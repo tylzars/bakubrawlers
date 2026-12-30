@@ -45,8 +45,7 @@ static const WindowCellRecord sResultWindowCells[7] = {
 extern "C" void DC_FlushRange(void *buffer, u32 size);
 void InitDisplay();
 
-UnkStruct_02071d24::UnkStruct_02071d24(u32 unk1) :
-    SceneBase(2, 0) {
+UnkStruct_02071d24::UnkStruct_02071d24(u32 unk1) : SceneBase(2, 0) {
     mBakuganNameMessages = NULL;
     mResultMessages = NULL;
     mMessageWindow = NULL;
@@ -159,8 +158,8 @@ void UnkStruct_02071d24::Update() {
                             mWindow->mButtons[5].mEnabled = 0;
                             mWindow->mButtons[6].mEnabled = 0;
                             items[6].mFlags = WINDOW_ITEM_CURSOR_SKIP;
-                            items[6].mY     = 0xc0;
-                            items[4].mY     = 0x90;
+                            items[6].mY = 0xc0;
+                            items[4].mY = 0x90;
                             mWindow->Update(1);
                             mWindow->Reset(-1);
                             mWindowResult = 0;
@@ -252,8 +251,8 @@ void InitDisplay() {
     G2S_BlendNone();
 }
 
-// Also creates the BattleCommandList for the current entry (:286) and passes it the entry's save value (RefreshCommandListValues)
-// when it has a record.
+// Also creates the BattleCommandList for the current entry (:286) and passes it the entry's save value
+// (RefreshCommandListValues) when it has a record.
 void UnkStruct_02071d24::LoadGraphics() {
     ChangeDir("/Game/Battle/Bg/");
     LoadAndQueueUpload(1, UPLOAD_KIND_BG0_SCR, 0, "result_b_bg_01_nsc.bin", 0, 0, 0);
@@ -276,12 +275,12 @@ void UnkStruct_02071d24::LoadGraphics() {
     screen2.LoadExtPalette("bakugan_sub_ncl.bin", 0, 0);
     screen2.LoadCharacters("result_b_obj_01.nce_ncg1D.bin", 0x4000, 0);
     screen2.LoadPalette("result_b_obj_01_ncl.bin", 0, 0);
-    mBakuganSubCellAnim           = new CellAnimation("bakugan_sub_nce.bin", 0, 1, 1);
+    mBakuganSubCellAnim = new CellAnimation("bakugan_sub_nce.bin", 0, 1, 1);
     mBakuganSubCellAnim->mCharBase = screen2.GetCharBase(0x9000);
-    mBakuganSubCellAnim->mPaletteBase   = 0;
+    mBakuganSubCellAnim->mPaletteBase = 0;
     mBakuganSubCellAnim->SetMode(CELL_ANIM_MODE_STOP);
     mBakuganSubCellAnim->mFrameIndex = mAttributes[mBakuganIndex];
-    mWindow          = new SelectWindow(7, sResultWindowItems, 0);
+    mWindow = new SelectWindow(7, sResultWindowItems, 0);
     mWindow->SetCells(7, sResultWindowCells);
     mWindow->Update(1);
     mCommandList = new BattleCommandList(mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex], -1, 0);
@@ -306,7 +305,7 @@ void UnkStruct_02071d24::func_02072b60() {
         i++;
     } while (i < mUnk_64[mBakuganIndex]);
     int current = GetBakuganEntryIndex(gSaveData, 0, mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex]);
-    u16 base    = func_020231f4(gSaveData, 0, mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex]);
+    u16 base = func_020231f4(gSaveData, 0, mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex]);
     if (base + total > 0x3de) {
         total = 0x3de - base;
     }
@@ -336,8 +335,8 @@ void UnkStruct_02071d24::func_02072c40() {
     mWindow->mButtons[5].mEnabled = 1;
     mWindow->mButtons[6].mEnabled = 1;
     items[6].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
-    items[4].mY     = 0xc0;
-    items[6].mY     = 0x98;
+    items[4].mY = 0xc0;
+    items[6].mY = 0x98;
     mWindow->Update(1);
     mWindow->Reset(-1);
     mWindow->mCursor->mSelection = 6;
@@ -405,7 +404,8 @@ void UnkStruct_02071d24::UpdateWindow() {
     }
     if (mWindow != NULL) {
         BOOL enabled = TRUE;
-        if ((func_02072d84() && (InputManager::Get().IsDown(KEY_UP) | InputManager::Get().IsDown(KEY_DOWN))) || mTimer != 0) {
+        if ((func_02072d84() && (InputManager::Get().IsDown(KEY_UP) | InputManager::Get().IsDown(KEY_DOWN))) ||
+            mTimer != 0) {
             enabled = FALSE;
         }
         if (mUnk_52 != 0) {
@@ -416,8 +416,8 @@ void UnkStruct_02071d24::UpdateWindow() {
         }
         if (enabled) {
             s8 previous = mWindow->mCursor->mSelection;
-            u8 result   = mWindow->Update(1);
-            s8 current  = mWindow->mCursor->mSelection;
+            u8 result = mWindow->Update(1);
+            s8 current = mWindow->mCursor->mSelection;
             if (current < 5 && previous != current) {
                 mMessageWindow->StartMessage((s16) (current + 0x10), 0, 1);
             }
@@ -493,7 +493,7 @@ void UnkStruct_02071d24::RefreshItems() {
         if (selectItems[index].mFlags == WINDOW_ITEM_NO_SLIDE_OUT) {
             mMessageWindow->StartMessage((s16) (index + 0x10), 0, 1);
             mWindow->mCursor->mSelection = index;
-            mWindow->mSavedSelection            = index;
+            mWindow->mSavedSelection = index;
             mWindow->mCellAnims[index]->SetAnimation(sResultWindowCells[index].mAnimIndices[2]);
             return;
         }
@@ -597,8 +597,8 @@ void UnkStruct_02071d24::LoadMessages() {
 
 static inline void PrintResultText(TextManager &text, MessageFile *file, u32 index, void *buffer, s16 w, s16 h,
                                    u16 *pixelWidth) {
-    text.Print(file->GetText(index), file->GetLength(index), buffer, 0x18, 0xc, &w, &h, pixelWidth, 0, 2, 0x21, 0, 0, 0, 0, 1,
-               1);
+    text.Print(file->GetText(index), file->GetLength(index), buffer, 0x18, 0xc, &w, &h, pixelWidth, 0, 2, 0x21, 0, 0, 0,
+               0, 1, 1);
 }
 
 void UnkStruct_02071d24::PrintText() {
@@ -616,29 +616,31 @@ void UnkStruct_02071d24::PrintText() {
     if (mTextKind == 1) {
         TextManager &text = TextManager::Get();
         height1 = 0;
-        width1  = 0;
+        width1 = 0;
         MessageFile *file = mResultMessages;
-        text.Print(file->GetText(1), file->GetLength(1), mTextBuffer, 0x18, 0xc, &width1, &height1, NULL, 0, 2, 0x21, 0x10, 0,
-                   0, 1, 1, 1);
+        text.Print(file->GetText(1), file->GetLength(1), mTextBuffer, 0x18, 0xc, &width1, &height1, NULL, 0, 2, 0x21,
+                   0x10, 0, 0, 1, 1, 1);
     } else if (mTextKind == 2) {
         TextManager &text = TextManager::Get();
         height2 = 0;
-        width2  = 0;
+        width2 = 0;
         MessageFile *file = mResultMessages;
-        text.Print(file->GetText(0), file->GetLength(0), mTextBuffer, 0x18, 0xc, &width2, &height2, NULL, 0, 2, 0x21, 0x10, 0,
-                   0, 1, 1, 1);
+        text.Print(file->GetText(0), file->GetLength(0), mTextBuffer, 0x18, 0xc, &width2, &height2, NULL, 0, 2, 0x21,
+                   0x10, 0, 0, 1, 1, 1);
     } else {
         TextManager::Get().mUse4bppFont = 1;
         curW = 0;
         curH = 0;
-        PrintResultText(TextManager::Get(), mBakuganNameMessages, mBakuganIds[mBakuganIndex], mTextBuffer, curW, curH, NULL);
+        PrintResultText(TextManager::Get(), mBakuganNameMessages, mBakuganIds[mBakuganIndex], mTextBuffer, curW, curH,
+                        NULL);
         curH += 0x48;
         PrintResultText(TextManager::Get(), mResultMessages, 5, mTextBuffer, curW, curH, &pixelWidth);
         curW += pixelWidth;
         u8 count = mSaveEntries[mBakuganIndex]->mUnk_00_0;
         if (count < 9) {
             curW += 7;
-            TextManager::Get().PrintNumber(count + 1, 1, 0, mTextBuffer, 0x18, 0xc, &curW, &curH, 0, 2, 0x21, 0, 0, 1, 1);
+            TextManager::Get().PrintNumber(count + 1, 1, 0, mTextBuffer, 0x18, 0xc, &curW, &curH, 0, 2, 0x21, 0, 0, 1,
+                                           1);
         } else {
             PrintResultText(TextManager::Get(), mResultMessages, 6, mTextBuffer, curW, curH, NULL);
         }

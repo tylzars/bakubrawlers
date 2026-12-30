@@ -1,5 +1,4 @@
 
-void LoadActivisionLogo();
 #include "Scene/UnkScene_ov000.hpp"
 #include "System/SaveManager.hpp"
 #include "Game/GameData.hpp"
@@ -11,8 +10,7 @@ void LoadActivisionLogo();
 #include <nitro/gx.h>
 #include "System/FileSystem.hpp"
 
-UnkScene_02226e4c::UnkScene_02226e4c() :
-    SceneBase(1000, 0) {
+UnkScene_02226e4c::UnkScene_02226e4c() : SceneBase(1000, 0) {
     mObj0c = NULL;
     mObj10 = NULL;
     mState = 0;

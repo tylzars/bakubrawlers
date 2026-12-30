@@ -42,11 +42,21 @@ const WindowCellRecord sMyroomCharaCockpitCells[1] = {
 
 const CharaTextPos sMyroomCharaTextPos[5][7] = {
     {{0x6a, 0x37, 0x00}, {0xdc, 0x5b, 0x00}, {0xc4, 0x6d, 0x00}, {0xc4, 0x7f, 0x00}, {0xb8, 0x91, 0x00}},
-    {{0x3e, 0x37, 0x00}, {0xdc, 0x49, 0x00}, {0xdc, 0x5b, 0x00}, {0xca, 0x6d, 0x00},
-     {0xd0, 0x7f, 0x00}, {0xd0, 0x91, 0x00}, {0xd0, 0xa3, 0x00}},
+    {{0x3e, 0x37, 0x00},
+     {0xdc, 0x49, 0x00},
+     {0xdc, 0x5b, 0x00},
+     {0xca, 0x6d, 0x00},
+     {0xd0, 0x7f, 0x00},
+     {0xd0, 0x91, 0x00},
+     {0xd0, 0xa3, 0x00}},
     {{0xd0, 0x7f, 0x00}, {0xd0, 0x91, 0x00}, {0xd0, 0xa3, 0x00}},
-    {{0x12, 0x37, 0xd0}, {0x12, 0x49, 0xd0}, {0x12, 0x5b, 0xd0}, {0x12, 0x6d, 0xd0},
-     {0x12, 0x7f, 0xd0}, {0x12, 0x91, 0xd0}, {0x12, 0xa3, 0xd0}},
+    {{0x12, 0x37, 0xd0},
+     {0x12, 0x49, 0xd0},
+     {0x12, 0x5b, 0xd0},
+     {0x12, 0x6d, 0xd0},
+     {0x12, 0x7f, 0xd0},
+     {0x12, 0x91, 0xd0},
+     {0x12, 0xa3, 0xd0}},
 };
 
 const WindowCellRecord sMyroomCharaPageCells[2] = {
@@ -68,30 +78,29 @@ const WindowItemRecord sMyroomCharaWindowItems[22] = {
 // Included after the tables: where TextManager::Get() is first parsed decides the order of the file's data.
 #include "Text/TextManager.hpp"
 
-MyroomCharaScene::MyroomCharaScene() :
-    SceneBase(2, 0) {
-    mState      = 0;
-    mTab        = 0;
-    mShownTab     = 0;
-    mResult     = 0;
-    mPage       = 0;
-    mListCount  = 0;
-    mMessageWindow    = NULL;
+MyroomCharaScene::MyroomCharaScene() : SceneBase(2, 0) {
+    mState = 0;
+    mTab = 0;
+    mShownTab = 0;
+    mResult = 0;
+    mPage = 0;
+    mListCount = 0;
+    mMessageWindow = NULL;
     for (u8 i = 0; i < 2; i++) {
-        mCellAnims[i]   = NULL;
-        mCellsVisible[i]  = 0;
+        mCellAnims[i] = NULL;
+        mCellsVisible[i] = 0;
     }
     mCell = NULL;
     mCellVisible = 0;
     for (u8 i = 0; i < 7; i++) {
         mTextBuffers[i] = NULL;
-        mLinesVisible[i]      = 0;
+        mLinesVisible[i] = 0;
     }
-    mStoryCharaNameMessages       = NULL;
-    mMessages    = NULL;
+    mStoryCharaNameMessages = NULL;
+    mMessages = NULL;
     mGlyphBuffer = NULL;
     mTextBufferSize = 0;
-    mGlyphCount  = 0;
+    mGlyphCount = 0;
 }
 
 MyroomCharaScene::~MyroomCharaScene() {
@@ -132,15 +141,15 @@ void MyroomCharaScene::Update() {
             MI_CpuClearFast((void *) 0x6200000, 0x20000);
             InitDisplay();
             LoadSubGraphics();
-            mStatus                  = new MyroomStatusScene(0x15);
-            mContext->mRequest        = 0;
+            mStatus = new MyroomStatusScene(0x15);
+            mContext->mRequest = 0;
             mWindow->mCursor->mSelection = 0;
             mWindow->mCellAnims[0]->SetAnimation(2);
-            mTab    = 0;
+            mTab = 0;
             mShownTab = 0;
             RefreshPageButtons();
             mWindow->mEnabled = 0;
-            mState            = 1;
+            mState = 1;
             return;
         case 1:
             SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
@@ -155,7 +164,7 @@ void MyroomCharaScene::Update() {
             }
             break;
         case 3: {
-            s8 id  = mWindow->GetSelectedId();
+            s8 id = mWindow->GetSelectedId();
             u8 tab = id;
             if (tab < 4 && tab != mTab) {
                 mTab = tab;
@@ -200,14 +209,14 @@ void MyroomCharaScene::Update() {
                     LoadText();
                     PrintLines();
                     SpriteManager::Get().sFade[0] = FADE_MODE_TO_ZERO;
-                    mState                     = 7;
-                    mShownTab                    = mTab;
+                    mState = 7;
+                    mShownTab = mTab;
                 }
             } else {
                 if (mTab == 0) {
                     FreeCells();
                     FreeText();
-                    mStatus           = new MyroomStatusScene(0x15);
+                    mStatus = new MyroomStatusScene(0x15);
                     mContext->mRequest = 0;
                     RefreshPageButtons();
                 } else {
@@ -251,7 +260,7 @@ void MyroomCharaScene::Update() {
         case 15:
         case 16:
             mWindow->mEnabled = 1;
-            mState            = 3;
+            mState = 3;
             break;
         case 17:
             if (mWindow->mState == 4) {
@@ -349,9 +358,9 @@ void MyroomCharaScene::LoadSubGraphics() {
     sub.LoadPalette("union_b_obj_cockpit_ncl.bin", 0x80, 0);
     mWindow->SetCells(1, sMyroomCharaCockpitCells);
     ChangeDir("/Game/Myroom/");
-    mCell            = new CellAnimation("myroom_status_b_obj_00_nce.bin", 0, 1, 1);
+    mCell = new CellAnimation("myroom_status_b_obj_00_nce.bin", 0, 1, 1);
     mCell->mCharBase = sub.GetCharBase(0);
-    mCell->mPaletteBase   = 0;
+    mCell->mPaletteBase = 0;
     mCell->SetAnimation(0);
     mCellVisible = 1;
     ChangeDir("/");
@@ -377,14 +386,14 @@ void MyroomCharaScene::LoadMainGraphics() {
     main.LoadPalette("myroom_status_u_obj_01_ncl.bin", 0x80, 0);
     u8 i;
     for (i = 0; i == 0; i++) {
-        mCellAnims[i]            = new CellAnimation("myroom_status_u_obj_00_nce.bin", 0, 1, 1);
+        mCellAnims[i] = new CellAnimation("myroom_status_u_obj_00_nce.bin", 0, 1, 1);
         mCellAnims[i]->mCharBase = main.GetCharBase(0);
-        mCellAnims[i]->mPaletteBase   = 0;
+        mCellAnims[i]->mPaletteBase = 0;
     }
     do {
-        mCellAnims[i]            = new CellAnimation("myroom_status_u_obj_01_nce.bin", 0, 1, 1);
+        mCellAnims[i] = new CellAnimation("myroom_status_u_obj_01_nce.bin", 0, 1, 1);
         mCellAnims[i]->mCharBase = main.GetCharBase(0x9000);
-        mCellAnims[i]->mPaletteBase   = 4;
+        mCellAnims[i]->mPaletteBase = 4;
         i++;
     } while (i < 2);
     ChangeDir("/");
@@ -449,14 +458,14 @@ u8 MyroomCharaScene::func_ov008_02224a4c() {
 
 void MyroomCharaScene::LoadText() {
     ChangeDir("/font/");
-    mStoryCharaNameMessages    = (MessageFile *) LoadFile("mes_StoryCharaName.mes", 0, 0, 0, 0, 0);
+    mStoryCharaNameMessages = (MessageFile *) LoadFile("mes_StoryCharaName.mes", 0, 0, 0, 0, 0);
     mMessages = (MessageFile *) LoadFile("mes_myroom_status.mes", 0, 0, 0, 0, 0);
     mTextBufferSize = TextManager::Get().BufferSize(0x20, 2);
     for (u8 i = 0; i < 7; i++) {
         mTextBuffers[i] = OS_Alloc(mTextBufferSize);
         MI_CpuClear16(mTextBuffers[i], mTextBufferSize);
     }
-    mGlyphCount  = TextManager::Get().GlyphCount(0x20, 2, 0x21);
+    mGlyphCount = TextManager::Get().GlyphCount(0x20, 2, 0x21);
     mGlyphBuffer = OS_Alloc(mGlyphCount * 0xc);
     TextManager::Get().Init(mGlyphBuffer, 0, 0, 0x20, 2, 0x21);
     TextManager::Get().SetColor(0, 0, 0xf);
@@ -477,7 +486,7 @@ void MyroomCharaScene::PrintValue(u32 line, u32 value, u8 digits, s16 x, s16 suf
     BOOL special = FALSE;
     s16 unused;
     s16 type = suffix;
-    unused       = 0;
+    unused = 0;
     switch (mTab) {
         case 1:
             if (gSaveData[0].mUnk_48 + gSaveData[0].mUnk_4a == 0) {
@@ -495,17 +504,18 @@ void MyroomCharaScene::PrintValue(u32 line, u32 value, u8 digits, s16 x, s16 suf
         TextManager &text = TextManager::Get();
         s16 width;
         s16 height;
-        height            = 0;
-        width             = pos;
+        height = 0;
+        width = pos;
         MessageFile *file = mMessages;
-        text.Print(file->GetText(7), file->GetLength(7), mTextBuffers[line], 0x20, 2, &width, &height, 0, 0, 2, 0x21, 0, 0, 0, 0,
-                   1, 1);
+        text.Print(file->GetText(7), file->GetLength(7), mTextBuffers[line], 0x20, 2, &width, &height, 0, 0, 2, 0x21, 0,
+                   0, 0, 0, 1, 1);
         pos += 6;
         if (type != 4 && type != 5) {
             pos += 6;
         }
     } else {
-        TextManager::Get().PrintNumber(value, digits, 0, mTextBuffers[line], 0x20, 2, &pos, &unused, 0, 2, 0x21, 0, 0, 1, 1);
+        TextManager::Get().PrintNumber(value, digits, 0, mTextBuffers[line], 0x20, 2, &pos, &unused, 0, 2, 0x21, 0, 0,
+                                       1, 1);
         if (type != 4 && type != 5) {
             pos += 6;
         }
@@ -516,17 +526,17 @@ void MyroomCharaScene::PrintValue(u32 line, u32 value, u8 digits, s16 x, s16 suf
     TextManager &text2 = TextManager::Get();
     s16 width2;
     s16 height2;
-    height2            = 0;
-    width2             = pos;
+    height2 = 0;
+    width2 = pos;
     MessageFile *file2 = mMessages;
-    u16 index          = type;
-    text2.Print(file2->GetText(index), file2->GetLength(index), mTextBuffers[line], 0x20, 2, &width2, &height2, 0, 0, 2, 0x21, 0,
-                0, 0, 0, 1, 1);
+    u16 index = type;
+    text2.Print(file2->GetText(index), file2->GetLength(index), mTextBuffers[line], 0x20, 2, &width2, &height2, 0, 0, 2,
+                0x21, 0, 0, 0, 0, 1, 1);
 }
 
 void MyroomCharaScene::PrintLine(u32 line, u32 kind) {
     s32 value;
-    s16 x     = 0;
+    s16 x = 0;
     s32 ratio = 0;
     switch (kind) {
         case 0: {
@@ -587,22 +597,23 @@ void MyroomCharaScene::PrintLine(u32 line, u32 kind) {
             break;
         case 10: {
             TextManager::Get().mUse4bppFont = 1;
-            TextManager &text          = TextManager::Get();
+            TextManager &text = TextManager::Get();
             s16 width;
             s16 height;
-            height    = 0;
-            width     = 0;
-            u8 index  = mList[mPage * 7 + line];
+            height = 0;
+            width = 0;
+            u8 index = mList[mPage * 7 + line];
             MessageFile *file = mStoryCharaNameMessages;
-            text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[line], 0x20, 2, &width, &height, 0, 0, 2, 0x21, 0, 0,
-                       0, 0, 1, 1);
+            text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[line], 0x20, 2, &width, &height, 0, 0,
+                       2, 0x21, 0, 0, 0, 0, 1, 1);
             TextManager::Get().mUse4bppFont = 0;
             PrintValue(line, data_020d444e[mList[mPage * 7 + line]], 3,
-                                (s16) (sMyroomCharaTextPos[3][line].mRight - sMyroomCharaTextPos[3][line].mX), 6);
+                       (s16) (sMyroomCharaTextPos[3][line].mRight - sMyroomCharaTextPos[3][line].mX), 6);
             break;
         }
     }
-    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, sMyroomCharaLineVramOffsets[line], mTextBuffers[line], mTextBufferSize, 0);
+    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, sMyroomCharaLineVramOffsets[line],
+                mTextBuffers[line], mTextBufferSize, 0);
     mLinesVisible[line] = 1;
 }
 
@@ -610,8 +621,8 @@ void MyroomCharaScene::DrawText() {
     for (u8 i = 0; i < 7; i++) {
         if (mLinesVisible[i] != 0) {
             SpriteManager::Get().Screen(0).AddOam(mGlyphBuffer, mGlyphCount, sMyroomCharaTextPos[mShownTab][i].mX,
-                                                         sMyroomCharaTextPos[mShownTab][i].mY, 0,
-                                                         (u16) (sMyroomCharaLineVramOffsets[i] >> 7), 0xf, 0);
+                                                  sMyroomCharaTextPos[mShownTab][i].mY, 0,
+                                                  (u16) (sMyroomCharaLineVramOffsets[i] >> 7), 0xf, 0);
         }
     }
 }
@@ -683,24 +694,24 @@ void MyroomCharaScene::BuildList() {
     mListCount = 0;
     for (i = 0; i < 0x11; i++) {
         if (i != 5 && gSaveData[0].mUnk_5e[i] != 0) {
-            ids[mListCount]    = i;
+            ids[mListCount] = i;
             values[mListCount] = gSaveData[0].mUnk_5e[i];
             mListCount++;
         }
     }
-    j    = 0;
+    j = 0;
     best = 0;
     do {
-        k   = 0;
+        k = 0;
         max = -1;
         do {
             if (values[k] > max) {
-                max  = values[k];
+                max = values[k];
                 best = k;
             }
             k++;
         } while (k < mListCount);
-        mList[j]     = ids[best];
+        mList[j] = ids[best];
         values[best] = -1;
         j++;
     } while (j < mListCount);
@@ -715,34 +726,34 @@ void MyroomCharaScene::RefreshPageButtons() {
             mWindow->mCellAnims[5]->SetAnimation(5);
             mWindow->mButtons[4].mEnabled = 0;
             mWindow->mButtons[5].mEnabled = 0;
-            items[4].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
-            items[5].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+            items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;
+            items[5].mFlags = WINDOW_ITEM_CURSOR_SKIP;
             return;
         }
         if (mPage != 0) {
             mWindow->mCellAnims[4]->SetAnimation(0);
             mWindow->mButtons[4].mEnabled = 1;
-            items[4].mFlags               = 0x208;
+            items[4].mFlags = 0x208;
         } else {
             mWindow->mCellAnims[4]->SetAnimation(2);
             mWindow->mButtons[4].mEnabled = 0;
-            items[4].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+            items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         }
         if (mPage < mPageCount - 1) {
             mWindow->mCellAnims[5]->SetAnimation(3);
             mWindow->mButtons[5].mEnabled = 1;
-            items[5].mFlags               = 0x408;
+            items[5].mFlags = 0x408;
         } else {
             mWindow->mCellAnims[5]->SetAnimation(5);
             mWindow->mButtons[5].mEnabled = 0;
-            items[5].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+            items[5].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         }
     } else {
         mWindow->mCellAnims[4]->SetAnimation(2);
         mWindow->mCellAnims[5]->SetAnimation(5);
         mWindow->mButtons[4].mEnabled = 0;
         mWindow->mButtons[5].mEnabled = 0;
-        items[4].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
-        items[5].mFlags               = WINDOW_ITEM_CURSOR_SKIP;
+        items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;
+        items[5].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     }
 }

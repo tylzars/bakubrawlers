@@ -70,7 +70,6 @@ void OS_SetIrqFunction(u32 mask, void (*func)(void));
 void OS_EnableIrqMask(u32 mask);
 int func_0200d354(void *a, void *b);
 u32 FS_LoadRomTables(void *mem, u32 size);
-u64 _ll_udiv(u64 a, u64 b);
 int IsCardPulledOut(void);
 void TerminateAfterCardPullout(void);
 int func_0200d1e0(u32 a, u32 b);
@@ -96,7 +95,6 @@ void SetFrameInterval(u8 frames);
 // WirelessManager::mState is non-zero, after Run waits for it to reach 0; when it is 0, only if no save is running
 // (SaveManager::mBusy == 0), otherwise the count restarts.
 #define RESET_KEYS 0x30c
-
 
 const char *GameSystem::GetLanguageSuffix() {
     return gLanguageSuffixes[gGameData.mLanguage];

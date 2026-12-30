@@ -12,8 +12,7 @@ void LoadActivisionLogo();
 #include "System/FileSystem.hpp"
 #include "System/SaveManager.hpp"
 
-LogoScene::LogoScene() :
-    SceneBase(2, 0) {
+LogoScene::LogoScene() : SceneBase(2, 0) {
     mState = 0;
 }
 
@@ -145,7 +144,6 @@ void LogoScene::InitDisplay() {
 }
 
 // Singleton at data_020c17a8 (guard data_020c17d8); the destructor is func_02020a44.
-
 
 BOOL LogoScene::WaitFrames(u32 maxFrames, u32 minFrames) {
     BOOL done = FALSE;

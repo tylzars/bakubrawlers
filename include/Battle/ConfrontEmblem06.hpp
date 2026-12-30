@@ -5,7 +5,8 @@
 
 #include "Graphics/CellAnimation.hpp"
 
-// Floating emblem sprite of the confrontation screen 06 (vs_emblem_NN plus vs_b_obj_06_burst). 0x28 bytes, vtable 0228642c.
+// Floating emblem sprite of the confrontation screen 06 (vs_emblem_NN plus vs_b_obj_06_burst). 0x28 bytes, vtable
+// 0228642c.
 class ConfrontEmblem06 {
 public:
     /* 04 */ u8 mState;

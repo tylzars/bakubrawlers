@@ -38,11 +38,51 @@ static const u8 sTournamentMenuSubTextIndices[3] = {9, 10, 8};
 static const u8 data_ov002_02220a0c[3] = {1, 0, 2};
 static const TourPoint sTournamentCharacterPos[6][9] = {
     {{0x36, 0x3b}, {0x71, 0x53}, {0xad, 0x3b}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}},
-    {{0xa, 0x37}, {0x2a, 0x37}, {0x44, 0x58}, {0x64, 0x58}, {0x7e, 0x37}, {0x9e, 0x37}, {0xb8, 0x58}, {0xd8, 0x58}, {0x0, 0x0}},
-    {{0x13, 0x47}, {0x30, 0x38}, {0x30, 0x56}, {0x63, 0x47}, {0x80, 0x38}, {0x80, 0x56}, {0xb3, 0x47}, {0xd0, 0x38}, {0xd0, 0x56}},
-    {{0x22, 0x40}, {0x4a, 0x50}, {0x72, 0x40}, {0x9a, 0x50}, {0xc2, 0x40}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}},
-    {{0x12, 0x4c}, {0x52, 0x44}, {0x92, 0x4c}, {0xd2, 0x44}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}},
-    {{0x1b, 0x40}, {0x38, 0x4f}, {0x55, 0x40}, {0x72, 0x4f}, {0x8f, 0x40}, {0xac, 0x4f}, {0xc9, 0x40}, {0x0, 0x0}, {0x0, 0x0}},
+    {{0xa, 0x37},
+     {0x2a, 0x37},
+     {0x44, 0x58},
+     {0x64, 0x58},
+     {0x7e, 0x37},
+     {0x9e, 0x37},
+     {0xb8, 0x58},
+     {0xd8, 0x58},
+     {0x0, 0x0}},
+    {{0x13, 0x47},
+     {0x30, 0x38},
+     {0x30, 0x56},
+     {0x63, 0x47},
+     {0x80, 0x38},
+     {0x80, 0x56},
+     {0xb3, 0x47},
+     {0xd0, 0x38},
+     {0xd0, 0x56}},
+    {{0x22, 0x40},
+     {0x4a, 0x50},
+     {0x72, 0x40},
+     {0x9a, 0x50},
+     {0xc2, 0x40},
+     {0x0, 0x0},
+     {0x0, 0x0},
+     {0x0, 0x0},
+     {0x0, 0x0}},
+    {{0x12, 0x4c},
+     {0x52, 0x44},
+     {0x92, 0x4c},
+     {0xd2, 0x44},
+     {0x0, 0x0},
+     {0x0, 0x0},
+     {0x0, 0x0},
+     {0x0, 0x0},
+     {0x0, 0x0}},
+    {{0x1b, 0x40},
+     {0x38, 0x4f},
+     {0x55, 0x40},
+     {0x72, 0x4f},
+     {0x8f, 0x40},
+     {0xac, 0x4f},
+     {0xc9, 0x40},
+     {0x0, 0x0},
+     {0x0, 0x0}},
 };
 static const u8 sTotals[6] = {3, 8, 9, 5, 4, 7};
 static const u8 sCounts[6] = {1, 2, 3, 1, 1, 1};
@@ -54,11 +94,12 @@ static const WindowItemRecord sTournamentMenuItems[6] = {
     {4, WINDOW_ITEM_NO_SLIDE_OUT, 176, 72, 80, 48, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
     {5, 0x2, 225, 170, 30, 20, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
 };
-static const TourPoint sTournamentMoveTargets[7] = {{0x72, 0x51}, {0x62, 0x51}, {0x63, 0x51}, {0x72, 0x51}, {0x72, 0x51}, {0x72, 0x51}, {0, 0}};
+static const TourPoint sTournamentMoveTargets[7] = {{0x72, 0x51}, {0x62, 0x51}, {0x63, 0x51}, {0x72, 0x51},
+                                                    {0x72, 0x51}, {0x72, 0x51}, {0, 0}};
 static const u8 data_ov002_02220a6c[22][3] = {
-    {3, 4, 5}, {6, 7, 8}, {9, 10, 11}, {12, 13, 14}, {15, 16, 17}, {0, 0, 0}, {18, 19, 20}, {0, 1, 2},
-    {21, 22, 23}, {24, 25, 26}, {27, 28, 29}, {30, 31, 32}, {33, 34, 35}, {36, 37, 38}, {39, 40, 41},
-    {42, 43, 44}, {45, 46, 47}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0},
+    {3, 4, 5},    {6, 7, 8},    {9, 10, 11},  {12, 13, 14}, {15, 16, 17}, {0, 0, 0},    {18, 19, 20}, {0, 1, 2},
+    {21, 22, 23}, {24, 25, 26}, {27, 28, 29}, {30, 31, 32}, {33, 34, 35}, {36, 37, 38}, {39, 40, 41}, {42, 43, 44},
+    {45, 46, 47}, {0, 0, 0},    {0, 0, 0},    {0, 0, 0},    {0, 0, 0},    {0, 0, 0},
 };
 static const TourPoint sTournamentCellPos[3] = {{0x80, 0x60}, {0x80, 0x60}, {0x80, 0x60}};
 static const WindowCellRecord sTournamentModeMenuCells[7] = {
@@ -104,11 +145,10 @@ extern const u8 data_020d441a[];
 
  // text shown in the lower box
 
-TournamentScene::TournamentScene() :
-    SceneBase(1000, 0) {
-    mObj38  = NULL;
-    mEvent  = NULL;
-    mMenuWindow   = NULL;
+TournamentScene::TournamentScene() : SceneBase(1000, 0) {
+    mObj38 = NULL;
+    mEvent = NULL;
+    mMenuWindow = NULL;
     mWindow = NULL;
     mMessageWindow = NULL;
     mTextWidth = 0;
@@ -153,7 +193,7 @@ TournamentScene::TournamentScene() :
     }
     mCell20 = NULL;
     for (u8 i = 0; i < 4; i++) {
-        mMessages[i]    = NULL;
+        mMessages[i] = NULL;
         mTextBuffers[i] = NULL;
         mGlyphBuffers[i] = NULL;
     }
@@ -216,7 +256,7 @@ void TournamentScene::Update() {
             LoadMenu();
             mEvent = new ScriptPlayer(SCRIPT_KIND_TOURNAMENT, 0, 0);
             mLoadMenuVisible = 0;
-            mTimer  = 0x10;
+            mTimer = 0x10;
             mState++;
             break;
         case 1:
@@ -302,7 +342,7 @@ void TournamentScene::Update() {
         case 5:
             LoadWindowGraphics();
             new SaveWindow(1, 1, 0, 0x2000, 0, 0, 0, 0, 0);
-            mContext->mRequest       = 0;
+            mContext->mRequest = 0;
             gGameData.mSaveDirty = 0;
             SpriteManager::Get().StartSubFade(FADE_MODE_TO_ZERO);
             mState++;
@@ -480,9 +520,9 @@ void TournamentScene::Update() {
                     break;
                 case 2: {
                     CellAnimation *cell = mMenuWindow->mCellAnims[mSelection];
-                    cell->mFrameIndex       = cell->mFrames[cell->mAnimIndex].mFrameCount - 1;
-                    mSelection          = mMenuWindow->mCursor->mSelection;
-                    mState             = 0x18;
+                    cell->mFrameIndex = cell->mFrames[cell->mAnimIndex].mFrameCount - 1;
+                    mSelection = mMenuWindow->mCursor->mSelection;
+                    mState = 0x18;
                     break;
                 }
                 default:
@@ -521,7 +561,7 @@ void TournamentScene::Update() {
             mWindowOpen = 0;
             if (mEvent != NULL) {
                 mEvent->RequestFinish();
-                mEvent            = NULL;
+                mEvent = NULL;
                 mContext->mRequest = 0;
             } else {
                 mContext->mRequest = 1;
@@ -536,7 +576,7 @@ void TournamentScene::Update() {
             BOOL go = FALSE;
             switch (mSelection) {
                 case 0:
-                    go      = TRUE;
+                    go = TRUE;
                     mBattlePending = 1;
                     break;
                 case 1:
@@ -544,7 +584,7 @@ void TournamentScene::Update() {
                     break;
                 case 5:
                     mBattlePending = 0;
-                    go      = TRUE;
+                    go = TRUE;
                     break;
             }
             if (go) {
@@ -552,7 +592,7 @@ void TournamentScene::Update() {
                 break;
             }
             mContext->mRequest = 0;
-            mTimer            = 0x10;
+            mTimer = 0x10;
             mState++;
             break;
         }
@@ -574,7 +614,7 @@ void TournamentScene::Update() {
             if (SpriteManager::Get().IsFading()) {
                 break;
             }
-            mMode   = 0;
+            mMode = 0;
             mLoadModeMenuVisible = 1;
             LoadMainGraphics(FALSE, FALSE);
             LoadModeMenu();
@@ -596,17 +636,17 @@ void TournamentScene::Update() {
             break;
         case 31: {
             u8 prev = mMenuWindow->mCursor->mSelection;
-            u8 r    = mMenuWindow->Update(TRUE);
+            u8 r = mMenuWindow->Update(TRUE);
             switch (r) {
                 case 1:
                     mSelection = mMenuWindow->mCursor->mSelection;
-                    mFirstItemState    = 0x22;
-                    mOtherItemState    = 0x1e;
-                    mState    = 0x24;
+                    mFirstItemState = 0x22;
+                    mOtherItemState = 0x1e;
+                    mState = 0x24;
                     break;
                 case 2:
                     mSelection = 5;
-                    mState    = 0x18;
+                    mState = 0x18;
                     break;
                 default: {
                     u32 cur = (u8) mMenuWindow->mCursor->mSelection;
@@ -648,8 +688,8 @@ void TournamentScene::Update() {
                 mUnk_a2 = mUnk_a0;
             } else {
                 mUnk_a0 = 0x100;
-                u8 sel  = mSelection;
-                mMode   = sel;
+                u8 sel = mSelection;
+                mMode = sel;
                 if (mLoadModeMenuVisible != 0) {
                     if (sel == 1) {
                         sel = 0xd;
@@ -657,7 +697,7 @@ void TournamentScene::Update() {
                 }
                 mCellAnimsA[0]->SetAnimation(sel);
                 CellAnimation *cell = mCellAnimsA[0];
-                cell->mFrameIndex       = cell->mFrames[cell->mAnimIndex].mFrameCount - 1;
+                cell->mFrameIndex = cell->mFrames[cell->mAnimIndex].mFrameCount - 1;
                 SetupMainScreenText(sTournamentModeMainTextIndices[mMode]);
                 PrintSubScreenText(sModeTables[0][mMode]);
                 mState++;
@@ -666,7 +706,7 @@ void TournamentScene::Update() {
         }
         case 33: {
             BOOL done = UpdateBgBlend();
-            s16 a     = mUnk_a0;
+            s16 a = mUnk_a0;
             if (a <= -0x20) {
                 mUnk_a0 = a + 0x20;
                 mUnk_a2 = mUnk_a0;
@@ -693,13 +733,13 @@ void TournamentScene::Update() {
             gSaveData[0].mUnk_43 = 0;
             gSaveData[0].mUnk_25 = MATH_Rand32(&gRandom, 5);
             mSelection = 0;
-            mLoadMenuVisible    = 0;
-            mLoadModeMenuVisible    = 0;
-            mMainScreenVisible    = 0;
-            mCellsBVisible    = 0;
-            mWindowOpen    = 0;
-            mUnk_d2    = 1;
-            mState    = 0;
+            mLoadMenuVisible = 0;
+            mLoadModeMenuVisible = 0;
+            mMainScreenVisible = 0;
+            mCellsBVisible = 0;
+            mWindowOpen = 0;
+            mUnk_d2 = 1;
+            mState = 0;
             break;
         case 36:
             OpenWindow();
@@ -731,20 +771,24 @@ void TournamentScene::Update() {
             }
             gSaveData[0].mUnk_42 = 10;
             gSaveData[0].mUnk_43 = 0;
-            mLoadMenuVisible                  = 0;
-            mMainScreenVisible                  = 0;
-            mCellsBVisible                  = 0;
-            mWindowOpen                  = 0;
-            mLoadModeMenuVisible                  = 0;
-            mState                  = 0x1d;
+            mLoadMenuVisible = 0;
+            mMainScreenVisible = 0;
+            mCellsBVisible = 0;
+            mWindowOpen = 0;
+            mLoadModeMenuVisible = 0;
+            mState = 0x1d;
             break;
         case 41:
             if (mBattlePending != 0) {
-                gGameData.mNextScene   = SCENE_TOURNAMENT;
-                gGameData.mRules   = 0x11;
+                gGameData.mNextScene = SCENE_TOURNAMENT;
+                gGameData.mRules = 0x11;
                 gGameData.mMicEnabled = gSaveData[0].mMicEnabled;
                 if (gGameData.mLastBattle != 0) {
-                    int idx; u8 i; u32 id = (u8) gSaveData[0].mAttribute; int slot; s8 pos;
+                    int idx;
+                    u8 i;
+                    u32 id = (u8) gSaveData[0].mAttribute;
+                    int slot;
+                    s8 pos;
                     slot = GetBakuganEntryIndex(gSaveData, 0, 0x25, id);
                     func_020231c0(gSaveData, slot, 0x29e);
                     idx = GetBakuganEntryIndex(gSaveData, 0, 0x24, id);
@@ -762,12 +806,12 @@ void TournamentScene::Update() {
                     }
                     SetSlotEntryIndex(gSaveData, 0, 0, slot);
                     data_020d4478[slot].mLevel = 2;
-                    BakuganEntry *entry           = GetBakuganEntry(gSaveData, 0x25, id);
-                    entry->mShotSpeedAdjustIndex              = 3;
-                    entry->mShootCurveIndex              = 2;
-                    entry->mPushTableIndex              = 3;
-                    entry->mRestLimitIndex              = 1;
-                    entry->mUnk_12             = 2;
+                    BakuganEntry *entry = GetBakuganEntry(gSaveData, 0x25, id);
+                    entry->mShotSpeedAdjustIndex = 3;
+                    entry->mShootCurveIndex = 2;
+                    entry->mPushTableIndex = 3;
+                    entry->mRestLimitIndex = 1;
+                    entry->mUnk_12 = 2;
                     data_020d4850[GetBakuganEntryIndex(gSaveData, 0, 0x24, (u8) gSaveData[0].mAttribute)] = 0;
                 }
                 RequestScene(SCENE_BATTLE_PLAYER_LIST);
@@ -808,7 +852,6 @@ void TournamentScene::InitScriptDisplay() {
     G2_BlendNone();
     G2S_BlendNone();
 }
-
 
 void TournamentScene::func_ov002_0221b5b0() {
     GX_SetDispSelect(1);
@@ -859,8 +902,8 @@ void TournamentScene::LoadMainGraphics(BOOL a, BOOL b) {
     }
     u8 idx;
     int count = sCounts[mMode];
-    int x     = gSaveData[0].mUnk_43;
-    idx       = x * count;
+    int x = gSaveData[0].mUnk_43;
+    idx = x * count;
     if (x >= sTotals[mMode] / count - 1) {
         x = 6;
     }
@@ -871,38 +914,38 @@ void TournamentScene::LoadMainGraphics(BOOL a, BOOL b) {
     screen.LoadCharacters("tournament_u_obj_01.nce_ncg1D.bin", 0x10000, 0);
     screen.LoadPalette("tournament_u_obj_01_ncl.bin", 0x20, 0);
     delete mCellAnimsA[0];
-    mCellAnimsA[0]            = new CellAnimation("tournament_u_obj_01_nce.bin", mMode, 1, 1);
+    mCellAnimsA[0] = new CellAnimation("tournament_u_obj_01_nce.bin", mMode, 1, 1);
     mCellAnimsA[0]->mCharBase = screen.GetCharBase(0x10000);
-    mCellAnimsA[0]->mPaletteBase   = 1;
+    mCellAnimsA[0]->mPaletteBase = 1;
     if (mLoadModeMenuVisible != 0 && mMode == 1) {
         mCellAnimsA[0]->SetAnimation(0xd);
     }
     delete mCellAnimsA[1];
-    mCellAnimsA[1]            = new CellAnimation("tournament_u_obj_00_nce.bin", (u8) x, 1, 1);
+    mCellAnimsA[1] = new CellAnimation("tournament_u_obj_00_nce.bin", (u8) x, 1, 1);
     mCellAnimsA[1]->mCharBase = screen.GetCharBase(0);
-    mCellAnimsA[1]->mPaletteBase   = 0;
+    mCellAnimsA[1]->mPaletteBase = 0;
     mCellAnimsA[1]->SetMode(CELL_ANIM_MODE_STOP);
     delete mCellAnimsA[3];
     u8 sel = a != 0 ? 6 : 8;
-    mCellAnimsA[3]            = new CellAnimation("tournament_u_obj_01_nce.bin", sel, 1, 1);
+    mCellAnimsA[3] = new CellAnimation("tournament_u_obj_01_nce.bin", sel, 1, 1);
     mCellAnimsA[3]->mCharBase = screen.GetCharBase(0x10000);
-    mCellAnimsA[3]->mPaletteBase   = 1;
+    mCellAnimsA[3]->mPaletteBase = 1;
     mCellAnimsA[3]->SetMode(CELL_ANIM_MODE_FORWARD_ONCE);
     delete mCellAnimsA[4];
-    mCellAnimsA[4]            = new CellAnimation("tournament_u_obj_01_nce.bin", 7, 1, 1);
+    mCellAnimsA[4] = new CellAnimation("tournament_u_obj_01_nce.bin", 7, 1, 1);
     mCellAnimsA[4]->mCharBase = screen.GetCharBase(0x10000);
-    mCellAnimsA[4]->mPaletteBase   = 1;
+    mCellAnimsA[4]->mPaletteBase = 1;
     mCellAnimsA[4]->SetMode(CELL_ANIM_MODE_FORWARD_ONCE);
     delete mCellAnimsB[0];
-    mCellAnimsB[0]            = new CellAnimation("tournament_u_obj_01_nce.bin", 0xa, 1, 1);
+    mCellAnimsB[0] = new CellAnimation("tournament_u_obj_01_nce.bin", 0xa, 1, 1);
     mCellAnimsB[0]->mCharBase = screen.GetCharBase(0x10000);
     mCellAnimsB[0]->SetMode(CELL_ANIM_MODE_FORWARD_ONCE);
     delete mCellAnimsB[1];
-    mCellAnimsB[1]            = new CellAnimation("tournament_u_obj_00_nce.bin", (u8) (x + 7), 1, 1);
+    mCellAnimsB[1] = new CellAnimation("tournament_u_obj_00_nce.bin", (u8) (x + 7), 1, 1);
     mCellAnimsB[1]->mCharBase = screen.GetCharBase(0);
     mCellAnimsB[1]->SetMode(CELL_ANIM_MODE_STOP);
     delete mCellAnimsB[3];
-    mCellAnimsB[3]            = new CellAnimation("tournament_u_obj_01_nce.bin", 0xb, 1, 1);
+    mCellAnimsB[3] = new CellAnimation("tournament_u_obj_01_nce.bin", 0xb, 1, 1);
     mCellAnimsB[3]->mCharBase = screen.GetCharBase(0x10000);
     mCellAnimsB[3]->SetMode(CELL_ANIM_MODE_FORWARD_ONCE);
     ChangeDir("/");
@@ -914,7 +957,7 @@ void TournamentScene::LoadMainGraphics(BOOL a, BOOL b) {
             mObj38->SetCharacter(i, (s8) mCharacterIds[idx + i], 0, 0);
             mObj38->SetVisible(i, 1);
             mObj38->SetDrawArgs(i, sTournamentCharacterPos[mMode][idx + i].x, sTournamentCharacterPos[mMode][idx + i].y,
-                                  0);
+                                0);
             i++;
         } while (i < sCounts[mMode]);
         if (mMode == 1) {
@@ -927,9 +970,9 @@ void TournamentScene::LoadMainGraphics(BOOL a, BOOL b) {
     screen.LoadCharacters("storytalk_ob_128k.nce_ncg1D.bin", 0x1a000, 0);
     screen.LoadPalette("storytalk_ob_ncl.bin", 0x160, 0);
     delete mCellAnimsA[2];
-    mCellAnimsA[2]            = new CellAnimation("storytalk_ob_128k_nce.bin", 0, 1, 1);
+    mCellAnimsA[2] = new CellAnimation("storytalk_ob_128k_nce.bin", 0, 1, 1);
     mCellAnimsA[2]->mCharBase = screen.GetCharBase(0x1a000);
-    mCellAnimsA[2]->mPaletteBase   = 0xb;
+    mCellAnimsA[2]->mPaletteBase = 0xb;
     mCellAnimsA[2]->SetMode(CELL_ANIM_MODE_FORWARD_ONCE);
     mMainScreenVisible = 1;
     ChangeDir("/");
@@ -1003,9 +1046,9 @@ void TournamentScene::LoadModeMenu() {
     sub.LoadCharacters("tournament_b_obj_02.nce_ncg1D.bin", 0, 0);
     sub.LoadPalette("tournament_b_obj_02_ncl.bin", 0, 0);
     delete mCell20;
-    mCell20            = new CellAnimation("tournament_b_obj_02_nce.bin", 0, 1, 1);
+    mCell20 = new CellAnimation("tournament_b_obj_02_nce.bin", 0, 1, 1);
     mCell20->mCharBase = sub.GetCharBase(0);
-    mCell20->mPaletteBase   = 0;
+    mCell20->mPaletteBase = 0;
     ChangeDir("/Game/2D/union_b/");
     sub.LoadCharacters("union_b_obj_cockpit.nce_ncg1D.bin", 0x4000, 0);
     sub.LoadPalette("union_b_obj_cockpit_ncl.bin", 0x60, 0);
@@ -1037,20 +1080,19 @@ void TournamentScene::LoadMainScreenText(const char *mes) {
             mGlyphBuffers[i] = NULL;
         }
     }
-    mMessages[2]     = (MessageFile *) LoadFile(mes, 0, 0, 0, 0, 0);
-    mTextBufferSizes[2]    = TextManager::Get().BufferSize(0x1c, 6);
-    mGlyphCounts[2]  = TextManager::Get().GlyphCount(0x15);
-    mTextBuffers[2]  = OS_Alloc(mTextBufferSizes[2]);
+    mMessages[2] = (MessageFile *) LoadFile(mes, 0, 0, 0, 0, 0);
+    mTextBufferSizes[2] = TextManager::Get().BufferSize(0x1c, 6);
+    mGlyphCounts[2] = TextManager::Get().GlyphCount(0x15);
+    mTextBuffers[2] = OS_Alloc(mTextBufferSizes[2]);
     mGlyphBuffers[2] = OS_Alloc(mGlyphCounts[2] * 0xc);
     TextManager::Get().Init(mGlyphBuffers[2], 0, 0, 0x1c, 6, 0x21);
-    mTextBufferSizes[3]    = TextManager::Get().BufferSize(0x18, 2);
-    mGlyphCounts[3]  = TextManager::Get().GlyphCount(6);
-    mTextBuffers[3]  = OS_Alloc(mTextBufferSizes[3]);
+    mTextBufferSizes[3] = TextManager::Get().BufferSize(0x18, 2);
+    mGlyphCounts[3] = TextManager::Get().GlyphCount(6);
+    mTextBuffers[3] = OS_Alloc(mTextBufferSizes[3]);
     mGlyphBuffers[3] = OS_Alloc(mGlyphCounts[3] * 0xc);
     TextManager::Get().Init(mGlyphBuffers[3], 0, 0, 0x18, 2, 0x21);
     TextManager::Get().SetColor(0, 0, 0xf);
 }
-
 
 void TournamentScene::LoadSubScreenText(const char *mes, u8 rows) {
     for (u8 i = 0; i < 2; i++) {
@@ -1067,9 +1109,9 @@ void TournamentScene::LoadSubScreenText(const char *mes, u8 rows) {
             mGlyphBuffers[i] = NULL;
         }
     }
-    mTextRows         = rows << 1;
-    mMessages[0]    = (MessageFile *) LoadFile(mes, 0, 0, 0, 0, 0);
-    mTextBufferSizes[0]   = (u16) TextManager::Get().BufferSize(0x20, mTextRows);
+    mTextRows = rows << 1;
+    mMessages[0] = (MessageFile *) LoadFile(mes, 0, 0, 0, 0, 0);
+    mTextBufferSizes[0] = (u16) TextManager::Get().BufferSize(0x20, mTextRows);
     mGlyphCounts[0] = (u16) TextManager::Get().GlyphCount((mTextRows * 8 + 15) / 16 * 8);
     mTextBuffers[0] = OS_Alloc(mTextBufferSizes[0]);
     mGlyphBuffers[0] = OS_Alloc(mGlyphCounts[0] * 0xc);
@@ -1093,7 +1135,7 @@ void TournamentScene::Draw() {
     }
     if (mLoadMenuVisible | mLoadModeMenuVisible) {
         s16 a = 0x90;
-        u8 b  = 8;
+        u8 b = 8;
         if (mTextRows > 2) {
             b = 0x10;
             if ((int) mTextHeight <= 0xc) {
@@ -1101,23 +1143,24 @@ void TournamentScene::Draw() {
             }
         }
         SpriteManager::Get().Screen(1).AddOam(mGlyphBuffers[0], b, (s16) (0x80 - ((u32) mTextWidth >> 1)), a, 2, 0x100,
-                                                     0xf, 0);
+                                              0xf, 0);
     }
     if (mMainScreenVisible != 0) {
         s16 off = mUnk_a2;
-        u8 idx  = gSaveData[0].mUnk_43 * sCounts[mMode];
+        u8 idx = gSaveData[0].mUnk_43 * sCounts[mMode];
         for (u8 i = 0; i < 3; i++) {
             if (i == 2) {
                 off = 0;
             }
             mCellAnimsA[i]->Update();
-            mCellAnimsA[i]->Draw(0, (s16) (off + sTournamentCellPos[i].x), sTournamentCellPos[i].y, data_ov002_02220a0c[i]);
+            mCellAnimsA[i]->Draw(0, (s16) (off + sTournamentCellPos[i].x), sTournamentCellPos[i].y,
+                                 data_ov002_02220a0c[i]);
         }
         if (mObj38 != NULL) {
             u8 j = 0;
             do {
                 mObj38->SetDrawArgs(j, mUnk_a0 + (mMoveX + sTournamentCharacterPos[mMode][idx + j].x),
-                                      mMoveY + sTournamentCharacterPos[mMode][idx + j].y, 0);
+                                    mMoveY + sTournamentCharacterPos[mMode][idx + j].y, 0);
                 j++;
             } while (j < sCounts[mMode]);
             if (mMode == 1) {
@@ -1128,18 +1171,19 @@ void TournamentScene::Draw() {
         u8 k = 0;
         if (mLoadModeMenuVisible != 0) {
             do {
-                mCellAnimsA[3]->Draw(0, (s16) (mUnk_a0 + sTournamentCharacterPos[mMode][k].x), sTournamentCharacterPos[mMode][k].y, 1);
+                mCellAnimsA[3]->Draw(0, (s16) (mUnk_a0 + sTournamentCharacterPos[mMode][k].x),
+                                     sTournamentCharacterPos[mMode][k].y, 1);
                 k++;
             } while (k < sTotals[mMode]);
         } else {
             do {
-                s16 dx   = 0;
-                s16 dy   = 0;
+                s16 dx = 0;
+                s16 dy = 0;
                 u8 flag = 1;
                 if (k >= idx) {
                     if (k < idx + sTotals[mMode]) {
-                        dx   = mMoveX;
-                        dy   = mMoveY;
+                        dx = mMoveX;
+                        dy = mMoveY;
                         flag = 0;
                     }
                 }
@@ -1151,7 +1195,8 @@ void TournamentScene::Draw() {
         if (idx != 0) {
             u8 m = 0;
             do {
-                mCellAnimsA[4]->Draw(0, (s16) (mUnk_a0 + sTournamentCharacterPos[mMode][m].x), sTournamentCharacterPos[mMode][m].y, 0);
+                mCellAnimsA[4]->Draw(0, (s16) (mUnk_a0 + sTournamentCharacterPos[mMode][m].x),
+                                     sTournamentCharacterPos[mMode][m].y, 0);
                 m++;
             } while (m < idx);
         }
@@ -1166,7 +1211,7 @@ void TournamentScene::Draw() {
                 u8 p = 0;
                 do {
                     mCellAnimsB[3]->Draw(0, (s16) (mUnk_a0 + (mMoveX + sTournamentCharacterPos[mMode][idx + p].x)),
-                                     (s16) (mMoveY + sTournamentCharacterPos[mMode][idx + p].y), 0);
+                                         (s16) (mMoveY + sTournamentCharacterPos[mMode][idx + p].y), 0);
                     p++;
                 } while (p < sCounts[mMode]);
             }
@@ -1184,7 +1229,7 @@ void TournamentScene::Draw() {
             u8 col = 0;
             do {
                 SpriteManager::Get().Screen(0).AddOam(mGlyphBuffers[2], 1, (s16) (col * 0x20 + 0x14), y, 0,
-                                                             (u16) ((col + row * 7) * 2 + 0x3a0), 0xf, 0);
+                                                      (u16) ((col + row * 7) * 2 + 0x3a0), 0xf, 0);
                 col++;
             } while (col < 7);
         }
@@ -1198,7 +1243,7 @@ void TournamentScene::Draw() {
 
 u8 TournamentScene::UpdateScrollInput(u8 input) {
     mNewSelection = mSelection;
-    u8 result     = 0;
+    u8 result = 0;
     if (input == 3) {
         switch (mMenuWindow->GetSelectedId()) {
             case 3:
@@ -1227,7 +1272,7 @@ u8 TournamentScene::UpdateScrollInput(u8 input) {
         }
     }
     if (result != 0) {
-        u8 i              = 0;
+        u8 i = 0;
         WindowItem *items = mMenuWindow->mCursor->mItems;
         do {
             if (mNewSelection == i) {
@@ -1241,11 +1286,11 @@ u8 TournamentScene::UpdateScrollInput(u8 input) {
         } while (i <= mLastIndex + 1);
         if (mNewSelection == 0) {
             mMenuWindow->mButtons[3].mEnabled = 0;
-            items[3].mFlags             = WINDOW_ITEM_CURSOR_SKIP;
+            items[3].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         }
         if (mNewSelection == mLastIndex + 1) {
             mMenuWindow->mButtons[4].mEnabled = 0;
-            items[4].mFlags             = WINDOW_ITEM_CURSOR_SKIP;
+            items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         }
         mScrollLeft = 0x62;
     }
@@ -1280,7 +1325,7 @@ BOOL TournamentScene::HandleEventResult() {
                 mSelection = 0;
                 break;
             case 8:
-                mCreditsPending    = 1;
+                mCreditsPending = 1;
                 mSelection = 5;
                 break;
             default:
@@ -1294,7 +1339,7 @@ BOOL TournamentScene::HandleEventResult() {
 
 BOOL TournamentScene::UpdateScroll() {
     BOOL done = FALSE;
-    s16 step  = 0xe;
+    s16 step = 0xe;
     if (mScrollLeft < 0xe) {
         step = mScrollLeft;
     }
@@ -1302,7 +1347,7 @@ BOOL TournamentScene::UpdateScroll() {
     if (mDirection == 2) {
         step = -step;
     }
-    u8 i              = 0;
+    u8 i = 0;
     WindowItem *items = mMenuWindow->mCursor->mItems;
     do {
         Vec2s pos = mMenuWindow->GetCellPos(i);
@@ -1314,22 +1359,22 @@ BOOL TournamentScene::UpdateScroll() {
     if (mScrollLeft == 0) {
         mMenuWindow->mCellAnims[mSelection]->SetAnimation(sTournamentMenuAnimIndices[mSelection]);
         items[mNewSelection].mFlags = 5;
-        items[mSelection].mFlags    = WINDOW_ITEM_CURSOR_SKIP;
-        mMenuWindow->mCursor->mSelection  = mNewSelection;
-        mSelection                  = mNewSelection;
+        items[mSelection].mFlags = WINDOW_ITEM_CURSOR_SKIP;
+        mMenuWindow->mCursor->mSelection = mNewSelection;
+        mSelection = mNewSelection;
         if (mSelection == 0) {
             mMenuWindow->mButtons[3].mEnabled = 0;
-            items[3].mFlags             = WINDOW_ITEM_CURSOR_SKIP;
+            items[3].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         } else {
             mMenuWindow->mButtons[3].mEnabled = 1;
-            items[3].mFlags             = WINDOW_ITEM_NO_SLIDE_OUT;
+            items[3].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         }
         if (mSelection == mLastIndex + 1) {
             mMenuWindow->mButtons[4].mEnabled = 0;
-            items[4].mFlags             = WINDOW_ITEM_CURSOR_SKIP;
+            items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         } else {
             mMenuWindow->mButtons[4].mEnabled = 1;
-            items[4].mFlags             = WINDOW_ITEM_NO_SLIDE_OUT;
+            items[4].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
         }
         mMenuWindow->mCellAnims[4]->Rewind();
         mMenuWindow->mCellAnims[3]->Rewind();
@@ -1345,14 +1390,13 @@ BOOL TournamentScene::UpdateScroll() {
     return done;
 }
 
-
 void TournamentScene::RefreshCellLayout() {
     WindowItem *items = mMenuWindow->mCursor->mItems;
-    s16 base          = mSelection * 0x62;
-    u8 i              = 0;
+    s16 base = mSelection * 0x62;
+    u8 i = 0;
     do {
         Vec2s pos = mMenuWindow->GetCellPos(i);
-        pos.x     = i * 0x62 + 0x58 - base;
+        pos.x = i * 0x62 + 0x58 - base;
         mMenuWindow->SetCellPos(i, pos);
         items[i].mX = pos.x;
         if (i == mSelection) {
@@ -1368,38 +1412,40 @@ void TournamentScene::RefreshCellLayout() {
     u32 flags;
     if (mSelection == 0) {
         mMenuWindow->mButtons[3].mEnabled = 0;
-        flags                       = WINDOW_ITEM_CURSOR_SKIP;
+        flags = WINDOW_ITEM_CURSOR_SKIP;
     } else {
         mMenuWindow->mButtons[3].mEnabled = 1;
-        flags                       = WINDOW_ITEM_NO_SLIDE_OUT;
+        flags = WINDOW_ITEM_NO_SLIDE_OUT;
     }
     items[3].mFlags = flags;
     if (mSelection == mLastIndex + 1) {
         mMenuWindow->mButtons[4].mEnabled = 0;
-        flags                       = WINDOW_ITEM_CURSOR_SKIP;
+        flags = WINDOW_ITEM_CURSOR_SKIP;
     } else {
         mMenuWindow->mButtons[4].mEnabled = 1;
-        flags                       = WINDOW_ITEM_NO_SLIDE_OUT;
+        flags = WINDOW_ITEM_NO_SLIDE_OUT;
     }
-    items[4].mFlags            = flags;
+    items[4].mFlags = flags;
     mMenuWindow->mCursor->mSelection = mSelection;
 }
 
 void TournamentScene::PrintSubScreenText(u8 index) {
     ClearSubScreenText();
     TextManager::Get().mUse4bppFont = 1;
-    TextManager &tm   = TextManager::Get();
+    TextManager &tm = TextManager::Get();
     s16 width;
     s16 height;
-    height            = 0;
-    width             = 0;
+    height = 0;
+    width = 0;
     MessageFile *file = mMessages[0];
-    tm.Print(file->GetText(index), file->GetLength(index), mTextBuffers[0], 0x20, mTextRows, &width, &height, &mTextWidth, 0, 2, 0x21, 0xc, 0, 0, 0, 1, 1);
+    tm.Print(file->GetText(index), file->GetLength(index), mTextBuffers[0], 0x20, mTextRows, &width, &height,
+             &mTextWidth, 0, 2, 0x21, 0xc, 0, 0, 0, 1, 1);
     if (&mTextHeight != NULL) {
         mTextHeight = height;
     }
     TextManager::Get().mUse4bppFont = 0;
-    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x8000, mTextBuffers[0], mTextBufferSizes[0], 0);
+    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x8000, mTextBuffers[0], mTextBufferSizes[0],
+                0);
 }
 
 void TournamentScene::ClearSubScreenText() {
@@ -1410,7 +1456,6 @@ void TournamentScene::ClearSubScreenText() {
     }
 }
 
-
 void TournamentScene::SetupMainScreenText(u8 index) {
     mMainTextTimer = 0xc8;
     mMainTextPage = 0;
@@ -1418,14 +1463,15 @@ void TournamentScene::SetupMainScreenText(u8 index) {
     u16 pixelWidth;
     s16 width;
     s16 height;
-    height          = 0;
-    width           = 0;
+    height = 0;
+    width = 0;
     MessageFile *file;
     void *buffer = mTextBuffers[2];
-    file         = mMessages[2];
+    file = mMessages[2];
     MI_CpuClear16(tm.mLineStarts, 0x20);
     tm.mLineStartCount = 1;
-    tm.Print(file->GetText(index), file->GetLength(index), buffer, 0x1c, 6, &width, &height, &pixelWidth, 0, 2, 0x21, 0x10, 0, 1, 0, 1, 1);
+    tm.Print(file->GetText(index), file->GetLength(index), buffer, 0x1c, 6, &width, &height, &pixelWidth, 0, 2, 0x21,
+             0x10, 0, 1, 0, 1, 1);
     u32 h = (u16) height;
     for (u8 i = 1; i < 16; i++) {
         if (tm.mLineStarts[i] == 0) {
@@ -1443,8 +1489,8 @@ void TournamentScene::PrintMainScreenText(u32 index) {
     s16 height1;
     ClearMainScreenText();
     TextManager &text = TextManager::Get();
-    height1            = -(mMainTextPage * 0x30);
-    width1           = 0;
+    height1 = -(mMainTextPage * 0x30);
+    width1 = 0;
     MessageFile *file = mMessages[2];
     u16 length = file->GetLength(index);
     const u8 *message = file->GetText(index);
@@ -1454,18 +1500,20 @@ void TournamentScene::PrintMainScreenText(u32 index) {
         half = length / 2;
     }
     text.mLineStartCount = 0x10;
-    text.Print(message, half * 2, buffer, 0x1c, 6, &width1, &height1, 0, 0, 2, 0x21, 0x10, 0, 0, 0,
-               1, 1);
+    text.Print(message, half * 2, buffer, 0x1c, 6, &width1, &height1, 0, 0, 2, 0x21, 0x10, 0, 0, 0, 1, 1);
     if (&mMainTextEndY != NULL) {
         mMainTextEndY = height1;
     }
-    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x1d000, mTextBuffers[2], mTextBufferSizes[2], 0);
+    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x1d000, mTextBuffers[2], mTextBufferSizes[2],
+                0);
     height2 = 0;
-    width2  = 0;
+    width2 = 0;
     TextManager::Get().mUse4bppFont = 1;
-    TextManager::Get().Print(data_020d441a, 0x18, mTextBuffers[3], 0x18, 2, &height2, &width2, 0, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+    TextManager::Get().Print(data_020d441a, 0x18, mTextBuffers[3], 0x18, 2, &height2, &width2, 0, 0, 2, 0x21, 0, 0, 0,
+                             0, 1, 1);
     TextManager::Get().mUse4bppFont = 0;
-    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x1f000, mTextBuffers[3], mTextBufferSizes[3], 0);
+    QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x1f000, mTextBuffers[3], mTextBufferSizes[3],
+                0);
 }
 
 void TournamentScene::ClearMainScreenText() {
@@ -1494,7 +1542,7 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
             break;
         case 2: {
             u8 mode = mMode;
-            u8 idx  = gSaveData[0].mUnk_43 * sCounts[mode];
+            u8 idx = gSaveData[0].mUnk_43 * sCounts[mode];
             mMoveDistanceX = sTournamentMoveTargets[mode].x - (mUnk_a0 + sTournamentCharacterPos[mode][idx].x);
             mMoveDistanceY = sTournamentMoveTargets[mMode].y - sTournamentCharacterPos[mMode][idx].y;
             mMoveFrames = 0;
@@ -1561,9 +1609,9 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
                 u8 mode = mMode;
                 u8 idx = gSaveData[0].mUnk_43 * sCounts[mode];
                 u32 pick = MATH_Rand32(&gRandom, 3);
-                u8 id   = mCharacterIds[mUnk_c1 + idx];
-                if (mEvent->func_0206f9b4("mes_tm_battle", id, data_ov002_02220a54[0][id], data_ov002_02220a6c[id][pick], 2, 3,
-                                  0)) {
+                u8 id = mCharacterIds[mUnk_c1 + idx];
+                if (mEvent->func_0206f9b4("mes_tm_battle", id, data_ov002_02220a54[0][id],
+                                          data_ov002_02220a6c[id][pick], 2, 3, 0)) {
                     SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
                     mBattleStep++;
                 }
@@ -1595,9 +1643,9 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
 void TournamentScene::func_ov002_0221e8f0() {
     GX_SetVisibleWnd(4);
     G2_SetWndOutsidePlane(0x31, FALSE);
-    reg_G2_WINOUT  = (reg_G2_WINOUT & ~0x3f00) | 0x1100;
-    mBrightness        = 0;
-    mCellsBVisible        = 1;
+    reg_G2_WINOUT = (reg_G2_WINOUT & ~0x3f00) | 0x1100;
+    mBrightness = 0;
+    mCellsBVisible = 1;
     if (mMode == 1) {
         mCellAnimsB[0]->SetAnimation(12);
         mCellAnimsB[0]->SetMode(CELL_ANIM_MODE_FORWARD_ONCE);
@@ -1638,7 +1686,7 @@ void TournamentScene::func_ov002_0221e984() {
     u8 b = 0;
     u8 c = 1;
     if (mMode == 1) {
-        c       = 2;
+        c = 2;
         mUnk_cb = mEvent->func_02067120(gSaveData[0].mUnk_42, gSaveData[0].mUnk_43, 1, 0);
     }
     u8 i = 0;
@@ -1657,7 +1705,7 @@ void TournamentScene::OpenWindow() {
     GXS_SetVisiblePlane(0x13);
     mWindow->Reset(1);
     mWindow->mEnabled = 1;
-    mWindowOpen           = 1;
+    mWindowOpen = 1;
     G2S_SetWnd0Position(0x10, 0x10, 0xf0, 0xb0);
     GXS_SetVisibleWnd(1);
     G2S_SetWnd0InsidePlane(0x13, FALSE);
@@ -1668,7 +1716,7 @@ void TournamentScene::OpenWindow() {
 void TournamentScene::CloseWindow() {
     GXS_SetVisiblePlane(0x11);
     mWindow->mEnabled = 0;
-    mWindowOpen           = 0;
+    mWindowOpen = 0;
     G2S_SetBlendBrightness(0x11, 0);
     GXS_SetVisibleWnd(0);
     G2S_SetWnd0InsidePlane(0x1f, FALSE);
@@ -1695,9 +1743,9 @@ void TournamentScene::LoadWindow(const char *path, u32 index) {
     }
     mMessages[1] = (MessageFile *) LoadFile(path, 0, 0, 0, 0, 0);
     mTextBufferSizes[1] = TextManager::Get().BufferSize(0x18, 0x10);
-    mGlyphCounts[1]     = TextManager::Get().GlyphCount(0xc);
-    mTextBuffers[1]     = OS_Alloc(mTextBufferSizes[1]);
-    mGlyphBuffers[1]    = OS_Alloc(mGlyphCounts[1] * 0xc);
+    mGlyphCounts[1] = TextManager::Get().GlyphCount(0xc);
+    mTextBuffers[1] = OS_Alloc(mTextBufferSizes[1]);
+    mGlyphBuffers[1] = OS_Alloc(mGlyphCounts[1] * 0xc);
     TextManager::Get().Init(mGlyphBuffers[1], 1, 0, 0x18, 0x10, 0x42);
     PrintWindowText(index);
     delete mWindow;
@@ -1712,22 +1760,24 @@ void TournamentScene::PrintWindowText(u32 index) {
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width  = 0;
+    width = 0;
     height = 0;
     MessageFile *file = mMessages[1];
-    text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[1], 0x18, 0x10, &height, &width, 0, 0, 2, 0x42, 0x10, 0, 0, 0, 1, 1);
-    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x1b000, mTextBuffers[1], mTextBufferSizes[1], 0);
+    text.Print(file->GetText(index), file->GetLength(index), mTextBuffers[1], 0x18, 0x10, &height, &width, 0, 0, 2,
+               0x42, 0x10, 0, 0, 0, 1, 1);
+    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x1b000, mTextBuffers[1], mTextBufferSizes[1],
+                0);
 }
 
 void TournamentScene::StartBgBlend(u32 index) {
     ChangeDir("/game/Tournament/Bg/");
-    index      = sModeTables[2][index];
-    u32 nsc    = UPLOAD_KIND_BG0_SCR;
-    u32 ncg    = UPLOAD_KIND_BG0_CHAR;
+    index = sModeTables[2][index];
+    u32 nsc = UPLOAD_KIND_BG0_SCR;
+    u32 ncg = UPLOAD_KIND_BG0_CHAR;
     u32 offset = 0;
     if (mNextBgLayer != 0) {
-        nsc    = UPLOAD_KIND_BG1_SCR;
-        ncg    = UPLOAD_KIND_BG1_CHAR;
+        nsc = UPLOAD_KIND_BG1_SCR;
+        ncg = UPLOAD_KIND_BG1_CHAR;
         offset = 0x2000;
     }
     char path[64];
@@ -1766,7 +1816,7 @@ BOOL TournamentScene::UpdateBgBlend() {
                 GX_SetVisiblePlane(0x11);
             }
             G2_BlendNone();
-            mBlend        = 0x1f;
+            mBlend = 0x1f;
         }
     }
     return done;

@@ -1,9 +1,9 @@
 #include "Scene/SceneManager.hpp"
 
 SceneManager *SceneManager::Init(SceneBase *root) {
-    mRootNode  = &mRoot;
-    mPool      = mNodes;
-    mPoolSize  = SCENE_NODE_COUNT;
+    mRootNode = &mRoot;
+    mPool = mNodes;
+    mPoolSize = SCENE_NODE_COUNT;
     mLayerCount = SCENE_LAYER_COUNT;
     mRoot.mScene = root;
     *(u32 *) &mRoot.mOrder = (u32) (mRoot.mPrev = mRoot.mNext = mRoot.mParent = 0);
@@ -58,12 +58,12 @@ SceneContext *SceneManager::SetSlot0(SceneBase *scene) {
 }
 
 void SceneManager::LinkSentinels(SceneContext *first, SceneContext *second) {
-    first->mPrev   = 0;
-    first->mNext   = second;
+    first->mPrev = 0;
+    first->mNext = second;
     first->mParent = mRootNode;
     *(u32 *) &first->mOrder = 0;
-    second->mPrev   = first;
-    second->mNext   = 0;
+    second->mPrev = first;
+    second->mNext = 0;
     second->mParent = mRootNode;
     *(u32 *) &second->mOrder = 0xffff;
 }
@@ -90,8 +90,8 @@ void SceneManager::InitLayers() {
         LinkSentinels(node, node + 1);
         node += 2;
     }
-    mCount    = 0;
-    mLayer    = 0;
+    mCount = 0;
+    mLayer = 0;
     mNextFree = mLayerCount * 2 - 1;
     for (s32 i = mLayerCount * 2; i < mPoolSize; i++) {
         mPool[i].mScene = 0;
@@ -133,24 +133,24 @@ SceneContext *SceneManager::Add(SceneBase *scene, u32 order) {
     SceneContext *prev = next->mPrev;
     next->mPrev = node;
     prev->mNext = node;
-    node->mScene  = scene;
-    node->mPrev   = prev;
-    node->mNext   = next;
+    node->mScene = scene;
+    node->mPrev = prev;
+    node->mNext = next;
     node->mParent = mCurrent;
-    node->mOrder  = order;
+    node->mOrder = order;
     node->mRequest = 0;
     mCount++;
     u32 *words = (u32 *) &node->mInfo;
-    words[0]  = 0;
-    words[1]  = 0;
-    words[2]  = 0;
-    words[3]  = 0;
-    words[4]  = 0;
-    words[5]  = 0;
-    words[6]  = 0;
-    words[7]  = 0;
-    words[8]  = 0;
-    words[9]  = 0;
+    words[0] = 0;
+    words[1] = 0;
+    words[2] = 0;
+    words[3] = 0;
+    words[4] = 0;
+    words[5] = 0;
+    words[6] = 0;
+    words[7] = 0;
+    words[8] = 0;
+    words[9] = 0;
     words[10] = 0;
     return node;
 }
@@ -159,7 +159,7 @@ void SceneManager::Remove() {
     if (mCount != 0) {
         mCurrent->mPrev->mNext = mCurrent->mNext;
         mCurrent->mNext->mPrev = mCurrent->mPrev;
-        mCurrent->mScene       = 0;
+        mCurrent->mScene = 0;
         mCount--;
     }
 }

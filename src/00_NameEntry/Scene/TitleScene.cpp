@@ -23,7 +23,6 @@
 #include "UI/MessageScreen.hpp"
 #include "Game/SaveData.hpp"
 
-
 void operator delete(void *ptr);
 
 static const WindowCellRecord sTitleTwoItemCells[2] = {
@@ -77,7 +76,6 @@ static const WindowItemRecord sTitleThreeItems[3] = {
     {2, WINDOW_ITEM_CURSOR_SKIP, 120, 18, 78, 20, 0, {-1, -1, -1, -1}, 0, 0},
 };
 
-
 u8 GetSlotBakuganId(SaveData *data, u32 save, u32 slot);
 void SetSlotBakugan(SaveData *base, u32 a, u32 b, u32 c, u32 d, u32 e);
 void SetBakuganEntry(SaveData *base, const u16 *src, u32 b, u32 c);
@@ -117,16 +115,14 @@ public:
 // Loads the save data.
 class SaveReader : public SceneBase {
 public:
-    SaveReader() :
-        SceneBase(0xffdc, 0) {
+    SaveReader() : SceneBase(0xffdc, 0) {
         ((u8 *) mContext)[0x23] = 0;
     }
     virtual ~SaveReader();
     virtual void Update();
 };
 
-TitleScene::TitleScene() :
-    SceneBase(1000, 0) {
+TitleScene::TitleScene() : SceneBase(1000, 0) {
     mCursor = NULL;
     mWindow30 = NULL;
     mMessageWindow = NULL;
@@ -929,8 +925,8 @@ void TitleScene::PrintText(MessageFile *file, u32 index) {
     s16 outHeight;
     outHeight = 0;
     outWidth = 0;
-    text.Print(file->GetText(index), file->GetLength(index), mBuf40, 0x18, 0xa, &outWidth, &outHeight, NULL, 0, 2,
-               0x11, 0xe, 0, 0, 1, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), mBuf40, 0x18, 0xa, &outWidth, &outHeight, NULL, 0, 2, 0x11,
+               0xe, 0, 0, 1, 1, 1);
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x19000, mBuf40, mTextBufferSize, 0);
 }
 

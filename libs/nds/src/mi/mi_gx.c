@@ -2,7 +2,6 @@
 #include <nitro/mi.h>
 #include "registers.h"
 
-extern void OS_Terminate(void);
 extern void *OS_GetIrqFunction(u32 mask);
 extern void OS_SetIrqFunction(u32 mask, void (*func)(void));
 extern u32 OS_EnableIrqMask(u32 mask);
@@ -16,7 +15,6 @@ extern void GxFifoDmaEnd(void *arg);
 extern void GxFastDmaEnd(void *arg);
 
 #define REG_GXSTAT (reg_G3X_GXSTAT)
-
 
 static struct {
     volatile u32 busy;                // 0x00

@@ -29,6 +29,6 @@ public:
     // loads texture, model and optional animation data files and creates the instance (mModel); unk0 -> mAnimEnabled
     void LoadFiles(const char *nsbtx, const char *nsbmd, const char *data, u32 unk0);
     void LoadFilesNoAnim(const char *nsbtx, const char *nsbmd); // same without animation data
-    void StartAnim(u32 a, u32 b);                         // starts the animation (frame step 1.0)
-    void AdvanceAnim();                                     // updates mAnimRunning from the animation state
+    void StartAnim(u32 a, u32 b); // starts the animation (frame step 1.0)
+    void AdvanceAnim(); // updates mAnimRunning from the animation state
 };

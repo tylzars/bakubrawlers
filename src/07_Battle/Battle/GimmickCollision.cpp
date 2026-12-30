@@ -12,21 +12,20 @@ struct ObstacleRaw {
     u32 w[8];
 };
 
-GimmickCollision::GimmickCollision()
-    : SceneBase(0x3e8, 0) {
+GimmickCollision::GimmickCollision() : SceneBase(0x3e8, 0) {
     mSets = (GimmickSetData *) new u8[0x41c00];
     mSets->mSlot = 0;
-    mSetRing[0]        = 0;
+    mSetRing[0] = 0;
     for (u32 i = 0; i < 0x80; i++) {
         mSets[i].mSlot = i;
-        mSetRing[i]          = &mSets[i];
+        mSetRing[i] = &mSets[i];
     }
-    mRingWriteIndex       = 0;
-    mRingReadIndex       = 1;
+    mRingWriteIndex = 0;
+    mRingReadIndex = 1;
     mSets->mPrev = 0;
     mSets->mNext = 0;
     mSets->mMode = 0;
-    mEnabled       = 0;
+    mEnabled = 0;
 }
 
 GimmickCollision::~GimmickCollision() {
@@ -40,9 +39,9 @@ struct GimmickSetHead {
 
 GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 unk) {
     GimmickSetData *set = data->mSetRing[data->mRingReadIndex];
-    data->mRingReadIndex      = (data->mRingReadIndex + 1) & 0x7f;
-    set->mNext          = data->mSets->mNext;
-    set->mPrev          = data->mSets;
+    data->mRingReadIndex = (data->mRingReadIndex + 1) & 0x7f;
+    set->mNext = data->mSets->mNext;
+    set->mPrev = data->mSets;
     data->mSets->mNext = set;
     if (set->mNext) {
         set->mNext->mPrev = set;
@@ -51,9 +50,9 @@ GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, Vec
     *(GimmickSetHead *) &set->mUnk_0c = *(GimmickSetHead *) buf;
     set->mObstacles = *(GimmickSetBlock *) ((u8 *) buf + 4);
     set->mPosition = *pos;
-    set->mRotX    = rot[0];
-    set->mRotY    = rot[1];
-    set->mRotZ    = rot[2];
+    set->mRotX = rot[0];
+    set->mRotY = rot[1];
+    set->mRotZ = rot[2];
     set->mHitCount = 0;
     set->mTag = unk;
     return set;
@@ -104,7 +103,10 @@ BOOL TestCylinder(BattleObstacle *a, BattleObstacle *b);
 // Tests indexed by the type of the second object minus one (the first one is a ball). Four entries: the vtable follows
 // the table in .data (its size puts it before the vtable in the layout).
 static BOOL (*sTests[4])(BattleObstacle *, BattleObstacle *) = {
-    TestSphereSphere, TestPosInBoxXZ, TestPosInRadiusXZ, TestCylinder,
+    TestSphereSphere,
+    TestPosInBoxXZ,
+    TestPosInRadiusXZ,
+    TestCylinder,
 };
 
 void GimmickCollision::TestSets(GimmickSetData *a, GimmickSetData *b) {
@@ -162,7 +164,7 @@ void GimmickCollision::TestSets(GimmickSetData *a, GimmickSetData *b) {
 
 BOOL GimmickCollision::TestObstacles(BattleObstacle *a, BattleObstacle *b) {
     BOOL result = 0;
-    u8 type     = a->mType;
+    u8 type = a->mType;
     if (type == OBSTACLE_TYPE_BOX) {
         if (b->mType == OBSTACLE_TYPE_BOX) {
             result = TestBoxSphere(a, b);

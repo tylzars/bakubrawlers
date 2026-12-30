@@ -18,15 +18,15 @@
 
 ConfrontEmblem06::ConfrontEmblem06(u8 index) {
     char path[0x80];
-    mState   = 0;
+    mState = 0;
     mTouchHeld = 0;
     mShakeRight = 0;
     mBurstStarted = 0;
     mStopped = 0;
     mMuted = 0;
-    mShakeFrames   = 0;
-    mScale   = 1.0f;
-    mSpeed   = 12.0f;
+    mShakeFrames = 0;
+    mScale = 1.0f;
+    mSpeed = 12.0f;
     SpriteScreen &screen = SpriteManager::Get().Screen(1);
     screen.SetObjVramMode(3);
     ChangeDir("/Game/Confrontation/Obj/");
@@ -35,15 +35,15 @@ ConfrontEmblem06::ConfrontEmblem06(u8 index) {
     sprintf(path, "vs_emblem_%02d_ncl.bin", index);
     screen.LoadPalette(path, 0x160, 0x20);
     sprintf(path, "vs_emblem_%02d_nce.bin", index);
-    mCellAnims[0]            = new CellAnimation(path, 0, 1, 1);
+    mCellAnims[0] = new CellAnimation(path, 0, 1, 1);
     mCellAnims[0]->mCharBase = screen.GetCharBase(0x1c000);
-    mCellAnims[0]->mPaletteBase   = 11;
+    mCellAnims[0]->mPaletteBase = 11;
     mCellAnims[0]->SetAnimation(0);
     screen.LoadCharacters("vs_b_obj_06_burst.nce_ncg1D.bin", 0x1d000, 0);
     screen.LoadPalette("vs_b_obj_06_burst_ncl.bin", 0x180, 0x20);
-    mCellAnims[1]            = new CellAnimation("vs_b_obj_06_burst_nce.bin", 0, 1, 1);
+    mCellAnims[1] = new CellAnimation("vs_b_obj_06_burst_nce.bin", 0, 1, 1);
     mCellAnims[1]->mCharBase = screen.GetCharBase(0x1d000);
-    mCellAnims[1]->mPaletteBase   = 12;
+    mCellAnims[1]->mPaletteBase = 12;
     mCellAnims[1]->SetAnimation(0);
     ChangeDir("/");
     mX = 128.0f;
@@ -102,9 +102,9 @@ void ConfrontEmblem06::Update() {
                 PickDir();
             }
             mTouchHeld = 0;
-            mScale   = 1.0f;
-            mSpeed   = 12.0f;
-            mState   = 1;
+            mScale = 1.0f;
+            mSpeed = 12.0f;
+            mState = 1;
             mStopped = 0;
             return;
     }
@@ -123,7 +123,7 @@ void ConfrontEmblem06::Draw() {
             }
             mShakeFrames++;
             if (mShakeFrames >= 2) {
-                mShakeFrames   = 0;
+                mShakeFrames = 0;
                 mShakeRight ^= 1;
             }
         }
@@ -145,13 +145,13 @@ void ConfrontEmblem06::Draw() {
 
 void ConfrontEmblem06::PickDir() {
     u8 quadrant = BattleRand32(4);
-    u16 r       = BattleRand32(0x1555);
-    u16 angle   = ((quadrant & 3) << 14) + 0x1555 + r;
-    int i       = (angle >> 4) * 2;
+    u16 r = BattleRand32(0x1555);
+    u16 angle = ((quadrant & 3) << 14) + 0x1555 + r;
+    int i = (angle >> 4) * 2;
     float p[2];
     float dx = FX_SinCosTable_[i + 1];
     dx /= 4096.0f;
-    p[0]     = mX + dx;
+    p[0] = mX + dx;
     float dy = FX_SinCosTable_[i];
     dy /= 4096.0f;
     p[1] = mY + dy;
@@ -222,7 +222,7 @@ int ConfrontEmblem06::func_ov007_0222210c() {
     if (mTouchHeld) {
         mTouchHeld = 0;
         if (0.0f == mSpeed) {
-            result  = (s16) (s32) (10.0f * mScale);
+            result = (s16) (s32) (10.0f * mScale);
             float t = 12.0f * mScale;
             t /= 2.0f;
             mSpeed = t;
@@ -266,9 +266,8 @@ u8 ConfrontEmblem06::TakeBurstStarted() {
     return 0;
 }
 
-ConfrontBg06::ConfrontBg06()
-    : BattleBase() {
-    mData   = 0;
+ConfrontBg06::ConfrontBg06() : BattleBase() {
+    mData = 0;
     mEmblem = 0;
 }
 
@@ -345,9 +344,9 @@ void ConfrontBg06::Draw() {
 
 u8 ConfrontBg06::UpdateTouch(int a) {
     ConfrontEmblem06 *emblem = mEmblem;
-    s32 hit                  = -1;
-    s16 y                    = (s32) emblem->mY;
-    s16 x                    = (s32) emblem->mX;
+    s32 hit = -1;
+    s16 y = (s32) emblem->mY;
+    s16 x = (s32) emblem->mX;
     SetPenPosition(x, y);
     if (mEmblem->IsBursting()) {
         if (mEmblem->TakeBurstStarted()) {
@@ -377,10 +376,10 @@ u8 ConfrontBg06::UpdateTouch(int a) {
 }
 
 void ConfrontBg06::vfunc_44(int index, u16 count) {
-    BattleData *data       = mData;
+    BattleData *data = mData;
     BattlePlayerList *list = gGameData.mBattlePlayers;
-    u8 current             = list->mLocalPlayer;
-    BattleEntry *entries   = data->mEntries;
+    u8 current = list->mLocalPlayer;
+    BattleEntry *entries = data->mEntries;
     if ((s32) count < 100) {
         return;
     }
@@ -392,5 +391,4 @@ void ConfrontBg06::vfunc_44(int index, u16 count) {
     }
 }
 
-void ConfrontBg06::LoadGraphics() {
-}
+void ConfrontBg06::LoadGraphics() {}

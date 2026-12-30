@@ -51,10 +51,10 @@ struct TexSlotRanges {
 // Fade modes (SpriteManager::sFade, StartFade, StartSubFade, SetFade), stepped once per frame by UpdateSpriteFade,
 // which writes the screen's sBrightness to its master brightness in each of these modes. Each fade ends in
 // FADE_MODE_HOLD, so sFade > FADE_MODE_HOLD (IsFading) means a fade is still running.
-#define FADE_MODE_HOLD    1 // sBrightness is left as it is
+#define FADE_MODE_HOLD 1 // sBrightness is left as it is
 #define FADE_MODE_TO_ZERO 2 // sBrightness steps by 1 towards 0
-#define FADE_MODE_DOWN    3 // sBrightness steps down by 1 to -16
-#define FADE_MODE_UP      4 // sBrightness steps up by 1 to 16
+#define FADE_MODE_DOWN 3 // sBrightness steps down by 1 to -16
+#define FADE_MODE_UP 4 // sBrightness steps up by 1 to 16
 
 // Global sprite/display manager, constructed on first use.
 class SpriteManager {
@@ -62,9 +62,9 @@ public:
     /* 000 */ SpriteFadeDefaults mFadeDefaults;
     /* 004 */ SpriteScreen mScreens[2];
     /* 814 */ PAD(0x814, 0x824); // initialised by InitOSHeapAllocator
-    /* 824 */ u32 mMode;         // VRAM/display layout 1..9 chosen by SetupMode
+    /* 824 */ u32 mMode; // VRAM/display layout 1..9 chosen by SetupMode
     /* 828 */ TexSlotRanges mSlots[8];
-    /* 968 */ u8 mSlotUsed[8];    // slot in use flags
+    /* 968 */ u8 mSlotUsed[8]; // slot in use flags
     /* 970 */
 
     // Fade mode and master brightness per screen ([0] main, [1] sub), stepped every frame by UpdateSpriteFade.
@@ -101,9 +101,9 @@ public:
     }
 
     void SetFade(s8 mode, s8 brightness) {
-        sFade[0]       = mode;
+        sFade[0] = mode;
         sBrightness[0] = brightness;
-        sFade[1]       = mode;
+        sFade[1] = mode;
         sBrightness[1] = brightness;
     }
 

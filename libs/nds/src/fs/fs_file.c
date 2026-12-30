@@ -1,24 +1,14 @@
 #include <nitro/private/fs_dev.h>
 
-int RunFileCommand(FSFile *f, int cmd);
-void FinishFileCommand(FSFile *f, int result);
-int SeekDir(FSFile *f, u32 id);
-u32 PackArchiveName(const u8 *s, int len);
-int ReadFromArchiveBase(FSArchive *arc, void *dst, u32 pos, u32 len);
-int WriteToArchiveBase(FSArchive *arc, void *src, u32 pos, u32 len);
 int ReadFromAbsoluteAddress(FSArchive *arc, void *dst, u32 pos, u32 len);
 void FS_InitFile(FSFile *f);
 int FS_OpenFileRange(FSFile *f, FSArchive *arc, u32 a, u32 b, int c);
 
-
 extern FSDirPos gCurrentDirPos;      // gCurrentDirPos
-extern FSArchive *data_arc_list;   // data_020bfc88
 static int fs_initialized;   // data_020bfc98
 FSArchive *FS_FindArchive(const char *name, int len);
 BOOL RequestFileCommand(FSFile *f, u32 cmd);
 BOOL func_0200a24c(FSFile *f);
-FSFile *func_02009fa4(FSArchive *arc);
-void RunFileQueue(FSFile *f);
 void FS_Init(u32 a);
 int ReadFromAbsoluteAddress(FSArchive *arc, void *dst, u32 pos, u32 len);
 BOOL FS_WaitFile(FSFile *f);

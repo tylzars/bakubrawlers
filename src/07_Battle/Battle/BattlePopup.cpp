@@ -49,9 +49,8 @@ static const WindowItemRecord sThreeItems[3] = {
     {2, WINDOW_ITEM_CURSOR_SKIP, 120, 35, 78, 20, 0, {-1, -1, -1, -1}, 0, 0},
 };
 
-BattlePopup::BattlePopup(u8 planes)
-    : SceneBase(2, 0) {
-    mState  = 0;
+BattlePopup::BattlePopup(u8 planes) : SceneBase(2, 0) {
+    mState = 0;
     mWindow = 0;
     mGlyphBuffer = 0;
     mPlanes = planes;
@@ -81,7 +80,8 @@ void BattlePopup::Update() {
             }
             break;
         case 2:
-            SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, (u8) mGlyphCount, (s16) (0x20 - mOffset), 0x40, 0, 0x220, 0xf, 0);
+            SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, (u8) mGlyphCount, (s16) (0x20 - mOffset), 0x40, 0,
+                                                  0x220, 0xf, 0);
             if (mWindow->Update(1) == 1) {
                 s8 id = mWindow->GetSelectedId();
                 switch (id) {
@@ -140,9 +140,10 @@ BOOL BattlePopup::SlideTo(int target) {
             j++;
         } while (j < mWindow->mCursor->mCount);
         mOffset = target;
-        done    = TRUE;
+        done = TRUE;
     }
-    SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, (u8) mGlyphCount, (s16) (0x20 - mOffset), 0x40, 0, 0x220, 0xf, 0);
+    SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, (u8) mGlyphCount, (s16) (0x20 - mOffset), 0x40, 0, 0x220, 0xf,
+                                          0);
     QueueFrameCallback((FrameCallback) ApplyPopupSlideAndPlanes, this);
     return done;
 }
@@ -164,7 +165,7 @@ void BattlePopup::LoadWindow() {
     screen.LoadPalette("union_b_obj_window_ncl.bin", 0x180, 0);
     TextManager::Get().SetColor(1, 0, 15);
     MessageFile *file = (MessageFile *) LoadFile("/font/mes_command.mes", 0, 0, 0, 0, 0);
-    void *buffer      = OS_Alloc(TextManager::Get().BufferSize(0x18, 8));
+    void *buffer = OS_Alloc(TextManager::Get().BufferSize(0x18, 8));
     MI_CpuClearFast(buffer, 0x1800);
     int index;
     if (gGameData.mNextScene == SCENE_ARENA_WINDOW) {
@@ -177,12 +178,13 @@ void BattlePopup::LoadWindow() {
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width  = 0;
+    width = 0;
     height = 0;
-    text.Print(file->GetText(index), file->GetLength(index), buffer, 0x18, 8, &height, &width, 0, 0, 2, 0x44, 0x10, 0, 0, 1, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), buffer, 0x18, 8, &height, &width, 0, 0, 2, 0x44, 0x10, 0,
+               0, 1, 1, 1);
     OS_Free(file);
     QueueUpload(1, UPLOAD_KIND_OBJ, 0x11000, buffer, 0x1800, 1);
-    mGlyphCount  = TextManager::Get().GlyphCount(3);
+    mGlyphCount = TextManager::Get().GlyphCount(3);
     mGlyphBuffer = OS_Alloc((s16) mGlyphCount * (s16) 0xc);
     TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x18, 8, 0x44);
     if (index == 0x3d) {

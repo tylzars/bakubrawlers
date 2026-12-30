@@ -4,7 +4,6 @@
 #include "Scene/SceneManager.hpp"
 #include <nitro/os.h>
 
-
 // Header of an overlay as read by the overlay loader (0x2c bytes).
 struct OverlayInfo {
     /* 00 */ u32 mId;
@@ -78,8 +77,6 @@ public:
 #include "Text/TextManager.hpp"
 #include "Scene/TitleScene.hpp"
 
-
-
 // Constructs the BattlePlayerList (0x2b4 bytes) in place and returns it.
 
 // Overlay ids, absolute symbols defined by the linker script.
@@ -121,7 +118,7 @@ void SceneRunner::LoadOverlay(u32 overlay) {
 }
 
 SceneRunner::SceneRunner() : SceneBase(0, 3) {
-    mOverlay      = -1;
+    mOverlay = -1;
     mOverlayState = 0;
 }
 

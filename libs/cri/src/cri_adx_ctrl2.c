@@ -15,7 +15,6 @@
 #include "cri_stm_ctl.h"
 #pragma dont_inline on
 
-extern Adx gCriDrv[4];
 extern int data_02215dc0;
 int data_02216848;
 int data_02216844;

@@ -64,7 +64,8 @@ struct SaveData {
     /* 028 */ u16 mVolume1Index : 3; // also selects gSeqArcVolumes -> SoundManager::mSeqArcVolume
     /* 028 */ u16 mVolume2Index : 3;
     /* 02a */ u16 mName[12]; // player name, UTF-16
-    /* 042 */ u8 mUnk_42; // indexes data_020b4324 (ScriptPlayer::func_02066814) and the unlock tables; 10 = past the last
+    /* 042 */ u8
+        mUnk_42; // indexes data_020b4324 (ScriptPlayer::func_02066814) and the unlock tables; 10 = past the last
     /* 043 */ u8 mUnk_43; // entry position inside data_020b4324[mUnk_42], reset with each mUnk_42 step
     /* 044 */ u32 mPlayFrames; // play time in frames (60 per second)
     // Counters BattleResult raises (capped): its mUnk_b3 is set when BattlePlayer::mUnk_ee of player
@@ -80,7 +81,8 @@ struct SaveData {
     /* 05a */ u8 mFewestRounds;
     /* 05b */ u8 mMostRounds;
     /* 05c */ u16 mUnk_5c;
-    /* 05e */ u16 mUnk_5e[17]; // [character id] +1 for each opponent that is not a partner, with mUnk_b3 set; also data_020d444e
+    /* 05e */ u16
+        mUnk_5e[17]; // [character id] +1 for each opponent that is not a partner, with mUnk_b3 set; also data_020d444e
     /* 080 */ u16 mUnk_80; // +1 with mUnk_b3 set, no partners, fewer than 4 players
     /* 082 */ u16 mUnk_82; // +1 with mUnk_b3 set and partners (gGameData.mHasPartners)
     /* 084 */ u16 mUnk_84; // +1 with mUnk_b3 set, no partners, 4 players
@@ -92,10 +94,10 @@ struct SaveData {
     /* 579 */ PAD(0x579, 0x580);
     /* 580 */ u8 mUnlockedCharacterLevel2Bits;
     /* 581 */ PAD(0x581, 0x586);
-    // Flag arrays read and written as `(u8 *) gSaveData[0].mUnlockedBakuganBits` (UnlockStoreItems, UnlockProgressEntry): the
-    // cast gives them their own pool word, hoisted after the loop's other tables, while still aliasing gSaveData so
-    // the following mUnk_5b9 load stays after the store. Some callers address the same bytes through the
-    // data_020d4976/data_020d497b externs and match that way.
+    // Flag arrays read and written as `(u8 *) gSaveData[0].mUnlockedBakuganBits` (UnlockStoreItems,
+    // UnlockProgressEntry): the cast gives them their own pool word, hoisted after the loop's other tables, while still
+    // aliasing gSaveData so the following mUnk_5b9 load stays after the store. Some callers address the same bytes
+    // through the data_020d4976/data_020d497b externs and match that way.
     /* 586 */ u8 mUnlockedBakuganBits[5];
     /* 58b */ u8 mUnlockedCardBits[0x21];
     /* 5ac */ u8 mUnlockedTipBits0;
@@ -127,7 +129,8 @@ struct SaveData {
 extern SaveData gSaveData[1];
 
 // Bit-flag arrays inside gSaveData (at +0x578, +0x57d, +0x580) that code addresses directly.
-extern u8 gUnlockedFieldBits[]; // SaveData::mUnlockedFieldBits onward; bit = field id (UnlockFields, FieldSelectScene, ParkScene)
+extern u8 gUnlockedFieldBits[]; // SaveData::mUnlockedFieldBits onward; bit = field id (UnlockFields, FieldSelectScene,
+                                // ParkScene)
 extern u8 gUnlockedCharacterLevel1Bits[];
 extern u8 gUnlockedCharacterLevel2Bits[];
 extern u8 gFieldNotNewBits[];
@@ -143,7 +146,6 @@ struct UnkStruct_020d4478 {
     /* 2 */ u16 mPad;
     /* 4 */
 };
-
 
 extern UnkStruct_020d4478 data_020d4478[];
 extern u8 data_020d4850[];

@@ -15,7 +15,7 @@ extern "C" void *FindDictEntryByName(void *dict, const char *name);
 
 void NitroTexture::Load(const char *name) {
     void *file = LoadFile(name, 0, 0, 0, 0, 0);
-    mOwnsFile  = 1;
+    mOwnsFile = 1;
     LoadData(file);
 }
 
@@ -27,18 +27,18 @@ BOOL TextureFile::LoadData(void *file) {
         Release();
     }
     mFile = file;
-    mTex  = GetResTex(file);
+    mTex = GetResTex(file);
     AllocVramAndUpload();
     return TRUE;
 }
 
 TextureFile::TextureFile() {
-    mTex      = NULL;
-    mFile     = NULL;
-    mLoaded   = 0;
-    mTexHandle   = 0;
+    mTex = NULL;
+    mFile = NULL;
+    mLoaded = 0;
+    mTexHandle = 0;
     m4x4Handle = 0;
-    mPlttHandle  = 0;
+    mPlttHandle = 0;
     mOwnsFile = 0;
 }
 
@@ -55,7 +55,7 @@ void TextureFile::FreeFile() {
         OS_Free(mFile);
         mOwnsFile = 0;
     }
-    mTex  = NULL;
+    mTex = NULL;
     mFile = NULL;
 }
 
@@ -76,10 +76,10 @@ void TextureFile::FreeVram() {
 }
 
 void TextureFile::AllocVramAndUpload() {
-    u32 texSize   = GetTexSize(mTex);
-    u32 size4x4   = GetTex4x4Size(mTex);
-    u32 plttSize  = GetPlttSize(mTex);
-    u32 texKey    = 0;
+    u32 texSize = GetTexSize(mTex);
+    u32 size4x4 = GetTex4x4Size(mTex);
+    u32 plttSize = GetPlttSize(mTex);
+    u32 texKey = 0;
     if (texSize != 0) {
         texKey = data_020a5880(texSize, 0, 0);
     }
@@ -95,19 +95,19 @@ void TextureFile::AllocVramAndUpload() {
     SetPlttKey(mTex, plttKey);
     UploadTextures();
     UploadPalettes();
-    mTexHandle    = texKey;
+    mTexHandle = texKey;
     m4x4Handle = tex4x4Key;
-    mPlttHandle   = plttKey;
-    mLoaded    = 1;
+    mPlttHandle = plttKey;
+    mLoaded = 1;
 }
 
 void TextureFile::UploadTextures() {
     u32 ofs;
     NNSG3dResTex *tex = mTex;
-    u32 size          = tex->mTexBlocks << 3;
+    u32 size = tex->mTexBlocks << 3;
     if (size != 0) {
-        ofs       = tex->mTexData;
-        u32 addr  = (tex->mTexHandle & 0xffff) << 3;
+        ofs = tex->mTexData;
+        u32 addr = (tex->mTexHandle & 0xffff) << 3;
         void *buf = OS_Alloc(size);
         MIi_CpuCopy32((u8 *) tex + ofs, buf, size);
         DC_FlushRange(buf, size);
@@ -122,10 +122,10 @@ void TextureFile::UploadTextures() {
     if (size2 == 0) {
         return;
     }
-    ofs2        = tex2->m4x4Data;
-    addr2       = (tex2->m4x4Handle & 0xffff) << 3;
-    idx         = tex2->m4x4IndexData;
-    void *buf2  = OS_Alloc(size2);
+    ofs2 = tex2->m4x4Data;
+    addr2 = (tex2->m4x4Handle & 0xffff) << 3;
+    idx = tex2->m4x4IndexData;
+    void *buf2 = OS_Alloc(size2);
     MIi_CpuCopy32((u8 *) tex2 + ofs2, buf2, size2);
     DC_FlushRange(buf2, size2);
     QueueUpload(0, UPLOAD_KIND_TEX, addr2, buf2, size2, 1);
@@ -140,10 +140,10 @@ void TextureFile::UploadTextures() {
 void TextureFile::UploadPalettes() {
     u32 ofs;
     NNSG3dResTex *tex = mTex;
-    u32 size          = tex->mPlttBlocks << 3;
-    ofs           = tex->mPlttData;
-    u32 addr          = (tex->mPlttHandle & 0xffff) << 3;
-    void *buf         = OS_Alloc(size);
+    u32 size = tex->mPlttBlocks << 3;
+    ofs = tex->mPlttData;
+    u32 addr = (tex->mPlttHandle & 0xffff) << 3;
+    void *buf = OS_Alloc(size);
     MIi_CpuCopy32((u8 *) tex + ofs, buf, size);
     DC_FlushRange(buf, size);
     QueueUpload(0, UPLOAD_KIND_TEX_PLTT, addr, buf, size, 1);
@@ -171,7 +171,7 @@ BOOL TextureFile::UploadNamedTexture(const char *name, void *data, u32 size) {
         entry = (u32 *) FindDictEntryByName((u8 *) mTex + 0x3c, buf);
     }
     if (entry != NULL) {
-        u32 addr  = (mTex->mTexHandle << 16 >> 13) + (*entry << 16 >> 13);
+        u32 addr = (mTex->mTexHandle << 16 >> 13) + (*entry << 16 >> 13);
         void *dst = OS_Alloc(size);
         MIi_CpuCopy32(data, dst, size);
         DC_FlushRange(dst, size);
@@ -204,9 +204,9 @@ BOOL TextureFile::UploadNamedPalette(const char *name, void *data, u32 size) {
         entry = (u16 *) FindDictEntryByName((u8 *) tex + tex->mPlttNames, buf);
     }
     if (entry != NULL) {
-        u32 addr    = (*entry << 3) + (u16) (mTex->mPlttHandle << 3);
+        u32 addr = (*entry << 3) + (u16) (mTex->mPlttHandle << 3);
         u32 aligned = (size + 3) & ~3;
-        void *dst   = OS_Alloc(aligned);
+        void *dst = OS_Alloc(aligned);
         MIi_CpuCopy32(data, dst, aligned);
         DC_FlushRange(dst, aligned);
         QueueUpload(0, UPLOAD_KIND_TEX_PLTT, addr, dst, aligned, 1);

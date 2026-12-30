@@ -12,25 +12,22 @@ void LoadEditedIcon(u8 screen, u32 offset, u32 palette, const void *lookData, u3
 
 /* a Bakugan kind to the number in its file names */
 const u8 gBakuganNumbers[] = {
-    0, 1, 4, 5, 6, 7, 8, 9, 10, 11,
-    12, 13, 14, 25, 26, 27, 28, 29, 30, 39,
-    40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
-    50, 52, 56, 58, 60, 61, 62, 63, 64, 65,
-    83,
+    0,  1,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 25, 26, 27, 28, 29, 30, 39, 40,
+    41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 56, 58, 60, 61, 62, 63, 64, 65, 83,
 };
 
 CharacterIcons::CharacterIcons(u32 unk1, u32 unk2, s32 unk3) {
     mUnk_30 = 0;
-    mVram   = unk1;
+    mVram = unk1;
     mPalette = unk2;
     mScreen = unk3 % 2;
     for (u8 i = 0; i < 4; i++) {
         mSlots[i].mCharacterId = -1;
-        mSlots[i].mCellAnim      = NULL;
-        mSlots[i].mX         = 0;
-        mSlots[i].mY         = 0;
-        mSlots[i].mUnk_0a    = 0;
-        mSlots[i].mVisible   = 0;
+        mSlots[i].mCellAnim = NULL;
+        mSlots[i].mX = 0;
+        mSlots[i].mY = 0;
+        mSlots[i].mUnk_0a = 0;
+        mSlots[i].mVisible = 0;
     }
 }
 
@@ -59,8 +56,8 @@ void CharacterIcons::SetCharacter(u32 slot, s32 character, u32 unk3, u32 unk4) {
     u8 number = mSlots[slot].mCharacterId + 1;
     ChangeDir("/Game/Character/Icon/");
     SpriteScreen &screen = SpriteManager::Get().Screen(mScreen);
-    u32 offset           = mVram + slot * 0x200;
-    u8 palette           = mPalette + slot;
+    u32 offset = mVram + slot * 0x200;
+    u8 palette = mPalette + slot;
     if (mSlots[slot].mCharacterId != 0x15) {
         sprintf(path, "icon_ch_%02d.nce_ncg1D.bin", number);
         screen.LoadCharacters(path, offset, 0);
@@ -81,7 +78,7 @@ void CharacterIcons::SetCharacter(u32 slot, s32 character, u32 unk3, u32 unk4) {
     sprintf(path, "icon_ch_%02d_nce.bin", number);
     mSlots[slot].mCellAnim = new CellAnimation(path, 0, 1, 1);
     mSlots[slot].mCellAnim->mCharBase = screen.GetCharBase(offset);
-    mSlots[slot].mCellAnim->mPaletteBase   = palette;
+    mSlots[slot].mCellAnim->mPaletteBase = palette;
     mSlots[slot].mVisible = 1;
     ChangeDir("/");
 }
@@ -90,8 +87,8 @@ void CharacterIcons::SetDrawArgs(u8 slot, s16 x, s16 y, u32 unk4) {
     if (slot >= 4) {
         return;
     }
-    mSlots[slot].mX      = x;
-    mSlots[slot].mY      = y;
+    mSlots[slot].mX = x;
+    mSlots[slot].mY = y;
     mSlots[slot].mUnk_0a = *(u8 *) &unk4;
 }
 

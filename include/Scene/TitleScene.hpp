@@ -9,9 +9,9 @@ class MessageWindow;
 struct SelectWindowCursor;
 struct MessageFile;
 
-// Main menu entries: the values of mMenuSelection (the cursor's selection, kept in gGameData.mTitleMenuSelection between
-// visits) that Update's case 40 switches on, each named after the scene it requests or, for OPTION, the OptionScene it
-// creates. The `i < 5` loops over the entries stay literals.
+// Main menu entries: the values of mMenuSelection (the cursor's selection, kept in gGameData.mTitleMenuSelection
+// between visits) that Update's case 40 switches on, each named after the scene it requests or, for OPTION, the
+// OptionScene it creates. The `i < 5` loops over the entries stay literals.
 #define TITLE_MENU_MAP 0
 #define TITLE_MENU_ARENA_WINDOW 1
 #define TITLE_MENU_TUTORIAL 2
@@ -63,20 +63,20 @@ public:
     // display setup before each new SaveWindow; unlike InitDisplay: no main BG control, sub BG0 / BG1 only, planes
     // 0x11 / 0x13
     void InitSaveWindowDisplay();
-    void LoadGraphics();        // 02223e3c
+    void LoadGraphics(); // 02223e3c
     void DrawObj03Cell();
     void DrawMenuCells();
     void RefreshMenuAnimations();
-    void LoadSystemText();      // 022246c0
+    void LoadSystemText(); // 022246c0
     void PrintText(MessageFile *file, u32 index); // 02224908
-    void DrawText();            // 02224a68
-    void ClearText();           // 02224b14
+    void DrawText(); // 02224a68
+    void ClearText(); // 02224b14
     void SetMessage(u32 index); // 02224b34
     void SetPlaneBlend(u8 enabled); // 02224b78
-    void UpdateFade();           // 02224be0
-    BOOL IsFadeDone(BOOL tick);  // 02224ca4
+    void UpdateFade(); // 02224be0
+    BOOL IsFadeDone(BOOL tick); // 02224ca4
     void UploadSubBg(u32 index); // 02224ce0
-    BOOL UpdateCursorCell();     // 02224d64
+    BOOL UpdateCursorCell(); // 02224d64
     static void ApplyScroll(void *arg); // 02224edc, the vblank callback
-    void DrawLogo();             // 02224f08
+    void DrawLogo(); // 02224f08
 };

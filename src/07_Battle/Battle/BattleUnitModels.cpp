@@ -7,7 +7,6 @@
 #include "Battle/BattleMapTypes.hpp"
 #include "Graphics/BakuganModel.hpp"
 
-
 BattleUnitModels::BattleUnitModels() {
     u8 i;
     for (i = 0; i < 12; i++) {
@@ -140,7 +139,7 @@ void BattleUnitModels::func_ov007_0226ff08(u32 flag) {
     if (flag == 0 && mUnk_9e == 0) {
         return;
     }
-    s32 far[3]  = {0, 0, 0};
+    s32 far[3] = {0, 0, 0};
     s32 near[3] = {-1, -1, -1};
     VecFx32 diff;
     if (gGameData.mBattlePlayers->mBattleTarget == 0) {
@@ -166,10 +165,10 @@ void BattleUnitModels::func_ov007_0226ff08(u32 flag) {
                 do {
                     if (near[j] == -1 || far[j] > dist) {
                         if (j + 1 < 3) {
-                            near[j + 1]   = near[j];
+                            near[j + 1] = near[j];
                             mUnk_98[j + 1] = mUnk_98[j];
                         }
-                        near[j]   = dist;
+                        near[j] = dist;
                         mUnk_98[j] = n + 1;
                         break;
                     }
@@ -181,10 +180,10 @@ void BattleUnitModels::func_ov007_0226ff08(u32 flag) {
                 do {
                     if (far[j] == 0 || far[j] > dist) {
                         if (j + 1 < 3) {
-                            far[j + 1]     = far[j];
+                            far[j + 1] = far[j];
                             mNearUnitHandles[j + 1] = mNearUnitHandles[j];
                         }
-                        far[j]     = dist;
+                        far[j] = dist;
                         mNearUnitHandles[j] = n + 1;
                         break;
                     }
@@ -207,14 +206,14 @@ void BattleUnitModels::CreateBakugan(u32 index, VecFx32 *pos, u16 *rot, u8 a, u8
         mBakugans[index]->SetPosition(pos);
         mBakugans[index]->SetRotation(rot);
         BattleMoveState *m = new BattleMoveState;
-        mMoveStates[index]     = m;
-        m->mVelocity.x     = 0;
-        m->mVelocity.y     = 0;
-        m->mVelocity.z     = 0;
+        mMoveStates[index] = m;
+        m->mVelocity.x = 0;
+        m->mVelocity.y = 0;
+        m->mVelocity.z = 0;
         BattleMoveState *r = mMoveStates[index];
-        r->mRot[0]         = 0;
-        r->mRot[1]         = 0;
-        r->mRot[2]         = 0;
+        r->mRot[0] = 0;
+        r->mRot[1] = 0;
+        r->mRot[2] = 0;
         mMoveStates[index]->mMode = MOVE_MODE_IDLE;
     }
     if (mShadow == 0) {
@@ -234,12 +233,12 @@ void BattleUnitModels::Draw() {
         if (mBakugans[i] && mMoveStates[i] && mMoveStates[i]->mMode) {
             mBakugans[i]->DrawModel();
             BakuganModel *pose = mBakugans[i];
-            VecFx32 pos              = {0, 0x3800, 0};
-            pos.x                    = pose->mPosition.x;
-            pos.z                    = pose->mPosition.z;
-            VecFx32 sc               = {0x1000, 0x1000, 0x1000};
+            VecFx32 pos = {0, 0x3800, 0};
+            pos.x = pose->mPosition.x;
+            pos.z = pose->mPosition.z;
+            VecFx32 sc = {0x1000, 0x1000, 0x1000};
             if (pose->mVisible && mShadow) {
-                mShadow->mScale    = sc;
+                mShadow->mScale = sc;
                 mShadow->mPosition = pos;
                 mShadow->DrawInstance();
             }
@@ -260,12 +259,12 @@ void BattleUnitModels::DrawNearPnames() {
         u8 k = mNearUnitHandles[i];
         if (k && mBakugans[k - 1]) {
             VecFx32 pos = mBakugans[k - 1]->mPosition;
-            VecFx32 sc  = {0x4cd, 0x4cd, 0x4cd};
-            u8 sel      = gGameData.mBattlePlayers->mUnits[(u8) (k - 1)].mPlayer;
+            VecFx32 sc = {0x4cd, 0x4cd, 0x4cd};
+            u8 sel = gGameData.mBattlePlayers->mUnits[(u8) (k - 1)].mPlayer;
             pos.y += 0x14000;
             if (mFontObjs[sel]) {
                 mFontObjs[sel]->mPosition = pos;
-                mFontObjs[sel]->mScale    = sc;
+                mFontObjs[sel]->mScale = sc;
                 mFontObjs[sel]->DrawInstance();
             }
         }
@@ -273,7 +272,7 @@ void BattleUnitModels::DrawNearPnames() {
     } while (i < 3);
 }
 
-static const VecFx32 sMarkerScale  = {0x4cd, 0x4cd, 0x4cd};
+static const VecFx32 sMarkerScale = {0x4cd, 0x4cd, 0x4cd};
 static const VecFx32 sMarkerOffset = {-0x5000, 0, 0};
 
 #include "Graphics/Camera.hpp"
@@ -289,28 +288,28 @@ void BattleUnitModels::DrawNearPyPt() {
     do {
         if (mNearUnitHandles[i] && mBakugans[mNearUnitHandles[i] - 1]) {
             VecFx32 pos = mBakugans[mNearUnitHandles[i] - 1]->mPosition;
-            VecFx32 sc  = sMarkerScale;
+            VecFx32 sc = sMarkerScale;
             u8 idx = mNearUnitHandles[i] - 1;
             u8 sel = gGameData.mBattlePlayers->mUnits[idx].mPlayer;
             u8 cur = gGameData.mBattlePlayers->mLocalPlayer;
             VecFx32 off = sMarkerOffset;
             MtxFx43 mtx = CameraManager::Get().mMtxC[0];
-            mtx._[9]    = 0;
-            mtx._[10]   = 0;
-            mtx._[11]   = 0;
+            mtx._[9] = 0;
+            mtx._[10] = 0;
+            mtx._[11] = 0;
             MTX_MultVec43(&off, &mtx, &off);
             VEC_Add(&off, &pos, &pos);
             pos.y += 0x17000;
             if (sel == cur) {
                 if (mFontObjs[7]) {
                     mFontObjs[7]->mPosition = pos;
-                    mFontObjs[7]->mScale    = sc;
+                    mFontObjs[7]->mScale = sc;
                     mFontObjs[7]->DrawInstance();
                 }
             } else if (sel == gGameData.mBattlePlayers->mPlayers[cur]->mPartner) {
                 if (mFontObjs[8]) {
                     mFontObjs[8]->mPosition = pos;
-                    mFontObjs[8]->mScale    = sc;
+                    mFontObjs[8]->mScale = sc;
                     mFontObjs[8]->DrawInstance();
                 }
             }
@@ -337,11 +336,11 @@ void BattleUnitModels::DrawStIcons() {
     if (mStIconUnitHandle) {
         VecFx32 pos = mStIconPosition;
         pos.y += 0xc000;
-        mFontObjs[mStIconFontObjIndex]->mPosition  = pos;
+        mFontObjs[mStIconFontObjIndex]->mPosition = pos;
         BattleFontObj *f = mFontObjs[mStIconFontObjIndex];
-        f->mScale.x      = 0x1000;
-        f->mScale.y      = 0x1000;
-        f->mScale.z      = 0x1000;
+        f->mScale.x = 0x1000;
+        f->mScale.y = 0x1000;
+        f->mScale.z = 0x1000;
         mFontObjs[mStIconFontObjIndex]->DrawInstance();
     }
 }
@@ -354,7 +353,7 @@ void BattleUnitModels::DrawUnitStIcons(u8 index) {
         return;
     }
     VecFx32 pos = mBakugans[i]->mPosition;
-    u8 slot     = 0xff;
+    u8 slot = 0xff;
     if (mDrawMode == 0) {
         pos.y += 0xc000;
         scale = 0x1666;
@@ -367,9 +366,9 @@ void BattleUnitModels::DrawUnitStIcons(u8 index) {
             if (unit->mStatus != 1) {
                 VecFx32 off = {-0x5000, 0, 0};
                 MtxFx43 mtx = CameraManager::Get().mMtxC[0];
-                mtx._[9]    = 0;
-                mtx._[10]   = 0;
-                mtx._[11]   = 0;
+                mtx._[9] = 0;
+                mtx._[10] = 0;
+                mtx._[11] = 0;
                 MTX_MultVec43(&off, &mtx, &off);
                 VEC_Add(&off, &pos, &off);
                 mFontObjs[4]->mPosition = off;
@@ -377,9 +376,9 @@ void BattleUnitModels::DrawUnitStIcons(u8 index) {
                 mFontObjs[4]->mPosition = pos;
             }
             BattleFontObj *f = mFontObjs[4];
-            f->mScale.x      = scale;
-            f->mScale.y      = scale;
-            f->mScale.z      = scale;
+            f->mScale.x = scale;
+            f->mScale.y = scale;
+            f->mScale.z = scale;
             mFontObjs[4]->DrawInstance();
         }
         slot = 0xff;
@@ -398,9 +397,9 @@ void BattleUnitModels::DrawUnitStIcons(u8 index) {
     if (unit->mUnk_12 != 0) {
         VecFx32 off = {0x5000, 0, 0};
         MtxFx43 mtx = CameraManager::Get().mMtxC[0];
-        mtx._[9]    = 0;
-        mtx._[10]   = 0;
-        mtx._[11]   = 0;
+        mtx._[9] = 0;
+        mtx._[10] = 0;
+        mtx._[11] = 0;
         MTX_MultVec43(&off, &mtx, &off);
         VEC_Add(&off, &pos, &off);
         mFontObjs[slot]->mPosition = off;
@@ -408,19 +407,19 @@ void BattleUnitModels::DrawUnitStIcons(u8 index) {
         mFontObjs[slot]->mPosition = pos;
     }
     BattleFontObj *g = mFontObjs[slot];
-    g->mScale.x      = scale;
-    g->mScale.y      = scale;
-    g->mScale.z      = scale;
+    g->mScale.x = scale;
+    g->mScale.y = scale;
+    g->mScale.z = scale;
     mFontObjs[slot]->DrawInstance();
 }
 
 void BattleUnitModels::SetStIconUnit(u8 index, u32 type) {
     BattleUnit *unit = &gGameData.mBattlePlayers->mUnits[index];
-    mStIconUnitHandle          = index + 1;
-    mStIconKind          = type;
-    mStIconPosition.x        = unit->mPos.x;
-    mStIconPosition.y        = unit->mPos.y;
-    mStIconPosition.z        = unit->mPos.z;
+    mStIconUnitHandle = index + 1;
+    mStIconKind = type;
+    mStIconPosition.x = unit->mPos.x;
+    mStIconPosition.y = unit->mPos.y;
+    mStIconPosition.z = unit->mPos.z;
     if (type != 0) {
         if (type == 1) {
             mStIconFontObjIndex = 6;
@@ -434,7 +433,7 @@ void BattleUnitModels::StartMove(u8 index, BattleMoveState *state) {
     BattleMoveState *m;
     if (mBakugans[index] && (m = mMoveStates[index]) && m->mMode) {
         *m = *state;
-        m  = mMoveStates[index];
+        m = mMoveStates[index];
         switch (m->mMode) {
             case MOVE_MODE_DAMPED:
                 m->mVelocity.x = FX_Mul(m->mVelocity.x, 0xccd);
@@ -448,7 +447,7 @@ void BattleUnitModels::StartMove(u8 index, BattleMoveState *state) {
                 m->mVelocity.y = FX_Mul(m->mVelocity.y, 0xa000);
                 m->mVelocity.z = FX_Mul(m->mVelocity.z, 0xa000);
                 mMoveStates[index]->mVelocity.y = 0x8000;
-                mMoveStates[index]->mRot[1]     = 0x1c71;
+                mMoveStates[index]->mRot[1] = 0x1c71;
                 break;
             case MOVE_MODE_SLOW_LAUNCH_SPIN_X:
                 VEC_Normalize(&m->mVelocity, &m->mVelocity);
@@ -457,7 +456,7 @@ void BattleUnitModels::StartMove(u8 index, BattleMoveState *state) {
                 m->mVelocity.y = FX_Mul(m->mVelocity.y, 0x5000);
                 m->mVelocity.z = FX_Mul(m->mVelocity.z, 0x5000);
                 mMoveStates[index]->mVelocity.y = 0x5800;
-                mMoveStates[index]->mRot[0]     = 0x1c71;
+                mMoveStates[index]->mRot[0] = 0x1c71;
                 break;
             case MOVE_MODE_LAUNCH_SPIN_X:
                 VEC_Normalize(&m->mVelocity, &m->mVelocity);
@@ -466,7 +465,7 @@ void BattleUnitModels::StartMove(u8 index, BattleMoveState *state) {
                 m->mVelocity.y = FX_Mul(m->mVelocity.y, 0xa000);
                 m->mVelocity.z = FX_Mul(m->mVelocity.z, 0xa000);
                 mMoveStates[index]->mVelocity.y = 0x8000;
-                mMoveStates[index]->mRot[0]     = 0x1c71;
+                mMoveStates[index]->mRot[0] = 0x1c71;
                 break;
         }
     }
@@ -592,20 +591,20 @@ void BattleUnitModels::UpdateLaunchSpinXMove(u32 index) {
 void BattleUnitModels::DrawFontObj(u8 index, VecFx32 *pos) {
     VecFx32 scale = {0x1000, 0x1000, 0x1000};
     mFontObjs[index]->mPosition = *pos;
-    mFontObjs[index]->mScale    = scale;
+    mFontObjs[index]->mScale = scale;
     mFontObjs[index]->DrawInstance();
 }
 
 void BattleUnitModels::DrawPyFontObj(VecFx32 *pos) {
     VecFx32 scale = {0x1000, 0x1000, 0x1000};
     mFontObjs[7]->mPosition = *pos;
-    mFontObjs[7]->mScale    = scale;
+    mFontObjs[7]->mScale = scale;
     mFontObjs[7]->DrawInstance();
 }
 
 void BattleUnitModels::DrawPtFontObj(VecFx32 *pos) {
     VecFx32 scale = {0x1000, 0x1000, 0x1000};
     mFontObjs[8]->mPosition = *pos;
-    mFontObjs[8]->mScale    = scale;
+    mFontObjs[8]->mScale = scale;
     mFontObjs[8]->DrawInstance();
 }

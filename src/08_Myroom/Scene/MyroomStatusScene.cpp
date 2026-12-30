@@ -12,7 +12,6 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-
 extern const u32 gMyroomStatusLineVramOffsets[5] = {0x3000, 0x4000, 0x5000, 0x6000, 0x7000};
 
 extern const u8 gMyroomStatusLineTextPos[36][3] = {

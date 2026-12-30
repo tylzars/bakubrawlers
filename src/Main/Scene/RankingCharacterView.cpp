@@ -12,11 +12,6 @@
 #include <nitro/os.h>
 #include <stdio.h>
 
-extern const u8 gRankingCellPositions[][2];
-extern const u8 gRankingDigitCellPositions[][2];
-extern const ModelLightEntry data_020a3004[];
-extern const s8 gRankingCharacterModelZ[]; // indexed by character id; whole units, << 12 to fx32
-extern const s8 gRankingCharacterModelY[]; // as gRankingCharacterModelZ
 extern char data_020d441a[];
 
 // Position of a model object (CharacterModel / StoryCharacterModel): the VecFx32 at +4.
@@ -26,19 +21,22 @@ struct UnkStruct_ModelPos {
     /* 10 */
 };
 
-const u8 gRankingCellPositions[4][2] = {{0x80, 0x60}, {0x80, 0x60}, {0x80, 0x60}, {0x80, 0x60}};
-const u8 gRankingDigitCellPositions[10][2] = {{0xe9, 0x5c}, {0xe1, 0x5c}, {0xd9, 0x5c}, {0xe9, 0x80}, {0xe1, 0x80},
-                                              {0xd9, 0x80}, {0xd1, 0x80}, {0xc9, 0x80}, {0xc1, 0x80}, {0xb9, 0x80}};
-const ModelLightEntry data_020a3004[4] = {
+extern const u8 gRankingDigitCellPositions[10][2] = {{0xe9, 0x5c}, {0xe1, 0x5c}, {0xd9, 0x5c}, {0xe9, 0x80},
+                                                     {0xe1, 0x80}, {0xd9, 0x80}, {0xd1, 0x80}, {0xc9, 0x80},
+                                                     {0xc1, 0x80}, {0xb9, 0x80}};
+extern const u8 gRankingCellPositions[4][2] = {{0x80, 0x60}, {0x80, 0x60}, {0x80, 0x60}, {0x80, 0x60}};
+extern const ModelLightEntry data_020a3004[4] = {
     {1, {0}, 0x7fff, {-0x452, -0x6e1, -0xdc3}},
     {0, {0}, 0, {0, 0, 0}},
     {0, {0}, 0, {0, 0, 0}},
     {0, {0}, 0, {0, 0, 0}},
 };
-const s8 gRankingCharacterModelZ[24] = {0,   0,   -5, -10, 0, 0, -25, 0, 0, 0, 5, -40,
-                                        -10, -10, 0,  0,   0, 0, 0,   0, 0, 0, 0, 0};
-const s8 gRankingCharacterModelY[24] = {0,   0,   0x19, -10, 0, 0, -10, -10, 0, -10, 0, -40,
-                                        0xf, -10, 0x14, 0,   0, 0, 0,   0,   0, 0,   0, 0};
+// indexed by character id; whole units, << 12 to fx32
+extern const s8 gRankingCharacterModelZ[24] = {0,   0,   -5, -10, 0, 0, -25, 0, 0, 0, 5, -40,
+                                               -10, -10, 0,  0,   0, 0, 0,   0, 0, 0, 0, 0};
+// as gRankingCharacterModelZ
+extern const s8 gRankingCharacterModelY[24] = {0,   0,   0x19, -10, 0, 0, -10, -10, 0, -10, 0, -40,
+                                               0xf, -10, 0x14, 0,   0, 0, 0,   0,   0, 0,   0, 0};
 
 // Sets the position of a model object; the pointer is the first argument so the three values are computed before it.
 static inline void SetModelPos(UnkStruct_ModelPos *model, fx32 x, fx32 y, fx32 z) {

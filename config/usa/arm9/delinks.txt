@@ -1167,7 +1167,9 @@ src/Main/Unknown/UnkStruct_02071d24.cpp:
     .bss        start:0x02219314 end:0x02219344
 
 src/Main/Scene/RankingCharacterView.cpp:
+    complete
     .text       start:0x020741b4 end:0x020758f4
+    .rodata     start:0x020a2fd0 end:0x020a305c
     .data       start:0x020b9384 end:0x020b94ec
     .bss        start:0x02219344 end:0x0221935c
 

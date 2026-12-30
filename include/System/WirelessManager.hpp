@@ -65,7 +65,7 @@ public:
     // never runs in this build
     /* 0008 */ WmEntry mScanResults[WM_ENTRY_COUNT]; // collected scan results
     /* 0908 */ WmEntry
-        mScanSnapshot[WM_ENTRY_COUNT]; // snapshot handed to the game; ArenaScene reads it as data_020c3938
+        mScanSnapshot[WM_ENTRY_COUNT]; // snapshot handed to the game; ArenaScene reads it as gScanSnapshot
     /* 1208 */ u16 mScanResultTimers[WM_ENTRY_COUNT]; // per mScanResults slot: 300 when stored, counted down by
                                                       // UpdateScanResultTimers; 0 = slot free
     /* 1220 */ u16 mSendBlockIndex;

@@ -13,12 +13,12 @@
 #include <nitro/os.h>
 #include <nitro/math.h>
 
-struct UnkStruct_020c4230 {
+struct WirelessSendView {
     /* 00 */ PAD(0x00, 0x20);
-    /* 20 */ u16 mUnk_20;
+    /* 20 */ u16 mSendBlockIndex;
 };
-extern UnkStruct_020c4230 data_020c4230;
-extern u8 data_020d43eb[];
+extern WirelessSendView gWirelessSendView;
+extern u8 gRecvBlockIndices[];
 extern "C" void MIi_CpuCopy32(const void *src, void *dst, u32 size);
 extern "C" void MIi_CpuCopy16(const void *src, void *dst, u32 size);
 extern u8 gPlayerName[];
@@ -338,8 +338,8 @@ inline u32 *DataLayoutSlot() {
 }
 extern u8 data_020d43df[];
 extern u8 gCharacterIds[];
-extern u8 data_020d43d7[];
-extern u8 data_020d43e3[];
+extern u8 gPartners[];
+extern u8 gCreditsDoneBits[];
 u8 GetSlotBakuganId(SaveData *data, u32 save, u32 slot);
 
 BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
@@ -360,7 +360,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
     MI_CpuFill8((u8 *) this + 0x84, 0, 0x24);
     MI_CpuFill8((u8 *) this + 0xa8, 0, 8);
     mIndex = index;
-    mPartner = gGameData.mHasPartners != 0 ? data_020d43d7[mIndex] : mIndex;
+    mPartner = gGameData.mHasPartners != 0 ? gPartners[mIndex] : mIndex;
     mCpu = 0;
     u32 limit = 1;
     WirelessManager::Get();
@@ -402,7 +402,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
             WirelessManager::Get();
             if (IsWirelessMode(&data_020c4258)) {
                 int n = gGameData.mRecvBlockIndices[index];
-                if (data_020d43e3[(u32) n >> 3] & (1 << (n % 8))) {
+                if (gCreditsDoneBits[(u32) n >> 3] & (1 << (n % 8))) {
                     extra = 0x64;
                 }
             } else if (gSaveData[0].mCreditsDone) {
@@ -473,11 +473,11 @@ void BattlePlayer::Update() {
             WirelessManager::Get();
             if (IsWirelessMode(&data_020c4030.mUnk_228)) {
                 WirelessManager::Get();
-                if (data_020c4230.mUnk_20 == data_020d43eb[mIndex]) {
+                if (gWirelessSendView.mSendBlockIndex == gRecvBlockIndices[mIndex]) {
                     WirelessManager::Get().SetSendBlock(&gSendMessage);
                     gSendMessage.mType = 0;
                 }
-                u8 *received = WirelessManager::Get().GetRecvBlock(data_020d43eb[mIndex]);
+                u8 *received = WirelessManager::Get().GetRecvBlock(gRecvBlockIndices[mIndex]);
                 if (!received) {
                     mMsg.mType = 0;
                 } else {
@@ -625,7 +625,7 @@ void InitPlayerName(BattlePlayer *player) {
         if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
             name = (const u16 *) gPlayerName;
         } else {
-            name = (const u16 *) (data_020d4352 + data_020d43eb[player->mIndex] * 0x18);
+            name = (const u16 *) (data_020d4352 + gRecvBlockIndices[player->mIndex] * 0x18);
         }
         u8 length = 0;
         do {

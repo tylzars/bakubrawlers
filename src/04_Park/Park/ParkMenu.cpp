@@ -283,7 +283,7 @@ void ParkMenu::Setup() {
     }
     mWindow->mCursor->mSelection = mCurrent;
     DrawText();
-    GetParkEntry(mCurrent, mUnk_0c);
+    GetParkEntry(mCurrent, mEntry);
 }
 
 BOOL ParkMenu::Slide() {
@@ -315,7 +315,7 @@ BOOL ParkMenu::Slide() {
         items[mCurrent].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         mWindow->mCursor->mSelection = mTarget;
         mCurrent = mTarget;
-        GetParkEntry(mCurrent, mUnk_0c);
+        GetParkEntry(mCurrent, mEntry);
         if (mCurrent == 0) {
             mWindow->mButtons[4].mEnabled = 0;
             items[4].mFlags = WINDOW_ITEM_CURSOR_SKIP;

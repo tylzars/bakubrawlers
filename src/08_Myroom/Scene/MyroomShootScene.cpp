@@ -171,7 +171,7 @@ void MyroomShootScene::Update() {
             mState++;
             break;
         case 2:
-            func_ov008_02223264();
+            UpdateMenu();
             break;
         case 3:
             if (!SpriteManager::Get().IsFading()) {
@@ -556,7 +556,7 @@ s8 MyroomShootScene::UpdateKeySelection() {
     return result;
 }
 
-void MyroomShootScene::func_ov008_02223264() {
+void MyroomShootScene::UpdateMenu() {
     if (mResult == 2) {
         SoundManager::Get().StartSeqArc(1);
         SpriteManager::Get().StartFade(FADE_MODE_DOWN);

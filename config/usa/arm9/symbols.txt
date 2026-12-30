@@ -4606,9 +4606,9 @@ data_020c1cf4 kind:bss addr:0x020c1cf4
 _ZZN9FrameTask3GetEvE8instance kind:bss addr:0x020c1d54 weak
 _ZZN13SpriteManager3GetEvE8instance kind:bss addr:0x020c26c0 weak
 _ZZN15WirelessManager3GetEvE8instance kind:bss addr:0x020c3030 weak
-data_020c3938 kind:bss addr:0x020c3938
+gScanSnapshot kind:bss addr:0x020c3938
 data_020c4030 kind:bss addr:0x020c4030
-data_020c4230 kind:bss addr:0x020c4230
+gWirelessSendView kind:bss addr:0x020c4230
 gWirelessLocalId kind:bss addr:0x020c4250
 data_020c4258 kind:bss addr:0x020c4258
 data_020c427e kind:bss addr:0x020c427e
@@ -4626,15 +4626,15 @@ gGameHeap kind:bss addr:0x020d4300
 gGameData kind:bss addr:0x020d433c
 data_020d4352 kind:bss addr:0x020d4352
 data_020d43c9 kind:bss addr:0x020d43c9
-data_020d43d7 kind:bss addr:0x020d43d7
+gPartners kind:bss addr:0x020d43d7
 gCharacterIds kind:bss addr:0x020d43db
 data_020d43df kind:bss addr:0x020d43df
-data_020d43e3 kind:bss addr:0x020d43e3
-data_020d43e5 kind:bss addr:0x020d43e5
-data_020d43eb kind:bss addr:0x020d43eb
+gCreditsDoneBits kind:bss addr:0x020d43e3
+gWinCounts kind:bss addr:0x020d43e5
+gRecvBlockIndices kind:bss addr:0x020d43eb
 gSaveData kind:bss addr:0x020d43f0
 gCharacterLook kind:bss addr:0x020d4404
-data_020d4414 kind:bss addr:0x020d4414
+gStoreVisited kind:bss addr:0x020d4414
 gPlayerName kind:bss addr:0x020d441a
 data_020d4444 kind:bss addr:0x020d4444
 gWinsAgainstCharacter kind:bss addr:0x020d444e
@@ -4651,7 +4651,7 @@ gCharacterNotNewBits kind:bss addr:0x020d4973
 gUnlockedBakuganBits kind:bss addr:0x020d4976
 gUnlockedCardBits kind:bss addr:0x020d497b
 gUnlockedTipBits kind:bss addr:0x020d499c
-data_020d49a1 kind:bss addr:0x020d49a1
+gReadTipBits kind:bss addr:0x020d49a1
 gUnlockedEmblemBits kind:bss addr:0x020d49a6
 gTutorialBits kind:bss addr:0x020d49ae
 gUnlockedShootBits kind:bss addr:0x020d49b0

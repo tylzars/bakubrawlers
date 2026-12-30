@@ -254,19 +254,19 @@ void AttrSelScene::LoadGraphics() {
     LoadSubBg();
 }
 
-void AttrSelScene::PrintName(void *buffer, u32 size, u32 vram, u16 width, u16 height, u32 unk) {
+void AttrSelScene::PrintName(void *buffer, u32 size, u32 vram, u16 width, u16 height, u32 layout) {
     s16 outWidth = 0;
     s16 outHeight = 0;
     s16 pixelWidth = 0;
     TextManager::Get().mUse4bppFont = 1;
     TextManager::Get().Print(gSaveData[0].mName, 0x18, buffer, width, height, &outWidth, &outHeight,
-                             (u16 *) &pixelWidth, 0, 2, unk, 0x10, 0, 0, 1, 1, 1);
+                             (u16 *) &pixelWidth, 0, 2, layout, 0x10, 0, 0, 1, 1, 1);
     TextManager::Get().mUse4bppFont = 0;
     QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, vram, buffer, size, 0);
 }
 
 void AttrSelScene::PrintMessage(MessageFile *file, u16 index, void *buffer, u32 size, u32 vram, u16 width, u16 height,
-                                u32 unk) {
+                                u32 layout) {
     MI_CpuClear16(buffer, size);
     TextManager &text = TextManager::Get();
     s16 outWidth;
@@ -274,7 +274,7 @@ void AttrSelScene::PrintMessage(MessageFile *file, u16 index, void *buffer, u32 
     outHeight = 0;
     outWidth = 0;
     text.Print(file->GetText(index), file->GetLength(index), buffer, width, height, &outWidth, &outHeight, NULL, 0, 2,
-               unk, 0xc, 0, 0, 0, 1, 1);
+               layout, 0xc, 0, 0, 0, 1, 1);
     QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, vram, buffer, size, 0);
 }
 

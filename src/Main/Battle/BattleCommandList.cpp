@@ -958,7 +958,7 @@ void BattleCommandList::DrawBakugan() {
     mCells58[7]->DrawFrame(0, mAttribute, 0x22, 0x4c, 0);
 }
 
-extern u8 data_020d43d7[];
+extern u8 gPartners[];
 
 void BattleCommandList::UpdatePage() {
     bool late = mBakuganId >= 0x2b;
@@ -1041,7 +1041,7 @@ void BattleCommandList::UpdatePage() {
             if (has == 1) {
                 mCells58[5]->DrawFrame(0, mPlayer, 0x15, 0x12, 0);
             }
-            if ((gGameData.mHasPartners == 1) & (mPlayer == data_020d43d7[cur])) {
+            if ((gGameData.mHasPartners == 1) & (mPlayer == gPartners[cur])) {
                 mCells58[6]->DrawFrame(0, mPlayer, 0x24, 0x18, 0);
             }
         }

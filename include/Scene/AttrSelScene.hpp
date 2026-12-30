@@ -51,9 +51,9 @@ public:
 
     void InitDisplay(); // 0221e298
     void LoadGraphics(); // 0221e3fc
-    void PrintName(void *buffer, u32 size, u32 vram, u16 width, u16 height, u32 unk); // 0221eae8
+    void PrintName(void *buffer, u32 size, u32 vram, u16 width, u16 height, u32 layout); // 0221eae8
     void PrintMessage(MessageFile *file, u16 index, void *buffer, u32 size, u32 vram, u16 width, u16 height,
-                      u32 unk); // 0221ecbc
+                      u32 layout); // 0221ecbc
     void LoadSubBg(); // 0221ee28
     void TransitionStep(); // 0221ef68
     void PulseBlend(); // 0221f0e0

@@ -31,6 +31,6 @@ public:
 // Functions next to the popup whose object isn't known yet (`this` is only passed through).
 class ParkRules {
 public:
-    BOOL func_ov004_0221bf5c();
+    BOOL UnlockProgressEntryIfMet();
     u8 CountSlotsWith(u32 value); // 0221c184
 };

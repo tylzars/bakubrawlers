@@ -124,23 +124,23 @@ public:
 
 TitleScene::TitleScene() : SceneBase(1000, 0) {
     mCursor = NULL;
-    mWindow30 = NULL;
+    mWindow = NULL;
     mMessageWindow = NULL;
-    mBuf38 = NULL;
-    mBuf3c = NULL;
-    mBuf40 = NULL;
-    mBuf44 = NULL;
+    mSystemMessages = NULL;
+    mTitleMessages = NULL;
+    mTextBuffer = NULL;
+    mGlyphBuffer = NULL;
     mTextBufferSize = 0;
     mGlyphCount = 0;
-    mUnk_c8 = 0;
+    mNoInputFrames = 0;
     mState = 0;
     mTimer = 0;
     mMenuCellsVisible = 0;
     mMessageIndex = 0xff;
-    mUnk_d0 = 0;
+    mPreselectFirstItem = 0;
     mBlendAmplitude = 0x10;
     mCursorStep = 0;
-    mUnk_d6 = 0;
+    mNoticePending = 0;
     mLogoVisible = 0;
     mLogoY = 0x60;
     gGameData.mNextScene = SCENE_TITLE;
@@ -167,19 +167,19 @@ TitleScene::~TitleScene() {
         }
     }
     operator delete(mCursor);
-    delete mWindow30;
+    delete mWindow;
     delete mMessageWindow;
-    if (mBuf38 != NULL) {
-        OS_Free(mBuf38);
+    if (mSystemMessages != NULL) {
+        OS_Free(mSystemMessages);
     }
-    if (mBuf3c != NULL) {
-        OS_Free(mBuf3c);
+    if (mTitleMessages != NULL) {
+        OS_Free(mTitleMessages);
     }
-    if (mBuf40 != NULL) {
-        OS_Free(mBuf40);
+    if (mTextBuffer != NULL) {
+        OS_Free(mTextBuffer);
     }
-    if (mBuf44 != NULL) {
-        OS_Free(mBuf44);
+    if (mGlyphBuffer != NULL) {
+        OS_Free(mGlyphBuffer);
     }
     for (u8 i = 0; i < 5; i++) {
         for (u8 j = 0; j < 3; j++) {
@@ -237,7 +237,7 @@ void TitleScene::Update() {
             break;
         case 5:
             if (IsFadeDone(0)) {
-                mUnk_c8 = 0;
+                mNoInputFrames = 0;
                 if (gGameData.mTitleIntroDone) {
                     mState = 0x20;
                     break;
@@ -247,9 +247,9 @@ void TitleScene::Update() {
             break;
         case 6:
             DrawObj03Cell();
-            mUnk_c8++;
-            if (mUnk_c8 > 0xe10) {
-                mUnk_c8 = 0;
+            mNoInputFrames++;
+            if (mNoInputFrames > 0xe10) {
+                mNoInputFrames = 0;
                 mState = 7;
                 break;
             }
@@ -296,26 +296,26 @@ void TitleScene::Update() {
                     idx = 0;
                     break;
             }
-            delete mWindow30;
-            mWindow30 = new SelectWindow(count, sTitleObj01Items[idx], -1);
-            mWindow30->SetCells(count, sTitleObj01Cells[idx]);
-            mWindow30->mCursor->mSelection = -1;
+            delete mWindow;
+            mWindow = new SelectWindow(count, sTitleObj01Items[idx], -1);
+            mWindow->SetCells(count, sTitleObj01Cells[idx]);
+            mWindow->mCursor->mSelection = -1;
             if (idx == 0) {
-                mWindow30->mCursor->mSelection = 0;
+                mWindow->mCursor->mSelection = 0;
                 SetMessage(0);
-            } else if (mUnk_d0) {
-                mWindow30->mCursor->mSelection = 0;
-                mWindow30->mCellAnims[0]->SetAnimation(1);
+            } else if (mPreselectFirstItem) {
+                mWindow->mCursor->mSelection = 0;
+                mWindow->mCellAnims[0]->SetAnimation(1);
             } else {
-                mWindow30->mCursor->mSelection = 1;
-                mWindow30->mCellAnims[1]->SetAnimation(4);
+                mWindow->mCursor->mSelection = 1;
+                mWindow->mCellAnims[1]->SetAnimation(4);
             }
             mState++;
             break;
         }
         case 10: {
-            u8 result = mWindow30->Update(1);
-            u8 sel = mWindow30->mCursor->mSelection;
+            u8 result = mWindow->Update(1);
+            u8 sel = mWindow->mCursor->mSelection;
             if (result == 1) {
                 if (sel == 0) {
                     switch (gGameData.mSaveSlotContent) {
@@ -332,7 +332,7 @@ void TitleScene::Update() {
                     mState++;
                 }
             }
-            mWindow30->Draw();
+            mWindow->Draw();
             break;
         }
         case 11:
@@ -392,40 +392,40 @@ void TitleScene::Update() {
             }
             break;
         case 13:
-            delete mWindow30;
-            mWindow30 = new SelectWindow(3, sTitleThreeItems, -1);
-            mWindow30->SetCells(3, sTitleThreeItemCells);
-            mWindow30->mCursor->mSelection = -1;
-            mWindow30->mCursor->mSelection = 1;
-            PrintText((MessageFile *) mBuf38, 8);
+            delete mWindow;
+            mWindow = new SelectWindow(3, sTitleThreeItems, -1);
+            mWindow->SetCells(3, sTitleThreeItemCells);
+            mWindow->mCursor->mSelection = -1;
+            mWindow->mCursor->mSelection = 1;
+            PrintText((MessageFile *) mSystemMessages, 8);
             GXS_SetVisiblePlane(0x19);
-            mUnk_d0 = 1;
+            mPreselectFirstItem = 1;
             mState++;
             break;
         case 14:
-            if ((u8) mWindow30->Update(1) == 1) {
-                if ((u8) mWindow30->mCursor->mSelection == 0) {
+            if ((u8) mWindow->Update(1) == 1) {
+                if ((u8) mWindow->mCursor->mSelection == 0) {
                     mState = 0x13;
                 } else {
                     mState = 9;
                 }
             }
             DrawText();
-            mWindow30->Draw();
+            mWindow->Draw();
             break;
         case 15:
-            delete mWindow30;
-            mWindow30 = new SelectWindow(3, sTitleThreeItems, -1);
-            mWindow30->SetCells(3, sTitleThreeItemCells);
-            mWindow30->mCursor->mSelection = -1;
-            mWindow30->mCursor->mSelection = 1;
-            PrintText((MessageFile *) mBuf38, 7);
+            delete mWindow;
+            mWindow = new SelectWindow(3, sTitleThreeItems, -1);
+            mWindow->SetCells(3, sTitleThreeItemCells);
+            mWindow->mCursor->mSelection = -1;
+            mWindow->mCursor->mSelection = 1;
+            PrintText((MessageFile *) mSystemMessages, 7);
             GXS_SetVisiblePlane(0x19);
             mState++;
             break;
         case 16:
-            if ((u8) mWindow30->Update(1) == 1) {
-                if ((u8) mWindow30->mCursor->mSelection == 0) {
+            if ((u8) mWindow->Update(1) == 1) {
+                if ((u8) mWindow->mCursor->mSelection == 0) {
                     gGameData.mSaveSlotContent = 1;
                     if (SaveManager::Get().WriteSlotMarker(0) == SAVE_STATUS_ERROR) {
                         new MessageScreen(MESSAGE_SCREEN_SYSTEM_4_HALT);
@@ -436,24 +436,24 @@ void TitleScene::Update() {
                 }
             }
             DrawText();
-            mWindow30->Draw();
+            mWindow->Draw();
             break;
         case 17:
-            delete mWindow30;
-            mWindow30 = new SelectWindow(2, sTitleTwoItems, -1);
-            mWindow30->SetCells(2, sTitleTwoItemCells);
-            mWindow30->mCursor->mSelection = -1;
-            mWindow30->mCursor->mSelection = 0;
-            PrintText((MessageFile *) mBuf38, 3);
+            delete mWindow;
+            mWindow = new SelectWindow(2, sTitleTwoItems, -1);
+            mWindow->SetCells(2, sTitleTwoItemCells);
+            mWindow->mCursor->mSelection = -1;
+            mWindow->mCursor->mSelection = 0;
+            PrintText((MessageFile *) mSystemMessages, 3);
             GXS_SetVisiblePlane(0x19);
             mState++;
             break;
         case 18:
-            if ((u8) mWindow30->Update(1) == 1) {
+            if ((u8) mWindow->Update(1) == 1) {
                 mState = 9;
             }
             DrawText();
-            mWindow30->Draw();
+            mWindow->Draw();
             break;
         case 19:
             if (IsFadeDone(1)) {
@@ -556,7 +556,7 @@ void TitleScene::Update() {
             break;
         case 31:
             if (IsFadeDone(0)) {
-                mUnk_d6 = 1;
+                mNoticePending = 1;
                 mState++;
             }
             break;
@@ -588,14 +588,14 @@ void TitleScene::Update() {
             RefreshMenuAnimations();
             SetMessage((u8) (mMenuSelection + 2));
             mTimer = 0;
-            if (mUnk_d6) {
-                mUnk_d6 = 0;
-                delete mWindow30;
-                mWindow30 = new SelectWindow(2, sTitleTwoItems, -1);
-                mWindow30->SetCells(2, sTitleTwoItemCells);
-                mWindow30->mCursor->mSelection = -1;
-                mWindow30->mCursor->mSelection = 0;
-                PrintText((MessageFile *) mBuf3c, 7);
+            if (mNoticePending) {
+                mNoticePending = 0;
+                delete mWindow;
+                mWindow = new SelectWindow(2, sTitleTwoItems, -1);
+                mWindow->SetCells(2, sTitleTwoItemCells);
+                mWindow->mCursor->mSelection = -1;
+                mWindow->mCursor->mSelection = 0;
+                PrintText((MessageFile *) mTitleMessages, 7);
                 GXS_SetVisiblePlane(0x1f);
                 mState++;
             } else {
@@ -603,11 +603,11 @@ void TitleScene::Update() {
             }
             break;
         case 34:
-            if (mWindow30->Update(1)) {
+            if (mWindow->Update(1)) {
                 mState++;
             }
             DrawText();
-            mWindow30->Draw();
+            mWindow->Draw();
             break;
         case 35:
             GXS_SetVisiblePlane(0x17);
@@ -904,17 +904,17 @@ void TitleScene::RefreshMenuAnimations() {
 
 void TitleScene::LoadSystemText() {
     SpriteManager::Get().Screen(1).SetObjVramMode(3);
-    if (mBuf38 == NULL) {
+    if (mSystemMessages == NULL) {
         ChangeDir("/");
-        mBuf38 = LoadFile("font/mes_system.mes", 0, 0, 0, 0, 0);
-        mBuf3c = LoadFile("font/mes_title.mes", 0, 0, 0, 0, 0);
+        mSystemMessages = LoadFile("font/mes_system.mes", 0, 0, 0, 0, 0);
+        mTitleMessages = LoadFile("font/mes_title.mes", 0, 0, 0, 0, 0);
         mTextBufferSize = TextManager::Get().BufferSize(0x18, 0xa);
-        mBuf40 = OS_Alloc(mTextBufferSize);
+        mTextBuffer = OS_Alloc(mTextBufferSize);
         mGlyphCount = TextManager::Get().GlyphCount(0x3c);
-        mBuf44 = OS_Alloc(mGlyphCount * 0xc);
-        TextManager::Get().Init(mBuf44, 1, 0, 0x18, 0xa, 0x11);
+        mGlyphBuffer = OS_Alloc(mGlyphCount * 0xc);
+        TextManager::Get().Init(mGlyphBuffer, 1, 0, 0x18, 0xa, 0x11);
     }
-    MI_CpuClear16(mBuf40, mTextBufferSize);
+    MI_CpuClear16(mTextBuffer, mTextBufferSize);
     TextManager::Get().SetColor(1, 0, 0xf);
 }
 
@@ -925,18 +925,18 @@ void TitleScene::PrintText(MessageFile *file, u32 index) {
     s16 outHeight;
     outHeight = 0;
     outWidth = 0;
-    text.Print(file->GetText(index), file->GetLength(index), mBuf40, 0x18, 0xa, &outWidth, &outHeight, NULL, 0, 2, 0x11,
-               0xe, 0, 0, 1, 1, 1);
-    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x19000, mBuf40, mTextBufferSize, 0);
+    text.Print(file->GetText(index), file->GetLength(index), mTextBuffer, 0x18, 0xa, &outWidth, &outHeight, NULL, 0, 2,
+               0x11, 0xe, 0, 0, 1, 1, 1);
+    QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x19000, mTextBuffer, mTextBufferSize, 0);
 }
 
 void TitleScene::DrawText() {
-    SpriteManager::Get().Screen(1).AddOam(mBuf44, (u8) mGlyphCount, 0x20, 0x28, 0, 0x320, 0xf, 0);
+    SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, (u8) mGlyphCount, 0x20, 0x28, 0, 0x320, 0xf, 0);
 }
 
 void TitleScene::ClearText() {
-    if (mBuf40 != NULL) {
-        MI_CpuClear16(mBuf40, mTextBufferSize);
+    if (mTextBuffer != NULL) {
+        MI_CpuClear16(mTextBuffer, mTextBufferSize);
     }
 }
 

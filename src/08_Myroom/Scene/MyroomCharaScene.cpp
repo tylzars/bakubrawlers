@@ -411,7 +411,7 @@ void MyroomCharaScene::SetupTabCells() {
             break;
         case 2:
             mCellAnims[0]->SetAnimation(1);
-            mCellAnims[1]->SetAnimation(func_ov008_02224a4c());
+            mCellAnims[1]->SetAnimation(GetRankLevel());
             mCellsVisible[1] = 1;
             break;
         case 3:
@@ -452,7 +452,7 @@ void MyroomCharaScene::DrawCell() {
     }
 }
 
-u8 MyroomCharaScene::func_ov008_02224a4c() {
+u8 MyroomCharaScene::GetRankLevel() {
     return gSaveData[0].mRankLevel;
 }
 

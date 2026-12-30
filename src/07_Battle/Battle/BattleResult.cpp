@@ -78,7 +78,7 @@ BOOL IsTournamentFinal(SaveData *d);
 s32 UnlockEmblem();
 s32 UnlockEmblem8Or9();
 BOOL UpdateRankLevel();
-extern u8 data_020d43e5[];
+extern u8 gWinCounts[];
 extern NetMessage gSendMessage;
 
 class Camera;
@@ -89,11 +89,11 @@ public:
     /* 79 */ PAD(0x79, 0x80);
     LevelGaugeScene(u8 unk1);
 };
-struct UnkStruct_020c4230 {
+struct WirelessSendView {
     /* 00 */ PAD(0x00, 0x20);
-    /* 20 */ u16 mUnk_20;
+    /* 20 */ u16 mSendBlockIndex;
 };
-extern UnkStruct_020c4230 data_020c4230;
+extern WirelessSendView gWirelessSendView;
 
 // Result screen of the battle (result_u_*, retry_*, select_arena_*): shows the outcome and the rewards per player.
 class BattleResult : public SceneBase {
@@ -275,13 +275,13 @@ void BattleResult::Update() {
                 FrameTask::Get().StartChannel(0, 0x19);
             }
             mContext->mRequest = 0;
-            if (data_020d43e5[best] < 99) {
-                data_020d43e5[best] = data_020d43e5[best] + 1;
+            if (gWinCounts[best] < 99) {
+                gWinCounts[best] = gWinCounts[best] + 1;
             }
             if (me != partner) {
                 u8 other = gGameData.mBattlePlayers->mPlayers[best]->mPartner;
-                if (data_020d43e5[other] < 99) {
-                    data_020d43e5[other] = data_020d43e5[other] + 1;
+                if (gWinCounts[other] < 99) {
+                    gWinCounts[other] = gWinCounts[other] + 1;
                 }
             }
             mState++;
@@ -484,7 +484,7 @@ void BattleResult::Update() {
             DrawRetryScreen();
             WirelessManager::Get();
             bool solo = gGameData.mWireless == 0;
-            bool none = data_020c4230.mUnk_20 == 0;
+            bool none = gWirelessSendView.mSendBlockIndex == 0;
             if (solo | none) {
                 if (mWindow) {
                     delete mWindow;
@@ -502,7 +502,7 @@ void BattleResult::Update() {
             if (!SpriteManager::Get().IsFading()) {
                 if (gGameData.mWireless != 0) {
                     WirelessManager::Get();
-                    if (data_020c4230.mUnk_20 != 0) {
+                    if (gWirelessSendView.mSendBlockIndex != 0) {
                         mState = 22;
                     } else {
                         mState++;
@@ -782,7 +782,8 @@ void BattleResult::SetupRetryScreen() {
         t2.Print(file->GetText(10), file->GetLength(10), buffer, 0x20, 0x18, &x2, &y2, 0, 0, 2, 0, 0x10, 0, 0, 0, 1, 1);
         x = 0xd0;
         y = base2;
-        TextManager::Get().PrintNumber(gGameData.mUnk_a9[j], 2, 0, buffer, 0x20, 0x18, &x, &y, 0, 2, 0, 0x10, 0, 1, 1);
+        TextManager::Get().PrintNumber(gGameData.mWinCounts[j], 2, 0, buffer, 0x20, 0x18, &x, &y, 0, 2, 0, 0x10, 0, 1,
+                                       1);
         j++;
     } while (j < gGameData.mPlayerCount);
     TextManager::Get().mUse4bppFont = 0;
@@ -817,7 +818,7 @@ void BattleResult::SetupRetryScreen() {
     mMessageWindow->StartMessage(9, 0, 1);
     if (gGameData.mWireless != 0) {
         WirelessManager::Get();
-        if (data_020c4230.mUnk_20 != 0) {
+        if (gWirelessSendView.mSendBlockIndex != 0) {
             mMessageWindow->StartMessage(4, 1, 1);
         }
     }

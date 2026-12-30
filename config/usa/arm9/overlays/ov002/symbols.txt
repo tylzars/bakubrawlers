@@ -4,7 +4,7 @@ _ZN15TournamentSceneD0Ev kind:function(arm,size=0x28) addr:0x022195b8
 _ZN15TournamentScene7CleanupEv kind:function(arm,size=0x200) addr:0x022195e0
 _ZN15TournamentScene6UpdateEv kind:function(arm,size=0x1c44) addr:0x022197e0
 _ZN15TournamentScene17InitScriptDisplayEv kind:function(arm,size=0x18c) addr:0x0221b424
-_ZN15TournamentScene19func_ov002_0221b5b0Ev kind:function(arm,size=0x1dc) addr:0x0221b5b0
+_ZN15TournamentScene11InitDisplayEv kind:function(arm,size=0x1dc) addr:0x0221b5b0
 _ZN15TournamentScene16LoadMainGraphicsEii kind:function(arm,size=0x7fc) addr:0x0221b78c
 _ZN15TournamentScene18LoadWindowGraphicsEv kind:function(arm,size=0x1cc) addr:0x0221bf88
 _ZN15TournamentScene10ReloadMenuEv kind:function(arm,size=0x5c) addr:0x0221c154
@@ -23,9 +23,9 @@ _ZN15TournamentScene18ClearSubScreenTextEv kind:function(arm,size=0x40) addr:0x0
 _ZN15TournamentScene19SetupMainScreenTextEh kind:function(arm,size=0x150) addr:0x0221ddf8
 _ZN15TournamentScene19PrintMainScreenTextEj kind:function(arm,size=0x328) addr:0x0221df48
 _ZN15TournamentScene19ClearMainScreenTextEv kind:function(arm,size=0x40) addr:0x0221e270
-_ZN15TournamentScene19func_ov002_0221e2b0Ev kind:function(arm,size=0x640) addr:0x0221e2b0
-_ZN15TournamentScene19func_ov002_0221e8f0Ev kind:function(arm,size=0x94) addr:0x0221e8f0
-_ZN15TournamentScene19func_ov002_0221e984Ev kind:function(arm,size=0x154) addr:0x0221e984
+_ZN15TournamentScene17UpdateBattleIntroEv kind:function(arm,size=0x640) addr:0x0221e2b0
+_ZN15TournamentScene16StartBattleIntroEv kind:function(arm,size=0x94) addr:0x0221e8f0
+_ZN15TournamentScene12SetupBracketEv kind:function(arm,size=0x154) addr:0x0221e984
 _ZN15TournamentScene10OpenWindowEv kind:function(arm,size=0xa0) addr:0x0221ead8
 _ZN15TournamentScene11CloseWindowEv kind:function(arm,size=0x6c) addr:0x0221eb78
 _ZN15TournamentScene10LoadWindowEPKcj kind:function(arm,size=0x350) addr:0x0221ebe4
@@ -42,7 +42,7 @@ _ZN18TournamentSubScene4DrawEv kind:function(arm,size=0xc) addr:0x02220178
 _ZN18TournamentSubScene13DrawSubScreenEv kind:function(arm,size=0x148) addr:0x02220184
 _ZN18TournamentSubScene20UpdateEntrySelectionEv kind:function(arm,size=0x120) addr:0x022202cc
 _ZN18TournamentSubScene23UpdateEntryKeySelectionEv kind:function(arm,size=0x22c) addr:0x022203ec
-_ZN18TournamentSubScene19func_ov002_02220618Ev kind:function(arm,size=0x68) addr:0x02220618
+_ZN18TournamentSubScene22UpdateCursorAndProfileEv kind:function(arm,size=0x68) addr:0x02220618
 _ZN18TournamentSubScene12PrintProfileEv kind:function(arm,size=0x1b0) addr:0x02220680
 _ZN18TournamentSubScene12SetupProfileEv kind:function(arm,size=0x1b4) addr:0x02220830
 _ZN18TournamentSubScene15ClearTextBufferEv kind:function(arm,size=0x18) addr:0x022209e4
@@ -50,15 +50,15 @@ sTournamentMenuAnimIndices kind:data(any) addr:0x022209fc local
 sTournamentMenuSelectedAnimIndices kind:data(any) addr:0x02220a00 local
 sTournamentMenuSubTextIndices kind:data(any) addr:0x02220a04 local
 sTournamentMenuMainTextIndices kind:data(any) addr:0x02220a08 local
-data_ov002_02220a0c kind:data(any) addr:0x02220a0c local
+sTournamentCellPriorities kind:data(any) addr:0x02220a0c local
 sCounts kind:data(any) addr:0x02220a10 local
 sTournamentModeMainTextIndices kind:data(any) addr:0x02220a18 local
 sTotals kind:data(any) addr:0x02220a20 local
 sTournamentCellPos kind:data(any) addr:0x02220a28 local
 sTournamentMoveTargets kind:data(any) addr:0x02220a2e local
 sModeTables kind:data(any) addr:0x02220a3c local
-data_ov002_02220a54 kind:data(any) addr:0x02220a54 local
-data_ov002_02220a6c kind:data(any) addr:0x02220a6c local
+sOpponentMessageKinds kind:data(any) addr:0x02220a54 local
+sOpponentBattleMessages kind:data(any) addr:0x02220a6c local
 sWindowCells kind:data(any) addr:0x02220ab0 local
 sWindowItems kind:data(any) addr:0x02220b04 local
 sTournamentCharacterPos kind:data(any) addr:0x02220b58 local

@@ -3,7 +3,7 @@
 #include "Game/ScriptPlayer.hpp"
 #include "Game/SaveData.hpp"
 extern u8 gUnlockedTipBits[]; // inside gSaveData at +0x5ac (SaveData::mUnlockedTipBits0), set by UnlockTips
-extern u8 data_020d49a1[];
+extern u8 gReadTipBits[];
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/Display.hpp"
 #include "Graphics/SpriteManager.hpp"
@@ -27,7 +27,7 @@ struct MyroomTipsSceneInfo {
         /* 00 */ u8 mState; // the state Update switches on
     };
     // Cleared with bytes 0-4 by the ctor (MI_CpuFill8(&mContext->mInfo, 0, 5)) and never written by this scene, so the
-    // mUnk_02 == 0 test in func_ov008_022274f8 is always true in this build.
+    // mUnk_02 == 0 test in UpdateMenu is always true in this build.
     /* 02 */ u8 mUnk_02;
     /* 03 */ u8 mCategory;
     /* 04 */ s8 mMenuResult;
@@ -56,7 +56,7 @@ extern "C" void InvalidateStorytalkMessageIndex(ScriptPlayer *event);
 extern "C" void StartTipsScript(ScriptPlayer *event, u32 category, s32 value, u32 unk4);
 extern "C" void StartMessageScript(ScriptPlayer *event, const char *name, u32 id, u32 unk3, u32 unk4);
 
-const s8 data_ov008_02229658[6] = {0, 11, 17, 24, 31, 44};
+const s8 sMyroomTipsCategoryMessages[6] = {0, 11, 17, 24, 31, 44};
 
 const u8 sMyroomTipsCategoryPos[6][2] = {{0x14, 0x22}, {0x64, 0x22}, {0xb4, 0x22},
                                          {0x14, 0x68}, {0x64, 0x68}, {0xb4, 0x68}};
@@ -104,7 +104,7 @@ MyroomTipsScene::MyroomTipsScene() : SceneBase(2, 0) {
     mScroll = 0;
     mRow = 0;
     mCount = 5;
-    mUnk_85 = 0;
+    mRowPickPending = 0;
     MI_CpuFill8(&mContext->mInfo, 0, 5);
     MI_CpuClear16(mTextWidth, 8);
     MI_CpuClear16(mTextX, 8);
@@ -247,7 +247,7 @@ void MyroomTipsScene::Update() {
             TIPS_INFO(context).mState++;
             return;
         case 7:
-            func_ov008_022274f8();
+            UpdateMenu();
             Draw();
             return;
         case 8:
@@ -279,14 +279,14 @@ void MyroomTipsScene::Update() {
             u8 y = window->mCursor->mScrollItemY;
             window->mCellPos[1].x = 0xe4;
             window->mCellPos[1].y = y;
-            mUnk_85 = 0;
+            mRowPickPending = 0;
             TIPS_INFO(context).mState++;
             Draw();
             return;
         }
         case 10:
             UpdateTextX();
-            func_ov008_022274f8();
+            UpdateMenu();
             Draw();
             return;
         case 11:
@@ -302,7 +302,7 @@ void MyroomTipsScene::Update() {
                 MI_CpuFill8(mTimers, 0x3c, 4);
                 PrintRows(-1);
             }
-            func_ov008_022274f8();
+            UpdateMenu();
             Draw();
             return;
         case 13:
@@ -429,7 +429,7 @@ void MyroomTipsScene::LoadText() {
 
 void MyroomTipsScene::Draw() {
     SceneContext *context = mContext;
-    func_ov008_022271f8();
+    UpdateAndDrawWindows();
     DrawCategoryCursorAndRowCells();
     DrawMessage();
     if (mFlags & MYROOM_TIPS_WINDOW_A) {
@@ -457,14 +457,14 @@ void MyroomTipsScene::Draw() {
     do {
         SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mRowGlyphCount, 0x26, (s16) (j * 32 + 0x29), 1,
                                               (u16) ((j * 3 * 0x400 + 0x8000) >> 7), 0xf, 0);
-        if (!TEST_BIT(data_020d49a1, sMyroomTipsCategoryFirstBits[(s8) TIPS_INFO(context).mCategory] + mIndices[j])) {
+        if (!TEST_BIT(gReadTipBits, sMyroomTipsCategoryFirstBits[(s8) TIPS_INFO(context).mCategory] + mIndices[j])) {
             mNewCells[1]->Draw(1, 0x20, (s16) (j * 32 + 0x20), 1);
         }
         j++;
     } while (j < 4);
 }
 
-void MyroomTipsScene::func_ov008_022271f8() {
+void MyroomTipsScene::UpdateAndDrawWindows() {
     SceneContext *context = mContext;
     if (mFlags & MYROOM_TIPS_WINDOW_A) {
         BOOL drawn = FALSE;
@@ -496,7 +496,7 @@ void MyroomTipsScene::func_ov008_022271f8() {
     if (!(mFlags & MYROOM_TIPS_WINDOW_B)) {
         return;
     }
-    if (mUnk_85 == 0) {
+    if (mRowPickPending == 0) {
         if (!(InputManager::Get().IsDown(1))) {
             TIPS_INFO(context).mMenuResult = mWindowB->Update(TRUE);
         }
@@ -531,7 +531,7 @@ void MyroomTipsScene::DrawCategoryCursor(const u8 *pos, u32 index) {
     mCellAnimB->Draw(1, pos[index * 2], pos[index * 2 + 1], 2);
 }
 
-void MyroomTipsScene::func_ov008_022274f8() {
+void MyroomTipsScene::UpdateMenu() {
     if (mEvent->IsRunning()) {
         mWindowA->mEnabled = 0;
         mWindowB->mEnabled = 0;
@@ -567,7 +567,7 @@ void MyroomTipsScene::func_ov008_022274f8() {
                     if (available) {
                         SoundManager::Get().StartSeqArc(0);
                         s8 current = TIPS_INFO(context).mCategory;
-                        StartTipsScript(mEvent, (u8) current, data_ov008_02229658[current], 10);
+                        StartTipsScript(mEvent, (u8) current, sMyroomTipsCategoryMessages[current], 10);
                         mCount = mUnlocked[(s8) TIPS_INFO(context).mCategory];
                         mWindowB->mCursor->SetupScroll(0x30, 0x90, 4, mCount);
                         if (mCount <= 4) {
@@ -585,7 +585,7 @@ void MyroomTipsScene::func_ov008_022274f8() {
     if (second == 0) {
         return;
     }
-    if (mUnk_85 == 0) {
+    if (mRowPickPending == 0) {
         mWindowA->mEnabled = 0;
         mWindowB->mEnabled = 1;
         BOOL changed = FALSE;
@@ -615,7 +615,7 @@ void MyroomTipsScene::func_ov008_022274f8() {
         u8 y = window->mCursor->mScrollItemY;
         window->mCellPos[1].x = 0xe4;
         window->mCellPos[1].y = y;
-        mUnk_85 = 1;
+        mRowPickPending = 1;
     } else {
         if (second == 0) {
             return;
@@ -628,7 +628,7 @@ void MyroomTipsScene::func_ov008_022274f8() {
             return;
         }
         cell->SetAnimation(2);
-        mUnk_85 = 0;
+        mRowPickPending = 0;
         s32 category = (s8) TIPS_INFO(context).mCategory;
         u8 entry = mIndices[mRow];
         u16 message = sMyroomTipsEntries[category][entry].mMessage;
@@ -656,8 +656,8 @@ void MyroomTipsScene::func_ov008_022274f8() {
         mEvent->ChangeMessage(message, 11, -1);
         TIPS_INFO(context).mState = 0xb;
         int flag = sMyroomTipsCategoryFirstBits[(s8) TIPS_INFO(context).mCategory] + mIndices[mRow];
-        if (!TEST_BIT(data_020d49a1, flag)) {
-            SET_BIT(data_020d49a1, flag);
+        if (!TEST_BIT(gReadTipBits, flag)) {
+            SET_BIT(gReadTipBits, flag);
             mNew[(s8) TIPS_INFO(context).mCategory]--;
         }
     }
@@ -852,7 +852,7 @@ void MyroomTipsScene::CountTips() {
         do {
             if (TEST_BIT(gUnlockedTipBits, start + j)) {
                 mUnlocked[i]++;
-                if (!TEST_BIT(data_020d49a1, sMyroomTipsCategoryFirstBits[i] + j)) {
+                if (!TEST_BIT(gReadTipBits, sMyroomTipsCategoryFirstBits[i] + j)) {
                     mNew[i]++;
                 }
             }

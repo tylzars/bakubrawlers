@@ -1324,7 +1324,7 @@ extern "C" void StartFrameTaskChannel0(BattlePlayerList *list) {
         }
         return;
     }
-    if (gGameData.mUnk_8a_4) {
+    if (gGameData.mTournamentBattle) {
         FrameTask::Get().StartChannel(0, 10);
         return;
     }

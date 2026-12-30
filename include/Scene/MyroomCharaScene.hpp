@@ -58,7 +58,7 @@ public:
     void DrawWindow();
     void DrawCells();
     void DrawCell();
-    u8 func_ov008_02224a4c();
+    u8 GetRankLevel();
     void LoadText();
     void ClearTextBuffers();
     // Prints into mTextBuffers[line] only (PrintLine uploads). Message 7 replaces the number when tab 1's

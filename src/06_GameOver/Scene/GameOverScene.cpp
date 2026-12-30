@@ -58,7 +58,7 @@ GameOverScene::GameOverScene() : SceneBase(1000, 0) {
     mState = 0;
     mSelection = 0;
     MI_CpuClear32(mCellAnims, sizeof(mCellAnims));
-    if (gGameData.mUnk_8a_4 != 0) {
+    if (gGameData.mTournamentBattle != 0) {
         mResultWindowKind = GAME_OVER_RESULT_WINDOW_NO_MAP;
     } else {
         mResultWindowKind = GAME_OVER_RESULT_WINDOW_WITH_MAP;

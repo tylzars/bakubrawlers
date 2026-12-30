@@ -24,10 +24,10 @@
 struct MapPagePos {
     s16 mX;
     s16 mY;
-    s16 mUnk_04;
+    s16 mScrollCenterX;
     s16 mId;
 };
-static const u8 data_ov005_0221fe90[5] = {1, 2, 0, 3, 0};
+static const u8 sMapTabMessageIds[5] = {1, 2, 0, 3, 0};
 static const u32 sMapCurrentTextIndices[6] = {0x12, 0x13, 0x14, 0x15, 0x16, 0x17};
 static const MapPagePos sMapPagePos[4] = {
     {147, 134, 147, MAP_TAB_TOURNAMENT},
@@ -81,18 +81,18 @@ MapScene::MapScene() : SceneBase(1000, 0) {
     mParallax = 0;
     mDragging = 0;
     mLastTouchX = 0;
-    mUnk_74 = -1;
+    mMarkedTab = -1;
     mSkipDraw = 0;
     mPage = 0;
     mPanelVisible = 0;
     mTextWidth = 0;
-    mUnk_7c = 0;
+    mStoreVisitNeeded = 0;
     mSaveWindowPending = 0;
     mPopupBits = 0;
     MI_CpuClear32(mCellAnims, sizeof(mCellAnims));
     mTab = gGameData.mMapTab;
     gGameData.mLastBattle = 0;
-    gGameData.mUnk_8a_4 = 0;
+    gGameData.mTournamentBattle = 0;
 }
 
 MapScene::~MapScene() {
@@ -141,7 +141,7 @@ void MapScene::Update() {
             mState++;
             break;
         case 1:
-            if (!func_ov005_0221b2ac()) {
+            if (!PrepareStoryScript()) {
                 mState = 0xb;
                 break;
             }
@@ -237,7 +237,7 @@ void MapScene::Update() {
             }
             FrameTask::Get().StartChannel(0, 0x12);
             CreateMenu();
-            mEvent->StartMenuScript("mes_town", data_ov005_0221fe90[mTab], 10, 7, 0x15);
+            mEvent->StartMenuScript("mes_town", sMapTabMessageIds[mTab], 10, 7, 0x15);
             SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
             mState++;
             break;
@@ -267,7 +267,7 @@ void MapScene::Update() {
                         case 8:
                         case 9:
                         case 10:
-                            if (mUnk_7c == 0) {
+                            if (mStoreVisitNeeded == 0) {
                                 mState++;
                                 goto done;
                             }
@@ -402,7 +402,7 @@ done:
 void MapScene::Init() {
     InitDisplay();
     LoadMapBackground();
-    func_ov005_0221abf4();
+    LoadObjGraphicsAndText();
     LoadPanelText();
     mEvent = new ScriptPlayer(SCRIPT_KIND_MAP, 0, 0);
     SetupMap();
@@ -414,22 +414,22 @@ void MapScene::SetupMap() {
     switch (mEvent->GetStoryScriptKind()) {
         case SCRIPT_KIND_TOURNAMENT:
             if (gSaveData[0].mStoreVisited & 1) {
-                mUnk_74 = MAP_TAB_TOURNAMENT;
+                mMarkedTab = MAP_TAB_TOURNAMENT;
             } else {
-                mUnk_74 = MAP_TAB_STORE;
-                mUnk_7c = 1;
+                mMarkedTab = MAP_TAB_STORE;
+                mStoreVisitNeeded = 1;
             }
             break;
         case SCRIPT_KIND_PARK:
-            mUnk_74 = MAP_TAB_PARK;
+            mMarkedTab = MAP_TAB_PARK;
             break;
         default:
             if (gSaveData[0].mStoryStage == 5) {
-                mUnk_74 = MAP_TAB_MYROOM;
+                mMarkedTab = MAP_TAB_MYROOM;
             }
             break;
     }
-    mScrollTarget = func_ov005_0221b760(mTab) << 4;
+    mScrollTarget = SetTabPage(mTab) << 4;
     mScrollPos = mScrollTarget;
     QueueFrameCallback((FrameCallback) MapScrollCallback, this);
     CreateMenu();
@@ -492,7 +492,7 @@ void MapScene::ReloadMap() {
     G2S_SetBG1Priority(2);
     G2S_SetBG2Priority(2);
     LoadMapBackground();
-    func_ov005_0221abf4();
+    LoadObjGraphicsAndText();
     LoadPanelText();
     SetupMap();
 }
@@ -509,7 +509,7 @@ void MapScene::LoadMapBackground() {
     ChangeDir("/");
 }
 
-void MapScene::func_ov005_0221abf4() {
+void MapScene::LoadObjGraphicsAndText() {
     SpriteScreen &screen = SpriteManager::Get().Screen(1);
     screen.SetObjVramMode(3);
     ChangeDir("/story/");
@@ -616,7 +616,7 @@ BOOL MapScene::SetNextSceneFromEvent() {
     return FALSE;
 }
 
-BOOL MapScene::func_ov005_0221b2ac() {
+BOOL MapScene::PrepareStoryScript() {
     if (!mEvent->HasStoryScript()) {
         return FALSE;
     }
@@ -647,19 +647,19 @@ u8 MapScene::UpdateMenu() {
                 if (prev != sel) {
                     changed = TRUE;
                 }
-                func_ov005_0221b364(sel, changed);
+                UpdateTabSelection(sel, changed);
             }
             break;
     }
     return result;
 }
 
-void MapScene::func_ov005_0221b364(u8 index, BOOL changed) {
-    mEvent->ChangeMessage(data_ov005_0221fe90[index], 10, (s8) index);
+void MapScene::UpdateTabSelection(u8 index, BOOL changed) {
+    mEvent->ChangeMessage(sMapTabMessageIds[index], 10, (s8) index);
     if (changed == 0) {
         return;
     }
-    mScrollTarget = func_ov005_0221b760(index) << 4;
+    mScrollTarget = SetTabPage(index) << 4;
     ShowTabInfo(index);
 }
 
@@ -678,9 +678,9 @@ void MapScene::CreateMenu() {
         cell->mAnimIndex = sMapMenuCells[i].mAnimIndices[state];
         cell->ResetAnimation();
     }
-    func_ov005_0221b364(mTab, TRUE);
+    UpdateTabSelection(mTab, TRUE);
     LoadPanelText2(mTab);
-    mScrollTarget = func_ov005_0221b760(mTab) << 4;
+    mScrollTarget = SetTabPage(mTab) << 4;
 }
 
 void MapScene::UpdateDrag() {
@@ -741,7 +741,7 @@ BOOL MapScene::SetNextSceneFromTab() {
     return TRUE;
 }
 
-s16 MapScene::func_ov005_0221b760(u32 index) {
+s16 MapScene::SetTabPage(u32 index) {
     u8 found = 0;
     for (u8 i = 0; i < 4; i++) {
         if (index == sMapPagePos[i].mId) {
@@ -753,7 +753,7 @@ s16 MapScene::func_ov005_0221b760(u32 index) {
         mPage = found;
         LoadPanelText2(index);
     }
-    s32 pos = sMapPagePos[found].mUnk_04 - 0x80;
+    s32 pos = sMapPagePos[found].mScrollCenterX - 0x80;
     if (pos > 0xff) {
         pos = 0xff;
     } else if (pos < 0) {
@@ -812,11 +812,11 @@ void MapScene::DrawPopup() {
     if (mMenuWindow != NULL) {
         mMenuWindow->Draw();
     }
-    if (mUnk_74 < 0) {
+    if (mMarkedTab < 0) {
         return;
     }
     mCellAnims[1]->Update();
-    mCellAnims[1]->Draw(1, (s16) (sMapMenuItems[mUnk_74].mX + 10), (s16) (sMapMenuItems[mUnk_74].mY - 0x18), 0);
+    mCellAnims[1]->Draw(1, (s16) (sMapMenuItems[mMarkedTab].mX + 10), (s16) (sMapMenuItems[mMarkedTab].mY - 0x18), 0);
 }
 
 void MapScene::DrawMoney() {
@@ -934,12 +934,12 @@ void MapScene::ShowNumbers() {
     TextManager::Get().SetColor(1, 0, 0xf);
 }
 
-void MapScene::ShowText(u16 index, s32 unk2) {
+void MapScene::ShowText(u16 index, s32 marginX) {
     u16 cols;
     MessageFile *file;
     void *buffer;
     u16 size;
-    cols = (256 - unk2 * 2) / 8;
+    cols = (256 - marginX * 2) / 8;
     if (mGlyphBuffer != NULL) {
         mGlyphCount = TextManager::Get().GlyphCount(cols, 0x10, 0x44);
         TextManager::Get().Init(mGlyphBuffer, 1, 0, cols, 0x10, 0x44);
@@ -973,7 +973,7 @@ BOOL MapScene::ShowCurrent() {
         return TRUE;
     }
     u32 id = mEvent->GetTournamentNumber(type);
-    if ((id == 0) | mUnk_7c) {
+    if ((id == 0) | mStoreVisitNeeded) {
         ShowText(12, 0x20);
         return TRUE;
     }

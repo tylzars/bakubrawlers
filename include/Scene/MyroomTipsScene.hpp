@@ -43,7 +43,7 @@ public:
     /* 82 */ u8 mRow;
     /* 83 */ u8 mCount;
     /* 84 */ PAD(0x84, 0x85);
-    /* 85 */ u8 mUnk_85;
+    /* 85 */ u8 mRowPickPending;
     /* 86 */ u8 mUnlocked[6];
     /* 8c */ u8 mNew[6];
     /* 92 */ u8 mIndices[4];
@@ -60,17 +60,17 @@ public:
     void LoadGraphics();
     void LoadText(); // also prints every row (PrintRows(-1))
     void Draw();
-    void func_ov008_022271f8();
+    void UpdateAndDrawWindows();
     // WINDOW_A: DrawCategoryCursor; WINDOW_B: mRowCells[1] on row mRow and mRowCells[0] on the other three rows.
     void DrawCategoryCursorAndRowCells();
     void DrawCategoryCursor(const u8 *pos, u32 index);
     // Nothing while mEvent runs (both windows disabled). WINDOW_A: category input while mInfo byte 0x02 (mUnk_02 of the
     // .cpp's MyroomTipsSceneInfo) is 0, which is always in this build; picking the current unlocked category (category
     // 0 not while !mCreditsDone and mUnk_42 == 6) calls StartTipsScript on mEvent and sets up the row list (mInfo state
-    // 8). WINDOW_B: row input while mUnk_85 is 0 (a pick starts mRowCells[1] animation 3 and sets mUnk_85); then, once
-    // that animation ends, starts the tip's message (mInfo state 0xb) and sets its data_020d49a1 bit (mNew - 1 when
-    // newly set).
-    void func_ov008_022274f8();
+    // 8). WINDOW_B: row input while mRowPickPending is 0 (a pick starts mRowCells[1] animation 3 and sets
+    // mRowPickPending); then, once that animation ends, starts the tip's message (mInfo state 0xb) and sets its
+    // gReadTipBits bit (mNew - 1 when newly set).
+    void UpdateMenu();
     // A new touch on an entry returns its index at once (the mInfo category unchanged); otherwise the keys move the
     // mInfo category (rows of 3), returned only with IsPressed(1), else -1.
     s8 UpdateCategorySelection(const u8 *pos, u8 count);

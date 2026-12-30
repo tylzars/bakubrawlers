@@ -146,12 +146,12 @@ static const u8 sFieldSelectFieldIds[9] = {0x0, 0x1, 0x2, 0x4, 0x5, 0x6, 0x3, 0x
 #include <stdio.h>
 #include "registers.h"
 
-struct UnkStruct_020c4230 {
+struct WirelessSendView {
     /* 00 */ PAD(0x00, 0x20);
-    /* 20 */ u16 mUnk_20;
+    /* 20 */ u16 mSendBlockIndex;
 };
-extern UnkStruct_020c4230 data_020c4230;
-extern u8 data_020d43e3[];
+extern WirelessSendView gWirelessSendView;
+extern u8 gCreditsDoneBits[];
 extern "C" void MI_CpuCopy8(const void *src, void *dest, u32 size);
 
 #define NET_HALF(n) (*(u16 *) ((u8 *) &gSendMessage + (n)))
@@ -161,11 +161,11 @@ static inline u8 IsZeroU8(u8 v) {
     return v == 0;
 }
 
-extern u8 data_020d43d7[];
+extern u8 gPartners[];
 
-extern u8 data_020d43eb[];
+extern u8 gRecvBlockIndices[];
 
-FieldSelectScene::FieldSelectScene(u8 unk1) : SceneBase(1000, 0) {
+FieldSelectScene::FieldSelectScene(u8 selectMode) : SceneBase(1000, 0) {
     (void) DataLayoutSlot();
     mWindows[0] = NULL;
     mWindows[1] = NULL;
@@ -193,17 +193,17 @@ FieldSelectScene::FieldSelectScene(u8 unk1) : SceneBase(1000, 0) {
     mNextScene = 2;
     mLocalIsFirstSlot = 0;
     mPlayerRowsVisible = 0;
-    mUnk_335 = 0;
+    mCharaPanelVisible = 0;
     mCharaMarksVisible = 0;
     mFieldMarksVisible = 0;
     mPairGridVisible = 0;
     mNumberMarksVisible = 0;
-    mMode = unk1;
+    mMode = selectMode;
     mLocalSlot = 0;
     mLocalTaken = 0;
     mWindow0ItemCount = 2;
     mLocalCursorSlot = 0;
-    mUnk_340 = 0;
+    mOwnCharaMarkVisible = 0;
     mSavedFieldItem = 0;
     mPendingSubPlanes = -1;
     mMessageEnabled = 1;
@@ -281,7 +281,7 @@ FieldSelectScene::FieldSelectScene(u8 unk1) : SceneBase(1000, 0) {
         }
         mOptionBytes[i][1] = 2;
     }
-    mUnk_25c[1] = 3;
+    mOptionFlatBytes[1] = 3;
     u8 n = 0;
     if (mMode == 0) {
         WirelessManager::Get();
@@ -304,14 +304,14 @@ FieldSelectScene::FieldSelectScene(u8 unk1) : SceneBase(1000, 0) {
         mPageKinds[n4] = FIELD_SELECT_PAGE_END;
     }
     gGameData.mSlotsPerPlayer = 3;
-    gGameData.mUnk_a7 = 0;
+    gGameData.mCreditsDoneBits = 0;
     gGameData.mRules = gSaveData[0].mRules;
-    mUnk_25c[0] = gSaveData[0].mRuleFieldVariant;
-    mUnk_25c[2] = gGameData.mAutoMarkerCardPick == 0;
-    mUnk_25c[4] = gGameData.mAutoCardPick == 0;
-    mUnk_25c[6] = gGameData.mDefaultFieldCollision == 0;
-    mUnk_25c[8] = gGameData.mMicEnabled == 0;
-    gGameData.mFieldVariant = mUnk_25c[0];
+    mOptionFlatBytes[0] = gSaveData[0].mRuleFieldVariant;
+    mOptionFlatBytes[2] = gGameData.mAutoMarkerCardPick == 0;
+    mOptionFlatBytes[4] = gGameData.mAutoCardPick == 0;
+    mOptionFlatBytes[6] = gGameData.mDefaultFieldCollision == 0;
+    mOptionFlatBytes[8] = gGameData.mMicEnabled == 0;
+    gGameData.mFieldVariant = mOptionFlatBytes[0];
 }
 
 FieldSelectScene::~FieldSelectScene() {
@@ -389,7 +389,7 @@ FieldSelectScene::~FieldSelectScene() {
 }
 
 void FieldSelectScene::Update() {
-    func_ov001_02222040();
+    UpdateInput();
     switch (mState) {
         case 0:
             InitDisplay();
@@ -412,7 +412,7 @@ void FieldSelectScene::Update() {
             }
             break;
         case 2:
-            if (func_ov001_02221c0c()) {
+            if (ExchangeUnlocks()) {
                 mState++;
             }
             break;
@@ -443,7 +443,7 @@ void FieldSelectScene::Update() {
             } else {
                 if (r == 1) {
                     MarkCharasAndFieldNotNew();
-                    func_ov001_02226d74();
+                    CopyCreditsDoneToCpus();
                 }
                 mState = 8;
             }
@@ -550,7 +550,7 @@ void FieldSelectScene::LoadGraphics() {
     mMain.mCellAnim->mPaletteBase = 0;
     mMain.mX = 0x80;
     mMain.mY = 0x60;
-    mMain.mUnk_09 = 0;
+    mMain.mPriority = 0;
     mMain.mVisible = 1;
     ChangeDir("/Game/2D/union_b/");
     SpriteScreen &sub = SpriteManager::Get().Screen(1);
@@ -613,7 +613,7 @@ void FieldSelectScene::SetupPage() {
         mWindows[0]->mButtons[0].mEnabled = 0;
     }
     mPlayerRowsVisible = 0;
-    mUnk_335 = 0;
+    mCharaPanelVisible = 0;
     mCharaMarksVisible = 0;
     mFieldMarksVisible = 0;
     mPairGridVisible = 0;
@@ -635,7 +635,7 @@ void FieldSelectScene::SetupPage() {
         mInput[i].mWindowOpen = 0;
     }
     mLocalCursorSlot = mLocalSlot;
-    mUnk_340 = 0;
+    mOwnCharaMarkVisible = 0;
     mBlendTimer = 0;
     u8 i;
     for (i = 0; i < 9; i++) {
@@ -646,7 +646,7 @@ void FieldSelectScene::SetupPage() {
         mCells[i].mCellAnim = NULL;
         mCells[i].mUpdateAnim = 1;
         mCells[i].mVisible = 0;
-        mCells[i].mUnk_09 = 1;
+        mCells[i].mPriority = 1;
     }
     for (i = 0; i < 9; i++) {
         CellAnimation *anim = mCells2[i].mCellAnim;
@@ -656,7 +656,7 @@ void FieldSelectScene::SetupPage() {
         mCells2[i].mCellAnim = NULL;
         mCells2[i].mUpdateAnim = 1;
         mCells2[i].mVisible = 0;
-        mCells2[i].mUnk_09 = 1;
+        mCells2[i].mPriority = 1;
     }
     switch (mPageKinds[mPage]) {
         case FIELD_SELECT_PAGE_NUMBER: {
@@ -692,7 +692,7 @@ void FieldSelectScene::SetupPage() {
                 mCells2[n].mCellAnim->mPaletteBase = 8;
                 mCells2[n].mX = 0x20;
                 mCells2[n].mY = n * 0x24 + y;
-                mCells2[n].mUnk_09 = 3;
+                mCells2[n].mPriority = 3;
                 mCells2[n].mVisible = 1;
                 n++;
             } while (n < 3);
@@ -724,7 +724,7 @@ void FieldSelectScene::SetupPage() {
                     mCells2[k].mCellAnim->mPaletteBase = 8;
                     mCells2[k].mX = 0x88;
                     mCells2[k].mY = (k % 5) * 0x18 + 0x26;
-                    mCells2[k].mUnk_09 = 2;
+                    mCells2[k].mPriority = 2;
                     mCells2[k].mVisible = 1;
                     k++;
                 } while (k < 8);
@@ -743,7 +743,7 @@ void FieldSelectScene::SetupPage() {
                 mCells2[4].mCellAnim->SetAnimation(11);
                 mCells2[4].mUpdateAnim = 0;
                 mCells2[7].mCellAnim->SetAnimation(6);
-                mCells2[7].mUnk_09 = 1;
+                mCells2[7].mPriority = 1;
             } else {
                 LoadAndQueueUpload(0, UPLOAD_KIND_BG_EXT_PLTT, 0, "select_rule_u_bg_00_ncl.bin", 0, 0, 0);
                 LoadAndQueueUpload(0, UPLOAD_KIND_BG0_CHAR, 0, "select_rule_u_bg_00_ncg.bin", 0, 0, 0);
@@ -759,7 +759,7 @@ void FieldSelectScene::SetupPage() {
                     mCells[k].mCellAnim->mPaletteBase = 8;
                     mCells[k].mX = 0x88;
                     mCells[k].mY = k * 0x18 + 0x26;
-                    mCells[k].mUnk_09 = 1;
+                    mCells[k].mPriority = 1;
                     mCells[k].mVisible = 1;
                     mCells[k].mUpdateAnim = 0;
                     k++;
@@ -796,7 +796,7 @@ void FieldSelectScene::SetupPage() {
                 mCells2[k].mCellAnim->mPaletteBase = 4;
                 mCells2[k].mX = GetCharaItemX(mInput[k].mCursorItem);
                 mCells2[k].mY = GetCharaItemY(mInput[k].mCursorItem);
-                mCells2[k].mUnk_09 = 1;
+                mCells2[k].mPriority = 1;
                 mCells2[k].mVisible = 1;
                 k++;
             } while (k < mPlayerCount);
@@ -807,7 +807,7 @@ void FieldSelectScene::SetupPage() {
                 mCells2[m].mCellAnim->mPaletteBase = 4;
                 mCells2[m].mX = 0x80;
                 mCells2[m].mY = 0x60;
-                mCells2[m].mUnk_09 = 3;
+                mCells2[m].mPriority = 3;
                 mCells2[m].mVisible = 0;
                 m++;
             } while (m < 7);
@@ -829,7 +829,7 @@ void FieldSelectScene::SetupPage() {
                 mCells[idx].mCellAnim->mPaletteBase = 4;
                 mCells[idx].mX = 0x18;
                 mCells[idx].mY = c * 0x24 + 0x2a;
-                mCells[idx].mUnk_09 = 3;
+                mCells[idx].mPriority = 3;
                 mCells[idx].mVisible = 1;
                 mCells[idx].mUpdateAnim = 0;
                 c++;
@@ -861,7 +861,7 @@ void FieldSelectScene::SetupPage() {
             mCells2[8].mCellAnim = new CellAnimation("union_b_obj_new_nce.bin", 0, 1, 1);
             mCells2[8].mCellAnim->mCharBase = sub2.GetCharBase(0x14400);
             mCells2[8].mCellAnim->mPaletteBase = 1;
-            mCells2[8].mUnk_09 = 3;
+            mCells2[8].mPriority = 3;
             mCells2[8].mVisible = 0;
             ChangeDir("/");
             u8 p = 0;
@@ -879,7 +879,7 @@ void FieldSelectScene::SetupPage() {
             s16 py = GetCharaItemY(0);
             mPanel[1]->SetDrawArgs(0, px + 6, py + 3, 1);
             mPlayerRowsVisible = 1;
-            mUnk_335 = 1;
+            mCharaPanelVisible = 1;
             mCharaMarksVisible = 1;
             mBlendTimer = 0x10;
             mWindows[2] = new SelectWindow(1, sFieldSelectWindow2Items, 0);
@@ -910,7 +910,7 @@ void FieldSelectScene::SetupPage() {
                 mCells2[k].mCellAnim->mPaletteBase = 4;
                 mCells2[k].mX = 0x10;
                 mCells2[k].mY = k * 0x24 + 0x1a;
-                mCells2[k].mUnk_09 = 3;
+                mCells2[k].mPriority = 3;
                 mCells2[k].mVisible = 1;
                 k++;
             } while (k < 5);
@@ -918,7 +918,7 @@ void FieldSelectScene::SetupPage() {
             mCells2[4].mCellAnim->SetAnimation(6);
             mCells2[4].mX = 0x10;
             mCells2[4].mY = 0x1a;
-            mCells2[4].mUnk_09 = 2;
+            mCells2[4].mPriority = 2;
             ChangeDir("/Game/Character/Icon/");
             SpriteScreen &sub2 = SpriteManager::Get().Screen(1);
             sub2.LoadCharacters("icon_ch_base.nce_ncg1D.bin", 0x13000, 0);
@@ -945,7 +945,7 @@ void FieldSelectScene::SetupPage() {
                 mCells[idx].mCellAnim->mPaletteBase = 4;
                 mCells[idx].mX = 0x18;
                 mCells[idx].mY = c * 0x24 + 0x2a;
-                mCells[idx].mUnk_09 = 3;
+                mCells[idx].mPriority = 3;
                 mCells[idx].mVisible = 1;
                 mCells[idx].mUpdateAnim = 0;
                 c++;
@@ -1006,12 +1006,12 @@ void FieldSelectScene::SetupPage() {
             mCells2[0].mCellAnim->mPaletteBase = 8;
             mCells2[0].mX = GetFieldItemX(mInput[0].mCursorItem);
             mCells2[0].mY = GetFieldItemY(mInput[0].mCursorItem);
-            mCells2[0].mUnk_09 = 1;
+            mCells2[0].mPriority = 1;
             mCells2[0].mVisible = 1;
             mCells2[4].mCellAnim = new CellAnimation("select_field_b_obj_00_nce.bin", 4, 1, 1);
             mCells2[4].mCellAnim->mCharBase = sub.GetCharBase(0x8000);
             mCells2[4].mCellAnim->mPaletteBase = 4;
-            mCells2[4].mUnk_09 = 3;
+            mCells2[4].mPriority = 3;
             mCells2[4].mVisible = 0;
             SpriteScreen &main = SpriteManager::Get().Screen(0);
             main.LoadCharacters("select_field_u_obj_00.nce_ncg1D.bin", 0x8000, 0);
@@ -1021,7 +1021,7 @@ void FieldSelectScene::SetupPage() {
             mCells[4].mCellAnim->mPaletteBase = 4;
             mCells[4].mX = 0x80;
             mCells[4].mY = 0x60;
-            mCells[4].mUnk_09 = 3;
+            mCells[4].mPriority = 3;
             mCells[4].mVisible = 1;
             mCells[4].mUpdateAnim = 0;
             ChangeDir("/Game/2D/union_b/");
@@ -1031,7 +1031,7 @@ void FieldSelectScene::SetupPage() {
             mCells2[8].mCellAnim = new CellAnimation("union_b_obj_new_nce.bin", 0, 1, 1);
             mCells2[8].mCellAnim->mCharBase = sub2.GetCharBase(0x14400);
             mCells2[8].mCellAnim->mPaletteBase = 1;
-            mCells2[8].mUnk_09 = 1;
+            mCells2[8].mPriority = 1;
             mCells2[8].mVisible = 0;
             SpriteScreen &sub3 = SpriteManager::Get().Screen(1);
             sub3.LoadCharacters("union_b_obj_window.nce_ncg1D.bin", 0x1b000, 0);
@@ -1069,7 +1069,7 @@ void FieldSelectScene::SetupPage() {
     ChangeDir("/");
 }
 
-BOOL FieldSelectScene::SetMessageTypeAndCheckAll(u32 unk1) {
+BOOL FieldSelectScene::SetMessageTypeAndCheckAll(u32 type) {
     WirelessManager::Get();
     if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
         return TRUE;
@@ -1079,16 +1079,16 @@ BOOL FieldSelectScene::SetMessageTypeAndCheckAll(u32 unk1) {
     u8 i = 0;
     do {
         u8 *p = WirelessManager::Get().GetRecvBlock(gGameData.mRecvBlockIndices[i]);
-        if (p != NULL && *p == unk1) {
+        if (p != NULL && *p == type) {
             matches++;
         }
         i++;
     } while (i < count);
-    gSendMessage.mType = unk1;
+    gSendMessage.mType = type;
     return matches == count;
 }
 
-BOOL FieldSelectScene::func_ov001_02221c0c() {
+BOOL FieldSelectScene::ExchangeUnlocks() {
     MI_CpuCopy8(gUnlockedCharacterLevel0Bits, (u8 *) &gSendMessage + 4, 9);
     MI_CpuCopy8(gUnlockedFieldBits, (u8 *) &gSendMessage + 0xd, 1);
     gSendMessage.mUnk_0e = gSaveData[0].mRules;
@@ -1146,15 +1146,15 @@ BOOL FieldSelectScene::func_ov001_02221c0c() {
                 if (i == 0) {
                     u8 b = p[0xe];
                     gGameData.mRules = b;
-                    mUnk_25c[0] = ((u32) b << 25) >> 30;
-                    mUnk_25c[2] = gGameData.mAutoMarkerCardPick == 0;
-                    mUnk_25c[4] = gGameData.mAutoCardPick == 0;
-                    mUnk_25c[6] = gGameData.mDefaultFieldCollision == 0;
-                    mUnk_25c[8] = gGameData.mMicEnabled == 0;
-                    gGameData.mFieldVariant = mUnk_25c[0];
+                    mOptionFlatBytes[0] = ((u32) b << 25) >> 30;
+                    mOptionFlatBytes[2] = gGameData.mAutoMarkerCardPick == 0;
+                    mOptionFlatBytes[4] = gGameData.mAutoCardPick == 0;
+                    mOptionFlatBytes[6] = gGameData.mDefaultFieldCollision == 0;
+                    mOptionFlatBytes[8] = gGameData.mMicEnabled == 0;
+                    gGameData.mFieldVariant = mOptionFlatBytes[0];
                 }
                 if (p[0xf] != 0) {
-                    SetFlagBit(data_020d43e3, i);
+                    SetFlagBit(gCreditsDoneBits, i);
                 }
             }
             i++;
@@ -1181,7 +1181,7 @@ BOOL FieldSelectScene::ExchangeCharacterLooks() {
     return FALSE;
 }
 
-void FieldSelectScene::func_ov001_02222040() {
+void FieldSelectScene::UpdateInput() {
     if (gGameData.mWireless != 0) {
         WirelessManager::Get();
         if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
@@ -1209,7 +1209,7 @@ void FieldSelectScene::func_ov001_02222040() {
     const u8 *mode = &data_020c4258;
     if (IsWirelessMode(mode)) {
         WirelessManager::Get();
-        gSendMessage.mSendBlockIndex = data_020c4230.mUnk_20;
+        gSendMessage.mSendBlockIndex = gWirelessSendView.mSendBlockIndex;
         WirelessManager::Get().QueueSend(&gSendMessage);
         WirelessManager::Get().SetSendBlock(&gSendMessage);
     }
@@ -1224,18 +1224,18 @@ void FieldSelectScene::func_ov001_02222040() {
                     mInput[i].mTouchX = p[7];
                     mInput[i].mTouchY = p[8];
                     mInput[i].mKeys = *(u16 *) (p + 4);
-                    mInput[i].mUnk_07 = p[9];
+                    mInput[i].mCancelPressed = p[9];
                     mInput[i].mWindowSelection = p[0xb];
-                    mInput[i].mUnk_0e = p[0xc];
+                    mInput[i].mConfirmPressed = p[0xc];
                     mInput[i].mRulePageRequested = p[0xd];
                 } else {
                     mInput[i].mReleased = 0;
                     mInput[i].mTouchX = 0;
                     mInput[i].mTouchY = 0;
                     mInput[i].mKeys = 0;
-                    mInput[i].mUnk_07 = 0;
+                    mInput[i].mCancelPressed = 0;
                     mInput[i].mWindowSelection = 0;
-                    mInput[i].mUnk_0e = 0;
+                    mInput[i].mConfirmPressed = 0;
                     mInput[i].mRulePageRequested = 0;
                 }
             }
@@ -1256,8 +1256,8 @@ void FieldSelectScene::func_ov001_02222040() {
         mInput[0].mTouchY = TouchManager::Get().mY;
         mInput[0].mKeys =
             InputManager::Get().IsTrigger(KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT) | InputManager::Get().IsPressed(3);
-        mInput[0].mUnk_07 = 0;
-        mInput[0].mUnk_0e = 0;
+        mInput[0].mCancelPressed = 0;
+        mInput[0].mConfirmPressed = 0;
         mInput[0].mRulePageRequested = 0;
     }
     if ((mState == 5) & (mBlendStep == 0)) {
@@ -1336,7 +1336,7 @@ void FieldSelectScene::func_ov001_02222040() {
                         case 1:
                             WirelessManager::Get();
                             if (!IsWirelessMode(mode)) {
-                                mInput[0].mUnk_0e = 1;
+                                mInput[0].mConfirmPressed = 1;
                             } else {
                                 NET_BYTE(12) = 1;
                             }
@@ -1354,10 +1354,10 @@ void FieldSelectScene::func_ov001_02222040() {
                             } else {
                                 if (mLocalTaken != 0) {
                                     if (!(mInput[0].mKeys & 2)) {
-                                        mInput[0].mUnk_07 = 1;
+                                        mInput[0].mCancelPressed = 1;
                                     }
                                 } else {
-                                    mInput[0].mUnk_07 = 1;
+                                    mInput[0].mCancelPressed = 1;
                                 }
                             }
                     }
@@ -1428,9 +1428,9 @@ tail:
         if (mInput[i].mPressTimer != 0) {
             mInput[i].mPressTimer--;
         }
-        if (mInput[i].mUnk_07 != 0) {
+        if (mInput[i].mCancelPressed != 0) {
             if (mInput[i].mPressTimer != 0) {
-                mInput[i].mUnk_07 = 0;
+                mInput[i].mCancelPressed = 0;
             } else {
                 mInput[i].mPressTimer = 8;
             }
@@ -1458,7 +1458,7 @@ void FieldSelectScene::ResetPage() {
     do {
         mInput[i].mCursorItem = 0;
         mInput[i].mTaken = 0;
-        mInput[i].mUnk_07 = 0;
+        mInput[i].mCancelPressed = 0;
         i++;
     } while (i < 4);
     SetupPage();
@@ -1654,7 +1654,7 @@ BOOL FieldSelectScene::TakeCursorItem(u8 slot) {
                 }
             }
             mInput[slot].mTakenItem = mInput[slot].mCursorItem;
-            mCells2[slot].mUnk_09 = 2;
+            mCells2[slot].mPriority = 2;
             mPanel[0]->SetCharacter(slot, ((const s8 *) sIdItems.ids)[mInput[slot].mCursorItem],
                                     (u32) (mCharacterLooks + slot * 8), 0);
             PrintSlotName(slot);
@@ -1727,7 +1727,7 @@ BOOL FieldSelectScene::IsCursorItemBlocked(u32 slot) {
     return result;
 }
 
-BOOL FieldSelectScene::func_ov001_02223914() {
+BOOL FieldSelectScene::UpdateCancel() {
     if (mPageKinds[mPage] == FIELD_SELECT_PAGE_CHARA) {
         u8 flag = 0;
         const u8 *mode = &data_020c4258;
@@ -1759,7 +1759,7 @@ BOOL FieldSelectScene::func_ov001_02223914() {
                         if (slot == mLocalSlot) {
                             mPanel[1]->SetCharacter(3, -1, 0, 0);
                         }
-                        mCells2[slot].mUnk_09 = 1;
+                        mCells2[slot].mPriority = 1;
                         mInput[slot].mTaken = 0;
                         if (mInput[mLocalSlot].mWindowOpen == 0) {
                             SoundManager::Get().StartSeqArc(1);
@@ -1780,7 +1780,7 @@ BOOL FieldSelectScene::func_ov001_02223914() {
                         if (i == mLocalSlot) {
                             mPanel[1]->SetCharacter(3, -1, 0, 0);
                         }
-                        mCells2[i].mUnk_09 = 1;
+                        mCells2[i].mPriority = 1;
                         mInput[i].mTaken = 0;
                         if (mInput[mLocalSlot].mWindowOpen == 0) {
                             SoundManager::Get().StartSeqArc(1);
@@ -1790,7 +1790,7 @@ BOOL FieldSelectScene::func_ov001_02223914() {
                 if (slot == mLocalSlot) {
                     mPanel[1]->SetCharacter(0, -1, 0, 0);
                     mPanel[1]->SetCharacter(0, 0x15, (u32) (mCharacterLooks + mLocalSlot * 8), 0);
-                    mUnk_340 = 0;
+                    mOwnCharaMarkVisible = 0;
                 }
             }
             i++;
@@ -1802,7 +1802,7 @@ BOOL FieldSelectScene::func_ov001_02223914() {
     if (mInput[0].mWindowOpen != 0) {
         return FALSE;
     }
-    if (mInput[0].mUnk_07 != 0) {
+    if (mInput[0].mCancelPressed != 0) {
         SoundManager::Get().StartSeqArc(1);
         return TRUE;
     }
@@ -1813,39 +1813,39 @@ BOOL FieldSelectScene::func_ov001_02223914() {
     return FALSE;
 }
 
-void FieldSelectScene::RefreshRuleOptions(u32 unk1) {
+void FieldSelectScene::RefreshRuleOptions(u32 applyPreset) {
     u8 v = mInput[0].mCursorItem;
-    u8 mode = mUnk_25c[0];
-    if (v == 0 && unk1 != 0) {
+    u8 mode = mOptionFlatBytes[0];
+    if (v == 0 && applyPreset != 0) {
         switch (mode) {
             case 0:
-                mUnk_25c[2] = 0;
-                mUnk_25c[4] = 0;
-                mUnk_25c[6] = 0;
+                mOptionFlatBytes[2] = 0;
+                mOptionFlatBytes[4] = 0;
+                mOptionFlatBytes[6] = 0;
                 break;
             case 1:
-                mUnk_25c[2] = 1;
-                mUnk_25c[4] = 0;
-                mUnk_25c[6] = 0;
+                mOptionFlatBytes[2] = 1;
+                mOptionFlatBytes[4] = 0;
+                mOptionFlatBytes[6] = 0;
                 break;
             case 2:
-                mUnk_25c[2] = 1;
-                mUnk_25c[4] = 1;
-                mUnk_25c[6] = 1;
+                mOptionFlatBytes[2] = 1;
+                mOptionFlatBytes[4] = 1;
+                mOptionFlatBytes[6] = 1;
                 break;
         }
     }
     if (mLocalIsFirstSlot != 0) {
         u8 i = 0;
         do {
-            mCells2[i].mCellAnim->mFrameIndex = mUnk_25c[i * 2];
+            mCells2[i].mCellAnim->mFrameIndex = mOptionFlatBytes[i * 2];
             i++;
         } while (i < 5);
         mCells2[7].mY = mInput[0].mCursorItem * 0x18 + 0x26;
     } else {
         u8 i = 0;
         do {
-            mCells[i].mCellAnim->mFrameIndex = mUnk_25c[i * 2];
+            mCells[i].mCellAnim->mFrameIndex = mOptionFlatBytes[i * 2];
             i++;
         } while (i < 5);
     }
@@ -1875,7 +1875,7 @@ void FieldSelectScene::UpdatePairCells() {
 
 u32 FieldSelectScene::UpdateNumberPage() {
     u32 result = 0;
-    if (func_ov001_02223914()) {
+    if (UpdateCancel()) {
         result = 2;
     } else {
         if (mInput[0].mKeys & 1) {
@@ -1929,13 +1929,13 @@ u32 FieldSelectScene::UpdateNumberPage() {
 
 u32 FieldSelectScene::UpdateRulePage() {
     u32 result = 0;
-    if (func_ov001_02223914()) {
-        gGameData.mRuleFieldVariant = mUnk_25c[0];
-        gGameData.mAutoMarkerCardPick = (u8) ((mUnk_25c[2] == 0) ? 1 : 0);
-        gGameData.mAutoCardPick = (u8) ((mUnk_25c[4] == 0) ? 1 : 0);
-        gGameData.mDefaultFieldCollision = (u8) ((mUnk_25c[6] == 0) ? 1 : 0);
-        gGameData.mMicEnabled = (u8) ((mUnk_25c[8] == 0) ? 1 : 0);
-        gGameData.mFieldVariant = mUnk_25c[0];
+    if (UpdateCancel()) {
+        gGameData.mRuleFieldVariant = mOptionFlatBytes[0];
+        gGameData.mAutoMarkerCardPick = (u8) ((mOptionFlatBytes[2] == 0) ? 1 : 0);
+        gGameData.mAutoCardPick = (u8) ((mOptionFlatBytes[4] == 0) ? 1 : 0);
+        gGameData.mDefaultFieldCollision = (u8) ((mOptionFlatBytes[6] == 0) ? 1 : 0);
+        gGameData.mMicEnabled = (u8) ((mOptionFlatBytes[8] == 0) ? 1 : 0);
+        gGameData.mFieldVariant = mOptionFlatBytes[0];
         if (mLocalIsFirstSlot != 0) {
             gSaveData[0].mRules = gGameData.mRules;
             gSaveData[0].mMicEnabled = gGameData.mMicEnabled;
@@ -2014,7 +2014,7 @@ u32 FieldSelectScene::UpdateRulePage() {
 u32 FieldSelectScene::UpdateCharaPage() {
     u8 result = 0;
     u8 numDone = 0;
-    if (func_ov001_02223914()) {
+    if (UpdateCancel()) {
         result = 2;
     } else {
         u8 numOpen = 0;
@@ -2031,13 +2031,13 @@ u32 FieldSelectScene::UpdateCharaPage() {
                 owner = 0;
                 if (mInput[0].mWindowOpen != 0) {
                     numOpen++;
-                    if (i == mUnk_33c) {
+                    if (i == mLevelWindowSlot) {
                         u16 keys = mInput[0].mKeys;
                         if (keys & 1) {
                             event = 1;
-                            mInput[mUnk_33c].mTakenWindowSelection = mInput[0].mWindowSelection;
+                            mInput[mLevelWindowSlot].mTakenWindowSelection = mInput[0].mWindowSelection;
                         } else if (keys & 2) {
-                            mInput[mUnk_33c].mTaken = 0;
+                            mInput[mLevelWindowSlot].mTaken = 0;
                             event = 1;
                         }
                         if (event) {
@@ -2054,7 +2054,7 @@ u32 FieldSelectScene::UpdateCharaPage() {
                 owner = i;
                 if (mInput[i].mWindowOpen != 0) {
                     numOpen++;
-                    if (i == 0 && mUnk_33c != 0) {
+                    if (i == 0 && mLevelWindowSlot != 0) {
                         continue;
                     }
                     u16 keys = mInput[i].mKeys;
@@ -2069,7 +2069,7 @@ u32 FieldSelectScene::UpdateCharaPage() {
                     if (fired == 0) {
                         continue;
                     }
-                    if (mUnk_33c == 0) {
+                    if (mLevelWindowSlot == 0) {
                         flagB = 1;
                     }
                     if (i == mLocalSlot) {
@@ -2135,7 +2135,7 @@ u32 FieldSelectScene::UpdateCharaPage() {
                     u8 show = 0;
                     if (mInput[i].mCursorItem != 0) {
                         if (owner == 0) {
-                            mUnk_33c = i;
+                            mLevelWindowSlot = i;
                         }
                         SetWindowOpen(owner, 1, mInput[i].mCursorItem);
                         if (owner == mLocalSlot) {
@@ -2158,13 +2158,13 @@ u32 FieldSelectScene::UpdateCharaPage() {
                     if (show) {
                         mPanel[1]->SetCharacter(0, -1, 0, 0);
                         mPanel[1]->SetCharacter(0, 0x15, (u32) (mCharacterLooks + mLocalSlot * 8), 1);
-                        mUnk_340 = 1;
+                        mOwnCharaMarkVisible = 1;
                     }
                 }
             }
         } while (++i < mPlayerCount);
-        if (((numOpen == 0) & (numDone >= mPlayerCount)) || mInput[0].mUnk_0e != 0) {
-            if (mInput[0].mUnk_0e != 0) {
+        if (((numOpen == 0) & (numDone >= mPlayerCount)) || mInput[0].mConfirmPressed != 0) {
+            if (mInput[0].mConfirmPressed != 0) {
                 SoundManager::Get().StartSeqArc(0);
             }
             gGameData.mPlayerCount = numDone;
@@ -2201,7 +2201,7 @@ u32 FieldSelectScene::UpdateCharaPage() {
 
 u32 FieldSelectScene::UpdatePairPage() {
     u32 result = 0;
-    if (func_ov001_02223914()) {
+    if (UpdateCancel()) {
         result = 2;
     } else {
         u16 keys = mInput[0].mKeys;
@@ -2247,11 +2247,11 @@ u32 FieldSelectScene::UpdatePairPage() {
                 mHasPartners = 1;
                 u8 a = sFieldSelectPairSlots[idx][1];
                 gGameData.mPartners[0] = a;
-                data_020d43d7[a] = 0;
+                gPartners[a] = 0;
                 u8 b = sFieldSelectPairSlots[idx][2];
                 u8 c = sFieldSelectPairSlots[idx][3];
-                data_020d43d7[b] = c;
-                data_020d43d7[c] = b;
+                gPartners[b] = c;
+                gPartners[c] = b;
             }
             gGameData.mHasPartners = mHasPartners;
             mSavedFieldItem = 0;
@@ -2263,7 +2263,7 @@ u32 FieldSelectScene::UpdatePairPage() {
 
 u32 FieldSelectScene::UpdateFieldPage() {
     u32 result = 0;
-    if (func_ov001_02223914()) {
+    if (UpdateCancel()) {
         result = 2;
     } else {
         if (mInput[0].mWindowOpen != 0) {
@@ -2456,7 +2456,7 @@ void FieldSelectScene::SetWindowOpen(u32 slot, u32 value, u32 idx) {
                 sel = 1;
                 break;
             default:
-                if (mLocalIsFirstSlot != 0 && mUnk_33c != 0) {
+                if (mLocalIsFirstSlot != 0 && mLevelWindowSlot != 0) {
                     mMessageWindow->StartMessage(0xe, 0, 1);
                 } else {
                     mMessageWindow->StartMessage(0xf, 0, 1);
@@ -2529,7 +2529,7 @@ void FieldSelectScene::Draw() {
     }
     if (mMain.mVisible != 0) {
         mMain.mCellAnim->Update();
-        mMain.mCellAnim->Draw(0, mMain.mX, mMain.mY, mMain.mUnk_09);
+        mMain.mCellAnim->Draw(0, mMain.mX, mMain.mY, mMain.mPriority);
     }
     if (mCells2[8].mCellAnim != NULL) {
         mCells2[8].mCellAnim->Update();
@@ -2555,11 +2555,11 @@ void FieldSelectScene::Draw() {
             u8 kind = mPageKinds[mPage];
             if (kind == FIELD_SELECT_PAGE_CHARA) {
                 if (mInputCount <= i) {
-                    if (mUnk_33c > i) {
+                    if (mLevelWindowSlot > i) {
                         if (mInput[i].mTaken != 0) {
                             sel = (s8) mInput[i].mTakenWindowSelection;
                         }
-                    } else if (mUnk_33c == i && mInput[0].mWindowOpen == 0) {
+                    } else if (mLevelWindowSlot == i && mInput[0].mWindowOpen == 0) {
                         if (mInput[i].mTaken != 0) {
                             sel = (s8) mInput[i].mTakenWindowSelection;
                         }
@@ -2571,7 +2571,7 @@ void FieldSelectScene::Draw() {
                         }
                     }
                     if (i == 0) {
-                        if (mUnk_33c != 0 && mInput[i].mTaken != 0) {
+                        if (mLevelWindowSlot != 0 && mInput[i].mTaken != 0) {
                             sel = (s8) mInput[i].mTakenWindowSelection;
                         }
                     }
@@ -2598,18 +2598,18 @@ void FieldSelectScene::Draw() {
         if (slot < 4) {
             if (mInputCount <= slot) {
                 mCells2[7].mCellAnim->SetAnimation(0xb);
-                mCells2[7].mCellAnim->DrawFrame(1, slot, mCells2[slot].mX, mCells2[slot].mY, mCells2[slot].mUnk_09);
+                mCells2[7].mCellAnim->DrawFrame(1, slot, mCells2[slot].mX, mCells2[slot].mY, mCells2[slot].mPriority);
             }
             if (mLocalSlot == slot) {
                 mCells2[7].mCellAnim->SetAnimation(slot + 2);
                 mCells2[7].mCellAnim->Draw(1, (s16) (mCells2[slot].mX + 4), (s16) (mCells2[slot].mY + 0x16),
-                                           mCells2[slot].mUnk_09);
+                                           mCells2[slot].mPriority);
             }
             mCells2[7].mCellAnim->SetAnimation(slot + 7);
-            mCells2[7].mCellAnim->Draw(1, mCells2[slot].mX, mCells2[slot].mY, mCells2[slot].mUnk_09);
+            mCells2[7].mCellAnim->Draw(1, mCells2[slot].mX, mCells2[slot].mY, mCells2[slot].mPriority);
         }
     }
-    if (mUnk_335 != 0) {
+    if (mCharaPanelVisible != 0) {
         mPanel[1]->DrawIcons();
     }
     if (mPairGridVisible != 0) {
@@ -2651,7 +2651,7 @@ void FieldSelectScene::Draw() {
             if (n < j + 2) {
                 do {
                     mCells2[7].mCellAnim->DrawFrame(1, n, (s16) (mCells2[j].mX + 0x14 + n * 32), mCells2[j].mY,
-                                                    mCells2[j].mUnk_09);
+                                                    mCells2[j].mPriority);
                     n++;
                 } while (n < j + 2);
             }
@@ -2664,7 +2664,7 @@ void FieldSelectScene::Draw() {
             if (mFieldNew[k] != 0) {
                 s16 x = GetFieldItemX(k);
                 s16 y = GetFieldItemY(k);
-                mCells2[8].mCellAnim->Draw(1, (s16) (x + 0xb), (s16) (y + 0x1b), mCells2[8].mUnk_09);
+                mCells2[8].mCellAnim->Draw(1, (s16) (x + 0xb), (s16) (y + 0x1b), mCells2[8].mPriority);
             }
             k++;
         } while (k < 9);
@@ -2675,7 +2675,7 @@ void FieldSelectScene::Draw() {
             if (mCells[n].mUpdateAnim != 0) {
                 mCells[n].mCellAnim->Update();
             }
-            mCells[n].mCellAnim->Draw(0, mCells[n].mX, mCells[n].mY, mCells[n].mUnk_09);
+            mCells[n].mCellAnim->Draw(0, mCells[n].mX, mCells[n].mY, mCells[n].mPriority);
         }
         n++;
     } while (n < 9);
@@ -2686,7 +2686,7 @@ void FieldSelectScene::Draw() {
                 if (mCells2[s].mUpdateAnim != 0) {
                     mCells2[s].mCellAnim->Update();
                 }
-                mCells2[s].mCellAnim->Draw(1, mCells2[s].mX, mCells2[s].mY, mCells2[s].mUnk_09);
+                mCells2[s].mCellAnim->Draw(1, mCells2[s].mX, mCells2[s].mY, mCells2[s].mPriority);
             }
         }
     } else {
@@ -2696,7 +2696,7 @@ void FieldSelectScene::Draw() {
                 if (mCells2[m].mUpdateAnim != 0) {
                     mCells2[m].mCellAnim->Update();
                 }
-                mCells2[m].mCellAnim->Draw(1, mCells2[m].mX, mCells2[m].mY, mCells2[m].mUnk_09);
+                mCells2[m].mCellAnim->Draw(1, mCells2[m].mX, mCells2[m].mY, mCells2[m].mPriority);
             }
             m++;
         } while (m < 9);
@@ -2707,7 +2707,7 @@ void FieldSelectScene::Draw() {
             if (mFieldUnlocked[mLocalSlot][k] == 0) {
                 s16 x = GetFieldItemX(k);
                 s16 y = GetFieldItemY(k);
-                mCells2[4].mCellAnim->Draw(1, x, (s16) (y + 1), mCells2[4].mUnk_09);
+                mCells2[4].mCellAnim->Draw(1, x, (s16) (y + 1), mCells2[4].mPriority);
             }
             k++;
         } while (k < 9);
@@ -2720,7 +2720,7 @@ void FieldSelectScene::Draw() {
         if (mCharaUnlocked[mLocalSlot][f] == 0) {
             s16 x = GetCharaItemX(f);
             s16 y = GetCharaItemY(f);
-            mCells2[4].mCellAnim->Draw(1, x, (s16) (y - 4), mCells2[4].mUnk_09);
+            mCells2[4].mCellAnim->Draw(1, x, (s16) (y - 4), mCells2[4].mPriority);
         } else if (mCharaNew[f] != 0) {
             u32 show = 1;
             if (mLocalCursorSlot < 4) {
@@ -2731,7 +2731,7 @@ void FieldSelectScene::Draw() {
             if (show != 0) {
                 s16 x = GetCharaItemX(f);
                 s16 y = GetCharaItemY(f);
-                mCells2[8].mCellAnim->Draw(1, (s16) (x + 3), (s16) (y + 0x1b), mCells2[8].mUnk_09);
+                mCells2[8].mCellAnim->Draw(1, (s16) (x + 3), (s16) (y + 0x1b), mCells2[8].mPriority);
             }
         }
         u8 p = 0;
@@ -2739,7 +2739,7 @@ void FieldSelectScene::Draw() {
             if (mInput[p].mTaken != 0) {
                 u8 q = mInput[p].mTakenItem;
                 if ((q != 0) & (f == q)) {
-                    mCells2[5].mCellAnim->DrawFrame(1, f, mCells2[4].mX, mCells2[4].mY, mCells2[4].mUnk_09);
+                    mCells2[5].mCellAnim->DrawFrame(1, f, mCells2[4].mX, mCells2[4].mY, mCells2[4].mPriority);
                     break;
                 }
             }
@@ -2747,8 +2747,8 @@ void FieldSelectScene::Draw() {
         } while (p < mPlayerCount);
         f++;
     } while (f < 0x12);
-    if (mUnk_340 != 0) {
-        mCells2[5].mCellAnim->DrawFrame(1, 0, mCells2[4].mX, mCells2[4].mY, mCells2[4].mUnk_09);
+    if (mOwnCharaMarkVisible != 0) {
+        mCells2[5].mCellAnim->DrawFrame(1, 0, mCells2[4].mX, mCells2[4].mY, mCells2[4].mPriority);
     }
 }
 
@@ -2827,7 +2827,7 @@ void FieldSelectScene::PrintSlotName(u8 slot) {
         s16 width;
         height = 0;
         width = 0;
-        TextManager::Get().Print(&gGameData.mNames[data_020d43eb[slot]], 0x18, mNameBuffers[slot], 0x20, 2, &height,
+        TextManager::Get().Print(&gGameData.mNames[gRecvBlockIndices[slot]], 0x18, mNameBuffers[slot], 0x20, 2, &height,
                                  &width, 0, 0, 2, 0x21, 0x10, 0, 0, 0, 1, 1);
     } else {
         TextManager &text = TextManager::Get();
@@ -2898,15 +2898,15 @@ u32 FieldSelectScene::FindCharaItem(u32 id) {
     return i;
 }
 
-void FieldSelectScene::func_ov001_02226d74() {
+void FieldSelectScene::CopyCreditsDoneToCpus() {
     WirelessManager::Get();
     if (IsWirelessMode(&data_020c4030.mUnk_228)) {
         u8 *flags;
         u8 i = mInputCount;
         if (mPlayerCount > i) {
-            flags = data_020d43e3;
+            flags = gCreditsDoneBits;
             do {
-                if (gGameData.mUnk_a7 & 1) {
+                if (gGameData.mCreditsDoneBits & 1) {
                     SetFlagBit(flags, i);
                 }
                 i++;

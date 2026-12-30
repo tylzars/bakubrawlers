@@ -68,5 +68,5 @@ public:
     void PrintShooterText();
     s32 UpdateInput();
     s8 UpdateKeySelection();
-    void func_ov008_02223264();
+    void UpdateMenu();
 };

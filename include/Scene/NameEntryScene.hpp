@@ -29,10 +29,10 @@ public:
     /* 28 */ CellAnimation *mCellAnims[3];
     /* 34 */ SelectWindow *mKeyboard;
     /* 38 */ SelectWindow *mConfirm;
-    /* 3c */ u8 *mBuf3c;
-    /* 40 */ u8 *mBuf40;
-    /* 44 */ u8 *mBuf44;
-    /* 48 */ u8 *mBuf48;
+    /* 3c */ u8 *mFontANsc;
+    /* 40 */ u8 *mFontBNsc;
+    /* 44 */ u8 *mFontANcg;
+    /* 48 */ u8 *mFontBNcg;
     /* 4c */ u8 mMaxLength;
     /* 4d */ u8 mLength;
     /* 4e */ u16 mName[12];
@@ -64,7 +64,7 @@ public:
     void AddChar(s32 index); // 0221b4a8
     void Load(); // 0221b6b4
     void PrintName(); // 0221b9e8
-    void func_ov000_0221bc98();
+    void DrawMessageAndText();
     void ClearTextBuffer(); // 0221bd54
     void CheckSpecialName(); // 0221bd88
     void PrintMessage(); // 0221c024

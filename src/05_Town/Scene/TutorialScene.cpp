@@ -12,7 +12,7 @@
 #include <nitro/os.h>
 
 static const u8 sTutorialFirstIds[8] = {0, 1, 7, 12, 14, 16, 18, 0};
-static const s8 data_ov005_022200d8[8][2] = {{0, 0}, {13, 3}, {13, 3}, {0, 4}, {0, 3}, {13, 3}, {13, 3}, {0, 0}};
+static const s8 sTutorialBattles[8][2] = {{0, 0}, {13, 3}, {13, 3}, {0, 4}, {0, 3}, {13, 3}, {13, 3}, {0, 0}};
 static const WindowItemRecord sTutorialListItems[6] = {
     {0, 5, 169, 200, 0, 0, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
     {1, 2, 225, 170, 30, 20, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
@@ -51,7 +51,7 @@ extern "C" void NNS_SndHeapSaveState(u32 a);
 void FillParkSlots();
 void SetupFourPlayerBattle();
 class TutorialScene;
-BOOL func_ov005_0221fd64(TutorialScene *scene);
+BOOL HasFailScript(TutorialScene *scene);
 void InitScriptDisplay(TutorialScene *scene);
 void InitWindowDisplay(TutorialScene *scene);
 u8 GetTutorialId(TutorialScene *scene);
@@ -70,9 +70,9 @@ TutorialScene::TutorialScene() : SceneBase(1000, 0) {
     mUnk_48 = 0;
     mSelection = 0;
     mScroll = 0;
-    mUnk_4b = 0;
-    mUnk_4c = 0;
-    mUnk_4d = 0;
+    mExitPending = 0;
+    mOfferSkip = 0;
+    mOfferReplay = 0;
     MI_CpuClear32(mCellAnims, sizeof(mCellAnims));
     for (u8 i = 0; i < 7; i++) {
         if (TestFlagBit(gTutorialBits, i)) {
@@ -140,12 +140,12 @@ void TutorialScene::Update() {
             }
             u8 c = gGameData.mTutorialFailCount;
             BOOL d = c == 0;
-            if (d | (func_ov005_0221fd64(this) == 0)) {
+            if (d | (HasFailScript(this) == 0)) {
                 gGameData.mTutorialPart++;
                 gGameData.mTutorialFailCount = 0;
             } else if (c >= 2) {
                 gGameData.mTutorialFailCount = 1;
-                mUnk_4c = 1;
+                mOfferSkip = 1;
             }
             mState = 6;
             break;
@@ -175,7 +175,7 @@ void TutorialScene::Update() {
                     mState++;
                 } else {
                     SoundManager::Get().StartSeqArc(1);
-                    mUnk_4b = 1;
+                    mExitPending = 1;
                     mState++;
                 }
             }
@@ -192,7 +192,7 @@ void TutorialScene::Update() {
             if (SpriteManager::Get().IsFading()) {
                 return;
             }
-            if (mUnk_4b != 0) {
+            if (mExitPending != 0) {
                 mState = 0x1c;
                 return;
             }
@@ -225,7 +225,7 @@ void TutorialScene::Update() {
                 return;
             }
             u8 x = 0;
-            if (func_ov005_0221fd64(this)) {
+            if (HasFailScript(this)) {
                 x = gGameData.mTutorialFailCount;
             }
             char second[0x7f];
@@ -267,11 +267,11 @@ void TutorialScene::Update() {
             if (mContext->mRequest == 0) {
                 return;
             }
-            if (mUnk_4c == 0) {
+            if (mOfferSkip == 0) {
                 mState = 0x10;
                 return;
             }
-            mUnk_4c = 0;
+            mOfferSkip = 0;
             mState = 0xc;
             break;
         case 12:
@@ -309,7 +309,7 @@ void TutorialScene::Update() {
             mState = 6;
             break;
         case 16:
-            mUnk_4d = 1;
+            mOfferReplay = 1;
             mState = 0x15;
             switch (gGameData.mTutorialNumber) {
                 case 1:
@@ -345,7 +345,7 @@ void TutorialScene::Update() {
             break;
         case 17:
             if (gGameData.mTutorialFromGame == 0) {
-                mUnk_4d = 0;
+                mOfferReplay = 0;
                 mState = 0x15;
                 return;
             }
@@ -382,12 +382,12 @@ void TutorialScene::Update() {
                 mState = 0x1b;
                 return;
             }
-            mUnk_4d = 0;
+            mOfferReplay = 0;
             mState = 0x15;
             break;
         case 21:
             mFlags[gGameData.mTutorialNumber] = 1;
-            if (mUnk_4d == 0) {
+            if (mOfferReplay == 0) {
                 mState = 0x19;
                 return;
             }
@@ -442,12 +442,12 @@ void TutorialScene::Update() {
             gGameData.mHasPartners = 0;
             gGameData.mCharacterIds[0] = 0x15;
             u8 idx = gGameData.mTutorialNumber;
-            gGameData.mCharacterIds[1] = data_ov005_022200d8[idx][0];
+            gGameData.mCharacterIds[1] = sTutorialBattles[idx][0];
             gGameData.mCharacterLevels[1] = 0;
             gGameData.mPartners[0] = 0;
             gGameData.mPartners[1] = 1;
             gGameData.mFieldId = 0;
-            gGameData.mFieldVariant = data_ov005_022200d8[idx][1];
+            gGameData.mFieldVariant = sTutorialBattles[idx][1];
             u8 id = GetTutorialId(this);
             if (id == 9) {
                 id = 10;
@@ -502,7 +502,7 @@ void TutorialScene::Update() {
                     FillParkSlots();
                 }
             } else {
-                if (mUnk_4b != 0) {
+                if (mExitPending != 0) {
                     mState = 0x1d;
                 } else {
                     mState = 1;
@@ -819,7 +819,7 @@ u8 GetTutorialId(TutorialScene *scene) {
     return sTutorialFirstIds[b] + a;
 }
 
-BOOL func_ov005_0221fd64(TutorialScene *scene) {
+BOOL HasFailScript(TutorialScene *scene) {
     switch (GetTutorialId(scene)) {
         case 3:
         case 7:

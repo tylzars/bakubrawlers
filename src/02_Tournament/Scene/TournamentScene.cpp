@@ -35,7 +35,7 @@ static const u8 sTournamentMenuAnimIndices[3] = {4, 1, 10};
 static const u8 sTournamentMenuMainTextIndices[3] = {0, 2, 5};
 static const u8 sTournamentMenuSelectedAnimIndices[3] = {5, 2, 11};
 static const u8 sTournamentMenuSubTextIndices[3] = {9, 10, 8};
-static const u8 data_ov002_02220a0c[3] = {1, 0, 2};
+static const u8 sTournamentCellPriorities[3] = {1, 0, 2};
 static const TourPoint sTournamentCharacterPos[6][9] = {
     {{0x36, 0x3b}, {0x71, 0x53}, {0xad, 0x3b}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}, {0x0, 0x0}},
     {{0xa, 0x37},
@@ -96,7 +96,7 @@ static const WindowItemRecord sTournamentMenuItems[6] = {
 };
 static const TourPoint sTournamentMoveTargets[7] = {{0x72, 0x51}, {0x62, 0x51}, {0x63, 0x51}, {0x72, 0x51},
                                                     {0x72, 0x51}, {0x72, 0x51}, {0, 0}};
-static const u8 data_ov002_02220a6c[22][3] = {
+static const u8 sOpponentBattleMessages[22][3] = {
     {3, 4, 5},    {6, 7, 8},    {9, 10, 11},  {12, 13, 14}, {15, 16, 17}, {0, 0, 0},    {18, 19, 20}, {0, 1, 2},
     {21, 22, 23}, {24, 25, 26}, {27, 28, 29}, {30, 31, 32}, {33, 34, 35}, {36, 37, 38}, {39, 40, 41}, {42, 43, 44},
     {45, 46, 47}, {0, 0, 0},    {0, 0, 0},    {0, 0, 0},    {0, 0, 0},    {0, 0, 0},
@@ -111,7 +111,7 @@ static const WindowCellRecord sTournamentModeMenuCells[7] = {
     {"/Game/Tournament/Obj/tournament_b_obj_02_nce.bin", 11, 0x0, 0, 3, 1, {11, 12, 11, 0}},
     {"/Game/2D/union_b/union_b_obj_cockpit_nce.bin", 2, 0x4000, 3, 3, 1, {2, 3, 3, 0}},
 };
-static const u8 data_ov002_02220a54[1][24] = {{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}};
+static const u8 sOpponentMessageKinds[1][24] = {{2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2}};
 static const WindowCellRecord sTournamentMenuCells[6] = {
     {"/Game/Tournament/Obj/tournament_b_obj_00_nce.bin", 4, 0x0, 0, 3, 1, {5, 6, 5, 0}},
     {"/Game/Tournament/Obj/tournament_b_obj_00_nce.bin", 1, 0x0, 0, 3, 1, {2, 3, 2, 0}},
@@ -146,15 +146,15 @@ extern const u8 gPlayerName[];
  // text shown in the lower box
 
 TournamentScene::TournamentScene() : SceneBase(1000, 0) {
-    mObj38 = NULL;
+    mCharacterIcons = NULL;
     mEvent = NULL;
     mMenuWindow = NULL;
     mWindow = NULL;
     mMessageWindow = NULL;
     mTextWidth = 0;
     mTextHeight = 0;
-    mUnk_a0 = 0;
-    mUnk_a2 = 0;
+    mCharacterOffsetX = 0;
+    mCellOffsetX = 0;
     mMoveX = 0;
     mMoveY = 0;
     mMoveDistanceX = 0;
@@ -173,15 +173,15 @@ TournamentScene::TournamentScene() : SceneBase(1000, 0) {
     mBattlePending = 0;
     mBattleStep = 0;
     mBrightness = 0;
-    mUnk_c1 = 0;
-    mUnk_cb = 0;
+    mIntroCounter = 0;
+    mPartnerCharacterId = 0;
     mFirstItemState = 0;
     mOtherItemState = 0;
     mUnk_ce = 0;
     mMoveFrames = 0;
     mCreditsPending = 0;
     mTextRows = 2;
-    mUnk_d2 = 0;
+    mRestarting = 0;
     mChannelStartPending = 1;
     mNextBgLayer = 0;
     mBlend = 0;
@@ -191,7 +191,7 @@ TournamentScene::TournamentScene() : SceneBase(1000, 0) {
         mCellAnimsA[i] = NULL;
         mCellAnimsB[i] = NULL;
     }
-    mCell20 = NULL;
+    mModeCursorCell = NULL;
     for (u8 i = 0; i < 4; i++) {
         mMessages[i] = NULL;
         mTextBuffers[i] = NULL;
@@ -217,10 +217,10 @@ void TournamentScene::Cleanup() {
         delete mCellAnimsB[i];
         mCellAnimsB[i] = NULL;
     }
-    delete mCell20;
-    mCell20 = NULL;
-    delete mObj38;
-    mObj38 = NULL;
+    delete mModeCursorCell;
+    mModeCursorCell = NULL;
+    delete mCharacterIcons;
+    mCharacterIcons = NULL;
     delete mMenuWindow;
     mMenuWindow = NULL;
     delete mWindow;
@@ -423,8 +423,8 @@ void TournamentScene::Update() {
             if (SpriteManager::Get().IsFading()) {
                 break;
             }
-            if (mUnk_d2 != 0) {
-                mUnk_d2 = 0;
+            if (mRestarting != 0) {
+                mRestarting = 0;
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 mState = 0x12;
             } else {
@@ -461,7 +461,7 @@ void TournamentScene::Update() {
             if (SpriteManager::Get().IsFading()) {
                 break;
             }
-            func_ov002_0221e984();
+            SetupBracket();
             if (mEvent != NULL) {
                 mEvent->RequestFinish();
                 mEvent = NULL;
@@ -470,7 +470,7 @@ void TournamentScene::Update() {
             LoadMainGraphics(TRUE, TRUE);
             ReloadMenu();
             LoadWindow("/font/mes_tornament.mes", 0);
-            mUnk_a0 = 0x100;
+            mCharacterOffsetX = 0x100;
             mState++;
             break;
         case 19:
@@ -488,13 +488,13 @@ void TournamentScene::Update() {
             mState++;
             break;
         case 21: {
-            s16 a = mUnk_a0;
+            s16 a = mCharacterOffsetX;
             if (a <= -0x20) {
-                mUnk_a0 = a + 0x20;
+                mCharacterOffsetX = a + 0x20;
             } else if (a >= 0x20) {
-                mUnk_a0 = a - 0x20;
+                mCharacterOffsetX = a - 0x20;
             } else {
-                mUnk_a0 = 0;
+                mCharacterOffsetX = 0;
             }
             u8 r = mMenuWindow->Update(TRUE);
             switch (r) {
@@ -542,7 +542,7 @@ void TournamentScene::Update() {
             }
             break;
         case 23:
-            if (func_ov002_0221e2b0()) {
+            if (UpdateBattleIntro()) {
                 mState = 0x19;
             }
             break;
@@ -607,7 +607,7 @@ void TournamentScene::Update() {
             if (mContext->mRequest == 0) {
                 break;
             }
-            mUnk_d2 = 1;
+            mRestarting = 1;
             mState = 0;
             break;
         case 29:
@@ -679,15 +679,15 @@ void TournamentScene::Update() {
         }
         case 32: {
             UpdateBgBlend();
-            s16 a = mUnk_a0;
+            s16 a = mCharacterOffsetX;
             if (a <= -0x120) {
-                mUnk_a0 = a + 0x20;
-                mUnk_a2 = mUnk_a0;
+                mCharacterOffsetX = a + 0x20;
+                mCellOffsetX = mCharacterOffsetX;
             } else if (a >= -0xe0) {
-                mUnk_a0 = a - 0x20;
-                mUnk_a2 = mUnk_a0;
+                mCharacterOffsetX = a - 0x20;
+                mCellOffsetX = mCharacterOffsetX;
             } else {
-                mUnk_a0 = 0x100;
+                mCharacterOffsetX = 0x100;
                 u8 sel = mSelection;
                 mMode = sel;
                 if (mLoadModeMenuVisible != 0) {
@@ -706,15 +706,15 @@ void TournamentScene::Update() {
         }
         case 33: {
             BOOL done = UpdateBgBlend();
-            s16 a = mUnk_a0;
+            s16 a = mCharacterOffsetX;
             if (a <= -0x20) {
-                mUnk_a0 = a + 0x20;
-                mUnk_a2 = mUnk_a0;
+                mCharacterOffsetX = a + 0x20;
+                mCellOffsetX = mCharacterOffsetX;
             } else if (a >= 0x20) {
-                mUnk_a0 = a - 0x20;
-                mUnk_a2 = mUnk_a0;
+                mCharacterOffsetX = a - 0x20;
+                mCellOffsetX = mCharacterOffsetX;
             } else {
-                mUnk_a0 = 0;
+                mCharacterOffsetX = 0;
                 if (done) {
                     mState = 0x1f;
                 }
@@ -738,7 +738,7 @@ void TournamentScene::Update() {
             mMainScreenVisible = 0;
             mCellsBVisible = 0;
             mWindowOpen = 0;
-            mUnk_d2 = 1;
+            mRestarting = 1;
             mState = 0;
             break;
         case 36:
@@ -853,7 +853,7 @@ void TournamentScene::InitScriptDisplay() {
     G2S_BlendNone();
 }
 
-void TournamentScene::func_ov002_0221b5b0() {
+void TournamentScene::InitDisplay() {
     GX_SetDispSelect(1);
     SpriteManager::Get().SetupMode(1, 1);
     GX_SetGraphicsMode(1, 0, 0);
@@ -882,12 +882,12 @@ void TournamentScene::func_ov002_0221b5b0() {
     G2S_BlendNone();
 }
 
-void TournamentScene::LoadMainGraphics(BOOL a, BOOL b) {
-    func_ov002_0221b5b0();
+void TournamentScene::LoadMainGraphics(BOOL withIcons, BOOL loadModeBg) {
+    InitDisplay();
     MI_CpuClearFast((void *) 0x06200000, 0x20000);
     MI_CpuClearFast((void *) 0x06600000, 0x20000);
     ChangeDir("/game/Tournament/Bg/");
-    if (b) {
+    if (loadModeBg) {
         char name[0x40];
         sprintf(name, "tournament_u_bg_0%d_nsc.bin", sModeTables[2][mMode]);
         LoadAndQueueUpload(0, UPLOAD_KIND_BG0_SCR, 0, name, 0, 0, 0);
@@ -926,7 +926,7 @@ void TournamentScene::LoadMainGraphics(BOOL a, BOOL b) {
     mCellAnimsA[1]->mPaletteBase = 0;
     mCellAnimsA[1]->SetMode(CELL_ANIM_MODE_STOP);
     delete mCellAnimsA[3];
-    u8 sel = a != 0 ? 6 : 8;
+    u8 sel = withIcons != 0 ? 6 : 8;
     mCellAnimsA[3] = new CellAnimation("tournament_u_obj_01_nce.bin", sel, 1, 1);
     mCellAnimsA[3]->mCharBase = screen.GetCharBase(0x10000);
     mCellAnimsA[3]->mPaletteBase = 1;
@@ -949,21 +949,21 @@ void TournamentScene::LoadMainGraphics(BOOL a, BOOL b) {
     mCellAnimsB[3]->mCharBase = screen.GetCharBase(0x10000);
     mCellAnimsB[3]->SetMode(CELL_ANIM_MODE_FORWARD_ONCE);
     ChangeDir("/");
-    if (a) {
-        delete mObj38;
-        mObj38 = new CharacterIcons(0x19000, 7, 0);
+    if (withIcons) {
+        delete mCharacterIcons;
+        mCharacterIcons = new CharacterIcons(0x19000, 7, 0);
         u8 i = 0;
         do {
-            mObj38->SetCharacter(i, (s8) mCharacterIds[idx + i], 0, 0);
-            mObj38->SetVisible(i, 1);
-            mObj38->SetDrawArgs(i, sTournamentCharacterPos[mMode][idx + i].x, sTournamentCharacterPos[mMode][idx + i].y,
-                                0);
+            mCharacterIcons->SetCharacter(i, (s8) mCharacterIds[idx + i], 0, 0);
+            mCharacterIcons->SetVisible(i, 1);
+            mCharacterIcons->SetDrawArgs(i, sTournamentCharacterPos[mMode][idx + i].x,
+                                         sTournamentCharacterPos[mMode][idx + i].y, 0);
             i++;
         } while (i < sCounts[mMode]);
         if (mMode == 1) {
-            mObj38->SetCharacter(3, (s8) mUnk_cb, 0, 0);
-            mObj38->SetVisible(3, 1);
-            mObj38->SetDrawArgs(3, 8, 0xa, 0);
+            mCharacterIcons->SetCharacter(3, (s8) mPartnerCharacterId, 0, 0);
+            mCharacterIcons->SetVisible(3, 1);
+            mCharacterIcons->SetDrawArgs(3, 8, 0xa, 0);
         }
     }
     ChangeDir("/story/");
@@ -1045,10 +1045,10 @@ void TournamentScene::LoadModeMenu() {
     ChangeDir("/Game/Tournament/Obj/");
     sub.LoadCharacters("tournament_b_obj_02.nce_ncg1D.bin", 0, 0);
     sub.LoadPalette("tournament_b_obj_02_ncl.bin", 0, 0);
-    delete mCell20;
-    mCell20 = new CellAnimation("tournament_b_obj_02_nce.bin", 0, 1, 1);
-    mCell20->mCharBase = sub.GetCharBase(0);
-    mCell20->mPaletteBase = 0;
+    delete mModeCursorCell;
+    mModeCursorCell = new CellAnimation("tournament_b_obj_02_nce.bin", 0, 1, 1);
+    mModeCursorCell->mCharBase = sub.GetCharBase(0);
+    mModeCursorCell->mPaletteBase = 0;
     ChangeDir("/Game/2D/union_b/");
     sub.LoadCharacters("union_b_obj_cockpit.nce_ncg1D.bin", 0x4000, 0);
     sub.LoadPalette("union_b_obj_cockpit_ncl.bin", 0x60, 0);
@@ -1130,8 +1130,8 @@ void TournamentScene::Draw() {
         if (mWindowOpen == 0) {
             mMessageWindow->Update();
         }
-        mCell20->Update();
-        mCell20->Draw(1, sTournamentModeMenuItems[mMode].mX, sTournamentModeMenuItems[mMode].mY, 2);
+        mModeCursorCell->Update();
+        mModeCursorCell->Draw(1, sTournamentModeMenuItems[mMode].mX, sTournamentModeMenuItems[mMode].mY, 2);
     }
     if (mLoadMenuVisible | mLoadModeMenuVisible) {
         s16 a = 0x90;
@@ -1146,7 +1146,7 @@ void TournamentScene::Draw() {
                                               0xf, 0);
     }
     if (mMainScreenVisible != 0) {
-        s16 off = mUnk_a2;
+        s16 off = mCellOffsetX;
         u8 idx = gSaveData[0].mStoryStep * sCounts[mMode];
         for (u8 i = 0; i < 3; i++) {
             if (i == 2) {
@@ -1154,24 +1154,25 @@ void TournamentScene::Draw() {
             }
             mCellAnimsA[i]->Update();
             mCellAnimsA[i]->Draw(0, (s16) (off + sTournamentCellPos[i].x), sTournamentCellPos[i].y,
-                                 data_ov002_02220a0c[i]);
+                                 sTournamentCellPriorities[i]);
         }
-        if (mObj38 != NULL) {
+        if (mCharacterIcons != NULL) {
             u8 j = 0;
             do {
-                mObj38->SetDrawArgs(j, mUnk_a0 + (mMoveX + sTournamentCharacterPos[mMode][idx + j].x),
-                                    mMoveY + sTournamentCharacterPos[mMode][idx + j].y, 0);
+                mCharacterIcons->SetDrawArgs(j,
+                                             mCharacterOffsetX + (mMoveX + sTournamentCharacterPos[mMode][idx + j].x),
+                                             mMoveY + sTournamentCharacterPos[mMode][idx + j].y, 0);
                 j++;
             } while (j < sCounts[mMode]);
             if (mMode == 1) {
-                mObj38->SetDrawArgs(3, mUnk_a2 + 8, 0xa, 1);
+                mCharacterIcons->SetDrawArgs(3, mCellOffsetX + 8, 0xa, 1);
             }
-            mObj38->DrawIcons();
+            mCharacterIcons->DrawIcons();
         }
         u8 k = 0;
         if (mLoadModeMenuVisible != 0) {
             do {
-                mCellAnimsA[3]->Draw(0, (s16) (mUnk_a0 + sTournamentCharacterPos[mMode][k].x),
+                mCellAnimsA[3]->Draw(0, (s16) (mCharacterOffsetX + sTournamentCharacterPos[mMode][k].x),
                                      sTournamentCharacterPos[mMode][k].y, 1);
                 k++;
             } while (k < sTotals[mMode]);
@@ -1187,7 +1188,8 @@ void TournamentScene::Draw() {
                         flag = 0;
                     }
                 }
-                mCellAnimsA[3]->DrawFrame(0, mCharacterIds[k], mUnk_a0 + (dx + sTournamentCharacterPos[mMode][k].x),
+                mCellAnimsA[3]->DrawFrame(0, mCharacterIds[k],
+                                          mCharacterOffsetX + (dx + sTournamentCharacterPos[mMode][k].x),
                                           dy + sTournamentCharacterPos[mMode][k].y, flag);
                 k++;
             } while (k < sTotals[mMode]);
@@ -1195,7 +1197,7 @@ void TournamentScene::Draw() {
         if (idx != 0) {
             u8 m = 0;
             do {
-                mCellAnimsA[4]->Draw(0, (s16) (mUnk_a0 + sTournamentCharacterPos[mMode][m].x),
+                mCellAnimsA[4]->Draw(0, (s16) (mCharacterOffsetX + sTournamentCharacterPos[mMode][m].x),
                                      sTournamentCharacterPos[mMode][m].y, 0);
                 m++;
             } while (m < idx);
@@ -1204,19 +1206,20 @@ void TournamentScene::Draw() {
             for (u8 n = 0; n < 3; n++) {
                 if (mCellAnimsB[n] != NULL) {
                     mCellAnimsB[n]->Update();
-                    mCellAnimsB[n]->Draw(0, (s16) (mUnk_a2 + sTournamentCellPos[n].x), sTournamentCellPos[n].y, 0);
+                    mCellAnimsB[n]->Draw(0, (s16) (mCellOffsetX + sTournamentCellPos[n].x), sTournamentCellPos[n].y, 0);
                 }
             }
             if (mCellAnimsB[3] != NULL) {
                 u8 p = 0;
                 do {
-                    mCellAnimsB[3]->Draw(0, (s16) (mUnk_a0 + (mMoveX + sTournamentCharacterPos[mMode][idx + p].x)),
-                                         (s16) (mMoveY + sTournamentCharacterPos[mMode][idx + p].y), 0);
+                    mCellAnimsB[3]->Draw(
+                        0, (s16) (mCharacterOffsetX + (mMoveX + sTournamentCharacterPos[mMode][idx + p].x)),
+                        (s16) (mMoveY + sTournamentCharacterPos[mMode][idx + p].y), 0);
                     p++;
                 } while (p < sCounts[mMode]);
             }
             if (mMode == 1) {
-                mCellAnimsB[3]->Draw(0, (s16) (mUnk_a2 + 8), 0xa, 0);
+                mCellAnimsB[3]->Draw(0, (s16) (mCellOffsetX + 8), 0xa, 0);
             }
         }
         u8 row;
@@ -1524,11 +1527,11 @@ void TournamentScene::ClearMainScreenText() {
     }
 }
 
-BOOL TournamentScene::func_ov002_0221e2b0() {
+BOOL TournamentScene::UpdateBattleIntro() {
     BOOL result = FALSE;
     switch (mBattleStep) {
         case 0:
-            func_ov002_0221e8f0();
+            StartBattleIntro();
             mBattleStep++;
             break;
         case 1:
@@ -1543,7 +1546,8 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
         case 2: {
             u8 mode = mMode;
             u8 idx = gSaveData[0].mStoryStep * sCounts[mode];
-            mMoveDistanceX = sTournamentMoveTargets[mode].x - (mUnk_a0 + sTournamentCharacterPos[mode][idx].x);
+            mMoveDistanceX =
+                sTournamentMoveTargets[mode].x - (mCharacterOffsetX + sTournamentCharacterPos[mode][idx].x);
             mMoveDistanceY = sTournamentMoveTargets[mMode].y - sTournamentCharacterPos[mMode][idx].y;
             mMoveFrames = 0;
             mBattleStep++;
@@ -1561,27 +1565,27 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
             break;
         case 4:
             if (mCellAnimsA[1]->mFinished != 0) {
-                mUnk_c1 = 0x3c;
+                mIntroCounter = 0x3c;
                 mBattleStep++;
             }
             break;
         case 5:
-            if (mUnk_c1 != 0) {
-                mUnk_c1--;
+            if (mIntroCounter != 0) {
+                mIntroCounter--;
             } else {
                 mBattleStep++;
             }
             break;
         case 6:
-            if (mUnk_a0 <= 0xe0) {
-                mUnk_a0 += 0x20;
-            } else if (mUnk_a0 >= 0x120) {
-                mUnk_a0 -= 0x20;
+            if (mCharacterOffsetX <= 0xe0) {
+                mCharacterOffsetX += 0x20;
+            } else if (mCharacterOffsetX >= 0x120) {
+                mCharacterOffsetX -= 0x20;
             } else {
-                mUnk_a0 = 0x100;
+                mCharacterOffsetX = 0x100;
                 mBattleStep++;
             }
-            mUnk_a2 = -mUnk_a0;
+            mCellOffsetX = -mCharacterOffsetX;
             break;
         case 7:
             SpriteManager::Get().StartFade(FADE_MODE_DOWN);
@@ -1601,7 +1605,7 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
             if (mEvent == NULL) {
                 mEvent = new ScriptPlayer(7, 0, 1);
             }
-            mUnk_c1 = 0;
+            mIntroCounter = 0;
             mBattleStep++;
             break;
         case 10:
@@ -1609,9 +1613,9 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
                 u8 mode = mMode;
                 u8 idx = gSaveData[0].mStoryStep * sCounts[mode];
                 u32 pick = MATH_Rand32(&gRandom, 3);
-                u8 id = mCharacterIds[mUnk_c1 + idx];
-                if (mEvent->StartCharacterMessage("mes_tm_battle", id, data_ov002_02220a54[0][id],
-                                                  data_ov002_02220a6c[id][pick], 2, 3, 0)) {
+                u8 id = mCharacterIds[mIntroCounter + idx];
+                if (mEvent->StartCharacterMessage("mes_tm_battle", id, sOpponentMessageKinds[0][id],
+                                                  sOpponentBattleMessages[id][pick], 2, 3, 0)) {
                     SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
                     mBattleStep++;
                 }
@@ -1619,8 +1623,8 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
             break;
         case 11:
             if (!mEvent->IsRunning()) {
-                mUnk_c1++;
-                if (mUnk_c1 < sCounts[mMode]) {
+                mIntroCounter++;
+                if (mIntroCounter < sCounts[mMode]) {
                     mBattleStep = 10;
                 } else {
                     mBattleStep++;
@@ -1640,7 +1644,7 @@ BOOL TournamentScene::func_ov002_0221e2b0() {
     return result;
 }
 
-void TournamentScene::func_ov002_0221e8f0() {
+void TournamentScene::StartBattleIntro() {
     GX_SetVisibleWnd(4);
     G2_SetWndOutsidePlane(0x31, FALSE);
     reg_G2_WINOUT = (reg_G2_WINOUT & ~0x3f00) | 0x1100;
@@ -1655,7 +1659,7 @@ void TournamentScene::func_ov002_0221e8f0() {
     }
 }
 
-void TournamentScene::func_ov002_0221e984() {
+void TournamentScene::SetupBracket() {
     switch (gSaveData[0].mStoryStage) {
         case 1:
             mMode = 0;
@@ -1687,7 +1691,7 @@ void TournamentScene::func_ov002_0221e984() {
     u8 c = 1;
     if (mMode == 1) {
         c = 2;
-        mUnk_cb = mEvent->GetStoryOpponent(gSaveData[0].mStoryStage, gSaveData[0].mStoryStep, 1, 0);
+        mPartnerCharacterId = mEvent->GetStoryOpponent(gSaveData[0].mStoryStage, gSaveData[0].mStoryStep, 1, 0);
     }
     u8 i = 0;
     do {

@@ -76,7 +76,7 @@ TournamentSubScene::TournamentSubScene() : SceneBase(1000, 0) {
     mEntryIndex = 0;
     mState = 0;
     mCounter = 0;
-    mUnk_58 = 0;
+    mExitPending = 0;
     mUnk_54 = gSaveData[0].mStoryStage > 6;
     mCount = gGameData.mPlayerCount - 1;
     u32 skip = 0;
@@ -136,7 +136,7 @@ void TournamentSubScene::Update() {
             }
             break;
         case 2:
-            if (mUnk_58 != 0) {
+            if (mExitPending != 0) {
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 mCharacterView->mFinishRequested = 1;
                 mState = 4;
@@ -149,7 +149,7 @@ void TournamentSubScene::Update() {
                     }
                 }
             }
-            func_ov002_02220618();
+            UpdateCursorAndProfile();
             break;
         case 3:
             if (mCharacterView->mChanging == 0) {
@@ -173,7 +173,7 @@ void TournamentSubScene::Update() {
     if (input) {
         mResult = mWindow->Update(TRUE);
         if (mResult == 2) {
-            mUnk_58 = 1;
+            mExitPending = 1;
         }
         Draw();
     }
@@ -350,7 +350,7 @@ s32 TournamentSubScene::UpdateEntryKeySelection() {
     return next;
 }
 
-void TournamentSubScene::func_ov002_02220618() {
+void TournamentSubScene::UpdateCursorAndProfile() {
     u8 x = sCellPos[mCount - 1][mEntryIndex].x;
     u8 y = sCellPos[mCount - 1][mEntryIndex].y;
     SelectWindow *window = mWindow;

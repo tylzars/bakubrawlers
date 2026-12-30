@@ -4,8 +4,8 @@
 #include "types.h"
 
 // Aliases gSaveData + 0x24; kept as a separate object because merging them changes the generated code.
-struct UnkStruct_020d4414 {
-    /* 00 */ u8 mUnk_00;
+struct StoreVisitedView {
+    /* 00 */ u8 mStoreVisited;
 };
 
-extern UnkStruct_020d4414 data_020d4414;
+extern StoreVisitedView gStoreVisited;

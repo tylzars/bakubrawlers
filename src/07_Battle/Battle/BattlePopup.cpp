@@ -88,7 +88,7 @@ void BattlePopup::Update() {
                     case 0:
                         if (gGameData.mNextScene == SCENE_ARENA_WINDOW) {
                             mNextScene = 2;
-                        } else if (gGameData.mUnk_8a_4 != 0) {
+                        } else if (gGameData.mTournamentBattle != 0) {
                             mNextScene = 1;
                         } else {
                             mNextScene = 2;
@@ -170,7 +170,7 @@ void BattlePopup::LoadWindow() {
     int index;
     if (gGameData.mNextScene == SCENE_ARENA_WINDOW) {
         index = 0x3c;
-    } else if (gGameData.mUnk_8a_4 != 0) {
+    } else if (gGameData.mTournamentBattle != 0) {
         index = 0x3d;
     } else {
         index = 0x3b;

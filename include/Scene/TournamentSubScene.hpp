@@ -43,7 +43,7 @@ public:
     /* 55 */ u8 mState;
     /* 56 */ s8 mCounter;
     /* 57 */ PAD(0x57, 0x58);
-    /* 58 */ u32 mUnk_58;
+    /* 58 */ u32 mExitPending;
     /* 5c */
 
     TournamentSubScene();
@@ -58,7 +58,7 @@ public:
     void DrawSubScreen();
     s32 UpdateEntrySelection();
     s32 UpdateEntryKeySelection();
-    void func_ov002_02220618();
+    void UpdateCursorAndProfile();
     void PrintProfile();
     void SetupProfile();
     void ClearTextBuffer(); // 022209e4

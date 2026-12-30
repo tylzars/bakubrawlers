@@ -28,7 +28,7 @@ _ZN11MyroomScene18HandleWindowResultEv kind:function(arm,size=0x2a4) addr:0x0221
 _ZN11MyroomScene12UpdateScrollEv kind:function(arm,size=0x234) addr:0x0221cc6c
 _ZN11MyroomScene17RefreshCellLayoutEv kind:function(arm,size=0x190) addr:0x0221cea0
 _ZN11MyroomScene9SetupTextEv kind:function(arm,size=0x290) addr:0x0221d030
-_ZN11MyroomScene19func_ov008_0221d2c0Ev kind:function(arm,size=0xb0) addr:0x0221d2c0
+_ZN11MyroomScene15RefreshPageTextEv kind:function(arm,size=0xb0) addr:0x0221d2c0
 _ZN11MyroomScene8DrawTextEv kind:function(arm,size=0xe0) addr:0x0221d370
 _ZN11MyroomScene18ClearMessageBufferEv kind:function(arm,size=0x18) addr:0x0221d450
 _ZN11MyroomScene11PrintStatusEv kind:function(arm,size=0x228) addr:0x0221d468
@@ -48,7 +48,7 @@ _ZN15MyroomGiftScene16ClearTextBuffersEh kind:function(arm,size=0x1c) addr:0x022
 _ZN15MyroomGiftScene15PrintEmblemTextEv kind:function(arm,size=0x348) addr:0x0221e9a0
 _ZN15MyroomGiftScene11UpdateInputEv kind:function(arm,size=0x1dc) addr:0x0221ece8
 _ZN15MyroomGiftScene18UpdateKeySelectionEv kind:function(arm,size=0x2d0) addr:0x0221eec4
-_ZN15MyroomGiftScene19func_ov008_0221f194Ev kind:function(arm,size=0x214) addr:0x0221f194
+_ZN15MyroomGiftScene10UpdateMenuEv kind:function(arm,size=0x214) addr:0x0221f194
 _ZN18MyroomRankingSceneC1Ev kind:function(arm,size=0xfc) addr:0x0221f3a8
 _ZN18MyroomRankingSceneD1Ev kind:function(arm,size=0x1a8) addr:0x0221f4a4
 _ZN18MyroomRankingSceneD0Ev kind:function(arm,size=0x1b0) addr:0x0221f64c
@@ -77,7 +77,7 @@ _ZN16MyroomShootScene16ClearTextBuffersEh kind:function(arm,size=0x1c) addr:0x02
 _ZN16MyroomShootScene16PrintShooterTextEv kind:function(arm,size=0x344) addr:0x02222a78
 _ZN16MyroomShootScene11UpdateInputEv kind:function(arm,size=0x1e8) addr:0x02222dbc
 _ZN16MyroomShootScene18UpdateKeySelectionEv kind:function(arm,size=0x2c0) addr:0x02222fa4
-_ZN16MyroomShootScene19func_ov008_02223264Ev kind:function(arm,size=0x330) addr:0x02223264
+_ZN16MyroomShootScene10UpdateMenuEv kind:function(arm,size=0x330) addr:0x02223264
 _ZN16MyroomCharaSceneC1Ev kind:function(arm,size=0xa4) addr:0x02223594
 _ZN16MyroomCharaSceneD1Ev kind:function(arm,size=0xa0) addr:0x02223638
 _ZN16MyroomCharaSceneD0Ev kind:function(arm,size=0xa8) addr:0x022236d8
@@ -93,7 +93,7 @@ _ZN16MyroomCharaScene4DrawEv kind:function(arm,size=0x30) addr:0x02224914
 _ZN16MyroomCharaScene10DrawWindowEv kind:function(arm,size=0x10) addr:0x02224944
 _ZN16MyroomCharaScene9DrawCellsEv kind:function(arm,size=0x98) addr:0x02224954
 _ZN16MyroomCharaScene8DrawCellEv kind:function(arm,size=0x60) addr:0x022249ec
-_ZN16MyroomCharaScene19func_ov008_02224a4cEv kind:function(arm,size=0x10) addr:0x02224a4c
+_ZN16MyroomCharaScene12GetRankLevelEv kind:function(arm,size=0x10) addr:0x02224a4c
 _ZN16MyroomCharaScene8LoadTextEv kind:function(arm,size=0x204) addr:0x02224a5c
 _ZN16MyroomCharaScene16ClearTextBuffersEv kind:function(arm,size=0x44) addr:0x02224c60
 _ZN16MyroomCharaScene10PrintValueEjjhss kind:function(arm,size=0x2dc) addr:0x02224ca4
@@ -111,10 +111,10 @@ _ZN15MyroomTipsScene11InitDisplayEv kind:function(arm,size=0x13c) addr:0x022266b
 _ZN15MyroomTipsScene12LoadGraphicsEv kind:function(arm,size=0x60c) addr:0x022267f4
 _ZN15MyroomTipsScene8LoadTextEv kind:function(arm,size=0x1f0) addr:0x02226e00
 _ZN15MyroomTipsScene4DrawEv kind:function(arm,size=0x208) addr:0x02226ff0
-_ZN15MyroomTipsScene19func_ov008_022271f8Ev kind:function(arm,size=0x1f8) addr:0x022271f8
+_ZN15MyroomTipsScene20UpdateAndDrawWindowsEv kind:function(arm,size=0x1f8) addr:0x022271f8
 _ZN15MyroomTipsScene29DrawCategoryCursorAndRowCellsEv kind:function(arm,size=0xb4) addr:0x022273f0
 _ZN15MyroomTipsScene18DrawCategoryCursorEPKhj kind:function(arm,size=0x54) addr:0x022274a4
-_ZN15MyroomTipsScene19func_ov008_022274f8Ev kind:function(arm,size=0x510) addr:0x022274f8
+_ZN15MyroomTipsScene10UpdateMenuEv kind:function(arm,size=0x510) addr:0x022274f8
 _ZN15MyroomTipsScene23UpdateCategorySelectionEPKhh kind:function(arm,size=0x3cc) addr:0x02227a08
 _ZN15MyroomTipsScene18UpdateRowSelectionEv kind:function(arm,size=0x440) addr:0x02227dd4
 _ZN15MyroomTipsScene9PrintRowsEi kind:function(arm,size=0x194) addr:0x02228214
@@ -137,7 +137,7 @@ sMyroomMenu0AnimIndices kind:data(any) addr:0x02228704 local
 sMyroomMenu0MapExtraAnimIndices kind:data(any) addr:0x0222870c local
 sMyroomMenu0StatusTextIndices kind:data(any) addr:0x02228714 local
 sMyroomMenuEntryPos kind:data(any) addr:0x02228758 local
-data_ov008_02228764 kind:data(any) addr:0x02228764 local
+sMyroomMenuMessageIds kind:data(any) addr:0x02228764 local
 sMyroomMenu1Cells kind:data(any) addr:0x0222877c local
 sMyroomMenu2Cells kind:data(any) addr:0x02228808 local
 sMyroomMenu0Items kind:data(any) addr:0x02228894 local
@@ -178,7 +178,7 @@ sMyroomCharaTextPos kind:data(any) addr:0x0222930c local
 sMyroomCharaStatusCells kind:data(any) addr:0x02229378 local
 sMyroomCharaWindowItems kind:data(any) addr:0x022293e8 local
 sMyroomTipsCategoryCounts kind:data(any) addr:0x02229650 local
-data_ov008_02229658 kind:data(any) addr:0x02229658 local
+sMyroomTipsCategoryMessages kind:data(any) addr:0x02229658 local
 sMyroomTipsCategoryFirstBits kind:data(any) addr:0x02229660 local
 sMyroomTipsCategoryPos kind:data(any) addr:0x02229668 local
 sMyroomTipsWindowAItems kind:data(any) addr:0x02229674 local

@@ -5,7 +5,7 @@
 #include "Game/ScriptPlayer.hpp"
 #include "Game/GameData.hpp"
 #include "Game/SaveData.hpp"
-#include "Game/UnkStruct_020d4414.hpp"
+#include "Game/StoreVisitedView.hpp"
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/Display.hpp"
 #include "Graphics/SpriteManager.hpp"

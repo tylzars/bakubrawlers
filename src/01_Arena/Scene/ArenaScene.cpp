@@ -18,20 +18,20 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-struct UnkStruct_020c4230 {
+struct WirelessSendView {
     /* 00 */ PAD(0x00, 0x20);
-    /* 20 */ u16 mUnk_20; // = WirelessManager::mSendBlockIndex
+    /* 20 */ u16 mSendBlockIndex; // = WirelessManager::mSendBlockIndex
 };
 
-// Private view of WmEntry for the name field: data_020c3938 is WirelessManager::mScanSnapshot.
+// Private view of WmEntry for the name field: gScanSnapshot is WirelessManager::mScanSnapshot.
 struct ScanSnapshotEntry {
     /* 00 */ PAD(0x00, 0x50);
     /* 50 */ u16 mName[12];
-    /* 68 */ u16 mUnk_68;
+    /* 68 */ u16 mNameMarker;
     /* 6a */ PAD(0x6a, 0xc0);
 };
-extern ScanSnapshotEntry data_020c3938[];
-extern u8 data_020d43eb[];
+extern ScanSnapshotEntry gScanSnapshot[];
+extern u8 gRecvBlockIndices[];
 extern u8 gPlayerName[];
 extern "C" void MIi_CpuCopy16(const void *src, void *dest, u32 size);
 extern "C" void MI_CpuCopy8(const void *src, void *dest, u32 size);
@@ -39,7 +39,7 @@ void RefreshLocalSlot(GameData *data);
 void RefreshRecvBlockIndicesAndLocalSlot(GameData *data);
 
 #define MINU(a, b) ((u32) (b) > (u32) (a) ? (u32) (a) : (u32) (b))
-extern UnkStruct_020c4230 data_020c4230;
+extern WirelessSendView gWirelessSendView;
 
 static const WindowItemRecord sArenaMenuItems[2][2] = {
     {
@@ -108,7 +108,7 @@ ArenaScene::ArenaScene() : SceneBase(1000, 0) {
     MI_CpuClear32(mSlots, sizeof(mSlots));
     MI_CpuClear32(mBuffers, sizeof(mBuffers));
     for (u8 i = 0; i < 4; i++) {
-        gGameData.mUnk_a9[i] = 0;
+        gGameData.mWinCounts[i] = 0;
     }
     ResetNames();
     gGameData.mPlayerCount = 2;
@@ -213,12 +213,12 @@ void ArenaScene::SetSubMenuMode(u32 mode) {
 }
 
 void ArenaScene::Update() {
-    func_ov001_0221bee8();
+    DrawMainAndMessage();
     WirelessManager::Get();
     const u8 *modePtr = &data_020c4258;
     if (IsWirelessMode(modePtr)) {
         WirelessManager::Get();
-        gSendMessage.mSendBlockIndex = data_020c4230.mUnk_20;
+        gSendMessage.mSendBlockIndex = gWirelessSendView.mSendBlockIndex;
         WirelessManager::Get().QueueSend(&gSendMessage);
         WirelessManager::Get().SetSendBlock(&gSendMessage);
     }
@@ -397,7 +397,7 @@ void ArenaScene::Update() {
                 if (mPlayerCount >= 2) {
                     SoundManager::Get().StartSeqArc(0);
                     WirelessManager::Get().func_0202f184();
-                    mUnk_b6 = 10;
+                    mStartDelayTimer = 10;
                     mState = 7;
                 }
             }
@@ -411,7 +411,7 @@ void ArenaScene::Update() {
             break;
         }
         case 7:
-            if (mUnk_b6-- != 0) {
+            if (mStartDelayTimer-- != 0) {
                 break;
             }
             gSendMessage.mUnk_1f = 1;
@@ -437,8 +437,8 @@ void ArenaScene::Update() {
                 u8 i = 0;
                 do {
                     WirelessManager::Get();
-                    ScanSnapshotEntry *e = &data_020c3938[i];
-                    if (e != NULL && e->mUnk_68 == 0xfffc) {
+                    ScanSnapshotEntry *e = &gScanSnapshot[i];
+                    if (e != NULL && e->mNameMarker == 0xfffc) {
                         MIi_CpuCopy16(e->mName, gGameData.mNames[i], 0x18);
                     }
                     i++;
@@ -559,11 +559,11 @@ void ArenaScene::Update() {
             MIi_CpuCopy16(gPlayerName, (u8 *) &gSendMessage + 4, 0x18);
             break;
         case 13:
-            MI_CpuCopy8(data_020d43eb, (u8 *) &gSendMessage + 4, 4);
+            MI_CpuCopy8(gRecvBlockIndices, (u8 *) &gSendMessage + 4, 4);
             if (SetMessageTypeAndCheckAll(0x18) != 0) {
                 WirelessManager::Get();
-                if (data_020c4230.mUnk_20 != 0) {
-                    MI_CpuCopy8(WirelessManager::Get().GetRecvBlock(0) + 4, data_020d43eb, 4);
+                if (gWirelessSendView.mSendBlockIndex != 0) {
+                    MI_CpuCopy8(WirelessManager::Get().GetRecvBlock(0) + 4, gRecvBlockIndices, 4);
                 }
                 mState++;
             }
@@ -589,7 +589,7 @@ void ArenaScene::Update() {
             mFinished = 1;
             return;
     }
-    func_ov001_0221bf40();
+    DrawSlotsAndMenu();
 }
 
 void ArenaScene::InitDisplay() {
@@ -689,7 +689,7 @@ void ArenaScene::LoadGraphics() {
     mMain.mY = 0x60;
     mMain.mTargetX = 0x80;
     mMain.mTargetY = 0x60;
-    mMain.mUnk_0c = 0;
+    mMain.mPriority = 0;
     mMain.mVisible = 1;
     ChangeDir("/Game/2D/union_b/");
     SpriteScreen &sub2 = SpriteManager::Get().Screen(1);
@@ -855,7 +855,7 @@ void ArenaScene::ResetMenu() {
     }
 }
 
-void ArenaScene::func_ov001_0221bee8() {
+void ArenaScene::DrawMainAndMessage() {
     if (mMessageWindow != NULL) {
         mMessageWindow->Update();
     }
@@ -863,10 +863,10 @@ void ArenaScene::func_ov001_0221bee8() {
         return;
     }
     mMain.mCellAnim->Update();
-    mMain.mCellAnim->Draw(0, mMain.mX, mMain.mY, mMain.mUnk_0c);
+    mMain.mCellAnim->Draw(0, mMain.mX, mMain.mY, mMain.mPriority);
 }
 
-void ArenaScene::func_ov001_0221bf40() {
+void ArenaScene::DrawSlotsAndMenu() {
     if ((mVariant == 2) | (mVariant == 3)) {
         DrawNames();
     }
@@ -875,7 +875,7 @@ void ArenaScene::func_ov001_0221bf40() {
             mSlots[i].mX = (mSlots[i].mX + mSlots[i].mTargetX) / 2;
             mSlots[i].mY = (mSlots[i].mY + mSlots[i].mTargetY) / 2;
             mSlots[i].mCellAnim->Update();
-            mSlots[i].mCellAnim->Draw(1, mSlots[i].mX, mSlots[i].mY, mSlots[i].mUnk_0c);
+            mSlots[i].mCellAnim->Draw(1, mSlots[i].mX, mSlots[i].mY, mSlots[i].mPriority);
         }
     }
     mMenuWindow->Draw();
@@ -940,13 +940,13 @@ void ArenaScene::ResetNames() {
     mPlayerCount = 0;
 }
 
-u32 ArenaScene::SetMessageTypeAndCheckAll(u32 unk1) {
-    gSendMessage.mType = unk1;
+u32 ArenaScene::SetMessageTypeAndCheckAll(u32 type) {
+    gSendMessage.mType = type;
     u32 needed = WirelessManager::Get().GetRecvBlockCount();
     u8 count = 0;
     for (u8 i = 0; i < 4; i++) {
         u8 *p = WirelessManager::Get().GetRecvBlock(i);
-        if (p != NULL && *p == unk1) {
+        if (p != NULL && *p == type) {
             count++;
         }
     }
@@ -967,7 +967,7 @@ void ArenaScene::LoadMessages() {
     PrintMessage(12);
 }
 
-void ArenaScene::PrintMessage(u32 unk1) {
+void ArenaScene::PrintMessage(u32 index) {
     MI_CpuClear16(mMessageTextBuffer, mMessageTextBufferSize);
     TextManager &text = TextManager::Get();
     s16 height;
@@ -975,8 +975,8 @@ void ArenaScene::PrintMessage(u32 unk1) {
     width = 0;
     height = 0;
     MessageFile *file = mMessages;
-    text.Print(file->GetText(unk1), file->GetLength(unk1), mMessageTextBuffer, 0x18, 8, &height, &width, 0, 0, 2, 0x11,
-               0xe, 0, 0, 1, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), mMessageTextBuffer, 0x18, 8, &height, &width, 0, 0, 2,
+               0x11, 0xe, 0, 0, 1, 1, 1);
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0xe000, mMessageTextBuffer,
                 mMessageTextBufferSize, 0);
 }

@@ -18,7 +18,7 @@ struct CellSlot {
     /* 06 */ s16 mY;
     /* 08 */ s16 mTargetX;
     /* 0a */ s16 mTargetY;
-    /* 0c */ u8 mUnk_0c;
+    /* 0c */ u8 mPriority;
     /* 0d */ u8 mVisible;
     /* 0e */ s8 mFrame;
     /* 0f */ PAD(0x0f, 0x10);
@@ -61,7 +61,7 @@ public:
     /* b3 */ u8 mWirelessStopping;
     /* b4 */ u8 mStoppingMessageVisible;
     /* b5 */ u8 mRequest;
-    /* b6 */ u8 mUnk_b6;
+    /* b6 */ u8 mStartDelayTimer;
     /* b7 */
 
     ArenaScene();
@@ -86,10 +86,10 @@ public:
     // Runs mMenuWindow's Draw and Update(0) until its mState is <= 2 or 4, then Reset(-1), no selection, disabled and
     // both item cells back to their first animation.
     void ResetMenu();
-    void func_ov001_0221bee8();
+    void DrawMainAndMessage();
     // DrawNames for mVariant 2 / 3; eases each visible mSlots entry half way to its target and draws it on screen 1;
-    // mMenuWindow->Draw(). mMessageWindow is updated by func_ov001_0221bee8.
-    void func_ov001_0221bf40();
+    // mMenuWindow->Draw(). mMessageWindow is updated by DrawMainAndMessage.
+    void DrawSlotsAndMenu();
     void InitNameText(); // also clears 0x2000 bytes at 0x6600000 and calls PrintNames
     void ClearNameText();
     // Update cases 6, 9 and 10 call it every frame past their menu checks; prints the number i + 1 on all four rows,
@@ -97,8 +97,8 @@ public:
     void PrintNames();
     void DrawNames();
     void ResetNames();
-    u32 SetMessageTypeAndCheckAll(u32 unk1);
+    u32 SetMessageTypeAndCheckAll(u32 type);
     void LoadMessages();
-    void PrintMessage(u32 unk1);
+    void PrintMessage(u32 index);
     void DrawMessage();
 };

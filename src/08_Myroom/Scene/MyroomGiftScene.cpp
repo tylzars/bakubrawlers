@@ -150,7 +150,7 @@ void MyroomGiftScene::Update() {
             mState++;
             break;
         case 2:
-            func_ov008_0221f194();
+            UpdateMenu();
             break;
         case 3:
             if (!SpriteManager::Get().IsFading()) {
@@ -495,7 +495,7 @@ s8 MyroomGiftScene::UpdateKeySelection() {
     return result;
 }
 
-void MyroomGiftScene::func_ov008_0221f194() {
+void MyroomGiftScene::UpdateMenu() {
     if (mResult == 2) {
         SpriteManager::Get().StartFade(FADE_MODE_DOWN);
         SoundManager::Get().StartSeqArc(1);

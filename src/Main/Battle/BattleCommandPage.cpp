@@ -748,7 +748,7 @@ void BattleCommandPage::DrawLargeCard() {
 }
 
 u8 GetCardAttributeValue(u32 id, u32 index);
-extern u8 data_020d43d7[];
+extern u8 gPartners[];
 
 void BattleCommandPage::DrawCard() {
     u8 big;
@@ -781,7 +781,7 @@ void BattleCommandPage::DrawCard() {
             if (has == 1) {
                 mCellAnims[9]->DrawFrame(0, mPlayer, 0x15, 0x12, 0);
             }
-            if ((gGameData.mHasPartners == 1) & (mPlayer == data_020d43d7[cur])) {
+            if ((gGameData.mHasPartners == 1) & (mPlayer == gPartners[cur])) {
                 mCellAnims[10]->DrawFrame(0, mPlayer, 0x24, 0x18, 0);
             }
         }

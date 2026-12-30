@@ -32,9 +32,9 @@ public:
     /* 48 */ u8 mUnk_48;
     /* 49 */ u8 mSelection;
     /* 4a */ u8 mScroll;
-    /* 4b */ u8 mUnk_4b;
-    /* 4c */ u8 mUnk_4c;
-    /* 4d */ u8 mUnk_4d;
+    /* 4b */ u8 mExitPending;
+    /* 4c */ u8 mOfferSkip;
+    /* 4d */ u8 mOfferReplay;
     /* 4e */
 
     TutorialScene();

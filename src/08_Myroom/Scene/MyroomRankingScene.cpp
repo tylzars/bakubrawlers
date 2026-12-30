@@ -140,7 +140,7 @@ MyroomRankingScene::MyroomRankingScene() : SceneBase(1000, 0) {
     mPrintedScroll = -1;
     mEntryCount = 0;
     mTimer = 0;
-    mUnk_1c0 = 0;
+    mExitPending = 0;
     for (; i < 6; i++) {
         for (j = 0; j < 10; j++) {
             mRows[i].mCellAnims[j] = NULL;
@@ -210,7 +210,7 @@ void MyroomRankingScene::Update() {
             mState++;
             break;
         case 2:
-            if (mUnk_1c0 != 0) {
+            if (mExitPending != 0) {
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 mCharacterView->mFinishRequested = 1;
                 mState = 4;
@@ -272,7 +272,7 @@ void MyroomRankingScene::Update() {
             UpdateRowAnimations();
         } else {
             SoundManager::Get().StartSeqArc(1);
-            mUnk_1c0 = 1;
+            mExitPending = 1;
         }
         Draw();
     }

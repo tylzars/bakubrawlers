@@ -57,7 +57,7 @@ public:
     /* 1bd */ u8 mEntryCount;
     /* 1be */ PAD(0x1be, 0x1bf);
     /* 1bf */ s8 mTimer;
-    /* 1c0 */ u32 mUnk_1c0;
+    /* 1c0 */ u32 mExitPending;
     /* 1c4 */
 
     MyroomRankingScene();

@@ -54,14 +54,15 @@ public:
     /* 70 */ u16 mParallax;
     /* 72 */ u8 mDragging;
     /* 73 */ u8 mLastTouchX;
-    /* 74 */ s8 mUnk_74; // MAP_TAB_*: mCellAnims[1] is drawn at that sMapMenuItems entry's x + 10, y - 0x18; -1 = none
+    /* 74 */ s8
+        mMarkedTab; // MAP_TAB_*: mCellAnims[1] is drawn at that sMapMenuItems entry's x + 10, y - 0x18; -1 = none
     /* 75 */ s8 mSkipDraw;
     /* 76 */ u8 mPage;
     /* 77 */ u8 mPageVisible;
     /* 78 */ PAD(0x78, 0x79);
     /* 79 */ u8 mPanelVisible; // non-zero: Update draws only DrawPanelWindow (no popup, page or money)
     /* 7a */ u16 mTextWidth;
-    /* 7c */ u8 mUnk_7c;
+    /* 7c */ u8 mStoreVisitNeeded;
     /* 7d */ u8 mSaveWindowPending;
     union {
         /* 7e */ u8 mPopupBits;
@@ -87,17 +88,17 @@ public:
     void LoadWindowGraphics(); // 0221a824
     void ReloadMap();
     void LoadMapBackground(); // 0221aaa4
-    void func_ov005_0221abf4();
+    void LoadObjGraphicsAndText();
     // TRUE when mEvent->GetResult() is non-zero. Also writes gGameData: mMyroomNextScene = SCENE_MAP (MYROOM), mRules
     // and mMicEnabled (BATTLE), mTutorialNumber / mTutorialPart / mUnk_82 (TUTORIAL).
     BOOL SetNextSceneFromEvent();
-    BOOL func_ov005_0221b2ac();
+    BOOL PrepareStoryScript();
     u8 UpdateMenu(); // 0221b2dc
-    void func_ov005_0221b364(u8 index, BOOL changed);
+    void UpdateTabSelection(u8 index, BOOL changed);
     void CreateMenu(); // 0221b3c0
     void UpdateDrag(); // 0221b4c8
     BOOL SetNextSceneFromTab();
-    s16 func_ov005_0221b760(u32 index);
+    s16 SetTabPage(u32 index);
     void DrawPanelWindow();
     void DrawPopup(); // 0221b824
     void DrawMoney(); // 0221bc28
@@ -107,7 +108,7 @@ public:
     // RefreshParkSlotProgressEntryFlag first.
     void ShowTabInfo(u32 index);
     void ShowNumbers(); // 0221bf60
-    void ShowText(u16 index, s32 unk2); // 0221c390
+    void ShowText(u16 index, s32 marginX); // 0221c390
     BOOL ShowCurrent(); // 0221c650
     void CreatePanelWindow(); // 0221c780
     void LoadPanelText(); // 0221c80c

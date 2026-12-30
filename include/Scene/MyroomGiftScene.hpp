@@ -57,5 +57,5 @@ public:
     s8 UpdateKeySelection();
     // The state-2 step: window result 2 starts the fade out and sets state 3; a slot from UpdateInput loads its emblem
     // (LoadEmblem) and prints its text; then sets the page arrow cells / flags and the cursor cell position.
-    void func_ov008_0221f194();
+    void UpdateMenu();
 };

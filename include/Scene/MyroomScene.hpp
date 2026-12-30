@@ -51,7 +51,7 @@ public:
     BOOL UpdateScroll();
     void RefreshCellLayout();
     void SetupText();
-    void func_ov008_0221d2c0();
+    void RefreshPageText();
     void DrawText();
     void ClearMessageBuffer();
     void PrintStatus();

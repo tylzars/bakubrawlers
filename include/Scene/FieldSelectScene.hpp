@@ -17,7 +17,7 @@ struct CellEntry {
     /* 04 */ s16 mX;
     /* 06 */ s16 mY;
     /* 08 */ u8 mVisible;
-    /* 09 */ u8 mUnk_09;
+    /* 09 */ u8 mPriority;
     /* 0a */ u8 mUpdateAnim;
     /* 0b */ PAD(0x0b, 0x0c);
     /* 0c */
@@ -31,14 +31,14 @@ struct FieldInput {
     /* 04 */ u8 mTouchX;
     /* 05 */ u8 mTouchY;
     /* 06 */ u8 mTaken;
-    /* 07 */ u8 mUnk_07;
+    /* 07 */ u8 mCancelPressed;
     /* 08 */ u8 mTakenItem; // item last taken: TakeCursorItem writes it on the CHARA page only; kept when mTaken clears
     /* 09 */ PAD(0x09, 0x0a);
     /* 0a */ u8 mWindowOpen; // SetWindowOpen creates mWindows[1] only for mLocalSlot; other slots just record it
     /* 0b */ u8 mWindowSelection;
     /* 0c */ u8 mTakenWindowSelection;
     /* 0d */ u8 mPressTimer; // 8 after an accepted mUnk_07 or mKeys & 1 / & 2; drops those while non-zero
-    /* 0e */ u8 mUnk_0e;
+    /* 0e */ u8 mConfirmPressed;
     /* 0f */ u8 mRulePageRequested;
     /* 10 */
 };
@@ -74,7 +74,7 @@ public:
     /* 16c */ void *mFiles[10][3];
     /* 1e4 */ u32 mFileSizes[10][3];
     union {
-        /* 25c */ u8 mUnk_25c[10];
+        /* 25c */ u8 mOptionFlatBytes[10];
         /* 25c */ struct {
             u8 mValue;
             u8 mCount;
@@ -113,18 +113,18 @@ public:
     /* 334 */ u8 mPlayerRowsVisible; // also the only gate of DrawNames and mPanel[0]->DrawIcons; set on CHARA and PAIR
     // 1 on the CHARA page: Draw then calls mPanel[1]->DrawIcons once; the pair grid and UpdatePage draw mPanel[1]
     // without it
-    /* 335 */ u8 mUnk_335;
+    /* 335 */ u8 mCharaPanelVisible;
     /* 336 */ u8 mCharaMarksVisible;
     /* 337 */ u8 mFieldMarksVisible;
     /* 338 */ u8 mPairGridVisible; // set on the PAIR page; picking row 0 of the grid sets mHasPartners 0
     /* 339 */ u8 mNumberMarksVisible; // mCells2[7] frames mInputCount .. row + 1 beside each number row
     /* 33a */ u8 mMode;
     /* 33b */ u8 mLocalSlot;
-    /* 33c */ u8 mUnk_33c;
+    /* 33c */ u8 mLevelWindowSlot;
     /* 33d */ u8 mLocalTaken; // copy of mInput[mLocalSlot].mTaken made only on the CHARA page; SetupPage zeroes it
     /* 33e */ u8 mWindow0ItemCount;
     /* 33f */ u8 mLocalCursorSlot;
-    /* 340 */ u8 mUnk_340;
+    /* 340 */ u8 mOwnCharaMarkVisible;
     /* 341 */ u8 mSavedFieldItem;
     /* 342 */ PAD(0x342, 0x344);
     // -1 = none; UpdatePage (each call) and state 8 apply it: G2S_SetBG1Priority(0), then GXS_SetVisiblePlane
@@ -132,19 +132,19 @@ public:
     /* 348 */ u8 mMessageEnabled;
     /* 349 */
 
-    FieldSelectScene(u8 unk1);
+    FieldSelectScene(u8 selectMode);
 
     /* 00 */ virtual ~FieldSelectScene() override;
     /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void func_ov001_02222040();
-    BOOL func_ov001_02221c0c();
+    void UpdateInput();
+    BOOL ExchangeUnlocks();
     BOOL ExchangeCharacterLooks();
-    BOOL SetMessageTypeAndCheckAll(u32 unk1);
+    BOOL SetMessageTypeAndCheckAll(u32 type);
     u32 UpdatePage();
     void MarkCharasAndFieldNotNew();
-    void func_ov001_02226d74();
+    void CopyCreditsDoneToCpus();
     // Runs the window's Draw and Update(0) until its mState is <= 2 or 4, then Reset(-1), no selection, enabled.
     void ResetWindow(SelectWindow *window);
     BOOL UpdatePageBlend(); // the page change: fade to 0x10, ResetPage, wait mBlendTimer, fade back; TRUE while running
@@ -155,31 +155,31 @@ public:
     u32 UpdatePairPage();
     u32 UpdateFieldPage();
     u32 UpdateNumberPage();
-    u32 FindCharaItem(u32 unk1);
+    u32 FindCharaItem(u32 id);
     void ResetPage();
     void SetupPage();
     void SetCursorItem(u32 slot, u32 value, u32 playSound);
     BOOL TakeCursorItem(u8 slot);
     BOOL IsCursorItemBlocked(u32 slot);
-    BOOL func_ov001_02223914();
-    void RefreshRuleOptions(u32 unk1);
+    BOOL UpdateCancel();
+    void RefreshRuleOptions(u32 applyPreset);
     void UpdatePairCells();
     // uploads mFiles set sFieldSelectSubFileIndices[idx], or set 9 when neither mLocalSlot nor slot 0 has it unlocked;
     // also sets mCells[4]'s frame index
-    void UploadFieldFiles(u32 unk1);
+    void UploadFieldFiles(u32 idx);
     void MoveBlendToTarget();
     // also writes the window selection to the outgoing NET_BYTE(0xb) (always: other slots return before)
-    void SetWindowOpen(u32 unk1, u32 unk2, u32 unk3);
-    s16 GetCharaItemX(u32 unk1);
-    s16 GetCharaItemY(u32 unk1);
-    s16 GetFieldItemX(u32 unk1);
-    s16 GetFieldItemY(u32 unk1);
-    void PrintWindowText(u32 unk1);
+    void SetWindowOpen(u32 slot, u32 value, u32 idx);
+    s16 GetCharaItemX(u32 idx);
+    s16 GetCharaItemY(u32 idx);
+    s16 GetFieldItemX(u32 idx);
+    s16 GetFieldItemY(u32 idx);
+    void PrintWindowText(u32 index);
     void ClearTextBuffer();
-    void PrintSlotName(u8 unk1);
+    void PrintSlotName(u8 slot);
     void DrawNames();
-    void ClearName(u32 unk1);
-    void MarkCharaNotNew(u32 unk1);
+    void ClearName(u32 index);
+    void MarkCharaNotNew(u32 index);
     void Draw();
     void LoadMessages();
     void LoadNameText();

@@ -91,13 +91,13 @@ ParkScene::ParkScene() : SceneBase(1000, 0) {
     mEntryIndex = 0;
     mState = 0;
     mTimer = 0;
-    mUnk_0f = 0;
+    mStartKind = 0;
     mWindowVisible = 0;
     mRequestParkScene = 0;
     mMenu = NULL;
     mWindow = NULL;
-    mUnk_2c = NULL;
-    mUnk_1c = NULL;
+    mMessages = NULL;
+    mTextBuffer = NULL;
     mGlyphBuffer = NULL;
     mPlayerCount = gGameData.mPlayerCount;
     SpriteManager::Get().SetFade(FADE_MODE_HOLD, -16);
@@ -255,7 +255,7 @@ void ParkScene::Update() {
             if (gGameData.mHasPartners != 0) {
                 BOOL rules = FALSE;
                 if (gGameData.mParkOutcome == 2) {
-                    rules = reinterpret_cast<ParkRules *>(this)->func_ov004_0221bf5c();
+                    rules = reinterpret_cast<ParkRules *>(this)->UnlockProgressEntryIfMet();
                 }
                 RetireParkSlot(gGameData.mParkEntryIndex);
                 gGameData.mParkOutcome = 1;
@@ -333,7 +333,7 @@ void ParkScene::Update() {
             }
             BOOL rules = FALSE;
             if (gGameData.mParkWinner == 0) {
-                rules = reinterpret_cast<ParkRules *>(this)->func_ov004_0221bf5c();
+                rules = reinterpret_cast<ParkRules *>(this)->UnlockProgressEntryIfMet();
             }
             RetireParkSlot(gGameData.mParkEntryIndex);
             if (rules == 0) {
@@ -361,11 +361,11 @@ void ParkScene::Update() {
             u8 result = mMenu->mWindow->Update(TRUE);
             switch (result) {
                 case 1:
-                    mUnk_0f = 1;
+                    mStartKind = 1;
                     mState = 0x15;
                     break;
                 case 2:
-                    mUnk_0f = 0;
+                    mStartKind = 0;
                     mState = 0x15;
                     break;
                 default:
@@ -410,7 +410,7 @@ void ParkScene::Update() {
                 break;
             }
             Cleanup();
-            if (mUnk_0f != 0) {
+            if (mStartKind != 0) {
                 mState++;
                 mEvent = new ScriptPlayer(7, 0, 1);
             } else {
@@ -570,7 +570,7 @@ void ParkScene::Update() {
                         gGameData.mCharacterIds[0] = 0x15;
                         gGameData.mCharacterLevels[0] = 0;
                         gGameData.mCharacterIds[1] = idx;
-                        gGameData.mCharacterLevels[1] = func_ov004_0221b8c4(idx);
+                        gGameData.mCharacterLevels[1] = GetUnlockedCharacterLevel(idx);
                         break;
                     case PARK_ENTRY_TYPE_TEAMBATTLE:
                         gGameData.mPlayerCount = 4;
@@ -581,11 +581,11 @@ void ParkScene::Update() {
                         gGameData.mCharacterIds[0] = 0x15;
                         gGameData.mCharacterLevels[0] = 0;
                         gGameData.mCharacterIds[1] = idx;
-                        gGameData.mCharacterLevels[1] = func_ov004_0221b8c4(idx);
+                        gGameData.mCharacterLevels[1] = GetUnlockedCharacterLevel(idx);
                         gGameData.mCharacterIds[2] = entry.mCharacterId2;
-                        gGameData.mCharacterLevels[2] = func_ov004_0221b8c4(entry.mCharacterId2);
+                        gGameData.mCharacterLevels[2] = GetUnlockedCharacterLevel(entry.mCharacterId2);
                         gGameData.mCharacterIds[3] = entry.mCharacterId3;
-                        gGameData.mCharacterLevels[3] = func_ov004_0221b8c4(entry.mCharacterId3);
+                        gGameData.mCharacterLevels[3] = GetUnlockedCharacterLevel(entry.mCharacterId3);
                         gGameData.mPartners[0] = 1;
                         gGameData.mPartners[1] = 0;
                         gGameData.mPartners[2] = 3;
@@ -600,11 +600,11 @@ void ParkScene::Update() {
                         gGameData.mCharacterIds[0] = 0x15;
                         gGameData.mCharacterLevels[0] = 0;
                         gGameData.mCharacterIds[1] = idx;
-                        gGameData.mCharacterLevels[1] = func_ov004_0221b8c4(idx);
+                        gGameData.mCharacterLevels[1] = GetUnlockedCharacterLevel(idx);
                         gGameData.mCharacterIds[2] = entry.mCharacterId2;
-                        gGameData.mCharacterLevels[2] = func_ov004_0221b8c4(entry.mCharacterId2);
+                        gGameData.mCharacterLevels[2] = GetUnlockedCharacterLevel(entry.mCharacterId2);
                         gGameData.mCharacterIds[3] = entry.mCharacterId3;
-                        gGameData.mCharacterLevels[3] = func_ov004_0221b8c4(entry.mCharacterId3);
+                        gGameData.mCharacterLevels[3] = GetUnlockedCharacterLevel(entry.mCharacterId3);
                         break;
                 }
                 gGameData.mRules = 0x11;
@@ -615,10 +615,10 @@ void ParkScene::Update() {
                     }
                 }
                 gGameData.mParkEntryIndex = mEntryIndex;
-                gGameData.mUnk_8b_4 = gSaveData[0].mRankLevel;
+                gGameData.mParkRankLevel = gSaveData[0].mRankLevel;
                 mState++;
             } else {
-                mUnk_0f = 0;
+                mStartKind = 0;
                 mState++;
             }
             SpriteManager::Get().StartFade(FADE_MODE_DOWN);
@@ -636,7 +636,7 @@ void ParkScene::Update() {
             if (mContext->mRequest == 0) {
                 break;
             }
-            if (mUnk_0f != 0) {
+            if (mStartKind != 0) {
                 mState = 0x29;
                 break;
             }
@@ -674,10 +674,10 @@ void ParkScene::Update() {
                 gGameData.mTutorialPart = 0;
                 gGameData.mTutorialFromGame = 1;
                 gGameData.mParkEntryIndex = mEntryIndex;
-                mUnk_0f = 0xff;
+                mStartKind = 0xff;
                 mState++;
             } else {
-                mUnk_0f = 0;
+                mStartKind = 0;
                 mState++;
             }
             SpriteManager::Get().StartFade(FADE_MODE_DOWN);
@@ -695,7 +695,7 @@ void ParkScene::Update() {
             if (mContext->mRequest == 0) {
                 break;
             }
-            if (mUnk_0f != 0) {
+            if (mStartKind != 0) {
                 mState = 0x29;
                 break;
             }
@@ -703,10 +703,10 @@ void ParkScene::Update() {
             mState = 0x11;
             break;
         case 41:
-            if (mUnk_0f != 0) {
+            if (mStartKind != 0) {
                 gGameData.mNextScene = SCENE_PARK;
                 gGameData.mParkOutcome = 1;
-                if (mUnk_0f == 0xff) {
+                if (mStartKind == 0xff) {
                     RequestScene(SCENE_TUTORIAL);
                     mFinished = TRUE;
                     return;
@@ -800,13 +800,13 @@ void ParkScene::Cleanup() {
     mMenu = NULL;
     delete mWindow;
     mWindow = NULL;
-    if (mUnk_2c != NULL) {
-        OS_Free(mUnk_2c);
-        mUnk_2c = NULL;
+    if (mMessages != NULL) {
+        OS_Free(mMessages);
+        mMessages = NULL;
     }
-    if (mUnk_1c != NULL) {
-        OS_Free(mUnk_1c);
-        mUnk_1c = NULL;
+    if (mTextBuffer != NULL) {
+        OS_Free(mTextBuffer);
+        mTextBuffer = NULL;
     }
     if (mGlyphBuffer != NULL) {
         OS_Free(mGlyphBuffer);
@@ -825,7 +825,7 @@ void ParkScene::Draw() {
     SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, 9, 0x20, 0x28, 0, 0x360, 0xf, 0);
 }
 
-u8 ParkScene::func_ov004_0221b8c4(int index) {
+u8 ParkScene::GetUnlockedCharacterLevel(int index) {
     if (TestFlagBit(gUnlockedCharacterLevel2Bits, index)) {
         return 2;
     }
@@ -923,9 +923,9 @@ struct ParkRulesBuf {
     u8 pad2[5];
 };
 
-BOOL ParkRules::func_ov004_0221bf5c() {
+BOOL ParkRules::UnlockProgressEntryIfMet() {
     u8 lo = gGameData.mParkEntryIndex;
-    u8 hi = gGameData.mUnk_8b_4;
+    u8 hi = gGameData.mParkRankLevel;
     u8 saved = gSaveData[0].mRankLevel;
     ParkRulesBuf buf;
     gSaveData[0].mRankLevel = hi;

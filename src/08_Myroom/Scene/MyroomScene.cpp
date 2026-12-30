@@ -86,7 +86,7 @@ extern const s16 gMyroomUnusedVectors1[2][3] = {{118, -52, -619}, {31, -64, -669
 static const u8 sMyroomMenu0SelectedAnimIndices[5] = {0x2, 0x5, 0x8, 0xb, 0xe};
 static const u8 sMyroomMenu0MapExtraAnimIndices[5] = {0x4, 0x5, 0x2, 0x1, 0x3};
 static const u8 sMyroomMenu0AnimIndices[5] = {0x1, 0x4, 0x7, 0xa, 0xd};
-static const u8 data_ov008_02228764[3][8] = {
+static const u8 sMyroomMenuMessageIds[3][8] = {
     {3, 6, 8, 10, 4},
     {5, 14, 11},
     {13, 12, 15},
@@ -565,7 +565,7 @@ void MyroomScene::SwitchPage(u8 page) {
                 break;
         }
         MYROOM_INFO(ctx).mPage = page;
-        func_ov008_0221d2c0();
+        RefreshPageText();
     }
     switch (MYROOM_INFO(ctx).mPage) {
         case 0:
@@ -930,7 +930,7 @@ BOOL MyroomScene::UpdateScroll() {
         items[(s8) ctx->mInfo.mUnk_06].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         window->mCursor->mSelection = ctx->mInfo.mUnk_0a;
         ctx->mInfo.mUnk_06 = ctx->mInfo.mUnk_0a;
-        mEvent->ChangeMessage(data_ov008_02228764[MYROOM_INFO(ctx).mPage][(s8) ctx->mInfo.mUnk_06], 0xa, -1);
+        mEvent->ChangeMessage(sMyroomMenuMessageIds[MYROOM_INFO(ctx).mPage][(s8) ctx->mInfo.mUnk_06], 0xa, -1);
         if (MYROOM_INFO(ctx).mPage == 0) {
             mEvent->SetMapExtraAnim(sMyroomMenu0MapExtraAnimIndices[(s8) ctx->mInfo.mUnk_06]);
         }
@@ -1041,7 +1041,7 @@ void MyroomScene::SetupText() {
     }
 }
 
-void MyroomScene::func_ov008_0221d2c0() {
+void MyroomScene::RefreshPageText() {
     ClearMessageBuffer();
     SceneContext *ctx = mContext;
     switch (MYROOM_INFO(ctx).mPage) {
@@ -1060,7 +1060,7 @@ void MyroomScene::func_ov008_0221d2c0() {
     if (selection < 0) {
         return;
     }
-    mEvent->ChangeMessage(data_ov008_02228764[MYROOM_INFO(ctx).mPage][selection], 0xa, -1);
+    mEvent->ChangeMessage(sMyroomMenuMessageIds[MYROOM_INFO(ctx).mPage][selection], 0xa, -1);
 }
 
 void MyroomScene::DrawText() {

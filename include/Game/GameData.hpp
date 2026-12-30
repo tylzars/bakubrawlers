@@ -384,9 +384,9 @@ struct GameData {
     /* 89 */ u8 mArenaStartAtFieldSelect;
     // SetupBattle: 1 when gSaveData[0].mUnk_42 == 9 and mUnk_43 == 8, else 0 (not the previous battle)
     /* 8a */ u8 mLastBattle : 4;
-    /* 8a */ u8 mUnk_8a_4 : 4;
-    /* 8b */ u8 mParkEntryIndex : 4; // ParkRules reads its entry with gSaveData[0].mUnk_5b8 swapped to mUnk_8b_4
-    /* 8b */ u8 mUnk_8b_4 : 4;
+    /* 8a */ u8 mTournamentBattle : 4;
+    /* 8b */ u8 mParkEntryIndex : 4; // ParkRules reads its entry with gSaveData[0].mUnk_5b8 swapped to mParkRankLevel
+    /* 8b */ u8 mParkRankLevel : 4;
     /* 8c */ u8 mParkMoneyDoubled : 4;
     /* 8c */ u8 mParkWinner : 4;
     /* 8d */ u8 mParkGroupEntryIndices[8];
@@ -407,15 +407,15 @@ struct GameData {
             /* 9a */ u8 mUnk_9a_7 : 1;
         };
     };
-    /* 9b */ u8 mPartners[4]; // also data_020d43d7; read only while mHasPartners is set
+    /* 9b */ u8 mPartners[4]; // also gPartners; read only while mHasPartners is set
     /* 9f */ u8 mCharacterIds[4]; // also gCharacterIds
     /* a3 */ u8 mCharacterLevels[4]; // also data_020d43df: per player 0..2, copied to BattlePlayer::mCharacterLevel;
                                      // second index of the player templates, a BattleShoot multiplier index, BattleCpu
                                      // tests, a cell frame drawn by FieldSelectScene / BattleResult
-    /* a7 */ u8 mUnk_a7;
+    /* a7 */ u8 mCreditsDoneBits;
     /* a8 */ u8 mWireless; // set by ArenaScene when it starts the wireless session; cleared by ArenaScene,
                            // ArenaWindowScene, BattlePlayerList
-    /* a9 */ u8 mUnk_a9[4];
+    /* a9 */ u8 mWinCounts[4];
     // TitleScene state 0 then runs the credits, sets gSaveData[0].mCreditsDone, GiftUnlockScene and a SaveWindow, and
     // clears it before SCENE_LOGO
     /* ad */ u8 mCreditsRequested;

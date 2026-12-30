@@ -18,9 +18,9 @@ class TournamentScene : public SceneBase {
 public:
     /* 00 (base) */
     /* 0c */ CellAnimation *mCellAnimsA[5];
-    /* 20 */ CellAnimation *mCell20;
+    /* 20 */ CellAnimation *mModeCursorCell;
     /* 24 */ CellAnimation *mCellAnimsB[5];
-    /* 38 */ CharacterIcons *mObj38;
+    /* 38 */ CharacterIcons *mCharacterIcons;
     /* 3c */ ScriptPlayer *mEvent;
     /* 40 */ SelectWindow *mMenuWindow;
     /* 44 */ SelectWindow *mWindow;
@@ -32,8 +32,8 @@ public:
     /* 8c */ u32 mGlyphCounts[4];
     /* 9c */ u16 mTextWidth;
     /* 9e */ u16 mTextHeight;
-    /* a0 */ s16 mUnk_a0;
-    /* a2 */ s16 mUnk_a2;
+    /* a0 */ s16 mCharacterOffsetX;
+    /* a2 */ s16 mCellOffsetX;
     /* a4 */ s16 mMoveX; // offset moved so far (mMoveDistanceX * mMoveFrames / 5), kept after the move
     /* a6 */ s16 mMoveY;
     /* a8 */ s16 mMoveDistanceX;
@@ -58,9 +58,9 @@ public:
     /* be */ u8 mBattlePending;
     /* bf */ u8 mBattleStep;
     /* c0 */ s8 mBrightness;
-    /* c1 */ u8 mUnk_c1;
+    /* c1 */ u8 mIntroCounter;
     /* c2 */ u8 mCharacterIds[9];
-    /* cb */ u8 mUnk_cb;
+    /* cb */ u8 mPartnerCharacterId;
     /* cc */ u8 mFirstItemState;
     // next mState when mWindow closes on an item other than 0 (item 1; item 2 is WINDOW_ITEM_CURSOR_SKIP)
     /* cd */ u8 mOtherItemState;
@@ -68,7 +68,7 @@ public:
     /* cf */ u8 mMoveFrames;
     /* d0 */ u8 mCreditsPending;
     /* d1 */ u8 mTextRows;
-    /* d2 */ u8 mUnk_d2;
+    /* d2 */ u8 mRestarting;
     /* d3 */ u8 mChannelStartPending;
     /* d4 */ u8 mNextBgLayer; // layer StartBgBlend loads into: 0 BG0 kinds, 1 BG1 kinds (then toggled)
     /* d5 */ u8 mBlend;
@@ -86,10 +86,10 @@ public:
     // unlike TutorialScene's: also sets up sub BG0 (sub planes 0x11, not 0x10), but no main BG0 control and main BG0
     // priority 0, not 2
     void InitScriptDisplay();
-    void func_ov002_0221b5b0();
-    // Screen 0 set. First resets both engines' display registers (func_ov002_0221b5b0) and clears 0x20000 bytes at
+    void InitDisplay();
+    // Screen 0 set. First resets both engines' display registers (InitDisplay) and clears 0x20000 bytes at
     // 0x06200000 and 0x06600000; sets mMainScreenVisible.
-    void LoadMainGraphics(BOOL unk1, BOOL unk2);
+    void LoadMainGraphics(BOOL withIcons, BOOL loadModeBg);
     void LoadWindowGraphics(); // also clears mLoadMenuVisible
     void ReloadMenu();
     // Also LoadSubScreenText, a new mMessageWindow (mes_tornament), LoadMainScreenText and RefreshCellLayout.
@@ -110,9 +110,9 @@ public:
     void SetupMainScreenText(u8 index);
     void PrintMainScreenText(u32 index);
     void ClearMainScreenText();
-    BOOL func_ov002_0221e2b0();
-    void func_ov002_0221e8f0();
-    void func_ov002_0221e984();
+    BOOL UpdateBattleIntro();
+    void StartBattleIntro();
+    void SetupBracket();
     void OpenWindow();
     void CloseWindow();
     void LoadWindow(const char *path, u32 index); // builds mWindow: union_b window files, `path` into [1], text, cells

@@ -25,7 +25,7 @@ public:
     /* 07 */ u8 mSlideRemaining; // pixels left of the 0x62 slide; Slide takes up to 0xe per call
     /* 08 */ u8 mCount;
     /* 09 */ PAD(0x09, 0x0c);
-    /* 0c */ u8 mUnk_0c[6]; // 0x0c-0x17 hold one 12-byte ParkEntry from GetParkEntry (+0x12 is its byte 6)
+    /* 0c */ u8 mEntry[6]; // 0x0c-0x17 hold one 12-byte ParkEntry from GetParkEntry (+0x12 is its byte 6)
     /* 12 */ u8 mProgressEntryIndex;    // 0xff: none
     /* 13 */ PAD(0x13, 0x18);
     union {

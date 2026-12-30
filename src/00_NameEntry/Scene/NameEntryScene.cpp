@@ -70,10 +70,10 @@ NameEntryScene::NameEntryScene(u8 mode) : SceneBase(2, 0) {
     mCellAnims[2] = NULL;
     mKeyboard = NULL;
     mConfirm = NULL;
-    mBuf3c = NULL;
-    mBuf40 = NULL;
-    mBuf44 = NULL;
-    mBuf48 = NULL;
+    mFontANsc = NULL;
+    mFontBNsc = NULL;
+    mFontANcg = NULL;
+    mFontBNcg = NULL;
     mMaxLength = 12;
     mLength = 0;
     mScroll = 0;
@@ -90,17 +90,17 @@ NameEntryScene::NameEntryScene(u8 mode) : SceneBase(2, 0) {
 }
 
 NameEntryScene::~NameEntryScene() {
-    if (mBuf3c != NULL) {
-        OS_Free(mBuf3c);
+    if (mFontANsc != NULL) {
+        OS_Free(mFontANsc);
     }
-    if (mBuf40 != NULL) {
-        OS_Free(mBuf40);
+    if (mFontBNsc != NULL) {
+        OS_Free(mFontBNsc);
     }
-    if (mBuf44 != NULL) {
-        OS_Free(mBuf44);
+    if (mFontANcg != NULL) {
+        OS_Free(mFontANcg);
     }
-    if (mBuf48 != NULL) {
-        OS_Free(mBuf48);
+    if (mFontBNcg != NULL) {
+        OS_Free(mFontBNcg);
     }
     delete mKeyboard;
     delete mConfirm;
@@ -173,10 +173,10 @@ void NameEntryScene::LoadGraphics() {
     LoadAndQueueUpload(1, UPLOAD_KIND_BG1_SCR, 0, "keyboard_b_bg_00_nsc.bin", 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_BG1_CHAR, 0, "keyboard_b_bg_00_ncg.bin", 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_BG_EXT_PLTT, 0x2000, "keyboard_b_bg_00_ncl.bin", 0, 0, 0);
-    mBuf3c = (u8 *) LoadFile("keyboard_b_bg_font_a_nsc.bin", 0, 0, 0, 0, 0);
-    mBuf40 = (u8 *) LoadFile("keyboard_b_bg_font_b_nsc.bin", 0, 0, 0, 0, 0);
-    mBuf48 = (u8 *) LoadFile("keyboard_b_bg_font_b_ncg.bin", 0, 0, 0, 0, 0);
-    mBuf44 = (u8 *) LoadFile("keyboard_b_bg_font_a_ncg.bin", 0, 0, 0, 0, 0);
+    mFontANsc = (u8 *) LoadFile("keyboard_b_bg_font_a_nsc.bin", 0, 0, 0, 0, 0);
+    mFontBNsc = (u8 *) LoadFile("keyboard_b_bg_font_b_nsc.bin", 0, 0, 0, 0, 0);
+    mFontBNcg = (u8 *) LoadFile("keyboard_b_bg_font_b_ncg.bin", 0, 0, 0, 0, 0);
+    mFontANcg = (u8 *) LoadFile("keyboard_b_bg_font_a_ncg.bin", 0, 0, 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_BG_EXT_PLTT, 0, "keyboard_b_bg_font_ncl.bin", 0, 0, 0);
     UploadTabNcg();
     UploadTabNsc();
@@ -470,7 +470,7 @@ void NameEntryScene::Update() {
             if (mState == 3) {
                 DrawConfirmText();
             } else {
-                func_ov000_0221bc98();
+                DrawMessageAndText();
             }
             if (InputManager::Get().IsPressed(8) && mKeyboard->mButtons[6].mEnabled != 0) {
                 SoundManager::Get().StartSeqArc(0);
@@ -543,10 +543,10 @@ void NameEntryScene::Update() {
 void NameEntryScene::UploadTabNsc() {
     switch (mTab) {
         case NAME_ENTRY_TAB_FONT_A:
-            QueueUpload(1, UPLOAD_KIND_BG0_SCR, 0x1c0, mBuf3c + 0x1c0 + mScroll * 0xc0, 0x300, 0);
+            QueueUpload(1, UPLOAD_KIND_BG0_SCR, 0x1c0, mFontANsc + 0x1c0 + mScroll * 0xc0, 0x300, 0);
             break;
         case NAME_ENTRY_TAB_FONT_B:
-            QueueUpload(1, UPLOAD_KIND_BG0_SCR, 0x1c0, mBuf40 + 0x1c0 + mScroll * 0xc0, 0x300, 0);
+            QueueUpload(1, UPLOAD_KIND_BG0_SCR, 0x1c0, mFontBNsc + 0x1c0 + mScroll * 0xc0, 0x300, 0);
             break;
     }
 }
@@ -554,10 +554,10 @@ void NameEntryScene::UploadTabNsc() {
 void NameEntryScene::UploadTabNcg() {
     switch (mTab) {
         case NAME_ENTRY_TAB_FONT_A:
-            QueueUpload(1, UPLOAD_KIND_BG0_CHAR, 0, mBuf44, 0x5000, 0);
+            QueueUpload(1, UPLOAD_KIND_BG0_CHAR, 0, mFontANcg, 0x5000, 0);
             break;
         case NAME_ENTRY_TAB_FONT_B:
-            QueueUpload(1, UPLOAD_KIND_BG0_CHAR, 0, mBuf48, 0x5000, 0);
+            QueueUpload(1, UPLOAD_KIND_BG0_CHAR, 0, mFontBNcg, 0x5000, 0);
             break;
     }
 }
@@ -711,7 +711,7 @@ void NameEntryScene::PrintName() {
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x4000, mTextBuffer, mTextBufferSize, 0);
 }
 
-void NameEntryScene::func_ov000_0221bc98() {
+void NameEntryScene::DrawMessageAndText() {
     if (mMessageWindow != NULL) {
         mMessageWindow->Update();
     }

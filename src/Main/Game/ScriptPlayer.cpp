@@ -1272,9 +1272,9 @@ void ScriptPlayer::SetupBattle(u32 stage, u32 step) {
     BOOL reached = step >= GetRematchStepCount(stage);
     BOOL known = GetTournamentNumber(type) != 0;
     if (reached & known) {
-        gGameData.mUnk_8a_4 = 1;
+        gGameData.mTournamentBattle = 1;
     } else {
-        gGameData.mUnk_8a_4 = 0;
+        gGameData.mTournamentBattle = 0;
     }
 }
 

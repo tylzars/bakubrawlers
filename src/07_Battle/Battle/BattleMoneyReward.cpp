@@ -18,7 +18,7 @@
 #include <nitro/os.h>
 #include <stdio.h>
 
-extern u8 data_020d49a1[];
+extern u8 gReadTipBits[];
 
 static inline void ClearBit(void *flags, int index) {
     ((u8 *) flags)[index / 8] &= ~(1 << (index % 8));
@@ -294,7 +294,7 @@ void BattleMoneyReward::Update() {
             G2S_SetBlendBrightness(0x1f, 0);
             draw = 0;
             if (!gSaveData[0].mCreditsDone) {
-                ClearBit(data_020d49a1, 13);
+                ClearBit(gReadTipBits, 13);
             }
             RequestScene(1);
             mFinished = 1;

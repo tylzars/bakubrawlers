@@ -11,12 +11,17 @@ extern u32 data_02211374[];
 extern MatSt data_020baf04[];
 extern u8 data_022113c0[];
 extern SbcFn data_020a4ea0[];                       // SBC opcode handlers, low 5 bits of the command byte
-extern void (*data_020a5804[])(void);
-extern void (*data_020a57f8[])(void);
-extern void (*data_020a5810[])(void);
-extern void (*data_020a4e80[])(Rs *, u32, u16 *, u32);   // material handlers
-extern void (*data_020a4e90[])(Rs *, u32, u16 *, u32);   // dShp entry handlers (opcode 5; the entry's first u16
-                                                       // selects; 0 sends its command block)
+typedef void (*SbcTransFn)(u32 *m, s32 *v, u8 *idx, u32 flags);
+typedef void (*SbcSendFn)(u32 *m);
+extern SbcTransFn data_020a5804[];
+extern SbcSendFn data_020a57f8[];
+extern SbcSendFn data_020a5810[];
+typedef struct MatRes MatRes;
+typedef void (*SbcMatFn)(Rs *, u32, MatRes *, u32);
+extern SbcMatFn data_020a4e80[];   // material handlers
+typedef void (*SbcShpFn)(Rs *, u32, u32 *, u32);
+extern SbcShpFn data_020a4e90[];   // dShp entry handlers (opcode 5; the entry's first u16
+                                 // selects; 0 sends its command block)
 
 extern s32 VEC_Mag(const s32 *v); // VEC_Mag
 extern void VEC_Normalize(const s32 *src, s32 *dst); // VEC_Normalize
@@ -346,13 +351,13 @@ void func_01ffb684(Rs *rs, u32 op) {
         u32 idx = rs->cmd[1];
         if ((rs->flag & 1) || !(rs->flag & 8) || idx != rs->curMat) {
             u16 *p = DictPtr(rs->dMat, idx);
-            data_020a4e80[*p](rs, op, p, idx);
+            data_020a4e80[*p](rs, op, (MatRes *) p, idx);
         }
     }
     rs->cmd += 2;
 }
 
-void func_01ffb734(Rs *rs, u32 op, u32 *data) {
+void func_01ffb734(Rs *rs, u32 op, u32 *data, u32 v1) {
     if (!(rs->flag & 0x100)) {
         SendFifoCommandBlock((u8 *) data + data[2], data[3]);
     }
@@ -372,7 +377,7 @@ void func_01ffb758(Rs *rs, u32 op) {
     if (!(rs->flag & 0x200) && (rs->flag & 1) && !(rs->flag & 2)) {
         u32 idx = rs->cmd[1];
         u16 *p = DictPtr2(rs->dShp, idx);
-        data_020a4e90[*p](rs, op, p, idx);
+        data_020a4e90[*p](rs, op, (u32 *) p, idx);
     }
     rs->cmd += 2;
 }
@@ -677,7 +682,7 @@ static inline u32 TestBit(const u32 *p, u32 i) {
     return p[i >> 5] & (1 << (i & 31));
 }
 
-void func_01ffc108(Rs *rs) {
+void func_01ffc108(Rs *rs, u32 v1) {
     struct {
         s32 pos[12];
         s32 nrm[9];
@@ -770,3 +775,78 @@ void func_01ffc8cc(Rs *rs, u32 op) {
     }
     rs->cmd += 1;
 }
+
+SbcMatFn data_020a4e80[4] = {
+    func_01ffb2c8,
+    0,
+    0,
+    0,
+};
+SbcShpFn data_020a4e90[4] = {
+    func_01ffb734,
+    0,
+    0,
+    0,
+};
+SbcFn data_020a4ea0[32] = {
+    func_01ffb194,
+    func_01ffb1a4,
+    func_01ffb1b4,
+    func_01ffb26c,
+    func_01ffb684,
+    func_01ffb758,
+    func_01ffb7f8,
+    func_01ffbbac,
+    func_01ffbe2c,
+    func_01ffc108,
+    func_01ffc864,
+    func_01ffc8cc,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+};
+extern void func_0203437c(u32 *m);
+extern void func_02034438(u32 *m);
+extern void func_02034c30(u32 *m);
+SbcSendFn data_020a57f8[3] = {
+    func_0203437c,
+    func_02034438,
+    func_02034c30,
+};
+extern void func_020343f8(u32 *m, s32 *v, u8 *idx, u32 flags);
+extern void func_020344fc(u32 *m, s32 *v, u8 *idx, u32 flags);
+extern void func_02034d5c(u32 *m, s32 *v, u8 *idx, u32 flags);
+SbcTransFn data_020a5804[3] = {
+    func_020343f8,
+    func_020344fc,
+    func_02034d5c,
+};
+extern void func_02034ae8(u32 *m);
+extern void func_02034f78(u32 *mm);
+extern void func_02035640(u32 *mm);
+extern void func_02035c68(u32 *m);
+SbcSendFn data_020a5810[4] = {
+    func_02034ae8,
+    func_02034f78,
+    func_02035640,
+    func_02035c68,
+};
+MatSt data_020baf04[64];
+u8 data_020bc304[0x1900];

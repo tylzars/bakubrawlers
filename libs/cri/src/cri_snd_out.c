@@ -56,6 +56,8 @@ extern u16 SndOutSplitSpace(SndOut *, u16 *, u16 *);
 extern s16 *func_0204a320(SndOut *, s16 *, u32);
 extern int SndOutSetup(SndOut *);
 
+char data_020ae2bc[12] = {'N', 'N', 'S', ':', 's', 'h', 'o', 'r', 't', '.', 0xa, 0};
+
 int SndOutSetup(SndOut *o) {
     int r;
     if (o->flags & 8) {

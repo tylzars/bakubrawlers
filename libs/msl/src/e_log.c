@@ -13,6 +13,8 @@
 #define __LO(x) *(int *) &x
 extern int data_020c1790;
 extern double data_020c1794;
+double data_020c1794;
+
 static const double ln2_hi = 6.93147180369123816490e-01;
 static const double ln2_lo = 1.90821492927058770002e-10;
 static const double two54 = 1.80143985094819840000e+16;

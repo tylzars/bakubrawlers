@@ -707,3 +707,5 @@ s32 FindDictIndexByName(Dict *dictp, const u8 *namep) { // index by name, or -1
     }
     return -1;
 }
+
+G3dGlb data_02211374;

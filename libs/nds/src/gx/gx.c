@@ -7,6 +7,8 @@ typedef struct {
 } GxDispState;
 extern GxDispState data_020a4f20;
 
+u16 data_020bdc04[2];
+
 void GX_Init(void) {
     reg_GX_POWCNT |= 0x8000;
     reg_GX_POWCNT = (u16) ((reg_GX_POWCNT & ~0x20e) | 0xe | 0x200);
@@ -163,3 +165,5 @@ void func_02001fb8(int banks) {
         reg_GX_VRAMCNT_I = 0x80;
     }
 }
+
+GxDispState data_020a4f20 = {1, 3};

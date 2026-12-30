@@ -43,9 +43,22 @@ typedef struct AdxGlob {
 extern AdxGlob data_022167d8;
 extern Adx gCriDrv[4];
 extern int gCriSys, data_02215dc0;
-extern int data_020acbf0;
+extern int data_020acbf0[2];
 extern char data_020acbf8[], data_020acc20[], data_020acc4c[], data_020acc7c[], data_020acca4[], data_020acccc[],
     data_020accf4[], data_020acd20[], data_020acd54[], data_020acd80[], data_020acdac[];
+
+int data_020acbf0[2] = {25, 1};
+char data_020acbf8[] = "E02080804 adxt_Create: parameter error";
+char data_020acc20[] = "E03100801 adxt_Create: Too many handles.";
+char data_020acc4c[] = "E06022201 adxt_Create: Work size is too short.";
+char data_020acc7c[] = "E02080805 adxt_Destroy: parameter error";
+char data_020acca4[] = "E02080813 adxt_Stop: parameter error";
+char data_020acccc[] = "E02080814 adxt_GetStat: parameter error";
+char data_020accf4[] = "E02080820 adxt_GetNumChan: parameter error";
+char data_020acd20[] = "E02080825 adxt_SetOutPan: Null pointer is passed";
+char data_020acd54[] = "E07041801 adxt_SetOutPan: parameter error";
+char data_020acd80[] = "E8101208 adxt_SetOutPan: parameter error";
+char data_020acdac[] = "E02080823 adxt_SetOutVol: parameter error";
 
 extern void *memset(void *, int, int);
 extern void SendErr(const char *);
@@ -344,7 +357,7 @@ void AdxStart(Adx *o, int v) {
 
 void AdxStartFile(Adx *o, int a, int b, int c, int d) {
     func_020426e0(o->stm, o->s3e << 11, o->s3c << 11);
-    StmSetReadEnd(o->stm, data_020acbf0);
+    StmSetReadEnd(o->stm, data_020acbf0[0]);
     StmSetReadEndCallback(o->stm, 0, 0);
     StmSetPos(o->stm, 0);
     StmStop(o->stm);

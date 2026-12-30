@@ -22,6 +22,9 @@ typedef struct {
 } NNSFndHeapHead;
 #define LNK(l, o) ((NNSFndLink *) ((u8 *) (o) + (l)->offset))
 
+u32 data_02211364;
+NNSFndList data_02211368;
+
 static inline u32 SetOpt(u32 attr, u16 opt) {
     return (attr & ~0xff) | (opt & 0xff);
 }

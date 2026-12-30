@@ -122,6 +122,15 @@ extern int func_0204f2e4(Pool *);
 extern void *PoolObjGetAdx(Obj *, int);
 extern int PoolObjGetAdxCount(Obj *);
 
+char data_020afa94[] = "adxcs_exec_svr";
+char data_020afaa4[] = "E2003053001 ACSSVR_Init : Failed to initialize VHL.";
+char data_020afad8[] = "E2003090800 ACSSVR_Finish : Too many Finish was called.";
+char data_020afb10[] = "E2003053002 ACSSVR_CreatSnd : Not initialized.";
+char data_020afb40[] = "E2003053003 ACSSVR_CreatSnd : Can't create sound any more.";
+char data_020afb7c[] = "E2003053004 ACSSVR_CreatSnd : Failed to create sound.";
+char data_020afbb4[] = "E2003091205 ACSSND_Create : Work pointor is NULL.";
+char data_020afbe8[] = "E2003091206 ACSSND_Create : Work size is too small.";
+
 int func_0204ecf0(Obj *a) {
     return PoolObjGetAdxCount(a);
 }
@@ -368,3 +377,6 @@ void func_0204f3b4(Obj *o) {
     }
     CriFadeGrpReset(o);
 }
+
+Pool data_02218f40;
+Pool *data_020afa5c = &data_02218f40;

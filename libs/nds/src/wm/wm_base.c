@@ -9,6 +9,10 @@ int func_0200fd04(void);
 int func_0200fd68(int n, ...);
 void *func_0200fb80(void);
 
+u8 data_020c06e8[32];
+u8 data_020c0708[120];
+u8 data_020c0780[386];
+
 int func_0200f8e8(void *buf, u32 dma) {
     int r = func_0200f914(buf, dma, 0xf00);
     if (r == 0) {

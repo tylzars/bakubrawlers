@@ -1,6 +1,8 @@
 // NitroSystem G3d: animation objects, render objects, texture / material binding. 0x02031418-0x02032130
 #include <nnsys/private/nns_g3d.h>
 
+u32 data_020a5784 = 5;
+
 u32 GetAnmObjSize(u8 *anm, u8 *mdl) {
     if (anm == 0 || mdl == 0) {
         return 0;
@@ -16,19 +18,15 @@ u32 GetAnmObjSize(u8 *anm, u8 *mdl) {
     }
 }
 
+typedef void (*AnmInitCall)(AnmObj *, u8 *, u8 *);
 typedef struct {
     u8 category;
     u8 pad;
     u16 revision;
-    u32 pad4;
-} AnmInitKey;
-typedef struct {
-    void (*init)(AnmObj *, void *, void *);
-    u32 pad;
-} AnmInitFn;
+    AnmInitCall init;
+} AnmInit;
 extern u32 data_020a5784;
-extern AnmInitKey data_020a57a8[];
-extern AnmInitFn data_020a57ac[];
+extern AnmInit data_020a57a8[];
 
 void InitAnmObj(AnmObj *o, u8 *anm, void *mdl, void *tex) {
     u32 i;
@@ -42,8 +40,8 @@ void InitAnmObj(AnmObj *o, u8 *anm, void *mdl, void *tex) {
     o->f0c = 0;
     for (i = 0; i < data_020a5784; i++) {
         if (anm[0] == data_020a57a8[i].category && *(u16 *) (anm + 2) == data_020a57a8[i].revision) {
-            if (data_020a57ac[i].init != 0) {
-                data_020a57ac[i].init(o, anm, mdl);
+            if (data_020a57a8[i].init != 0) {
+                data_020a57a8[i].init(o, anm, mdl);
             }
             return;
         }
@@ -71,7 +69,12 @@ typedef struct {
     u8 cbSlot;
     u8 cbStage;
 } RenderObj;
-extern void *data_020a57a4, *data_020a57a0, *data_020a579c;
+typedef BOOL (*BlendMatFn)(u32 *out, AnmObj *o, u32 idx);
+typedef BOOL (*BlendJntFn)(u8 *out, AnmObj *list, u32 idx);
+typedef BOOL (*BlendVisFn)(void *out, AnmObj *o, u32 idx);
+extern BlendVisFn data_020a57a4;
+extern BlendJntFn data_020a57a0;
+extern BlendMatFn data_020a579c;
 void InitRenderObj(u32 *r, void *mdl) {
     MIi_CpuClear32(0, r, 0x54);
     r[3] = (u32) data_020a57a4;
@@ -434,3 +437,21 @@ void RemoveResTexFromMdlSet(ResMdlSet *set) {
         ClearMdlPlttListFlags(mdl);
     }
 }
+
+extern void func_02033a80(AnmObj *o, u8 *anm, u8 *mdl);
+extern void func_02034068(AnmObj *o, u8 *anm, u8 *mdl);
+extern void func_02033f50(AnmObj *o, u8 *anm, u8 *mdl);
+extern void func_020342f8(AnmObj *o, u8 *anm, u8 *mdl);
+extern void func_01ff9804(AnmObj *obj, u8 *res, u8 *mdl);
+AnmInit data_020a57a8[10] = {
+    {'M', 0, 0x4d41, func_02033a80},
+    {'M', 0, 0x5450, func_02034068},
+    {'M', 0, 0x5441, func_02033f50},
+    {'V', 0, 0x5641, func_020342f8},
+    {'J', 0, 0x4341, func_01ff9804},
+    {0, 0, 0x0000, 0},
+    {0, 0, 0x0000, 0},
+    {0, 0, 0x0000, 0},
+    {0, 0, 0x0000, 0},
+    {0, 0, 0x0000, 0},
+};

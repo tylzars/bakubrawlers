@@ -1,5 +1,7 @@
 #include <nitro/private/fs_dev.h>
 
+char data_020a4f3c[] = ":/";
+
 static inline BOOL FS_IsBusy(FSArchive *a) {
     return FS_ArcTest(a, 0x200) ? TRUE : FALSE;
 }

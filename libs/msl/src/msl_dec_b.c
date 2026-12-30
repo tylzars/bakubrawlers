@@ -13,6 +13,28 @@ extern char data_020a5320[], data_020a5350[], data_020a5378[], data_020a5390[], 
     data_020a53d0[], data_020a53d4[], data_020a53d8[], data_020a53dc[], data_020a53e0[], data_020a53e4[],
     data_020a53e8[], data_020a53ec[], data_020a53f0[];
 
+char data_020a5320[] = "542101086242752217003726400434970855712890625";
+char data_020a5350[] = "11102230246251565404236316680908203125";
+char data_020a5378[] = "23283064365386962890625";
+char data_020a5390[] = "152587890625";
+char data_020a53a0[] = "390625";
+char data_020a53a8[] = "78125";
+char data_020a53b0[] = "15625";
+char data_020a53b8[] = "3125";
+char data_020a53c0[] = "625";
+char data_020a53c4[] = "125";
+char data_020a53c8[] = "25";
+char data_020a53cc[] = "5";
+char data_020a53d0[] = "1";
+char data_020a53d4[] = "2";
+char data_020a53d8[] = "4";
+char data_020a53dc[] = "8";
+char data_020a53e0[] = "16";
+char data_020a53e4[] = "32";
+char data_020a53e8[] = "64";
+char data_020a53ec[] = "128";
+char data_020a53f0[] = "256";
+
 void func_0201c5b4(Dec *d, int n) {
     Dec b, a;
     switch (n) {

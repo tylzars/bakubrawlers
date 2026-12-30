@@ -1,39 +1,16 @@
 /* CRI sound channel objects, 0x02048304-0x02048e30 and 0x02048e30-0x02049150 */
-typedef struct PlObj {
-    short s0, s2;
-    int pad[4];
-    int i14;
-} PlObj;
-typedef struct Ch {
-    signed char used;
-    unsigned char flags;
-    signed char nch, ncnt, b4;
-    unsigned char b5, b6;
-    signed char b7;
-    int pad8;
-    short s0c, s0e;
-    int *src[2];          /* 0x10 */
-    short s18;
-    short s1a[2];
-    short pad1e;
-    PlObj *pl[2];         /* 0x20 */
-    short *buf;           /* 0x28 */
-    unsigned short s2c, s2e, s30, s32;
-} Ch;
-
-typedef struct ChGlob {
-    Ch ch[4];
-    short *tmp;           /* 0xd0 */
-    int n;                /* 0xd4 */
-    unsigned char ids[8]; /* 0xd8 */
-    unsigned char use[8]; /* 0xe0 */
-    void (*cb)(unsigned char *); /* 0xe8 */
-} ChGlob;
+#include "cri_state.h"
 
 extern ChGlob data_02218450;
 extern int data_0221844c;
-extern void *data_020ae094;
-extern char data_0209e3d4[], data_020ae04c[], data_020ae070[];
+extern char data_020ae04c[], data_020ae070[];
+
+#pragma explicit_zero_data on
+void *data_020ae094 = 0;
+#pragma explicit_zero_data reset
+char data_020ae04c[] = "E04051004:Not enough RNA handle.\n";
+char data_020ae070[] = "E06110200:Inaccurate frequency.\n";
+const char data_0209e3d4[] = "\nNITRORNA/NITRO Ver.1.03 Build:Apr 28 2008 14:12:44\n\0Append: MW4020\n";
 
 extern void func_020491d0(void);
 extern void func_02049a58(void);
@@ -110,7 +87,7 @@ void ChSetVolume(Ch *c, int v);
 void func_02049088(Ch *c, int idx, int v);
 
 void func_02048304(void) {
-    data_020ae094 = data_0209e3d4;
+    data_020ae094 = (void *) data_0209e3d4;
     if (data_0221844c == 0) {
         func_020491d0();
         __clear(&data_02218450, sizeof(ChGlob));
@@ -620,3 +597,5 @@ void func_02049124(Ch *c) {
 int func_02049138(Ch *c) {
     return (c->flags & 8) == 8 ? 1 : 0;
 }
+
+char data_0221823c[0x210];

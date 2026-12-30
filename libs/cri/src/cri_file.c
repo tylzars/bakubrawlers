@@ -1,5 +1,6 @@
 /* CRI middleware, 0x02049150-0x02049c34: ADX flag setter, error callback, name table, file stream objects, 8-slot pool
  */
+#include "cri_state.h"
 #pragma dont_inline on
 
 typedef struct CriFlagObj {
@@ -65,6 +66,27 @@ typedef struct CriPool {
     int h34[23];        /* 0x34 */
 } CriPool;
 
+typedef struct CriFilVt {
+    void (*unk00)(void);
+    void (*unk04)(void (*)(int, int, int), int);
+    int (*unk08)(char *);
+    void *unk0c;
+    CriFil *(*unk10)(char *, int, int);
+    void (*unk14)(CriFil *);
+    int (*unk18)(CriFil *, int, int);
+    int (*unk1c)(CriFil *);
+    int (*unk20)(CriFil *, int, char *);
+    void *unk24;
+    void (*unk28)(CriFil *);
+    int (*unk2c)(CriFil *);
+    int (*unk30)(CriFil *);
+    void (*unk34)(CriFil *, int);
+    int (*unk38)(CriFil *);
+    void *unk3c[9];
+    int (*unk60)(CriFil *, int);
+    void *unk64;
+} CriFilVt;
+extern CriFilVt data_020ae0cc;
 extern void *memset(void *, int, int);
 extern void strncpy(char *, const char *, int);
 extern int strncmp(const char *, const char *, int);
@@ -90,8 +112,8 @@ extern CriErrCb data_0221864c;
 extern CriFil data_02218654[10];
 extern int data_02218884;
 extern CriPool data_02218888[8];
-extern volatile int data_0209e41c;
-extern char data_020ae0cc[];
+const char *volatile const data_0209e41c = "\nMFCI/NITRO Ver.1.22 Build:Apr 28 2008 14:12:45\n";
+
 extern char data_020ae134[], data_020ae158[], data_020ae17c[], data_020ae1ac[], data_020ae1c8[], data_020ae1e4[];
 extern char data_020ae200[], data_020ae220[], data_020ae244[], data_020ae25c[], data_020ae274[], data_020ae28c[],
     data_020ae2a4[];
@@ -112,6 +134,21 @@ extern void func_02049460(CriFil *);
 extern CriNameEnt *CriNameTableFind(char *);
 extern void CriFilLockEnter(void);
 extern void CriFilLockLeave(void);
+
+char data_020ae134[] = "E01100301:fname is null.(mfCiOpen)";
+char data_020ae158[] = "E01100302:rw is illigal.(mfCiOpen)";
+char data_020ae17c[] = "E01100303:not enough handle resource.(mfCiOpen)";
+char data_020ae1ac[] = "E01100305:handl is null.";
+char data_020ae1c8[] = "E01100306:handl is null.";
+char data_020ae1e4[] = "E01100307:handl is null.";
+char data_020ae200[] = "E01100308:nsct < 0.(mfCiReqRd)";
+char data_020ae220[] = "E01100309:buf is null.(mfCiReqRd)";
+char data_020ae244[] = "E0092912:handl is null.";
+char data_020ae25c[] = "E0092912:handl is null.";
+char data_020ae274[] = "E0040301:handl is null.";
+char data_020ae28c[] = "E0040302:handl is null.";
+char data_020ae2a4[] = "E0092912:handl is null.";
+char data_02218544[0x100];
 
 void func_02049150(CriFlagObj *p, int v) {
     int t;
@@ -205,8 +242,8 @@ void CriFilLockLeave(void) {
 }
 
 char *CriFilGetDevice(void) {
-    int a = data_0209e41c;
-    return data_020ae0cc;
+    int a = (int) data_0209e41c;
+    return (char *) &data_020ae0cc;
 }
 
 void CriFilCallErrorCallback(int a, void *msg) {
@@ -580,3 +617,32 @@ void func_02049c04(CriPool *p) {
     p->i30 = 0;
     p->used = 0;
 }
+
+CriFilVt data_020ae0cc = {
+    func_02049464,
+    CriFilSetErrorCallback,
+    CriParseHexPairSecond,
+    0,
+    CriFilAlloc,
+    CriFilDealloc,
+    CriFilSetPos,
+    CriFilGetPos,
+    CriFilRead,
+    0,
+    CriFilResetState,
+    CriFilGetState,
+    CriFilGetBlockSize,
+    CriFilSetBlockSize,
+    CriFilGetLastReadSize,
+    {0},
+    func_02049960,
+    0,
+};
+
+CriMsgCb data_0221853c;
+CriFil data_02218654[10];
+CriPool data_02218888[8];
+
+int data_0221844c;
+
+ChGlob data_02218450;

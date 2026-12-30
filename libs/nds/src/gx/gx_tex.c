@@ -99,3 +99,5 @@ void GX_EndLoadTexPltt(void) {
     data_020bdc40.plttBank = 0;
     data_020bdc40.plttAddr = 0;
 }
+
+GXTexState data_020bdc40;

@@ -66,7 +66,6 @@ typedef struct Glob {
     int i28, i2c;
 } Glob;
 
-extern Glob data_022167d8;
 extern Pl gCriDrv[4];
 extern int data_0221683c_unused;
 extern char data_020acdd8[], data_020ace04[], data_020ace30[], data_020ace60[], data_020ace8c[];
@@ -126,6 +125,19 @@ extern void func_020439e0(Pl *);
 extern void func_02043b44(Pl *);
 extern void func_0204395c(Pl *);
 
+char data_020acdd8[] = "E02080824 adxt_GetOutVol: parameter error";
+char data_020ace04[] = "E02080828 adxt_SetLpFlg: parameter error";
+char data_020ace30[] = "E02080847 adxt_GetStatPause: parameter error";
+char data_020ace60[] = "E02080811 adxt_StartAfs: parameter error";
+char data_020ace8c[] = "E8101202 adxt_StartAfs: can't open ";
+char data_020aceb0[] = "E02080807 adxt_StartFnameRange: parameter error";
+char data_020acee0[] = "E02080809 adxt_StartMem2: parameter error";
+char data_020acf0c[] = "E8101207: can't create sj (adxt_StartMem)";
+char data_020acf38[] = "E02080810 adxt_StartMemIdx: parameter error";
+char data_020acf64[] = "E8101207: can't create sj (adxt_StartMemIdx)";
+char data_020acf94[] = "E8101201 adxt_trap_entry: not enough data";
+
+extern Glob data_022167d8;
 int AdxGetVolumeInner(Pl *p) {
     if (p != 0) {
         return p->s40;
@@ -480,3 +492,5 @@ void func_02043bd0(Pl *o) {
         func_0204303c(o, 1, o->s44);
     }
 }
+
+Glob data_022167d8;

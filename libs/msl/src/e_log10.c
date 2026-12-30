@@ -14,6 +14,8 @@
 extern double func_020186f0(double);
 extern int data_020c1790;
 extern double data_020c179c;
+double data_020c179c;
+
 static const double two54 = 1.80143985094819840000e+16;
 static const double ivln10 = 4.34294481903251816668e-01;
 static const double log10_2hi = 3.01029995663611771306e-01;

@@ -49,6 +49,8 @@ int func_0200ade4(FSArchive *arc, void *dst, u32 pos, u32 len);
 int func_0200adec(void *arc, int ev);
 int RomArchiveProc(void *arc, int ev);
 
+char data_020a4f40[] = "rom";
+
 void FinishRomArchiveRead(FSArchive *arc) {
     FS_FinishArchiveCommand(arc, IsCardPulledOut() ? 5 : 0);
 }
@@ -147,3 +149,5 @@ FSFileID FS_GetOverlayFileID(FSOverlayInfo *ov) {
     id.file_id = ov->file_id;
     return id;
 }
+
+FSRomWork data_020bfc9c;

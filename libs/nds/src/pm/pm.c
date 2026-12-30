@@ -36,6 +36,9 @@ extern void func_0200da80(void);
 #define REG_IME (*(vu16 *) 0x04000208)
 #define REG_POWCNT (*(vu16 *) 0x04000304)
 
+void (*pmWaitFunc)(void) = func_0200cc58;
+PMWork pmWork;
+
 int PmTryLock(void) {
     if (pmWork.lock != 0) {
         return 0;

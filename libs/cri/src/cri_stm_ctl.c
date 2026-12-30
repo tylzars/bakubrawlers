@@ -72,6 +72,9 @@ extern void StmAdvanceAllInner(void);
 extern void func_020426d0(void);
 
 static void StmSetReadEndInner(Stm *s, int v);
+char data_020acb98[] = "E02110501 adxstmf_stat_exec: can't open ";
+char data_020acbc4[] = "E05072801 adxstmf_stat_exec: can't open ";
+
 void StmSetReadEnd(Stm *s, int v) {
     func_02042748();
     StmSetReadEndInner(s, v);
@@ -391,3 +394,6 @@ void func_02042748(void) {
 void func_02042754(void) {
     func_0203edc0();
 }
+
+StmGlob data_022163d8;
+Stm data_022163f0[10];

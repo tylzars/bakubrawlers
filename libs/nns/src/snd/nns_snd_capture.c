@@ -29,6 +29,8 @@ extern void MIi_CpuClear32(u32 data, void *dest, u32 size);
 extern void DC_FlushRange(void *, u32);
 void StopSndCapture(void);
 
+u8 data_022143bc[64];
+
 void InitSndCapture(void) {   // init
     data_022143b4.first = 0;
     data_022143b4.cap.active = 0;
@@ -116,3 +118,5 @@ void func_02037a74(void) {   // clear buffers and restart
     mask = c->alarm >= 0 ? 1 << c->alarm : 0;
     func_0200800c(c->chMask, c->capSlots, mask, 0);
 }
+
+SndCaptureBlk data_022143b4;

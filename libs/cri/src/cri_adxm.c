@@ -71,7 +71,30 @@ typedef struct CriFreeCfg {
 extern CriFreeCfg data_0221917c;
 extern char data_02219190[];
 extern const char *data_020b230c[];
-extern char data_020b2440[], data_020b2454[], data_020b2474[], data_020b2490[], data_020b24a0[];
+
+char data_020b2340[] = "criSsPly_Play";
+char data_020b2350[] = "criSsPly_Stop";
+char data_020b2360[] = "criSsPly_Pause";
+char data_020b2370[] = "criSsPly_Create";
+char data_020b2380[] = "handle is null.";
+char data_020b2390[] = "criSsPly_Destroy";
+char data_020b23a4[] = "criSsPly_SetLpFlg";
+char data_020b23b8[] = "filename is null.";
+char data_020b23cc[] = "criSsPly_GetStatus";
+char data_020b23e0[] = "criSsPly_SetVolume";
+char data_020b23f4[] = "CriSsHeapIf is null.";
+char data_020b240c[] = "criSsPly_SetFadeTime";
+char data_020b2424[] = "CRISS is not initialized.";
+const char *data_020b230c[13] = {
+    data_020b240c, data_020b2424, data_020b2350, data_020b23f4, data_020b23b8, data_020b2380, data_020b2360,
+    data_020b23e0, data_020b2370, data_020b2390, data_020b2340, data_020b23cc, data_020b23a4,
+};
+
+char data_020b2440[] = "cri_ss_initialize";
+char data_020b2454[] = "number of channels is invalid.";
+char data_020b2474[] = "ADXCS cannot be created.";
+char data_020b2490[] = "Invalid handle.";
+char data_020b24a0[] = "%s:%s";
 
 extern void MI_CpuFill8(void *, int, unsigned);
 extern int sprintf(char *, const char *, ...);

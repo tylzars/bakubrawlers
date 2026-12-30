@@ -21,8 +21,8 @@ typedef struct CriSlotHdr {
     signed char type;
 } CriSlotHdr;
 
-extern CriSlot gSlots[4]; /* 0x02216850 */
-extern int gFlag; /* 0x0221684c */
+CriSlot gSlots[4]; /* 0x02216850 */
+int gFlag; /* 0x0221684c */
 extern char data_020ad000[];
 
 extern void func_0203edbc(void);
@@ -41,6 +41,8 @@ extern int func_0203f714(int, int, int, short *, int, int, int, int, int);
 extern int func_0204006c(int, int, int, short *, int, short *, int, int, short *, int, int);
 
 void AdxAdvanceInner(CriSlot *p);
+
+char data_020ad000[] = "E02080842 adxt_ExecHndl: parameter error";
 
 void AdxAdvance(CriSlot *p) {
     func_0203edbc();
@@ -223,3 +225,7 @@ void CriSlotRun(CriSlot *p) {
     }
     p->state = 3;
 }
+
+int data_02216840;
+int data_02216844;
+int data_02216848;

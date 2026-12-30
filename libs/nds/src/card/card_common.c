@@ -33,6 +33,8 @@ void func_0200f838(u32 id);
 void InitCardCommon(void);
 void func_0200e594(u32);
 
+u8 data_020bfe60[415];
+
 void StartCardTask(void *task) {
     CardCommon *c = (CardCommon *) data_020bfe60;
     OS_SetThreadPriority(&c->thread, c->priority);
@@ -820,3 +822,8 @@ int SendCardCommand(CardCommon *c, u32 cmd, int tries) {
     }
     return c->arg->result == 0;
 }
+
+CardArg data_020bfe00;
+u32 data_020bfde0;
+CardRomReq data_020c04a0;
+CardCfg *data_020a506c = (CardCfg *) 0x027ffe00;

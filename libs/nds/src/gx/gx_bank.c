@@ -1,6 +1,8 @@
 #include <nitro/internal.h>
 extern u16 data_020bdc08[];
 
+u16 data_020bdc08[14];
+
 void GX_SetBankForBG(int bg) {
     data_020bdc08[0] = (u16) ((data_020bdc08[0] | data_020bdc08[1]) & ~bg);
     data_020bdc08[1] = (u16) bg;

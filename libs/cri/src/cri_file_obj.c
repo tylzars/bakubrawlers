@@ -36,6 +36,23 @@ extern void CriLockEnter1(void);
 extern void CriLockLeave1(void);
 extern void CriMsgSetCallback(void);
 
+char data_020ade54[] = "E0092908:fname is null.(nitroCiOpen)";
+char data_020ade7c[] = "E0092909:rw is illigal.(nitroCiOpen)";
+char data_020adea4[] = "E0092910:not enough handle resource.(nitroCiOpen)";
+char data_020aded8[] = "E0092920:can't open (nitroCiOpen)";
+char data_020adefc[] = "E0092912:handl is null.";
+char data_020adf14[] = "E0092912:handl is null.";
+char data_020adf2c[] = "E0092912:handl is null.";
+char data_020adf44[] = "E0092913:nsct < 0.(nitroCiReqRd)";
+char data_020adf68[] = "E0092914:buf is null.(nitroCiReqRd)";
+char data_020adf8c[] = "E0092915:nsct >= 0x100000 .(nitroCiReqRd)";
+char data_020adfb8[] = "E0092912:handl is null.";
+char data_020adfd0[] = "E0092912:handl is null.";
+char data_020adfe8[] = "E0040301:handl is null.";
+char data_020ae000[] = "E0040302:handl is null.";
+char data_020ae018[] = "E0040303:invalidate size.";
+char data_020ae034[] = "E0092912:handl is null.";
+
 /* Takes a free entry. When func_02047d00 knows the name it gives the handle, base and size; otherwise the file is
    opened by its path on the embedded handle. secsize starts at 0x800. */
 FObj *FObjAlloc(int name, int unused, int flag) {

@@ -1,5 +1,7 @@
 #include "cri_obj_b.h"
 
+#include "cri_state.h"
+
 typedef struct CriErrCb {
     void (*fn)(int, char *);
     int arg;
@@ -24,6 +26,13 @@ extern void func_02051510(void);
 extern void func_020426dc(void);
 extern void func_020406b0(void);
 extern void func_02040370(void);
+
+char data_020aca2c[] = "Error";
+char data_020aca34[] = "Error";
+char data_020aca3c[] = " ";
+int data_020aca40 = 1;
+char data_02215c84[32];
+char data_02215ca4[0x100];
 
 /* Same body as func_02040140. */
 void func_02040110(void) {
@@ -104,14 +113,6 @@ void func_0204035c(void) {
     func_0203edc0();
 }
 
-typedef struct CriShutdown {
-    void (*done)(int);               /* 0x00 */
-    int arg4;
-    void (*pre)(int);                /* 0x08 */
-    int pad0c;
-    int state;                       /* 0x10 */
-    int doneArg;                     /* 0x14 */
-} CriShutdown;
 extern CriShutdown data_02215da4;
 
 void func_02040370(void) {
@@ -155,3 +156,5 @@ int func_0204045c(void) {
     func_020406b0();
     return 0;
 }
+
+CriErrCb data_02215c7c;

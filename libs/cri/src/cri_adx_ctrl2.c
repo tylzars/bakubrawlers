@@ -67,7 +67,8 @@ typedef struct Glob {
 } Glob;
 
 extern Pl gCriDrv[4];
-extern int data_02215dc0, data_02216840, data_02216844, data_02216848;
+extern int data_02215dc0;
+extern int data_02216840, data_02216844, data_02216848;
 extern void (*data_0221683c)(Pl *, int, int, int);
 extern char data_020acfc0[];
 
@@ -106,6 +107,8 @@ extern int func_02047950(void);
 extern int func_0204795c(int, int), func_02047968(int, int), func_0204798c(int, int), func_02047998(int);
 extern int func_020479bc(int, int), func_020479c0(int, int);
 extern int func_02051500(int, int), func_02051530(int);
+
+char data_020acfc0[] = "E9081001 adxt_stat_decinfo: can't play this number of channels";
 
 void func_02043c14(Pl *o) {
     int r4, r5;
@@ -389,3 +392,5 @@ void func_020445a8(Pl *o) {
             break;
     }
 }
+
+void (*data_0221683c)(Pl *, int, int, int);

@@ -231,7 +231,7 @@ void func_020355cc(s32 *out, u8 *p) {   // scale about the texture centre
     out[13] = ((0x1000 - P32(p, 0x1c)) * H16) << 3;
     out[4] = 0;
 }
-void func_0203561c(s32 *out) {
+void func_0203561c(s32 *out, u8 *p) {
     out[0] = 0x1000;
     out[1] = 0;
     out[4] = 0;
@@ -239,7 +239,8 @@ void func_0203561c(s32 *out) {
     out[12] = 0;
     out[13] = 0;
 }
-extern void (*data_020a5840[8])(s32 *out, u32 *m);
+typedef void (*MtxSampleFn5840)(s32 *out, u8 *p);
+extern MtxSampleFn5840 data_020a5840[8];
 void func_02035640(u32 *mm) {   // load the texture matrix built from a texture SRT (centre-rotate family)
     GeBuf4 t;
     if (mm[0] & 8) {
@@ -259,7 +260,7 @@ void func_02035640(u32 *mm) {   // load the texture matrix built from a texture 
     t.m[6] = 0;
     t.m[3] = 0;
     t.m[2] = 0;
-    data_020a5840[mm[0] & 7](t.m, mm);
+    data_020a5840[mm[0] & 7](t.m, (u8 *) mm);
     if (mm[12] != 0x1000) {
         t.m[0] = FxMul(mm[12], t.m[0]);
         t.m[1] = FxMul(mm[12], t.m[1]);
@@ -383,7 +384,7 @@ void func_02035c04(s32 *out, u8 *p) {   // scale only
     out[13] = (-(s32) H16 * (P32(p, 0x1c) - 0x1000)) << 4;
     out[4] = 0;
 }
-void func_02035c44(s32 *out) {
+void func_02035c44(s32 *out, u8 *p) {
     out[0] = 0x1000;
     out[1] = 0;
     out[4] = 0;
@@ -391,3 +392,9 @@ void func_02035c44(s32 *out) {
     out[12] = 0;
     out[13] = 0;
 }
+
+MtxSampleFn5840 data_020a5840[8] = {
+    func_02035144, func_0203524c, func_02035334, func_020353b4,
+    func_020353fc, func_020354f4, func_020355cc, func_0203561c,
+};
+s32 data_020bbd04[64][6];

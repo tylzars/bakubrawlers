@@ -82,3 +82,5 @@ void SendFifoCommand(u32 cmd, const void *params, u32 count) {
     *REG_GXFIFO = cmd;
     MI_CpuSend32(params, REG_GXFIFO, count << 2);
 }
+
+u32 *data_01ffd1a0;

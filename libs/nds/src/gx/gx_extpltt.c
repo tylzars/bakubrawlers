@@ -129,3 +129,5 @@ void GX_EndLoadSubOBJExtPltt(void) {
     GX_SetBankForSubOBJExtPltt(data_020bdc24.subOBJBank);
     data_020bdc24.subOBJBank = 0;
 }
+
+GXExtPlttState data_020bdc24;

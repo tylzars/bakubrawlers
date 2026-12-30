@@ -21,10 +21,28 @@ typedef struct CriSpan {
     char *ptr;
     int len;
 } CriSpan;
+typedef struct CriRingVt {
+    void *unk00[3];
+    void (*unk0c)(CriRing *);
+    int (*unk10)(CriRing *);
+    void (*unk14)(CriRing *);
+    void (*unk18)(CriRing *, int, int, CriSpan *);
+    void (*unk1c)(CriRing *, int, CriSpan *);
+    void (*unk20)(void);
+    int (*unk24)(CriRing *, int);
+    int (*unk28)(CriRing *, int, int, int *);
+    void (*unk2c)(CriRing *, void (*)(void *, int), void *);
+} CriRingVt;
+extern CriRingVt data_020ad02c;
 
-extern int gRingCount;         /* 0x02216940 */
-extern CriRing gRings[24];     /* 0x02216944 */
-extern char data_020ad02c[], data_0209e368[];
+int gRingCount;         /* 0x02216940 */
+CriRing gRings[24];     /* 0x02216944 */
+typedef struct CriUuid {
+    unsigned int d1;
+    unsigned short d2, d3;
+    unsigned char d4[8];
+} CriUuid;
+const CriUuid data_0209e368 = {0x3b9a9e81, 0x0dbb, 0x11d2, {0xa6, 0xbf, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
 extern char data_020ad05c[];
 extern char data_020ad068[], data_020ad074[], data_020ad090[], data_020ad09c[];
 extern char data_020ad0bc[], data_020ad0c8[], data_020ad0e4[], data_020ad0f0[];
@@ -50,6 +68,34 @@ extern void CriRingSetCallbackNoLock(CriRing *, void (*)(void *, int), void *);
 extern void CriRingResetNoLock(CriRing *);
 extern int CriRingGetSideBytesNoLock(CriRing *, int);
 extern void CriRingGetSpanNoLock(CriRing *, int, int, CriSpan *);
+
+char data_020ad05c[] = "SJRBF Error";
+char data_020ad068[] = "E2004090201";
+char data_020ad074[] = " : NULL pointer is passed.";
+char data_020ad090[] = "E2004090202";
+char data_020ad09c[] = " : Specified handle is invalid.";
+char data_020ad0bc[] = "E2004090203";
+char data_020ad0c8[] = " : NULL pointer is passed.";
+char data_020ad0e4[] = "E2004090204";
+char data_020ad0f0[] = " : Specified handle is invalid.";
+char data_020ad110[] = "E2004090205";
+char data_020ad11c[] = " : NULL pointer is passed.";
+char data_020ad138[] = "E2004090206";
+char data_020ad144[] = " : Specified handle is invalid.";
+char data_020ad164[] = "E2004090207";
+char data_020ad170[] = " : NULL pointer is passed.";
+char data_020ad18c[] = "E2004090208";
+char data_020ad198[] = " : Specified handle is invalid.";
+char data_020ad1b8[] = "E2004090209";
+char data_020ad1c4[] = " : NULL pointer is passed.";
+char data_020ad1e0[] = "E2004090210";
+char data_020ad1ec[] = " : Specified handle is invalid.";
+char data_020ad20c[] = "E2004090211";
+char data_020ad218[] = " : NULL pointer is passed.";
+char data_020ad234[] = "E2004090212";
+char data_020ad240[] = " : Specified handle is invalid.";
+char data_020ad260[] = "E2004090219";
+char data_020ad26c[] = " : Illegal buffer size.";
 
 void CriRingDefaultCallback(void) {
     func_0204568c(data_020ad05c);
@@ -110,11 +156,11 @@ CriRing *CriRingAllocNoLock(int a, int b, int c) {
     } else {
         r = &gRings[i];
         r->used = 1;
-        r->vt = data_020ad02c;
+        r->vt = &data_020ad02c;
         r->buf = (char *) a;
         r->size = b;
         r->extra = c;
-        r->p8 = data_0209e368;
+        r->p8 = (void *) &data_0209e368;
         r->cb = (void (*)(void *, int)) CriRingDefaultCallback;
         r->cbarg = r;
         r->i40 = 0;
@@ -297,3 +343,10 @@ void CriRingGetSpanNoLock(CriRing *r, int mode, int max, CriSpan *s) {
 void func_02045098(void) {
     CriRingCommitSpan();
 }
+
+extern void CriRingPutBackSpan(CriRing *r, int mode, CriSpan *s);
+extern int CriRingCanGet(CriRing *r, int mode, int max, int *out);
+CriRingVt data_020ad02c = {
+    {0},           CriRingDealloc,      func_02044c94, CriRingReset,       CriRingGetSpan, CriRingPutBackSpan,
+    func_02045098, CriRingGetSideBytes, CriRingCanGet, CriRingSetCallback,
+};

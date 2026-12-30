@@ -1,3 +1,7 @@
+char data_020b0078[] = "E2003052800 ACSSBADX_Create : Work pointor is NULL.";
+char data_020b00ac[] = "E2003091200 ACSSBADX_Create : Work size is too small.";
+char data_020b00e4[] = "E2003052802 ACSSBADX_CreateHndl : Failed to create handle.";
+
 /* CRI audio: CriMemBlk, a 0xc-byte object with a vtable around one Adx object (its other functions are in
    cri_adx_vol.c), 0x02050e60-0x02050f68 */
 typedef struct CriMemSrc {

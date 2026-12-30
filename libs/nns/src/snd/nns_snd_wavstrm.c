@@ -69,6 +69,11 @@ extern int ReadWavStrmMemory(WavStrm *s, void *dst, u32 len, u32 off);
 extern void func_0203a40c(WavStrm *s);
 extern void AdvanceRamp(SndLerp *l);
 
+WavStrmGlobals data_022149f0;
+WavStrmCmd data_02214a20[8];
+WavStrmMgr data_02214ba0;
+u16 data_02215660[256];
+
 // start a stream: sequence + bank + wave setup, returns 1 on success
 int StartSeqSound(void *a, void *b, int c, u32 d, u8 *e, u32 f) {
     u32 out2;
@@ -775,3 +780,7 @@ void AdvanceRamp(SndLerp *l) { // advance a ramp
 int IsRampDone(SndLerp *l) { // has the ramp finished
     return l->pos >= l->len;
 }
+
+NNSFndList data_022149fc;
+u8 data_02214a08[0x18];
+WavStrm data_0221508c[4];

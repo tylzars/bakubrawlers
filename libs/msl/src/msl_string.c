@@ -2,15 +2,34 @@
 
 typedef unsigned short wchar_t_;
 typedef unsigned int size_t_;
+typedef unsigned short u16_;
 
 typedef struct CharConv {
     int (*mbtowc)(wchar_t_ *, const char *, size_t_);
     int (*wctomb)(char *, wchar_t_);
 } CharConv;
 
+typedef struct LocaleTime {
+    char *ampm;
+    char *dateTime;
+    char *time12;
+    char *date;
+    char *time;
+    char *days;
+    char *months;
+    char *zone;
+} LocaleTime;
+
+typedef struct LocaleCollate {
+    int first;
+    int count;
+    int unk08;
+    u16_ *weights;
+} LocaleCollate;
+
 typedef struct Locale {
-    void *unk0;
-    void *unk4;
+    LocaleTime *unk0;
+    LocaleCollate *unk4;
     CharConv *conv;
 } Locale;
 
@@ -211,3 +230,27 @@ void FillBytes(void *dst, int val, size_t_ n) {
         *p++ = (unsigned char) v;
     } while (--n);
 }
+
+#pragma explicit_zero_data on
+char data_020a5084[] = "";
+#pragma explicit_zero_data reset
+char data_020a5088[] = "%T";
+char data_020a508c[] = "AM|PM";
+CharConv data_020a5094 = {func_02012384, func_020123bc};
+extern u16_ data_020a51e0[96];
+LocaleCollate data_020a509c = {32, 110, 0, data_020a51e0};
+extern char data_020a50cc[], data_020a50e4[], data_020a50f0[], data_020a5100[], data_020a5158[];
+LocaleTime data_020a50ac = {data_020a508c, data_020a50f0, data_020a50e4, data_020a50cc,
+                            data_020a5088, data_020a5100, data_020a5158, data_020a5084};
+char data_020a50cc[] = "%m/%d/%y";
+char data_020a50e4[] = "%I:%M:%S %p";
+char data_020a50f0[] = "%a %b %e %T %Y";
+char data_020a5100[] = "Sun|Sunday|Mon|Monday|Tue|Tuesday|Wed|Wednesday|Thu|Thursday|Fri|Friday|Sat|Saturday";
+char data_020a5158[] = "Jan|January|Feb|February|Mar|March|Apr|April|May|May|Jun|June|Jul|July|Aug|August|Sep|"
+                       "September|Oct|October|Nov|November|Dec|December";
+u16_ data_020a51e0[96] = {
+    1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15, 16, 33, 34, 35, 36, 37, 38, 39, 40,
+    41, 42, 17, 18, 19, 20, 21, 22, 23, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65, 67, 69, 71,
+    73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 24, 25, 26, 27, 28, 0,  44, 46, 48, 50, 52, 54, 56,
+    58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 29, 30, 31, 32, 0,
+};

@@ -18,11 +18,6 @@ extern SndMain data_02211600;
 extern u8 data_02211610[];
 extern u8 data_0221161c[];
 
-typedef struct {
-    u32 lockedMask;          // 0x00
-    u32 usedBits;            // 0x04
-    u32 reservedMask;        // 0x08
-} SndRes;
 extern SndRes data_02213a00;
 
 extern void SND_Init(void);
@@ -46,6 +41,9 @@ extern void func_020080f8(u32, u32);
 void SndPmPreCallback(void);
 void SndPmPostCallback(void);
 void ClearSndRes(void);
+
+u8 data_02211610[12];
+u8 data_0221161c[9188];
 
 void InitSnd(void) {
     if (data_02211600.initialised) {
@@ -138,3 +136,5 @@ void ClearSndRes(void) {
     data_02213a00.lockedMask = 0;
     data_02213a00.usedBits = 0;
 }
+
+SndMain data_02211600;

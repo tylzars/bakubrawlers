@@ -22,6 +22,9 @@ extern void func_0204d824(void);
 extern void func_0204d834(void);
 extern void func_0204d8e4(void);
 
+signed char data_020ae2c8[] = "CRI-MW";
+int data_02218d08;
+
 void func_0204ab10(int v) {
     data_02218d08 = v;
 }

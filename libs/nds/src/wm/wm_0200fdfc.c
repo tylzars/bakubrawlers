@@ -5,6 +5,8 @@ typedef struct {
     u16 aidBitmap;
     u8 pad[0x1fe];
 } WMDataSet;  /* 0x200 bytes, one of 4 at the start of WMDataSharingInfo */
+u32 data_020a5070 = 0x10000;
+
 void WmFifoReceive(u32 tag, u16 *m, int err) {
     WMWork *w = data_020c06e0.work;
     u16 id;

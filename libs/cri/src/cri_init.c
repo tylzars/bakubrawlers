@@ -1,15 +1,11 @@
 /* CRI middleware init/exit, 0x0204046c-0x020407bc */
+#include "cri_state.h"
+
 typedef struct CriSys {          /* 0x02215dbc */
     int f0, f4, h8, padc;
     int refcnt;                  /* 0x10 */
     int h14;
 } CriSys;
-typedef struct CriHook {         /* 0x022160e4 */
-    void (*post)(int);           /* 0x00 */
-    int preArg;                  /* 0x04 */
-    void (*pre)(int);            /* 0x08 */
-    int postArg;                 /* 0x0c */
-} CriHook;
 typedef struct CriDrvObj {
     signed char used;
     char pad[3];
@@ -33,9 +29,17 @@ typedef struct CriStmSlot {
 } CriStmSlot;  /* 0xb4 */
 extern CriStmSys gCriStmSys;    /* 0x022160f4 */
 extern CriStmSlot gCriStm[4];   /* 0x02216108 */
-extern char *data_020aca44;
-extern char data_0209e324[];
+const char data_0209e324[] = "\nADXT/NITRO Ver.10.56 Build:Apr 28 2008 14:12:39\n\0Append: MW4020\n";
 extern char data_020aca48[], data_020aca58[], data_020aca68[], data_020aca7c[], data_020acac8[];
+
+#pragma explicit_zero_data on
+char *data_020aca44 = 0;
+#pragma explicit_zero_data reset
+char data_020aca48[] = "adxt_exec_tsvr";
+char data_020aca58[] = "adxt_exec_fssvr";
+char data_020aca68[] = "adxt_exec_main_thrd";
+char data_020aca7c[] = "E2006100201: ADXT_Finish function has been executed before initialization.";
+char data_020acac8[] = "E2005041230: ADXT handle is still active.";
 
 extern int func_0204327c(void);
 extern int func_0204035c(void);
@@ -96,7 +100,7 @@ int func_0204047c(void) {
 
 /* Counted: the set-up runs on the first call only; the two lines before the refcnt test run on every call. */
 void CriInit(void) {
-    data_020aca44 = data_0209e324;
+    data_020aca44 = (char *) data_0209e324;
     func_02051540();
     if (gCriSys.refcnt == 0) {
         func_0203ed54();
@@ -195,3 +199,12 @@ void func_02040764(void) {
     }
     __clear(gCriStm, sizeof(gCriStm));
 }
+
+CriDrvObj gCriDrv[4];
+CriStmSlot gCriStm[4];
+
+int data_02215db4[2];
+
+CriSys gCriSys;
+
+int data_02215dc0[5];

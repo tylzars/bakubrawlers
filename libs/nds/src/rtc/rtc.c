@@ -357,8 +357,7 @@ void RtcStoreResult(u32 result, void *arg) {
 // and `register` locals give r1 and r0. Only with three arguments live across the loop did ip appear (value in ip,
 // address in r3); with four, the address took ip and the value lr, which then has to be saved.
 // clang-format off
-asm void RtcWaitNotBusy(void)
-{
+asm void RtcWaitNotBusy(void) {
     ldr ip, =data_020bfda4
 loop:
     ldr r0, [ip, #0]
@@ -398,3 +397,5 @@ u32 ComputeDateWeek(RTCDate *date) {
     t = yy + (d + (m * 26 - 2) / 10) + yy / 4 + c / 4 + c * 5;
     return t % 7;
 }
+
+RTCWork data_020bfd98;

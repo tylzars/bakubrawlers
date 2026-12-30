@@ -4,6 +4,8 @@ void CardPulloutFifoReceive(u32 tag, u32 data, int err);
 void TerminateAfterCardPullout(void);
 void CardPulloutFifoSend(u32 a, u32 b);
 
+u8 data_020c06c0[32];
+
 void InitCardPullout(void) {
     PXI_Init();
     PXI_SetFifoRecvCallback(0xe, CardPulloutFifoReceive);

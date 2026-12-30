@@ -25,6 +25,8 @@ typedef struct {
 
 extern HeapInfo *heapTable[];   // 0x020bdf48
 
+HeapInfo *heapTable[9];
+
 Cell *DLAddFront(Cell *list, Cell *cell) {
     cell->next = list;
     cell->prev = NULL;

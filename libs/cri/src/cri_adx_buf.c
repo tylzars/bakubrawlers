@@ -161,7 +161,7 @@ void func_0203ed0c(CriObj *o) {
 typedef struct CriLock {
     int f0, f4, cnt;
 } CriLock;
-extern volatile CriLock data_02215c6c;
+volatile CriLock data_02215c6c;
 
 void func_0203ed54(void) {
     data_02215c6c.cnt++;

@@ -38,7 +38,7 @@ extern CTRDGState data_020c1184;
 extern u32 data_020c11c0[]
     __attribute__((aligned(32)));   // cartridge header buffer; 32-byte aligned for the cache/DMA calls
 extern u8 data_020c11c4[];
-extern u32 data_020c1280;
+extern u32 data_020c1280[];
 extern u8 data_020c1790[];
 extern u32 data_020c136c[];
 typedef struct {
@@ -47,6 +47,9 @@ typedef struct {
     u8 f26;
 } CTRDGGlobal;
 extern CTRDGGlobal data_020c1368;
+u8 data_020c11c4[188];
+u32 data_020c136c[265];
+
 void MIi_CpuCopy32(const void *src, void *dst, u32 size); // MI word copy (ITCM)
 void func_02012070(u32 tag, u32 data);
 void func_0201209c(u32 tag, u32 data);
@@ -125,7 +128,7 @@ void InitCtrdg(void) {
     PXI_SetFifoRecvCallback(0xd, 0);
     PXI_SetFifoRecvCallback(0xd, (void *) func_0201209c);
     data_020c11a0.cb = 0;
-    CreateCtrdgTaskThread(&data_020c1280);
+    CreateCtrdgTaskThread(data_020c1280);
     PXI_SetFifoRecvCallback(0x11, (void *) func_0201210c);
     func_02011d80(0);
 }
@@ -290,3 +293,7 @@ void CtrdgTaskThread(u32 *w) {
     }
     OS_ExitThread();
 }
+
+CTRDGWork data_020c11a0;
+
+u32 data_020c1280[0xe8 / 4];

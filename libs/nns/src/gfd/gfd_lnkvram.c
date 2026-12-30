@@ -25,6 +25,8 @@ u32 AllocPlttLnkKey(u32 size, int is4x4, u32 opt);
 int FreePlttLnkKey(u32 key);
 void ResetPlttLnkMan(void);
 
+u8 data_022115e0[32];
+
 void SetupPlttLnkMan(u32 vramSize, void *mem, u32 memSize,
                      u32 install) { // initialise the link-list VRAM manager, optionally hook it as the allocator
     data_022115dc.vramSize = vramSize;
@@ -76,3 +78,5 @@ void ResetPlttLnkMan(void) { // reset
     AddFreeRegion(data_022115dc_h, data_022115e0, 0, data_022115dc.vramSize);
     MergeAllFreeRegions(data_022115dc_h, data_022115e0);
 }
+
+GfdLnkMan data_022115dc;

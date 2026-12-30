@@ -1,4 +1,5 @@
 /* CRI stream objects, 0x02041744-0x02041f50 */
+#include "cri_state.h"
 typedef struct StmIO {
     struct StmIOVt *vt;
 } StmIO;
@@ -38,7 +39,7 @@ typedef struct StmCfg {
 
 extern StmGlob data_022163d8;
 extern Stm data_022163f0[10];
-extern StmCfg data_020acb8c;
+StmCfg data_020acb8c = {4, 6, 6};
 extern int data_02215db4;
 
 extern void StmLockEnter(void);
@@ -384,3 +385,5 @@ void StmSetReadEndCallbackInner(Stm *s, int a, int b) {
     s->i3c = a;
     s->i40 = b;
 }
+
+CriShutdown data_02215da4;

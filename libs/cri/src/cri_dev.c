@@ -1,6 +1,7 @@
 /* CRI middleware, device/path layer, 0x02046924-0x02047138 */
 
 /* device driver vtable: function pointer slots indexed by offset/4 */
+#include "cri_state.h"
 typedef struct CriDev {
     int (*f0)();        /* 0x00 */
     int pad4;
@@ -61,6 +62,34 @@ extern void CriDevSplitPath(char *, char *, char *);
 extern void CriDevCopyDefaultName(char *);
 extern int func_02047044(char *);
 extern void func_0204707c(char *, char *);
+
+char data_020ad9b8[] = "cvFsSetDefDev #1:illegal device name";
+char data_020ad9e0[] = "cvFsSetDefDev #2:unknown device name";
+char data_020ada08[] = "cvFsOpen #1:illegal file name";
+char data_020ada28[] = "cvFsOpen #1:illegal file name";
+char data_020ada48[] = "cvFsOpen #3:can not allocate handle";
+char data_020ada6c[] = "cvFsOpen #4:device not found";
+char data_020ada8c[] = "cvFsOpen #5:vtbl error";
+char data_020adaa4[] = "cvFsOpen #6:can not open file";
+char data_020adac4[] = "cvFsClose #1:handle error";
+char data_020adae0[] = "cvFsClose #2:vtbl error";
+char data_020adaf8[] = "cvFsTell #1:handle error";
+char data_020adb14[] = "cvFsTell #2:vtbl error";
+char data_020adb2c[] = "cvFsSeek #1:handle error";
+char data_020adb48[] = "cvFsSeek #2:vtbl error";
+char data_020adb60[] = "cvFsReqRd #1:handle error";
+char data_020adb7c[] = "cvFsReqRd #2:vtbl error";
+char data_020adb94[] = "cvFsGetStat #1:handle error";
+char data_020adbb0[] = "cvFsGetStat #2:vtbl error";
+char data_020adbcc[] = "cvFsGetFileSize #1:illegal file name";
+char data_020adbf4[] = "cvFsGetFileSize #1:illegal file name";
+char data_020adc1c[] = "cvFsGetFileSize #3:device not found";
+char data_020adc40[] = "cvFsGetFileSize #4:vtbl error";
+char data_020adc60[] = "cvFsGetFileSizeByHndl #1:illegal file handle";
+char data_020adc90[] = "%s:%s";
+char data_020adc98[] = "cvFsIsAvailableRetry #1:illegal file handle";
+char data_02217904[300];
+char data_02217a30[12];
 
 void CriDevSetDefaultName(char *path) {
     int len;
@@ -386,3 +415,10 @@ int func_020470e0(CriDevHandle *h) {
 void func_0204712c(int a, int b) {
     SendErr((const char *) b);
 }
+
+CriDevEntry data_022176b4[32];
+CriDevHandle data_022178b4[10];
+
+int data_02217a3c;
+
+CriLockCtl data_02217a40;

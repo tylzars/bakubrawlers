@@ -1,12 +1,14 @@
 /* CRI middleware, 0x0203dee8-0x0203e954 */
 typedef struct CriGlobals {
     int f0, f4;
-    int init;                         /* 0x08 */
-    void (*cb)(int, short *);         /* 0x0c */
-    short dflt[3];                    /* 0x10 */
-    short pad16;
-    int mode;                         /* 0x18 */
+    int init; /* 0x08 */
 } CriGlobals;
+typedef struct CriDecGlobals {
+    void (*cb)(int, short *);         /* 0x00 */
+    short dflt[3];                    /* 0x04 */
+    short pad16;
+    int mode;                         /* 0x0c */
+} CriDecGlobals;
 
 typedef struct CriObj {
     short used;                       /* 0x00 */
@@ -41,7 +43,6 @@ typedef struct CriObj {
     int pade8;
 } CriObj;                             /* 0xe8 + */
 
-extern CriGlobals gCri;              /* 0x022158a0 */
 extern CriObj gCriObjs[4];           /* 0x022158bc */
 extern short data_0209dae4[];                   /* 0x0209dae4 */
 extern short data_0209dce4, data_0209dee4, data_0209e0e4;     /* 0x0209dce4 / dee4 / e0e4 */
@@ -68,6 +69,16 @@ extern void func_02044804(int, short *, short *, short *);
 extern void CriSlotStop(int);
 extern void func_020448fc(int);
 extern void CriFormatString(void *, int, const char *);
+
+CriGlobals gCri;
+CriDecGlobals data_022158ac;
+CriObj gCriObjs[4];
+char str_e[] = "E04102501 adxsjd_decode_prep: ";
+char str_b[] = "The data alignment is illegal.";
+char str_c[] = "E1060101 ADXB_DecodeHeaderAdx: ";
+char str_d[] = "can't play AHX data by this handle";
+char str_a[] = "E2005042701 : NULL pointer is passed.";
+char str_f[] = "%08X";
 
 int func_0203dee8(void) {
     gCri.init++;
@@ -104,12 +115,15 @@ int func_0203df04(signed char *s, int n, short *o0, short *o1, short *o2) {
     return 0;
 }
 
+void func_0203e05c(int v);
+int func_0203e06c(void);
+
 void func_0203e05c(int v) {
-    gCri.mode = v;
+    data_022158ac.mode = v;
 }
 
 int func_0203e06c(void) {
-    return gCri.mode;
+    return data_022158ac.mode;
 }
 
 void func_0203e07c(void) {
@@ -240,8 +254,8 @@ int func_0203e254(CriObj *o, int flag, int len) {
         if (func_0203e790(o, c19, c18, o->i18, &s24, &s26, &s28) < 0) {
             return -1;
         }
-        if (gCri.cb != 0) {
-            gCri.cb(o->ib4, &s22);
+        if (data_022158ac.cb != 0) {
+            data_022158ac.cb(o->ib4, &s22);
         }
     } else {
         if (func_0203f0f0(flag, len, &c19, &c18) < 0) {
@@ -390,9 +404,9 @@ int func_0203e790(CriObj *o, unsigned a, unsigned b, int c, short *p0, short *p1
         func_0203df04((signed char *) buf, 8, p0, p1, p2);
     } else if (b >= 8) {
         if (o->sa0 == 0 && o->sa2 == 0 && o->sa4 == 0) {
-            o->sa0 = gCri.dflt[0];
-            o->sa2 = gCri.dflt[1];
-            o->sa4 = gCri.dflt[2];
+            o->sa0 = data_022158ac.dflt[0];
+            o->sa2 = data_022158ac.dflt[1];
+            o->sa4 = data_022158ac.dflt[2];
         }
         *p0 = o->sa0;
         *p1 = o->sa2;
@@ -451,3 +465,10 @@ int func_0203e944(CriObj *o) {
 int func_0203e94c(CriObj *o) {
     return o->i90;
 }
+
+void (*data_02215894)(int);
+
+void (*data_02215898)(int);
+
+typedef struct MpX MpX;
+void (*data_0221589c)(MpX *);

@@ -21,6 +21,9 @@ extern int IsDecEqual(const Dec *, const Dec *);
 extern int IsDecLess(const Dec *, const Dec *);
 extern void func_0201caf8(Dec *, const Dec *, const Dec *);
 
+double data_020a52e0[8] = {10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0, 100000000.0};
+char data_020a53f4[] = "179769313486231580793728714053034151";
+
 double DecToDouble(Dec *d) {
     Dec dd, lim, cur, cur2, d1, d2;
     double r;

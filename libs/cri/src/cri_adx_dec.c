@@ -231,3 +231,9 @@ int func_0204006c(unsigned char *src, int n, short *out1, short *hist1, short *o
     }
     return func_0203f8c4(src, n, out1, hist1, out2, hist2, c0, c1, rnd, mul, add);
 }
+
+const int data_0209e2e4[16] = {
+    0, 1, 2, 3, 4, 5, 6, 7, -8, -7, -6, -5, -4, -3, -2, -1,
+};   /* signed nibble table */
+
+long data_02215c78;

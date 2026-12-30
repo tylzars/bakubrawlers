@@ -567,5 +567,6 @@ asm void OS_LoadContext(OSContext *ctx) {
     ldmia r0, {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, ip, sp, lr}^
     mov r0, r0
     subs pc, lr, #4
-}
-// clang-format on
+}// clang-format on
+
+OSThreadSys threadSys;

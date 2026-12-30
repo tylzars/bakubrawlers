@@ -238,3 +238,5 @@ int LoadBankWaveArcEntries(u32 wave, u32 bank, int idx, u32 file, SndHeap *heap)
     }
     return 1;
 }
+
+SndWaveHdr data_022149b4;

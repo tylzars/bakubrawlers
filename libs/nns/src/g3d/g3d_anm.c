@@ -4,15 +4,18 @@
 #define U32(p, o) (*(u32 *) ((u8 *) (p) + (o)))
 #define U8(p, o) (*((u8 *) (p) + (o)))
 
-extern void *data_020a5798;
-extern void *data_020a5790;
+typedef void (*AnmMatFn)(u32 *out, u8 *obj, u32 idx);
+typedef void (*AnmNodeFn)(u8 *out, u8 *obj, u32 idx);
+extern AnmMatFn data_020a5798;
+extern AnmNodeFn data_020a5790;
 extern s32 FindDictIndexByName(Dict *dict, const u8 *name);
 extern void MIi_CpuClear16(u32 data, void *dest, u32 size);
-extern void *data_020a5794;
+extern AnmNodeFn data_020a5794;
 extern void *func_02033714(u8 *res, u32 idx, u32 frame);
 extern u8 *func_020336bc(u8 *res, u32 idx);
 extern u8 *func_020336e8(u8 *res, u32 idx);
-extern void *data_020a5788;
+typedef void (*AnmVisFn)(u32 *out, u8 *obj, u32 idx);
+extern AnmVisFn data_020a5788;
 extern void SendFifoCommand(u32 cmd, const void *params, u32 count);   // geometry command
 extern void FX_DivAsync(s32 a, s32 b);
 extern s32 FX_GetDivResult(void);
@@ -22,7 +25,8 @@ static inline s32 FxMul(s32 a, s32 b) {
 #define P32(p, o) (*(s32 *) ((u8 *) (p) + (o)))
 #define PS16(p, o) (*(s16 *) ((u8 *) (p) + (o)))
 #define PU16(p, o) (*(u16 *) ((u8 *) (p) + (o)))
-extern void (*data_020a5820[8])(s32 *out, u32 *m);
+typedef void (*MtxSampleFn5820)(s32 *out, u8 *p);
+extern MtxSampleFn5820 data_020a5820[8];
 static inline s32 SampleAt(u8 *p, u32 info, u32 i) {
     if (info & 0x10000000) {
         return *(s16 *) (p + i * 2);
@@ -149,7 +153,8 @@ u32 func_02033994(u8 *base, u32 info, u32 idx) {   // read one byte from an anim
     }
     return p[idx >> 2];
 }
-void func_02033a80(u8 *obj, u8 *anm, u8 *mdl) {   // map material animation entries to materials
+void func_02033a80(AnmObj *o, u8 *anm, u8 *mdl) {   // map material animation entries to materials
+    u8 *obj = (u8 *) o;
     u32 i;
     u8 *mat;
     u32 n;
@@ -362,7 +367,8 @@ void func_02033e50(u8 *res, u32 idx, u32 frame, u8 *out) {   // texture SRT anim
     }
     U32(out, 0) = flags;
 }
-void func_02033f50(u8 *obj, u8 *anm, u8 *mdl) {   // map joint animation entries to joints
+void func_02033f50(AnmObj *o, u8 *anm, u8 *mdl) {   // map joint animation entries to joints
+    u8 *obj = (u8 *) o;
     u32 i;
     u8 *mat;
     u32 n;
@@ -388,7 +394,8 @@ void func_02034024(u8 *out, u8 *obj, u32 idx) {   // texture SRT animation for o
     U32(out, 0x10) = (U32(out, 0x10) & ~0xc0000000) | 0x40000000;
     U32(out, 0) |= 8;
 }
-void func_02034068(u8 *obj, u8 *anm, u8 *mdl) {   // map texture SRT animation entries to materials
+void func_02034068(AnmObj *o, u8 *anm, u8 *mdl) {   // map texture SRT animation entries to materials
+    u8 *obj = (u8 *) o;
     u32 i;
     u8 *mat;
     u32 n;
@@ -463,7 +470,8 @@ void func_02034284(u8 *out, u8 *obj, u32 idx) {   // evaluate a texture pattern 
     }
     func_0203421c((ResTex *) U32(obj, 0x14), func_020336e8(res, U8(e, 3)), out);
 }
-void func_020342f8(u8 *obj, u8 *anm, u8 *mdl) {   // visibility animation object: every node is driven
+void func_020342f8(AnmObj *o, u8 *anm, u8 *mdl) {   // visibility animation object: every node is driven
+    u8 *obj = (u8 *) o;
     u32 i;
     U32(obj, 0xc) = (u32) data_020a5788;
     U8(obj, 0x19) = U8(mdl, 0x17);
@@ -494,7 +502,7 @@ void func_0203437c(u32 *m) {   // send the pending matrix commands (mode without
         SendFifoCommand(0x1b, &m[1], 3);
     }
 }
-void func_020343f8(u32 *m, u32 *v, u32 unused, u32 flags) {   // set the translation of a node transform
+void func_020343f8(u32 *m, s32 *v, u8 *unused, u32 flags) {   // set the translation of a node transform
     if (flags & 4) {
         m[0] |= 1;
     } else {
@@ -575,7 +583,8 @@ void func_020344fc(u32 *m, s32 *v, u8 *idx, u32 flags) {   // record a node tran
     }
     m[0] |= 0x10;
 }
-void func_0203464c(s32 *out, s16 *p) {   // texture matrix from scale / rotation / translation
+void func_0203464c(s32 *out, u8 *q) {   // texture matrix from scale / rotation / translation
+    s16 *p = (s16 *) q;
     u32 *pu = (u32 *) p;
     s32 w = *(u16 *) ((u8 *) p + 0x2c) << 12;
     s32 h = *(u16 *) ((u8 *) p + 0x2e) << 12;
@@ -681,7 +690,7 @@ void func_02034a80(s32 *out, u8 *p) {   // texture matrix: scale only
     out[13] = (PU16(p, 0x2e) * (-(P32(p, 0x1c) * 2) + 0x2000u)) << 3;
     out[4] = 0;
 }
-void func_02034ac4(s32 *out) {   // texture matrix: identity
+void func_02034ac4(s32 *out, u8 *p) {   // texture matrix: identity
     out[0] = 0x1000;
     out[1] = 0;
     out[4] = 0;
@@ -713,7 +722,7 @@ void func_02034ae8(u32 *m) {   // load the texture matrix built from a texture S
     t.mtx[3] = 0;
     t.mtx[2] = 0;
     t.mtx[15] = 0x1000;
-    data_020a5820[m[0] & 7](t.mtx, m);
+    data_020a5820[m[0] & 7](t.mtx, (u8 *) m);
     if (m[12] != 0x1000) {
         t.mtx[0] = FxMul(m[12], t.mtx[0]);
         t.mtx[1] = FxMul(m[12], t.mtx[1]);
@@ -761,3 +770,19 @@ void func_02034c30(u32 *m) {   // send the pending matrix commands (rotation / s
         SendFifoCommand(0x1b, &m[1], 3);
     }
 }
+
+MtxSampleFn5820 data_020a5820[8] = {
+    func_0203464c, func_02034754, func_02034824, func_020348a0,
+    func_020348e8, func_020349c8, func_02034a80, func_02034ac4,
+};
+AnmVisFn data_020a5788 = func_02034344;
+
+typedef BOOL (*BlendMatFn)(u32 *out, AnmObj *o, u32 idx);
+typedef BOOL (*BlendJntFn)(u8 *out, AnmObj *list, u32 idx);
+typedef BOOL (*BlendVisFn)(void *out, AnmObj *o, u32 idx);
+extern BOOL func_02032c40(u32 *out, AnmObj *o, u32 idx);
+extern BOOL func_02032854(u8 *out, AnmObj *list, u32 idx);
+extern BOOL func_02032778(void *out, AnmObj *o, u32 idx);
+BlendMatFn data_020a579c = func_02032c40;
+BlendJntFn data_020a57a0 = func_02032854;
+BlendVisFn data_020a57a4 = func_02032778;

@@ -9,6 +9,8 @@ struct {
     u32 unk08;
 } exceptionState;
 
+char data_020bdf98[128];
+
 void OS_InitException(void) {
     u32 buf = *(vu32 *) 0x27ffd9c;
     if (buf >= 0x2600000 && buf < 0x2800000) {
@@ -194,3 +196,5 @@ asm void func_02006a1c(void) {
     ldmfd sp!, {r3, pc}
 }
 // clang-format on
+
+u32 data_020bdf78[8];

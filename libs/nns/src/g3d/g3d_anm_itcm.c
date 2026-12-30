@@ -2,7 +2,8 @@
 
 #include <nnsys/private/nns_g3d.h>
 
-extern u32 data_020a578c;
+typedef void (*AnmJointFn)(void *out, AnmObj *obj, int idx);
+extern AnmJointFn data_020a578c;
 void MIi_CpuClear16(u16 data, void *dest, u32 size);
 void func_01ff9b64(void *res, int idx, int frame, void *out);
 
@@ -11,7 +12,7 @@ void func_01ff9804(AnmObj *obj, u8 *res, u8 *mdl) {
     u8 n;
     u16 *ofs;
     obj->res = res;
-    obj->f0c = data_020a578c;
+    obj->f0c = (u32) data_020a578c;
     n = mdl[0x17];
     obj->mapCount = n;
     MIi_CpuClear16(0, obj->map, n * 2);
@@ -153,3 +154,14 @@ void func_01ff99e4(PivotOut *out) {
         out->mFlags |= 2;
     }
 }
+
+AnmJointFn data_020a578c = func_01ff9880;
+
+typedef void (*AnmMatFn)(u32 *out, u8 *obj, u32 idx);
+typedef void (*AnmNodeFn)(u8 *out, u8 *obj, u32 idx);
+extern void func_02034024(u8 *out, u8 *obj, u32 idx);
+extern void func_02034284(u8 *out, u8 *obj, u32 idx);
+extern void func_02033b54(u32 *out, u8 *obj, u32 idx);
+AnmNodeFn data_020a5790 = func_02034024;
+AnmNodeFn data_020a5794 = func_02034284;
+AnmMatFn data_020a5798 = func_02033b54;

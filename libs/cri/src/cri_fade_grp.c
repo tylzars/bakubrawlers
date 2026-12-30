@@ -142,6 +142,12 @@ void CriFaderSetEndCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeG
 void CriFaderReset(CriFader *f);
 int CriFaderComputeIncrement(CriFader *f, int a, int b, int c);
 
+char data_020aff80[] = "E2003052909 ACSSND_GetAixp : Not initialized.";
+char data_020affe4[] = "E2003060600 ACSSND_Start : Not initialized.";
+char data_020affb0[] = "E2003052915 ACSSND_ApplyAllVol : Not initialized.";
+char data_020b0010[] = "E2003052803 ACSFDR_Create : Work pointor is NULL.";
+char data_020b0044[] = "E2003091202 ACSFDR_Create : Work size is too small.";
+
 int func_0204fc00(CriFadeGrp *g, int i) {
     if (g->w58 == 0) {
         SendErrWrapper(data_020aff80);

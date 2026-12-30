@@ -1,4 +1,6 @@
 /* CRI middleware, 0x020450a4-0x02045f90 */
+#include "cri_state.h"
+
 typedef struct CriRing {
     void *vt;           /* 0x00 */
     int used;           /* 0x04 */
@@ -32,18 +34,14 @@ typedef struct CriBuf {
     void *cbarg;        /* 0x20 */
 } CriBuf;
 
-typedef struct CriLock {
-    int pad0;
-    int f4;
-    volatile int cnt;
-} CriLock;
-
-extern CriBuf gBufs[6];        /* 0x02217008 */
-extern int gBufCount;          /* 0x02217004 */
 extern char gPool3[0x240];     /* 0x022170f0 */
 extern int gPool3Count;        /* 0x022170ec */
-extern CriLock gLock;          /* 0x022170e0 */
-extern char data_020ad4a0[], data_0209e378[];
+typedef struct CriUuid {
+    unsigned int d1;
+    unsigned short d2, d3;
+    unsigned char d4[8];
+} CriUuid;
+const CriUuid data_0209e378 = {0xdd9eee41, 0x1679, 0x11d2, {0x93, 0x6c, 0x00, 0x60, 0x08, 0x94, 0x48, 0xbc}};
 extern char data_020ad284[], data_020ad290[], data_020ad2ac[], data_020ad2b8[];
 extern char data_020ad2d8[], data_020ad2e4[], data_020ad300[], data_020ad30c[], data_020ad32c[], data_020ad338[];
 extern char data_020ad350[], data_020ad35c[], data_020ad378[], data_020ad384[];
@@ -61,6 +59,19 @@ extern char data_020ad6d4[], data_020ad6e0[], data_020ad6fc[], data_020ad708[];
 extern char data_020ad728[], data_020ad734[], data_020ad750[], data_020ad75c[];
 extern char data_020ad77c[], data_020ad788[], data_020ad7a4[], data_020ad7b0[];
 
+typedef struct CriBufVt {
+    void *unk00[3];
+    void (*unk0c)(CriBuf *);
+    void *(*unk10)(CriBuf *);
+    void (*unk14)(CriBuf *);
+    void (*unk18)(CriBuf *, int, int, CriSpan *);
+    void (*unk1c)(CriBuf *, int, CriSpan *);
+    void (*unk20)(CriBuf *, int, CriSpan *);
+    int (*unk24)(CriBuf *, int);
+    int (*unk28)(CriBuf *, int, int, int *);
+    void (*unk2c)(CriBuf *, void (*)(void *, int), void *);
+} CriBufVt;
+extern CriBufVt data_020ad4a0;
 extern void CriRingSendJoinedText(const char *, const char *);
 extern void *CopyBytes(void *, void *, int);
 extern void *memset(void *, int, int);
@@ -97,8 +108,75 @@ extern void CriBufPutBackSpanNoLock(CriBuf *, int, CriSpan *);
 extern int CriBufCanGetNoLock(CriBuf *, int, int, int *);
 extern void func_02045f90(void);
 
+char data_020ad284[] = "E2004090213";
+char data_020ad290[] = " : NULL pointer is passed.";
+char data_020ad2ac[] = "E2004090214";
+char data_020ad2b8[] = " : Specified handle is invalid.";
+char data_020ad2d8[] = "E2004090215";
+char data_020ad2e4[] = " : NULL pointer is passed.";
+char data_020ad300[] = "E2004090216";
+char data_020ad30c[] = " : Specified handle is invalid.";
+char data_020ad32c[] = "E2004090220";
+char data_020ad338[] = " : Illegal buffer size.";
+char data_020ad350[] = "E2004090217";
+char data_020ad35c[] = " : NULL pointer is passed.";
+char data_020ad378[] = "E2004090218";
+char data_020ad384[] = " : Specified handle is invalid.";
+char data_020ad3a4[] = "E2004090221";
+char data_020ad3b0[] = " : NULL pointer is passed.";
+char data_020ad3cc[] = "E2004090222";
+char data_020ad3d8[] = " : Specified handle is invalid.";
+char data_020ad3f8[] = "E2004090223";
+char data_020ad404[] = " : NULL pointer is passed.";
+char data_020ad420[] = "E2004090224";
+char data_020ad42c[] = " : Specified handle is invalid.";
+char data_020ad44c[] = "E2004090225";
+char data_020ad458[] = " : NULL pointer is passed.";
+char data_020ad474[] = "E2004090226";
+char data_020ad480[] = " : Specified handle is invalid.";
+char data_020ad4d0[] = "SJMEM Error";
+char data_020ad4dc[] = "E2004090231";
+char data_020ad4e8[] = " : NULL pointer is passed.";
+char data_020ad504[] = "E2004090232";
+char data_020ad510[] = " : Specified handle is invalid.";
+char data_020ad530[] = "E2004090233";
+char data_020ad53c[] = " : NULL pointer is passed.";
+char data_020ad558[] = "E2004090234";
+char data_020ad564[] = " : Specified handle is invalid.";
+char data_020ad584[] = "E2004090235";
+char data_020ad590[] = " : NULL pointer is passed.";
+char data_020ad5ac[] = "E2004090236";
+char data_020ad5b8[] = " : Specified handle is invalid.";
+char data_020ad5d8[] = "E2004090237";
+char data_020ad5e4[] = " : NULL pointer is passed.";
+char data_020ad600[] = "E2004090238";
+char data_020ad60c[] = " : Specified handle is invalid.";
+char data_020ad62c[] = "E2004090239";
+char data_020ad638[] = " : NULL pointer is passed.";
+char data_020ad654[] = "E2004090240";
+char data_020ad660[] = " : Specified handle is invalid.";
+char data_020ad680[] = "E2004090241";
+char data_020ad68c[] = " : NULL pointer is passed.";
+char data_020ad6a8[] = "E2004090242";
+char data_020ad6b4[] = " : Specified handle is invalid.";
+char data_020ad6d4[] = "E2004090243";
+char data_020ad6e0[] = " : NULL pointer is passed.";
+char data_020ad6fc[] = "E2004090244";
+char data_020ad708[] = " : Specified handle is invalid.";
+char data_020ad728[] = "E2004090245";
+char data_020ad734[] = " : NULL pointer is passed.";
+char data_020ad750[] = "E2004090246";
+char data_020ad75c[] = " : Specified handle is invalid.";
+char data_020ad77c[] = "E2004090247";
+char data_020ad788[] = " : NULL pointer is passed.";
+char data_020ad7a4[] = "E2004090248";
+char data_020ad7b0[] = " : Specified handle is invalid.";
+
 /* mode 1 adds s->len to c (what CriRingCanGet mode 1 offers, after mirroring the span into the extra area), mode 0
    to d10 (mode 0); any other mode clears s. */
+extern CriBuf gBufs[6];
+extern int gBufCount;
+extern CriLock gLock;
 void CriRingCommitSpan(CriRing *r, int mode, CriSpan *s) {
     if (r == 0) {
         CriRingSendJoinedText(data_020ad284, data_020ad290);
@@ -383,10 +461,10 @@ CriBuf *CriBufAllocNoLock(char *buf, int size) {
     }
     b = &gBufs[i];
     b->used = 1;
-    b->vt = data_020ad4a0;
+    b->vt = &data_020ad4a0;
     b->buf = buf;
     b->size = size;
-    b->p8 = data_0209e378;
+    b->p8 = (void *) &data_0209e378;
     b->cb = (void (*)(void *, int)) CriBufDefaultCallback;
     b->cbarg = b;
     CriBufResetNoLock(b);
@@ -679,3 +757,11 @@ void func_02045f78(void) {
     func_02045f90();
     func_02045f6c();
 }
+
+CriBufVt data_020ad4a0 = {
+    {0},           CriBufDealloc,      func_02045904, CriBufReset,       CriBufGetSpan, CriBufPutBackSpan,
+    func_02045c2c, CriBufGetSideBytes, CriBufCanGet,  CriBufSetCallback,
+};
+
+CriBuf gBufs[6];
+int gBufCount;

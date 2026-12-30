@@ -99,3 +99,28 @@ void func_0204d944(MpSyn *o) {
 void func_0204d95c(void) {
     func_0204ad00();
 }
+
+extern void func_0204c40c(short *, short *, short *);
+extern void func_0204c544(short *, short *, short *);
+extern void func_0204c67c(short *, short *, short *);
+extern void func_0204c7b4(short *, short *, short *);
+extern void func_0204c8ec(short *, short *, short *);
+extern void func_0204ca24(short *, short *, short *);
+extern void func_0204cb5c(short *, short *, short *);
+extern void func_0204cc94(short *, short *, short *);
+extern void func_0204cdcc(short *, short *, short *);
+extern void func_0204cf04(short *, short *, short *);
+extern void func_0204d03c(short *, short *, short *);
+extern void func_0204d174(short *, short *, short *);
+extern void func_0204d2ac(short *, short *, short *);
+extern void func_0204d3e4(short *, short *, short *);
+extern void func_0204d51c(short *, short *, short *);
+extern void func_0204d654(short *, short *, short *);
+
+void (*data_020af5a0[16])(short *, short *, short *) = {
+    func_0204c40c, func_0204c544, func_0204c67c, func_0204c7b4, func_0204c8ec, func_0204ca24,
+    func_0204cb5c, func_0204cc94, func_0204cdcc, func_0204cf04, func_0204d03c, func_0204d174,
+    func_0204d2ac, func_0204d3e4, func_0204d51c, func_0204d654,
+};
+
+MpTab data_02218f20;

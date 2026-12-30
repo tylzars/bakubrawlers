@@ -415,7 +415,7 @@ typedef struct B6 {
     char c[6];
 } B6;
 
-extern const B6 data_020a52a0;
+extern B6 data_020a52a0;
 extern const B5 data_020a52a8, data_020a52b0, data_020a52c0, data_020a52c8;
 extern const B4 data_020a52b8, data_020a52bc, data_020a52d0, data_020a52d4;
 extern void func_0201cf1c(DecForm *, double, DecDigits *);
@@ -603,3 +603,5 @@ void RoundDecimalDigits(DecDigits *d, int n) {
     }
     d->len = n;
 }
+
+B6 data_020a52a0 = {"0x0p0"};

@@ -28,4 +28,10 @@ typedef struct {
 extern void MIi_CpuClear32(u32 data, void *dest, u32 size);
 extern void *OS_AllocFromHeap(int arena, int heap, u32 size);
 extern void OS_FreeToHeap(int arena, int heap, void *ptr);
+typedef struct {
+    u32 lockedMask;          // 0x00
+    u32 usedBits;            // 0x04
+    u32 reservedMask;        // 0x08
+} SndRes;
+
 #endif

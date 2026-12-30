@@ -1,4 +1,5 @@
 /* CRI stream player slots, 0x020407bc-0x02041744 */
+#include "cri_state.h"
 typedef struct CriPair {
     void *p;
     int n;
@@ -104,6 +105,11 @@ extern void func_020413f8(CriStm *);
 extern void func_02041528(CriStm *);
 extern void CriStmReset(CriStm *);
 extern char data_020acaf4[], data_020acb14[], data_020acb38[], data_020acb5c[];
+
+char data_020acaf4[] = "E03010901 ADXB_DecodeHeader: ";
+char data_020acb14[] = "Can not decode this file format.";
+char data_020acb38[] = "E07021901 adxsjd_decexec_start: ";
+char data_020acb5c[] = "8 or 4bit WAV file can't playback continuously.";
 
 void CriStmReset(CriStm *s) {
     s->ia0 = 0;
@@ -608,3 +614,7 @@ int func_02041724(CriStm *s) {
 int func_02041734(CriStm *s) {
     return func_0203e6d4(s->obj);
 }
+
+CriStmSys gCriStmSys;
+
+CriHook gCriHook;

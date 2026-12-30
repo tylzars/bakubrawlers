@@ -23,6 +23,8 @@ extern OSThreadQueue data_027e0060q;
 
 #define IRQ_CHECK (*(vu32 *) (HW_DTCM + 0x3ff8))
 
+u16 data_020a4f28[8] = {8, 9, 0xa, 0xb, 3, 4, 5, 6};
+
 // MI_Send48B: copies 12 words from src, three at a time, to the same
 // destination address dst (nothing advances dst).
 // Not compiled: `ldmia r0!, {r2, r3, ip}` (base written back, data outside r0-r3). In this build's compiled code an
@@ -193,3 +195,5 @@ void OSi_EnterTimerCallback(int n, void (*fn)(void *), void *arg) {
     OS_EnableIrqMask(1 << (n + 3));
     data_020bdc90[n].keep = 1;
 }
+
+IrqSlot data_020bdc60[8];

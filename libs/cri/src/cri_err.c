@@ -1,4 +1,5 @@
 /* CRI middleware, 0x02045f90-0x02046924 */
+#include "cri_state.h"
 typedef struct CriSpan {
     char *ptr;
     int len;
@@ -81,6 +82,23 @@ void CriDevSendText(char *a);
 void CriLockEnter(void *);
 void CriLockLeave(void *);
 void func_020465fc(void);
+
+char data_020ad7d0[] = "2103102:SVM:svm_unlock:lock type miss match.(type org=%d, type now=%d)";
+char data_020ad818[] = "1071205:SVM_SetCbSvrId:illegal svtype";
+char data_020ad840[] = "Unknown";
+char data_020ad848[] = "1051001:SVM_SetCbSvr:too many server function";
+char data_020ad878[] = "1051002:SVM_DelCbSvr:illegal id";
+char data_020ad898[] = "1071206:SVM_SetCbSvrId:illegal svtype";
+char data_020ad8c0[] = "1071201:SVM_SetCbSvrId:illegal id";
+char data_020ad8e4[] = "1071202:SVM_SetCbSvrId:illegal svtype";
+char data_020ad90c[] = "2100801:SVM_SetCbSvrId:over write callback function.";
+char data_020ad944[] = "Unknown";
+char data_020ad94c[] = "cvFsAddDev #1:illegal device name";
+char data_020ad970[] = "cvFsAddDev #2:illegal I/F func name";
+char data_020ad994[] = "cvFsAddDev #3:can not add device";
+int gPool3Count;
+char data_02217628[0x80];
+char data_022176b0[4];
 
 void func_02045f90(void) {
     if (gPool3Count == 0) {
@@ -453,3 +471,10 @@ void CriStrToUpper(char *s) {
         i++;
     } while (i < n);
 }
+
+int data_0221733c[2], data_02217344[2];
+CriErrTab data_02217398[8];
+int data_022175d8[8], data_022175f8[8];
+int gPool3[0x90];
+
+CriLock gLock;

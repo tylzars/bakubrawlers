@@ -203,13 +203,13 @@ extern vu32 data_020bfd50;   // micWork.busy as a pool symbol
 // and `register` locals give r1 and r0. Only with three arguments live across the loop did ip appear (value in ip,
 // address in r3); with four, the address took ip and the value lr, which then has to be saved.
 // clang-format off
-asm void MicWaitNotBusy(void)
-{
+asm void MicWaitNotBusy(void) {
     ldr ip, =data_020bfd50
 loop:
     ldr r0, [ip, #0]
     cmp r0, #1
     beq loop
     bx lr
-}
-// clang-format on
+}// clang-format on
+
+MICWork micWork;

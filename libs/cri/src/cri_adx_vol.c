@@ -12,6 +12,27 @@ typedef struct CriMemBlk {
     void *adx;                        /* 0x04 */
     int src;                          /* 0x08 */
 } CriMemBlk;
+typedef struct CriMemSrc CriMemSrc;
+typedef struct CriMemBlkVt {
+    int (*unk00)(CriMemBlk *, CriMemSrc *, int, int);
+    void (*unk04)(CriMemBlk *);
+    void (*unk08)(CriMemBlk *, int);
+    void (*unk0c)(CriMemBlk *, int, int, int);
+    void (*unk10)(CriMemBlk *, int, int);
+    void (*unk14)(CriMemBlk *, int, int);
+    void (*unk18)(CriMemBlk *, int, int);
+    void (*unk1c)(CriMemBlk *);
+    void (*unk20)(CriMemBlk *, int);
+    int (*unk24)(CriMemBlk *);
+    int (*unk28)(CriMemBlk *);
+    void (*unk2c)(CriMemBlk *, int);
+    int (*unk30)(CriMemBlk *);
+    void (*unk34)(CriMemBlk *, int, int);
+    int (*unk38)(CriMemBlk *, int);
+    void (*unk3c)(CriMemBlk *, int);
+    void *(*unk40)(CriMemBlk *);
+} CriMemBlkVt;
+extern const CriMemBlkVt data_0209e4ac;
 
 typedef struct CriX {
     void *pool;                       /* 0x00, the owning Pool: its slot[4] are read in func_020511fc */
@@ -22,7 +43,13 @@ typedef struct CriX {
     int t54, t58, t5c;
 } CriX;
 
-extern int data_0209e4ac, data_020b0120, data_020b0154, data_020b0188, data_020b01b8, data_020b01f0;
+extern char data_020b0120[], data_020b0154[], data_020b0188[], data_020b01b8[], data_020b01f0[];
+
+char data_020b0120[] = "E2003091209 ACSVHL_Create : Work pointor is NULL.";
+char data_020b0154[] = "E2003091210 ACSVHL_Create : Work size is too small.";
+char data_020b0188[] = "E2003091600 ACSVHL_Init : Already initialized.";
+char data_020b01b8[] = "E2003091601 ACSVHL_Init : Failed to initialize ACSFDR.";
+char data_020b01f0[] = "RIFF";
 extern void func_0204359c(void *, int, int), AdxStartBuf(void *, int, int), AdxStartHdrEntry(void *, int, int);
 extern void AdxStop(void *), func_02043478(void *, int);
 extern int func_020434ac(void *);
@@ -115,18 +142,18 @@ void *func_020510a4(CriMemBlk *o) {
 }
 
 void func_020510ac(CriMemBlk *o) {
-    o->vt = &data_0209e4ac;
+    o->vt = (void *) &data_0209e4ac;
     o->adx = 0;
     o->src = 0;
 }
 
 CriX *CriXCreate(CriX *o, unsigned size) {
     if (o == 0) {
-        SendErrWrapper(&data_020b0120);
+        SendErrWrapper(data_020b0120);
         return 0;
     }
     if (size < 0x60) {
-        SendErrWrapper(&data_020b0154);
+        SendErrWrapper(data_020b0154);
         return 0;
     }
     CriXReset(o);
@@ -142,12 +169,12 @@ void func_02051110(CriX *o) {
 
 int func_02051124(CriX *o) {
     if (o->h != 0) {
-        SendErrWrapper(&data_020b0188);
+        SendErrWrapper(data_020b0188);
         return 0;
     }
     o->h = CriFaderCreate(o->sub, 0x44);
     if (o->h == 0) {
-        SendErrWrapper(&data_020b01b8);
+        SendErrWrapper(data_020b01b8);
         return 0;
     }
     CriFaderStart(o->h, 0, 0, 0, 0);
@@ -264,7 +291,7 @@ int FindFourBytes(char *s, int n, short *out) {
     int i = 0;
     if (lim > 0) {
         do {
-            if (memcmp(s + i, &data_020b01f0, 4) == 0) {
+            if (memcmp(s + i, data_020b01f0, 4) == 0) {
                 if (i >= 0x7fffffff) {
                     i = 0x7fffffff;
                 }
@@ -295,3 +322,31 @@ int func_02051514(void) {
 void func_0205151c(void) {}
 void func_02051520(void) {}
 void func_02051524(void) {}
+
+extern int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, int a, int b);
+extern void CriMemBlkDeallocAdx(CriMemBlk *m);
+extern void CriMemBlkRequestStartFile(CriMemBlk *m, int a);
+extern void CriMemBlkRequestStartFileRange(CriMemBlk *m, int a, int b, int c);
+const CriMemBlkVt data_0209e4ac = {
+    CriMemBlkAllocAdx,
+    CriMemBlkDeallocAdx,
+    CriMemBlkRequestStartFile,
+    CriMemBlkRequestStartFileRange,
+    func_02050f68,
+    func_02050f78,
+    func_02050f88,
+    func_02050f98,
+    func_02050fa8,
+    func_02050fb8,
+    func_02050fc8,
+    func_0205102c,
+    func_0205104c,
+    func_0205105c,
+    func_02051078,
+    func_02051094,
+    func_020510a4,
+};
+
+#pragma explicit_zero_data on
+int *data_020b01f8 = 0;
+#pragma explicit_zero_data reset

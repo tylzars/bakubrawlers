@@ -249,7 +249,7 @@ extern char *WriteIntDigits(int, char *, FmtSpec);
 extern char *WriteLongLongDigits(long long, char *, FmtSpec);
 extern char *func_0201368c(double, char *, FmtSpec);
 extern char *WriteHexFloatDigits(double, char *, FmtSpec);
-extern const char data_020a52d8[], data_020a52dc[];
+extern char data_020a52d8[], data_020a52dc[];
 
 size_t_ func_02013df0(int (*cb)(void *, const char *, size_t_), void *arg, const char *fmt, char *ap) {
     int count, v, len, n;
@@ -505,3 +505,10 @@ size_t_ func_02013df0(int (*cb)(void *, const char *, size_t_), void *arg, const
     }
     return total;
 }
+
+#pragma explicit_zero_data on
+char data_020a52d8[] = "";
+#pragma explicit_zero_data reset
+#pragma explicit_zero_data on
+char data_020a52dc[] = "";
+#pragma explicit_zero_data reset

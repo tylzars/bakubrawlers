@@ -46,6 +46,8 @@ typedef struct SndSound {
 struct SndHandle {
     struct SndSound *volatile sound;
 };
+SndSound data_02213a24[16];
+
 static inline int HandleIsValid(SndHandle *h) {
     return h->sound != 0;
 }
@@ -383,3 +385,10 @@ void InsertSoundIntoUsedList(SndSound *s) {   // insert into the global active l
     }
     NNS_FndInsertListObject(&data_02213a18, o, s);
 }
+
+SndPlayer data_02213e64[32];
+
+SndRes data_02213a00;
+
+NNSFndList data_02213a0c;
+NNSFndList data_02213a18;

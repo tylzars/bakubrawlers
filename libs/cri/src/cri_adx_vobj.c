@@ -126,6 +126,24 @@ typedef struct Par {
     int a, b, c;
 } Par;
 
+char data_020afc1c[] = "E2003052806 ACSSND_Init : Already initialized.";
+char data_020afc4c[] = "E2003091204 ACSSND_Init : Failed to create ACSSBADX.";
+char data_020afc84[] = "E2003052808 ACSSND_Init : Failed to create ADXT handle.";
+char data_020afcbc[] = "E2003091203 ACSSND_Init : Failed to create fader handle.";
+char data_020afcf8[] = "E2003052809 ACSSND_Init : Specified work area size is too small.";
+char data_020afd3c[] = "E2003052810 ACSSND_StartFname : Not initialized.";
+char data_020afd70[] = "E2003052901 ACSSND_Stop : Not initialized.";
+char data_020afd9c[] = "E2003052902 ACSSND_Pause : Not initialized.";
+char data_020afdc8[] = "E2003062001 ACSSND_GetStatPause : Not initialized.";
+char data_020afdfc[] = "E2003060200 ACSSND_GetStat : Not initialized.";
+char data_020afe2c[] = "E2003052903 ACSSND_SetOutVol : Not initialized.";
+char data_020afe5c[] = "E2003052911 ACSSND_AttachAhx : Not initialized.";
+char data_020afe8c[] = "E2003052912 ACSSND_AttachAhx : Can't use AHX.";
+char data_020afebc[] = "E2003052913 ACSSND_DetachAhx : Not initialized.";
+char data_020afeec[] = "E2003052914 ACSSND_DetachAhx : Can't use AHX.";
+char data_020aff1c[] = "E2003052906 ACSSND_GetAdxt : Not initialized.";
+char data_020aff4c[] = "E2003052907 ACSSND_GetNumAdxt : Not initialized.";
+
 /* The same 0xe0 object is declared CriFadeGrp in cri_fade_grp.c (w58 / w5c = i58 / i5c). */
 int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
     unsigned long i;

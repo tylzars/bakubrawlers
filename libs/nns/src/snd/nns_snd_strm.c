@@ -41,6 +41,11 @@ void RunSndStrmCallback(SndStrm *s, int phase);
 void SndStrmPmPreCallback(SndStrm *s);
 void SndStrmPmPostCallback(SndStrm *s);
 
+u32 data_022142e4;
+NNSFndList data_022142e8;
+void *data_022142f4[16];
+SndStrmChan data_02214334[16];
+
 void InitSndStrm(SndStrm *s) { // stream init; also run by cri_file.c's func_02049b20 on each free pool slot it finds
     if (data_022142e4 == 0) {
         NNS_FndInitList(&data_022142e8, 0);

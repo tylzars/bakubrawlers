@@ -1,6 +1,6 @@
 extern int data_020afa58;
 extern int data_020afa5c;
-extern int data_0209e4a8;
+const char *const data_0209e4a8 = "\nADXCS/NITRO Ver.1.24 Build:Apr 28 2008 14:12:48\n";
 extern int func_02047680(void);
 extern void CriFuncTableRun0(void), CriFuncTableRun1(void), CriFuncTableRun2(void), CriFuncTableRun3(void),
     CriFuncTableRun4(void), CriFuncTableRun5(void), CriFuncTableRun6(void), CriFuncTableRun7(void);
@@ -65,6 +65,8 @@ void func_0204ec88(int a);
 int func_0204ec94(int a, int b);
 int func_0204ecc0(int a, int b);
 int func_0204eccc(int a);
+
+int data_020afa58 = -1;
 
 void func_0204e844(int v) {
     data_020afa58 = v;
@@ -131,7 +133,7 @@ int func_0204e934(int x) {
 }
 
 int GlobalPoolAddRef(void) {
-    return PoolAddRef(data_020afa5c, data_0209e4a8);
+    return PoolAddRef(data_020afa5c, (int) data_0209e4a8);
 }   /* PoolAddRef reads no 2nd argument */
 int GlobalPoolReleaseRef(void) {
     return PoolReleaseRef(data_020afa5c);

@@ -308,3 +308,5 @@ void TP_WaitNotBusy(u32 mask) {
     while ((*(vu16 *) &tpWork.busy & mask) != 0) {
     }
 }
+
+TPWork tpWork;

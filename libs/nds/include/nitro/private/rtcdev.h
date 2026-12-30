@@ -1,14 +1,15 @@
 #pragma once
-typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
-typedef signed char s8; typedef signed short s16; typedef signed int s32;
-typedef volatile u16 vu16; typedef volatile u32 vu32;
-typedef int BOOL;
-#define NULL ((void *)0)
+#include "types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int func_02011ae8(void);
-u32 OS_DisableInterrupts(void);          // 0x0200710c
-void OS_RestoreInterrupts(u32 mode);     // 0x02007120
-void OS_SleepThread(void *queue);        // 0x02005610
-void OS_SpinWait(u32 count);             // 0x0200717c
+u32 OS_DisableInterrupts(void);
+void OS_RestoreInterrupts(u32 mode);
+void OS_SleepThread(void *queue);
+void OS_SpinWait(u32 count);
 void PXI_Init(void);                // PXI init
 BOOL PXI_IsCallbackReady(u32 tag, BOOL port);  // PXI start-up handshake
 void PXI_SetFifoRecvCallback(u32 tag, void *cb);   // PXI set callback
@@ -27,3 +28,7 @@ int MI_DmaCopy16(int a, u32 b, void *c, u32 d); // DMA
 u32 OS_SetIrqMask(u32 mask);             // OS_SetIrqMask-like
 void OS_Terminate(void);                // OS_Terminate
 void MIi_CpuCopyFast(const void *src, void *dst, u32 size);
+
+#ifdef __cplusplus
+}
+#endif

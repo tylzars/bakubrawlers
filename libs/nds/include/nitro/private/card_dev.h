@@ -1,5 +1,10 @@
 #pragma once
 #include <nitro/private/os_types.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* Local definitions for the CARD and WM units (not part of the public headers). */
 
 /* Command/argument block shared with the ARM7 (data_020bfe00, 0x60 bytes) */
@@ -134,3 +139,7 @@ void *func_0200682c(void);
 void MI_DmaFill32(u32 dma, void *dst, u32 v, u32 n);
 u32 func_0200d2b4(void);
 void func_020101a8(void);
+
+#ifdef __cplusplus
+}
+#endif

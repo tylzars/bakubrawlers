@@ -1,21 +1,18 @@
-#ifndef SDK_TP_H
-#define SDK_TP_H
-typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
-typedef signed char s8; typedef short s16; typedef int s32; typedef long long s64; typedef unsigned long long u64;
-typedef int BOOL;
-typedef volatile u8 vu8; typedef volatile u16 vu16; typedef volatile u32 vu32; typedef volatile u64 vu64;
-#define NULL ((void*)0)
-#define TRUE 1
-#define FALSE 0
+#pragma once
+#include "types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 // OS / PXI (earlier ranges)
-u32  OS_DisableInterrupts(void);                 // 0x0200710c
-u32  OS_RestoreInterrupts(u32 state);            // 0x02007120
-void OS_Terminate(void);                         // 0x02007520 (called as panic path)
-void PXI_Init(void);                             // 0x02009050
-void PXI_SetFifoRecvCallback(u32 tag, void (*cb)(u32 tag, u32 data, int err)); // 0x0200915c
-BOOL PXI_IsCallbackReady(u32 tag, u32 proc);     // 0x020091a8
-int  PXI_SendWordByFifo(u32 tag, u32 data, int err); // 0x020091cc
+u32  OS_DisableInterrupts(void);
+u32  OS_RestoreInterrupts(u32 state);
+void OS_Terminate(void); // called as panic path
+void PXI_Init(void);
+void PXI_SetFifoRecvCallback(u32 tag, void (*cb)(u32 tag, u32 data, int err));
+BOOL PXI_IsCallbackReady(u32 tag, u32 proc);
+int  PXI_SendWordByFifo(u32 tag, u32 data, int err);
 
 // Touch panel
 typedef struct { u16 x, y, touch, validity; } TPData;
@@ -43,7 +40,6 @@ extern TPWork tpWork;     // tpWork
 #define REG_DIV_DENOM (*(vu32*)0x04000298)
 #define REG_DIV_DENOM_H (*(vu32*)0x0400029c)
 #define REG_DIV_RESULT (*(vu32*)0x040002a0)
-
 
 // ---- MIC
 typedef void (*MICCallback)(u32 type, void *arg);
@@ -88,10 +84,13 @@ typedef struct {
 extern PMWork pmWork;    // pmWork
 extern void (*pmWaitFunc)(void); // pmWaitFunc
 
-u32 OS_GetCpsrIrqBits(void);  // 0x02007164 (returns CPSR I-bit mask)
-u32 OS_GetProcMode(void);     // 0x02007170
-void OS_SpinWait(u32 cycles); // 0x0200717c
-void PXIi_HandlerRecvFifoNotEmpty(void); // 0x02009254
-void WaitByLoop(u32 n);   // 0x020004fe, BIOS call
-#endif
+u32 OS_GetCpsrIrqBits(void); // returns CPSR I-bit mask
+u32 OS_GetProcMode(void);
+void OS_SpinWait(u32 cycles);
+void PXIi_HandlerRecvFifoNotEmpty(void);
+void WaitByLoop(u32 n);   // BIOS call
 typedef struct { s16 x0, y0, xDotSize, yDotSize; } TPCalibrateParam;
+
+#ifdef __cplusplus
+}
+#endif

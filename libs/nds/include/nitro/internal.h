@@ -3,6 +3,9 @@
 #include "types.h"
 #include <nitro/gx.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #define REG_VRAMCNT(n) ((vu8 *) (0x04000240 + (n)))
 #define reg_GX_VRAMCNT_A (*(vu8 *) 0x04000240)
@@ -58,3 +61,7 @@ void MI_DmaCopy32(u32 dmaNo, const void *src, void *dest, u32 size); // MI_DmaCo
 void MI_DmaCopy32Async(u32 dmaNo, const void *src, void *dest, u32 size, void *callback, void *arg); // MI_DmaCopy32Async
 void func_02007804(u32 dmaNo); // MI_WaitDma
 void GX_SetBankForBGExtPltt(int); void GX_SetBankForOBJExtPltt(int); void GX_SetBankForSubBGExtPltt(int); void GX_SetBankForSubOBJExtPltt(int); void GX_SetBankForTex(int); void GX_SetBankForTexPltt(int);
+
+#ifdef __cplusplus
+}
+#endif

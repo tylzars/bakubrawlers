@@ -1,7 +1,10 @@
-#ifndef FS_DEV_H
-#define FS_DEV_H
+#pragma once
 #include "types.h"
 #include <nitro/fs.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef struct { void *head; void *tail; } OSThrQ;
 typedef struct FSFile FSFile;
@@ -59,4 +62,7 @@ void OS_SleepThread(void *q);
 void OS_WakeupThread(void *q);
 void MI_CpuCopy8(const void *src, void *dst, u32 n);
 void MI_CpuFill8(void *dst, u8 v, u32 n);
+
+#ifdef __cplusplus
+}
 #endif

@@ -1,5 +1,10 @@
 #pragma once
 #include <nitro/private/rtcdev.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int func_02011b28(void);
 void WaitByLoop(u32 n);
 
@@ -52,3 +57,7 @@ void CtrdgTaskThread(u32 *w);
 void func_02011ab0(void);
 
 #define EXMEMCNT (*(vu16 *) 0x04000204)
+
+#ifdef __cplusplus
+}
+#endif

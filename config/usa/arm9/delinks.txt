@@ -160,9 +160,6 @@ libs/cri/src/cri_snd_play.c:
     .text       start:0x0204ad88 end:0x0204b314
     .bss        start:0x02218d20 end:0x02218f20
 
-libs/msl/src/msl_dec2num.c:
-    .text       start:0x0201cfc4 end:0x0201d5e8
-
 libs/nns/src/gfd/gfd_vram_state.c:
     complete
     .text       start:0x020360c4 end:0x02036538
@@ -175,19 +172,18 @@ libs/cri/src/cri_adx_hooks.c:
 libs/msl/src/msl_string.c:
     .text       start:0x020122b0 end:0x020125b4
 
+libs/msl/src/float_constants.c:
+    .data       start:0x020a5074 end:0x020a5084
+
+libs/msl/src/locale.c:
+    .data       start:0x020a5084 end:0x020a51e0
+
+libs/msl/src/char_tables.c:
+    .data       start:0x020a51e0 end:0x020a52a0
+
 libs/msl/src/msl_printf.c:
-    complete
-    .text       start:0x020125b4 end:0x0201368c
-    .data       start:0x020a52a0 end:0x020a52a8
-
-libs/msl/src/msl_printf_fmt.c:
-    complete
-    .text       start:0x0201368c end:0x02014614
-    .data       start:0x020a52d8 end:0x020a52e0
-
-libs/msl/src/msl_printf_glue.c:
-    complete
-    .text       start:0x02014614 end:0x02014704
+    .text       start:0x020125b4 end:0x02014704
+    .data       start:0x020a52a0 end:0x020a52e0
 
 libs/msl/src/msl_scan_spec.c:
     complete
@@ -280,24 +276,9 @@ libs/msl/src/msl_math_wrappers.c:
     complete
     .text       start:0x0201c19c end:0x0201c1cc
 
-libs/msl/src/msl_dec_a.c:
-    complete
-    .text       start:0x0201c1cc end:0x0201c5b4
-
-libs/msl/src/msl_dec_b.c:
-    .text       start:0x0201c5b4 end:0x0201ca18
-
-libs/msl/src/msl_dec_c.c:
-    complete
-    .text       start:0x0201ca18 end:0x0201caf8
-
-libs/msl/src/msl_dec_e.c:
-    complete
-    .text       start:0x0201caf8 end:0x0201cd9c
-
-libs/msl/src/msl_dec_d.c:
-    complete
-    .text       start:0x0201cd9c end:0x0201cfc4
+libs/msl/src/msl_dec.c:
+    .text       start:0x0201c1cc end:0x0201d5e8
+    .data       start:0x020a52e0 end:0x020a53f8
 
 libs/msl/src/msl_popcount64.c:
     complete

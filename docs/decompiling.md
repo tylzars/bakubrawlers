@@ -120,7 +120,7 @@ Diff the traces of two variants to find the first stage where they part. Facts r
 - Switch layout: cases are sorted and merged left to right into jump-table clusters while count/range >= 0.4,
   computed in x87 floating point; the tree's root is item (lo+hi)/2. The comparison is sensitive to the host's x87
   precision when a density is exactly 0.4, which is why the build needs wibo with Windows' 53-bit precision
-  (tools/build_wibo.sh); msl_printf_fmt and GX_SetBankForSubBG only match with it.
+  (tools/build_wibo.sh); func_02013df0 (msl_printf.c) and GX_SetBankForSubBG only match with it.
 - The register a popped node takes: the lowest free of r0-r3; else a callee-saved register already handed out; else
   r12, then r14; else a new callee-saved register (traced on BattleSlot's constructor in four states).
 - A value assigned inside a loop is loop-variant to the IR, so `s16 sdelta; ... sdelta = delta; shift = sdelta *

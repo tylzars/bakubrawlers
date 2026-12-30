@@ -93,7 +93,7 @@ PATH_DROP_FLAGS = {
 PATH_CPP_DIALECT = {}
 PATH_ADD_FLAGS = {
     # "src/": ["-thumb"],
-    "libs/msl/": ["-str reuse"],  # one copy of "2" serves two calls in msl_dec_b.c
+    "libs/msl/": ["-str reuse"],  # one copy of "2" serves two calls in msl_dec.c
 }
 # Sources compiled with a precompiled prefix header: path -> header. The build precompiles the header with the
 # source's own flags into build/<ver>/pch/<header stem>.mch and compiles the source with -prefix on it. Objects the

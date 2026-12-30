@@ -561,5 +561,3 @@ double ScanDouble(int maxw, int (*rd)(void *, int, int), void *ctx, int *nread, 
         }
     }
 }
-
-double data_020a507c = 1.0 / 0.0;

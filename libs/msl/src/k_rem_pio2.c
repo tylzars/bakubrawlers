@@ -9,8 +9,17 @@
  * ====================================================
  */
 
-extern const int data_02090698[];      /* init_jk */
-extern const double data_020906a8[];   /* PIo2 */
+/* initial value of jk for each precision */
+static const int init_jk[] = {
+    2, 3, 4, 6,
+};
+/* pi/2 in 24-bit chunks */
+static const double PIo2[] = {
+    1.57079625129699707031e+00, 7.54978941586159635335e-08,
+    5.39030252995776476554e-15, 3.28200341580791294123e-22,
+    1.27065575308067607349e-29, 1.22933308981111328932e-36,
+    2.73370053816464559624e-44, 2.16741683877804819444e-51,
+};
 extern double floor(double);
 extern double func_0201d700(double, int);
 static const double zero = 0.0;
@@ -23,7 +32,7 @@ int func_0201ab70(double *x, double *y, int e0, int nx, int prec, const int *ipi
     int jz, jx, jv, jp, jk, carry, n, iq[20], i, j, k, m, q0, ih;
     double z, fw, f[20], fq[20], q[20];
 
-    jk = data_02090698[prec];
+    jk = init_jk[prec];
     jp = jk;
     jx = nx - 1;
     jv = (e0 - 3) / 24;
@@ -133,7 +142,7 @@ recompute:
     }
 
     for (i = jz; i >= 0; i--) {
-        for (fw = 0.0, k = 0; k <= jp && k <= jz - i; k++) fw += data_020906a8[k] * q[i + k];
+        for (fw = 0.0, k = 0; k <= jp && k <= jz - i; k++) fw += PIo2[k] * q[i + k];
         fq[jz - i] = fw;
     }
 

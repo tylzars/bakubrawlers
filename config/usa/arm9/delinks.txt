@@ -331,6 +331,7 @@ libs/msl/src/e_pow.c:
 libs/msl/src/e_rem_pio2.c:
     complete
     .text       start:0x0201a188 end:0x0201a850
+    .rodata     start:0x02090510 end:0x02090698
 
 libs/msl/src/k_cos.c:
     complete
@@ -339,6 +340,7 @@ libs/msl/src/k_cos.c:
 libs/msl/src/k_rem_pio2.c:
     complete
     .text       start:0x0201ab70 end:0x0201b72c
+    .rodata     start:0x02090698 end:0x020906e8
 
 libs/msl/src/k_sin.c:
     complete

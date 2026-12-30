@@ -4963,10 +4963,10 @@ gCharTypeMap kind:data(any) addr:0x020903a8
 dp_h kind:data(any) addr:0x020904e0 local
 bp kind:data(any) addr:0x020904f0 local
 dp_l kind:data(any) addr:0x02090500 local
-data_02090510 kind:data(any) addr:0x02090510
-data_02090590 kind:data(any) addr:0x02090590
-data_02090698 kind:data(any) addr:0x02090698
-data_020906a8 kind:data(any) addr:0x020906a8
+npio2_hw kind:data(any) addr:0x02090510 local
+two_over_pi kind:data(any) addr:0x02090590 local
+init_jk kind:data(any) addr:0x02090698 local
+PIo2 kind:data(any) addr:0x020906a8 local
 gVolumeDecibelTable kind:data(any) addr:0x0208f89c
 gPitchTable kind:data(any) addr:0x0208f99c
 gDefaultBaseScale kind:data(any) addr:0x0209094c

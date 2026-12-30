@@ -5,10 +5,13 @@
 #include "Game/GameData.hpp"
 #include "Graphics/CellAnimation.hpp"
 #include "Battle/BattleTarget.hpp"
+#include "System/WirelessManager.hpp"
+#include "System/TouchManager.hpp"
+#include "System/InputManager.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include "Text/TextManager.hpp"
+#include "System/MicManager.hpp"
 #include "System/SoundManager.hpp"
-#include "System/WirelessManager.hpp"
 #include "Graphics/Camera.hpp"
 #include "Graphics/Effect.hpp"
 #include "UI/SelectWindow.hpp"
@@ -20,10 +23,7 @@
 #include "Game/Random.hpp"
 #include "Battle/BattleCpu.hpp"
 #include "Battle/GimmickTypes.hpp"
-#include "System/TouchManager.hpp"
 #include "Unknown/UnkFunctions.hpp"
-#include "Battle/BattleCpu.hpp"
-#include "System/InputManager.hpp"
 #include "Graphics/Display.hpp"
 #include <nitro/gx.h>
 #include <nitro/mi.h>
@@ -101,6 +101,11 @@ struct ShootMsg32 {
     u32 mUnk_04[7];
 };
 
+struct BattleShootRange { // at gCpuPushIntervalRanges
+    u32 mLow;
+    u32 mHigh;
+};
+extern const BattleShootRange gCpuPushIntervalRanges[3] = {{1, 5}, {2, 8}, {3, 10}};
 const u8 gPlayerEffectIds[4] = {0, 1, 2, 3};
 const s32 gNonCpuPushScales[3] = {0x1ccd, 0x1800, 0x14cd};
 const s32 gCpuPushScales[3] = {0x10, 0x14, 0x19};
@@ -224,8 +229,6 @@ public:
     u16 GetAngleFromOriginToCpuPos(); // state 10 stores it as mRotYAdjust
 };
 
-extern const u16 gFieldRotZAdjust[];
-extern const s8 gDotOffsets[12][2];
 void ApplySubPlanes(void *arg);
 
 BattleShoot::BattleShoot(Camera *unk1, u8 unk2) : SceneBase(0x3e8, 0) {
@@ -1085,7 +1088,6 @@ void BattleShoot::UpdateCameraOffset() {
 }
 
 extern "C" void MTX_ApplyRotZ43(MtxFx43 *mtx, s32 angle);
-extern const u8 gPlayerEffectIds[];
 
 BOOL BattleShoot::UpdateCameraRotKeys() {
     if (InputManager::Get().IsDown(0x200) | InputManager::Get().IsDown(0x100)) {
@@ -1134,12 +1136,6 @@ BOOL BattleShoot::UpdateCameraRotKeys() {
     return 0;
 }
 
-extern const s32 gCpuPushScales[3];
-struct BattleShootRange { // at gCpuPushIntervalRanges
-    u32 mLow;
-    u32 mHigh;
-};
-extern const BattleShootRange gCpuPushIntervalRanges[3] = {{1, 5}, {2, 8}, {3, 10}};
 extern MtxFx33 gIdentityMtx33;
 extern "C" void MTX_ApplyRotY33(MtxFx33 *m, u16 angle);
 extern "C" void MTX_MultVec33(VecFx32 *v, MtxFx33 *m, VecFx32 *out);
@@ -1212,27 +1208,6 @@ void BattleShoot::UpdateRotAdjustKeys() {
         mRotZAdjustPerFrame = 0xb6;
     }
 }
-
-class MicManager { // the microphone singleton of Game.cpp and BattlePlayerList.cpp (instance 0x020c189c)
-public:
-    /* 00 */ PAD(0x00, 0x20);
-    /* 20 */ u8 mActive;
-    /* 21 */ PAD(0x21, 0x24);
-    /* 24 */ u8 mEvents;
-    /* 25 */ PAD(0x25, 0x28);
-
-    MicManager() {
-        mActive = 0;
-    }
-    ~MicManager();
-
-    static MicManager &Get() {
-        static MicManager instance;
-        return instance;
-    }
-};
-
-extern const s32 gNonCpuPushScales[3];
 
 #define INT_TO_FX(n) ((fx32) ((n) > 0 ? 0.5f + (float) ((n) << 12) : (float) ((n) << 12) - 0.5f))
 

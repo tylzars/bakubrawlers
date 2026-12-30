@@ -1209,13 +1209,13 @@ sActFrameTaskFrameCounts_08 kind:data(any) addr:0x0227af48 local
 sActFrameTaskFrameCounts_21 kind:data(any) addr:0x0227af58 local
 _ZZ11LightSetupsvE7sLights kind:data(any) addr:0x0227af68 weak
 sPlayerTemplates kind:data(any) addr:0x0227b0a8 local
-gPlayerEffectIds kind:data(any) addr:0x0227bc9c
+gPlayerEffectIds kind:data(any) addr:0x0227bc9c local
 gShootCurves kind:data(any) addr:0x0227bca0
 gAxisZ kind:data(any) addr:0x0227bcac
-gNonCpuPushScales kind:data(any) addr:0x0227bcb8
-gCpuPushScales kind:data(any) addr:0x0227bcc4
-gFieldRotZAdjust kind:data(any) addr:0x0227bcd0
-gDotOffsets kind:data(any) addr:0x0227bce0
+gNonCpuPushScales kind:data(any) addr:0x0227bcb8 local
+gCpuPushScales kind:data(any) addr:0x0227bcc4 local
+gFieldRotZAdjust kind:data(any) addr:0x0227bcd0 local
+gDotOffsets kind:data(any) addr:0x0227bce0 local
 gCpuPushIntervalRanges kind:data(any) addr:0x0227bcf8
 sShootCells kind:data(any) addr:0x0227bd10 local
 sShootItems kind:data(any) addr:0x0227bd2c local
@@ -2439,13 +2439,13 @@ sResources kind:bss addr:0x0228b800 local
 @190 kind:bss addr:0x0228ba9c local
 @23 kind:bss addr:0x0228baa8 local
 @47 kind:bss addr:0x0228bab4 local
-@812 kind:bss addr:0x0228bac0 local
-@683 kind:bss addr:0x0228bacc local
-@1189 kind:bss addr:0x0228bad8 local
-@2165 kind:bss addr:0x0228bae4 local
-@703 kind:bss addr:0x0228baf0 local
-@1151 kind:bss addr:0x0228bafc local
-@734 kind:bss addr:0x0228bb08 local
+@878 kind:bss addr:0x0228bac0 local
+@784 kind:bss addr:0x0228bacc local
+@591 kind:bss addr:0x0228bad8 local
+@796 kind:bss addr:0x0228bae4 local
+@814 kind:bss addr:0x0228baf0 local
+@566 kind:bss addr:0x0228bafc local
+@514 kind:bss addr:0x0228bb08 local
 @778 kind:bss addr:0x0228bb14 local
 @457 kind:bss addr:0x0228bb20 local
 @416 kind:bss addr:0x0228bb2c local

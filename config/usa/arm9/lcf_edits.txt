@@ -109,3 +109,8 @@ alias data_0221888a data_02218544 838
 alias data_0221888c data_02218544 840
 alias data_02218890 data_02218544 844
 alias data_022188a0 data_02218544 860
+alias gAxisZ gShootCurves 12
+alias gNonCpuPushScales gShootCurves 24
+alias gCpuPushScales gShootCurves 36
+alias gFieldRotZAdjust gShootCurves 48
+alias gDotOffsets gShootCurves 64

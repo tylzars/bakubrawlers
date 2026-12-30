@@ -7,7 +7,7 @@ Lessons from getting functions to match exactly. Compiler and flags: see `compil
 1. Pick a function or file. `ninja` then `tools/bin/dsd dis -c config/usa/arm9/config.yaml -a build/usa/asm --ual`
    gives disassembly to read from.
 2. For a single function, iterate in a scratch file with a `// PROBE: <mangled symbol> <module> <address>` line:
-   `python3 tools/probe_compilers.py <file> --only 2.0/sp2p2 --flags='-O4,p -ipa file -inline on,noauto' --show`
+   `python3 tools/probe_compilers.py <file> --only 2.0/sp2p3 --flags='-O4,p -ipa file -inline on,noauto' --show`
    prints a side-by-side diff with relocated words masked. When only register names or stack slots differ, mark
    the declarations that may move with a trailing `//PERM` and run `python3 tools/permute.py <file> <function>`:
    mwcc allocates in declaration order, and the tool tries the orders (all of them for up to 8 lines).
@@ -126,6 +126,7 @@ Diff the traces of two variants to find the first stage where they part. Facts r
 - A value assigned inside a loop is loop-variant to the IR, so `s16 sdelta; ... sdelta = delta; shift = sdelta *
   sdelta / 8;` inside the loop keeps the product there for the backend's own invariant pass, where a pre-loop form
   is hoisted by the IR into the preheader and scheduled differently (BattleData::DrawEntryNumber).
+- Game files build with 2.0/sp2p3, which gives the same code as 2.0/sp2p2: trace them with `--sp2p2-stand-in`.
 - Library files built with 2.0/sp1p5 can be traced with `--sp2p2-stand-in` when their probe shows the same
   difference under 2.0/sp2p2 (true for e_pow and cri_wave_ch).
 - The IR keeps an assignment to a local that lives across blocks as its own statement only when the same local is

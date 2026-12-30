@@ -7,7 +7,7 @@ the evidence and how to reproduce it.
 
 | Code | Compiler | Flags |
 |---|---|---|
-| Game code (main + all overlays) | CodeWarrior for DS **2.0 sp2p2** (sp2p3/sp2p4 equivalent) | `-O4,p -ipa file -inline on,noauto -enum int -char signed -str noreuse -proc arm946e -fp soft -interworking -Cpp_exceptions off -RTTI off`, C++ |
+| Game code (main + all overlays) | CodeWarrior for DS **2.0 sp2p3** (sp2p4 gives the same) | `-O4,p -ipa file -inline on,noauto -enum int -char signed -str noreuse -proc arm946e -fp soft -interworking -Cpp_exceptions off -RTTI off`, C++ |
 | NitroSDK 4.2 (Nintendo prebuilt) | CodeWarrior for DS **2.0 sp1, sp1p2 or sp1p5** | `-O4,p -ipa file -enum int`, C |
 | NitroSystem (NNS foundation, G3d, Gfd) | CodeWarrior **2.0** (every 2.0 build gives the same code; built with sp1p5 here) | `-O4,p -enum int` (`-ipa file` makes no difference), C |
 | MSL C runtime (C parts) | CodeWarrior **2.0 sp1p5 or later** (`WriteLongLongDigits` is 0x24 bytes short on base..sp1p2) | `-O4,p` (`-ipa file -enum int` identical), C; soft float and division are hand-written assembly |
@@ -78,11 +78,14 @@ later drop them.
   double-zero form and one sp2p2-style residual (`RandomizePushOffsets`, same shape as
   ph's sp2p2 residual).
 
-**sp2p2, sp2p3 and sp2p4 are equivalent here.** Their only observed difference (4 of
-pokeheartgold's C functions) is pooling the address of a file's own globals, which in
-C++ gives the same duplicate pool entry on every build. Compiled with the game's exact
-flags (including `-ipa file`), ph's 3,663 C++ functions are identical across all three.
-sp2p2 is the lower bound; any of the three is correct for matching.
+**Game code is sp2p3 or sp2p4.** The three later builds give the same code for this game, but not the same data
+sections. sp2p2 puts all constants of a file into one section, sorted by size. sp2p3 and sp2p4 put only the small
+objects into one shared section, and give each big table a section of its own.
+- `ScriptPlayer.cpp` has its small constants together (0x020a1aac-0x020a1c34) and every big table after them. No
+  definition order gives that layout on sp2p2.
+- `BattleTarget.cpp` and `WirelessManager.cpp` fit sp2p2 only with their separate variables forced into one struct.
+  On sp2p3 they are plain separate variables, and the ROM comes out the same.
+- sp2p3 and sp2p4 show no difference on this game; the build uses sp2p3.
 
 **NitroSDK is sp1–sp1p5.** 99 of pokeheartgold's NitroSDK functions exactly match this ROM:
 - `DC_FlushAll`, `DC_FlushRange`, `DC_StoreAll`, `OSi_WaitVCount0`, `OSi_DoBoot` match sp1+ only.

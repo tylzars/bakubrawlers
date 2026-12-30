@@ -60,7 +60,7 @@ DSD_INIT_FLAGS = []
 # ---- compilers ---------------------------------------------------------------------------------------------------
 # Pin each code family by evidence (tools/probe_compilers.py) and record the evidence in docs/compiler.md.
 # Game code and each library are often built with different CodeWarrior versions.
-MWCC_VERSION = "2.0/sp2p2"          # game code: sp2p2, sp2p3 and sp2p4 give the same C++ code (docs/compiler.md)
+MWCC_VERSION = "2.0/sp2p3"          # game code: sp2p2 gives the same code but other data sections (docs/compiler.md)
 # decomp.me's compiler id for each installed build (from decomp.me's compiler list), for objdiff's scratch button.
 DECOMP_ME_IDS = {
     "1.2/b56": "mwcc_20_56", "1.2/base": "mwcc_20_72", "1.2/sp2": "mwcc_20_79", "1.2/sp2p3": "mwcc_20_82",

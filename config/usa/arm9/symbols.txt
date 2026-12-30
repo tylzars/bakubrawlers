@@ -4735,7 +4735,10 @@ data_0220f578 kind:bss addr:0x0220f578 local
 data_0220f57c kind:bss addr:0x0220f57c local
 sCommandWord kind:bss addr:0x0220f580 local
 @70 kind:bss addr:0x0220f584 local
-sWmWorkB kind:bss addr:0x0220f590 local
+sRecvQueue kind:bss addr:0x0220f5a0 local
+sSendQueue kind:bss addr:0x0220f5c0 local
+sScanParam kind:bss addr:0x0220f5e0 local
+sSendMessage kind:bss addr:0x0220f600 local
 sSendBlock kind:bss addr:0x0220f620 local
 sParentParam kind:bss addr:0x0220f640 local
 sParentData kind:bss addr:0x0220f680 local

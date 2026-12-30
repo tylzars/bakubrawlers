@@ -64,27 +64,14 @@ static u8 sParentData[0x70] ALIGN32;
 static WmParentParam sDefaultParentParam = {sParentData, 0x70, 0,   0x400904, 0, 1, 3,        0,
                                             0,           0,    200, {0},      0, 1, 0x28008e, {0}};
 
-// The 4-byte aligned statics of the original object share one section, 0x0220f560-0x0220f620, with the WirelessManager
-// singleton's atexit node at 0x0220f584 between them; the code addresses them from the start of the section.
-struct WmWorkB {
-    /* 00 */ PAD(0x00, 0x10);
-    /* 10 */ u32 mRecv[4]; // received 4-byte messages (RECV_QUEUE); written, never read in this build
-    /* 20 */ PAD(0x20, 0x30);
-    /* 30 */ u32 mSend[4]; // messages waiting to be sent (SEND_QUEUE)
-    /* 40 */ PAD(0x40, 0x50);
-    /* 50 */ WmScanParam mScan; // SCAN_PARAM
-    /* 60 */ PAD(0x60, 0x70);
-    /* 70 */ u32 mTmp; // data_0220f600
-    /* 74 */ PAD(0x74, 0x90);
-};
-static u32 data_0220f570;
+static u32 data_0220f560;
+static u32 data_0220f564;
 static u32 data_0220f57c;
 static u32 data_0220f578;
 static u32 sCommandWord;
-static u32 data_0220f568;
+static u32 data_0220f570;
 static u32 data_0220f56c;
-static u32 data_0220f560;
-static u32 data_0220f564;
+static u32 data_0220f568;
 static u32 data_0220f574;
 
 // Gives the eight statics above a use (no code in the ROM uses them, but the .bss layout has them): without a
@@ -93,7 +80,10 @@ void WirelessManager_StrippedStatics() {
     data_0220f570 = data_0220f57c = data_0220f578 = data_0220f574 = 0;
     data_0220f568 = data_0220f56c = data_0220f560 = data_0220f564 = 0;
 }
-static WmWorkB sWmWorkB;
+static u32 sSendQueue[4] ALIGN32; // messages waiting to be sent
+static WmScanParam sScanParam ALIGN32;
+static u32 sRecvQueue[4] ALIGN32; // received 4-byte messages; written, never read in this build
+static u32 sSendMessage[4] ALIGN32; // the message being sent; only the first word is used
 
 static u8 sSendBlock[0x20] ALIGN32;
 static u8 sParentParam[0x40] ALIGN32;
@@ -102,13 +92,9 @@ static u8 sEntryBuffer[0xc0] ALIGN32;
 static u8 data_0220f860[0x1c0] ALIGN32;
 static u8 sRecvBlocks[0x200] ALIGN32;
 static u8 sExchangeBuffer[0x820] ALIGN32;
-// The wireless library's work buffer (func_02010674 -> func_0200f8e8), unrelated to sWmWorkB. The library clears
+// The wireless library's work buffer (func_02010674 -> func_0200f8e8). The library clears
 // 0xf00 bytes from it (wm_base.c), past this array and into the next bss symbol data_02210fdc.
 static u8 sWmWork[0xb9c] ALIGN32;
-#define RECV_QUEUE (sWmWorkB.mRecv)
-#define SEND_QUEUE (sWmWorkB.mSend)
-#define SCAN_PARAM (sWmWorkB.mScan)
-#define data_0220f600 (sWmWorkB.mTmp)
 #define SCAN_ENTRY ((WmEntry *) sEntryBuffer)
 #define PARENT_PARAM ((WmParentParam *) sParentParam)
 
@@ -165,7 +151,7 @@ void RecvCallback(WmCallbackArg *arg) {
                         break;
                 }
             } else {
-                MI_CpuCopy8(arg->mUnk_0c, &RECV_QUEUE[mgr.mRecvWriteIndex], 4);
+                MI_CpuCopy8(arg->mUnk_0c, &sRecvQueue[mgr.mRecvWriteIndex], 4);
                 mgr.mRecvWriteIndex = (mgr.mRecvWriteIndex + 1) % 4;
             }
             break;
@@ -438,41 +424,40 @@ void WirelessManager::StartChannelTest() {
 }
 
 void WirelessManager::SetupScanParam() {
-    SCAN_PARAM.mBuffer = SCAN_ENTRY;
-    SCAN_PARAM.mChannel = sDefaultParentParam.mChannel;
-    SCAN_PARAM.mUnk_06 = func_0201056c();
-    SCAN_PARAM.mBssid[0] = 0xff;
-    SCAN_PARAM.mBssid[1] = 0xff;
-    SCAN_PARAM.mBssid[2] = 0xff;
-    SCAN_PARAM.mBssid[3] = 0xff;
-    SCAN_PARAM.mBssid[4] = 0xff;
-    SCAN_PARAM.mBssid[5] = 0xff;
+    sScanParam.mBuffer = SCAN_ENTRY;
+    sScanParam.mChannel = sDefaultParentParam.mChannel;
+    sScanParam.mUnk_06 = func_0201056c();
+    sScanParam.mBssid[0] = 0xff;
+    sScanParam.mBssid[1] = 0xff;
+    sScanParam.mBssid[2] = 0xff;
+    sScanParam.mBssid[3] = 0xff;
+    sScanParam.mBssid[4] = 0xff;
+    sScanParam.mBssid[5] = 0xff;
 }
 
-// The mask bit is kept in a register: an enum-typed one is not constant-propagated.
-enum ChannelBit { CHANNEL_BIT_NONE, CHANNEL_BIT };
 void WirelessManager::SelectNextScanChannel() {
     u16 mask = func_0201042c();
     if (mask == 0) {
         return;
     }
     int start;
-    ChannelBit one;
+    int one;
     int i;
     i = 0;
-    start = SCAN_PARAM.mChannel;
-    one = CHANNEL_BIT;
-    for (; i < 16; i++) {
+    start = sScanParam.mChannel;
+    one = 1;
+    do {
         int ch = (start + i) % 16;
         if (mask & (one << ch)) {
-            SCAN_PARAM.mChannel = ch + 1;
+            sScanParam.mChannel = ch + 1;
             return;
         }
-    }
+        i++;
+    } while (i < 16);
 }
 
 void WirelessManager::RequestScan() {
-    if (func_020108f4((void *) ScanCallback, &SCAN_PARAM) != 2) {
+    if (func_020108f4((void *) ScanCallback, &sScanParam) != 2) {
         mCallStatus = WM_CALL_FAILED;
     } else {
         mCallStatus = WM_CALL_SCAN_REQUESTED;
@@ -564,8 +549,8 @@ void WirelessManager::SendNext() {
         return;
     }
     mSendIdle = 0;
-    MI_CpuCopy8(&SEND_QUEUE[mSendReadIndex], &data_0220f600, 4);
-    if (Send(&data_0220f600, 4) == 0) {
+    MI_CpuCopy8(&sSendQueue[mSendReadIndex], sSendMessage, 4);
+    if (Send(sSendMessage, 4) == 0) {
         return;
     }
     mSendReadIndex = (mSendReadIndex + 1) % 4;
@@ -744,7 +729,7 @@ u32 WirelessManager::TakeScanSnapshot() {
 }
 
 u32 WirelessManager::QueueSend(void *unk1) {
-    MI_CpuCopy8(unk1, &SEND_QUEUE[mSendWriteIndex], 4);
+    MI_CpuCopy8(unk1, &sSendQueue[mSendWriteIndex], 4);
     mSendWriteIndex = (mSendWriteIndex + 1) % 4;
     SendNext();
     return 1;

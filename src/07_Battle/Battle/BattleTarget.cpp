@@ -1,8 +1,8 @@
+#include "System/WirelessManager.hpp"
+#include "Graphics/SpriteManager.hpp"
 #include "Graphics/Camera.hpp"
 #include "System/SoundManager.hpp"
 #include "System/TouchManager.hpp"
-#include "System/WirelessManager.hpp"
-#include "Graphics/SpriteManager.hpp"
 #include "Battle/BattleCpu.hpp"
 #include <nitro/fx.h>
 #include "Battle/BattleCardEffect.hpp"
@@ -35,61 +35,35 @@ struct GimmickBuffer {
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define INT_TO_FX(n) ((fx32) ((n) > 0 ? 0.5f + (float) ((n) << 12) : (float) ((n) << 12) - 0.5f))
 
-// The constant tables at 0x0227a5e0-0x0227a74c are one object: as separate tables mwcc sorts them by size, and the
-// original has them in this (unsorted) order, followed by the three byte tables in their own sections. Header order
-// above (Camera, Sound, Touch, Wireless, Sprite) gives the original .bss node order.
-struct TargetTables {
-    // read at mUnitHitCount 0..2: [2] runs into mHitFrameCounts[0], harmless (that hit sets mUnk_140 = 0 at once)
-    /* 000 */ u16 mSpKind1HitFrameCounts[2];
-    /* 004 */ u16 mHitFrameCounts[5]; // only [0..2] are read (mUnitHitCount stops at 3)
-    /* 00e */ u16 mBaseRotY[4];
-    /* 016 */ u16 mRestAngleLimits[5];
-    /* 020 */ u16 mHeadingAngleLimits[5];
-    /* 02c */ VecFx32 mIkazuchiEffectOffset;
-    /* 038 */ VecFx32 mUnk_38;
-    /* 044 */ VecFx32 mJumpObjCameraOffset;
-    /* 050 */ u8 mBarOam[12];
-    /* 05c */ VecFx32 mUnk_5c;
-    /* 068 */ VecFx32 mHitEffectOffset;
-    /* 074 */ VecFx32 mUnk_74;
-    /* 080 */ u16 mSpKind3Speeds[8]; // both readers add 0x50
-    /* 090 */ u16 mSpKind3RotZ[8];
-    /* 0a0 */ u32 mResultFrameCounts[5];
-    /* 0b4 */ s32 mHeadingMinSpeeds[5];
-    /* 0c8 */ s32 mPushScaleFactors[5];
-    /* 0dc */ s32 mPushScaleFrameCounts[5];
-    /* 0f0 */ s32 mRestSpeedLimits[5];
-    /* 104 */ s32 mUnk_104[8];
-    /* 124 */ VecFx32 mSpKind1HitCameraOffsets[3]; // both tables: x / z turned and added to a position, y absolute
-    /* 148 */ VecFx32 mHitCameraOffsets[3];
-};
-
-static const TargetTables sTables = {
-    {0x2d, 0x2d},
-    {0x28, 0x23, 0x3c, 0x4f, 0x59},
-    {0, 0xc000, 0x8000, 0x4000},
-    {0x18e3, 0x2000, 0x271c, 0x31c7, 0x3c71},
-    {0x4fa, 0x38e, 0x222, 0x222, 0xb6},
-    {0, 0xf000, 0xa000},
-    {0x37000, 0xf000, 0x37000},
-    {0, 0x19000, 0},
-    {0x00, 0x40, 0x00, 0x40, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0x800, 0x1000, 0x800},
-    {0, 0, 0xa000},
-    {0x14000, 0x5a000, 0x14000},
-    {0x14, 0x14, 0x14, 0x14, 0x1e, 0x14, 0x14, 0x1e},
-    {0x38e3, 0x3777, 0x3555, 0x3555, 0x31c7, 0x3a4f, 0x36c1, 0x3555},
-    {0xf, 0x32, 0xaa, 0xaa, 0xaa},
-    {0x5000, 0x5333, 0x5800, 0x5ccd, 0x6000},
-    {0xf33, 0xf9a, 0xfae, 0xfc3, 0xfd7},
-    {0x384, 0x3fc, 0x4b0, 0x5a0, 0x708},
-    {0x2800, 0x3000, 0x3800, 0x4000, 0x4800},
-    {0x12c000, 0x12c000, 0x12c000, 0x12c000, 0x12c000, 0x12c000, 0x12c000, 0x12c000},
-    {{0x1e000, 0x32000, -0xa000}, {-0x14000, 0xf000, 0x19000}, {0x28000, 0x1e000, 0x28000}},
-    {{-0xf000, 0x19000, -0x1e000}, {-0xf000, 0x14000, 0x1e000}, {0x46000, 0x32000, 0x46000}},
-};
-static const u8 data_ov007_0227a74c[4] = {0xc, 0xa, 0xb, 0};
+static const u16 sSpKind1HitFrameCounts[2] = {0x2d, 0x2d};
+static const u16 sHitFrameCounts[2] = {0x28, 0x23};
+static const u16 sHitSounds[3] = {0x3c, 0x4f, 0x59};
+static const u16 sBaseRotY[4] = {0, 0xc000, 0x8000, 0x4000};
+static const u16 sRestAngleLimits[5] = {0x18e3, 0x2000, 0x271c, 0x31c7, 0x3c71};
+static const u16 sHeadingAngleLimits[5] = {0x4fa, 0x38e, 0x222, 0x222, 0xb6};
+static const VecFx32 sIkazuchiEffectOffset = {0, 0xf000, 0xa000};
+static const VecFx32 sFollowCameraOffset = {0x37000, 0xf000, 0x37000};
+static const VecFx32 sJumpObjCameraOffset = {0, 0x19000, 0};
+static const u16 sBarOam[6] = {0x4000, 0x4000, 0, 0, 0, 0};
+static const VecFx32 sMinPushVelocity = {0x800, 0x1000, 0x800};
+static const VecFx32 sFlightCameraOffset = {0x14000, 0x5a000, 0x14000};
+static const VecFx32 sHitEffectOffset = {0, 0, 0xa000};
+static const u16 sSpKind3Speeds[8] = {0x14, 0x14, 0x14, 0x14, 0x1e, 0x14, 0x14, 0x1e}; // both readers add 0x50
+static const u16 sSpKind3RotZ[8] = {0x38e3, 0x3777, 0x3555, 0x3555, 0x31c7, 0x3a4f, 0x36c1, 0x3555};
+static const u32 sResultFrameCounts[5] = {0xf, 0x32, 0xaa, 0xaa, 0xaa};
+static const s32 sHeadingMinSpeeds[5] = {0x5000, 0x5333, 0x5800, 0x5ccd, 0x6000};
+static const s32 sPushScaleFactors[5] = {0xf33, 0xf9a, 0xfae, 0xfc3, 0xfd7};
+static const s32 sPushScaleFrameCounts[5] = {0x384, 0x3fc, 0x4b0, 0x5a0, 0x708};
+static const s32 sRestSpeedLimits[5] = {0x2800, 0x3000, 0x3800, 0x4000, 0x4800};
+static const s32 sUnk_104[8] = {0x12c000, 0x12c000, 0x12c000, 0x12c000, 0x12c000, 0x12c000, 0x12c000, 0x12c000};
+static const VecFx32 sSpKind1HitCameraOffsets[3] = {
+    {0x1e000, 0x32000, -0xa000},
+    {-0x14000, 0xf000, 0x19000},
+    {0x28000, 0x1e000, 0x28000}}; // both tables: x / z turned and added to a position, y absolute
+static const VecFx32 sHitCameraOffsets[3] = {
+    {-0xf000, 0x19000, -0x1e000}, {-0xf000, 0x14000, 0x1e000}, {0x46000, 0x32000, 0x46000}};
 static const u8 data_ov007_0227a750[4] = {0, 1, 1, 0};
+static const u8 data_ov007_0227a74c[4] = {0xc, 0xa, 0xb, 0};
 static const s8 sShotSpeedAdjusts[5] = {-10, -5, 0, 5, 10};
 
 u8 AddUnit(BattlePlayerList *list, const VecFx32 *pos, u16 rot, u8 player, u8 record, u8 cell, u8 flag);
@@ -425,8 +399,8 @@ void BattleTarget::Update() {
                         break;
                     case 3: {
                         u32 idx = gGameData.mFieldId;
-                        SetDirAndPredict(mCommandMap, (u16) (0x6000 - mRotYAdjust), sTables.mSpKind3RotZ[idx],
-                                         (u16) (sTables.mSpKind3Speeds[idx] + 0x50));
+                        SetDirAndPredict(mCommandMap, (u16) (0x6000 - mRotYAdjust), sSpKind3RotZ[idx],
+                                         (u16) (sSpKind3Speeds[idx] + 0x50));
                         break;
                     }
                 }
@@ -495,7 +469,7 @@ void BattleTarget::Update() {
                             break;
                     }
                 }
-                if (mResultFrames > sTables.mResultFrameCounts[mResult]) {
+                if (mResultFrames > sResultFrameCounts[mResult]) {
                     SoundManager::Get().StopSeqArcPlayerSounds(0x3c);
                     BattlePlayerList *list = gGameData.mBattlePlayers;
                     u8 kind = list->mPlayers[mPlayer]->mRecords[mRecord].mBakuganId;
@@ -903,14 +877,14 @@ BOOL BattleTarget::IsHeadingToward(VecFx32 *a, VecFx32 *b, VecFx32 *vel, u8 inde
     dir.y = 0;
     diff.y = 0;
     fx32 mag = VEC_Mag(vel);
-    if (mag > sTables.mHeadingMinSpeeds[index]) {
+    if (mag > sHeadingMinSpeeds[index]) {
         VEC_Normalize(&diff, &diff);
         VEC_Normalize(&dir, &dir);
         fx32 dot = VEC_DotProduct(&diff, &dir);
         if (dot > 0x1000) {
             dot = 0x1000;
         }
-        if (FX_AcosIdx(dot) <= sTables.mHeadingAngleLimits[index]) {
+        if (FX_AcosIdx(dot) <= sHeadingAngleLimits[index]) {
             return 1;
         }
     }
@@ -1142,25 +1116,25 @@ void BattleTarget::UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d) {
         func_ov007_022337ec(&mVelocity, &mBaseVelocity, &mPushVelocity, &mUnk_b8, &move, *c, *d, movedNow);
         fx32 mag = VEC_Mag(&mBaseVelocity);
         if (moved != 0 && mag <= 0x1000 && move.y != 0) {
-            if (ABS(move.x) <= 0x800) {
+            if (ABS(move.x) <= sMinPushVelocity.x) {
                 if (move.x < 0) {
-                    mBaseVelocity.x = -0x800;
+                    mBaseVelocity.x = -sMinPushVelocity.x;
                 } else {
-                    mBaseVelocity.x = 0x800;
+                    mBaseVelocity.x = sMinPushVelocity.x;
                 }
             } else {
                 mBaseVelocity.x = move.x;
             }
-            if (ABS(move.z) <= 0x800) {
+            if (ABS(move.z) <= sMinPushVelocity.z) {
                 if (move.z < 0) {
-                    mBaseVelocity.z = -0x800;
+                    mBaseVelocity.z = -sMinPushVelocity.z;
                 } else {
-                    mBaseVelocity.z = 0x800;
+                    mBaseVelocity.z = sMinPushVelocity.z;
                 }
             } else {
                 mBaseVelocity.z = move.z;
             }
-            mBaseVelocity.y += 0x1000;
+            mBaseVelocity.y += sMinPushVelocity.y;
         }
         if (move.y != 0 && marker != none) {
             mAirFrames = none - 0x10000;
@@ -1258,7 +1232,7 @@ void BattleTarget::UpdateMove() {
     if (mPushScaleTimer != 0) {
         if (mLanded != 0 && mMoveFrames % 30 == 0 && mSpKind != 2) {
             BattleRecord *record = &gGameData.mBattlePlayers->mPlayers[mPlayer]->mRecords[mRecord];
-            mPushScale = FX_Mul(mPushScale, sTables.mPushScaleFactors[record->mPushTableIndex]);
+            mPushScale = FX_Mul(mPushScale, sPushScaleFactors[record->mPushTableIndex]);
         }
         if (mSpKind != 2) {
             mPushScaleTimer--;
@@ -1357,7 +1331,7 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
                     tp.y = u.y + (mUnk_11c.y + 0x19000);
                     tp.x = mUnk_11c.x + 0x37000 + (k << 13);
                     pos = tp;
-                    MTX_ApplyRotY33(&rot, (u16) (sTables.mBaseRotY[player->mCorner] - mRotYAdjust));
+                    MTX_ApplyRotY33(&rot, (u16) (sBaseRotY[player->mCorner] - mRotYAdjust));
                     MTX_MultVec33(&pos, &rot, &pos);
                     MTX_MultVec33(&mCameraOffset, &rot, &mCameraOffset);
                     pos.x = FX_Mul(pos.x, ident._[4]);
@@ -1407,13 +1381,13 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
                         return;
                     }
                     if (mSpKind == 1) {
-                        pos.x = sTables.mSpKind1HitCameraOffsets[slot - 1].x;
-                        pos.y = sTables.mSpKind1HitCameraOffsets[slot - 1].y;
-                        pos.z = sTables.mSpKind1HitCameraOffsets[slot - 1].z;
+                        pos.x = sSpKind1HitCameraOffsets[slot - 1].x;
+                        pos.y = sSpKind1HitCameraOffsets[slot - 1].y;
+                        pos.z = sSpKind1HitCameraOffsets[slot - 1].z;
                     } else {
-                        pos.x = sTables.mHitCameraOffsets[slot - 1].x;
-                        pos.y = sTables.mHitCameraOffsets[slot - 1].y;
-                        pos.z = sTables.mHitCameraOffsets[slot - 1].z;
+                        pos.x = sHitCameraOffsets[slot - 1].x;
+                        pos.y = sHitCameraOffsets[slot - 1].y;
+                        pos.z = sHitCameraOffsets[slot - 1].z;
                     }
                     MTX_ApplyRotY33(&rot, mBakugan->mRotY);
                     MTX_MultVec33(&pos, &rot, &pos);
@@ -1439,7 +1413,7 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
             tp.y = mUnk_11c.y + 0x19000;
             tp.x = mUnk_11c.x + 0x37000;
             pos = tp;
-            MTX_ApplyRotY33(&rot, (u16) (sTables.mBaseRotY[player->mCorner] - mRotYAdjust));
+            MTX_ApplyRotY33(&rot, (u16) (sBaseRotY[player->mCorner] - mRotYAdjust));
             MTX_MultVec33(&pos, &rot, &pos);
             pos.x = FX_Mul(pos.x, ident._[4]);
             pos.z = FX_Mul(pos.z, ident._[8]);
@@ -1448,7 +1422,7 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
             t.y = pos.y + mBakugan->mPosition.y + 0x4000;
             t.x = pos.x + mBakugan->mPosition.x;
             cam = t;
-            SetVec(&v, mBakugan->mPosition.x, sTables.mUnk_104[gGameData.mFieldId], mBakugan->mPosition.z);
+            SetVec(&v, mBakugan->mPosition.x, sUnk_104[gGameData.mFieldId], mBakugan->mPosition.z);
             if (v.x < 0) {
                 v.x = v.x - 0x14000;
             } else {
@@ -1495,9 +1469,9 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
             if (mVelocity.x == 0 && mVelocity.z == 0) {
                 return;
             }
-            pos.x = 0x37000;
-            pos.y = 0xf000;
-            pos.z = 0x37000;
+            pos.x = sFollowCameraOffset.x;
+            pos.y = sFollowCameraOffset.y;
+            pos.z = sFollowCameraOffset.z;
             MTX_ApplyRotY33(&rot, (u16) (FX_Atan2Idx(mVelocity.x, mVelocity.z) - 0xa000));
             MTX_MultVec33(&pos, &rot, &pos);
             Camera *c = mCamera;
@@ -1517,14 +1491,14 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
             if (mPrevVelocity.x == 0 && mPrevVelocity.y == 0 && mPrevVelocity.z == 0) {
                 return;
             }
-            pos.x = 0x14000;
-            pos.y = 0x14000;
-            pos.z = 0x14000;
+            pos.x = sFlightCameraOffset.x;
+            pos.y = sFlightCameraOffset.x;
+            pos.z = sFlightCameraOffset.z;
             MTX_ApplyRotY33(&rot, (u16) (FX_Atan2Idx(mPrevVelocity.x, mPrevVelocity.z) - 0xa000));
             s32 a = FX_Atan2Idx(mPrevVelocity.y, 0x1000);
             MTX_MultVec33(&pos, &rot, &pos);
             MTX_MultVec33(&mCameraOffset, &rot, &mCameraOffset);
-            pos.y = FX_Mul(pos.y, -FX_SinCosTable_[(a >> 4) * 2]) + 0x5a000;
+            pos.y = FX_Mul(pos.y, -FX_SinCosTable_[(a >> 4) * 2]) + sFlightCameraOffset.y;
             cam.x = mCameraBasePosition.x;
             cam.y = mCameraBasePosition.y;
             cam.z = mCameraBasePosition.z;
@@ -1534,9 +1508,9 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
             u.x = FX_Mul(u.x, scale);
             u.y = FX_Mul(u.y, scale);
             u.z = FX_Mul(u.z, scale);
-            SetVec(&mCameraBasePosition, cam.x - u.x, mBakugan->mPosition.y + 0x5a000, cam.z - u.z);
+            SetVec(&mCameraBasePosition, cam.x - u.x, mBakugan->mPosition.y + sFlightCameraOffset.y, cam.z - u.z);
             VEC_Add(&cam, &mCameraOffset, &cam);
-            SetVec(&mCamera->mPosition, cam.x - u.x, mBakugan->mPosition.y + 0x5a000, cam.z - u.z);
+            SetVec(&mCamera->mPosition, cam.x - u.x, mBakugan->mPosition.y + sFlightCameraOffset.y, cam.z - u.z);
             return;
         }
         case 5:
@@ -1623,7 +1597,7 @@ void BattleTarget::UpdateJumpObjCameraPosition() {
             u16 pitch = FX_Atan2Idx(mVelocity.y, 0x1000);
             c.y = FX_Mul(c.y, -FX_SinCosTable_[(pitch >> 4) * 2]);
             VEC_Add(&c, &mBakugan->mPosition, &c);
-            VEC_Add(&c, &sTables.mJumpObjCameraOffset, &c);
+            VEC_Add(&c, &sJumpObjCameraOffset, &c);
             VEC_Subtract(&a, &c, &b);
             fx32 k = mCameraEaseFactor;
             b.x = FX_Mul(b.x, k);
@@ -2230,9 +2204,9 @@ void BattleTarget::UpdateUnitHit() {
             mUnk_1db++;
             StartUnitHit(&mUnitHitBakuganPosition, &mHitUnitPosition, &mUnitHitVelocity, mHitUnitHandle);
             if (mSpKind == 1) {
-                mUnk_140 = sTables.mSpKind1HitFrameCounts[mUnitHitCount];
+                mUnk_140 = sSpKind1HitFrameCounts[mUnitHitCount];
             } else {
-                mUnk_140 = sTables.mHitFrameCounts[mUnitHitCount];
+                mUnk_140 = sHitFrameCounts[mUnitHitCount];
             }
             mVelocity.x = 0;
             mVelocity.y = 0;
@@ -2246,7 +2220,7 @@ void BattleTarget::UpdateUnitHit() {
             mUnk_b8.x = 0;
             mUnk_b8.y = 0;
             mUnk_b8.z = 0;
-            SoundManager::Get().StartSeqArc(0x3c);
+            SoundManager::Get().StartSeqArc(sHitSounds[0]);
             mUnitHitEffectHandle = StartEffect(gGameData.mEffects, 1, 1, 0, 0);
             if (mUnitHitEffectHandle != 0) {
                 MtxFx43 mtx = CameraManager::Get().mMtxC[0];
@@ -2328,7 +2302,7 @@ void BattleTarget::UpdateIkazuchi() {
             }
             MtxFx43 mtx = CameraManager::Get().mMtxC[0];
             VecFx32 a = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
-            VecFx32 b = sTables.mIkazuchiEffectOffset;
+            VecFx32 b = sIkazuchiEffectOffset;
             mtx._[11] = 0;
             mtx._[10] = 0;
             mtx._[9] = 0;
@@ -3240,8 +3214,8 @@ BOOL BattleTarget::CanRestOnCell(VecFx32 *pos, u16 *angle, VecFx32 *vel, u8 *out
     record = &gGameData.mBattlePlayers->mPlayers[mPlayer]->mRecords[mRecord];
     if (mPrevLanded != 0 && pos->y <= 0x899a) {
         u32 k = record->mRestLimitIndex;
-        if (speed < sTables.mRestSpeedLimits[k]) {
-            u16 lim = sTables.mRestAngleLimits[k];
+        if (speed < sRestSpeedLimits[k]) {
+            u16 lim = sRestAngleLimits[k];
             if (!(*angle > lim && *angle < (u16) -lim)) {
                 if (FindMarkerCellAt(pos, &a, &b)) {
                     BattlePlayerList *list = gGameData.mBattlePlayers;
@@ -3302,9 +3276,9 @@ void BattleTarget::StartShot() {
     dir.y = 0;
     dir.z = 0;
     *(Rot3 *) rot = *(Rot3 *) player->mShotRot;
-    rot[1] = rot[1] + sTables.mBaseRotY[player->mCorner];
+    rot[1] = rot[1] + sBaseRotY[player->mCorner];
     power = (u8) (sShotSpeedAdjusts[record->mShotSpeedAdjustIndex] + player->mShotSpeed);
-    mPushScaleTimer = mPushScaleFrameCount = sTables.mPushScaleFrameCounts[record->mPushTableIndex];
+    mPushScaleTimer = mPushScaleFrameCount = sPushScaleFrameCounts[record->mPushTableIndex];
     if (player->mShotSpeed == 0) {
         power = 10;
     }
@@ -3353,8 +3327,8 @@ void BattleTarget::StartShot() {
         case 3: {
             mUnk_1dd = 2;
             u8 k = gGameData.mFieldId;
-            u16 a = sTables.mSpKind3Speeds[k];
-            u16 b = sTables.mSpKind3RotZ[k];
+            u16 a = sSpKind3Speeds[k];
+            u16 b = sSpKind3RotZ[k];
             rot[2] = b;
             RotateDirScaled(rot, (u16) (a + 0x50), &dir, &vel);
             mShotEffectHandle = StartEffect(gGameData.mEffects, 1, 0xb, 0, 0);
@@ -3603,7 +3577,7 @@ void BattleTarget::UpdateEffects() {
     }
     MtxFx43 mtx = CameraManager::Get().mMtxC[0];
     VecFx32 pos = mBakugan->mPosition;
-    VecFx32 off = sTables.mHitEffectOffset;
+    VecFx32 off = sHitEffectOffset;
     mtx._[11] = 0;
     mtx._[10] = 0;
     mtx._[9] = 0;
@@ -3723,7 +3697,7 @@ void BattleTarget::DrawBar() {
     }
     mCellAnims[2]->Draw(0, 0xbe, 0xb7, 1);
     mCellAnims[3]->Draw(0, 0xce, 0xba, 1);
-    SpriteManager::Get().Screen(0).AddOam((void *) sTables.mBarOam, 1, 0xce, 0xba, 1, 0x70, 0xb, 0);
+    SpriteManager::Get().Screen(0).AddOam((void *) sBarOam, 1, 0xce, 0xba, 1, 0x70, 0xb, 0);
 }
 
 void BattleTarget::DrawRoulette() {

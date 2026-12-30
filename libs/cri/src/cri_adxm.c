@@ -13,22 +13,6 @@ typedef struct CriOpen {           /* argument block of func_02051ae4 */
     int f10;
 } CriOpen;
 
-typedef struct CriGlob {           /* 0x02218fd0 */
-    unsigned char init;
-    char pad1[3];
-    signed char sflag;             /* 0x04 */
-    unsigned char count;           /* 0x05 */
-    signed char ch;                /* 0x06 */
-    char pad7[0x1a1];
-    void *f1a8;
-    CriMemCfg mem;                 /* 0x1ac */
-    void *f1b4;                    /* 0x1b4-0x1bc: the three 0x1000-byte thread stacks CriGlobInit allocates */
-    void *f1b8;
-    void *f1bc;
-    char pad1c0[0x40];
-    void (*err)(const char *);     /* 0x200 */
-} CriGlob;
-
 struct CriElem;
 typedef struct CriHdl {
     int pad;
@@ -44,12 +28,18 @@ typedef struct CriElem {           /* 0x68 bytes, array at 0x02218fd8 */
     unsigned flags;                /* 0x28 */
     char rest[0x3c];
 } CriElem;
-/* the same array seen from 0x02218fd4: used is CriElem.h */
-typedef struct CriElemW {
-    int pad;
-    void *used;
-    char rest[0x60];
-} CriElemW;
+/* 0x02218fd4, 0x200 bytes */
+typedef struct CriGlob {
+    signed char sflag;             /* 0x00 */
+    unsigned char count;           /* 0x01 */
+    signed char ch;                /* 0x02 */
+    CriElem elems[4];              /* 0x04 */
+    void *f1a8;                    /* 0x1a4 */
+    CriMemCfg mem;                 /* 0x1a8 */
+    void *stacks[3];               /* 0x1b0 the three 0x1000-byte thread stacks CriGlobInit allocates */
+    char errText[0x40];            /* 0x1bc */
+    void (*err)(const char *);     /* 0x1fc */
+} CriGlob;
 
 /* thread configuration handed to func_02047414 (cri_thread.c, same layout as its CriCfg there): three thread
    priorities, three stacks, three stack sizes */
@@ -61,23 +51,22 @@ typedef struct CriCfg {
     int size0, size1, size2;    /* 0x18, 0x1c, 0x20 */
 } CriCfg;
 
-CriGlob data_02218fd0;
-extern CriElemW data_02218fd4[4];
-extern CriElem data_02218fd8[4];
-typedef struct CriFreeCfg {
-    int pad;
-    void (*free)(void *);
-} CriFreeCfg;
-extern CriFreeCfg data_0221917c;
-extern char data_02219190[];
-extern const char *data_020b230c[];
-
-const char *data_020b230c[13] = {
-    "criSsPly_SetFadeTime", "CRISS is not initialized.", "criSsPly_Stop",  "CriSsHeapIf is null.",
-    "filename is null.",    "handle is null.",           "criSsPly_Pause", "criSsPly_SetVolume",
-    "criSsPly_Create",      "criSsPly_Destroy",          "criSsPly_Play",  "criSsPly_GetStatus",
-    "criSsPly_SetLpFlg",
-};
+// Function names and messages of the error reports.
+static const char *sFnCreate = "criSsPly_Create";
+static const char *sFnDestroy = "criSsPly_Destroy";
+static const char *sFnStop = "criSsPly_Stop";
+unsigned char data_02218fd0 = 0; /* set while the player is initialised */
+static const char *sFnSetVolume = "criSsPly_SetVolume";
+static const char *sFnSetFadeTime = "criSsPly_SetFadeTime";
+static const char *sMsgNotInitialized = "CRISS is not initialized.";
+static const char *sFnPause = "criSsPly_Pause";
+static const char *sMsgHeapIfNull = "CriSsHeapIf is null.";
+static const char *sFnSetLpFlg = "criSsPly_SetLpFlg";
+static const char *sMsgFilenameNull = "filename is null.";
+static const char *sFnPlay = "criSsPly_Play";
+static const char *sMsgHandleNull = "handle is null.";
+static const char *sFnGetStatus = "criSsPly_GetStatus";
+CriGlob data_02218fd4;
 
 extern void MI_CpuFill8(void *, int, unsigned);
 extern int sprintf(char *, const char *, ...);
@@ -131,84 +120,84 @@ void CriGlobInitWithThreads(CriMemCfg *cfg, int a, const void *b, void (*c)(cons
 /* Counted: only the first call sets up. The flag == 0 branch (no threads) does not run in this build: the only
    caller, CriGlobInitWithThreads, passes 1. */
 void CriGlobInit(CriMemCfg *cfg, int a, const void *b, void (*c)(const char *), int flag) {
-    if (data_02218fd0.init != 0) {
-        data_02218fd0.init++;
+    if (data_02218fd0 != 0) {
+        data_02218fd0++;
         return;
     }
-    MI_CpuFill8(data_02218fd4, 0, 0x200);
+    MI_CpuFill8(&data_02218fd4, 0, sizeof(data_02218fd4));
     if (c == 0) {
-        data_02218fd0.err = (void (*)(const char *)) func_020522e4;
+        data_02218fd4.err = (void (*)(const char *)) func_020522e4;
     } else {
-        data_02218fd0.err = c;
+        data_02218fd4.err = c;
     }
     if (cfg == 0) {
-        CriGlobSendErr("cri_ss_initialize", data_020b230c[3]);
+        CriGlobSendErr("cri_ss_initialize", sMsgHeapIfNull);
         return;
     }
     func_0204713c();
-    data_02218fd0.mem = *cfg;
+    data_02218fd4.mem = *cfg;
     if (flag == 0) {
         func_02047414(1, 0);
-        data_02218fd0.sflag = 0;
+        data_02218fd4.sflag = 0;
     } else {
         CriCfg s;
         s.prio0 = 12;
         s.prio1 = 14;
         s.prio2 = 24;
-        data_02218fd0.f1b4 = cfg->alloc(0x1000);
-        data_02218fd0.f1b8 = cfg->alloc(0x1000);
-        data_02218fd0.f1bc = cfg->alloc(0x1000);
-        s.stk0 = data_02218fd0.f1b4;
-        s.stk1 = data_02218fd0.f1b8;
-        s.stk2 = data_02218fd0.f1bc;
+        data_02218fd4.stacks[0] = cfg->alloc(0x1000);
+        data_02218fd4.stacks[1] = cfg->alloc(0x1000);
+        data_02218fd4.stacks[2] = cfg->alloc(0x1000);
+        s.stk0 = data_02218fd4.stacks[0];
+        s.stk1 = data_02218fd4.stacks[1];
+        s.stk2 = data_02218fd4.stacks[2];
         s.size0 = 0x1000;
         s.size1 = 0x1000;
         s.size2 = 0x1000;
         func_02047414(2, &s);
-        data_02218fd0.sflag = 1;
+        data_02218fd4.sflag = 1;
     }
     CriInit();
     GlobalPoolAddRef();
     func_0204ecfc();
     func_02047408(CriGlobTextCallback, 0);
     ChSetChannelIds(b, a);
-    data_02218fd0.ch = 2;
-    data_02218fd0.init = 1;
+    data_02218fd4.ch = 2;
+    data_02218fd0 = 1;
 }
 
 void CriGlobExit(void) {
-    if (data_02218fd0.init == 0) {
+    if (data_02218fd0 == 0) {
         return;
     }
-    if (data_02218fd0.init == 1) {
+    if (data_02218fd0 == 1) {
         func_02052208();
         GlobalPoolReleaseRef();
         CriExit();
         CriStopThreads();
-        if (data_02218fd0.sflag != 0) {
-            data_02218fd0.mem.free(data_02218fd0.f1bc);
-            data_02218fd0.mem.free(data_02218fd0.f1b8);
-            data_02218fd0.mem.free(data_02218fd0.f1b4);
+        if (data_02218fd4.sflag != 0) {
+            data_02218fd4.mem.free(data_02218fd4.stacks[2]);
+            data_02218fd4.mem.free(data_02218fd4.stacks[1]);
+            data_02218fd4.mem.free(data_02218fd4.stacks[0]);
         }
     }
-    data_02218fd0.init--;
+    data_02218fd0--;
 }
 
 /* The run mode is 2 in this build (func_02047414(2, ...)), so func_0204e854 runs CriFuncTableRun5 only. */
 void CriGlobUpdate(void) {
-    if (data_02218fd0.init != 0) {
+    if (data_02218fd0 != 0) {
         func_02047224();
     }
 }
 
 void func_02051a5c(void) {
-    if (data_02218fd0.init != 0 && data_02218fd0.sflag != 0) {
+    if (data_02218fd0 != 0 && data_02218fd4.sflag != 0) {
         func_02047810(0);
     }
 }
 
 void func_02051a88(void) {
-    if (data_02218fd0.init != 0 && data_02218fd0.sflag != 0) {
+    if (data_02218fd0 != 0 && data_02218fd4.sflag != 0) {
         func_020471d0();
     }
 }
@@ -234,27 +223,27 @@ void *func_02051ae4(CriOpen *p) {
     int size;
     int i;
 
-    if (data_02218fd0.init == 0) {
-        CriGlobSendErr(data_020b230c[8], data_020b230c[1]);
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnCreate, sMsgNotInitialized);
         return 0;
     }
     if (p->mem == 0 && p->buf == 0) {
-        CriGlobSendErr(data_020b230c[8], data_020b230c[3]);
+        CriGlobSendErr(sFnCreate, sMsgHeapIfNull);
         return 0;
     }
     if (p->mem != 0 && (p->mem->alloc == 0 || p->mem->free == 0)) {
-        CriGlobSendErr(data_020b230c[8], data_020b230c[3]);
+        CriGlobSendErr(sFnCreate, sMsgHeapIfNull);
         return 0;
     }
     if (p->mode == 0 || (unsigned) p->mode > 2) {
-        CriGlobSendErr(data_020b230c[8], "number of channels is invalid.");
+        CriGlobSendErr(sFnCreate, "number of channels is invalid.");
         return 0;
     }
     e = func_02052248(0);
     if (e == 0) {
         return 0;
     }
-    size = (data_02218fd0.ch + 1) * 0x1ff6;
+    size = (data_02218fd4.ch + 1) * 0x1ff6;
     MI_CpuFill8(&s, 0, 0x28);
     s.a = 1;
     s.b = p->mode;
@@ -273,7 +262,7 @@ void *func_02051ae4(CriOpen *p) {
     }
     e->h = GlobalPoolAllocObj(&s, e->work, size);
     if (e->h == 0) {
-        CriGlobSendErr(data_020b230c[8], "ADXCS cannot be created.");
+        CriGlobSendErr(sFnCreate, "ADXCS cannot be created.");
         return 0;
     }
     func_0204eb54(e->h, 0x10);
@@ -296,23 +285,23 @@ void *func_02051ae4(CriOpen *p) {
         func_020491c4(func_0204ec94(e->h, i), 1);
     }
     FS_InitFile(e->os);
-    data_02218fd0.count++;
+    data_02218fd4.count++;
     return &e->hdl;
 }
 
 void CriHdlDealloc(CriHdl *hdl) {
     CriElem *e;
-    if (data_02218fd0.init == 0) {
-        CriGlobSendErr(data_020b230c[9], data_020b230c[1]);
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnDestroy, sMsgNotInitialized);
         return;
     }
     if (hdl == 0) {
-        CriGlobSendErr(data_020b230c[9], data_020b230c[5]);
+        CriGlobSendErr(sFnDestroy, sMsgHandleNull);
         return;
     }
     e = func_02052248(hdl);
     if (e == 0) {
-        CriGlobSendErr(data_020b230c[9], "Invalid handle.");
+        CriGlobSendErr(sFnDestroy, "Invalid handle.");
         return;
     }
     if (e->f18 != 0) {
@@ -324,16 +313,16 @@ void CriHdlDealloc(CriHdl *hdl) {
         e->mem.free(e->work);
     }
     func_020522a0(e);
-    data_02218fd0.count--;
+    data_02218fd4.count--;
 }
 
 int CriHdlGetState(CriHdl *hdl) {
-    if (data_02218fd0.init == 0) {
-        CriGlobSendErr(data_020b230c[11], data_020b230c[1]);
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnGetStatus, sMsgNotInitialized);
         return 0;
     }
     if (hdl == 0) {
-        CriGlobSendErr(data_020b230c[11], data_020b230c[5]);
+        CriGlobSendErr(sFnGetStatus, sMsgHandleNull);
         return 0;
     }
     {
@@ -356,16 +345,16 @@ int CriHdlGetState(CriHdl *hdl) {
 
 void CriHdlStart(CriHdl *hdl, const char *path) {
     CriElem *e;
-    if (data_02218fd0.init == 0) {
-        CriGlobSendErr(data_020b230c[10], data_020b230c[1]);
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnPlay, sMsgNotInitialized);
         return;
     }
     if (hdl == 0) {
-        CriGlobSendErr(data_020b230c[10], data_020b230c[5]);
+        CriGlobSendErr(sFnPlay, sMsgHandleNull);
         return;
     }
     if (path == 0) {
-        CriGlobSendErr(data_020b230c[10], data_020b230c[4]);
+        CriGlobSendErr(sFnPlay, sMsgFilenameNull);
         return;
     }
     e = func_02052248(hdl);
@@ -376,24 +365,24 @@ void CriHdlStart(CriHdl *hdl, const char *path) {
 /* Through PoolObjStop and func_0205012c: when the voice reports state 2 (and the group's w68 is 0) it fades out
    first, else it stops at once. */
 void CriHdlStop(CriHdl *hdl) {
-    if (data_02218fd0.init == 0) {
-        CriGlobSendErr(data_020b230c[2], data_020b230c[1]);
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnStop, sMsgNotInitialized);
         return;
     }
     if (hdl == 0) {
-        CriGlobSendErr(data_020b230c[2], data_020b230c[5]);
+        CriGlobSendErr(sFnStop, sMsgHandleNull);
         return;
     }
     func_0204ea9c(func_02052248(hdl)->h);
 }
 
 void func_02051fb8(CriHdl *hdl, int a) {
-    if (data_02218fd0.init == 0) {
-        CriGlobSendErr(data_020b230c[6], data_020b230c[1]);
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnPause, sMsgNotInitialized);
         return;
     }
     if (hdl == 0) {
-        CriGlobSendErr(data_020b230c[6], data_020b230c[5]);
+        CriGlobSendErr(sFnPause, sMsgHandleNull);
         return;
     }
     func_0204eac4(func_02052248(hdl)->h, a);
@@ -403,12 +392,12 @@ void func_02051fb8(CriHdl *hdl, int a) {
 void CriHdlSetVolumeFloat(CriHdl *hdl, float v) {
     CriElem *e;
     int r;
-    if (data_02218fd0.init == 0) {
-        CriGlobSendErr(data_020b230c[7], data_020b230c[1]);
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnSetVolume, sMsgNotInitialized);
         return;
     }
     if (hdl == 0) {
-        CriGlobSendErr(data_020b230c[7], data_020b230c[5]);
+        CriGlobSendErr(sFnSetVolume, sMsgHandleNull);
         return;
     }
     e = func_02052248(hdl);
@@ -424,12 +413,12 @@ void CriHdlSetVolumeFloat(CriHdl *hdl, float v) {
 
 /* a is the fader target level: 0 full, lower is quieter; func_0205102c raises it to at least -960 on the way. */
 void CriHdlSetVolume(CriHdl *hdl, int a) {
-    if (data_02218fd0.init == 0) {
-        CriGlobSendErr(data_020b230c[7], data_020b230c[1]);
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnSetVolume, sMsgNotInitialized);
         return;
     }
     if (hdl == 0) {
-        CriGlobSendErr(data_020b230c[7], data_020b230c[5]);
+        CriGlobSendErr(sFnSetVolume, sMsgHandleNull);
         return;
     }
     func_0204eb24(func_02052248(hdl)->h, a);
@@ -437,12 +426,12 @@ void CriHdlSetVolume(CriHdl *hdl, int a) {
 
 void func_0205214c(CriHdl *hdl, unsigned a, unsigned b) {
     CriElem *e;
-    if (data_02218fd0.init == 0) {
-        CriGlobSendErr(data_020b230c[0], data_020b230c[1]);
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnSetFadeTime, sMsgNotInitialized);
         return;
     }
     if (hdl == 0) {
-        CriGlobSendErr(data_020b230c[0], data_020b230c[5]);
+        CriGlobSendErr(sFnSetFadeTime, sMsgHandleNull);
         return;
     }
     e = func_02052248(hdl);
@@ -451,10 +440,10 @@ void func_0205214c(CriHdl *hdl, unsigned a, unsigned b) {
 }
 
 void func_02052208(void) {
-    CriFreeCfg *s;
-    if (data_02218fd0.init != 0 && (s = &data_0221917c, data_02218fd0.f1a8 != 0)) {
-        s->free(data_02218fd0.f1a8);
-        data_02218fd0.f1a8 = 0;
+    CriMemCfg *mem;
+    if (data_02218fd0 != 0 && (mem = &data_02218fd4.mem, data_02218fd4.f1a8 != 0)) {
+        mem->free(data_02218fd4.f1a8);
+        data_02218fd4.f1a8 = 0;
     }
 }
 
@@ -463,8 +452,8 @@ CriElem *func_02052248(CriHdl *hdl) {
     int i;
     if (hdl == 0) {
         for (i = 0; i < 4; i++) {
-            if (data_02218fd4[i].used == 0) {
-                r = &data_02218fd8[i];
+            if (data_02218fd4.elems[i].h == 0) {
+                r = &data_02218fd4.elems[i];
                 break;
             }
         }
@@ -489,12 +478,24 @@ void func_020522a0(CriElem *e) {
 }
 
 void CriGlobTextCallback(int unused, const char *msg) {
-    data_02218fd0.err(msg);
+    data_02218fd4.err(msg);
 }
 
 void func_020522e4(void) {}
 
 void CriGlobSendErr(const char *a, const char *b) {
-    sprintf(data_02219190, "%s:%s", a, b);
-    data_02218fd0.err(data_02219190);
+    sprintf(data_02218fd4.errText, "%s:%s", a, b);
+    data_02218fd4.err(data_02218fd4.errText);
+}
+
+// Nothing in the game calls this one.
+void CriHdlSetLoopFlag(CriHdl *hdl, int flag) {
+    if (data_02218fd0 == 0) {
+        CriGlobSendErr(sFnSetLpFlg, sMsgNotInitialized);
+        return;
+    }
+    if (hdl == 0) {
+        CriGlobSendErr(sFnSetLpFlg, sMsgHandleNull);
+        return;
+    }
 }

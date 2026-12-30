@@ -3763,25 +3763,37 @@ data_020b01fc kind:data(any) addr:0x020b01fc
 data_020b020c kind:data(any) addr:0x020b020c
 data_020b0215 kind:data(any) addr:0x020b0215
 data_020b030c kind:data(any) addr:0x020b030c
-data_020b230c kind:data(any) addr:0x020b230c
-data_020b2340 kind:data(any) addr:0x020b2340
-data_020b2350 kind:data(any) addr:0x020b2350
-data_020b2360 kind:data(any) addr:0x020b2360
-data_020b2370 kind:data(any) addr:0x020b2370
-data_020b2380 kind:data(any) addr:0x020b2380
-data_020b2390 kind:data(any) addr:0x020b2390
-data_020b23a4 kind:data(any) addr:0x020b23a4
-data_020b23b8 kind:data(any) addr:0x020b23b8
-data_020b23cc kind:data(any) addr:0x020b23cc
-data_020b23e0 kind:data(any) addr:0x020b23e0
-data_020b23f4 kind:data(any) addr:0x020b23f4
-data_020b240c kind:data(any) addr:0x020b240c
-data_020b2424 kind:data(any) addr:0x020b2424
-data_020b2440 kind:data(any) addr:0x020b2440
-data_020b2454 kind:data(any) addr:0x020b2454
-data_020b2474 kind:data(any) addr:0x020b2474
-data_020b2490 kind:data(any) addr:0x020b2490
-data_020b24a0 kind:data(any) addr:0x020b24a0
+sFnSetFadeTime kind:data(any) addr:0x020b230c local
+sMsgNotInitialized kind:data(any) addr:0x020b2310 local
+sFnStop kind:data(any) addr:0x020b2314 local
+sMsgHeapIfNull kind:data(any) addr:0x020b2318 local
+sMsgFilenameNull kind:data(any) addr:0x020b231c local
+sMsgHandleNull kind:data(any) addr:0x020b2320 local
+sFnPause kind:data(any) addr:0x020b2324 local
+sFnSetVolume kind:data(any) addr:0x020b2328 local
+sFnCreate kind:data(any) addr:0x020b232c local
+sFnDestroy kind:data(any) addr:0x020b2330 local
+sFnPlay kind:data(any) addr:0x020b2334 local
+sFnGetStatus kind:data(any) addr:0x020b2338 local
+sFnSetLpFlg kind:data(any) addr:0x020b233c local
+@11 kind:data(any) addr:0x020b2340 local
+@3 kind:data(any) addr:0x020b2350 local
+@7 kind:data(any) addr:0x020b2360 local
+@1 kind:data(any) addr:0x020b2370 local
+@12 kind:data(any) addr:0x020b2380 local
+@2 kind:data(any) addr:0x020b2390 local
+@9 kind:data(any) addr:0x020b23a4 local
+@10 kind:data(any) addr:0x020b23b8 local
+@13 kind:data(any) addr:0x020b23cc local
+@4 kind:data(any) addr:0x020b23e0 local
+@8 kind:data(any) addr:0x020b23f4 local
+@5 kind:data(any) addr:0x020b240c local
+@6 kind:data(any) addr:0x020b2424 local
+@347 kind:data(any) addr:0x020b2440 local
+@405 kind:data(any) addr:0x020b2454 local
+@406 kind:data(any) addr:0x020b2474 local
+@417 kind:data(any) addr:0x020b2490 local
+@513 kind:data(any) addr:0x020b24a0 local
 _ZTV8TaskBase kind:data(any) addr:0x020b24a8
 @319 kind:data(any) addr:0x020b24bc local
 @323 kind:data(any) addr:0x020b24c0 local
@@ -4896,10 +4908,7 @@ data_02218f38 kind:bss addr:0x02218f38
 data_02218f3c kind:bss addr:0x02218f3c
 data_02218f40 kind:bss addr:0x02218f40
 data_02218fd0 kind:bss addr:0x02218fd0
-data_02218fd4 kind:bss addr:0x02218fd4
-data_02218fd8 kind:bss addr:0x02218fd8
-data_0221917c kind:bss addr:0x0221917c
-data_02219190 kind:bss addr:0x02219190
+data_02218fd4 kind:bss(size=0x200) addr:0x02218fd4
 gHeadNodeMtx kind:bss addr:0x022191d4
 @196 kind:bss addr:0x02219204 local
 @758 kind:bss addr:0x02219210 local

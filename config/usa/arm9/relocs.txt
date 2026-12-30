@@ -8484,13 +8484,13 @@ from:0x020521f0 kind:arm_call to:0x0204eb84 module:main
 from:0x020521f8 kind:load to:0x02218fd0 module:main
 from:0x020521fc kind:load to:0x020b230c module:main
 from:0x02052240 kind:load to:0x02218fd0 module:main
-from:0x02052244 kind:load to:0x0221917c module:main
+from:0x02052244 kind:load to:0x02218fd4 add:0x1a8 module:main
 from:0x02052298 kind:load to:0x02218fd4 module:main
-from:0x0205229c kind:load to:0x02218fd8 module:main
+from:0x0205229c kind:load to:0x02218fd4 add:0x4 module:main
 from:0x020522c0 kind:arm_call to:0x0200aadc module:main
 from:0x020522e0 kind:load to:0x02218fd0 module:main
 from:0x020522fc kind:arm_call to:0x020146d8 module:main
-from:0x02052314 kind:load to:0x02219190 module:main
+from:0x02052314 kind:load to:0x02218fd4 add:0x1bc module:main
 from:0x02052318 kind:load to:0x020b24a0 module:main
 from:0x0205231c kind:load to:0x02218fd0 module:main
 from:0x02052344 kind:load to:0x020b24a8 add:0x8 module:main

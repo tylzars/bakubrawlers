@@ -199,7 +199,10 @@ libs/cri/src/cri_misc_tail.c:
     .data       start:0x020b01f8 end:0x020b230c
 
 libs/cri/src/cri_adxm.c:
+    complete
     .text       start:0x02051804 end:0x02052320
+    .data       start:0x020b230c end:0x020b24a8
+    .bss        start:0x02218fd0 end:0x022191d4
 
 libs/cri/src/cri_mpa_l2.c:
     complete

@@ -8,208 +8,208 @@
 #include "cri_thread.h"
 #include "cri_wave_ch.h"
 #include <nitro/private/os_types.h>
-typedef struct CriUsrA {
-    int p0;
-    int p4;
-    int p8;
-    int pc;
-    int p10;
-} CriUsrA;
-typedef struct CriUsrB {
+typedef struct CriIdleHooks {
+    int mStartHook;
+    int mStartArg;
+    int mEndHook;
+    int mEndArg;
+    int mEnded;
+} CriIdleHooks;
+typedef struct CriThreadCtlView {
     int p0[3];
-    int flag;
+    int mVBlankDone;
     int p10[4];
     int mode;
-} CriUsrB;
+} CriThreadCtlView;
 typedef struct FObjVt {
-    void (*unk00)(void);
-    void (*unk04)(void (*)(void *, const char *, int), void *);
-    int (*unk08)(char *);
+    void (*mAdvance)(void);
+    void (*mSetCallback)(void (*)(void *, const char *, int), void *);
+    int (*mGetSizeByPath)(char *);
     void *unk0c;
-    FObj *(*unk10)(char *, int, int);
-    void (*unk14)(FObj *);
-    int (*unk18)(FObj *, int, int);
-    int (*unk1c)(FObj *);
-    int (*unk20)(FObj *, int, void *);
+    FObj *(*mOpen)(char *, int, int);
+    void (*mClose)(FObj *);
+    int (*mSetPos)(FObj *, int, int);
+    int (*mGetPos)(FObj *);
+    int (*mRead)(FObj *, int, void *);
     void *unk24;
-    void (*unk28)(FObj *);
-    int (*unk2c)(FObj *);
-    int (*unk30)(FObj *);
-    void (*unk34)(FObj *, int);
-    int (*unk38)(FObj *);
+    void (*mStopRead)(FObj *);
+    int (*mGetState)(FObj *);
+    int (*mGetBlockSize)(FObj *);
+    void (*mSetBlockSize)(FObj *, int);
+    int (*mGetLastReadSize)(FObj *);
     void *unk3c[9];
-    int (*unk60)(void *, int);
+    int (*mControl)(void *, int);
     void *unk64;
 } FObjVt;
 
-extern CriUsrA data_02217a5c;
-extern CriUsrB data_02217a9c;
-CriFiles data_02217d14;
-extern OSThread data_02217ac0;
+extern CriIdleHooks gCriIdleHooks;
+extern CriThreadCtlView gCriThreadCtl;
+CriFiles gCriFiles;
+extern OSThread gCriVBlankThread;
 
-extern char data_020add20[];
-const char *const data_0209e38c = data_020add20;
-const char data_0209e390[] = "\nNITROCI/NITRO Ver.1.04 Build:Apr 28 2008 14:12:41\n\0Append: MW4020\n";
+extern char gCriThreadVersion[];
+const char *const gCriThreadVersionPtr = gCriThreadVersion;
+const char gFObjVersion[] = "\nNITROCI/NITRO Ver.1.04 Build:Apr 28 2008 14:12:41\n\0Append: MW4020\n";
 
 extern char *strcpy(char *, const char *);
 extern char *strcat(char *, const char *);
 extern int FS_ReadFileAsync(FSFile *f, void *buf, int len);
-extern int func_02047cf8(FObj *);
+extern int FObjGetSize(FObj *);
 extern int memcmp(const void *, const char *, int);
 extern int sscanf(const char *, const char *, ...);
 
-void func_02047bf8(void);
+void FObjAdvanceAll(void);
 void FObjSetCallback(void (*cb)(void *, const char *, int), void *arg);
-int func_02047c44(char *path);
-int func_02047c94(void *a, int code);
-FObjVt data_020add9c = {
-    func_02047bf8,    FObjSetCallback,  func_02047c44,       0,   FObjAlloc,     FObjDealloc,
-    FObjSetPos,       FObjGetPos,       FObjStartRead,       0,   FObjStopRead,  FObjGetState,
-    FObjGetBlockSize, FObjSetBlockSize, FObjGetLastReadSize, {0}, func_02047c94, 0,
+int FObjGetFileSize(char *path);
+int FObjControl(void *file, int code);
+FObjVt gFObjVt = {
+    FObjAdvanceAll,   FObjSetCallback,  FObjGetFileSize,     0,   FObjAlloc,    FObjDealloc,
+    FObjSetPos,       FObjGetPos,       FObjStartRead,       0,   FObjStopRead, FObjGetState,
+    FObjGetBlockSize, FObjSetBlockSize, FObjGetLastReadSize, {0}, FObjControl,  0,
 };
-extern void *data_020ade04;
-int CriGetThread0Done(void) {
-    return data_02217a9c.flag;
+extern void *gFObjVersionPtr;
+int CriGetVBlankThreadDone(void) {
+    return gCriThreadCtl.mVBlankDone;
 }
-void CriSetThread0Done(void) {
-    data_02217a9c.flag = 1;
+void CriSetVBlankThreadDone(void) {
+    gCriThreadCtl.mVBlankDone = 1;
 }
-void CriClearThread0Done(void) {
-    data_02217a9c.flag = 0;
+void CriClearVBlankThreadDone(void) {
+    gCriThreadCtl.mVBlankDone = 0;
 }
 
-int func_02047810(int unused) {
-    if (func_02047798() == 0) {
+int CriThreadExecVBlank(int unused) {
+    if (CriThreadGetRefCount() == 0) {
         return 0;
     }
-    if ((unsigned) data_02217a9c.mode <= 1) {
+    if ((unsigned) gCriThreadCtl.mode <= 1) {
         return 0;
     }
-    if (CriGetThread0Done() != 0) {
+    if (CriGetVBlankThreadDone() != 0) {
         return 0;
     }
-    if (data_02217a5c.p10 == 0) {
-        data_02217a5c.p10 = 1;
-        func_020478a8();
+    if (gCriIdleHooks.mEnded == 0) {
+        gCriIdleHooks.mEnded = 1;
+        CriCallIdleEndHook();
     }
     CriExecVBlank();
-    OS_WakeupThreadDirect(&data_02217ac0);
+    OS_WakeupThreadDirect(&gCriVBlankThread);
     return 0;
 }
 
-void func_02047884(void) {
-    if (data_02217a5c.p0 == 0) {
+void CriCallIdleStartHook(void) {
+    if (gCriIdleHooks.mStartHook == 0) {
         return;
     }
-    ((void (*)(int)) data_02217a5c.p0)(data_02217a5c.p4);
+    ((void (*)(int)) gCriIdleHooks.mStartHook)(gCriIdleHooks.mStartArg);
 }
 
-void func_020478a8(void) {
-    if (data_02217a5c.p8 == 0) {
+void CriCallIdleEndHook(void) {
+    if (gCriIdleHooks.mEndHook == 0) {
         return;
     }
-    ((void (*)(int)) data_02217a5c.p8)(data_02217a5c.pc);
+    ((void (*)(int)) gCriIdleHooks.mEndHook)(gCriIdleHooks.mEndArg);
 }
 
-void func_020478cc(void) {
+void RnaAddRef(void) {
     func_02048304();
 }
-void func_020478d8(void) {
+void RnaReleaseRef(void) {
     func_02048398();
 }
-void func_020478e4(void (*fn)(int, char *), int arg) {
-    func_020482f8(fn, arg);
+void RnaSetMsgCallback(void (*fn)(int, char *), int arg) {
+    ChSetMsgCallback(fn, arg);
 }
-Ch *func_020478f0(CriVObj **srcs, int n, char *a2) {
-    return ChAlloc(srcs, n, a2);
-}
-
-void func_020478fc(Ch *a) {
-    func_02048718(a);
-    ChDealloc(a);
+Ch *RnaAlloc(CriVObj **srcs, int count, char *buf) {
+    return ChAlloc(srcs, count, buf);
 }
 
-void func_02047914(Ch *c, int m) {
-    func_0204871c(c, m);
+void RnaDealloc(Ch *rna) {
+    func_02048718(rna);
+    ChDealloc(rna);
 }
-void func_02047920(Ch *c, int v) {
-    ChSetSndOutStarted(c, v);
+
+void RnaSetTransfer(Ch *rna, int enabled) {
+    func_0204871c(rna, enabled);
 }
-int func_0204792c(Ch *c) {
-    return ChGetFilledSamples(c);
+void RnaSetSndOutStarted(Ch *rna, int started) {
+    ChSetSndOutStarted(rna, started);
 }
-int func_02047938(Ch *c) {
-    return ChGetSpaceSamples(c);
+int RnaGetFilledSamples(Ch *rna) {
+    return ChGetFilledSamples(rna);
 }
-int func_02047944(Ch *c) {
-    return func_02048930(c);
+int RnaGetSpaceSamples(Ch *rna) {
+    return ChGetSpaceSamples(rna);
 }
-void func_02047950(void) {
+int RnaGetState(Ch *rna) {
+    return func_02048930(rna);
+}
+void RnaAdvanceAll(void) {
     ChAdvanceAll();
 }
-void func_0204795c(Ch *c, int v) {
-    func_02048f2c(c, v);
+void RnaSetNumChannels(Ch *rna, int numChannels) {
+    func_02048f2c(rna, numChannels);
 }
-void func_02047968(Ch *c, int rate) {
-    func_02048f38(c, rate);
+void RnaSetSampleRate(Ch *rna, int rate) {
+    func_02048f38(rna, rate);
 }
-void func_02047974(Ch *c, int v) {
-    ChSetVolume(c, v);
+void RnaSetVolume(Ch *rna, int volume) {
+    ChSetVolume(rna, volume);
 }
-void func_02047980(Ch *c, int idx, int v) {
-    func_02049088(c, idx, v);
+void RnaSetPan(Ch *rna, int idx, int pan) {
+    func_02049088(rna, idx, pan);
 }
-void func_0204798c(Ch *c, int v) {
-    func_02049118(c, v);
+void RnaSetOutputBits(Ch *rna, int outputBits) {
+    func_02049118(rna, outputBits);
 }
-void func_02047998(Ch *c) {
-    func_02049124(c);
+void RnaSetEndOfData(Ch *rna) {
+    func_02049124(rna);
 }
-int func_020479a4(Ch *c) {
-    return func_02049138(c);
+int RnaGetStatePause(Ch *rna) {
+    return func_02049138(rna);
 }
-void func_020479b0(Ch *c, int v) {
-    func_02049150(c, v);
+void RnaSetPause(Ch *rna, int paused) {
+    ChSetPause(rna, paused);
 }
 
-void func_020479bc(Ch *c, int v) {}
-int func_020479c0(Ch *c, void *v) {
+void RnaNopSetTotalSamples(Ch *rna, int totalSamples) {}
+int RnaNopSetHeader(Ch *rna, void *header) {
     return 0;
 }
 
 void FObjCallCallback(int code, const char *msg) {
-    if (data_02217d14.cb == 0) {
+    if (gCriFiles.cb == 0) {
         return;
     }
-    data_02217d14.cb(data_02217d14.cbarg, msg, code);
+    gCriFiles.cb(gCriFiles.cbarg, msg, code);
 }
 
-const char *func_020479f0(void) {
-    return (const char *) &data_020add9c;
+const char *FObjGetDevice(void) {
+    return (const char *) &gFObjVt;
 }
 
-void func_020479fc(void) {
-    data_020ade04 = (void *) data_0209e390;
-    __clear(&data_02217d14, 0x738);
+void FObjInitAll(void) {
+    gFObjVersionPtr = (void *) gFObjVersion;
+    __clear(&gCriFiles, 0x738);
 }
 
 #pragma explicit_zero_data on
-void *data_020ade04 = 0;
+void *gFObjVersionPtr = 0;
 #pragma explicit_zero_data reset
 
 void FObjBuildPath(char *dst, char *src) {
     if (src == 0) {
-        strcpy(dst, data_02217d14.drive);
+        strcpy(dst, gCriFiles.drive);
     } else if (src[0] == 0) {
-        strcpy(dst, data_02217d14.drive);
+        strcpy(dst, gCriFiles.drive);
     } else if (src[0] == 0x5c) {
-        dst[0] = data_02217d14.drive[0];
-        dst[1] = data_02217d14.drive[1];
+        dst[0] = gCriFiles.drive[0];
+        dst[1] = gCriFiles.drive[1];
         dst[2] = 0;
     } else if (src[1] == 0x3a) {
         dst[0] = 0;
     } else {
-        strcpy(dst, data_02217d14.drive);
+        strcpy(dst, gCriFiles.drive);
     }
     if (src == 0) {
         return;
@@ -217,117 +217,117 @@ void FObjBuildPath(char *dst, char *src) {
     strcat(dst, src);
 }
 
-int func_02047ae8(FObj *o) {
-    int r = 0;
-    if (data_02217d14.f734 == 0) {
-        if (data_02217d14.f730 != 0) {
-            r = FS_ReadFile(o->hp, o->i54, o->i74);
+int FObjIssueRead(FObj *file) {
+    int result = 0;
+    if (gCriFiles.mReadSuspended == 0) {
+        if (gCriFiles.mUseSyncRead != 0) {
+            result = FS_ReadFile(file->mFilePtr, file->mReadBuf, file->mReadBytes);
         } else {
-            r = FS_ReadFileAsync(o->hp, o->i54, o->i74);
+            result = FS_ReadFileAsync(file->mFilePtr, file->mReadBuf, file->mReadBytes);
         }
-        if (o->i74 < 0 || r < 0) {
-            r = 0;
+        if (file->mReadBytes < 0 || result < 0) {
+            result = 0;
         } else {
-            o->i74 = r;
-            o->mode = 2;
+            file->mReadBytes = result;
+            file->mode = 2;
         }
     }
-    return (r + o->secsize - 1) / o->secsize;
+    return (result + file->secsize - 1) / file->secsize;
 }
 
-static inline int criIsFlag(FSFile *h) {
-    int r;
-    if (h->stat & 1) {
-        r = 1;
+static inline int criIsFlag(FSFile *file) {
+    int busy;
+    if (file->stat & 1) {
+        busy = 1;
     } else {
-        r = 0;
+        busy = 0;
     }
-    return r;
+    return busy;
 }
 
-void func_02047b60(FObj *o) {
-    int t = criIsFlag(o->hp);
-    if (t != 0) {
+void FObjFinishRead(FObj *file) {
+    int busy = criIsFlag(file->mFilePtr);
+    if (busy != 0) {
         return;
     }
     CriLockEnter1();
-    o->mode = 0;
-    o->state = 1;
-    o->pos = o->pos + o->i74 / o->secsize;
-    o->i68 = o->i74;
-    o->i6c = 0;
+    file->mode = 0;
+    file->state = 1;
+    file->pos = file->pos + file->mReadBytes / file->secsize;
+    file->mLastReadSize = file->mReadBytes;
+    file->mReadSectors = 0;
     CriLockLeave1();
 }
 
-void func_02047bc8(FObj *o) {
-    if (o->mode == 1) {
-        func_02047ae8(o);
+void FObjAdvance(FObj *file) {
+    if (file->mode == 1) {
+        FObjIssueRead(file);
     }
-    if (o->mode != 2) {
+    if (file->mode != 2) {
         return;
     }
-    func_02047b60(o);
+    FObjFinishRead(file);
 }
 
-void func_02047bf8(void) {
+void FObjAdvanceAll(void) {
     int i;
-    FObj *f = data_02217d14.ent;
-    for (i = 0; i < 10; i++, f++) {
-        if (f->used == 1) {
-            func_02047bc8(f);
+    FObj *file = gCriFiles.ent;
+    for (i = 0; i < 10; i++, file++) {
+        if (file->used == 1) {
+            FObjAdvance(file);
         }
     }
 }
 
 void FObjSetCallback(void (*cb)(void *, const char *, int), void *arg) {
-    data_02217d14.cb = cb;
-    data_02217d14.cbarg = arg;
+    gCriFiles.cb = cb;
+    gCriFiles.cbarg = arg;
 }
 
-int func_02047c44(char *path) {
+int FObjGetFileSize(char *path) {
     char buf[0x200];
-    int r;
+    int size;
     if (path == 0) {
         FObjCallCallback(0, "E0092901:fname is null.(nitroCiGetFileSize)");
         return 0;
     }
     FObjBuildPath(buf, path);
-    r = func_02048274(buf);
-    if (r < 0) {
+    size = FObjGetFileSizeInner(buf);
+    if (size < 0) {
         return 0x7ffff800;
     }
-    return r;
+    return size;
 }
 
-int func_02047c94(void *a, int code) {
+int FObjControl(void *file, int code) {
     switch (code) {
         case 0x12c:
-            return func_02047cf8(a);
+            return FObjGetSize(file);
         case 0xc8:
-            return func_02048264(a);
+            return FObjNopControl(file);
         case 0xc9:
-            return func_0204826c(a);
+            return FObjGetLastReadSizeUnchecked(file);
         case 0x190:
             return 1;
     }
     return -1;
 }
 
-int func_02047cf8(FObj *o) {
-    return o->size;
+int FObjGetSize(FObj *file) {
+    return file->size;
 }
 
-int func_02047d00(char *path, FSFile **a, int *b, int *c) {
+int FObjParseNitroPath(char *path, FSFile **file, int *base, int *size) {
     if (memcmp("NitroFs", path, 7) == 0) {
-        if (sscanf(path, "NitroFs%08x.%08x.%08x", a, b, c) == 3) {
-            if (*c == 0) {
-                *c = 0x7fffffff;
+        if (sscanf(path, "NitroFs%08x.%08x.%08x", file, base, size) == 3) {
+            if (*size == 0) {
+                *size = 0x7fffffff;
             }
             return 1;
         }
     }
-    *a = 0;
-    *b = 0;
-    *c = 0;
+    *file = 0;
+    *base = 0;
+    *size = 0;
     return 0;
 }

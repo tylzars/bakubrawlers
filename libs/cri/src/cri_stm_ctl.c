@@ -7,93 +7,93 @@
 #include "cri_adx_err.h"
 #include "cri_adx_buf.h"
 
-extern int data_022163dc;
-Stm data_022163f0[10];
-StmGlob data_022163d8;
+extern int gStmAdvancing;
+Stm gStmPool[10];
+StmGlob gStmGlob;
 
-extern void func_02041f84(void);
+extern void StmCountBadRing(void);
 extern void StmAdvance(Stm *);
 extern void StmAdvanceRead(Stm *);
-extern int func_0204273c(void *);
-extern int func_02042714(Stm *, int, int);
+extern int StmTrySetFlag(void *);
+extern int StmSetReadLimitsInner(Stm *, int, int);
 extern void StmAdvanceAllInner(void);
-extern void func_020426d0(void);
+extern void StmAdvanceDevsInner(void);
 
-static void StmSetReadEndInner(Stm *s, int v);
+static void StmSetReadEndInner(Stm *stm, int sector);
 
-void StmSetReadEnd(Stm *s, int v) {
-    func_02042748();
-    StmSetReadEndInner(s, v);
-    func_02042754();
+void StmSetReadEnd(Stm *stm, int sector) {
+    StmEnterApi();
+    StmSetReadEndInner(stm, sector);
+    StmLeaveApi();
 }
 
-static void StmSetReadEndInner(Stm *s, int v) {
-    if (v < 0) {
-        v = s->sectors;
+static void StmSetReadEndInner(Stm *stm, int sector) {
+    if (sector < 0) {
+        sector = stm->sectors;
     }
-    s->i34 = v;
+    stm->mReadEndSector = sector;
 }
 
-void func_02041f84(void) {
-    data_022163d8.i14++;
+void StmCountBadRing(void) {
+    gStmGlob.mBadRingCount++;
 }
 
-static inline int tail(Stm *s) {
-    int cfg = data_022163d8.i10;
-    if (cfg >= 0 && s->i50 >= cfg) {
-        s->state = 4;
+static inline int tail(Stm *stm) {
+    int limit = gStmGlob.mRetryLimit;
+    if (limit >= 0 && stm->mRetryCount >= limit) {
+        stm->state = 4;
         return 1;
     }
-    if (s->i50 < 0x7fffffff) {
-        s->i50++;
+    if (stm->mRetryCount < 0x7fffffff) {
+        stm->mRetryCount++;
     }
     return 0;
 }
 
-void StmAdvanceRead(Stm *s) {
-    void *h = s->h8;
-    CriVObj *io = s->io;
-    int st = CriDevGetState(h);
+void StmAdvanceRead(Stm *stm) {
+    void *handle = stm->mFile;
+    CriVObj *io = stm->io;
+    int state = CriDevGetState(handle);
     StmLockEnter();
-    if (s->s2 == 1) {
-        if (st == 1) {
-            int n;
-            int sec;
-            CriSpan a;
-            CriSpan c;
-            CriSpan b;
-            s->s2 = 0;
+    if (stm->mReading == 1) {
+        if (state == 1) {
+            int sectors;
+            int sectorCount;
+            CriSpan unused;
+            CriSpan filled;
+            CriSpan rest;
+            stm->mReading = 0;
             StmLockLeave();
-            n = s->i24;
-            CriSplitSpan(&s->span, n << 11, &c, &b);
-            io->vt->commit(io, 1, &c);
-            io->vt->put(io, 0, &b);
-            s->i5c += s->i24;
-            s->i38 += n << 11;
-            s->span.ptr = 0;
-            s->span.len = 0;
-            sec = s->sectors;
-            if (s->i5c == s->i34 && s->cb) {
-                s->cb(s->cbarg);
+            sectors = stm->mReadSectors;
+            CriSplitSpan(&stm->span, sectors << 11, &filled, &rest);
+            io->vt->commit(io, 1, &filled);
+            io->vt->put(io, 0, &rest);
+            stm->mSectorPos += stm->mReadSectors;
+            stm->mReadBytes += sectors << 11;
+            stm->span.ptr = 0;
+            stm->span.len = 0;
+            sectorCount = stm->sectors;
+            if (stm->mSectorPos == stm->mReadEndSector && stm->cb) {
+                stm->cb(stm->cbarg);
             }
-            if (s->i5c >= sec) {
-                s->state = 3;
-            } else if (!(s->i60 > (unsigned) s->i38 >> 11)) {
-                if (s->i60 < 0xfffff) {
-                    s->state = 3;
+            if (stm->mSectorPos >= sectorCount) {
+                stm->state = 3;
+            } else if (!(stm->mReadSectorLimit > (unsigned) stm->mReadBytes >> 11)) {
+                if (stm->mReadSectorLimit < 0xfffff) {
+                    stm->state = 3;
                 }
             }
-            s->i50 = 0;
-        } else if (st == 3) {
-            s->s2 = 0;
+            stm->mRetryCount = 0;
+        } else if (state == 3) {
+            stm->mReading = 0;
             StmLockLeave();
-            io->vt->put(io, 0, &s->span);
-            s->span.ptr = 0;
-            s->span.len = 0;
-            if (func_020470e0(s->h8) == 0) {
-                s->state = 4;
+            io->vt->put(io, 0, &stm->span);
+            stm->span.ptr = 0;
+            stm->span.len = 0;
+            if (CriDevIsAvailableRetry(stm->mFile) == 0) {
+                stm->state = 4;
             } else {
-                tail(s);
+                tail(stm);
             }
         } else {
             StmLockLeave();
@@ -101,167 +101,167 @@ void StmAdvanceRead(Stm *s) {
     } else {
         StmLockLeave();
     }
-    if (s->state == 4) {
+    if (stm->state == 4) {
         return;
     }
     StmLockEnter();
-    if (s->s2 == 0) {
-        s->s2 = 1;
-        s->span.ptr = 0;
-        s->span.len = 0;
+    if (stm->mReading == 0) {
+        stm->mReading = 1;
+        stm->span.ptr = 0;
+        stm->span.len = 0;
         StmLockLeave();
-        if (s->b48 == 1 || s->b4c == 1) {
-            s->s2 = 0;
+        if (stm->mReadSuspended == 1 || stm->mStopRequested == 1) {
+            stm->mReading = 0;
             return;
         }
-        if (s->sectors == 0) {
-            s->s2 = 0;
-            s->i24 = 0;
-            s->state = 3;
+        if (stm->sectors == 0) {
+            stm->mReading = 0;
+            stm->mReadSectors = 0;
+            stm->state = 3;
             return;
         }
         if (io == 0 || io->vt == 0) {
-            s->s2 = 0;
-            func_02041f84();
+            stm->mReading = 0;
+            StmCountBadRing();
             return;
         }
         {
-            int r = io->vt->size(io, 0);
-            int n;
-            CriSpan a;
-            if (s->i44 - r >= s->i20) {
-                s->s2 = 0;
+            int room = io->vt->size(io, 0);
+            int count;
+            CriSpan chunk;
+            if (stm->mRingBytes - room >= stm->mReadThresholdBytes) {
+                stm->mReading = 0;
                 return;
             }
-            io->vt->get(io, 0, s->i1c, &a);
-            n = a.len / 2048;
-            if (s->i34 - s->i5c <= n) {
-                n = s->i34 - s->i5c;
+            io->vt->get(io, 0, stm->mMaxGetBytes, &chunk);
+            count = chunk.len / 2048;
+            if (stm->mReadEndSector - stm->mSectorPos <= count) {
+                count = stm->mReadEndSector - stm->mSectorPos;
             }
-            if (n >= s->sectors - s->i5c) {
-                n = s->sectors - s->i5c;
+            if (count >= stm->sectors - stm->mSectorPos) {
+                count = stm->sectors - stm->mSectorPos;
             }
-            if (n >= s->i30) {
-                n = s->i30;
+            if (count >= stm->mMaxReadSectors) {
+                count = stm->mMaxReadSectors;
             }
-            CriDevSetPos(s->h8, s->c + s->i5c, 0);
-            if (s->i60 != 0xfffff) {
-                int x = s->i60 - s->i38 / 2048;
-                if (n >= x) {
-                    n = x;
+            CriDevSetPos(stm->mFile, stm->mStartSector + stm->mSectorPos, 0);
+            if (stm->mReadSectorLimit != 0xfffff) {
+                int left = stm->mReadSectorLimit - stm->mReadBytes / 2048;
+                if (count >= left) {
+                    count = left;
                 }
             }
-            s->i24 = CriDevRead(s->h8, n, a.ptr);
-            s->span.ptr = a.ptr;
-            s->span.len = a.len;
-            if (s->i24 > 0) {
+            stm->mReadSectors = CriDevRead(stm->mFile, count, chunk.ptr);
+            stm->span.ptr = chunk.ptr;
+            stm->span.len = chunk.len;
+            if (stm->mReadSectors > 0) {
                 return;
             }
-            io->vt->put(io, 0, &s->span);
-            s->span.ptr = 0;
-            s->span.len = 0;
-            s->s2 = 0;
-            if (CriDevGetState(s->h8) != 3) {
+            io->vt->put(io, 0, &stm->span);
+            stm->span.ptr = 0;
+            stm->span.len = 0;
+            stm->mReading = 0;
+            if (CriDevGetState(stm->mFile) != 3) {
                 return;
             }
-            if (func_020470e0(s->h8) == 0) {
-                s->state = 4;
+            if (CriDevIsAvailableRetry(stm->mFile) == 0) {
+                stm->state = 4;
                 return;
             }
-            tail(s);
+            tail(stm);
         }
     } else {
         StmLockLeave();
     }
 }
 
-void StmAdvance(Stm *s) {
-    if (s->s2 == 0) {
-        if (s->b4c == 1) {
-            s->b4c = 0;
-            if (s->b4b == 0) {
-                s->state = 1;
+void StmAdvance(Stm *stm) {
+    if (stm->mReading == 0) {
+        if (stm->mStopRequested == 1) {
+            stm->mStopRequested = 0;
+            if (stm->mStartPending == 0) {
+                stm->state = 1;
             }
         }
-        if (s->b4a == 1) {
-            if (s->h8) {
-                void *h = s->h8;
-                s->h8 = 0;
-                CriDevDeallocHandle(h);
+        if (stm->mCloseRequested == 1) {
+            if (stm->mFile) {
+                void *oldHandle = stm->mFile;
+                stm->mFile = 0;
+                CriDevDeallocHandle(oldHandle);
             }
             StmLockEnter();
-            s->b4a = 0;
-            s->b4d = 0;
+            stm->mCloseRequested = 0;
+            stm->mFileOpened = 0;
             StmLockLeave();
         }
         {
-            int fl;
+            int justOpened;
             StmLockEnter();
-            fl = 0;
-            if (s->b49 == 1) {
-                if (s->b49 == 1 && s->b4a == 1) {
+            justOpened = 0;
+            if (stm->mOpenRequested == 1) {
+                if (stm->mOpenRequested == 1 && stm->mCloseRequested == 1) {
                     return;
                 }
-                if (s->b4d == 0) {
-                    s->b4d = 1;
+                if (stm->mFileOpened == 0) {
+                    stm->mFileOpened = 1;
                     StmLockLeave();
-                    fl = 1;
-                    if (s->h8 == 0) {
-                        s->h8 = CriDevAllocHandle(s->i54, s->i58, 0);
-                        if (s->h8 == 0) {
-                            SendErrConcat("E02110501 adxstmf_stat_exec: can't open ", s->i54);
-                            s->state = 4;
-                            s->b4d = 0;
-                            s->b49 = 0;
+                    justOpened = 1;
+                    if (stm->mFile == 0) {
+                        stm->mFile = CriDevAllocHandle(stm->mFileName, stm->mOpenArg, 0);
+                        if (stm->mFile == 0) {
+                            SendErrConcat("E02110501 adxstmf_stat_exec: can't open ", stm->mFileName);
+                            stm->state = 4;
+                            stm->mFileOpened = 0;
+                            stm->mOpenRequested = 0;
                             return;
                         }
                     }
                 }
-                if (s->b4d == 1) {
-                    long long x;
+                if (stm->mFileOpened == 1) {
+                    long long size;
                     int nsec;
-                    if (fl == 0) {
+                    if (justOpened == 0) {
                         StmLockLeave();
                     }
-                    if (s->b49 == 1 && s->b4a == 1) {
+                    if (stm->mOpenRequested == 1 && stm->mCloseRequested == 1) {
                         return;
                     }
-                    if (s->i58 == 0) {
-                        x = CriDevGetSize(s->h8);
-                        if (x < 0) {
-                            x = CriDevGetSizeByPath(s->i54);
+                    if (stm->mOpenArg == 0) {
+                        size = CriDevGetSize(stm->mFile);
+                        if (size < 0) {
+                            size = CriDevGetSizeByPath(stm->mFileName);
                         }
-                        nsec = (x + 0x7ff) / 0x800;
+                        nsec = (size + 0x7ff) / 0x800;
                     } else {
-                        CriDevSetPos(s->h8, 0, 2);
-                        nsec = CriDevGetPos(s->h8);
-                        x = nsec << 11;
-                        CriDevSetPos(s->h8, 0, 0);
+                        CriDevSetPos(stm->mFile, 0, 2);
+                        nsec = CriDevGetPos(stm->mFile);
+                        size = nsec << 11;
+                        CriDevSetPos(stm->mFile, 0, 0);
                     }
-                    if (s->size == 0x7ffff800LL) {
-                        s->size = x;
-                        s->sectors = nsec;
+                    if (stm->size == 0x7ffff800LL) {
+                        stm->size = size;
+                        stm->sectors = nsec;
                     }
-                    if (s->c > nsec) {
-                        s->c = nsec;
+                    if (stm->mStartSector > nsec) {
+                        stm->mStartSector = nsec;
                     }
-                    if (s->sectors + s->c > nsec) {
-                        int d = nsec - s->c;
-                        s->sectors = d;
-                        s->size = (long long) d << 11;
+                    if (stm->sectors + stm->mStartSector > nsec) {
+                        int sectors = nsec - stm->mStartSector;
+                        stm->sectors = sectors;
+                        stm->size = (long long) sectors << 11;
                     }
-                    StmSetPos(s, 0);
-                    s->b49 = 0;
-                    if (CriDevGetState(s->h8) == 3) {
-                        SendErrConcat("E05072801 adxstmf_stat_exec: can't open ", s->i54);
-                        if (s->h8) {
-                            void *h = s->h8;
-                            s->h8 = 0;
-                            CriDevDeallocHandle(h);
+                    StmSetPos(stm, 0);
+                    stm->mOpenRequested = 0;
+                    if (CriDevGetState(stm->mFile) == 3) {
+                        SendErrConcat("E05072801 adxstmf_stat_exec: can't open ", stm->mFileName);
+                        if (stm->mFile) {
+                            void *failedHandle = stm->mFile;
+                            stm->mFile = 0;
+                            CriDevDeallocHandle(failedHandle);
                         }
-                        s->state = 4;
-                        s->b4d = 0;
-                        s->b49 = 0;
+                        stm->state = 4;
+                        stm->mFileOpened = 0;
+                        stm->mOpenRequested = 0;
                         return;
                     }
                 }
@@ -269,58 +269,58 @@ void StmAdvance(Stm *s) {
                 StmLockLeave();
             }
         }
-        if (s->b4b == 1) {
-            s->b4b = 0;
+        if (stm->mStartPending == 1) {
+            stm->mStartPending = 0;
         }
     }
-    if (s->state == 2 && s->b4d == 1 && s->b49 == 0) {
-        StmAdvanceRead(s);
+    if (stm->state == 2 && stm->mFileOpened == 1 && stm->mOpenRequested == 0) {
+        StmAdvanceRead(stm);
     }
 }
 
 void StmAdvanceAll(void) {
-    func_02042748();
+    StmEnterApi();
     StmAdvanceAllInner();
-    func_02042754();
+    StmLeaveApi();
 }
 
 void StmAdvanceAllInner(void) {
     int i;
-    Stm *p;
-    if (func_0204273c(&data_022163dc) == 0) {
+    Stm *stm;
+    if (StmTrySetFlag(&gStmAdvancing) == 0) {
         return;
     }
-    p = data_022163f0;
-    for (i = 0; i < 10; i++, p++) {
-        if (p->used == 1) {
-            StmAdvance(p);
+    stm = gStmPool;
+    for (i = 0; i < 10; i++, stm++) {
+        if (stm->used == 1) {
+            StmAdvance(stm);
         }
     }
-    data_022163d8.idxB = 0;
+    gStmGlob.mAdvancing = 0;
 }
 
-void func_020426bc(void) {
-    func_02042748();
-    func_020426d0();
-    func_02042754();
+void StmAdvanceDevs(void) {
+    StmEnterApi();
+    StmAdvanceDevsInner();
+    StmLeaveApi();
 }
 
-void func_020426d0(void) {
+void StmAdvanceDevsInner(void) {
     CriDevAdvanceAll();
 }
-void func_020426dc(void) {}
+void StmNopAdvanceHook(void) {}
 
-int func_020426e0(Stm *s, int a, int b) {
-    int r;
-    func_02042748();
-    r = func_02042714(s, a, b);
-    func_02042754();
-    return r;
+int StmSetReadLimits(Stm *stm, int threshold, int maxBytes) {
+    int result;
+    StmEnterApi();
+    result = StmSetReadLimitsInner(stm, threshold, maxBytes);
+    StmLeaveApi();
+    return result;
 }
 
-int func_02042714(Stm *s, int a, int b) {
-    s->i20 = a;
-    s->i1c = b;
+int StmSetReadLimitsInner(Stm *stm, int threshold, int maxBytes) {
+    stm->mReadThresholdBytes = threshold;
+    stm->mMaxGetBytes = maxBytes;
     return 1;
 }
 
@@ -331,12 +331,12 @@ void StmLockEnter(void) {
 void StmLockLeave(void) {
     func_0203edb0();
 }
-int func_0204273c(void *p) {
-    return CriTrySetFlag(p);
+int StmTrySetFlag(void *flag) {
+    return CriTrySetFlag(flag);
 }
-void func_02042748(void) {
+void StmEnterApi(void) {
     func_0203edbc();
 }
-void func_02042754(void) {
+void StmLeaveApi(void) {
     func_0203edc0();
 }

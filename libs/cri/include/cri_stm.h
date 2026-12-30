@@ -9,59 +9,59 @@
 typedef struct Stm {
     signed char used;      /* 0x00 */
     signed char state;     /* 0x01 */
-    signed char s2;
+    signed char mReading;
     signed char s3;
     CriVObj *io;           /* 0x04 */
-    void *h8;              /* 0x08 */
-    int c;                 /* 0x0c */
+    void *mFile;              /* 0x08 */
+    int mStartSector;                 /* 0x0c */
     long long size;        /* 0x10 */
     int sectors;           /* 0x18 */
-    int i1c, i20, i24;
+    int mMaxGetBytes, mReadThresholdBytes, mReadSectors;
     CriSpan span;          /* 0x28 */
-    int i30, i34;
-    int i38;
+    int mMaxReadSectors, mReadEndSector;
+    int mReadBytes;
     void (*cb)(void *);    /* 0x3c */
     void *cbarg;
-    int i44;
-    signed char b48, b49, b4a, b4b, b4c, b4d;
+    int mRingBytes;
+    signed char mReadSuspended, mOpenRequested, mCloseRequested, mStartPending, mStopRequested, mFileOpened;
     short pad4e;
-    int i50;
-    char *i54;             /* file name */
-    int i58, i5c;
-    unsigned i60;
+    int mRetryCount;
+    char *mFileName;
+    int mOpenArg, mSectorPos;
+    unsigned mReadSectorLimit;
 } Stm;
 
 typedef struct StmGlob {
     int pad0;
-    int idxB;
+    int mAdvancing;
     int idxA;
     int refs;
-    int i10;
-    int i14;
+    int mRetryLimit;
+    int mBadRingCount;
 } StmGlob;
 
-int func_02041744(CriStm *s);
-int func_02041754(CriStm *s);
-int func_02041764(CriStm *s);
-int func_02041774(CriStm *s);
-int func_02041790(CriStm *s);
-int func_020417a0(CriStm *s);
-int func_020417b0(CriStm *s);
-int func_020417f8(CriStm *s, int a);
-void *func_02041848(CriStm *s);
-void func_02041850(CriStm *s);
-void func_02041860(CriStm *s);
-int func_02041870(CriStm *s);
+int CriStmGetTotalSamples(CriStm *stm);
+int CriStmGetNumLoops(CriStm *stm);
+int CriStmGetLoopStartSample(CriStm *stm);
+int CriStmGetLoopStartByte(CriStm *stm);
+int CriStmGetLoopEndSample(CriStm *stm);
+int CriStmGetLoopEndByte(CriStm *stm);
+int CriStmGetDefaultVolume(CriStm *stm);
+int CriStmGetDefaultPan(CriStm *stm, int channel);
+void *CriStmGetHeaderCopy(CriStm *stm);
+void CriStmSaveSlotValues(CriStm *stm);
+void CriStmRestoreSlotValues(CriStm *stm);
+int CriStmGetIgnoreTotalSamples(CriStm *stm);
 int StmPoolAddRef(void);
 void StmPoolReleaseRef(void);
-Stm *StmAlloc(CriVObj *a, int n);
-void StmDealloc(Stm *s);
-void StmRequestOpenFile(Stm *s, char *a, int b, int c, long long x);
-void StmCloseFile(Stm *s);
-int StmGetState(Stm *s);
-int StmSetPos(Stm *s, int v);
-int StmStart(Stm *s);
-void StmStop(Stm *s);
-void StmSetReadEndCallback(Stm *s, void (*a)(void *), void *b);
+Stm *StmAlloc(CriVObj *ring, int select);
+void StmDealloc(Stm *stm);
+void StmRequestOpenFile(Stm *stm, char *name, int openArg, int startSector, long long size);
+void StmCloseFile(Stm *stm);
+int StmGetState(Stm *stm);
+int StmSetPos(Stm *stm, int pos);
+int StmStart(Stm *stm);
+void StmStop(Stm *stm);
+void StmSetReadEndCallback(Stm *stm, void (*func)(void *), void *arg);
 
 #endif

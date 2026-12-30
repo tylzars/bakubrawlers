@@ -643,6 +643,6 @@ void func_02045f6c(void) {
 void func_02045f78(void) {
     func_02045f10();
     func_02045f60();
-    func_02045f90();
+    CriPool3AddRefNoLock();
     func_02045f6c();
 }

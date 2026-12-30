@@ -12,7 +12,7 @@ NNSFndList data_022142e8;
 void *data_022142f4[16];
 SndStrmChan sStrmChannel[16];
 
-void InitSndStrm(SndStrm *s) { // stream init; also run by cri_file.c's func_02049b20 on each free pool slot it finds
+void InitSndStrm(SndStrm *s) { // stream init; also run by cri_file.c's SndOutAlloc on each free pool slot it finds
     if (data_022142e4 == 0) {
         NNS_FndInitList(&data_022142e8, 0);
         data_022142e4 = 1;

@@ -24,422 +24,423 @@ extern char str_cri_a[], str_cri_b[];
 extern void *memset(void *, int, int);
 extern void *CopyBytes(void *, void *, int);
 extern void CriStmAdvanceState1(CriStm *);
-extern void func_02040d10(CriStm *);
-extern void func_02041110(CriStm *);
-extern void func_020412bc(CriStm *);
+extern void CriStmStartDecode(CriStm *);
+extern void CriStmFinishDecode(CriStm *);
+extern void CriStmCountDecoded(CriStm *);
 extern void CriStmAdvanceState2(CriStm *);
-extern void func_020413f8(CriStm *);
-extern void func_02041528(CriStm *);
+extern void CriStmInsertSilence(CriStm *);
+extern void CriStmSkipSamples(CriStm *);
 extern void CriStmReset(CriStm *);
-extern char data_020acaf4[], data_020acb14[], data_020acb38[], data_020acb5c[];
+extern char gCriDecodeHeaderError[], gCriBadFormatMsg[], gCriDecStartError[], gCriContinuousPlayMsg[];
 
-char data_020acaf4[] = "E03010901 ADXB_DecodeHeader: ";
-char data_020acb14[] = "Can not decode this file format.";
-char data_020acb38[] = "E07021901 adxsjd_decexec_start: ";
-char data_020acb5c[] = "8 or 4bit WAV file can't playback continuously.";
+char gCriDecodeHeaderError[] = "E03010901 ADXB_DecodeHeader: ";
+char gCriBadFormatMsg[] = "Can not decode this file format.";
+char gCriDecStartError[] = "E07021901 adxsjd_decexec_start: ";
+char gCriContinuousPlayMsg[] = "8 or 4bit WAV file can't playback continuously.";
 
-void CriStmReset(CriStm *s) {
-    s->ia0 = 0;
-    s->i2c = 0;
-    s->i30 = 0;
-    s->i34 = 0;
-    s->i38 = 0x7fffffff;
-    s->i3c = -1;
-    s->i40 = 0;
-    s->i44 = 0;
-    s->flag = 0;
-    s->ia8 = 0;
-    s->iac = 0;
+void CriStmReset(CriStm *stm) {
+    stm->mHeaderLength = 0;
+    stm->mDecodedSamples = 0;
+    stm->mDecodedBytes = 0;
+    stm->mSamplePos = 0;
+    stm->mMaxDecodeSamples = 0x7fffffff;
+    stm->mEndSample = -1;
+    stm->mSegmentSamples = 0;
+    stm->mBytePos = 0;
+    stm->mEndOnEmptyInput = 0;
+    stm->mSilenceSamples = 0;
+    stm->mSkipSamples = 0;
 }
 
-int func_02040c40(void *arg, int *o0, int *o1, int *o2);
+int CriStmPrepareCallback(void *arg, int *writePos, int *space, int *remaining);
 
 CriStm *CriStmAlloc(CriVObj *owner, int nch, CriVObj **srcs) {
-    CriStm *s;
-    int i, b, c;
-    short *a;
-    CriStm *p = gCriStm;
+    CriStm *stm;
+    int i, pcmSamples, pcmStride;
+    short *pcm;
+    CriStm *slot = gCriStm;
     CriVObj *first = srcs[0];
     for (i = 0; i < 4; i++) {
-        if (p->used == 0) {
+        if (slot->used == 0) {
             break;
         }
-        p++;
+        slot++;
     }
     if (i == 4) {
         return 0;
     }
-    s = &gCriStm[i];
-    a = CriRingGetBuf(first);
-    b = CriRingGetSize(first) / 2;
-    c = b + CriRingGetExtra(first) / 2;
-    s->obj = CriObjAlloc(nch, a, b, c);
-    if (s->obj == 0) {
+    stm = &gCriStm[i];
+    pcm = CriRingGetBuf(first);
+    pcmSamples = CriRingGetSize(first) / 2;
+    pcmStride = pcmSamples + CriRingGetExtra(first) / 2;
+    stm->obj = CriObjAlloc(nch, pcm, pcmSamples, pcmStride);
+    if (stm->obj == 0) {
         return 0;
     }
-    CriObjSetPrepareCallback(s->obj, func_02040c40, s);
-    s->src = owner;
-    s->nch = nch;
+    CriObjSetPrepareCallback(stm->obj, CriStmPrepareCallback, stm);
+    stm->src = owner;
+    stm->nch = nch;
     for (i = 0; i < nch; i++) {
-        s->ch[i] = srcs[i];
+        stm->ch[i] = srcs[i];
     }
-    s->state = 0;
-    CriStmReset(s);
-    s->cb48 = 0;
-    s->arg4c = 0;
-    s->cb58 = 0;
-    s->arg5c = 0;
-    s->used = 1;
-    return s;
+    stm->state = 0;
+    CriStmReset(stm);
+    stm->mEndCallback = 0;
+    stm->mEndArg = 0;
+    stm->mPcmCallback = 0;
+    stm->mPcmArg = 0;
+    stm->used = 1;
+    return stm;
 }
 
-void CriStmDealloc(CriStm *s) {
-    if (s == 0) {
+void CriStmDealloc(CriStm *stm) {
+    if (stm == 0) {
         return;
     }
-    if (s->obj != 0) {
-        void *o = s->obj;
-        s->obj = 0;
-        CriObjDealloc(o);
+    if (stm->obj != 0) {
+        void *obj = stm->obj;
+        stm->obj = 0;
+        CriObjDealloc(obj);
     }
     func_0203eda4();
-    memset(s, 0, 0xb4);
+    memset(stm, 0, 0xb4);
     func_0203edb0();
 }
 
-int CriStmGetState(CriStm *s) {
-    return s->state;
+int CriStmGetState(CriStm *stm) {
+    return stm->state;
 }
 
-void CriStmSetSrc(CriStm *s, CriVObj *v) {
-    s->src = v;
-    func_0203de40(s->obj, v);
+void CriStmSetSrc(CriStm *stm, CriVObj *source) {
+    stm->src = source;
+    func_0203de40(stm->obj, source);
 }
 
-void func_02040964(CriStm *s, int v) {
-    s->i38 = v;
-    func_0203de64(s->obj, v);
+void CriStmSetMaxDecodeSamples(CriStm *stm, int samples) {
+    stm->mMaxDecodeSamples = samples;
+    func_0203de64(stm->obj, samples);
 }
 
-void func_02040978(CriStm *s) {
-    func_0203dec4(s->obj);
+void CriStmSetInputEnd(CriStm *stm) {
+    func_0203dec4(stm->obj);
 }
 
-void CriStmStart(CriStm *s) {
-    CriStmReset(s);
-    s->state = 1;
+void CriStmStart(CriStm *stm) {
+    CriStmReset(stm);
+    stm->state = 1;
 }
 
-void CriStmStop(CriStm *s) {
-    StopCriObj(s->obj);
-    s->state = 0;
+void CriStmStop(CriStm *stm) {
+    StopCriObj(stm->obj);
+    stm->state = 0;
 }
 
-void CriStmAdvanceState1(CriStm *s) {
+void CriStmAdvanceState1(CriStm *stm) {
     CriObj *obj;
     CriVObj *src;
-    CriSpan a, b;
-    int i, n, st;
-    src = s->src;
-    obj = s->obj;
-    src->vt->get(src, 1, 0xc800, &a);
+    CriSpan data, skipped;
+    int i, headerLength, format;
+    src = stm->src;
+    obj = stm->obj;
+    src->vt->get(src, 1, 0xc800, &data);
     i = 0;
-    if (a.len > 0) {
-        signed char *q = (signed char *) a.ptr;
+    if (data.len > 0) {
+        signed char *ptr = (signed char *) data.ptr;
         do {
-            if (*q != 0) {
+            if (*ptr != 0) {
                 break;
             }
             i++;
-            q++;
-        } while (i < a.len);
+            ptr++;
+        } while (i < data.len);
     }
-    CriSplitSpan(&a, i, &b, &a);
-    src->vt->commit(src, 0, &b);
-    if (0x10 > a.len) {
-        src->vt->put(src, 1, &a);
+    CriSplitSpan(&data, i, &skipped, &data);
+    src->vt->commit(src, 0, &skipped);
+    if (0x10 > data.len) {
+        src->vt->put(src, 1, &data);
         return;
     }
-    n = CriObjDecodeHeader(obj, a.ptr, a.len);
-    if (n == 0 || n > a.len) {
-        src->vt->put(src, 1, &a);
+    headerLength = CriObjDecodeHeader(obj, data.ptr, data.len);
+    if (headerLength == 0 || headerLength > data.len) {
+        src->vt->put(src, 1, &data);
         return;
     }
-    if (n < 0) {
+    if (headerLength < 0) {
         if (obj->mDefaultFormat != 0) {
             CriObjApplyDefaultFormat(obj);
-            n = 0;
+            headerLength = 0;
         } else {
-            src->vt->put(src, 1, &a);
+            src->vt->put(src, 1, &data);
             if (CriObjGetIgnoreErrors() == 0) {
-                SendErrConcat(data_020acaf4, data_020acb14);
+                SendErrConcat(gCriDecodeHeaderError, gCriBadFormatMsg);
             }
-            s->state = 4;
+            stm->state = 4;
             return;
         }
     }
-    s->ia0 = n;
-    if (s->i50 != 0) {
-        int r10 = CriObjGetFormat(obj);
-        int r9 = CriObjGetNumChannels(obj);
-        int r8 = CriObjGetSampleRate(obj);
-        int r0 = CriObjGetTotalSamples(obj);
-        ((void (*)(int, int, int, int, int)) s->i50)(s->i54, r10, r9, r8, r0);
+    stm->mHeaderLength = headerLength;
+    if (stm->mHeaderCallback != 0) {
+        int headerFormat = CriObjGetFormat(obj);
+        int numChannels = CriObjGetNumChannels(obj);
+        int sampleRate = CriObjGetSampleRate(obj);
+        int totalSamples = CriObjGetTotalSamples(obj);
+        ((void (*)(int, int, int, int, int)) stm->mHeaderCallback)(stm->mHeaderArg, headerFormat, numChannels,
+                                                                   sampleRate, totalSamples);
     }
     if (CriObjGetFormat(obj) == 4) {
-        s->flag = 1;
+        stm->mEndOnEmptyInput = 1;
     }
     if (CriObjGetFormat(obj) == 2) {
-        int l = a.len;
-        if (l >= 0x40) {
-            l = 0x40;
+        int length = data.len;
+        if (length >= 0x40) {
+            length = 0x40;
         }
-        CopyBytes(s->buf60, a.ptr, l);
+        CopyBytes(stm->mHeaderCopy, data.ptr, length);
     }
-    st = CriObjGetFormat(obj);
-    if (st == 10 || st == 11 || st == 12 || st == 20 || st == 15) {
-        src->vt->put(src, 1, &a);
+    format = CriObjGetFormat(obj);
+    if (format == 10 || format == 11 || format == 12 || format == 20 || format == 15) {
+        src->vt->put(src, 1, &data);
     } else {
-        CriSplitSpan(&a, n, &a, &b);
-        src->vt->commit(src, 0, &a);
-        src->vt->put(src, 1, &b);
+        CriSplitSpan(&data, headerLength, &data, &skipped);
+        src->vt->commit(src, 0, &data);
+        src->vt->put(src, 1, &skipped);
     }
-    s->state = 2;
+    stm->state = 2;
 }
 
-int func_02040c40(void *arg, int *o0, int *o1, int *o2) {
-    CriStm *s = arg;
-    CriVObj *first = s->ch[0];
+int CriStmPrepareCallback(void *arg, int *writePos, int *space, int *remaining) {
+    CriStm *stm = arg;
+    CriVObj *first = stm->ch[0];
     int i = 0;
-    int h;
-    if (CriObjGetNumChannels(s->obj) > 0) {
-        CriSpan *q = s->chb;
+    int available;
+    if (CriObjGetNumChannels(stm->obj) > 0) {
+        CriSpan *span = stm->chb;
         do {
-            s->ch[i]->vt->get(s->ch[i], 0, 0x4000, q);
+            stm->ch[i]->vt->get(stm->ch[i], 0, 0x4000, span);
             i++;
-            q++;
-        } while (i < CriObjGetNumChannels(s->obj));
+            span++;
+        } while (i < CriObjGetNumChannels(stm->obj));
     }
-    *o0 = ((int) s->chb[0].ptr - (int) CriRingGetBuf(first)) / 2;
-    h = s->chb[0].len / 2;
-    if (s->i38 <= h) {
-        h = s->i38;
+    *writePos = ((int) stm->chb[0].ptr - (int) CriRingGetBuf(first)) / 2;
+    available = stm->chb[0].len / 2;
+    if (stm->mMaxDecodeSamples <= available) {
+        available = stm->mMaxDecodeSamples;
     }
-    *o1 = h;
-    if (s->i3c >= 0) {
-        *o2 = s->i3c - s->i40;
+    *space = available;
+    if (stm->mEndSample >= 0) {
+        *remaining = stm->mEndSample - stm->mSegmentSamples;
     } else {
-        *o2 = 0x1fffffff;
+        *remaining = 0x1fffffff;
     }
-    return CriObjGetPcmBuf(s->obj);
+    return CriObjGetPcmBuf(stm->obj);
 }
 
-void func_02040d10(CriStm *s) {
+void CriStmStartDecode(CriStm *stm) {
     CriObj *obj;
     CriVObj *src;
-    int flag, i, n, pos;
-    short hdr;
-    CriSpan t;
-    CriSpan u;
-    short sw;
-    obj = s->obj;
-    src = s->src;
+    int flag, i, length, total;
+    short headerLength;
+    CriSpan rest;
+    CriSpan excess;
+    short swapped;
+    obj = stm->obj;
+    src = stm->src;
     flag = 0;
-    if (s->i3c >= 0 && s->i40 >= s->i3c) {
-        if (s->cb48 != 0) {
-            s->cb48(s->arg4c);
+    if (stm->mEndSample >= 0 && stm->mSegmentSamples >= stm->mEndSample) {
+        if (stm->mEndCallback != 0) {
+            stm->mEndCallback(stm->mEndArg);
         }
     }
-    if (s->flag == 1) {
+    if (stm->mEndOnEmptyInput == 1) {
         if (src->vt->size(src, 1) == 0) {
-            s->state = 3;
+            stm->state = 3;
             return;
         }
     }
-    src->vt->get(src, 1, 0x7fffffff, &s->in);
-    if (CriObjGetFormat(obj) == 0 && s->in.len >= 4) {
-        short v = *(short *) s->in.ptr;
-        sw = ((v >> 8) & 0xff) | ((v << 8) & 0xff00);
-        if ((unsigned short) sw == 0x8001) {
-            s->state = 3;
-            if (func_0203f69c(s->in.ptr, s->in.len, &hdr) == 0) {
-                if (hdr > s->in.len) {
-                    src->vt->put(src, 1, &s->in);
+    src->vt->get(src, 1, 0x7fffffff, &stm->in);
+    if (CriObjGetFormat(obj) == 0 && stm->in.len >= 4) {
+        short word = *(short *) stm->in.ptr;
+        swapped = ((word >> 8) & 0xff) | ((word << 8) & 0xff00);
+        if ((unsigned short) swapped == 0x8001) {
+            stm->state = 3;
+            if (func_0203f69c(stm->in.ptr, stm->in.len, &headerLength) == 0) {
+                if (headerLength > stm->in.len) {
+                    src->vt->put(src, 1, &stm->in);
                     return;
                 }
-                CriSplitSpan(&s->in, hdr, &s->in, &t);
-                src->vt->commit(src, 0, &s->in);
-                src->vt->put(src, 1, &t);
+                CriSplitSpan(&stm->in, headerLength, &stm->in, &rest);
+                src->vt->commit(src, 0, &stm->in);
+                src->vt->put(src, 1, &rest);
             }
-            if (s->ia4 == 0) {
+            if (stm->mChainFlag == 0) {
                 return;
             }
             do {
-                src->vt->get(src, 1, 0x7fffffff, &s->in);
-                n = s->in.len;
-                if (n == 0) {
+                src->vt->get(src, 1, 0x7fffffff, &stm->in);
+                length = stm->in.len;
+                if (length == 0) {
                     return;
                 }
                 i = 0;
-                if (n > 0) {
-                    signed char *q = (signed char *) s->in.ptr;
+                if (length > 0) {
+                    signed char *ptr = (signed char *) stm->in.ptr;
                     do {
-                        if (*q != 0) {
+                        if (*ptr != 0) {
                             break;
                         }
                         i++;
-                        q++;
-                    } while (i < n);
+                        ptr++;
+                    } while (i < length);
                 }
-                CriSplitSpan(&s->in, i, &s->in, &t);
-                src->vt->commit(src, 0, &s->in);
-                src->vt->put(src, 1, &t);
-            } while (i >= n);
+                CriSplitSpan(&stm->in, i, &stm->in, &rest);
+                src->vt->commit(src, 0, &stm->in);
+                src->vt->put(src, 1, &rest);
+            } while (i >= length);
             return;
         }
     }
-    pos = func_02041744(s);
-    if (s->i34 >= pos) {
-        if (CriObjGetFormat(obj) == 1 && func_02041870(s) == 1) {
+    total = CriStmGetTotalSamples(stm);
+    if (stm->mSamplePos >= total) {
+        if (CriObjGetFormat(obj) == 1 && CriStmGetIgnoreTotalSamples(stm) == 1) {
         } else {
             flag = 1;
         }
     } else {
         if (CriObjGetFormat(obj) == 10) {
-            if (s->i34 + 0x240 >= pos) {
+            if (stm->mSamplePos + 0x240 >= total) {
                 flag = 1;
             }
         }
     }
     if (flag != 0) {
-        s->state = 3;
-        src->vt->put(src, 1, &s->in);
+        stm->state = 3;
+        src->vt->put(src, 1, &stm->in);
         return;
     }
-    n = func_02041734(s);
-    i = s->ch[0]->vt->size(s->ch[0], 0);
-    if (n > i / 2) {
-        src->vt->put(src, 1, &s->in);
+    length = CriStmGetBlockSamples(stm);
+    i = stm->ch[0]->vt->size(stm->ch[0], 0);
+    if (length > i / 2) {
+        src->vt->put(src, 1, &stm->in);
         return;
     }
-    if (func_02041870(s) != 1 && CriObjGetFormat(obj) == 1) {
+    if (CriStmGetIgnoreTotalSamples(stm) != 1 && CriObjGetFormat(obj) == 1) {
         if (CriObjGetBitsPerSample(obj) == 16) {
-            int nch = CriObjGetNumChannels(s->obj);
-            int base = s->i34;
-            int half = (int) (s->in.len / (nch)) / 2;
-            if (base + half > pos) {
-                CriSplitSpan(&s->in, nch * (pos - base) * 2, &s->in, &u);
-                src->vt->put(src, 1, &u);
+            int nch = CriObjGetNumChannels(stm->obj);
+            int base = stm->mSamplePos;
+            int half = (int) (stm->in.len / (nch)) / 2;
+            if (base + half > total) {
+                CriSplitSpan(&stm->in, nch * (total - base) * 2, &stm->in, &excess);
+                src->vt->put(src, 1, &excess);
             }
         } else {
-            SendErrConcat(data_020acb38, data_020acb5c);
+            SendErrConcat(gCriDecStartError, gCriContinuousPlayMsg);
         }
     }
     if (CriObjGetFormat(obj) == 10) {
-        src->vt->put(src, 1, &s->in);
+        src->vt->put(src, 1, &stm->in);
     }
-    CriObjSetInput(obj, s->in.ptr, s->in.len);
+    CriObjSetInput(obj, stm->in.ptr, stm->in.len);
     StartCriObj(obj);
 }
 
-void func_02041110(CriStm *s) {
-    CriObj *obj = s->obj;
-    CriVObj *src = s->src;
-    int a, b, c, i;
-    CriSpan x, y;
-    a = CriObjGetTotalSamples(obj);
-    b = CriObjGetDecodedBytes(obj);
-    c = CriObjGetDecodedSamples(obj);
-    if (CriObjGetFormat(obj) == 1 && func_02041870(s) == 1) {
+void CriStmFinishDecode(CriStm *stm) {
+    CriObj *obj = stm->obj;
+    CriVObj *src = stm->src;
+    int total, bytes, samples, i;
+    CriSpan head, tail;
+    total = CriObjGetTotalSamples(obj);
+    bytes = CriObjGetDecodedBytes(obj);
+    samples = CriObjGetDecodedSamples(obj);
+    if (CriObjGetFormat(obj) == 1 && CriStmGetIgnoreTotalSamples(stm) == 1) {
     } else {
-        int t = a - s->i34;
-        c = c < t ? c : t;
+        int rest = total - stm->mSamplePos;
+        samples = samples < rest ? samples : rest;
     }
-    CriSplitSpan(&s->in, b, &x, &y);
-    src->vt->commit(src, 0, &x);
-    src->vt->put(src, 1, &y);
+    CriSplitSpan(&stm->in, bytes, &head, &tail);
+    src->vt->commit(src, 0, &head);
+    src->vt->put(src, 1, &tail);
     i = 0;
-    if (CriObjGetNumChannels(s->obj) > 0) {
-        CriSpan *q = s->chb;
+    if (CriObjGetNumChannels(stm->obj) > 0) {
+        CriSpan *span = stm->chb;
         do {
-            CriSplitSpan(q, c * 2, &x, &y);
-            if (s->cb58 != 0) {
-                s->cb58(s->arg5c, i, x.ptr, x.len);
+            CriSplitSpan(span, samples * 2, &head, &tail);
+            if (stm->mPcmCallback != 0) {
+                stm->mPcmCallback(stm->mPcmArg, i, head.ptr, head.len);
             }
-            s->ch[i]->vt->commit(s->ch[i], 1, &x);
-            s->ch[i]->vt->put(s->ch[i], 0, &y);
+            stm->ch[i]->vt->commit(stm->ch[i], 1, &head);
+            stm->ch[i]->vt->put(stm->ch[i], 0, &tail);
             i++;
-            q++;
-        } while (i < CriObjGetNumChannels(s->obj));
+            span++;
+        } while (i < CriObjGetNumChannels(stm->obj));
     }
-    s->i2c += c;
-    s->i30 += b;
-    s->i34 += c;
-    s->i40 += c;
-    s->i44 += b;
+    stm->mDecodedSamples += samples;
+    stm->mDecodedBytes += bytes;
+    stm->mSamplePos += samples;
+    stm->mSegmentSamples += samples;
+    stm->mBytePos += bytes;
     CriObjClearDecodeDone(obj);
 }
 
-void func_020412bc(CriStm *s) {
-    CriObj *obj = s->obj;
-    int a = CriObjGetTotalSamples(obj);
-    int b = CriObjGetDecodedBytes(obj);
-    int c = CriObjGetDecodedSamples(obj);
-    int t = a - s->i34;
-    if (c >= t) {
-        c = t;
+void CriStmCountDecoded(CriStm *stm) {
+    CriObj *obj = stm->obj;
+    int total = CriObjGetTotalSamples(obj);
+    int bytes = CriObjGetDecodedBytes(obj);
+    int samples = CriObjGetDecodedSamples(obj);
+    int rest = total - stm->mSamplePos;
+    if (samples >= rest) {
+        samples = rest;
     }
-    s->i2c += c;
-    s->i30 += b;
-    s->i34 += c;
+    stm->mDecodedSamples += samples;
+    stm->mDecodedBytes += bytes;
+    stm->mSamplePos += samples;
 }
 
-void CriStmAdvanceState2(CriStm *s) {
-    CriObj *obj = s->obj;
-    int st;
+void CriStmAdvanceState2(CriStm *stm) {
+    CriObj *obj = stm->obj;
+    int format;
     if (CriObjGetState(obj) == 0) {
-        func_02040d10(s);
+        CriStmStartDecode(stm);
     }
     CriObjAdvance(obj);
     if (CriObjGetState(obj) == 3) {
-        func_02041110(s);
+        CriStmFinishDecode(stm);
     }
-    st = obj->mFormat;
-    if (st == 10 || st == 20 || st == 11 || st == 12 || st == 15) {
-        func_020412bc(s);
-    }
-}
-
-void CriStmAdvance(CriStm *s) {
-    if (s->ia8 > 0) {
-        func_0203eda4();
-        func_020413f8(s);
-        func_0203edb0();
-    }
-    if (s->state == 2) {
-        CriStmAdvanceState2(s);
-    } else if (s->state == 1) {
-        CriStmAdvanceState1(s);
-    }
-    if (s->iac > 0) {
-        func_0203eda4();
-        func_02041528(s);
-        func_0203edb0();
+    format = obj->mFormat;
+    if (format == 10 || format == 20 || format == 11 || format == 12 || format == 15) {
+        CriStmCountDecoded(stm);
     }
 }
 
-void func_020413f8(CriStm *s) {
-    CriSpan p;
-    int bytes = s->ia8 * 2;
+void CriStmAdvance(CriStm *stm) {
+    if (stm->mSilenceSamples > 0) {
+        func_0203eda4();
+        CriStmInsertSilence(stm);
+        func_0203edb0();
+    }
+    if (stm->state == 2) {
+        CriStmAdvanceState2(stm);
+    } else if (stm->state == 1) {
+        CriStmAdvanceState1(stm);
+    }
+    if (stm->mSkipSamples > 0) {
+        func_0203eda4();
+        CriStmSkipSamples(stm);
+        func_0203edb0();
+    }
+}
+
+void CriStmInsertSilence(CriStm *stm) {
+    CriSpan span;
+    int bytes = stm->mSilenceSamples * 2;
     int i = 0;
     int half, len;
-    if (s->nch > 0) {
+    if (stm->nch > 0) {
         do {
-            s->ch[i]->vt->get(s->ch[i], 0, 0x7fffffff, &p);
-            bytes = bytes < p.len ? bytes : p.len;
-            s->ch[i]->vt->put(s->ch[i], 0, &p);
+            stm->ch[i]->vt->get(stm->ch[i], 0, 0x7fffffff, &span);
+            bytes = bytes < span.len ? bytes : span.len;
+            stm->ch[i]->vt->put(stm->ch[i], 0, &span);
             i++;
-        } while (i < s->nch);
+        } while (i < stm->nch);
     }
     half = bytes / 2;
     len = half * 2;
@@ -447,29 +448,29 @@ void func_020413f8(CriStm *s) {
         return;
     }
     i = 0;
-    if (s->nch > 0) {
+    if (stm->nch > 0) {
         do {
-            s->ch[i]->vt->get(s->ch[i], 0, len, &p);
-            memset(p.ptr, 0, len);
-            s->ch[i]->vt->commit(s->ch[i], 1, &p);
+            stm->ch[i]->vt->get(stm->ch[i], 0, len, &span);
+            memset(span.ptr, 0, len);
+            stm->ch[i]->vt->commit(stm->ch[i], 1, &span);
             i++;
-        } while (i < s->nch);
+        } while (i < stm->nch);
     }
-    s->ia8 -= half;
+    stm->mSilenceSamples -= half;
 }
 
-void func_02041528(CriStm *s) {
-    CriSpan p;
-    int bytes = s->iac * 2;
+void CriStmSkipSamples(CriStm *stm) {
+    CriSpan span;
+    int bytes = stm->mSkipSamples * 2;
     int i = 0;
     int half, len;
-    if (s->nch > 0) {
+    if (stm->nch > 0) {
         do {
-            s->ch[i]->vt->get(s->ch[i], 1, 0x7fffffff, &p);
-            bytes = bytes < p.len ? bytes : p.len;
-            s->ch[i]->vt->put(s->ch[i], 1, &p);
+            stm->ch[i]->vt->get(stm->ch[i], 1, 0x7fffffff, &span);
+            bytes = bytes < span.len ? bytes : span.len;
+            stm->ch[i]->vt->put(stm->ch[i], 1, &span);
             i++;
-        } while (i < s->nch);
+        } while (i < stm->nch);
     }
     half = bytes / 2;
     len = half * 2;
@@ -477,71 +478,71 @@ void func_02041528(CriStm *s) {
         return;
     }
     i = 0;
-    if (s->nch > 0) {
+    if (stm->nch > 0) {
         do {
-            s->ch[i]->vt->get(s->ch[i], 1, len, &p);
-            s->ch[i]->vt->commit(s->ch[i], 0, &p);
+            stm->ch[i]->vt->get(stm->ch[i], 1, len, &span);
+            stm->ch[i]->vt->commit(stm->ch[i], 0, &span);
             i++;
-        } while (i < s->nch);
+        } while (i < stm->nch);
     }
-    s->iac -= half;
+    stm->mSkipSamples -= half;
 }
 
 void CriStmAdvanceAll(void) {
     int i;
-    CriStm *p;
+    CriStm *slot;
     if (gCriStmSys.pre != 0) {
         gCriStmSys.pre(gCriStmSys.preArg);
     }
-    p = gCriStm;
+    slot = gCriStm;
     for (i = 0; i < 4; i++) {
-        if (p->used == 1) {
-            CriStmAdvance(p);
+        if (slot->used == 1) {
+            CriStmAdvance(slot);
         }
-        p++;
+        slot++;
     }
     if (gCriStmSys.post != 0) {
         gCriStmSys.post(gCriStmSys.postArg);
     }
 }
 
-int func_020416b0(CriStm *s) {
-    return s->i30;
+int CriStmGetDecodedBytes(CriStm *stm) {
+    return stm->mDecodedBytes;
 }
-int func_020416b8(CriStm *s) {
-    return s->i2c;
+int CriStmGetDecodedSamples(CriStm *stm) {
+    return stm->mDecodedSamples;
 }
-void func_020416c0(CriStm *s, int v) {
-    s->i34 = v;
+void CriStmSetSamplePos(CriStm *stm, int pos) {
+    stm->mSamplePos = pos;
 }
-void func_020416c8(CriStm *s, int v) {
-    s->ia4 = v;
+void CriStmSetChainFlag(CriStm *stm, int chain) {
+    stm->mChainFlag = chain;
 }
-void CriStmSetEndCallback(CriStm *s, void (*cb)(void *), void *arg) {
-    s->cb48 = cb;
-    s->arg4c = arg;
+void CriStmSetEndCallback(CriStm *stm, void (*cb)(void *), void *arg) {
+    stm->mEndCallback = cb;
+    stm->mEndArg = arg;
 }
-void CriStmSetEnd(CriStm *s, int v) {
-    s->i3c = v;
+void CriStmSetEnd(CriStm *stm, int sample) {
+    stm->mEndSample = sample;
 }
-void func_020416e4(CriStm *s, int v) {
-    s->i40 = v;
+void CriStmSetSegmentSamples(CriStm *stm, int samples) {
+    stm->mSegmentSamples = samples;
 }
-void func_020416ec(CriStm *s, int v) {
-    s->i44 = v;
+void CriStmSetBytePos(CriStm *stm, int pos) {
+    stm->mBytePos = pos;
 }
-int func_020416f4(CriStm *s) {
-    return CriObjGetFormat(s->obj);
+int CriStmGetFormat(CriStm *stm) {
+    return CriObjGetFormat(stm->obj);
 }
-int func_02041704(CriStm *s) {
-    return CriObjGetSampleRate(s->obj);
+int CriStmGetSampleRate(CriStm *stm) {
+    return CriObjGetSampleRate(stm->obj);
 }
-int func_02041714(CriStm *s) {
-    return CriObjGetNumChannels(s->obj);
+int CriStmGetNumChannels(CriStm *stm) {
+    return CriObjGetNumChannels(stm->obj);
 }
-int func_02041724(CriStm *s) {
-    return CriObjGetOutputBits(s->obj);
+int CriStmGetOutputBits(CriStm *stm) {
+    return CriObjGetOutputBits(stm->obj);
 }
-int func_02041734(CriStm *s) {
-    return CriObjGetBlockSamples(s->obj);
+int CriStmGetBlockSamples(CriStm *stm) {
+    return CriObjGetBlockSamples(stm->obj);
 }

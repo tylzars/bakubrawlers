@@ -46,9 +46,9 @@ void func_0204d98c(void) {
     data_0209e420;
     data_0209e420;
     if (data_02218f38 == 0) {
-        func_020517b4(&a, &b);
+        CriMpaGetAllocTable(&a, &b);
         func_0204d95c(a, b);
-        func_020517dc(&a, &b);
+        CriMpaGetScaleTable(&a, &b);
         func_0204d968(a, b);
         func_0204bdd4(&a, &b);
         func_0204d974(a, b);

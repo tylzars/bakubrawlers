@@ -26,9 +26,9 @@ void ChAdvance(Ch *c);
 void func_02048304(void) {
     data_020ae094 = (void *) data_0209e3d4;
     if (data_0221844c == 0) {
-        func_020491d0();
+        CriMsgInit();
         __clear(&data_02218450, sizeof(ChGlob));
-        func_02049a58();
+        SndOutInitAll();
         data_02218450.n = 2;
         data_02218450.ids[0] = 4;
         data_02218450.ids[1] = 5;
@@ -46,8 +46,8 @@ void func_02048398(void) {
             ChDealloc(&data_02218450.ch[i]);
         }
     }
-    func_02049aac();
-    func_02049200();
+    SndOutNopExitAll();
+    CriMsgExit();
 }
 
 void ChSetChannelIds(void *p, int n) {
@@ -113,7 +113,7 @@ Ch *ChAlloc(CriVObj **srcs, int n, char *a2) {
             ChDealloc(c);
             return 0;
         }
-        p = func_02049b20(j, a2, id);
+        p = SndOutAlloc(j, a2, id);
         if (p == 0) {
             ChDealloc(c);
             return 0;
@@ -153,7 +153,7 @@ void ChDealloc(Ch *c) {
                 break;
             }
         }
-        func_02049c04(c->pl[i]);
+        SndOutDealloc(c->pl[i]);
     }
     c->used = 0;
 }
@@ -179,7 +179,7 @@ void func_0204871c(Ch *c, int m) {
         return;
     }
     if (m == 1) {
-        func_020482e0();
+        ChLockEnter();
         n = nplay(c);
         for (i = 0; i < n; i++) {
             SndOutStop(c->pl[i]);
@@ -188,7 +188,7 @@ void func_0204871c(Ch *c, int m) {
         }
         c->b6 = 2;
         c->flags |= 1;
-        func_020482ec();
+        ChLockLeave();
         c->s2e = 0;
         c->s30 = 0;
         c->s2c = 0;
@@ -451,7 +451,7 @@ void func_02048f38(Ch *c, int rate) {
     if (c == 0) {
         return;
     }
-    if (func_02049b18(c->pl[0]) == 0) {
+    if (SndOutGetResample(c->pl[0]) == 0) {
         c->b7 = 0;
     } else if (rate == 0x7fd8) {
         c->b7 = 0;

@@ -34,7 +34,7 @@ void func_02040370(void) {
         sFinishStartFunc(sFinishStartArg);
     }
     data_02215db4 = 3;
-    func_020426bc();
+    StmAdvanceDevs();
     data_02215db4 = 4;
     StmAdvanceAll();
     data_02215db4 = 5;
@@ -42,9 +42,9 @@ void func_02040370(void) {
     data_02215db4 = 6;
     StmAdvanceAll();
     data_02215db4 = 7;
-    func_020426bc();
+    StmAdvanceDevs();
     data_02215db4 = 9;
-    func_020426dc();
+    StmNopAdvanceHook();
     data_02215db4 = 0;
     if (sFinishDoneFunc != 0) {
         sFinishDoneFunc(sFinishDoneArg);
@@ -60,7 +60,7 @@ void func_0204044c(int unused, const char *msg) {
 }
 
 int func_0204045c(void) {
-    func_020406b0();
+    AdxExecMainThrd();
     return 0;
 }
 

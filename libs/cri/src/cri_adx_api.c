@@ -87,7 +87,7 @@ int CriResolveRunMode(int mode) {
     if (mode != -1) {
         return mode;
     }
-    if (func_02047680() == 1) {
+    if (CriThreadIsStarted() == 1) {
         return 2;
     }
     return 1;

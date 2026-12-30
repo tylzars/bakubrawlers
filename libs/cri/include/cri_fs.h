@@ -4,37 +4,37 @@
 #include "cri_file_obj.h"
 #include "cri_state.h"
 
-int CriGetThread0Done(void);
-void CriSetThread0Done(void);
-void CriClearThread0Done(void);
-int func_02047810(int unused);
-void func_02047884(void);
-void func_020478a8(void);
-void func_020478cc(void);
-void func_020478d8(void);
-void func_020478e4(void (*fn)(int, char *), int arg);
-Ch *func_020478f0(CriVObj **srcs, int n, char *a2);
-void func_020478fc(Ch *a);
-void func_02047914(Ch *c, int m);
-void func_02047920(Ch *c, int v);
-int func_0204792c(Ch *c);
-int func_02047938(Ch *c);
-int func_02047944(Ch *c);
-void func_02047950(void);
-void func_0204795c(Ch *c, int v);
-void func_02047968(Ch *c, int rate);
-void func_02047974(Ch *c, int v);
-void func_02047980(Ch *c, int idx, int v);
-void func_0204798c(Ch *c, int v);
-void func_02047998(Ch *c);
-int func_020479a4(Ch *c);
-void func_020479b0(Ch *c, int v);
-void func_020479bc(Ch *c, int v);
-int func_020479c0(Ch *c, void *v);
+int CriGetVBlankThreadDone(void);
+void CriSetVBlankThreadDone(void);
+void CriClearVBlankThreadDone(void);
+int CriThreadExecVBlank(int unused);
+void CriCallIdleStartHook(void);
+void CriCallIdleEndHook(void);
+void RnaAddRef(void);
+void RnaReleaseRef(void);
+void RnaSetMsgCallback(void (*fn)(int, char *), int arg);
+Ch *RnaAlloc(CriVObj **srcs, int count, char *buf);
+void RnaDealloc(Ch *rna);
+void RnaSetTransfer(Ch *rna, int enabled);
+void RnaSetSndOutStarted(Ch *rna, int started);
+int RnaGetFilledSamples(Ch *rna);
+int RnaGetSpaceSamples(Ch *rna);
+int RnaGetState(Ch *rna);
+void RnaAdvanceAll(void);
+void RnaSetNumChannels(Ch *rna, int numChannels);
+void RnaSetSampleRate(Ch *rna, int rate);
+void RnaSetVolume(Ch *rna, int volume);
+void RnaSetPan(Ch *rna, int idx, int pan);
+void RnaSetOutputBits(Ch *rna, int outputBits);
+void RnaSetEndOfData(Ch *rna);
+int RnaGetStatePause(Ch *rna);
+void RnaSetPause(Ch *rna, int paused);
+void RnaNopSetTotalSamples(Ch *rna, int totalSamples);
+int RnaNopSetHeader(Ch *rna, void *header);
 void FObjCallCallback(int code, const char *msg);
-const char *func_020479f0(void);
-void func_020479fc(void);
+const char *FObjGetDevice(void);
+void FObjInitAll(void);
 void FObjBuildPath(char *dst, char *src);
-int func_02047d00(char *path, FSFile **a, int *b, int *c);
+int FObjParseNitroPath(char *path, FSFile **file, int *base, int *size);
 
 #endif

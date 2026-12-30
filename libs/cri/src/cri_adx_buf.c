@@ -179,7 +179,7 @@ void func_0203edb0(void) {
     CriLockLeave1();
 }
 
-/* Empty in this build: the outer API functions (AdxAlloc, AdxGetState, ..., func_02042748 / func_02042754)
+/* Empty in this build: the outer API functions (AdxAlloc, AdxGetState, ..., StmEnterApi / StmLeaveApi)
    bracket their inner calls with func_0203edbc / func_0203edc0. */
 void func_0203edbc(void) {}
 

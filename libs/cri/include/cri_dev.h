@@ -3,19 +3,19 @@
 
 #include "cri_state.h"
 typedef struct CriDev {
-    int (*f0)();        /* 0x00 */
-    int pad4;
-    int (*f8)();        /* 0x08 */
+    int (*mAdvance)();        /* 0x00 */
+    int mSetCallback;
+    int (*mGetSizeByPath)();        /* 0x08 */
     int padc;
-    int (*f10)();       /* 0x10 */
-    int (*f14)();       /* 0x14 */
-    int (*f18)(void *, int, int);       /* 0x18 */
-    int (*f1c)();       /* 0x1c */
-    int (*f20)(void *, int, void *);    /* 0x20 */
+    int (*mOpen)();       /* 0x10 */
+    int (*mClose)();       /* 0x14 */
+    int (*mSetPos)(void *, int, int);       /* 0x18 */
+    int (*mGetPos)();       /* 0x1c */
+    int (*mRead)(void *, int, void *);    /* 0x20 */
     int pad24, pad28;
-    int (*f2c)();       /* 0x2c */
+    int (*mGetState)();       /* 0x2c */
     int pad30[12];
-    int (*f60)();       /* 0x60 */
+    int (*mControl)();       /* 0x60 */
 } CriDev;
 
 /* open handle: 8-byte slot */
@@ -25,17 +25,17 @@ typedef struct CriDevHandle {
 } CriDevHandle;
 
 void CriDevSetDefaultName(char *path);
-CriDevHandle *CriDevAllocHandle(char *path, int arg1, int arg2);
-void CriDevDeallocHandle(CriDevHandle *h);
-int CriDevGetPos(CriDevHandle *h);
-int CriDevSetPos(CriDevHandle *h, int a, int b);
-int CriDevRead(CriDevHandle *h, int a, void *b);
+CriDevHandle *CriDevAllocHandle(char *path, int openArg, int readWrite);
+void CriDevDeallocHandle(CriDevHandle *devHandle);
+int CriDevGetPos(CriDevHandle *devHandle);
+int CriDevSetPos(CriDevHandle *devHandle, int offset, int whence);
+int CriDevRead(CriDevHandle *devHandle, int sectorCount, void *buf);
 void CriDevAdvanceAll(void);
-int CriDevGetState(CriDevHandle *h);
+int CriDevGetState(CriDevHandle *devHandle);
 int CriDevGetSizeByPath(char *path);
-int CriDevGetSize(CriDevHandle *h);
-void CriDevSetCallback(int a, int b);
-int func_020470e0(CriDevHandle *h);
-void func_0204712c(int a, int b);
+int CriDevGetSize(CriDevHandle *devHandle);
+void CriDevSetCallback(int callback, int arg);
+int CriDevIsAvailableRetry(CriDevHandle *devHandle);
+void CriDevErrCallback(int arg, int msg);
 
 #endif

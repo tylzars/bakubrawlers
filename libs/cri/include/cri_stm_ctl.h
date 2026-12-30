@@ -4,14 +4,14 @@
 #include "cri_sj.h"
 #include "cri_stm.h"
 
-void StmSetReadEnd(Stm *s, int v);
+void StmSetReadEnd(Stm *stm, int sector);
 void StmAdvanceAll(void);
-void func_020426bc(void);
-void func_020426dc(void);
-int func_020426e0(Stm *s, int a, int b);
+void StmAdvanceDevs(void);
+void StmNopAdvanceHook(void);
+int StmSetReadLimits(Stm *stm, int threshold, int maxBytes);
 void StmLockEnter(void);
 void StmLockLeave(void);
-void func_02042748(void);
-void func_02042754(void);
+void StmEnterApi(void);
+void StmLeaveApi(void);
 
 #endif

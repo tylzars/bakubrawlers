@@ -9,14 +9,14 @@ extern BOOL FS_OpenFile(FSFile *f, const char *path);
 extern void FS_CancelFile(FSFile *f);
 extern void memset(void *, int, int);
 
-/* Takes a free entry. When func_02047d00 knows the name it gives the handle, base and size; otherwise the file is
+/* Takes a free entry. When FObjParseNitroPath knows the name it gives the handle, base and size; otherwise the file is
    opened by its path on the embedded handle. secsize starts at 0x800. */
 FObj *FObjAlloc(char *name, int unused, int flag) {
     char buf[0x200];
-    FSFile *a;
-    int b, c;
-    FObj *o;
-    int i, size, ss;
+    FSFile *parsedFile;
+    int parsedBase, parsedSize;
+    FObj *file;
+    int i, size, unusedSize;
     if (name == 0) {
         FObjCallCallback(0, "E0092908:fname is null.(nitroCiOpen)");
         return 0;
@@ -26,8 +26,8 @@ FObj *FObjAlloc(char *name, int unused, int flag) {
         return 0;
     }
     for (i = 0; i < 10; i++) {
-        o = &data_02217d14.ent[i];
-        if (o->used == 0) {
+        file = &gCriFiles.ent[i];
+        if (file->used == 0) {
             break;
         }
     }
@@ -35,207 +35,207 @@ FObj *FObjAlloc(char *name, int unused, int flag) {
         FObjCallCallback(0, "E0092910:not enough handle resource.(nitroCiOpen)");
         return 0;
     }
-    o->idx = i;
+    file->idx = i;
     FObjBuildPath(buf, name);
-    if (func_02047d00(name, &a, &b, &c) == 1) {
-        o->hp = a;
-        o->base = b;
-        size = c;
+    if (FObjParseNitroPath(name, &parsedFile, &parsedBase, &parsedSize) == 1) {
+        file->mFilePtr = parsedFile;
+        file->base = parsedBase;
+        size = parsedSize;
     } else {
-        FS_InitFile(&o->h4);
-        o->hp = &o->h4;
-        if (FS_OpenFile(&o->h4, buf) == 0) {
+        FS_InitFile(&file->mFile);
+        file->mFilePtr = &file->mFile;
+        if (FS_OpenFile(&file->mFile, buf) == 0) {
             FObjCallCallback(0, "E0092920:can't open (nitroCiOpen)");
             return 0;
         }
-        o->base = 0;
-        size = o->hp->f28 - o->hp->f24;
+        file->base = 0;
+        size = file->mFilePtr->f28 - file->mFilePtr->f24;
     }
-    o->size = size;
-    o->secsize = 0x800;
-    o->nsect = o->size / o->secsize + (o->size % o->secsize > 0);
-    o->pos = 0;
-    o->i54 = 0;
-    o->i6c = 0;
-    o->i68 = 0;
-    o->state = 0;
-    o->used = 1;
-    o->mode = 0;
-    return o;
+    file->size = size;
+    file->secsize = 0x800;
+    file->nsect = file->size / file->secsize + (file->size % file->secsize > 0);
+    file->pos = 0;
+    file->mReadBuf = 0;
+    file->mReadSectors = 0;
+    file->mLastReadSize = 0;
+    file->state = 0;
+    file->used = 1;
+    file->mode = 0;
+    return file;
 }
 
-/* Closes the file when it was opened here (hp == h4), then clears the entry. */
-void FObjDealloc(FObj *o) {
-    if (o == 0) {
+/* Closes the file when it was opened here (mFilePtr == mFile), then clears the entry. */
+void FObjDealloc(FObj *file) {
+    if (file == 0) {
         return;
     }
-    if (o->hp == &o->h4) {
-        FS_CloseFile(o->hp);
+    if (file->mFilePtr == &file->mFile) {
+        FS_CloseFile(file->mFilePtr);
     }
-    o->used = 0;
-    memset(o, 0, 0x84);
+    file->used = 0;
+    memset(file, 0, 0x84);
 }
 
 /* pos is in blocks of secsize bytes, clamped to 0..nsect; also seeks the handle to pos * secsize + base. */
-int FObjSetPos(FObj *o, int off, int whence) {
-    int r = 0;
-    if (o == 0) {
-        FObjCallCallback(r, "E0092912:handl is null.");
-        return r;
+int FObjSetPos(FObj *file, int off, int whence) {
+    int pos = 0;
+    if (file == 0) {
+        FObjCallCallback(pos, "E0092912:handl is null.");
+        return pos;
     }
     CriLockEnter1();
     if (whence == 0) {
-        r = off;
+        pos = off;
     } else if (whence == 2) {
-        r = o->nsect + off;
+        pos = file->nsect + off;
     } else if (whence == 1) {
-        r = o->pos + off;
+        pos = file->pos + off;
     }
-    if (r >= o->nsect) {
-        r = o->nsect;
+    if (pos >= file->nsect) {
+        pos = file->nsect;
     }
-    if (r <= 0) {
-        r = 0;
+    if (pos <= 0) {
+        pos = 0;
     }
-    o->pos = r;
+    file->pos = pos;
     CriLockLeave1();
-    FS_SeekFile(o->hp, o->pos * o->secsize + o->base, 0);
-    return o->pos;
+    FS_SeekFile(file->mFilePtr, file->pos * file->secsize + file->base, 0);
+    return file->pos;
 }
 
-int FObjGetPos(FObj *o) {
-    if (o != 0) {
-        return o->pos;
+int FObjGetPos(FObj *file) {
+    if (file != 0) {
+        return file->pos;
     }
     FObjCallCallback(0, "E0092912:handl is null.");
     return 0;
 }
 
 /* Only queues the read (mode 1, state 2) and returns n; returns 0 while mode is 2; n == 0 completes at once. */
-int FObjStartRead(FObj *o, int n, void *buf) {
-    if (o == 0) {
+int FObjStartRead(FObj *file, int count, void *buf) {
+    if (file == 0) {
         FObjCallCallback(0, "E0092912:handl is null.");
         return 0;
     }
-    if (n < 0) {
-        FObjCallCallback((int) o, "E0092913:nsct < 0.(nitroCiReqRd)");
+    if (count < 0) {
+        FObjCallCallback((int) file, "E0092913:nsct < 0.(nitroCiReqRd)");
         return 0;
     }
     if (buf == 0) {
-        FObjCallCallback((int) o, "E0092914:buf is null.(nitroCiReqRd)");
+        FObjCallCallback((int) file, "E0092914:buf is null.(nitroCiReqRd)");
         return 0;
     }
-    if (n >= 0x100000) {
-        FObjCallCallback((int) o, "E0092915:nsct >= 0x100000 .(nitroCiReqRd)");
+    if (count >= 0x100000) {
+        FObjCallCallback((int) file, "E0092915:nsct >= 0x100000 .(nitroCiReqRd)");
         return 0;
     }
-    if (o->mode == 2) {
+    if (file->mode == 2) {
         return 0;
     }
-    if (n == 0) {
-        o->state = 1;
+    if (count == 0) {
+        file->state = 1;
         return 0;
     }
     CriLockEnter1();
-    o->i6c = n;
-    o->i74 = o->i6c * o->secsize;
-    o->mode = 1;
-    o->i54 = buf;
-    o->state = 2;
+    file->mReadSectors = count;
+    file->mReadBytes = file->mReadSectors * file->secsize;
+    file->mode = 1;
+    file->mReadBuf = buf;
+    file->state = 2;
     CriLockLeave1();
-    return o->i6c;
+    return file->mReadSectors;
 }
 
 /* Also clears a finished state 1; the file is cancelled only while a read is pending (state 2). */
-void FObjStopRead(FObj *o) {
-    int st;
-    if (o == 0) {
+void FObjStopRead(FObj *file) {
+    int state;
+    if (file == 0) {
         FObjCallCallback(0, "E0092912:handl is null.");
         return;
     }
-    st = o->state;
+    state = file->state;
     CriLockEnter1();
-    o->state = 0;
-    o->mode = 0;
+    file->state = 0;
+    file->mode = 0;
     CriLockLeave1();
-    if (st == 2) {
-        FS_CancelFile(o->hp);
+    if (state == 2) {
+        FS_CancelFile(file->mFilePtr);
     }
 }
 
-int FObjGetState(FObj *o) {
-    if (o != 0) {
-        return o->state;
+int FObjGetState(FObj *file) {
+    if (file != 0) {
+        return file->state;
     }
     FObjCallCallback(0, "E0092912:handl is null.");
     return 0;
 }
 
-int FObjGetBlockSize(FObj *o) {
-    if (o != 0) {
-        return o->secsize;
+int FObjGetBlockSize(FObj *file) {
+    if (file != 0) {
+        return file->secsize;
     }
     FObjCallCallback(0, "E0040301:handl is null.");
     return 0;
 }
 
-void FObjSetBlockSize(FObj *o, int sz) {
-    int pos;
-    if (o == 0) {
+void FObjSetBlockSize(FObj *file, int blockSize) {
+    int bytePos;
+    if (file == 0) {
         FObjCallCallback(0, "E0040302:handl is null.");
         return;
     }
-    if (sz % 32 != 0) {
+    if (blockSize % 32 != 0) {
         FObjCallCallback(0, "E0040303:invalidate size.");
         return;
     }
-    pos = o->pos * o->secsize;
-    o->secsize = sz;
-    o->nsect = o->size / o->secsize + (o->size % o->secsize > 0);
-    o->pos = pos / o->secsize;
-    o->i68 = o->i6c * o->secsize;
+    bytePos = file->pos * file->secsize;
+    file->secsize = blockSize;
+    file->nsect = file->size / file->secsize + (file->size % file->secsize > 0);
+    file->pos = bytePos / file->secsize;
+    file->mLastReadSize = file->mReadSectors * file->secsize;
 }
 
-/* i68; FObjSetBlockSize also recomputes it from i6c. */
-int FObjGetLastReadSize(FObj *o) {
-    if (o != 0) {
-        return o->i68;
+/* FObjSetBlockSize also recomputes mLastReadSize from mReadSectors. */
+int FObjGetLastReadSize(FObj *file) {
+    if (file != 0) {
+        return file->mLastReadSize;
     }
     FObjCallCallback(0, "E0092912:handl is null.");
     return 0;
 }
 
-int func_02048264(void *a) {
+int FObjNopControl(void *file) {
     return 0;
 }
-int func_0204826c(FObj *o) {
-    return o->i68;
+int FObjGetLastReadSizeUnchecked(FObj *file) {
+    return file->mLastReadSize;
 }
 
-int func_02048274(char *name) {
-    FSFile *a;
-    int b, c;
-    FSFile tmp;
+int FObjGetFileSizeInner(char *name) {
+    FSFile *parsedFile;
+    int parsedBase, parsedSize;
+    FSFile file;
     int len;
-    if (func_02047d00(name, &a, &b, &c) == 1) {
-        len = c;
+    if (FObjParseNitroPath(name, &parsedFile, &parsedBase, &parsedSize) == 1) {
+        len = parsedSize;
     } else {
-        FS_InitFile(&tmp);
-        if (FS_OpenFile(&tmp, name) == 0) {
+        FS_InitFile(&file);
+        if (FS_OpenFile(&file, name) == 0) {
             return 0;
         }
-        len = tmp.f28 - tmp.f24;
-        FS_CloseFile(&tmp);
+        len = file.f28 - file.f24;
+        FS_CloseFile(&file);
     }
     return len;
 }
 
-void func_020482e0(void) {
+void ChLockEnter(void) {
     CriLockEnter1();
 }
-void func_020482ec(void) {
+void ChLockLeave(void) {
     CriLockLeave1();
 }
-void func_020482f8(void (*fn)(int, char *), int arg) {
+void ChSetMsgCallback(void (*fn)(int, char *), int arg) {
     CriMsgSetCallback(fn, arg);
 }

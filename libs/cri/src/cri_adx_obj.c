@@ -20,7 +20,7 @@ typedef struct AdxGlob {
 
 extern AdxGlob gAdxServer;
 extern Adx gCriDrv[4];
-extern int gCriSys, data_02215dc0;
+extern int gCriSys, gAdxInitData;
 extern int gAdxHeaderReadSectors[2];
 
 int gAdxHeaderReadSectors[2] = {25, 1};
@@ -109,7 +109,7 @@ Adx *AdxAllocInner(int nch, char *buf, int size) {
         AdxDeallocInner(adx);
         return 0;
     }
-    adx->mOutput = func_020478f0(adx->ch, nch, nch * 0x10c0 + aligned);
+    adx->mOutput = RnaAlloc(adx->ch, nch, nch * 0x10c0 + aligned);
     if (adx->mOutput == 0) {
         AdxDeallocInner(adx);
         return 0;
@@ -119,7 +119,7 @@ Adx *AdxAllocInner(int nch, char *buf, int size) {
         AdxDeallocInner(adx);
         return 0;
     }
-    func_02051534(adx->p94, adx->stm);
+    AdxNopAttachHookStm(adx->p94, adx->stm);
     func_0203eda4();
     adx->mExecRate = gAdxServer.mExecRate;
     adx->mStreamBufSectors = adx->mStreamBufSize / 2048;
@@ -190,7 +190,7 @@ void AdxDeallocInner(Adx *adx) {
     if (adx->mOutput) {
         handle = adx->mOutput;
         adx->mOutput = 0;
-        func_020478fc(handle);
+        RnaDealloc(handle);
     }
     if (adx->mDecoder) {
         handle = adx->mDecoder;
@@ -206,7 +206,7 @@ void AdxDeallocInner(Adx *adx) {
     if (adx->p94) {
         handle = adx->p94;
         adx->p94 = 0;
-        func_02051528(handle);
+        AdxNopDeallocStmHook(handle);
     }
     func_0203eda4();
     stream = adx->mStreamRing;
@@ -274,7 +274,7 @@ void AdxStart(Adx *adx, CriVObj *source) {
     adx->mEndSample = -1;
     adx->i9c = 0;
     adx->mChainedSamples = 0;
-    adx->ia0 = data_02215dc0;
+    adx->ia0 = gAdxInitData;
     adx->mLoopStopBytes = 0;
     if (adx->mode == 4) {
         AdxSetLoopFlag(adx, 0);
@@ -285,7 +285,7 @@ void AdxStart(Adx *adx, CriVObj *source) {
 }
 
 void AdxStartFile(Adx *adx, char *name, int openArg, int startSector, int sectorCount) {
-    func_020426e0(adx->stm, adx->mReadThresholdSectors << 11, adx->mStreamBufSectors << 11);
+    StmSetReadLimits(adx->stm, adx->mReadThresholdSectors << 11, adx->mStreamBufSectors << 11);
     StmSetReadEnd(adx->stm, gAdxHeaderReadSectors[0]);
     StmSetReadEndCallback(adx->stm, 0, 0);
     StmSetPos(adx->stm, 0);
@@ -298,8 +298,8 @@ void AdxStartFile(Adx *adx, char *name, int openArg, int startSector, int sector
 
 void AdxStopPlayback(Adx *adx) {
     func_0203eda4();
-    func_02047914(adx->mOutput, 0);
-    func_02047920(adx->mOutput, 0);
+    RnaSetTransfer(adx->mOutput, 0);
+    RnaSetSndOutStarted(adx->mOutput, 0);
     CriStmStop(adx->mDecoder);
     if (adx->mode == 2 && adx->mSource) {
         CriVObj *source = adx->mSource;
@@ -330,7 +330,7 @@ void AdxStopInner(Adx *adx) {
         StmCloseFile(adx->stm);
     }
     if (adx->mode == 4) {
-        func_02051538(adx->p94);
+        AdxNopStopStmHook(adx->p94);
         if (adx->mSource) {
             adx->mSource->vt->reset(adx->mSource);
         }
@@ -371,7 +371,7 @@ int AdxGetNumChannelsInner(Adx *adx) {
     if (adx->state < 2) {
         return 0;
     }
-    return func_02041714(adx->mDecoder);
+    return CriStmGetNumChannels(adx->mDecoder);
 }
 
 void AdxSetPan(Adx *adx, int channel, int pan) {
@@ -398,7 +398,7 @@ void AdxSetPanInner(Adx *adx, int channel, int pan) {
         }
     }
     if (adx->mUseHeaderLevels == 1) {
-        basePan = func_020417f8(adx->mDecoder, channel);
+        basePan = CriStmGetDefaultPan(adx->mDecoder, channel);
         if (basePan == -128) {
             basePan = 0;
         }
@@ -407,7 +407,7 @@ void AdxSetPanInner(Adx *adx, int channel, int pan) {
     }
     if (gCriSys == 0) {
         if (pan == -128) {
-            if (func_02041714(adx->mDecoder) == 2) {
+            if (CriStmGetNumChannels(adx->mDecoder) == 2) {
                 outPan = (channel == 0) ? -15 : 15;
             } else {
                 outPan = 0;
@@ -421,7 +421,7 @@ void AdxSetPanInner(Adx *adx, int channel, int pan) {
     }
     adx->mPan[channel] = pan;
     if (channel < adx->nch) {
-        func_02047980(adx->mOutput, channel, outPan);
+        RnaSetPan(adx->mOutput, channel, outPan);
         return;
     }
     SendErr("E8101208 adxt_SetOutPan: parameter error");
@@ -441,11 +441,11 @@ void AdxSetVolumeInner(Adx *adx, int volume) {
     }
     adx->mVolume = volume;
     if (adx->mUseHeaderLevels == 1) {
-        baseVolume = func_020417b0(adx->mDecoder);
+        baseVolume = CriStmGetDefaultVolume(adx->mDecoder);
     } else {
         baseVolume = 0;
     }
-    func_02047974(adx->mOutput, adx->mVolume + baseVolume);
+    RnaSetVolume(adx->mOutput, adx->mVolume + baseVolume);
 }
 
 int AdxGetVolume(Adx *adx) {

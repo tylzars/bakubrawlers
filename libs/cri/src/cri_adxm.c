@@ -49,7 +49,7 @@ typedef struct CriGlob {
     void (*err)(const char *);     /* 0x1fc */
 } CriGlob;
 
-/* thread configuration handed to func_02047414 (cri_thread.c, same layout as its CriCfg there): three thread
+/* thread configuration handed to CriSetupThreads (cri_thread.c, same layout as its CriCfg there): three thread
    priorities, three stacks, three stack sizes */
 
 // Function names and messages of the error reports.
@@ -101,32 +101,32 @@ void CriGlobInit(CriMemCfg *cfg, int idCount, const void *ids, void (*errCallbac
         CriGlobSendErr("cri_ss_initialize", sMsgHeapIfNull);
         return;
     }
-    func_0204713c();
+    CriSetupFs();
     gCriGlob.mem = *cfg;
     if (useThreads == 0) {
-        func_02047414(1, 0);
+        CriSetupThreads(1, 0);
         gCriGlob.mUseThreads = 0;
     } else {
         CriCfg threadCfg;
-        threadCfg.prio0 = 12;
-        threadCfg.prio1 = 14;
-        threadCfg.prio2 = 24;
+        threadCfg.mVBlankPriority = 12;
+        threadCfg.mFsPriority = 14;
+        threadCfg.mIdlePriority = 24;
         gCriGlob.stacks[0] = cfg->alloc(0x1000);
         gCriGlob.stacks[1] = cfg->alloc(0x1000);
         gCriGlob.stacks[2] = cfg->alloc(0x1000);
-        threadCfg.stk0 = gCriGlob.stacks[0];
-        threadCfg.stk1 = gCriGlob.stacks[1];
-        threadCfg.stk2 = gCriGlob.stacks[2];
-        threadCfg.size0 = 0x1000;
-        threadCfg.size1 = 0x1000;
-        threadCfg.size2 = 0x1000;
-        func_02047414(2, &threadCfg);
+        threadCfg.mVBlankStack = gCriGlob.stacks[0];
+        threadCfg.mFsStack = gCriGlob.stacks[1];
+        threadCfg.mIdleStack = gCriGlob.stacks[2];
+        threadCfg.mVBlankStackSize = 0x1000;
+        threadCfg.mFsStackSize = 0x1000;
+        threadCfg.mIdleStackSize = 0x1000;
+        CriSetupThreads(2, &threadCfg);
         gCriGlob.mUseThreads = 1;
     }
     CriInit();
     GlobalPoolAddRef();
     func_0204ecfc();
-    func_02047408(CriGlobTextCallback, 0);
+    CriThreadSetTextCallback(CriGlobTextCallback, 0);
     ChSetChannelIds(ids, idCount);
     gCriGlob.ch = 2;
     gCriGlobRefCount = 1;
@@ -150,22 +150,22 @@ void CriGlobExit(void) {
     gCriGlobRefCount--;
 }
 
-/* The run mode is 2 in this build (func_02047414(2, ...)), so CriExecMain runs CriFuncTableRun5 only. */
+/* The run mode is 2 in this build (CriSetupThreads(2, ...)), so CriExecMain runs CriFuncTableRun5 only. */
 void CriGlobUpdate(void) {
     if (gCriGlobRefCount != 0) {
-        func_02047224();
+        CriThreadExecMain();
     }
 }
 
 void CriGlobExecVBlank(void) {
     if (gCriGlobRefCount != 0 && gCriGlob.mUseThreads != 0) {
-        func_02047810(0);
+        CriThreadExecVBlank(0);
     }
 }
 
 void CriGlobWaitVBlank(void) {
     if (gCriGlobRefCount != 0 && gCriGlob.mUseThreads != 0) {
-        func_020471d0();
+        CriThreadWaitVBlank();
     }
 }
 
@@ -245,7 +245,7 @@ void *CriHdlAllocEx(CriOpen *open) {
     }
     elem->hdl.mElem = elem;
     for (i = 0; i < GlobalPoolGetObjAdxCount(elem->mObj); i++) {
-        func_020491c4(GlobalPoolGetObjAdx(elem->mObj, i), 1);
+        AdxSetSpreadMono(GlobalPoolGetObjAdx(elem->mObj, i), 1);
     }
     FS_InitFile(&elem->file);
     gCriGlob.mHdlCount++;

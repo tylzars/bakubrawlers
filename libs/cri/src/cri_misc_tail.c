@@ -3,17 +3,17 @@
 #include "cri_mpa_l2.h"
 #define va_start(ap, last) ((ap) = (va_list) ((((int) &(last)) & ~3) + 4))
 
-const char data_0209e4f0[] = "\nCRI CRW:STD/NITRO Ver.0.83 Build:Apr 28 2008 14:12:49\n\0Append: MW4020\n";
+const char gCriCrwVersion[] = "\nCRI CRW:STD/NITRO Ver.0.83 Build:Apr 28 2008 14:12:49\n\0Append: MW4020\n";
 #pragma explicit_zero_data on
-int *data_020b01f8 = 0;
+int *gCriCrwVersionPtr = 0;
 #pragma explicit_zero_data reset
-struct CriSizes {
-    int size0, size1;
-    void *table0, *table1;
+struct CriMpaTables {
+    int mAllocTableBytes, mScaleTableBytes;
+    void *mAllocTable, *mScaleTable;
 };
-extern unsigned int data_020b020c[64];
-extern QEnt data_020b030c[0x200];
-extern struct CriSizes data_020b01fc;
+extern unsigned int gCriMpaScaleTable[64];
+extern QEnt gCriMpaAllocTable[0x200];
+extern struct CriMpaTables gCriMpaTables;
 
 extern char *strcpy(char *, const char *);
 extern char *strncpy(char *, const char *, unsigned long);
@@ -22,28 +22,28 @@ extern char *strncat(char *, const char *, unsigned long);
 extern int vsprintf(char *, const char *, va_list);
 extern void CopyBytes(void *, const void *, int);
 
-void func_02051528(void *o) {}
-void func_0205152c(void (*fn)(int, const char *), int arg) {}
-void func_02051530(void) {}
-void func_02051534(void *o, Stm *stm) {}
-void func_02051538(void *o) {}
-void func_0205153c(void) {}
+void AdxNopDeallocStmHook(void *obj) {}
+void CriNopSetMsgCallback(void (*fn)(int, const char *), int arg) {}
+void AdxNopGetStmHookState(void) {}
+void AdxNopAttachHookStm(void *obj, Stm *stm) {}
+void AdxNopStopStmHook(void *obj) {}
+void CriNopExecMainThrd(void) {}
 
-int *func_02051540(void) {
-    return data_020b01f8 = (int *) data_0209e4f0;
+int *CriSetCrwVersionPtr(void) {
+    return gCriCrwVersionPtr = (int *) gCriCrwVersion;
 }
 
-char *CriCopyString(char *a, int b, const char *c) {
-    return strcpy(a, c);
+char *CriCopyString(char *dst, int size, const char *src) {
+    return strcpy(dst, src);
 }
-char *CriCopyStringN(char *a, int b, const char *c, int d) {
-    return strncpy(a, c, d);
+char *CriCopyStringN(char *dst, int size, const char *src, int count) {
+    return strncpy(dst, src, count);
 }
-char *CriAppendString(char *a, int b, const char *c) {
-    return strcat(a, c);
+char *CriAppendString(char *dst, int size, const char *src) {
+    return strcat(dst, src);
 }
-char *CriAppendStringN(char *a, int b, const char *c, int d) {
-    return strncat(a, c, d);
+char *CriAppendStringN(char *dst, int size, const char *src, int count) {
+    return strncat(dst, src, count);
 }
 
 int CriFormatString(char *buf, int unused, const char *fmt, ...) {
@@ -56,73 +56,73 @@ int CriFormatStringV(char *buf, int unused, const char *fmt, va_list ap) {
     return vsprintf(buf, fmt, ap);
 }
 
-void CriCrossFadeResizeSamples(short *src, int n1, short *dst, int n2) {
+void CriCrossFadeResizeSamples(short *src, int srcCount, short *dst, int dstCount) {
     int i;
-    if (n1 < n2) {
-        int d = n2 - n1;
-        int m = n1 - d;
-        for (i = 0; i < d; i++) {
+    if (srcCount < dstCount) {
+        int diff = dstCount - srcCount;
+        int mixed = srcCount - diff;
+        for (i = 0; i < diff; i++) {
             dst[i] = src[i];
         }
-        for (i = 0; i < m; i++) {
-            short a = (src[d + i] * (m - i)) / m;
-            short b = (src[i] * i) / m;
-            int v = a + b;
-            if (v > 0x7fff) {
-                v = 0x7fff;
-            } else if (v < -0x8000) {
-                v = -0x8000;
+        for (i = 0; i < mixed; i++) {
+            short fadeOut = (src[diff + i] * (mixed - i)) / mixed;
+            short fadeIn = (src[i] * i) / mixed;
+            int sum = fadeOut + fadeIn;
+            if (sum > 0x7fff) {
+                sum = 0x7fff;
+            } else if (sum < -0x8000) {
+                sum = -0x8000;
             }
-            dst[d + i] = v;
+            dst[diff + i] = sum;
         }
-        for (i = 0; i < d; i++) {
-            dst[n1 + i] = src[m + i];
+        for (i = 0; i < diff; i++) {
+            dst[srcCount + i] = src[mixed + i];
         }
-    } else if (n1 == n2) {
-        CopyBytes(dst, src, n2 * 2);
-    } else if (n1 > n2) {
-        int off = n1 - n2;
-        for (i = 0; i < n2; i++) {
-            short a = (src[i] * (n2 - i)) / n2;
-            short b = (src[off + i] * i) / n2;
-            int v = a + b;
-            if (v > 0x7fff) {
-                v = 0x7fff;
-            } else if (v < -0x8000) {
-                v = -0x8000;
+    } else if (srcCount == dstCount) {
+        CopyBytes(dst, src, dstCount * 2);
+    } else if (srcCount > dstCount) {
+        int off = srcCount - dstCount;
+        for (i = 0; i < dstCount; i++) {
+            short fadeOut = (src[i] * (dstCount - i)) / dstCount;
+            short fadeIn = (src[off + i] * i) / dstCount;
+            int sum = fadeOut + fadeIn;
+            if (sum > 0x7fff) {
+                sum = 0x7fff;
+            } else if (sum < -0x8000) {
+                sum = -0x8000;
             }
-            dst[i] = v;
+            dst[i] = sum;
         }
     }
 }
 
-void func_020517b4(void **a, int *b) {
-    if (a) {
-        *a = data_020b01fc.table0;
+void CriMpaGetAllocTable(void **table, int *bytes) {
+    if (table) {
+        *table = gCriMpaTables.mAllocTable;
     }
-    if (b) {
-        *b = data_020b01fc.size0;
-    }
-}
-
-void func_020517dc(void **a, int *b) {
-    if (a) {
-        *a = data_020b01fc.table1;
-    }
-    if (b) {
-        *b = data_020b01fc.size1;
+    if (bytes) {
+        *bytes = gCriMpaTables.mAllocTableBytes;
     }
 }
 
-struct CriSizes data_020b01fc = {0x2000, 0x100, data_020b030c, data_020b020c};
-unsigned int data_020b020c[64] = {
+void CriMpaGetScaleTable(void **table, int *bytes) {
+    if (table) {
+        *table = gCriMpaTables.mScaleTable;
+    }
+    if (bytes) {
+        *bytes = gCriMpaTables.mScaleTableBytes;
+    }
+}
+
+struct CriMpaTables gCriMpaTables = {0x2000, 0x100, gCriMpaAllocTable, gCriMpaScaleTable};
+unsigned int gCriMpaScaleTable[64] = {
     0x20000, 0x1965f, 0x1428a, 0x10000, 0xcb2f, 0xa145, 0x8000, 0x6597, 0x50a2, 0x4000, 0x32cb, 0x2851, 0x2000,
     0x1965,  0x1428,  0x1000,  0xcb2,   0xa14,  0x800,  0x659,  0x50a,  0x400,  0x32c,  0x285,  0x200,  0x196,
     0x142,   0x100,   0xcb,    0xa1,    0x80,   0x65,   0x50,   0x40,   0x32,   0x28,   0x20,   0x19,   0x14,
     0x10,    0xc,     0xa,     0x8,     0x6,    0x5,    0x4,    0x3,    0x2,    0x2,    0x1,    0x1,    0x1,
     0x0,     0x0,     0x0,     0x0,     0x0,    0x0,    0x0,    0x0,    0x0,    0x0,    0x0,    0x0,
 };
-QEnt data_020b030c[0x200] = {
+QEnt gCriMpaAllocTable[0x200] = {
     {0, 4, 0, 0, 0, 0},
     {3, 5, 1, 0, 43690, -43690},
     {5, 7, 1, 1, 26214, -52428},

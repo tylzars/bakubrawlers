@@ -15,7 +15,7 @@
 #include "cri_stm_ctl.h"
 #pragma dont_inline on
 
-extern int data_02215dc0;
+extern int gAdxInitData;
 int gAdxDrainChannelCount;
 int gAdxDrainRingBytes;
 int gAdxFilledSamples;
@@ -25,7 +25,7 @@ void (*gAdxDetachAhxCallback)(Adx *);
 
 extern void *memset(void *, int, int);
 extern void AdxTrapChain(void *);
-extern int func_02051530(void *);
+extern int AdxNopGetStmHookState(void *);
 
 void AdxTrapChain(void *arg) {
     Adx *adx = arg;
@@ -45,7 +45,7 @@ void AdxTrapChain(void *arg) {
     source->vt->get(source, 1, 0x7fffffff, &second);
     secondConsumed = 0;
     consumed = 0;
-    if (func_020416f4(decoder) == 0 && func_0203f69c(first.ptr, first.len, &firstOffset) != 0) {
+    if (CriStmGetFormat(decoder) == 0 && func_0203f69c(first.ptr, first.len, &firstOffset) != 0) {
         AdxSetChainFlag(adx, secondConsumed);
         source->vt->put(source, 1, &second);
         source->vt->put(source, 1, &first);
@@ -53,7 +53,7 @@ void AdxTrapChain(void *arg) {
         return;
     }
     consumed += firstOffset;
-    if (func_020416f4(decoder) == 1) {
+    if (CriStmGetFormat(decoder) == 1) {
         firstResult = FindFourBytes(first.ptr + consumed, first.len - consumed, &firstOffset);
         if (firstResult == 0) {
             secondResult = -1;
@@ -91,7 +91,7 @@ void AdxTrapChain(void *arg) {
         source->vt->put(source, 1, &secondRest);
     }
     func_0203edb0();
-    adx->mChainedSamples += func_020416b8(decoder);
+    adx->mChainedSamples += CriStmGetDecodedSamples(decoder);
     CriStmStop(decoder);
     CriStmStart(decoder);
     CriStmAdvance(decoder);
@@ -99,10 +99,10 @@ void AdxTrapChain(void *arg) {
         AdxSetChainFlag(adx, 0);
         return;
     }
-    func_02040964(decoder, adx->mMaxDecodeSamples);
-    CriStmSetEnd(decoder, func_02041744(decoder));
-    func_020416ec(decoder, 0);
-    func_020416e4(decoder, 0);
+    CriStmSetMaxDecodeSamples(decoder, adx->mMaxDecodeSamples);
+    CriStmSetEnd(decoder, CriStmGetTotalSamples(decoder));
+    CriStmSetBytePos(decoder, 0);
+    CriStmSetSegmentSamples(decoder, 0);
 }
 
 void AdxAdvanceState1(Adx *adx) {
@@ -124,33 +124,33 @@ void AdxAdvanceState1(Adx *adx) {
     }
     state = CriStmGetState(decoder);
     if (state == 2) {
-        count = func_02041714(decoder);
+        count = CriStmGetNumChannels(decoder);
         if (count > adx->nch) {
             CriIntPairToString(count, adx->nch, buf, 16);
             SendErrConcat("E9081001 adxt_stat_decinfo: can't play this number of channels", buf);
             AdxStop(adx);
             return;
         }
-        samples = func_02041704(decoder);
-        numLoops = func_02041754(decoder);
-        if (func_020416f4(decoder) == 10) {
+        samples = CriStmGetSampleRate(decoder);
+        numLoops = CriStmGetNumLoops(decoder);
+        if (CriStmGetFormat(decoder) == 10) {
             adx->mMaxDecodeSamples = samples / adx->mExecRate;
-            samples = func_02041734(decoder);
+            samples = CriStmGetBlockSamples(decoder);
         } else {
             if (numLoops > 0) {
                 adx->mMaxDecodeSamples = (samples / adx->mExecRate) * 3;
             } else {
                 adx->mMaxDecodeSamples = (int) (samples / adx->mExecRate) * 3 / 2;
             }
-            samples = func_02041734(decoder) * 2;
+            samples = CriStmGetBlockSamples(decoder) * 2;
         }
         adx->mMaxDecodeSamples = samples * ((adx->mMaxDecodeSamples + samples) / samples);
-        func_02040964(decoder, adx->mMaxDecodeSamples);
+        CriStmSetMaxDecodeSamples(decoder, adx->mMaxDecodeSamples);
         if (numLoops > 0) {
             if (adx->mode == 2) {
                 adx->mLoopPadBytes = 0;
             } else {
-                int x = func_020417a0(decoder);
+                int x = CriStmGetLoopEndByte(decoder);
                 adx->mLoopPadBytes = 2048 - x % 2048;
                 adx->mLoopPadBytes %= 2048;
                 count = (x + 0x7ff) / 2048;
@@ -158,28 +158,28 @@ void AdxAdvanceState1(Adx *adx) {
                 StmSetReadEnd(adx->stm, count);
                 StmSetReadEndCallback(adx->stm, AdxReadEndCallback, adx);
             }
-            func_02041790(decoder);
-            adx->mEndSample = func_02041764(decoder);
+            CriStmGetLoopEndSample(decoder);
+            adx->mEndSample = CriStmGetLoopStartSample(decoder);
             CriStmSetEnd(decoder, adx->mEndSample);
-            func_020416ec(decoder, 0);
-            func_020416e4(decoder, 0);
+            CriStmSetBytePos(decoder, 0);
+            CriStmSetSegmentSamples(decoder, 0);
             CriStmSetEndCallback(decoder, AdxTrapLoopStart, adx);
         } else {
             if (adx->stm != 0) {
                 StmSetReadEnd(adx->stm, 0x7fffffff);
             }
-            CriStmSetEnd(decoder, func_02041744(decoder));
-            func_020416ec(decoder, 0);
-            func_020416e4(decoder, 0);
+            CriStmSetEnd(decoder, CriStmGetTotalSamples(decoder));
+            CriStmSetBytePos(decoder, 0);
+            CriStmSetSegmentSamples(decoder, 0);
             CriStmSetEndCallback(decoder, AdxTrapChain, adx);
         }
-        rate = func_02041704(decoder);
-        numChannels = func_02041714(decoder);
-        total = func_02041744(decoder);
-        func_0204798c(adx->mOutput, func_02041724(decoder));
-        func_02047968(adx->mOutput, rate);
-        func_0204795c(adx->mOutput, numChannels);
-        func_020479bc(adx->mOutput, total);
+        rate = CriStmGetSampleRate(decoder);
+        numChannels = CriStmGetNumChannels(decoder);
+        total = CriStmGetTotalSamples(decoder);
+        RnaSetOutputBits(adx->mOutput, CriStmGetOutputBits(decoder));
+        RnaSetSampleRate(adx->mOutput, rate);
+        RnaSetNumChannels(adx->mOutput, numChannels);
+        RnaNopSetTotalSamples(adx->mOutput, total);
         AdxSetVolume(adx, adx->mVolume);
         AdxNopGetPair(adx, &a, &b);
         if (a != 0 || b != 0) {
@@ -189,10 +189,10 @@ void AdxAdvanceState1(Adx *adx) {
         if (adx->p74 != 0) {
             AdxNopRateHook(adx->p74, rate);
         }
-        if (func_020416f4(decoder) == 2) {
-            func_020479c0(adx->mOutput, func_02041848(decoder));
+        if (CriStmGetFormat(decoder) == 2) {
+            RnaNopSetHeader(adx->mOutput, CriStmGetHeaderCopy(decoder));
         }
-        func_02047914(adx->mOutput, 1);
+        RnaSetTransfer(adx->mOutput, 1);
         if (gAdxHeaderCallback != 0) {
             gAdxHeaderCallback(adx, rate, numChannels, total);
         }
@@ -210,18 +210,18 @@ void AdxAdvanceState2(Adx *adx) {
     CriSpan span;
     output = adx->mOutput;
     decoder = adx->mDecoder;
-    filled = func_0204792c(output);
-    space = func_02047938(output);
+    filled = RnaGetFilledSamples(output);
+    space = RnaGetSpaceSamples(output);
     limit = adx->mMaxDecodeSamples;
     if (limit >= 0x800) {
         limit = 0x800;
     }
-    if (filled >= limit || space <= func_02041734(decoder) || CriStmGetState(adx->mDecoder) == 3) {
+    if (filled >= limit || space <= CriStmGetBlockSamples(decoder) || CriStmGetState(adx->mDecoder) == 3) {
         if (adx->mHoldStart == 0) {
             if (adx->mHoldOutput == 0) {
-                func_02047920(output, 1);
+                RnaSetSndOutStarted(output, 1);
                 adx->i9c = 0;
-                adx->ia0 = data_02215dc0;
+                adx->ia0 = gAdxInitData;
             }
             adx->state = 3;
         }
@@ -243,16 +243,16 @@ void AdxAdvanceState2(Adx *adx) {
 void AdxAdvanceState3(Adx *adx) {
     int i, channels, ringSize;
     if (adx->mLoopFlag == 0 && adx->mLoopStopBytes != 0) {
-        if (func_020416b0(adx->mDecoder) >= adx->mLoopStopBytes) {
+        if (CriStmGetDecodedBytes(adx->mDecoder) >= adx->mLoopStopBytes) {
             CriStmSetEnd(adx->mDecoder, -1);
         }
     }
     if (CriStmGetState(adx->mDecoder) != 3) {
         return;
     }
-    channels = func_02041714(adx->mDecoder);
+    channels = CriStmGetNumChannels(adx->mDecoder);
     gAdxDrainChannelCount = channels;
-    func_02047998(adx->mOutput);
+    RnaSetEndOfData(adx->mOutput);
     for (i = 0; i < channels; i++) {
         ringSize = adx->ch[i]->vt->size(adx->ch[i], 1);
         gAdxDrainRingBytes = ringSize;
@@ -263,13 +263,13 @@ void AdxAdvanceState3(Adx *adx) {
     if (i != channels) {
         return;
     }
-    func_02047914(adx->mOutput, 0);
+    RnaSetTransfer(adx->mOutput, 0);
     adx->state = 4;
 }
 
 void AdxAdvanceState4(Adx *adx) {
-    gAdxFilledSamples = func_0204792c(adx->mOutput);
-    if (func_02047944(adx->mOutput) != 2) {
+    gAdxFilledSamples = RnaGetFilledSamples(adx->mOutput);
+    if (RnaGetState(adx->mOutput) != 2) {
         adx->state = 5;
     }
 }
@@ -284,7 +284,7 @@ void AdxCheckError(Adx *adx) {
     if (adx->p94 == 0) {
         return;
     }
-    if (func_02051530(adx->p94) != 3) {
+    if (AdxNopGetStmHookState(adx->p94) != 3) {
         return;
     }
     *(short *) ((char *) adx + 0x60) = -1;
@@ -302,11 +302,11 @@ void AdxCheckInputEnd(Adx *adx) {
         case 0:
         case 1:
             if (StmGetState(adx->stm) == 3) {
-                func_02040978(adx->mDecoder);
+                CriStmSetInputEnd(adx->mDecoder);
             }
             break;
         case 2:
-            func_02040978(adx->mDecoder);
+            CriStmSetInputEnd(adx->mDecoder);
             break;
         case 3:
         case 4:

@@ -6,6 +6,6 @@
 
 void CriInit(void);
 void CriExit(void);
-void func_020406b0(void);
+void AdxExecMainThrd(void);
 
 #endif

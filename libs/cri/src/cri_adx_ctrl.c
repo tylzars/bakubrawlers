@@ -87,7 +87,7 @@ void AdxAdvanceAllInner(void) {
     if (gAdxServer.mAdxDoneCallback != 0) {
         gAdxServer.mAdxDoneCallback(gAdxServer.mAdxDoneArg);
     }
-    func_02047950();
+    RnaAdvanceAll();
     if (gAdxServer.mOutputDoneCallback != 0) {
         gAdxServer.mOutputDoneCallback(gAdxServer.mOutputDoneArg);
     }
@@ -115,9 +115,9 @@ void AdxSetLoopFlagInner(Adx *adx, int loop) {
         sourceSize = adx->mSource->vt->size(adx->mSource, 1);
     }
     if (adx->mode != 4 && adx->mLoopFlag == 1 && loop == 0) {
-        endBytes = sourceSize + func_020416b0(adx->mDecoder);
-        startSectors = (func_02041774(adx->mDecoder) + 0x7ff) / 2048;
-        loopBytes = ((func_020417a0(adx->mDecoder) + 0x7ff) / 2048) * 2048 - startSectors * 2048;
+        endBytes = sourceSize + CriStmGetDecodedBytes(adx->mDecoder);
+        startSectors = (CriStmGetLoopStartByte(adx->mDecoder) + 0x7ff) / 2048;
+        loopBytes = ((CriStmGetLoopEndByte(adx->mDecoder) + 0x7ff) / 2048) * 2048 - startSectors * 2048;
         if (loopBytes <= 0) {
             adx->mLoopStopBytes = 0;
         } else {
@@ -134,7 +134,7 @@ void AdxPause(Adx *adx, int paused) {
 }
 
 void AdxPauseInner(Adx *adx, int paused) {
-    func_020479b0(adx->mOutput, paused);
+    RnaSetPause(adx->mOutput, paused);
 }
 
 int AdxGetStatePause(Adx *adx) {
@@ -150,7 +150,7 @@ int AdxGetStatePauseInner(Adx *adx) {
         SendErr("E02080847 adxt_GetStatPause: parameter error");
         return 0;
     }
-    return func_020479a4(adx->mOutput);
+    return RnaGetStatePause(adx->mOutput);
 }
 
 void AdxNopSetPair(Adx *adx, int first, int second) {
@@ -179,7 +179,7 @@ void AdxSetChainFlagInner(Adx *adx, int chain) {
     if (adx->mDecoder == 0) {
         return;
     }
-    func_020416c8(adx->mDecoder, chain);
+    CriStmSetChainFlag(adx->mDecoder, chain);
 }
 
 void AdxStartAfs(Adx *adx, int part, int fileNo) {
@@ -314,17 +314,17 @@ void AdxStartHdrEntryInner(Adx *adx, Hdr *header, int index) {
 void AdxTrapLoopStart(void *arg) {
     Adx *adx = arg;
     CriStm *decoder = adx->mDecoder;
-    int startSample = func_02041764(decoder);
-    int startByte = func_02041774(decoder);
-    int endSample = func_02041790(decoder);
+    int startSample = CriStmGetLoopStartSample(decoder);
+    int startByte = CriStmGetLoopStartByte(decoder);
+    int endSample = CriStmGetLoopEndSample(decoder);
     int length;
-    func_02041850(decoder);
-    func_020416e4(decoder, 0);
+    CriStmSaveSlotValues(decoder);
+    CriStmSetSegmentSamples(decoder, 0);
     length = endSample - startSample;
     adx->mEndSample = length;
     CriStmSetEnd(decoder, length);
-    func_020416ec(decoder, startByte);
-    func_020416c0(decoder, startSample);
+    CriStmSetBytePos(decoder, startByte);
+    CriStmSetSamplePos(decoder, startSample);
     CriStmSetEndCallback(decoder, AdxTrapEntry, adx);
 }
 
@@ -333,9 +333,9 @@ void AdxTrapEntry(void *arg) {
     CriSpan span;
     CriStm *decoder = adx->mDecoder;
     CriVObj *source = adx->mSource;
-    int startSample = func_02041764(decoder);
-    int startByte = func_02041774(decoder);
-    int endSample = func_02041790(decoder);
+    int startSample = CriStmGetLoopStartSample(decoder);
+    int startByte = CriStmGetLoopStartByte(decoder);
+    int endSample = CriStmGetLoopEndSample(decoder);
     if ((unsigned char) (signed char) (adx->mode - 2) <= 1 && adx->mLoopFlag == 0) {
         CriStmSetEnd(adx->mDecoder, -1);
         return;
@@ -345,16 +345,16 @@ void AdxTrapEntry(void *arg) {
         SendErr("E8101201 adxt_trap_entry: not enough data");
     }
     source->vt->commit(source, 0, &span);
-    func_020416e4(decoder, 0);
+    CriStmSetSegmentSamples(decoder, 0);
     CriStmSetEnd(decoder, adx->mEndSample = endSample - startSample);
-    func_020416ec(decoder, startByte);
-    func_020416c0(decoder, startSample);
+    CriStmSetBytePos(decoder, startByte);
+    CriStmSetSamplePos(decoder, startSample);
     if (adx->mode == 2) {
         source->vt->reset(source);
         source->vt->get(source, 1, startByte, &span);
         source->vt->commit(source, 0, &span);
     }
-    func_02041860(decoder);
+    CriStmRestoreSlotValues(decoder);
     adx->mLoopCount++;
 }
 
@@ -366,13 +366,13 @@ void AdxReadEndCallback(void *arg) {
     if (stream == 0 || decoder == 0) {
         return;
     }
-    startByte = func_02041774(decoder);
+    startByte = CriStmGetLoopStartByte(decoder);
     if (adx->mode == 4) {
         StmSetReadEnd(adx->stm, 0x7fffffff);
         return;
     }
     if (adx->mLoopFlag == 0) {
-        if (func_020416b0(adx->mDecoder) >= adx->mLoopStopBytes) {
+        if (CriStmGetDecodedBytes(adx->mDecoder) >= adx->mLoopStopBytes) {
             CriStmSetEnd(adx->mDecoder, -1);
         }
         StmSetReadEnd(adx->stm, 0x7fffffff);
@@ -382,7 +382,7 @@ void AdxReadEndCallback(void *arg) {
 }
 
 void AdxApplyPan(Adx *adx) {
-    if (func_02041714(adx->mDecoder) == 1) {
+    if (CriStmGetNumChannels(adx->mDecoder) == 1) {
         AdxSetPan(adx, 0, adx->mPan[0]);
     } else {
         AdxSetPan(adx, 0, adx->mPan[0]);

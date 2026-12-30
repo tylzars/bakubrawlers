@@ -179,7 +179,7 @@ void func_0204bdfc(Adx *o, void *buf, int size) {
     ctx = o->mDecoder;
     h = o->mStreamRing;
     x = ctx->obj;
-    func_02047230();
+    CriThreadLockEnter();
     r = CriPlayCreate(h, 1, o->ch, buf, size);
     if (r == 0) {
         SendErr("E2005092202 : AHXSJD_Create function failed.");
@@ -192,8 +192,8 @@ void func_0204bdfc(Adx *o, void *buf, int size) {
     data_02215894 = func_0204bf98;
     data_02215898 = CriPlaySetSrc;
     gCriDecGlobals = func_0204dfa8;
-    func_0204df7c(r, ctx->cb58, ctx->arg5c);
-    func_0204723c();
+    func_0204df7c(r, ctx->mPcmCallback, ctx->mPcmArg);
+    CriThreadLockLeave();
 }
 
 void func_0204bf1c(Adx *o) {
@@ -215,11 +215,11 @@ void func_0204bf3c(Adx *o) {
     if (h == 0) {
         return;
     }
-    func_02047230();
+    CriThreadLockEnter();
     CriPlayStop(h);
     CriPlayRelease(h);
     x->mAhx = 0;
-    func_0204723c();
+    CriThreadLockLeave();
     func_0204da34();
 }
 

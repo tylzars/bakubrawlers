@@ -13,138 +13,138 @@ typedef struct StmCfg {
     int countA;
 } StmCfg;
 
-extern StmGlob data_022163d8;
-extern Stm data_022163f0[10];
-StmCfg data_020acb8c = {4, 6, 6};
+extern StmGlob gStmGlob;
+extern Stm gStmPool[10];
+StmCfg gStmPoolRanges = {4, 6, 6};
 extern int data_02215db4;
 
 extern void *memset(void *, int, int);
 extern void OS_Sleep(u32 ms);
 
-int func_02041744(CriStm *s) {
-    return CriObjGetTotalSamples(s->obj);
+int CriStmGetTotalSamples(CriStm *stm) {
+    return CriObjGetTotalSamples(stm->obj);
 }
-int func_02041754(CriStm *s) {
-    return CriObjGetNumLoops(s->obj);
+int CriStmGetNumLoops(CriStm *stm) {
+    return CriObjGetNumLoops(stm->obj);
 }
-int func_02041764(CriStm *s) {
-    return CriObjGetLoopStartSample(s->obj);
+int CriStmGetLoopStartSample(CriStm *stm) {
+    return CriObjGetLoopStartSample(stm->obj);
 }
-int func_02041774(CriStm *s) {
-    if (s == 0) {
+int CriStmGetLoopStartByte(CriStm *stm) {
+    if (stm == 0) {
         return 0;
     }
-    return CriObjGetLoopStartByte(s->obj);
+    return CriObjGetLoopStartByte(stm->obj);
 }
-int func_02041790(CriStm *s) {
-    return CriObjGetLoopEndSample(s->obj);
+int CriStmGetLoopEndSample(CriStm *stm) {
+    return CriObjGetLoopEndSample(stm->obj);
 }
-int func_020417a0(CriStm *s) {
-    return CriObjGetLoopEndByte(s->obj);
+int CriStmGetLoopEndByte(CriStm *stm) {
+    return CriObjGetLoopEndByte(stm->obj);
 }
 
-int func_020417b0(CriStm *s) {
-    if (CriObjGetAinfLength(s->obj) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
-        return CriObjGetDefaultVolume(s->obj);
+int CriStmGetDefaultVolume(CriStm *stm) {
+    if (CriObjGetAinfLength(stm->obj) > 0 && (unsigned char) (signed char) (stm->state - 2) <= 1) {
+        return CriObjGetDefaultVolume(stm->obj);
     }
     return 0;
 }
 
-int func_020417f8(CriStm *s, int a) {
-    if (CriObjGetAinfLength(s->obj) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
-        return CriObjGetDefaultPan(s->obj, a);
+int CriStmGetDefaultPan(CriStm *stm, int channel) {
+    if (CriObjGetAinfLength(stm->obj) > 0 && (unsigned char) (signed char) (stm->state - 2) <= 1) {
+        return CriObjGetDefaultPan(stm->obj, channel);
     }
     return -128;
 }
 
-void *func_02041848(CriStm *s) {
-    return s->buf60;
+void *CriStmGetHeaderCopy(CriStm *stm) {
+    return stm->mHeaderCopy;
 }
-void func_02041850(CriStm *s) {
-    CriObjSaveSlotValues(s->obj);
+void CriStmSaveSlotValues(CriStm *stm) {
+    CriObjSaveSlotValues(stm->obj);
 }
-void func_02041860(CriStm *s) {
-    CriObjRestoreSlotValues(s->obj);
+void CriStmRestoreSlotValues(CriStm *stm) {
+    CriObjRestoreSlotValues(stm->obj);
 }
-int func_02041870(CriStm *s) {
-    return s->pad_b0;
+int CriStmGetIgnoreTotalSamples(CriStm *stm) {
+    return stm->mIgnoreTotalSamples;
 }
 
 int StmPoolAddRef(void) {
-    if (++data_022163d8.refs == 1) {
-        __clear(data_022163f0, sizeof(data_022163f0));
+    if (++gStmGlob.refs == 1) {
+        __clear(gStmPool, sizeof(gStmPool));
     }
     return 1;
 }
 
 void StmPoolReleaseRef(void) {
-    if (--data_022163d8.refs == 0) {
-        __clear(data_022163f0, sizeof(data_022163f0));
+    if (--gStmGlob.refs == 0) {
+        __clear(gStmPool, sizeof(gStmPool));
     }
 }
 
-void StmInit(Stm *s, void *h, int c, int size, CriVObj *io) {
+void StmInit(Stm *stm, void *handle, int startSector, int size, CriVObj *ring) {
     StmLockEnter();
-    s->state = 1;
-    s->s2 = 0;
-    s->io = io;
-    s->h8 = h;
-    s->c = c;
-    s->size = size;
-    s->sectors = size / 2048 + (size % 2048 > 0);
-    s->i30 = 64;
-    s->i5c = 0;
-    s->i60 = 0xfffff;
-    s->i34 = s->sectors;
-    if (s->io != 0) {
-        int a = io->vt->size(io, 0);
-        int b = io->vt->size(io, 1);
-        int t = a + b;
-        s->i44 = t;
-        s->i1c = t;
-        s->i20 = t;
+    stm->state = 1;
+    stm->mReading = 0;
+    stm->io = ring;
+    stm->mFile = handle;
+    stm->mStartSector = startSector;
+    stm->size = size;
+    stm->sectors = size / 2048 + (size % 2048 > 0);
+    stm->mMaxReadSectors = 64;
+    stm->mSectorPos = 0;
+    stm->mReadSectorLimit = 0xfffff;
+    stm->mReadEndSector = stm->sectors;
+    if (stm->io != 0) {
+        int freeBytes = ring->vt->size(ring, 0);
+        int dataBytes = ring->vt->size(ring, 1);
+        int ringBytes = freeBytes + dataBytes;
+        stm->mRingBytes = ringBytes;
+        stm->mMaxGetBytes = ringBytes;
+        stm->mReadThresholdBytes = ringBytes;
     }
-    s->b48 = 0;
-    s->used = 1;
+    stm->mReadSuspended = 0;
+    stm->used = 1;
     StmLockLeave();
 }
 
-Stm *StmAllocFromA(void *a, int b, int c, CriVObj *d) {
-    Stm *p = 0;
-    int n;
-    int cnt = data_020acb8c.countA;
-    for (n = 0; n < cnt; n++) {
-        p = &data_022163f0[data_022163d8.idxA + n];
-        if (p->used == 0) {
+Stm *StmAllocFromA(void *handle, int startSector, int size, CriVObj *ring) {
+    Stm *stm = 0;
+    int slot;
+    int count = gStmPoolRanges.countA;
+    for (slot = 0; slot < count; slot++) {
+        stm = &gStmPool[gStmGlob.idxA + slot];
+        if (stm->used == 0) {
             break;
         }
     }
-    if (n == cnt) {
+    if (slot == count) {
         return 0;
     }
-    StmInit(p, a, b, c, d);
-    p->s3 = 1;
-    return p;
+    StmInit(stm, handle, startSector, size, ring);
+    stm->s3 = 1;
+    return stm;
 }
 
 /* Never runs in this build: StmAllocInner calls it for n >= 256 and the only StmAlloc call passes 0
    (cri_adx_obj.c). */
-Stm *StmAllocFromB(void *a, int b, int c, CriVObj *d) {
-    Stm *p = 0;
-    int n;
-    int cnt = data_020acb8c.countB;
-    for (n = 0; n < cnt; n++) {
-        p = &data_022163f0[data_020acb8c.startB + n];
-        if (p->used == 0) {
+Stm *StmAllocFromB(void *handle, int startSector, int size, CriVObj *ring) {
+    Stm *stm = 0;
+    int slot;
+    int count = gStmPoolRanges.countB;
+    for (slot = 0; slot < count; slot++) {
+        stm = &gStmPool[gStmPoolRanges.startB + slot];
+        if (stm->used == 0) {
             break;
         }
     }
-    if (n == cnt) {
+    if (slot == count) {
         return 0;
     }
-    StmInit(p, a, b, c, d);
-    p->s3 = 0;
-    return p;
+    StmInit(stm, handle, startSector, size, ring);
+    stm->s3 = 0;
+    return stm;
 }
 
 extern int StmStartInner(Stm *);
@@ -152,7 +152,7 @@ extern void StmStopAndWait(Stm *);
 extern void StmCloseFileAndWait(Stm *);
 extern void StmCloseFileInner(Stm *);
 extern void StmCloseFileAndWaitInner(Stm *);
-extern void func_02041dc0(Stm *);
+extern void StmSetStartState(Stm *);
 extern void StmStopInner(Stm *);
 extern void StmStopAndWaitInner(Stm *);
 extern Stm *StmAllocInner(CriVObj *, int);
@@ -162,82 +162,82 @@ extern int StmGetStateInner(Stm *);
 extern int StmSetPosInner(Stm *, int);
 extern void StmSetReadEndCallbackInner(Stm *, void (*)(void *), void *);
 
-Stm *StmAlloc(CriVObj *a, int n) {
-    Stm *r;
-    func_02042748();
-    r = StmAllocInner(a, n);
-    func_02042754();
-    return r;
+Stm *StmAlloc(CriVObj *ring, int select) {
+    Stm *stm;
+    StmEnterApi();
+    stm = StmAllocInner(ring, select);
+    StmLeaveApi();
+    return stm;
 }
 
-Stm *StmAllocInner(CriVObj *a, int n) {
-    if (n < 256) {
-        return StmAllocFromA(0, 0, 0, a);
+Stm *StmAllocInner(CriVObj *ring, int select) {
+    if (select < 256) {
+        return StmAllocFromA(0, 0, 0, ring);
     }
-    return StmAllocFromB(0, 0, 0, a);
+    return StmAllocFromB(0, 0, 0, ring);
 }
 
-void StmDealloc(Stm *s) {
-    func_02042748();
-    StmDeallocInner(s);
-    func_02042754();
+void StmDealloc(Stm *stm) {
+    StmEnterApi();
+    StmDeallocInner(stm);
+    StmLeaveApi();
 }
 
 /* Blocks in StmStopAndWait until the stream is stopped, then calls StmCloseFileAndWait and clears the entry. */
-void StmDeallocInner(Stm *s) {
-    if (s == 0) {
+void StmDeallocInner(Stm *stm) {
+    if (stm == 0) {
         return;
     }
-    StmStopAndWait(s);
-    StmCloseFileAndWait(s);
-    s->used = 0;
-    memset(s, 0, 100);
+    StmStopAndWait(stm);
+    StmCloseFileAndWait(stm);
+    stm->used = 0;
+    memset(stm, 0, 100);
 }
 
-void StmRequestOpenFile(Stm *s, char *a, int b, int c, long long x) {
-    func_02042748();
-    StmRequestOpenFileInner(s, a, b, c, x);
-    func_02042754();
+void StmRequestOpenFile(Stm *stm, char *name, int openArg, int startSector, long long size) {
+    StmEnterApi();
+    StmRequestOpenFileInner(stm, name, openArg, startSector, size);
+    StmLeaveApi();
 }
 
-void StmRequestOpenFileInner(Stm *s, char *a, int b, int c, long long x) {
+void StmRequestOpenFileInner(Stm *stm, char *name, int openArg, int startSector, long long size) {
     StmLockEnter();
-    s->c = c;
-    s->size = x;
-    s->sectors = (x + 0x7ff) / 0x800;
-    s->i54 = a;
-    s->i58 = b;
-    s->b49 = 1;
+    stm->mStartSector = startSector;
+    stm->size = size;
+    stm->sectors = (size + 0x7ff) / 0x800;
+    stm->mFileName = name;
+    stm->mOpenArg = openArg;
+    stm->mOpenRequested = 1;
     StmLockLeave();
 }
 
-void StmCloseFile(Stm *s) {
-    func_02042748();
-    StmCloseFileInner(s);
-    func_02042754();
+void StmCloseFile(Stm *stm) {
+    StmEnterApi();
+    StmCloseFileInner(stm);
+    StmLeaveApi();
 }
 
-void StmCloseFileInner(Stm *s) {
-    StmStop(s);
+void StmCloseFileInner(Stm *stm) {
+    StmStop(stm);
     StmLockEnter();
-    if (s->b4d == 1) {
-        s->b4a = 1;
+    if (stm->mFileOpened == 1) {
+        stm->mCloseRequested = 1;
     }
-    s->b49 = 0;
+    stm->mOpenRequested = 0;
     StmLockLeave();
 }
 
-void StmCloseFileAndWait(Stm *s) {
-    func_02042748();
-    StmCloseFileAndWaitInner(s);
-    func_02042754();
+void StmCloseFileAndWait(Stm *stm) {
+    StmEnterApi();
+    StmCloseFileAndWaitInner(stm);
+    StmLeaveApi();
 }
 
-void StmCloseFileAndWaitInner(Stm *s) {
-    StmStopAndWait(s);
-    StmCloseFile(s);
+void StmCloseFileAndWaitInner(Stm *stm) {
+    StmStopAndWait(stm);
+    StmCloseFile(stm);
     for (;;) {
-        if (s->b4d == 0 && s->b4a == 0) {
+        if (stm->mFileOpened == 0 && stm->mCloseRequested == 0) {
             return;
         }
         func_0204035c();
@@ -247,91 +247,91 @@ void StmCloseFileAndWaitInner(Stm *s) {
     }
 }
 
-int StmGetState(Stm *s) {
-    int r;
-    func_02042748();
-    r = StmGetStateInner(s);
-    func_02042754();
-    return r;
+int StmGetState(Stm *stm) {
+    int state;
+    StmEnterApi();
+    state = StmGetStateInner(stm);
+    StmLeaveApi();
+    return state;
 }
 
-int StmGetStateInner(Stm *s) {
-    return s->state;
+int StmGetStateInner(Stm *stm) {
+    return stm->state;
 }
 
-int StmSetPos(Stm *s, int v) {
-    int r;
-    func_02042748();
-    r = StmSetPosInner(s, v);
-    func_02042754();
-    return r;
+int StmSetPos(Stm *stm, int pos) {
+    int result;
+    StmEnterApi();
+    result = StmSetPosInner(stm, pos);
+    StmLeaveApi();
+    return result;
 }
 
-int StmSetPosInner(Stm *s, int v) {
-    s->i5c = v;
-    if (v > s->sectors) {
-        s->i5c = s->sectors;
+int StmSetPosInner(Stm *stm, int pos) {
+    stm->mSectorPos = pos;
+    if (pos > stm->sectors) {
+        stm->mSectorPos = stm->sectors;
     }
-    return s->i5c;
+    return stm->mSectorPos;
 }
 
-void func_02041dc0(Stm *s) {
-    s->i38 = 0;
-    s->i50 = 0;
-    s->state = (s->sectors == 0) ? 3 : 2;
-    s->s2 = 0;
-    s->span.ptr = 0;
-    s->span.len = 0;
-    s->b4b = 1;
+void StmSetStartState(Stm *stm) {
+    stm->mReadBytes = 0;
+    stm->mRetryCount = 0;
+    stm->state = (stm->sectors == 0) ? 3 : 2;
+    stm->mReading = 0;
+    stm->span.ptr = 0;
+    stm->span.len = 0;
+    stm->mStartPending = 1;
 }
 
-int StmStart(Stm *s) {
-    int r;
-    func_02042748();
-    r = StmStartInner(s);
-    func_02042754();
-    return r;
+int StmStart(Stm *stm) {
+    int result;
+    StmEnterApi();
+    result = StmStartInner(stm);
+    StmLeaveApi();
+    return result;
 }
 
-int StmStartInner(Stm *s) {
+int StmStartInner(Stm *stm) {
     StmLockEnter();
-    func_02041dc0(s);
-    s->i60 = 0xfffff;
+    StmSetStartState(stm);
+    stm->mReadSectorLimit = 0xfffff;
     StmLockLeave();
     return 1;
 }
 
-void StmStop(Stm *s) {
-    func_02042748();
-    StmStopInner(s);
-    func_02042754();
+void StmStop(Stm *stm) {
+    StmEnterApi();
+    StmStopInner(stm);
+    StmLeaveApi();
 }
 
-/* In state 2 with s2 == 1 the stop is only flagged (b4c = 1, b4b cleared); otherwise state 1 at once. */
-void StmStopInner(Stm *s) {
+/* In state 2 with mReading == 1 the stop is only flagged (mStopRequested); otherwise state 1 at once. */
+void StmStopInner(Stm *stm) {
     StmLockEnter();
-    if (s->state == 2 && s->s2 == 1) {
-        s->b4c = 1;
-        if (s->b4b == 1) {
-            s->b4b = 0;
+    if (stm->state == 2 && stm->mReading == 1) {
+        stm->mStopRequested = 1;
+        if (stm->mStartPending == 1) {
+            stm->mStartPending = 0;
         }
     } else {
-        s->state = 1;
+        stm->state = 1;
     }
     StmLockLeave();
 }
 
-void StmStopAndWait(Stm *s) {
-    func_02042748();
-    StmStopAndWaitInner(s);
-    func_02042754();
+void StmStopAndWait(Stm *stm) {
+    StmEnterApi();
+    StmStopAndWaitInner(stm);
+    StmLeaveApi();
 }
 
-/* Stops, then waits for state 1 with i28 == 0, stepping func_0204035c (and OS_Sleep(1) while data_02215db4). */
-void StmStopAndWaitInner(Stm *s) {
-    StmStop(s);
+/* Stops, then waits for state 1 with no span held, stepping func_0204035c (and OS_Sleep(1) while data_02215db4). */
+void StmStopAndWaitInner(Stm *stm) {
+    StmStop(stm);
     for (;;) {
-        if (s->state == 1 && s->span.ptr == 0) {
+        if (stm->state == 1 && stm->span.ptr == 0) {
             return;
         }
         func_0204035c();
@@ -341,14 +341,13 @@ void StmStopAndWaitInner(Stm *s) {
     }
 }
 
-void StmSetReadEndCallback(Stm *s, void (*a)(void *), void *b) {
-    func_02042748();
-    StmSetReadEndCallbackInner(s, a, b);
-    func_02042754();
+void StmSetReadEndCallback(Stm *stm, void (*func)(void *), void *arg) {
+    StmEnterApi();
+    StmSetReadEndCallbackInner(stm, func, arg);
+    StmLeaveApi();
 }
 
-void StmSetReadEndCallbackInner(Stm *s, void (*a)(void *), void *b) {
-    s->cb = a;
-    s->cbarg = b;
+void StmSetReadEndCallbackInner(Stm *stm, void (*func)(void *), void *arg) {
+    stm->cb = func;
+    stm->cbarg = arg;
 }
-

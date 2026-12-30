@@ -17,121 +17,123 @@ typedef struct CriLockSt {
     volatile int cnt;
     volatile int nest;
 } CriLockSt;
-typedef struct CriErrEnt {
+typedef struct CriFuncEntry {
     void *fn;
     void *arg;
     void *name;
-} CriErrEnt;   /* 0xc */
-typedef struct CriErrTab {
-    CriErrEnt e[6];
-} CriErrTab;                   /* 0x48 */
+} CriFuncEntry;   /* 0xc */
+typedef struct CriFuncTable {
+    CriFuncEntry e[6];
+} CriFuncTable;                   /* 0x48 */
 typedef struct CriNameEnt {
     void *val;
     char name[12];
 } CriNameEnt;       /* 0x10 */
-typedef struct CriVA {
+typedef struct CriDevCallbackSlot {
     void *fn;
     void (*cb)(void *, void *, int);
     void *arg;
-} CriVA;
+} CriDevCallbackSlot;
 
-CriVA data_022176a8;
-struct { char text[0x80]; } data_02217628;
-CriCbPair data_02217620;
-CriCbPair data_02217618;
-int data_022175f8[8];
-int data_022175d8[8];
-CriErrTab data_02217398[8];
-CriCbPair2 data_02217350[9];    /* only the first is used */
-int (*data_0221734c)(int *);
+CriDevCallbackSlot gCriDevErrCallback;
+struct {
+    char text[0x80];
+} gCriTextBuf;
+CriCbPair gCriLockEnterHook;
+CriCbPair gCriLockLeaveHook;
+int gCriFuncTableRunCounts[8];
+int gCriFuncTableRunning[8];
+CriFuncTable gCriFuncTables[8];
+CriCbPair2 gCriTextCallback[9];    /* only the first is used */
+int (*gCriTrySetFlagHook)(int *);
 int data_02217344[2];
 int data_0221733c[2];
 CriLockSt gLockSt;
 int gPool3[0x90];
 int gPool3Count;
-extern char data_022176b0[];
-extern CriNameEnt data_022176b4[32];
+extern char gCriDevCallbackArg[];
+extern CriNameEnt gCriDevTable[32];
 
 extern void CopyBytes(void *, const void *, int);
 extern void memset(void *, int, int);
 extern int strlen(const char *);
 extern int strncmp(const char *, const char *, int);
-extern void func_02046000(void);
+extern void CriPool3ReleaseRefNoLock(void);
 extern void CriLockEnter(void *);
 extern void CriLockLeave(void *);
-extern void func_020465fc(void);
+extern void CriSvmClear(void);
 
-int CriFuncTableAddNoLock(int a, void *b, void *c, void *d);
-void CriFuncTableRemoveNoLock(int a, int b);
-void CriFuncTableSetNoLock(int a, int b, void *c, void *d, void *e);
-int CriDevTableAdd(const char *s, void *(*f)(void) );
+int CriFuncTableAddNoLock(int table, void *func, void *arg, void *name);
+void CriFuncTableRemoveNoLock(int svType, int slot);
+void CriFuncTableSetNoLock(int svType, int slot, void *func, void *arg, void *name);
+int CriDevTableAdd(const char *name, void *(*getDevice)(void) );
 void CriLockEnter(void *);
 void CriLockLeave(void *);
-void func_020465fc(void);
+void CriSvmClear(void);
 
-void func_02045f90(void) {
+void CriPool3AddRefNoLock(void) {
     if (gPool3Count == 0) {
         __clear(gPool3, sizeof(gPool3));
     }
     gPool3Count++;
 }
 
-void func_02045fe8(void) {
+void CriPool3ReleaseRef(void) {
     func_02045f60();
-    func_02046000();
+    CriPool3ReleaseRefNoLock();
     func_02045f6c();
     func_02045f38();
 }
 
-void func_02046000(void) {
+void CriPool3ReleaseRefNoLock(void) {
     if (--gPool3Count == 0) {
         __clear(gPool3, sizeof(gPool3));
     }
 }
 
-void CriSplitSpan(CriSpan *in, int limit, CriSpan *a, CriSpan *b) {
+void CriSplitSpan(CriSpan *in, int limit, CriSpan *head, CriSpan *tail) {
     int len = in->len;
-    char *p = in->ptr;
-    a->ptr = p;
-    a->len = len;
-    b->len = len;
-    if (a->len > limit) {
-        a->len = limit;
+    char *ptr = in->ptr;
+    head->ptr = ptr;
+    head->len = len;
+    tail->len = len;
+    if (head->len > limit) {
+        head->len = limit;
     }
-    b->len = b->len - a->len;
-    if (b->len == 0) {
-        b->ptr = 0;
+    tail->len = tail->len - head->len;
+    if (tail->len == 0) {
+        tail->ptr = 0;
     } else {
-        b->ptr = a->ptr + a->len;
+        tail->ptr = head->ptr + head->len;
     }
 }
 
 /* CriLockEnter / CriLockLeave do nothing until CriStartThreads installs the hooks (CriSetLockEnterHook /
    CriSetLockLeaveHook). */
-void CriLockEnter(void *x) {
-    if (data_02217620.fn == 0) {
+void CriLockEnter(void *owner) {
+    if (gCriLockEnterHook.fn == 0) {
         return;
     }
-    data_02217620.fn(data_02217620.arg);
+    gCriLockEnterHook.fn(gCriLockEnterHook.arg);
     if (gLockSt.nest == 0) {
-        gLockSt.owner = x;
+        gLockSt.owner = owner;
     }
     gLockSt.nest++;
 }
 
-void CriLockLeave(void *x) {
-    if (data_02217618.fn == 0) {
+void CriLockLeave(void *owner) {
+    if (gCriLockLeaveHook.fn == 0) {
         return;
     }
     gLockSt.nest--;
     if (gLockSt.nest == 0) {
-        if (gLockSt.owner != x) {
+        if (gLockSt.owner != owner) {
             CriSendFormattedText("2103102:SVM:svm_unlock:lock type miss match.(type org=%d, type now=%d)",
-                                 gLockSt.owner, x);
+                                 gLockSt.owner, owner);
         }
         gLockSt.owner = 0;
     }
-    data_02217618.fn(data_02217618.arg);
+    gCriLockLeaveHook.fn(gCriLockLeaveHook.arg);
 }
 
 void CriLockEnter1(void) {
@@ -150,55 +152,55 @@ void CriLockLeave3(void) {
 /* The 0x80 size is not enforced: CriFormatStringV ignores it and calls vsprintf. */
 void CriSendFormattedText(const char *fmt, ...) {
     char *ap = (char *) (((unsigned) &fmt & ~3u) + 4);
-    memset(data_02217628.text, 0, 0x80);
-    CriFormatStringV(data_02217628.text, 0x80, fmt, ap);
-    if (data_02217350[0].fn) {
-        data_02217350[0].fn(data_02217350[0].arg, data_02217628.text);
+    memset(gCriTextBuf.text, 0, 0x80);
+    CriFormatStringV(gCriTextBuf.text, 0x80, fmt, ap);
+    if (gCriTextCallback[0].fn) {
+        gCriTextCallback[0].fn(gCriTextCallback[0].arg, gCriTextBuf.text);
     }
 }
 
-/* A null msg calls data_02217350[0].fn without the null check the other path makes. */
+/* A null msg calls gCriTextCallback[0].fn without the null check the other path makes. */
 void CriSendText(const char *msg) {
     if (msg == 0) {
-        data_02217350[0].fn(data_02217350[0].arg, 0);
+        gCriTextCallback[0].fn(gCriTextCallback[0].arg, 0);
         return;
     }
-    CriCopyStringN(data_02217628.text, 0x80, msg, 0x7f);
-    if (data_02217350[0].fn) {
-        data_02217350[0].fn(data_02217350[0].arg, data_02217628.text);
+    CriCopyStringN(gCriTextBuf.text, 0x80, msg, 0x7f);
+    if (gCriTextCallback[0].fn) {
+        gCriTextCallback[0].fn(gCriTextCallback[0].arg, gCriTextBuf.text);
     }
 }
 
-int CriFuncTableAdd(int a, void *b, void *c, void *d) {
-    int r;
+int CriFuncTableAdd(int svType, void *func, void *arg, void *name) {
+    int slot;
     CriLockEnter1();
-    r = CriFuncTableAddNoLock(a, b, c, d);
+    slot = CriFuncTableAddNoLock(svType, func, arg, name);
     CriLockLeave1();
-    return r;
+    return slot;
 }
 
-int CriFuncTableAddNoLock(int a, void *b, void *c, void *d) {
-    CriErrEnt *e;
+int CriFuncTableAddNoLock(int table, void *func, void *arg, void *name) {
+    CriFuncEntry *entry;
     int i;
-    if (a < 0 || a >= 8) {
+    if (table < 0 || table >= 8) {
         CriSendText("1071205:SVM_SetCbSvrId:illegal svtype");
         return -1;
     }
-    e = data_02217398[a].e;
+    entry = gCriFuncTables[table].e;
     i = 0;
     do {
-        if (e->fn == 0) {
-            e->fn = b;
-            e->arg = c;
-            if (d != 0) {
-                e->name = d;
+        if (entry->fn == 0) {
+            entry->fn = func;
+            entry->arg = arg;
+            if (name != 0) {
+                entry->name = name;
             } else {
-                e->name = "Unknown";
+                entry->name = "Unknown";
             }
             break;
         }
         i++;
-        e++;
+        entry++;
     } while (i < 6);
     if (i == 6) {
         CriSendText("1051001:SVM_SetCbSvr:too many server function");
@@ -207,87 +209,87 @@ int CriFuncTableAddNoLock(int a, void *b, void *c, void *d) {
     return i;
 }
 
-void CriFuncTableRemove(int a, int b) {
+void CriFuncTableRemove(int svType, int slot) {
     CriLockEnter1();
-    CriFuncTableRemoveNoLock(a, b);
+    CriFuncTableRemoveNoLock(svType, slot);
     CriLockLeave1();
 }
 
-void CriFuncTableRemoveNoLock(int a, int b) {
-    if (b < 0 || b >= 6) {
+void CriFuncTableRemoveNoLock(int svType, int slot) {
+    if (slot < 0 || slot >= 6) {
         CriSendText("1051002:SVM_DelCbSvr:illegal id");
         return;
     }
-    if (a < 0 || a >= 8) {
+    if (svType < 0 || svType >= 8) {
         CriSendText("1071206:SVM_SetCbSvrId:illegal svtype");
         return;
     }
-    data_02217398[a].e[b].fn = 0;
-    data_02217398[a].e[b].arg = 0;
-    data_02217398[a].e[b].name = 0;
+    gCriFuncTables[svType].e[slot].fn = 0;
+    gCriFuncTables[svType].e[slot].arg = 0;
+    gCriFuncTables[svType].e[slot].name = 0;
 }
 
-void CriFuncTableSet(int a, int b, void *c, void *d, void *e) {
+void CriFuncTableSet(int svType, int slot, void *func, void *arg, void *name) {
     CriLockEnter1();
-    CriFuncTableSetNoLock(a, b, c, d, e);
+    CriFuncTableSetNoLock(svType, slot, func, arg, name);
     CriLockLeave1();
 }
 
-void CriFuncTableSetNoLock(int a, int b, void *c, void *d, void *e) {
-    CriErrEnt *p;
-    if (b < 0 || b >= 6) {
+void CriFuncTableSetNoLock(int svType, int slot, void *func, void *arg, void *name) {
+    CriFuncEntry *entry;
+    if (slot < 0 || slot >= 6) {
         CriSendText("1071201:SVM_SetCbSvrId:illegal id");
         return;
     }
-    if (a < 0 || a >= 8) {
+    if (svType < 0 || svType >= 8) {
         CriSendText("1071202:SVM_SetCbSvrId:illegal svtype");
         return;
     }
-    p = &data_02217398[a].e[b];
-    if (p->fn != 0) {
+    entry = &gCriFuncTables[svType].e[slot];
+    if (entry->fn != 0) {
         CriSendText("2100801:SVM_SetCbSvrId:over write callback function.");
     }
-    p->fn = c;
-    p->arg = d;
-    if (e != 0) {
-        p->name = e;
+    entry->fn = func;
+    entry->arg = arg;
+    if (name != 0) {
+        entry->name = name;
     } else {
-        p->name = "Unknown";
+        entry->name = "Unknown";
     }
 }
 
-void CriSetTextCallback(CriCb2 f, void *arg) {
+void CriSetTextCallback(CriCb2 func, void *arg) {
     CriLockEnter1();
-    data_02217350[0].fn = f;
-    data_02217350[0].arg = arg;
+    gCriTextCallback[0].fn = func;
+    gCriTextCallback[0].arg = arg;
     CriLockLeave1();
 }
 
-void CriSetLockEnterHook(CriCb f, void *arg) {
-    data_02217620.fn = f;
-    data_02217620.arg = arg;
+void CriSetLockEnterHook(CriCb func, void *arg) {
+    gCriLockEnterHook.fn = func;
+    gCriLockEnterHook.arg = arg;
 }
 
-void CriSetLockLeaveHook(CriCb f, void *arg) {
-    data_02217618.fn = f;
-    data_02217618.arg = arg;
+void CriSetLockLeaveHook(CriCb func, void *arg) {
+    gCriLockLeaveHook.fn = func;
+    gCriLockLeaveHook.arg = arg;
 }
 
-int CriFuncTableRun(int n) {
+int CriFuncTableRun(int table) {
     int i;
-    int r = 0;
-    CriErrEnt *e = data_02217398[n].e;
-    for (i = 0; i < 6; i++, e++) {
-        int (*fn)(void *) = e->fn;
-        void *arg = e->arg;
+    int result = 0;
+    CriFuncEntry *entry = gCriFuncTables[table].e;
+    for (i = 0; i < 6; i++, entry++) {
+        int (*fn)(void *) = entry->fn;
+        void *arg = entry->arg;
         if (fn != 0) {
-            data_022175d8[n] = 1;
-            r |= fn(arg);
-            data_022175d8[n] = 0;
+            gCriFuncTableRunning[table] = 1;
+            result |= fn(arg);
+            gCriFuncTableRunning[table] = 0;
         }
     }
-    data_022175f8[n]++;
-    return r;
+    gCriFuncTableRunCounts[table]++;
+    return result;
 }
 
 int CriFuncTableRun0(void) {
@@ -315,129 +317,129 @@ int CriFuncTableRun7(void) {
     return CriFuncTableRun(7);
 }
 
-void func_020465fc(void) {
+void CriSvmClear(void) {
     int i;
-    __clear(data_022175d8, sizeof(data_022175d8));
-    __clear(&data_02217620, 8);
-    __clear(&data_02217618, 8);
+    __clear(gCriFuncTableRunning, sizeof(gCriFuncTableRunning));
+    __clear(&gCriLockEnterHook, 8);
+    __clear(&gCriLockLeaveHook, 8);
     __clear(data_02217344, 8);
     __clear(data_0221733c, 8);
     for (i = 0; i < 6; i++) {
-        data_022175f8[i] = 0;
+        gCriFuncTableRunCounts[i] = 0;
     }
-    data_0221734c = 0;
+    gCriTrySetFlagHook = 0;
 }
 
-void func_0204668c(void) {
+void CriSvmAddRef(void) {
     if (gLockSt.cnt == 0) {
-        func_020465fc();
+        CriSvmClear();
     }
     gLockSt.cnt++;
 }
 
-void func_020466bc(void) {
+void CriSvmReleaseRef(void) {
     gLockSt.cnt--;
     if (gLockSt.cnt != 0) {
         return;
     }
-    func_020465fc();
-    __clear(&data_02217350[0], sizeof(data_02217350[0]));
+    CriSvmClear();
+    __clear(&gCriTextCallback[0], sizeof(gCriTextCallback[0]));
 }
 
-/* 1 when this call set *p to 1 (it was not 1 before), else 0. The hook data_0221734c is only ever zeroed. */
-int CriTrySetFlag(int *p) {
-    int r;
-    if (data_0221734c != 0) {
-        r = data_0221734c(p);
+/* 1 when this call set *p to 1 (it was not 1 before), else 0. The hook gCriTrySetFlagHook is only ever zeroed. */
+int CriTrySetFlag(int *flag) {
+    int wasClear;
+    if (gCriTrySetFlagHook != 0) {
+        wasClear = gCriTrySetFlagHook(flag);
     } else {
         CriLockEnter1();
-        if (*p != 1) {
-            r = 1;
+        if (*flag != 1) {
+            wasClear = 1;
         } else {
-            r = 0;
+            wasClear = 0;
         }
-        *p = 1;
+        *flag = 1;
         CriLockLeave1();
     }
-    return r;
+    return wasClear;
 }
 
-void CriDevCallCallback(void *a, void *b, int c) {
-    if (data_022176a8.cb == 0) {
+void CriDevCallCallback(void *unused, void *msg, int code) {
+    if (gCriDevErrCallback.cb == 0) {
         return;
     }
-    data_022176a8.cb(data_022176a8.arg, b, c);
+    gCriDevErrCallback.cb(gCriDevErrCallback.arg, msg, code);
 }
 
-void CriDevSendText(char *a) {
-    CriDevCallCallback(data_022176b0, a, 0);
+void CriDevSendText(char *msg) {
+    CriDevCallCallback(gCriDevCallbackArg, msg, 0);
 }
 
-void CriDevTableAddAndSetCallback(const char *a, void *(*f)(void), int unused) {
-    void **r;
-    if (a == 0) {
+void CriDevTableAddAndSetCallback(const char *devName, void *(*getDevice)(void), int unused) {
+    void **dev;
+    if (devName == 0) {
         CriDevSendText("cvFsAddDev #1:illegal device name");
         return;
     }
-    if (f == 0) {
+    if (getDevice == 0) {
         CriDevSendText("cvFsAddDev #2:illegal I/F func name");
         return;
     }
-    r = (void **) CriDevTableAdd(a, f);
-    if (r == 0) {
+    dev = (void **) CriDevTableAdd(devName, getDevice);
+    if (dev == 0) {
         CriDevSendText("cvFsAddDev #3:can not add device");
         return;
     }
-    if (r[1] == 0) {
+    if (dev[1] == 0) {
         return;
     }
-    ((void (*)(void *, void *)) r[1])(CriDevCallCallback, 0);
+    ((void (*)(void *, void *)) dev[1])(CriDevCallCallback, 0);
 }
 
-int CriDevTableAdd(const char *s, void *(*f)(void) ) {
+int CriDevTableAdd(const char *name, void *(*getDevice)(void) ) {
     int i;
-    void *v;
-    CriStrToUpper((char *) s);
-    v = f();
-    if (CriDevTableFind(s) != 0) {
-        return (int) v;
+    void *dev;
+    CriStrToUpper((char *) name);
+    dev = getDevice();
+    if (CriDevTableFind(name) != 0) {
+        return (int) dev;
     }
     for (i = 0; i < 32; i++) {
-        if (data_022176b4[i].name[0] == 0) {
+        if (gCriDevTable[i].name[0] == 0) {
             break;
         }
     }
     if (i == 32) {
         return 0;
     }
-    data_022176b4[i].val = v;
-    CopyBytes(data_022176b4[i].name, s, strlen(s) + 1);
-    return (int) v;
+    gCriDevTable[i].val = dev;
+    CopyBytes(gCriDevTable[i].name, name, strlen(name) + 1);
+    return (int) dev;
 }
 
-void *CriDevTableFind(const char *s) {
+void *CriDevTableFind(const char *name) {
     unsigned i;
-    CriNameEnt *p;
-    int n = strlen(s);
-    p = data_022176b4;
-    for (i = 0; i < 32; i++, p++) {
-        if (strncmp(s, p->name, n) == 0) {
-            return data_022176b4[i].val;
+    CriNameEnt *entry;
+    int len = strlen(name);
+    entry = gCriDevTable;
+    for (i = 0; i < 32; i++, entry++) {
+        if (strncmp(name, entry->name, len) == 0) {
+            return gCriDevTable[i].val;
         }
     }
     return 0;
 }
 
-void CriStrToUpper(char *s) {
-    unsigned n = strlen(s) + 1;
+void CriStrToUpper(char *str) {
+    unsigned count = strlen(str) + 1;
     unsigned i = 0;
-    if (n == 0) {
+    if (count == 0) {
         return;
     }
     do {
-        if (s[i] >= 'a' && s[i] <= 'z') {
-            s[i] -= 0x20;
+        if (str[i] >= 'a' && str[i] <= 'z') {
+            str[i] -= 0x20;
         }
         i++;
-    } while (i < n);
+    } while (i < count);
 }

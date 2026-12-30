@@ -3653,15 +3653,15 @@ data_020adc40 kind:data(any) addr:0x020adc40
 data_020adc60 kind:data(any) addr:0x020adc60
 data_020adc90 kind:data(any) addr:0x020adc90
 data_020adc98 kind:data(any) addr:0x020adc98
-data_020adcc4 kind:data(any) addr:0x020adcc4
-data_020adcd8 kind:data(any) addr:0x020adcd8
-data_020add08 kind:data(any) addr:0x020add08
-data_020add0c kind:data(any) addr:0x020add0c
-data_020add14 kind:data(any) addr:0x020add14
+@1 kind:data(any) addr:0x020adcc4 local
+@10 kind:data(any) addr:0x020adcd8 local
+@11 kind:data(any) addr:0x020add08 local
+@12 kind:data(any) addr:0x020add0c local
+@13 kind:data(any) addr:0x020add14 local
 data_020add1c kind:data(any) addr:0x020add1c
 data_020add20 kind:data(any) addr:0x020add20
-data_020add50 kind:data(any) addr:0x020add50
-data_020add90 kind:data(any) addr:0x020add90
+@139 kind:data(any) addr:0x020add50 local
+@140 kind:data(any) addr:0x020add90 local
 data_020add9c kind:data(any) addr:0x020add9c
 data_020ade04 kind:data(any) addr:0x020ade04
 @293 kind:data(any) addr:0x020ade08 local

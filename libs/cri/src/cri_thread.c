@@ -23,6 +23,7 @@ typedef struct CriThreadCtl {
     char thread2[0xc0];         /* 0x1a4, OSThread */
     int arg;                    /* 0x264 */
     int cnt0, cnt1, cnt2;       /* 0x268, 0x26c, 0x270 */
+    int unused274;
 } CriThreadCtl;
 
 CriThreadCtl data_02217a9c;

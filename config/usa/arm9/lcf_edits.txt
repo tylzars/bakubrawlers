@@ -97,3 +97,6 @@ alias data_020bffff data_020bfe60 415
 alias data_02218528 data_0221844c 220
 alias data_020b0215 data_020b01f8 29
 alias data_0221823c data_02217d14 1320
+alias data_02217ac0 data_02217a3c 132
+alias data_02217b80 data_02217a3c 324
+alias data_02217c40 data_02217a3c 516

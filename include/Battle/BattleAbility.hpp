@@ -54,7 +54,7 @@ struct BattleUnitView {
 #define ABILITY_ID_MOVE_TO_MARKER 0xcf
 // 0xd0: plays "defense_up" and sets mUnit's mStatus to 3; BattleTarget's unit checks skip units with mStatus 3.
 #define ABILITY_ID_DEFENSE_UP 0xd0
-// Not named (no word for what they change): 0xcd (no handler; sets mAbilityRequest = 3 when mUnk_0f is 3); 0xd1 (adds
+// Not named (no word for what they change): 0xcd (no handler; sets mAbilityRequest = 3 when mChoice is 3); 0xd1 (adds
 // the record's mGpBonus to itself); 0xd2 (sets BattlePlayer::mSpGauge to 0xbe); 0xd3 / 0xd4 ("gp_down" /
 // "gp_pickup2": clear / add to itself the record mGpBonus of the caster's unit, then of every other placed unit).
 

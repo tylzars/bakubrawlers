@@ -75,7 +75,7 @@ void GimmickFieldPowerG::Update() {
             }
             SoundManager::Get().StartSeqArc(0x35);
             CameraManager::Get();
-            MtxFx43 mtx = data_020c1cf4;
+            MtxFx43 mtx = gCameraManagerMtxC;
             VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
             VecFx32 v = sPowerGEffectOffset;
             u16 handle = StartEffect(gGameData.mEffects, 1, 3, 0, 0);
@@ -93,7 +93,7 @@ void GimmickFieldPowerG::Update() {
                 VecFx32 d;
                 VecFx32 camPos2 = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
                 CameraManager::Get();
-                MtxFx43 mtx2 = data_020c1cf4;
+                MtxFx43 mtx2 = gCameraManagerMtxC;
                 MTX_SetTranslation43(&mtx2, &mPosition);
                 Camera *h = gGameData.mBattlePlayers->mBattleTarget->mCamera;
                 d.x = h->mPosition.x;

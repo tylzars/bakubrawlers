@@ -250,7 +250,7 @@ struct BattlePlayerList : public SceneBase {
     /* 2a0 */ Camera *mCamera;
     /* 2a4 */ StorytalkWindow *mStorytalkWindow;
     /* 2a8 */ u8 mState;
-    /* 2a9 */ u8 mLocalPlayer; // player index: gGameData.mUnk_ae in wireless mode, else 0 (CreateObjects); compared
+    /* 2a9 */ u8 mLocalPlayer; // player index: gGameData.mLocalSlot in wireless mode, else 0 (CreateObjects); compared
                                // with mTurnPlayer and units' mPlayer
     /* 2aa */ u8 mTexVariant;
     /* 2ab */ u8 mSecondTexVariant;
@@ -298,7 +298,7 @@ struct BattlePlayerList : public SceneBase {
 void MoveUnit(BattlePlayerList *list, u8 index, const VecFx32 *pos, u8 marker);
 // mTurnOrder[slot] = player (slot 0 also sets mTurnPlayer); the player's mCorner = slot (0 / 2 with two players).
 void SetTurnOrder(BattlePlayerList *list, u8 slot, u8 player);
-// Clears unit index (mStatus, mUnk_12, its marker's mUnitHandle, its cell handle; mUnitCount--); its record gets
+// Clears unit index (mStatus, mClaimPending, its marker's mUnitHandle, its cell handle; mUnitCount--); its record gets
 // mStatus = value, mGp = mBaseGpTens * 10, mGpBonus = 0 (and mAttribute 1 for mBakuganId 4).
 void RemoveUnit(BattlePlayerList *list, u8 index, u8 value);
 
@@ -360,8 +360,8 @@ struct GameData {
     /* 7a */ u8 mScriptMode;
     /* 7b */ u8 mNextScene; // SCENE_* id BattlePlayerList requests when the battle ends, clearing it first (0
                             // requests SCENE_TITLE; SCENE_TOURNAMENT becomes SCENE_GAME_OVER, not cleared, with
-                            // mScriptMode and mUnk_7d == 3); SCENE_ARENA_WINDOW takes the wireless-mode path instead;
-                            // BattleResult, BattlePopup and StartFrameTaskChannel0 also test it
+                            // mScriptMode and mScriptOutcome == 3); SCENE_ARENA_WINDOW takes the wireless-mode path
+                            // instead; BattleResult, BattlePopup and StartFrameTaskChannel0 also test it
     /* 7c */ u8 mParkOutcome;
     /* 7d */ u8 mScriptOutcome;
     /* 7e */ u8 mMapTab : 4;
@@ -382,10 +382,10 @@ struct GameData {
     /* 88 */ u8 mArenaBattleQuit : 4;
     /* 88 */ u8 mArenaExitToTitle : 4;
     /* 89 */ u8 mArenaStartAtFieldSelect;
-    // SetupBattle: 1 when gSaveData[0].mUnk_42 == 9 and mUnk_43 == 8, else 0 (not the previous battle)
+    // SetupBattle: 1 when gSaveData[0].mStoryStage == 9 and mStoryStep == 8, else 0 (not the previous battle)
     /* 8a */ u8 mLastBattle : 4;
     /* 8a */ u8 mTournamentBattle : 4;
-    /* 8b */ u8 mParkEntryIndex : 4; // ParkRules reads its entry with gSaveData[0].mUnk_5b8 swapped to mParkRankLevel
+    /* 8b */ u8 mParkEntryIndex : 4; // ParkRules reads its entry with gSaveData[0].mRankLevel swapped to mParkRankLevel
     /* 8b */ u8 mParkRankLevel : 4;
     /* 8c */ u8 mParkMoneyDoubled : 4;
     /* 8c */ u8 mParkWinner : 4;
@@ -409,7 +409,7 @@ struct GameData {
     };
     /* 9b */ u8 mPartners[4]; // also gPartners; read only while mHasPartners is set
     /* 9f */ u8 mCharacterIds[4]; // also gCharacterIds
-    /* a3 */ u8 mCharacterLevels[4]; // also data_020d43df: per player 0..2, copied to BattlePlayer::mCharacterLevel;
+    /* a3 */ u8 mCharacterLevels[4]; // also gCharacterLevels: per player 0..2, copied to BattlePlayer::mCharacterLevel;
                                      // second index of the player templates, a BattleShoot multiplier index, BattleCpu
                                      // tests, a cell frame drawn by FieldSelectScene / BattleResult
     /* a7 */ u8 mCreditsDoneBits;

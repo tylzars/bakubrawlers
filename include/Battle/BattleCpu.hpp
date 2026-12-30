@@ -6,7 +6,8 @@
 #include <nitro/fx.h>
 
 // Computer player helper of the battle (vtable 02287604: empty destructor + deleting destructor).
-// mPlayer is the player index it plays for. mUnk_4c / mUnk_50 hold the current push offset x / z (SetPushOffset).
+// mPlayer is the player index it plays for. mPushOffsetX / mPushOffsetZ hold the current push offset x / z
+// (SetPushOffset).
 class BattleCpu {
 public:
     /* 00 */ // vtable
@@ -46,8 +47,8 @@ public:
     u8 PickRecord();
     void PickShot(struct BattleCpuRot *rot, u16 *outA, u16 *outB, u8 *outC);
     void PickPushIndex();
-    // also sets mUnk_54 (0x47e + rand 301) and mUnk_58 (0xe10), the BattleTarget::mMoveFrames values
-    // BattleShoot::UpdateTurnPlayerCpu waits for
+    // also sets mTargetingFrameLimit (0x47e + rand 301) and mPushMoveFrameLimit (0xe10), the BattleTarget::mMoveFrames
+    // values BattleShoot::UpdateTurnPlayerCpu waits for
     void StartJumpObjTargets(int a);
     void NextTarget();
     void StopJumpObjTargets();

@@ -21,7 +21,7 @@ public:
     /* 26 */ PAD(0x26, 0x28);
     /* 28 */
 
-    UnlockPopup(s32 unk1);
+    UnlockPopup(s32 popupKind);
     /* 00 */ virtual ~UnlockPopup() override;
     /* 08 */ virtual void Update() override;
 

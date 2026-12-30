@@ -552,7 +552,7 @@ extern "C" void DrawCursorUnitFontObjs(BattleCommandMap *map) {
     map->mUnitModels->DrawFontObj(unit->mPlayer, &pos);
     pos.y += 0xa000;
     CameraManager::Get();
-    MtxFx43 mtx = data_020c1cf4;
+    MtxFx43 mtx = gCameraManagerMtxC;
     VecFx32 v = sPyPtFontObjOffset;
     mtx._[11] = 0;
     mtx._[10] = 0;

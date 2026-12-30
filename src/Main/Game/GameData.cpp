@@ -27,7 +27,7 @@ GameData gGameData;
 SaveData gSaveData[1];
 #pragma section npdata end
 extern u16 gWirelessLocalId;
-void SetInitialEntryFields(u32 index, u32 unk2);
+void SetInitialEntryFields(u32 index, u32 attribute);
 
 void ResetOptions(SaveData *d);
 void ApplyVolumeOptions(SaveData *d);
@@ -106,14 +106,14 @@ void ApplyVolumeOptions(SaveData *d) {
     FrameTask::Get().SetChannelVolume(1, 4);
 }
 
-s32 GetSlotBakuganAttribute(SaveData *d, u32 a, u32 b) {
-    u16 *rec = (u16 *) ((u8 *) d + a * 0x14);
-    return (u8) (rec[b] % 6);
+s32 GetSlotBakuganAttribute(SaveData *save, u32 set, u32 slot) {
+    u16 *rec = (u16 *) ((u8 *) save + set * 0x14);
+    return (u8) (rec[slot] % 6);
 }
 
-u8 GetSlotBakuganId(SaveData *d, u32 a, u32 b) {
-    u16 *rec = (u16 *) ((u8 *) d + a * 0x14);
-    u32 v = rec[b];
+u8 GetSlotBakuganId(SaveData *save, u32 set, u32 slot) {
+    u16 *rec = (u16 *) ((u8 *) save + set * 0x14);
+    u32 v = rec[slot];
     if (v >= 0xf6) {
         return 0xff;
     }
@@ -121,59 +121,59 @@ u8 GetSlotBakuganId(SaveData *d, u32 a, u32 b) {
     return q % 41;
 }
 
-void SetSlotBakugan(SaveData *d, u32 a, u32 b, u32 c, u32 e, u32 f) {
-    u16 *rec = (u16 *) ((u8 *) d + a * 0x14);
-    rec[b] = GetBakuganEntryIndex(d, c, *(u8 *) &e, *(u8 *) &f);
+void SetSlotBakugan(SaveData *save, u32 set, u32 slot, u32 entrySet, u32 bakuganId, u32 attribute) {
+    u16 *rec = (u16 *) ((u8 *) save + set * 0x14);
+    rec[slot] = GetBakuganEntryIndex(save, entrySet, *(u8 *) &bakuganId, *(u8 *) &attribute);
 }
 
-void SetSlotEntryIndex(SaveData *d, u32 a, u32 b, int c) {
-    u16 *rec = (u16 *) ((u8 *) d + a * 0x14);
-    rec[b] = c;
+void SetSlotEntryIndex(SaveData *save, u32 set, u32 slot, int entryIndex) {
+    u16 *rec = (u16 *) ((u8 *) save + set * 0x14);
+    rec[slot] = entryIndex;
 }
 
-int GetBakuganEntryIndex(SaveData *d, u32 a, u32 b, u32 c) {
-    if (a >= 1) {
+int GetBakuganEntryIndex(SaveData *save, u32 set, u32 bakuganId, u32 attribute) {
+    if (set >= 1) {
         return 0;
     }
-    if (b >= 0x29) {
+    if (bakuganId >= 0x29) {
         return 0;
     }
-    if (c >= 6) {
+    if (attribute >= 6) {
         return 0;
     }
-    return (u16) (c + (b * 6 + a * 0xf6));
+    return (u16) (attribute + (bakuganId * 6 + set * 0xf6));
 }
 
-void SetBakuganPower(SaveData *d, int idx, u32 v) {
-    if (v >= 10) {
-        v = (u16) ((int) v / 10);
+void SetBakuganPower(SaveData *save, int entryIndex, u32 power) {
+    if (power >= 10) {
+        power = (u16) ((int) power / 10);
     }
-    d->mBakuganPowerTens[idx] = v;
+    save->mBakuganPowerTens[entryIndex] = power;
 }
 
-u16 GetBakuganPower(SaveData *d, u32 a, u8 b, u8 c) {
-    int idx = GetBakuganEntryIndex(d, a, b, c);
-    return d->mBakuganPowerTens[idx] * 10;
+u16 GetBakuganPower(SaveData *save, u32 set, u8 bakuganId, u8 attribute) {
+    int idx = GetBakuganEntryIndex(save, set, bakuganId, attribute);
+    return save->mBakuganPowerTens[idx] * 10;
 }
 
-void SetBakuganEntry(SaveData *d, const u16 *src, u32 b, u32 c) {
-    int idx = GetBakuganEntryIndex(d, 0, b, c);
-    d->mBakuganEntries[idx][0] = src[0];
-    d->mBakuganEntries[idx][1] = src[1];
+void SetBakuganEntry(SaveData *save, const u16 *src, u32 bakuganId, u32 attribute) {
+    int idx = GetBakuganEntryIndex(save, 0, bakuganId, attribute);
+    save->mBakuganEntries[idx][0] = src[0];
+    save->mBakuganEntries[idx][1] = src[1];
 }
 
-BakuganEntry *GetBakuganEntry(SaveData *d, u32 a, u32 b) {
-    int idx = GetBakuganEntryIndex(d, 0, a, b);
-    return (BakuganEntry *) &d->mBakuganEntries[idx];
+BakuganEntry *GetBakuganEntry(SaveData *save, u32 bakuganId, u32 attribute) {
+    int idx = GetBakuganEntryIndex(save, 0, bakuganId, attribute);
+    return (BakuganEntry *) &save->mBakuganEntries[idx];
 }
 
-BOOL IsTournamentFinal(SaveData *d) {
+BOOL IsTournamentFinal(SaveData *save) {
     BOOL found = FALSE;
     u8 pairs[6][2] = {{1, 2}, {3, 3}, {6, 2}, {7, 4}, {8, 3}, {9, 6}};
     u8 i = 0;
     u8 flag = gGameData.mScriptMode;
     do {
-        if (flag && d->mStoryStage == pairs[i][0] && d->mStoryStep == pairs[i][1]) {
+        if (flag && save->mStoryStage == pairs[i][0] && save->mStoryStep == pairs[i][1]) {
             found = TRUE;
         }
         i++;
@@ -181,18 +181,18 @@ BOOL IsTournamentFinal(SaveData *d) {
     return found;
 }
 
-void RefreshRecvBlockIndicesAndLocalSlot(GameData *d) {
-    MI_CpuFill8(d->mRecvBlockIndices, 0, 4);
+void RefreshRecvBlockIndicesAndLocalSlot(GameData *gameData) {
+    MI_CpuFill8(gameData->mRecvBlockIndices, 0, 4);
     u8 i;
     u8 n = 0;
     i = 0;
     do {
         WirelessManager::Get();
         if (i == gWirelessLocalId) {
-            d->mLocalSlot = n;
+            gameData->mLocalSlot = n;
         }
         if (WirelessManager::Get().GetRecvBlock(i)) {
-            d->mRecvBlockIndices[n++] = i;
+            gameData->mRecvBlockIndices[n++] = i;
         }
         i++;
     } while (i < 4);

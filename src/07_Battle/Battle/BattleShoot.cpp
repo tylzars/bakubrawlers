@@ -188,11 +188,12 @@ public:
     /* 61aa */ PAD(0x61aa, 0x61b0);
     /* 61b0 */
 
-    BattleShoot(Camera *unk1, u8 unk2);
-    BattleShoot(Camera *unk1, const u16 *pos, u16 unk3, u16 unk4, u8 unk5, u8 unk6, u8 unk7);
+    BattleShoot(Camera *camera, u8 savedTutorialNumber);
+    BattleShoot(Camera *camera, const u16 *shotRot, u16 rotYAdjust, u16 rotZAdjust, u8 shotSpeed, u8 spKind,
+                u8 savedTutorialNumber);
     virtual ~BattleShoot();
     /* 08 */ virtual void Update();
-    void Init(Camera *unk1);
+    void Init(Camera *camera);
     void InitDisplay();
     void Setup(); // once per object, from Update state 0 or 7
     void LoadGraphics(); // also loads the "jammer" effect group and sets mSpEnabled (mSpCellTargetX = 0xdc when set)
@@ -1663,7 +1664,7 @@ void BattleShoot::StartPushEffect(u8 player, s32 x, s32 z) {
         }
     }
     CameraManager::Get();
-    MtxFx43 mtx = data_020c1cf4;
+    MtxFx43 mtx = gCameraManagerMtxC;
     mtx._[9] = 0;
     mtx._[10] = 0;
     mtx._[11] = 0;

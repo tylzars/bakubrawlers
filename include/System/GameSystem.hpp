@@ -8,12 +8,12 @@
 // CheckSleepAndCardPull, called every pass of Run and in its halt loop, tests bit 15 of PAD_KEY_EXT_SHARED: while
 // it is set, if a save is running (SaveManager::mBusy) or WirelessManager::mState is non-zero it calls
 // PM_SetBackLight(2, 0) once and clears mInputEnabled, otherwise it calls PM_GoSleepMode(0xc, 0, 0); when the bit is
-// clear and mInputEnabled is 0 it passes mUnk_00 / mUnk_04 back to PM_SetBackLight(0 / 1, ...) and sets
+// clear and mInputEnabled is 0 it passes mBackLight0 / mBackLight1 back to PM_SetBackLight(0 / 1, ...) and sets
 // mInputEnabled; then it calls CARD_TerminateForPulledOut if CARD_IsPulledOut (card_pullout.c) returns non-zero.
 class GameSystem {
 public:
     /* 00 */ s32 mBackLight0; // (st & 8) != 0 of the status PM_GetBackLight reads in Init (stored through this);
- // CheckSleepAndCardPull passes it back as PM_SetBackLight(0, mUnk_00)
+ // CheckSleepAndCardPull passes it back as PM_SetBackLight(0, mBackLight0)
     /* 04 */ s32 mBackLight1; // (st & 4) != 0 of the same read; CheckSleepAndCardPull passes it back as
  // PM_SetBackLight(1, mBackLight1)
     /* 08 */ u8 mResetHoldFrames; // passes of Run with every RESET_KEYS key down (IsDown), capped at 3; at 3 Run resets

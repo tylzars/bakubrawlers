@@ -22,7 +22,7 @@ extern u8 gRecvBlockIndices[];
 extern "C" void MIi_CpuCopy32(const void *src, void *dst, u32 size);
 extern "C" void MIi_CpuCopy16(const void *src, void *dst, u32 size);
 extern u8 gPlayerName[];
-extern u8 data_020d4352[];
+extern u8 gPlayerNames[];
 
 void InitPlayerName(BattlePlayer *player);
 
@@ -336,11 +336,11 @@ inline u32 *DataLayoutSlot() {
     static u32 sSlot;
     return &sSlot;
 }
-extern u8 data_020d43df[];
+extern u8 gCharacterLevels[];
 extern u8 gCharacterIds[];
 extern u8 gPartners[];
 extern u8 gCreditsDoneBits[];
-u8 GetSlotBakuganId(SaveData *data, u32 save, u32 slot);
+u8 GetSlotBakuganId(SaveData *save, u32 set, u32 slot);
 
 BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
     (void) DataLayoutSlot();
@@ -371,7 +371,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
         mCpu = new BattleCpu(index);
         mState = 2;
     }
-    mCharacterLevel = data_020d43df[index];
+    mCharacterLevel = gCharacterLevels[index];
     mCharacterId = gCharacterIds[index];
     SaveData *save = gSaveData;
     mSlots54[0].mValue = save->mSlots54Values[0];
@@ -625,7 +625,7 @@ void InitPlayerName(BattlePlayer *player) {
         if (!IsWirelessMode(&gWirelessStateView.mState)) {
             name = (const u16 *) gPlayerName;
         } else {
-            name = (const u16 *) (data_020d4352 + gRecvBlockIndices[player->mIndex] * 0x18);
+            name = (const u16 *) (gPlayerNames + gRecvBlockIndices[player->mIndex] * 0x18);
         }
         u8 length = 0;
         do {

@@ -3,7 +3,7 @@
 #include "Game/GameData.hpp"
 
 void LoadCollisionFile(void *buf, u8 id);
-GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 unk);
+GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 tag);
 void GetCellPosition(VecFx32 *out, u8 a, u8 b);
 
 Gimmick::Gimmick(u8 a, u8 b) : SceneBase(0x2710, 0) {

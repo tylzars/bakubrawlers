@@ -72,9 +72,9 @@ static const u16 sPrizeTable[2][6][9] = {
 #include "System/FrameTask.hpp"
 #include "Text/TextManager.hpp"
 
-u32 IsGaugeScreenDone(void *unk);
+u32 IsGaugeScreenDone(void *scene);
 BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
-BOOL IsTournamentFinal(SaveData *d);
+BOOL IsTournamentFinal(SaveData *save);
 s32 UnlockEmblem();
 s32 UnlockEmblem8Or9();
 BOOL UpdateRankLevel();
@@ -87,7 +87,7 @@ public:
     /* 00 */ PAD(0x00, 0x78);
     /* 78 */ u8 mContinueRequested;
     /* 79 */ PAD(0x79, 0x80);
-    LevelGaugeScene(u8 unk1);
+    LevelGaugeScene(u8 mode);
 };
 struct WirelessSendView {
     /* 00 */ PAD(0x00, 0x20);
@@ -681,9 +681,9 @@ void BattleResult::LoadResultGraphics() {
         }
         i++;
     } while (i < gGameData.mSlotsPerPlayer);
-    AntennaIndicator *unk = gGameData.mAntenna;
-    if (unk) {
-        unk->SetupLayout(12);
+    AntennaIndicator *antenna = gGameData.mAntenna;
+    if (antenna) {
+        antenna->SetupLayout(12);
     }
     ChangeDir("/");
 }
@@ -713,9 +713,9 @@ void BattleResult::SetupRetryScreen() {
     LoadAndQueueUpload(1, UPLOAD_KIND_BG_EXT_PLTT, 0x2000, "select_arena_b_bg_00_ncl.bin", 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_BG1_CHAR, 0, "select_arena_b_bg_00_ncg.bin", 0, 0, 0);
     LoadAndQueueUpload(1, UPLOAD_KIND_BG1_SCR, 0, "select_arena_b_bg_00_nsc.bin", 0, 0, 0);
-    AntennaIndicator *unk = gGameData.mAntenna;
-    if (unk) {
-        unk->SetupLayout(12);
+    AntennaIndicator *antenna = gGameData.mAntenna;
+    if (antenna) {
+        antenna->SetupLayout(12);
     }
     ChangeDir("/Game/Battle/Obj/");
     SpriteScreen &screen1 = SpriteManager::Get().Screen(1);

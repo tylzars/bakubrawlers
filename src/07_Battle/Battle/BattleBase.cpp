@@ -838,7 +838,7 @@ void BattleBase::UpdateCardSequenceReturn() {
     }
 }
 
-BOOL IsSide0Kind5CardNext(int a, int mode, BattleEntry *entry) {
+BOOL IsSide0Kind5CardNext(int battle, int mode, BattleEntry *entry) {
     if (mode != 1) {
         return 0;
     }
@@ -851,7 +851,7 @@ BOOL IsSide0Kind5CardNext(int a, int mode, BattleEntry *entry) {
     return result;
 }
 
-BOOL IsSide0Kind5CounterNext(int a, int mode, BattleEntry *entry) {
+BOOL IsSide0Kind5CounterNext(int battle, int mode, BattleEntry *entry) {
     if (mode != 1) {
         return 0;
     }
@@ -867,7 +867,7 @@ BOOL IsSide0Kind5CounterNext(int a, int mode, BattleEntry *entry) {
     return result;
 }
 
-BOOL IsSide0JudgeCardNext(int a, int mode, BattleEntry *entry) {
+BOOL IsSide0JudgeCardNext(int battle, int mode, BattleEntry *entry) {
     if (mode != 1) {
         return 0;
     }
@@ -877,22 +877,22 @@ BOOL IsSide0JudgeCardNext(int a, int mode, BattleEntry *entry) {
     return 0;
 }
 
-BOOL DoesOtherCardCounter(int a, u8 side, int value, BattleEntry *entries) {
+BOOL DoesOtherCardCounter(int battle, u8 side, int cardKind, BattleEntry *entries) {
     u8 other = side ^ 1;
     if (entries[other].mCardId == 0) {
         return 0;
     }
     BOOL result = 0;
-    int r = GetCounteredCardKind(other, entries);
-    if (r != -1) {
-        if (value == r) {
+    int counteredKind = GetCounteredCardKind(other, entries);
+    if (counteredKind != -1) {
+        if (cardKind == counteredKind) {
             result = 1;
         }
     }
     return result;
 }
 
-int GetNextBattleRequest(int a, int index, BattleEntry *entries) {
+int GetNextBattleRequest(int battle, int index, BattleEntry *entries) {
     int result = 0;
     if (GetCardInfo(entries[index].mCardId, 3) == 2) {
         switch (entries[index].mCardId) {

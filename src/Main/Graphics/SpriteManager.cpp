@@ -44,18 +44,18 @@ extern "C" void GX_DisableBankForSubOBJ();
 extern "C" void GX_DisableBankForSubBGExtPltt();
 extern "C" void GX_DisableBankForSubOBJExtPltt();
 s32 GetGameHeapHandle();
-extern "C" void InitOSHeapAllocator(void *obj, u32 unk2, s32 heap);
-extern "C" void SetupTexSlots(u32 unk1, u32 unk2);
-extern "C" void NNS_GfdInitLnkPlttVramManager(u32 unk1, void *buffer, u32 size, u32 unk4);
+extern "C" void InitOSHeapAllocator(void *obj, u32 arena, s32 heap);
+extern "C" void SetupTexSlots(u32 slotCount, u32 install);
+extern "C" void NNS_GfdInitLnkPlttVramManager(u32 vramSize, void *buffer, u32 size, u32 install);
 extern "C" void ResetTexSlots();
 extern "C" void SaveTexSlotRanges(TexSlotRanges *slot);
 extern "C" void RestoreTexSlotRanges(TexSlotRanges *slot);
 extern "C" void InitG3d();
 extern "C" void G3X_InitMtxStack();
-extern "C" void G3X_SetToonTable(const void *unk1);
-extern "C" void G3X_SetEdgeColorTable(const void *unk1);
+extern "C" void G3X_SetToonTable(const void *rgb);
+extern "C" void G3X_SetEdgeColorTable(const void *rgb);
 extern "C" void G3X_SetClearColor(int rgb, int alpha, int depth, int polygonId, BOOL fog);
-extern "C" void G3_Shininess(const void *unk1);
+extern "C" void G3_Shininess(const void *table);
 
 struct CaptureOamEntry {
     u32 mAttr01;

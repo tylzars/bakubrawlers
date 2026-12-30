@@ -61,8 +61,8 @@ class WirelessManager {
 public:
     /* 0000 */ // vptr
     /* 0004 */ u32
-        mParentCallback; // set by StartParent, called with (arg->mDataSizeOrConnectArg, arg->mUnk_14) on event 7 of the
-                         // parent callback ParentEventCallback; the only StartParent call passes 0, so it
+        mParentCallback; // set by StartParent, called with (arg->mDataSizeOrConnectArg, arg->mJoinData) on event 7 of
+                         // the parent callback ParentEventCallback; the only StartParent call passes 0, so it
     // never runs in this build
     /* 0008 */ WmEntry mScanResults[WM_ENTRY_COUNT]; // collected scan results
     /* 0908 */ WmEntry

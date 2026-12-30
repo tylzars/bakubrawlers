@@ -8,8 +8,8 @@
 
 void RemoveCollisionSet(GimmickCollision *data, GimmickSetData *set);
 void LoadCollisionFile(void *buf, u8 id);
-GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 unk);
-extern MtxFx43 data_020c1cf4;
+GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 tag);
+extern MtxFx43 gCameraManagerMtxC;
 
 static ModelResource *sResources[2];
 
@@ -139,7 +139,7 @@ int GimmickSuteWall::UpdateModelBThenRemove() {
         mState++;
     }
     CameraManager::Get();
-    MtxFx43 mtx = data_020c1cf4;
+    MtxFx43 mtx = gCameraManagerMtxC;
     MTX_SetTranslation43(&mtx, &mPosition);
     mModelB->Draw(&mtx, &mScale);
 }

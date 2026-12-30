@@ -62,8 +62,8 @@ extern "C" BOOL HasThreeWins(BattlePlayerList *list);
 extern "C" void StartFrameTaskChannel0(BattlePlayerList *list);
 BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
 extern "C" void NNS_SndHeapSaveState(u32 heap);
-extern "C" void GX_SetGraphicsMode(u32 unk1, u32 unk2, u32 unk3);
-extern "C" void GXS_SetGraphicsMode(u32 unk1);
+extern "C" void GX_SetGraphicsMode(u32 dispMode, u32 bgMode, u32 bg0_2d3d);
+extern "C" void GXS_SetGraphicsMode(u32 mode);
 
 class ConfrontBg06 : public BattleBase {
 public:
@@ -1306,8 +1306,8 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                                 if ((int) rec->mGauge < 0xfff - add) {
                                     rec->mGauge += add;
                                 }
-                                if (gSaveRankData.mUnk_d4 < 9999) {
-                                    gSaveRankData.mUnk_d4++;
+                                if (gSaveRankData.mConfrontWinCount < 9999) {
+                                    gSaveRankData.mConfrontWinCount++;
                                 }
                             }
                         }

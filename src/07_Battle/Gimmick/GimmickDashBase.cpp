@@ -2,7 +2,7 @@
 #include "System/FileSystem.hpp"
 #include "System/SoundManager.hpp"
 
-void SetTargetVelocity(BattleTarget *target, VecFx32 *dir, int unk);
+void SetTargetVelocity(BattleTarget *target, VecFx32 *dir, int clearPushPerFrame);
 extern "C" void MTX_ApplyRotY33(MtxFx33 *m, u16 angle);
 extern "C" void MTX_ApplyRotX33(MtxFx33 *m, u16 angle);
 extern "C" void MTX_ApplyRotZ33(MtxFx33 *m, u16 angle);

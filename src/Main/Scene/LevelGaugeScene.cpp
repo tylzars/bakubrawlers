@@ -62,13 +62,13 @@ public:
     /* 7c */ SelectWindow *mWindow;
     /* 80 */
 
-    LevelGaugeScene(u8 unk1);
+    LevelGaugeScene(u8 mode);
     virtual ~LevelGaugeScene();
     virtual void Update();
     void InitDisplay();
     void LoadGraphics();
     void AddRemainingGaugeAtOnce(); // at most nine level steps per slot; a remainder past them is dropped
-    u32 ApplyLevelUps(u32 index, u32 unk2);
+    u32 ApplyLevelUps(u32 index, u32 atOnce);
     void Draw();
     void UpdateGauge();
     void SetBakugan(u32 index, u32 bakuganId, u32 attribute,
@@ -81,7 +81,7 @@ void ClearText(LevelGaugeScene *object);
 extern "C" void DC_FlushRange(void *buffer, u32 size);
 void DrawText(LevelGaugeScene *object);
 
-LevelGaugeScene::LevelGaugeScene(u8 unk1) : SceneBase(0x3e8, 0) {
+LevelGaugeScene::LevelGaugeScene(u8 mode) : SceneBase(0x3e8, 0) {
     mBakuganNameMessages = NULL;
     mResultMessages = NULL;
     mTextBuffer = NULL;
@@ -89,7 +89,7 @@ LevelGaugeScene::LevelGaugeScene(u8 unk1) : SceneBase(0x3e8, 0) {
     mTextBufferSize = 0;
     mGlyphCount = 0;
     mLevelUpScene = NULL;
-    mMode = unk1;
+    mMode = mode;
     mState = 0;
     mSlotOffset = 0;
     mTimer = 0x3c;
@@ -380,10 +380,10 @@ void LevelGaugeScene::AddRemainingGaugeAtOnce() {
     }
 }
 
-u32 LevelGaugeScene::ApplyLevelUps(u32 index, u32 unk2) {
+u32 LevelGaugeScene::ApplyLevelUps(u32 index, u32 atOnce) {
     u32 result = 0;
     u32 count = 1;
-    if (unk2 != 0) {
+    if (atOnce != 0) {
         count = 9;
     }
     u8 slot = index + mSlotOffset;
@@ -392,7 +392,7 @@ u32 LevelGaugeScene::ApplyLevelUps(u32 index, u32 unk2) {
         do {
             BakuganEntry *entry = mSaveEntries[slot];
             u16 cost = (entry->mLevel + 1) * 300;
-            if (unk2 != 0) {
+            if (atOnce != 0) {
                 u16 points = mRemainingGauge[slot];
                 if (points >= cost) {
                     mRemainingGauge[slot] = points - cost;
@@ -541,8 +541,8 @@ void LevelGaugeScene::UpdateGauge() {
     }
 }
 
-u32 IsGaugeScreenDone(void *unk) {
-    LevelGaugeScene *object = (LevelGaugeScene *) unk;
+u32 IsGaugeScreenDone(void *scene) {
+    LevelGaugeScene *object = (LevelGaugeScene *) scene;
     switch (object->mMode) {
         case 0:
             if (object->mLevelUpScene != NULL) {
@@ -558,16 +558,16 @@ u32 IsGaugeScreenDone(void *unk) {
     return 0;
 }
 
-void LevelGaugeScene::SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4) {
-    if (!(index < 3 && unk2 < 0x29 && unk3 < 6)) {
+void LevelGaugeScene::SetBakugan(u32 index, u32 bakuganId, u32 attribute, u8 fillToNext) {
+    if (!(index < 3 && bakuganId < 0x29 && attribute < 6)) {
         return;
     }
-    mBakuganIds[index] = unk2;
-    mAttributes[index] = unk3;
-    mSaveEntries[index] = GetBakuganEntry(gSaveData, unk2, unk3);
+    mBakuganIds[index] = bakuganId;
+    mAttributes[index] = attribute;
+    mSaveEntries[index] = GetBakuganEntry(gSaveData, bakuganId, attribute);
     mOldLevels[index] = mSaveEntries[index]->mLevel;
-    if (unk4 != 0) {
-        GetBakuganEntry(gSaveData, unk2, unk3);
+    if (fillToNext != 0) {
+        GetBakuganEntry(gSaveData, bakuganId, attribute);
         u16 cost = (mSaveEntries[index]->mLevel + 1) * 300;
         mRemainingGauge[index] = cost - mSaveEntries[index]->mGauge;
     }

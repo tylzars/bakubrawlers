@@ -149,7 +149,7 @@ void GimmickAbilityField::DrawModelB() {
     Camera *cam = CameraManager::Get().mCameras[0];
     VecFx32 pos = mPosition;
     CameraManager::Get();
-    MtxFx43 mtx = data_020c1cf4;
+    MtxFx43 mtx = gCameraManagerMtxC;
     MTX_SetTranslation43(&mtx, &mPosition);
     v = cam->mPosition;
     VEC_Subtract(&v, &pos, &v);
@@ -185,7 +185,7 @@ void GimmickAbilityField::Update() {
             u8 handle = StartEffect(gGameData.mEffects, 1, 0x12, 0, 1);
             if (handle) {
                 CameraManager::Get();
-                MtxFx43 mtx = data_020c1cf4;
+                MtxFx43 mtx = gCameraManagerMtxC;
                 VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
                 mtx._[11] = 0;
                 mtx._[10] = 0;

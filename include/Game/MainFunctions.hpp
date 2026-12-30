@@ -6,17 +6,17 @@
 
 struct SaveData;
 // The slot's entry index % 6. No empty check, unlike GetSlotBakuganId: an empty slot (0xffff) gives 3.
-s32 GetSlotBakuganAttribute(SaveData *data, u32 unk2, u32 unk3);
+s32 GetSlotBakuganAttribute(SaveData *save, u32 set, u32 slot);
 extern "C" void DC_FlushRange(void *buffer, u32 size);
-void SeedRandom(u32 unk1);
+void SeedRandom(u32 seed);
 u8 GetCardInfo(u32 id, u32 kind);
-BOOL UnlockProgressEntry(u32 unk1);
+BOOL UnlockProgressEntry(u32 index);
 BOOL UnlockStoreItems();
 // For each UnlockPair of the save position's list sets the id's bit in the level arrays up to its mLevel
 // (gUnlockedCharacterLevel0Bits, 496d, 4970); TRUE when an id had no bit in any of them before.
 BOOL UnlockCharacters();
-// Sets gUnlockedFieldBits bits (bit = field id): 0x1 and 0x80 always, the others by gSaveData[0].mUnk_42 / mUnk_43;
-// TRUE when one of them was clear.
+// Sets gUnlockedFieldBits bits (bit = field id): 0x1 and 0x80 always, the others by gSaveData[0].mStoryStage /
+// mStoryStep; TRUE when one of them was clear.
 BOOL UnlockFields();
 void RefreshParkSlotProgressEntryFlag();
 // Park entry types: the values of ParkEntry::mType in the 12-byte park table records GetParkEntry copies out (read

@@ -94,7 +94,7 @@ public:
     /* 13b */ u8 mReleasedOnCursorCell;
     /* 13c */
 
-    BattleCommand(u32 unk);
+    BattleCommand(u32 camera);
     virtual ~BattleCommand();
     /* 08 */ virtual void Update();
     // The window steps when `input` or it is not in state 1; the cursor moves only with `input`; TRUE = `input` and a
@@ -185,7 +185,7 @@ public:
     /* 156 */ PAD(0x156, 0x158);
     /* 158 */
 
-    BattleCommandMap(u8 unk);
+    BattleCommandMap(u8 kind);
     virtual ~BattleCommandMap();
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Init();

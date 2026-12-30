@@ -44,7 +44,7 @@ public:
     /* 3f */ PAD(0x3f, 0x40);
     /* 40 */
 
-    BattleCharaAct(Camera *camera, u8 player, u32 kind, u8 unk4, u8 unk5);
+    BattleCharaAct(Camera *camera, u8 player, u32 kind, u8 texVariant, u8 secondTexVariant);
     virtual ~BattleCharaAct();
     /* 08 */ virtual void Update();
     void Init();

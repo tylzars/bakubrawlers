@@ -12,12 +12,12 @@
 
 LanguageScene::LanguageScene() : SceneBase(1000, 0) {
     mMessageScreen = NULL;
-    mObj10 = NULL;
+    mSecondMessageScreen = NULL;
     mState = 0;
 }
 
 LanguageScene::~LanguageScene() {
-    delete mObj10;
+    delete mSecondMessageScreen;
     delete mMessageScreen;
 }
 

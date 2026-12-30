@@ -114,7 +114,7 @@ void GimmickFieldPowerS::Update() {
             u8 handle = StartEffect(gGameData.mEffects, 1, 0xc, 0, 1);
             if (handle) {
                 CameraManager::Get();
-                MtxFx43 mtx = data_020c1cf4;
+                MtxFx43 mtx = gCameraManagerMtxC;
                 MtxFx43 rot = gIdentityMtx43;
                 VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
                 VecFx32 v = sPowerSEffectOffset;

@@ -19,7 +19,7 @@ struct MessageFile;
 // Overlay 0 scene (title-side option menu).
 class OptionScene : public SceneBase {
 public:
-    /* 0c */ void *mBuf0c;
+    /* 0c */ void *mTextBuffer;
     /* 10 */ SelectWindow *mWindow;
     /* 14 */ MessageFile *mFile;
     /* 18 */ CellAnimation *mCellAnims[5];

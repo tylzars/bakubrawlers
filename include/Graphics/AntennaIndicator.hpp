@@ -6,12 +6,12 @@
 
 class CellAnimation;
 
-// Antenna indicator scene: draws two animations of antenna_nce.bin. Owned through gGameData.mUnk_10 and
+// Antenna indicator scene: draws two animations of antenna_nce.bin. Owned through gGameData.mAntenna and
 // ListScene::mAntenna.
 class AntennaIndicator : public SceneBase {
 public:
     /* 0c */ CellAnimation
-        *mFirstCellAnim; // drawn at frame gWirelessStateView.mUnk_24d (WirelessManager::mUnk_124d), not animated
+        *mFirstCellAnim; // drawn at frame gWirelessStateView.mLinkLevel (WirelessManager::mLinkLevel), not animated
     /* 10 */ CellAnimation *mSecondCellAnim;
     /* 14 */ PAD(0x14, 0x19);
     /* 19 */ u8 mLayoutIndex; // layout index

@@ -101,7 +101,7 @@ public:
     /* 84 */ struct MessageFile *mMessages;
     /* 88 */
 
-    BattleConfrontCard(u32 unk);
+    BattleConfrontCard(u32 battleMode);
     virtual ~BattleConfrontCard();
     /* 08 */ virtual void Update();
     int UpdateCardPick();

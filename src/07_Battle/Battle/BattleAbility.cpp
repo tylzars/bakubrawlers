@@ -273,7 +273,7 @@ void BattleAbility::Update() {
                 mState = 0x10;
                 break;
             }
-            // message bytes 4 and 5 carry the sender's mUnk_0f and mPickIndex
+            // message bytes 4 and 5 carry the sender's mChoice and mPickIndex
             mChoice = player->mMsg.mTouchDown;
             mPickIndex = player->mMsg.mTouchX;
             CloseCommandPage(mCommandPage, 1);
@@ -1235,9 +1235,9 @@ u8 BattleAbility::UpdateChangeAllGpBonus() {
     return done;
 }
 
-void AddRecordGpBonus(BattlePlayer *player, u8 record, int unk);
+void AddRecordGpBonus(BattlePlayer *player, u8 record, int amount);
 
-// Camera position on a circle (65 times the sine table) around the target in x/z, y set to 0xc000; mUnk_3a += 100.
+// Camera position on a circle (65 times the sine table) around the target in x/z, y set to 0xc000; mOrbitAngle += 100.
 void OrbitCamera(BattleAbility *self) {
     u16 angle = self->mOrbitAngle;
     Camera *cam = self->mCamera;
@@ -1309,8 +1309,9 @@ BOOL UpdateCameraToFieldEffect(BattleAbility *self) {
     return done;
 }
 
-// Step 0 only sets up: *out becomes its offset from the camera target, mUnk_3c 10 times its direction in x/z (y 0),
-// mUnk_1a the step count; nothing moves. Later calls move position and target by mUnk_3c; TRUE once mUnk_1a is 0.
+// Step 0 only sets up: *out becomes its offset from the camera target, mCameraPositionPerFrame 10 times its direction
+// in x/z (y 0), mStepFrames the step count; nothing moves. Later calls move position and target by
+// mCameraPositionPerFrame; TRUE once mStepFrames is 0.
 BOOL UpdateCameraShiftTo(BattleAbility *self, VecFx32 *out) {
     BOOL done = 0;
     VecFx32 tmp;

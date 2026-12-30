@@ -28,13 +28,13 @@ public:
     /* 2b */ u8 mLoopShortText;
     /* 2c */
 
-    MessageWindow(const char *name, u32 unk2, u32 unk3);
+    MessageWindow(const char *name, u32 screen, u32 vram);
     virtual ~MessageWindow();
     void ClearBuffer();
     void Update();
-    void SetPositionAndPriority(u32 unk1, u32 unk2, u32 unk3);
-    void SetWidth(u32 unk1);
-    void StartMessage(u32 unk1, u32 unk2, u32 unk3);
+    void SetPositionAndPriority(u32 x, u32 y, u32 priority);
+    void SetWidth(u32 width);
+    void StartMessage(u32 message, u32 loopShortText, u32 fromRight);
     void SetVram(u32 vram);
     void LoadMessageFile(const char *name);
     void

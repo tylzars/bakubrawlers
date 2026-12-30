@@ -36,7 +36,7 @@ extern u8 gPlayerName[];
 extern "C" void MIi_CpuCopy16(const void *src, void *dest, u32 size);
 extern "C" void MI_CpuCopy8(const void *src, void *dest, u32 size);
 void RefreshLocalSlot(GameData *data);
-void RefreshRecvBlockIndicesAndLocalSlot(GameData *data);
+void RefreshRecvBlockIndicesAndLocalSlot(GameData *gameData);
 
 #define MINU(a, b) ((u32) (b) > (u32) (a) ? (u32) (a) : (u32) (b))
 extern WirelessSendView gWirelessSendView;

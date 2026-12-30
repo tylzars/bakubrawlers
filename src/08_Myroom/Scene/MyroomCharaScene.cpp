@@ -565,8 +565,8 @@ void MyroomCharaScene::PrintLine(u32 line, u32 kind) {
             PrintValue(line, gSaveData[0].mMostRounds, 2, 0, -1);
             break;
         case 3: {
-            if (gSaveData[0].mUnk_4e != 0) {
-                ratio = gSaveData[0].mUnk_50 * 1000 / gSaveData[0].mUnk_4e;
+            if (gSaveData[0].mShotCount != 0) {
+                ratio = gSaveData[0].mSuccessfulShotCount * 1000 / gSaveData[0].mShotCount;
             }
             s32 rest = ratio % 10;
             if (rest == 0) {
@@ -578,13 +578,13 @@ void MyroomCharaScene::PrintLine(u32 line, u32 kind) {
             break;
         }
         case 4:
-            PrintValue(line, gSaveRankData.mUnk_d4, 4, 0, -1);
+            PrintValue(line, gSaveRankData.mConfrontWinCount, 4, 0, -1);
             break;
         case 5:
-            PrintValue(line, gSaveData[0].mUnk_5c, 4, 0, -1);
+            PrintValue(line, gSaveData[0].mUnitTakeWinCount, 4, 0, -1);
             break;
         case 6:
-            PrintValue(line, gSaveData[0].mUnk_52, 4, 0, -1);
+            PrintValue(line, gSaveData[0].mOwnUnitWinCount, 4, 0, -1);
             break;
         case 7:
             PrintValue(line, gSaveData[0].mBattleWinCount, 3, 0, 6);

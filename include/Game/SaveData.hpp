@@ -68,20 +68,21 @@ struct SaveData {
         mStoryStage; // indexes gStoryStages (ScriptPlayer::ProcessStoryStep) and the unlock tables; 10 = past the last
     /* 043 */ u8 mStoryStep; // entry position inside gStoryStages[mStoryStage], reset with each mStoryStage step
     /* 044 */ u32 mPlayFrames; // play time in frames (60 per second)
-    // Counters BattleResult raises (capped): its mWon is set when BattlePlayer::mUnk_ee of player
+    // Counters BattleResult raises (capped): its mWon is set when BattlePlayer::mWinCount of player
     // BattlePlayerList::mLocalPlayer (plus the partner's) reaches gGameData.mSlotsPerPlayer.
     /* 048 */ u16 mWinCount; // +1 when mWon is set
     /* 04a */ u16 mLossCount; // +1 when mWon is clear
     /* 04c */ PAD(0x04c, 0x04e);
-    /* 04e */ u16 mUnk_4e;
-    /* 050 */ u16 mUnk_50;
-    /* 052 */ u16 mUnk_52;
+    // Counted per shot of the local player in script mode; a shot that is handed back is not a successful one.
+    /* 04e */ u16 mShotCount;
+    /* 050 */ u16 mSuccessfulShotCount;
+    /* 052 */ u16 mOwnUnitWinCount;
     /* 054 */ PAD(0x054, 0x05a);
     // Smallest / largest (mTurnCount - 1) / players + 1 (at most 99) of a battle with mWon set; 0 = none yet.
     /* 05a */ u8 mFewestRounds;
     /* 05b */ u8 mMostRounds;
-    /* 05c */ u16 mUnk_5c;
-    // [character id] +1 for each opponent that is not a partner, with mWon set; also read as data_020d444e
+    /* 05c */ u16 mUnitTakeWinCount;
+    // [character id] +1 for each opponent that is not a partner, with mWon set; also read as gWinsAgainstCharacter
     /* 05e */ u16 mWinsAgainstCharacter[17];
     /* 080 */ u16 mBattleWinCount; // +1 with mWon set, no partners, fewer than 4 players
     /* 082 */ u16 mTeamBattleWinCount; // +1 with mWon set and partners (gGameData.mHasPartners)
@@ -96,8 +97,8 @@ struct SaveData {
     /* 581 */ PAD(0x581, 0x586);
     // Flag arrays read and written as `(u8 *) gSaveData[0].mUnlockedBakuganBits` (UnlockStoreItems,
     // UnlockProgressEntry): the cast gives them their own pool word, hoisted after the loop's other tables, while still
-    // aliasing gSaveData so the following mUnk_5b9 load stays after the store. Some callers address the same bytes
-    // through the gUnlockedBakuganBits and gUnlockedCardBits externs and match that way.
+    // aliasing gSaveData so the following mStoreItemsUnlocked load stays after the store. Some callers address the same
+    // bytes through the gUnlockedBakuganBits and gUnlockedCardBits externs and match that way.
     /* 586 */ u8 mUnlockedBakuganBits[5];
     /* 58b */ u8 mUnlockedCardBits[0x21];
     /* 5ac */ u8 mUnlockedTipBits0;
@@ -153,11 +154,11 @@ extern u8 gBakuganPowerTens[];
 extern u8 gUnlockedShootBits[];
 
 // attribute + id * 6 + set * 0xf6 (id, attribute); 0, entry 0, for set >= 1, id >= 0x29 or attribute >= 6
-int GetBakuganEntryIndex(SaveData *base, u32 unk1, u32 unk2, u32 unk3);
-u16 GetBakuganPower(SaveData *base, u32 unk1, u8 unk2, u8 unk3);
-void SetSlotEntryIndex(SaveData *base, u32 set, u32 slot, int entryIndex); // sets the slot entry index; 0xffff = empty
-void SetBakuganPower(SaveData *base, int unk1, u32 unk2);
-BakuganEntry *GetBakuganEntry(SaveData *base, u32 unk1, u32 unk2);
+int GetBakuganEntryIndex(SaveData *save, u32 set, u32 bakuganId, u32 attribute);
+u16 GetBakuganPower(SaveData *save, u32 set, u8 bakuganId, u8 attribute);
+void SetSlotEntryIndex(SaveData *save, u32 set, u32 slot, int entryIndex); // sets the slot entry index; 0xffff = empty
+void SetBakuganPower(SaveData *save, int entryIndex, u32 power);
+BakuganEntry *GetBakuganEntry(SaveData *save, u32 bakuganId, u32 attribute);
 
 static inline BOOL TestFlagBit(const u8 *flags, int index) {
     return flags[(u32) index >> 3] & (1 << (index % 8));

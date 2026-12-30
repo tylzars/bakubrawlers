@@ -9,9 +9,9 @@
 // A block takes its pixels either from one of five earlier pictures along a vector (in half pixels), split into
 // halves down to 2x2 as its mode codes say, or from its neighbours in the picture itself (the fill routines); then
 // the coefficients the stream gives for its 8x8 or 4x4 parts are transformed and added.
-// Decoder state (Ctx): ptr the stream, mWidth and mHeight, mUnk_0c and mUnk_24 the luma and chroma planes of six
-// pictures (0 the one being decoded, 1-5 the earlier ones), mUnk_3c and mUnk_40 the two code tables (VideoCodeTable),
-// mUnk_44 the clamp table's entry for 0 (64 bytes in), mUnk_3b4 the coefficient scale. Further state words (byte
+// Decoder state (Ctx): ptr the stream, mWidth and mHeight, mPlanesY and mPlanesC the luma and chroma planes of six
+// pictures (0 the one being decoded, 1-5 the earlier ones), mCodeTable and mAltCodeTable the two code tables (VideoCodeTable),
+// mClampTable the clamp table's entry for 0 (64 bytes in), mCoefficientScale the coefficient scale. Further state words (byte
 // offsets): 72 a bit of filled pictures that no code reads, 76 the prediction modes of the 4x4 parts of a 16x16 block
 // (rows of 8 bytes; row 0 (columns 1-4) and column 0 (rows 1-4) hold 9, no mode), 116 and 372 the coefficient tables
 // of 8x8 and 4x4 blocks (a word per coefficient in stream order: its position in the block in bits 0-7 and its factor
@@ -2371,7 +2371,7 @@ data_02096a90:
 	ldmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}
 	bx lr
 
-// A picture of filled blocks: a bit for state word 72, a bit choosing the code table (Ctx.mUnk_40 for 1, Ctx.mUnk_3c
+// A picture of filled blocks: a bit for state word 72, a bit choosing the code table (Ctx.mAltCodeTable for 1, Ctx.mCodeTable
 // for 0), a 6-bit scale, then for each 16x16 block a bit choosing .Lblock16x16_filled_each (1) or
 // .Lblock16x16_filled.
 .Ldecode_filled_picture:
@@ -5112,8 +5112,8 @@ data_02096a90:
 	ldmfd sp!, {r2, r3, r10, pc}
 
 // The escape forms of .Lread_coefficients (below), after the code 0000011: a bit 0, then a code whose 5-bit value is
-// raised by VideoCodeTable.mUnk_2000 (by the flag and the 6-bit value); bits 10, then a code whose 6-bit value is
-// raised by mUnk_2080 (by the flag and the 5-bit value); bits 11, then the flag, a 6-bit count and a 12-bit signed
+// raised by VideoCodeTable.mValue5Add (by the flag and the 6-bit value); bits 10, then a code whose 6-bit value is
+// raised by mValue6Add (by the flag and the 5-bit value); bits 11, then the flag, a 6-bit count and a 12-bit signed
 // value written out.
 .Lread_coefficient_raise_size:
 	movs r3, r3, lsl #8
@@ -5216,7 +5216,7 @@ data_02096a90:
 
 // .Ltransform8(r0, the block's address at sp + 20): adds the transform of the 64 coefficients to the 8x8 block: sums
 // and differences along each row into the work area, then along each column, (x + 32) >> 6 added to each pixel
-// through the clamp table (Ctx.mUnk_44). Returns to the caller of .Ladd_coefficients8, popping the frame it pushed.
+// through the clamp table (Ctx.mClampTable). Returns to the caller of .Ladd_coefficients8, popping the frame it pushed.
 // Not compiled: pushes r0-r3, ends with an ldmfd of r0-r3, r10-r12 and pc that also pops its caller's frame, and
 // writes r4-r9 without saving them.
 .Ltransform8:
@@ -5738,7 +5738,7 @@ data_02096a90:
 	.byte 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5
 	.byte 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5
 
-// .Lset_scale(r4 the coefficient scale, 0-53): stores it (Ctx.mUnk_3b4) and builds the coefficient tables of 4x4 and
+// .Lset_scale(r4 the coefficient scale, 0-53): stores it (Ctx.mCoefficientScale) and builds the coefficient tables of 4x4 and
 // 8x8 blocks: for each coefficient in stream order its position, and its factor for the scale modulo 6 shifted left
 // by 8 (6 for 8x8) plus the scale divided by 6. Then sets row 0 (columns 1-4) and column 0 (rows 1-4) of the mode
 // grid to 9.

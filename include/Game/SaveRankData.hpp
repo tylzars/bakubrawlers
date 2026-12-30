@@ -8,7 +8,7 @@ struct SaveRankData {
     /* ba */ u16 mRank;
     /* bc */ u16 mPrevRank;
     /* be */ PAD(0xbe, 0xd4);
-    /* d4 */ u16 mUnk_d4;
+    /* d4 */ u16 mConfrontWinCount;
     /* d6 */ PAD(0xd6, 0x180); // the real extent is unknown
     /* 180 */
 };

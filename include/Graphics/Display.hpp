@@ -2,8 +2,8 @@
 
 #include "types.h"
 
-extern "C" void GX_SetGraphicsMode(u32 unk1, u32 unk2, u32 unk3);
-extern "C" void GXS_SetGraphicsMode(u32 unk1);
+extern "C" void GX_SetGraphicsMode(u32 dispMode, u32 bgMode, u32 bg0_2d3d);
+extern "C" void GXS_SetGraphicsMode(u32 mode);
 
 extern "C" void WriteBG0Offset(s32 offset);
 

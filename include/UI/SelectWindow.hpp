@@ -53,7 +53,7 @@ struct WindowCellRecord {
 // Values of WindowItem::mTouchKind (the tables' last column). Any non-zero value lets the keys choose the item
 // (UpdateInput tests mTouchKind != 0 first). Left as literals: 0 (neither the keys nor a touch release choose it; only
 // key mask 2's search for bit 2 skips the test) and 3 (a touch release never chooses it; SelectWindow::Update's
-// event-5 case sets its mUnk_0a animation when a held touch moves onto it). CreateCommandListWindow and
+// event-5 case sets its mHeldAnimIndex animation when a held touch moves onto it). CreateCommandListWindow and
 // CreateCommandPageWindow rewrite the column at run time.
 // A touch released inside the item it was pressed on chooses it (a held touch that leaves the item clears
 // mPressedItem, so the release then chooses nothing).
@@ -119,11 +119,11 @@ struct SelectWindowCursor {
     /* 12 */ PAD(0x12, 0x14);
     /* 14 */
 
-    SelectWindowCursor(u32 count, const void *table, u32 unk3);
+    SelectWindowCursor(u32 count, const void *table, u32 selection);
     u32 Update(u32 playSound); // UpdateInput(playSound); with playSound != 0 also the event's sound, and event 6 sets
                                // mSelection -1
     u32 UpdateInput(u32 playSound);
-    void SetupScroll(u32 unk1, u32 unk2, u32 unk3, u32 unk4);
+    void SetupScroll(u32 top, u32 bottom, u32 shownRows, u32 rowCount);
     void SetScroll(u32 scroll); // 020304ec, clamps to mScrollMax
     void RefreshScrollItemY();
     BOOL HasNeighbor(int index);
@@ -170,14 +170,14 @@ public:
     /* 0e4 */ WindowButton mButtons[22];
     /* 1ec */
 
-    SelectWindow(u32 itemCount, const WindowItemRecord *items, s32 unk3);
+    SelectWindow(u32 itemCount, const WindowItemRecord *items, s32 selection);
     virtual ~SelectWindow();
     void SetCells(u32 count, const WindowCellRecord *cells);
     BOOL Update(BOOL acceptInput);
     void Draw();
     void Reset(int selection); // SetItems with the current items; also clears mItemTouched
     void SetResultItem(
-        u32 unk1,
+        u32 item,
         u32 resultValue); // selects the item as if chosen: its result animation, mResult = resultValue, state 2
     void SetItems(u32 count, WindowItem *items,
                   s32 selection); // new items and selection; cells to the items' positions, slide-in requested

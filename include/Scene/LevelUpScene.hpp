@@ -45,7 +45,7 @@ public:
     /* 6a */ PAD(0x6a, 0x6c);
     /* 6c */
 
-    LevelUpScene(u32 unk1);
+    LevelUpScene(u32 mode);
     virtual ~LevelUpScene();
     virtual void Update();
     void LoadGraphics(); // also creates mCommandList for the current entry (mBakuganIds / mAttributes)
@@ -62,7 +62,7 @@ public:
     void PrintText(); // prints nothing when the entry's mSaveEntries is NULL
     void DrawText();
     void ClearText();
-    void SetBakugan(u32 index, u32 unk2, u32 unk3,
+    void SetBakugan(u32 index, u32 bakuganId, u32 attribute,
                     u8 levelGain); // nothing for index >= 6, bakuganId >= 0x29 or attribute >= 6; else fills entry
  // index, mBakuganIndex = 0
 };

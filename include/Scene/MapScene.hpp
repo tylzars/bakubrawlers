@@ -90,7 +90,7 @@ public:
     void LoadMapBackground(); // 0221aaa4
     void LoadObjGraphicsAndText();
     // TRUE when mEvent->GetResult() is non-zero. Also writes gGameData: mMyroomNextScene = SCENE_MAP (MYROOM), mRules
-    // and mMicEnabled (BATTLE), mTutorialNumber / mTutorialPart / mUnk_82 (TUTORIAL).
+    // and mMicEnabled (BATTLE), mTutorialNumber / mTutorialPart / mTutorialFromGame (TUTORIAL).
     BOOL SetNextSceneFromEvent();
     BOOL PrepareStoryScript();
     u8 UpdateMenu(); // 0221b2dc

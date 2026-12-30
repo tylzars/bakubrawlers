@@ -79,7 +79,7 @@ static inline void ReleaseSlot(BattlePlayerList *list, u8 index) {
 void ReflectVelocities(VecFx32 *A, VecFx32 *B, VecFx32 *C, VecFx32 *D, VecFx32 *E, fx32 F, fx32 G, int flag);
 extern "C" fx32 FX_Atan2(fx32 x, fx32 z);
 void NormalizeDiff(const VecFx32 *a, const VecFx32 *b, int unused, VecFx32 *out);
-void AddRecordGpBonus(BattlePlayer *player, u8 record, int unk);
+void AddRecordGpBonus(BattlePlayer *player, u8 record, int amount);
 void GetVelocityTowardXZ(VecFx32 *a, VecFx32 *b, VecFx32 *speed, VecFx32 *out);
 extern "C" u32 FX_AcosIdx(s32 value);
 
@@ -1058,7 +1058,7 @@ void BattleTarget::UpdateCollisions(VecFx32 *velocity, VecFx32 *collisionNormal,
                                     handle = StartEffect(gGameData.mEffects, 1, 0xd, 0, 1);
                                     if (handle != 0) {
                                         CameraManager::Get();
-                                        MtxFx43 mtx = data_020c1cf4;
+                                        MtxFx43 mtx = gCameraManagerMtxC;
                                         VecFx32 pos = mBakugan->mPosition;
                                         MTX_SetTranslation43(&mtx, &pos);
                                         SetEffectMatrix(gGameData.mEffects, handle, &mtx);

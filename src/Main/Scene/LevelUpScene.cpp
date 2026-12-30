@@ -45,13 +45,13 @@ static const WindowCellRecord sResultWindowCells[7] = {
 extern "C" void DC_FlushRange(void *buffer, u32 size);
 void InitDisplay();
 
-LevelUpScene::LevelUpScene(u32 unk1) : SceneBase(2, 0) {
+LevelUpScene::LevelUpScene(u32 mode) : SceneBase(2, 0) {
     mBakuganNameMessages = NULL;
     mResultMessages = NULL;
     mMessageWindow = NULL;
     mCommandList = NULL;
     mWindow = NULL;
-    mMode = unk1;
+    mMode = mode;
     mState = 0;
     mBakuganIndex = 0;
     mSelectedId = 0;
@@ -682,16 +682,16 @@ void LevelUpScene::ClearText() {
     }
 }
 
-void LevelUpScene::SetBakugan(u32 index, u32 unk2, u32 unk3, u8 unk4) {
-    if (index >= 6 || unk2 >= 0x29 || unk3 >= 6) {
+void LevelUpScene::SetBakugan(u32 index, u32 bakuganId, u32 attribute, u8 levelGain) {
+    if (index >= 6 || bakuganId >= 0x29 || attribute >= 6) {
         return;
     }
     mBakuganIndex = 0;
-    mBakuganIds[index] = unk2;
-    mAttributes[index] = unk3;
-    mSaveEntries[index] = (BattleCellPair *) GetBakuganEntry(gSaveData, unk2, unk3);
-    if (unk4 > 9) {
-        unk4 = 9;
+    mBakuganIds[index] = bakuganId;
+    mAttributes[index] = attribute;
+    mSaveEntries[index] = (BattleCellPair *) GetBakuganEntry(gSaveData, bakuganId, attribute);
+    if (levelGain > 9) {
+        levelGain = 9;
     }
-    mRemainingPicks[index] = unk4;
+    mRemainingPicks[index] = levelGain;
 }

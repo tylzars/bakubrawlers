@@ -123,17 +123,17 @@ public:
     // its width to the next nine glyphs.
     void InitFont();
     u16 GetLineStart(u32 index); // text position where a recorded line starts
-    void Init(void *glyphs, u32 unk2, u32 unk3, u16 width, u16 height, s32 flags);
-    void SetColor(u32 unk1, u32 unk2, u32 unk3);
+    void Init(void *glyphs, u32 screen, u32 colorMode, u16 width, u16 height, s32 flags);
+    void SetColor(u32 screen, u32 useExtPalette, u32 paletteSlot);
     void Print(const void *text, u16 length, void *buffer, u16 width, u16 height, s16 *outWidth, s16 *outHeight,
-               u16 *outPixelWidth, u32 unk9, u32 unk10, u32 unk11, u16 unk12, u16 unk13, u32 unk14, u32 unk15,
-               u32 unk16, u32 unk17);
-    void PrintNumber(u32 value, u8 minDigits, u32 unk3, void *buffer, u16 width, u16 height, s16 *outWidth,
-                     s16 *outHeight, u32 unk9, u32 unk10, u32 unk11, u16 unk12, u32 unk13, u32 unk14,
-                     u32 unk15); // 0202cb50
+               u16 *outPixelWidth, u32 eightBit, u32 textColor, u32 layout, u16 lineHeight, u16 firstDrawChar,
+               u32 recordLineStarts, u32 useShadow, u32 flush, u32 draw);
+    void PrintNumber(u32 value, u8 minDigits, u32 digitTable, void *buffer, u16 width, u16 height, s16 *outWidth,
+                     s16 *outHeight, u32 eightBit, u32 textColor, u32 layout, u16 lineHeight, u32 useShadow, u32 flush,
+                     u32 draw); // 0202cb50
     void FillScrChars(u32 mode, u16 *map, u32 palette, u32 base, u32 width, u32 height,
                       u32 stride); // consecutive character numbers from base
-    void UploadBgPalette(u32 unk1, u32 unk2, u32 unk3, u8 unk4);
+    void UploadBgPalette(u32 screen, u32 useExtPalette, u32 paletteSlot, u8 extSlot);
     void Write4bppGlyph(u32 glyph, void *buffer, u32 eightBit, s32 layout, s16 x, s16 y, u16 width, u16 height);
     u8 Get4bppGlyphWidth(u32 glyph);
     s32 FindGlyphIndex(u32 code); // index of code in mData's code list (the 4bpp glyphs), -1 when absent

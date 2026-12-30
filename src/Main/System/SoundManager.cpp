@@ -5,7 +5,7 @@ extern "C" void NNS_SndInit();
 extern "C" void NNS_SndMain();
 extern "C" void func_020367b0(u32 volume);
 extern "C" u32 NNS_SndHeapCreate(void *buffer, u32 size);
-extern "C" void NNS_SndArcInit(void *arc, const char *path, u32 heap, u32 unk);
+extern "C" void NNS_SndArcInit(void *arc, const char *path, u32 heap, u32 flag);
 extern "C" void InitWavStrms(u32 a, u32 heap);
 extern "C" void NNS_SndArcPlayerSetup(u32 heap);
 extern "C" void NNS_SndArcLoadGroup(s32 id, u32 heap);

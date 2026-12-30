@@ -157,7 +157,7 @@ BattleCommandList::BattleCommandList(u8 bakuganId, u8 attribute, s32 player, u8 
     mBakuganHidden = 0;
     mHideBakuganRequested = 0;
     mShowPlacedForm = showPlacedForm;
-    mUnk_162 = 0;
+    mCell4Visible = 0;
     mFourItems = 0;
     mLevel = 0;
     mCountUpTimer = 0;
@@ -373,8 +373,8 @@ void SetCommandListBakuganHidden(BattleCommandList *list, u32 a) {
     }
 }
 
-void BattleCommandList::func_02058240(u32 value) {
-    mUnk_162 = value;
+void BattleCommandList::SetCell4Visible(u32 value) {
+    mCell4Visible = value;
 }
 
 void SetCommandListAttribute(BattleCommandList *list, u8 b) {
@@ -413,7 +413,7 @@ void SetCommandListBakugan(BattleCommandList *list, u8 a, u8 b, s32 c) {
     }
     list->mNextBakuganId = a;
     list->mNextAttribute = b;
-    list->mUnk_162 = 0;
+    list->mCell4Visible = 0;
     if ((list->mNextBakuganId == list->mBakuganId) & (list->mNextAttribute == list->mAttribute)) {
         if (list->mBakuganHidden != 0) {
             list->mBakuganHidden = 0;
@@ -1073,7 +1073,7 @@ void BattleCommandList::UpdatePage() {
         return;
     }
     SpriteManager::Get().Screen(0).AddOam(mGlyphBuffers[2], mGlyphCounts[2], 0x2a, 0x8e, 0, 0x60, 0xf, 0);
-    if (mUnk_162 != 0) {
+    if (mCell4Visible != 0) {
         mCells3c[4]->Draw(0, 0x80, 0x60, 1);
     }
 }
@@ -1150,8 +1150,8 @@ void BattleCommandList::SetStats(const BattleCellPair *pair) {
 
    // 0x20 bytes cleared before the first text of a page
 
-void SetInitialEntryFields(u32 index, u32 unk2) {
-    BakuganEntry *entry = GetBakuganEntry(gSaveData, index, unk2);
+void SetInitialEntryFields(u32 index, u32 attribute) {
+    BakuganEntry *entry = GetBakuganEntry(gSaveData, index, attribute);
     entry->mShotSpeedAdjustIndex = sCommandListInitialEntryFields[index][0];
     entry->mShootCurveIndex = sCommandListInitialEntryFields[index][2];
     entry->mPushTableIndex = sCommandListInitialEntryFields[index][3];

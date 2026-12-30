@@ -66,8 +66,9 @@ public:
 class BattleShoot : public SceneBase {
 public:
     u8 mPad[0x61a0];
-    BattleShoot(Camera *unk1, u8 unk2);
-    BattleShoot(Camera *unk1, const u16 *pos, u16 unk3, u16 unk4, u8 unk5, u8 unk6, u8 unk7);
+    BattleShoot(Camera *camera, u8 savedTutorialNumber);
+    BattleShoot(Camera *camera, const u16 *shotRot, u16 rotYAdjust, u16 rotZAdjust, u8 shotSpeed, u8 spKind,
+                u8 savedTutorialNumber);
     virtual ~BattleShoot();
     virtual void Update();
 };
@@ -76,7 +77,7 @@ extern "C" void StartFrameTaskChannel0(BattlePlayerList *list);
 extern "C" void NNS_SndHeapLoadState(u32 heap, u32 a);
 void SetupTutorialPlayer(BattlePlayer *player);
 void SetSlot54Flag(BattlePlayer *player, u32 index, u32 flag);
-BOOL IsTournamentFinal(SaveData *d);
+BOOL IsTournamentFinal(SaveData *save);
 
 void CreateObjects(BattlePlayerList *list);
 BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
@@ -86,7 +87,7 @@ void RemoveMarker(BattlePlayerList *list, u8 index);
 extern "C" BOOL HasThreeWins(BattlePlayerList *list);
 void StartPlayerTurn(BattlePlayer *player, u32 reset);
 u32 GetTexVariant(u32 a, u32 b);
-extern u8 data_020d4444[];
+extern u8 gAttributeShotCounts[];
 extern "C" void NNS_SndHeapSaveState(u32 heap);
 
 BattlePlayerList::BattlePlayerList() : SceneBase(0x3e8, 0) {
@@ -448,14 +449,14 @@ void BattlePlayerList::Update() {
                         return;
                     }
                     id = mPlayers[mLocalPlayer]->mRecords[rec].mAttribute;
-                    if (gSaveData[0].mUnk_4e < 0xffff) {
-                        gSaveData[0].mUnk_4e++;
+                    if (gSaveData[0].mShotCount < 0xffff) {
+                        gSaveData[0].mShotCount++;
                     }
-                    if (data_020d4444[id] < 99) {
-                        data_020d4444[id]++;
+                    if (gAttributeShotCounts[id] < 99) {
+                        gAttributeShotCounts[id]++;
                     }
-                    if (gSaveData[0].mUnk_50 < 0xffff) {
-                        gSaveData[0].mUnk_50++;
+                    if (gSaveData[0].mSuccessfulShotCount < 0xffff) {
+                        gSaveData[0].mSuccessfulShotCount++;
                     }
                     return;
                 }
@@ -464,11 +465,11 @@ void BattlePlayerList::Update() {
                 case 1:
                     if (gGameData.mTutorialNumber == 0 && gGameData.mScriptMode != 0 && mLocalPlayer == mTurnPlayer) {
                         id = mPlayers[mLocalPlayer]->mRecords[rec].mAttribute;
-                        if (gSaveData[0].mUnk_4e < 0xffff) {
-                            gSaveData[0].mUnk_4e++;
+                        if (gSaveData[0].mShotCount < 0xffff) {
+                            gSaveData[0].mShotCount++;
                         }
-                        if (data_020d4444[id] < 99) {
-                            data_020d4444[id]++;
+                        if (gAttributeShotCounts[id] < 99) {
+                            gAttributeShotCounts[id]++;
                         }
                     }
                     {
@@ -490,14 +491,14 @@ void BattlePlayerList::Update() {
                         return;
                     }
                     id = mPlayers[mLocalPlayer]->mRecords[rec].mAttribute;
-                    if (gSaveData[0].mUnk_4e < 0xffff) {
-                        gSaveData[0].mUnk_4e++;
+                    if (gSaveData[0].mShotCount < 0xffff) {
+                        gSaveData[0].mShotCount++;
                     }
-                    if (data_020d4444[id] < 99) {
-                        data_020d4444[id]++;
+                    if (gAttributeShotCounts[id] < 99) {
+                        gAttributeShotCounts[id]++;
                     }
-                    if (gSaveData[0].mUnk_50 < 0xffff) {
-                        gSaveData[0].mUnk_50++;
+                    if (gSaveData[0].mSuccessfulShotCount < 0xffff) {
+                        gSaveData[0].mSuccessfulShotCount++;
                     }
                     break;
                 case 3: {
@@ -505,11 +506,11 @@ void BattlePlayerList::Update() {
                     u8 ownerB = mUnits[mUnitB].mPlayer;
                     if (gGameData.mTutorialNumber == 0 && gGameData.mScriptMode != 0 && mLocalPlayer == mTurnPlayer) {
                         id = mPlayers[mLocalPlayer]->mRecords[rec].mAttribute;
-                        if (gSaveData[0].mUnk_4e < 0xffff) {
-                            gSaveData[0].mUnk_4e++;
+                        if (gSaveData[0].mShotCount < 0xffff) {
+                            gSaveData[0].mShotCount++;
                         }
-                        if (data_020d4444[id] < 99) {
-                            data_020d4444[id]++;
+                        if (gAttributeShotCounts[id] < 99) {
+                            gAttributeShotCounts[id]++;
                         }
                     }
                     if (ownerA == ownerB) {
@@ -535,11 +536,11 @@ void BattlePlayerList::Update() {
                         if (mLocalPlayer != mTurnPlayer) {
                             return;
                         }
-                        if (gSaveData[0].mUnk_52 < 0x270f) {
-                            gSaveData[0].mUnk_52++;
+                        if (gSaveData[0].mOwnUnitWinCount < 0x270f) {
+                            gSaveData[0].mOwnUnitWinCount++;
                         }
-                        if (gSaveData[0].mUnk_50 < 0xffff) {
-                            gSaveData[0].mUnk_50++;
+                        if (gSaveData[0].mSuccessfulShotCount < 0xffff) {
+                            gSaveData[0].mSuccessfulShotCount++;
                         }
                     } else {
                         mState = 0x18;
@@ -552,8 +553,8 @@ void BattlePlayerList::Update() {
                         if (mLocalPlayer != mTurnPlayer) {
                             return;
                         }
-                        if (gSaveData[0].mUnk_50 < 0xffff) {
-                            gSaveData[0].mUnk_50++;
+                        if (gSaveData[0].mSuccessfulShotCount < 0xffff) {
+                            gSaveData[0].mSuccessfulShotCount++;
                         }
                     }
                     break;
@@ -585,17 +586,17 @@ void BattlePlayerList::Update() {
                         return;
                     }
                     id = mPlayers[mLocalPlayer]->mRecords[rec].mAttribute;
-                    if (gSaveData[0].mUnk_4e < 0xffff) {
-                        gSaveData[0].mUnk_4e++;
+                    if (gSaveData[0].mShotCount < 0xffff) {
+                        gSaveData[0].mShotCount++;
                     }
-                    if (data_020d4444[id] < 99) {
-                        data_020d4444[id]++;
+                    if (gAttributeShotCounts[id] < 99) {
+                        gAttributeShotCounts[id]++;
                     }
-                    if (gSaveData[0].mUnk_5c < 0x270f) {
-                        gSaveData[0].mUnk_5c++;
+                    if (gSaveData[0].mUnitTakeWinCount < 0x270f) {
+                        gSaveData[0].mUnitTakeWinCount++;
                     }
-                    if (gSaveData[0].mUnk_50 < 0xffff) {
-                        gSaveData[0].mUnk_50++;
+                    if (gSaveData[0].mSuccessfulShotCount < 0xffff) {
+                        gSaveData[0].mSuccessfulShotCount++;
                     }
                     break;
                 }
@@ -876,7 +877,7 @@ void InitPlayerListDisplay() {
     G2S_SetBG1Priority(1);
 }
 
-// Also sets mLocalPlayer: gGameData.mUnk_ae in wireless mode, else 0.
+// Also sets mLocalPlayer: gGameData.mLocalSlot in wireless mode, else 0.
 void CreateObjects(BattlePlayerList *list) {
     list->mCamera = new Camera();
     list->mCamera->SetUp(0, 0x1000, 0);

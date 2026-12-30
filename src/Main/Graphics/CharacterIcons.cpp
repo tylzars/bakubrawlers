@@ -8,7 +8,7 @@
 
 extern u8 gCharacterLook[];
 extern const u8 gBakuganNumbers[];
-void LoadEditedIcon(u8 screen, u32 offset, u32 palette, const void *lookData, u32 unk5);
+void LoadEditedIcon(u8 screen, u32 offset, u32 palette, const void *lookData, u32 grayscale);
 
 /* a Bakugan kind to the number in its file names */
 const u8 gBakuganNumbers[] = {

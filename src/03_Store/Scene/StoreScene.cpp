@@ -25,8 +25,8 @@
 #define STORE_SCROLL_PREV 1
 #define STORE_SCROLL_NEXT 2
 
-// Menu entries: the values HandleMenuResult stores in mInfo.mUnk_06 for menu selections 0-2, which Update switches on
-// to move the event camera (state 12) and to create the list (state 16), each named after the ListScene mode created
+// Menu entries: the values HandleMenuResult stores in mInfo.mEntryIndex for menu selections 0-2, which Update switches
+// on to move the event camera (state 12) and to create the list (state 16), each named after the ListScene mode created
 // for it (LIST_MODE_STORE_BAKUGAN / STORE_CARD / STORE_GAUGE).
 #define STORE_MENU_BAKUGAN 0
 #define STORE_MENU_CARD 1

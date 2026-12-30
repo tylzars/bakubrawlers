@@ -58,12 +58,12 @@ public:
     void Close();
     void LoadMessageFile(const char *path);
     void LoadGraphics();
-    void SetCell2FrameAndX(u32 unk1, u32 unk2);
+    void SetCell2FrameAndX(u32 frame, u32 posX);
     BOOL NextPage(u32 playSound); // sound 0x6b only when playSound != 0; FALSE (and mLastPageDone) on the last page
-    // messageIndex = message index, -1 = none; characterId = character, 0x64 becomes 0 or 5 by gGameData.mUnk_82;
-    // restartSlide restarts the slide-in (state 2); textOnly is stored in mTextOnly.
-    void SetMessage(s32 unk1, s32 unk2, u32 unk3, u32 unk4);
-    void SetCell1Visible(u32 unk1);
+    // messageIndex = message index, -1 = none; characterId = character, 0x64 becomes 0 or 5 by
+    // gGameData.mTutorialFromGame; restartSlide restarts the slide-in (state 2); textOnly is stored in mTextOnly.
+    void SetMessage(s32 messageIndex, s32 characterId, u32 restartSlide, u32 textOnly);
+    void SetCell1Visible(u32 visible);
     u32 GetPageTextTimer();
     BOOL HasMorePages();
     BOOL IsTextShown(); // mState == 5; also TRUE on blink frames when nothing is drawn

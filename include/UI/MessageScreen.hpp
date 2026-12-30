@@ -17,6 +17,6 @@ public:
     /* 00 (vtable) */
     /* 04 */
 
-    MessageScreen(u32 unk1);
+    MessageScreen(u32 screenKind);
     virtual ~MessageScreen();
 };

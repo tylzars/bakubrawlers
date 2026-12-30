@@ -53,8 +53,8 @@ struct TipsEntry {
 };
 
 extern "C" void InvalidateStorytalkMessageIndex(ScriptPlayer *event);
-extern "C" void StartTipsScript(ScriptPlayer *event, u32 category, s32 value, u32 unk4);
-extern "C" void StartMessageScript(ScriptPlayer *event, const char *name, u32 id, u32 unk3, u32 unk4);
+extern "C" void StartTipsScript(ScriptPlayer *event, u32 category, s32 value, u32 messageKind);
+extern "C" void StartMessageScript(ScriptPlayer *event, const char *name, u32 id, u32 messageKind, u32 characterId);
 
 const s8 sMyroomTipsCategoryMessages[6] = {0, 11, 17, 24, 31, 44};
 

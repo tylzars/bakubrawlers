@@ -20,9 +20,9 @@
 #include <nitro/os.h>
 
 // The scene context's SceneInfo bytes as this scene uses them (SceneInfo's own names follow StoreScene). Only the
-// bytes this scene reads differently go through MYROOM_INFO; mUnk_00, mState, mSelection, mUnk_06 and mUnk_0a keep
-// SceneInfo's names and are read as ctx->mInfo.<field> outside PrintStatus (reading mState through the cast changes
-// Update's code).
+// bytes this scene reads differently go through MYROOM_INFO; mTextWidth, mState, mSelection, mEntryIndex and
+// mTargetEntryIndex keep SceneInfo's names and are read as ctx->mInfo.<field> outside PrintStatus (reading mState
+// through the cast changes Update's code).
 struct MyroomSceneInfo {
     /* 00 */ u16 mTextWidth;
     /* 02 */ u8 mState;
@@ -41,9 +41,9 @@ struct MyroomSceneInfo {
 #define MYROOM_INFO(ctx) (*(MyroomSceneInfo *) &(ctx)->mInfo)
 
 // Scroll directions: the values UpdateMenu stores in mScrollDir when an arrow of the first page starts a scroll
-// (mScrollRemaining counts the distance down here). PREV goes with mUnk_0a - 1 (arrow item 6 or KEY_LEFT), NEXT with
-// mUnk_0a + 1 (arrow item 7 or KEY_RIGHT); UpdateScroll negates its x step for NEXT and, when the scroll ends, sets
-// arrow cell 6 for PREV and arrow cell 7 otherwise.
+// (mScrollRemaining counts the distance down here). PREV goes with mTargetEntryIndex - 1 (arrow item 6 or KEY_LEFT),
+// NEXT with mTargetEntryIndex + 1 (arrow item 7 or KEY_RIGHT); UpdateScroll negates its x step for NEXT and, when the
+// scroll ends, sets arrow cell 6 for PREV and arrow cell 7 otherwise.
 #define MYROOM_SCROLL_PREV 1
 #define MYROOM_SCROLL_NEXT 2
 

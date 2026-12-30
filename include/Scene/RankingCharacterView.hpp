@@ -45,10 +45,11 @@ public:
     /* 84 */ u32 mFinishRequested;
     /* 88 */
 
-    RankingCharacterView(u8 unk1, u16 unk2, u32 unk3, u32 unk4);
+    RankingCharacterView(u8 characterId, u16 rank, u32 score, u32 kind);
     virtual ~RankingCharacterView();
     virtual void Update();
-    BOOL ChangeCharacter(u8 unk1, u16 unk2, u32 unk3); // queues id, rank and score; FALSE while mChanging is set
+    BOOL ChangeCharacter(u8 characterId, u16 rank,
+                         u32 score); // queues id, rank and score; FALSE while mChanging is set
     void Load();
     void CreateCharacterModel(u32 kind);
     void Draw();

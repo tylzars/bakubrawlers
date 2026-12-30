@@ -607,11 +607,11 @@ public:
     BOOL UpdateCardSequence();
 };
 
-BOOL IsSide0Kind5CardNext(int unk1, int mode, BattleEntry *entry);
-BOOL IsSide0Kind5CounterNext(int unk1, int mode, BattleEntry *entry);
-BOOL IsSide0JudgeCardNext(int unk1, int mode, BattleEntry *entry);
-BOOL DoesOtherCardCounter(int unk1, u8 side, int value, BattleEntry *entries);
-int GetNextBattleRequest(int unk1, int index, BattleEntry *entries);
+BOOL IsSide0Kind5CardNext(int battle, int mode, BattleEntry *entry);
+BOOL IsSide0Kind5CounterNext(int battle, int mode, BattleEntry *entry);
+BOOL IsSide0JudgeCardNext(int battle, int mode, BattleEntry *entry);
+BOOL DoesOtherCardCounter(int battle, u8 side, int cardKind, BattleEntry *entries);
+int GetNextBattleRequest(int battle, int index, BattleEntry *entries);
 void SetBlocksOpponentCard(BattleData *data, int side, u8 blocks); // sets mEntries[side].mBlocksOpponentCard
 u32 BattleRand32(u32 max);
 int GetCounteredCardKind(int side, BattleEntry *entry);

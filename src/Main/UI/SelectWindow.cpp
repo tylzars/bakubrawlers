@@ -3,7 +3,7 @@
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/SpriteManager.hpp"
 
-// The three animation indices of a cell (WindowButton::mUnk_08..mUnk_0a), copied as one object.
+// The three animation indices of a cell (WindowButton::mIdleAnimIndex..mHeldAnimIndex), copied as one object.
 struct WindowCellAnims {
     u8 mAnims[3];
 };

@@ -2560,7 +2560,7 @@ _ZN17BattleCommandListD0Ev kind:function(arm,size=0x2d4) addr:0x02057a3c
 _ZN17BattleCommandList6UpdateEv kind:function(arm,size=0x50c) addr:0x02057d10
 _Z16CloseCommandListP17BattleCommandList kind:function(arm,size=0xc) addr:0x0205821c
 _Z27SetCommandListBakuganHiddenP17BattleCommandListj kind:function(arm,size=0x18) addr:0x02058228
-_ZN17BattleCommandList13func_02058240Ej kind:function(arm,size=0x8) addr:0x02058240
+_ZN17BattleCommandList15SetCell4VisibleEj kind:function(arm,size=0x8) addr:0x02058240
 _Z23SetCommandListAttributeP17BattleCommandListh kind:function(arm,size=0x18) addr:0x02058248
 _Z21SetCommandListBakuganP17BattleCommandListhhi kind:function(arm,size=0x13c) addr:0x02058260
 _ZN17BattleCommandList9CyclePageEj kind:function(arm,size=0x54) addr:0x0205839c
@@ -3030,7 +3030,7 @@ gCriMemBlkVt kind:data(any) addr:0x0209e4ac
 gCriCrwVersion kind:data(any) addr:0x0209e4f0
 gCriChannelIds kind:data(any) addr:0x0209e538
 @608 kind:data(any) addr:0x0209e53c local
-data_0209e558 kind:data(any) addr:0x0209e558 local
+sPageOam kind:data(any) addr:0x0209e558 local
 sCardspecBackOam kind:data(any) addr:0x0209e57c local
 sTextOam kind:data(any) addr:0x0209e588 local
 sCommandListLights kind:data(any) addr:0x0209e594 local
@@ -3049,7 +3049,7 @@ sBottomShoesMenuItems kind:data(any) addr:0x0209f394 local
 sGroupButtonItems kind:data(any) addr:0x0209f5fc local
 sCharacterEditCursorItems kind:data(any) addr:0x0209f864 local
 sWindow2Items kind:data(any) addr:0x0209facc local
-data_0209fd34 kind:data(any) addr:0x0209fd34
+gUnusedZeros kind:data(any) addr:0x0209fd34
 gBakuganNumbers kind:data(any) addr:0x020a1074
 sMessageWindowOam kind:data(any) addr:0x020a10a0 local
 gCardNumbers kind:data(any) addr:0x020a10ac
@@ -4602,7 +4602,7 @@ data_020c1b14 kind:bss addr:0x020c1b14
 data_020c1b74 kind:bss addr:0x020c1b74
 data_020c1bf4 kind:bss addr:0x020c1bf4
 data_020c1c74 kind:bss addr:0x020c1c74
-data_020c1cf4 kind:bss addr:0x020c1cf4
+gCameraManagerMtxC kind:bss addr:0x020c1cf4
 _ZZN9FrameTask3GetEvE8instance kind:bss addr:0x020c1d54 weak
 _ZZN13SpriteManager3GetEvE8instance kind:bss addr:0x020c26c0 weak
 _ZZN15WirelessManager3GetEvE8instance kind:bss addr:0x020c3030 weak
@@ -4624,11 +4624,11 @@ gGameHeap kind:bss addr:0x020d4300
 @45 kind:bss addr:0x020d4324 local
 @14 kind:bss addr:0x020d4330 local
 gGameData kind:bss addr:0x020d433c
-data_020d4352 kind:bss addr:0x020d4352
+gPlayerNames kind:bss addr:0x020d4352
 data_020d43c9 kind:bss addr:0x020d43c9
 gPartners kind:bss addr:0x020d43d7
 gCharacterIds kind:bss addr:0x020d43db
-data_020d43df kind:bss addr:0x020d43df
+gCharacterLevels kind:bss addr:0x020d43df
 gCreditsDoneBits kind:bss addr:0x020d43e3
 gWinCounts kind:bss addr:0x020d43e5
 gRecvBlockIndices kind:bss addr:0x020d43eb
@@ -4636,7 +4636,7 @@ gSaveData kind:bss addr:0x020d43f0
 gCharacterLook kind:bss addr:0x020d4404
 gStoreVisited kind:bss addr:0x020d4414
 gPlayerName kind:bss addr:0x020d441a
-data_020d4444 kind:bss addr:0x020d4444
+gAttributeShotCounts kind:bss addr:0x020d4444
 gWinsAgainstCharacter kind:bss addr:0x020d444e
 gBakuganEntries kind:bss addr:0x020d4478
 gBakuganPowerTens kind:bss addr:0x020d4850

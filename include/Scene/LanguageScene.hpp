@@ -23,7 +23,7 @@ class LanguageScene : public SceneBase {
 public:
     /* 00 (base) */
     /* 0c */ MessageScreen *mMessageScreen;
-    /* 10 */ MessageScreen *mObj10;
+    /* 10 */ MessageScreen *mSecondMessageScreen;
     /* 14 */ u8 mState;
     /* 15 */
 

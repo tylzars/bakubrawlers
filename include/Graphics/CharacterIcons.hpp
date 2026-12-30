@@ -32,7 +32,7 @@ public:
     CharacterIcons(u32 vramOffset, u32 paletteRow, s32 screenIndex);
     ~CharacterIcons();
     // Nothing for slot >= 4 or the slot's current character; < 0 hides the slot. 0x15 builds the graphics from the look
-    // at unk3 (gCharacterLook when 0) with LoadEditedIcon, any other id loads icon_ch_NN (NN = id + 1); then the cell
+    // at look (gCharacterLook when 0) with LoadEditedIcon, any other id loads icon_ch_NN (NN = id + 1); then the cell
     // is created and the slot shown.
     void SetCharacter(u32 slot, s32 character, u32 look, u32 grayscale);
     void SetDrawArgs(u8 slot, s16 x, s16 y, u32 priority);

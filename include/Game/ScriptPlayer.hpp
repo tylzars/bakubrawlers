@@ -17,8 +17,8 @@ class BakuganModel;
 class TextureFile;
 
 // Results (StopWithResult, GetResult), named for the scene MapScene::SetNextSceneFromEvent requests for each. 0 = no
-// result yet. 8 (command 230, or ProcessStoryStep when gSaveData mUnk_42 reaches 10) stays a literal: MapScene handles
-// it only in its default case, TournamentScene::HandleEventResult sets mCreditsPending for it.
+// result yet. 8 (command 230, or ProcessStoryStep when gSaveData mStoryStage reaches 10) stays a literal: MapScene
+// handles it only in its default case, TournamentScene::HandleEventResult sets mCreditsPending for it.
 #define SCRIPT_RESULT_MYROOM 1 // command 225
 #define SCRIPT_RESULT_STORE 2 // command 226
 #define SCRIPT_RESULT_PARK 3 // command 227
@@ -28,15 +28,15 @@ class TextureFile;
 #define SCRIPT_RESULT_TUTORIAL 7 // command 229
 
 // Kinds: the ctor's first argument (mKind), each named after the one scene class that passes it; ProcessStoryStep
-// runs the story table entry only while it equals gStoryStages[gSaveData mUnk_42]->mScriptKind, which
+// runs the story table entry only while it equals gStoryStages[gSaveData mStoryStage]->mScriptKind, which
 // GetStoryScriptKind returns (MapScene::SetupMap marks the PARK tab for SCRIPT_KIND_PARK, and for
-// SCRIPT_KIND_TOURNAMENT the TOURNAMENT tab when gSaveData[0].mUnk_24 bit 0 is set, otherwise the STORE tab with
-// mUnk_7c = 1). SetupBattle sets gGameData.mNextScene to SCENE_PARK for PARK, SCENE_ARENA_WINDOW for TOURNAMENT and
-// SCENE_MAP for the others. After SetupBattle, MAP always stops with SCRIPT_RESULT_BATTLE (the other kinds only with
-// mBattlePending set); MAP also gets StartMenuScript's commands from mModelCommandIndex on; MYROOM_TIPS sets
-// mSkipDisabled; for TUTORIAL StartStoryScript returns 0 without reading the table. 7 stays a literal: MapScene,
+// SCRIPT_KIND_TOURNAMENT the TOURNAMENT tab when gSaveData[0].mStoreVisited bit 0 is set, otherwise the STORE tab with
+// mStoreVisitNeeded = 1). SetupBattle sets gGameData.mNextScene to SCENE_PARK for PARK, SCENE_ARENA_WINDOW for
+// TOURNAMENT and SCENE_MAP for the others. After SetupBattle, MAP always stops with SCRIPT_RESULT_BATTLE (the other
+// kinds only with mBattlePending set); MAP also gets StartMenuScript's commands from mModelCommandIndex on; MYROOM_TIPS
+// sets mSkipDisabled; for TUTORIAL StartStoryScript returns 0 without reading the table. 7 stays a literal: MapScene,
 // ParkScene and TournamentScene all pass it, ProcessStoryStep writes it at the end of a table and GetStoryScriptKind
-// returns it for mUnk_42 >= 11.
+// returns it for mStoryStage >= 11.
 #define SCRIPT_KIND_MAP 0
 #define SCRIPT_KIND_MYROOM 1
 #define SCRIPT_KIND_PARK 2
@@ -303,16 +303,16 @@ public:
     /* 14f3 */ u8 mBg0Wave;
     /* 14f4 */
 
-    ScriptPlayer(u32 unk1, u32 unk2, u32 unk3);
+    ScriptPlayer(u32 kind, u32 stopChannel0, u32 showCutsceneCell);
     virtual ~ScriptPlayer();
     virtual void Update();
-    // Script number for the save position (gSaveData mUnk_42 / mUnk_43) or -1; may call SetupBattle and
+    // Script number for the save position (gSaveData mStoryStage / mStoryStep) or -1; may call SetupBattle and
     // StopWithResult even with doAdvance == 0; doAdvance != 0 also advances the position.
-    s32 ProcessStoryStep(u32 unk1);
-    void StopWithResult(u32 unk1); // stores the result and waits in state 4 with SCRIPT_WAIT_KIND_STOP
+    s32 ProcessStoryStep(u32 doAdvance);
+    void StopWithResult(u32 result); // stores the result and waits in state 4 with SCRIPT_WAIT_KIND_STOP
     void UpdateBrightness(); // the code after 'mUnk_14d4 == 0' never runs: mUnk_14d4 is only ever 0
     void UpdateBrightnessFade(); // interpolates mBrightness; applies it only while mFadeKind == SCRIPT_FADE_KIND_BLEND
-    void SetCharacterVisible(u32 index, u8 unk2); // also clears the slot's mAnimChangePending
+    void SetCharacterVisible(u32 index, u8 visible); // also clears the slot's mAnimChangePending
     void ApplyPendingSwaps();
     void CreateNextCharacter(u32 index);
     void SwapCharacter(u32 index);
@@ -343,7 +343,7 @@ public:
     BOOL LoadModel(u32 index);
     BOOL LoadNextModelFiles(u32 index); // staged
     BOOL LoadSphere(u32 index, u32 flag); // flag 1 loads nothing and is TRUE at once (IsReady)
-    void ResetSphereParams(u32 index); // with mUnk_36 set also restarts the sphere's animation
+    void ResetSphereParams(u32 index); // with mAnimated set also restarts the sphere's animation
     void ApplySphereRotation(u32 index);
     void ApplyFov(); // only mFov[0]
     void UpdateCameraAndLight(); // nothing when the eye equals the target
@@ -379,16 +379,16 @@ public:
     void SetupSpriteSlots();
     // Every slot kind's models; with releaseAll == 0 the map and shadow models stay. The mNextFiles buffers are not
     // freed.
-    void ReleaseModels(u32 unk1);
+    void ReleaseModels(u32 releaseAll);
     void ResetCamera();
     void ResetLight();
     u32 GetStoryScriptKind();
     BOOL
     HasStoryScript(); // ProcessStoryStep(0) != -1; that call's side effects (SetupBattle, StopWithResult) still happen
-    void SetupBattle(u32 unk1, u32 unk2);
+    void SetupBattle(u32 stage, u32 step);
     u32 GetTournamentNumber(u32 id);
     u8 GetRematchStepCount(u32 id);
-    u8 GetStoryOpponent(u32 unk1, u32 unk2, u32 unk3, u32 unk4);
+    u8 GetStoryOpponent(u32 stage, u32 step, u32 opponentNumber, u32 wantsLevel);
     BOOL IsRunning(); // mState != 9: also TRUE in state 0, 5-8 and 10
     u32 GetResult(); // 0 while mSaveRequested or mUnlockPopupHandle is set
     BOOL IsGraphicsLoaded();
@@ -399,11 +399,12 @@ public:
     void ClearUnlockPopupHandle();
     BOOL StartScript(const char *path);
     void RequestFinish();
-    BOOL StartMenuScript(const char *name, u32 unk2, u32 unk3, u32 unk4, s32 unk5);
-    void SetMapExtraAnim(u8 unk1);
-    void ChangeMessage(s32 unk1, u32 unk2, s32 unk3);
-    u32 StartCharacterMessage(const char *name, u32 unk2, u32 unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7);
-    u8 StartDialogueScript(const char *name, const u16 *unk2, const u8 *unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7,
-                           u32 unk8, u32 unk9);
-    BOOL MoveCameraTo(s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk5, s32 unk6);
+    BOOL StartMenuScript(const char *name, u32 messageIndex, u32 messageKind, u32 mapId, s32 characterId);
+    void SetMapExtraAnim(u8 animIndex);
+    void ChangeMessage(s32 messageIndex, u32 messageKind, s32 mapTab);
+    u32 StartCharacterMessage(const char *name, u32 characterId, u32 animIndex, u32 messageIndex, u32 messageKind,
+                              u32 mapId, u32 disableSkip);
+    u8 StartDialogueScript(const char *name, const u16 *characterIds, const u8 *animIndices, u32 characterCount,
+                           u32 messageIndex, u32 messageKind, u32 mapId, u32 disableSkip, u32 useDialogueCamera);
+    BOOL MoveCameraTo(s32 posX, s32 posY, s32 posZ, s32 targetX, s32 targetY, s32 targetZ);
 };

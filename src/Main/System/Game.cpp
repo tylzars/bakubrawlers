@@ -56,11 +56,11 @@ public:
 #include "System/GameSystem.hpp"
 extern "C" {
 void OS_Init(void);
-void OS_ResetSystem(u32 unk1);
+void OS_ResetSystem(u32 parameter);
 void OS_InitThread(void);
 void GX_Init(void);
 void func_02001b34(void);
-void FS_Init(u32 unk1);
+void FS_Init(u32 dma);
 void CARD_Init(void);
 void OS_InitTick(void);
 void OS_InitAlarm(void);

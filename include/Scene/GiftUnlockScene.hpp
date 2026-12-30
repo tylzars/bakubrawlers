@@ -19,7 +19,7 @@ public:
     /* 21 */ PAD(0x21, 0x24);
     /* 24 */
 
-    GiftUnlockScene(s32 unk1);
+    GiftUnlockScene(s32 emblemIndex);
     /* 00 */ virtual ~GiftUnlockScene() override;
     /* 08 */ virtual void Update() override;
 

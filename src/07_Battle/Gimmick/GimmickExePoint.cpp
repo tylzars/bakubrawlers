@@ -74,7 +74,7 @@ void GimmickExePoint::Update() {
                 VecFx32 d;
                 VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
                 CameraManager::Get();
-                MtxFx43 mtx = data_020c1cf4;
+                MtxFx43 mtx = gCameraManagerMtxC;
                 MTX_SetTranslation43(&mtx, &mPosition);
                 Camera *h = gGameData.mBattlePlayers->mBattleTarget->mCamera;
                 d.x = h->mPosition.x;

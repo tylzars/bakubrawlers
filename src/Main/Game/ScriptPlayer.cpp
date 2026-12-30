@@ -1055,7 +1055,7 @@ u32 ScriptPlayer::GetStoryScriptKind() {
     return gStoryStages[type]->mScriptKind;
 }
 
-s32 ScriptPlayer::ProcessStoryStep(u32 unk1) {
+s32 ScriptPlayer::ProcessStoryStep(u32 doAdvance) {
     s32 pending;
     s16 result = -1;
     u8 type = gSaveData[0].mStoryStage;
@@ -1066,7 +1066,7 @@ s32 ScriptPlayer::ProcessStoryStep(u32 unk1) {
         u8 saved = gGameData.mScriptOutcome;
         s32 done = 0, advance = 0;
         pending = 0;
-        if (unk1 != 0) {
+        if (doAdvance != 0) {
             gGameData.mScriptOutcome = 1;
         }
         u8 position = gSaveData[0].mStoryStep;
@@ -1078,13 +1078,13 @@ s32 ScriptPlayer::ProcessStoryStep(u32 unk1) {
             StoryStep *entry = &gStoryStages[type]->mEntries[index];
             switch (entry->mStepKind) {
                 case 0:
-                    if (unk1 != 0) {
+                    if (doAdvance != 0) {
                         done = 1;
                     }
                     break;
                 case 1:
                     seen = TRUE;
-                    if (unk1 != 0) {
+                    if (doAdvance != 0) {
                         advance = seen;
                         if (type == 8 && gStoryStages[type]->mEntries[index + 1].mStepKind == 0) {
                             pending = 1;
@@ -1103,7 +1103,7 @@ s32 ScriptPlayer::ProcessStoryStep(u32 unk1) {
                 default:
                     if (saved == 2) {
                         seen = TRUE;
-                        if (unk1 != 0) {
+                        if (doAdvance != 0) {
                             advance = seen;
                             if (entry->mSkipSave == 0) {
                                 pending = 1;
@@ -1112,7 +1112,7 @@ s32 ScriptPlayer::ProcessStoryStep(u32 unk1) {
                         s32 next = index + 1;
                         if (next < 10) {
                             SetupBattle(type, (u8) next);
-                            if (unk1 != 0) {
+                            if (doAdvance != 0) {
                                 if (gStoryStages[type]->mEntries[index].mBattleFollows != 0 &&
                                     gStoryStages[type]->mEntries[next].mStepKind != 1) {
                                     mBattlePending = 1;
@@ -1137,7 +1137,7 @@ s32 ScriptPlayer::ProcessStoryStep(u32 unk1) {
                 }
             }
         }
-        if (unk1 != 0) {
+        if (doAdvance != 0) {
             if ((advance | done) && pending != 0) {
                 mSaveRequested = 1;
             }
@@ -1337,28 +1337,28 @@ u32 ScriptPlayer::GetTournamentNumber(u32 id) {
     return 0;
 }
 
-u8 ScriptPlayer::GetStoryOpponent(u32 unk1, u32 unk2, u32 unk3, u32 unk4) {
-    if (unk3 != 0) {
-        u8 slot = unk3 - 1;
+u8 ScriptPlayer::GetStoryOpponent(u32 stage, u32 step, u32 opponentNumber, u32 wantsLevel) {
+    if (opponentNumber != 0) {
+        u8 slot = opponentNumber - 1;
         if (gSaveData[0].mCreditsDone) {
-            u32 kind = GetTournamentNumber(unk1);
+            u32 kind = GetTournamentNumber(stage);
             if (kind == 0) {
                 kind = 1;
             }
             u8 group = gSaveData[0].mRematchOpponentSet;
             u8 row = group % 5;
-            u8 flag = *(u8 *) &unk4;
+            u8 flag = *(u8 *) &wantsLevel;
             if (flag == 0) {
-                return sStoryPairs[kind - 1][row][unk2][slot].mCharacterId;
+                return sStoryPairs[kind - 1][row][step][slot].mCharacterId;
             }
-            return sStoryPairs[kind - 1][row][unk2][slot].mLevel;
+            return sStoryPairs[kind - 1][row][step][slot].mLevel;
         }
-        if (*(u8 *) &unk4 == 0) {
-            return gStoryStages[unk1]->mEntries[unk2].mPairs[slot].mCharacterId;
+        if (*(u8 *) &wantsLevel == 0) {
+            return gStoryStages[stage]->mEntries[step].mPairs[slot].mCharacterId;
         }
-        return gStoryStages[unk1]->mEntries[unk2].mPairs[slot].mLevel;
+        return gStoryStages[stage]->mEntries[step].mPairs[slot].mLevel;
     }
-    if (*(u8 *) &unk4 == 0) {
+    if (*(u8 *) &wantsLevel == 0) {
         return 0x15;
     }
     return 0;
@@ -2914,7 +2914,7 @@ void ScriptPlayer::RunCommands() {
     }
 }
 
-void SetStorytalkBlink(StorytalkWindow *self, u8 unk1);
+void SetStorytalkBlink(StorytalkWindow *self, u8 blink);
 
 void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
     mCurrentCommand = command;
@@ -4165,7 +4165,7 @@ BOOL ScriptPlayer::ReadMessages() {
     return TRUE;
 }
 
-BOOL ScriptPlayer::StartMenuScript(const char *name, u32 unk2, u32 unk3, u32 unk4, s32 unk5) {
+BOOL ScriptPlayer::StartMenuScript(const char *name, u32 messageIndex, u32 messageKind, u32 mapId, s32 characterId) {
     BOOL isTwo = mMessageMode == 2;
     BOOL isNine = mState == 9;
     BOOL done = mCommandIndex == mCommandCount;
@@ -4187,16 +4187,16 @@ BOOL ScriptPlayer::StartMenuScript(const char *name, u32 unk2, u32 unk3, u32 unk
         mCommands[n].mCommand = 0x19;
         mCommands[n].mValue = 0;
         n++;
-        s16 extra = *(s16 *) &unk4;
+        s16 extra = *(s16 *) &mapId;
         if (extra >= 0) {
             mCommands[n].mCommand = 0x3b;
             mCommands[n].mValue = extra;
             n++;
         }
         mCommands[n].mCommand = 0x49;
-        mCommands[n].mValue = unk5;
+        mCommands[n].mValue = characterId;
         n++;
-        if (unk5 >= 0) {
+        if (characterId >= 0) {
             mCommands[n].mCommand = 0x4a;
             mCommands[n].mValue = 0;
             n++;
@@ -4250,7 +4250,7 @@ BOOL ScriptPlayer::StartMenuScript(const char *name, u32 unk2, u32 unk3, u32 unk
         mCommands[n].mValue = sMenuLayouts[mode].mCameraTargetZ;
         n++;
         mCommands[n].mCommand = 8;
-        mCommands[n].mValue = unk5;
+        mCommands[n].mValue = characterId;
         n++;
         mCommands[n].mCommand = 0xe;
         mCommands[n].mValue = 10;
@@ -4263,10 +4263,10 @@ BOOL ScriptPlayer::StartMenuScript(const char *name, u32 unk2, u32 unk3, u32 unk
         n++;
         mChannel1CommandIndex = n;
         mCommands[n].mCommand = 0xd7;
-        mCommands[n].mValue = LookupChannel1CommandValue((s8) unk5, unk3);
+        mCommands[n].mValue = LookupChannel1CommandValue((s8) characterId, messageKind);
         n++;
         mCommands[n].mCommand = 1;
-        mCommands[n].mValue = unk2;
+        mCommands[n].mValue = messageIndex;
         n++;
         mModelCommandIndex = n;
         if (mKind == SCRIPT_KIND_MAP) {
@@ -4316,7 +4316,7 @@ BOOL ScriptPlayer::StartMenuScript(const char *name, u32 unk2, u32 unk3, u32 unk
 extern "C" void MI_CpuCopy8(const void *src, void *dest, u32 size);
 void SetNoStorytalkMessage(StorytalkWindow *object);
 
-void ScriptPlayer::ChangeMessage(s32 unk1, u32 unk2, s32 unk3) {
+void ScriptPlayer::ChangeMessage(s32 messageIndex, u32 messageKind, s32 mapTab) {
     BOOL isTwo = mMessageMode == 2;
     BOOL isThree = mMessageMode == 3;
     if (!(isTwo | isThree)) {
@@ -4326,27 +4326,27 @@ void ScriptPlayer::ChangeMessage(s32 unk1, u32 unk2, s32 unk3) {
         return;
     }
     if (!(((mMessageState == 6) | ((mMessageState == 5) | (mMessageState == 7))) &
-          (unk1 != mStorytalkWindow->mMessageIndex))) {
+          (messageIndex != mStorytalkWindow->mMessageIndex))) {
         return;
     }
     if (mKind == SCRIPT_KIND_MYROOM_TIPS) {
         mMessageState = 0;
         SetNoStorytalkMessage(mStorytalkWindow);
-        mMessageIndices[0] = unk1;
+        mMessageIndices[0] = messageIndex;
         mCommandIndex = mChannel1CommandIndex;
-        mCommands[mChannel1CommandIndex].mValue = LookupChannel1CommandValue(mCharacters[0].mCharacterId, unk2);
+        mCommands[mChannel1CommandIndex].mValue = LookupChannel1CommandValue(mCharacters[0].mCharacterId, messageKind);
         mState = 3;
         return;
     }
-    mStorytalkWindow->SetMessage((s16) unk1, mMessageCharacterIds[0], 0, 0);
+    mStorytalkWindow->SetMessage((s16) messageIndex, mMessageCharacterIds[0], 0, 0);
     mMessageState = 2;
     if (mKind != SCRIPT_KIND_MAP) {
         return;
     }
-    if (unk3 < 0) {
+    if (mapTab < 0) {
         return;
     }
-    u8 value = unk3 + 0x20;
+    u8 value = mapTab + 0x20;
     if (value == mCommands[mModelCommandIndex].mValue) {
         return;
     }
@@ -4405,7 +4405,7 @@ extern "C" BOOL StartMessageScript(ScriptPlayer *event, const char *name, u32 id
     return FALSE;
 }
 
-extern "C" void StartTipsScript(ScriptPlayer *event, u32 category, s32 value, u32 unk4) {
+extern "C" void StartTipsScript(ScriptPlayer *event, u32 category, s32 value, u32 messageKind) {
     BOOL idle = event->mCommandIndex >= event->mCommandCount;
     BOOL waiting = event->mMessageMode == 3;
     BOOL changed = value != event->mStorytalkWindow->mMessageIndex;
@@ -4423,7 +4423,7 @@ extern "C" void StartTipsScript(ScriptPlayer *event, u32 category, s32 value, u3
     s16 extra = sTipsCharacters[category].mCharacterY;
     event->mCommands[10].mValue = kind;
     event->mCommands[13].mValue = extra;
-    event->mCommands[29].mValue = event->LookupChannel1CommandValue((s8) kind, unk4);
+    event->mCommands[29].mValue = event->LookupChannel1CommandValue((s8) kind, messageKind);
     event->mCommands[30].mValue = kind;
     event->mCommands[31].mValue = value;
     event->mChannel1CommandIndex = 0x1d;
@@ -4438,16 +4438,19 @@ extern "C" void StartTipsScript(ScriptPlayer *event, u32 category, s32 value, u3
 
 // A battle camera setting: values of the script commands 28, 29, 30 (position) and 34, 35, 36 (rotation).
 
-u32 ScriptPlayer::StartCharacterMessage(const char *name, u32 unk2, u32 unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7) {
-    u16 shorts[2] = {unk2, 0};
-    u8 bytes[2] = {unk3, 0};
-    return StartDialogueScript(name, shorts, bytes, 1, *(u16 *) &unk4, unk5, *(u8 *) &unk6, unk7, 0);
+u32 ScriptPlayer::StartCharacterMessage(const char *name, u32 characterId, u32 animIndex, u32 messageIndex,
+                                        u32 messageKind, u32 mapId, u32 disableSkip) {
+    u16 shorts[2] = {characterId, 0};
+    u8 bytes[2] = {animIndex, 0};
+    return StartDialogueScript(name, shorts, bytes, 1, *(u16 *) &messageIndex, messageKind, *(u8 *) &mapId, disableSkip,
+                               0);
 }
 
 extern "C" void MIi_CpuCopy32(const void *src, void *dest, u32 size);
 
-u8 ScriptPlayer::StartDialogueScript(const char *name, const u16 *unk2, const u8 *unk3, u32 unk4, u32 unk5, u32 unk6,
-                                     u32 unk7, u32 unk8, u32 unk9) {
+u8 ScriptPlayer::StartDialogueScript(const char *name, const u16 *characterIds, const u8 *animIndices,
+                                     u32 characterCount, u32 messageIndex, u32 messageKind, u32 mapId, u32 disableSkip,
+                                     u32 useDialogueCamera) {
     if (mState != 9 || mCommandIndex != mCommandCount) {
         return FALSE;
     }
@@ -4462,32 +4465,32 @@ u8 ScriptPlayer::StartDialogueScript(const char *name, const u16 *unk2, const u8
     mCommands[n].mValue = 0;
     n++;
     mCommands[n].mCommand = 59;
-    mCommands[n].mValue = *(u8 *) &unk7;
+    mCommands[n].mValue = *(u8 *) &mapId;
     n++;
     mCommands[n].mCommand = 60;
     n++;
     mCommands[n].mCommand = 73;
-    mCommands[n].mValue = unk2[0] % 22;
+    mCommands[n].mValue = characterIds[0] % 22;
     n++;
     mCommands[n].mCommand = 74;
-    mCommands[n].mValue = unk3[0];
+    mCommands[n].mValue = animIndices[0];
     n++;
     mCommands[n].mCommand = 78;
     n++;
-    switch (unk6) {
+    switch (messageKind) {
         case 2:
-            if (*(u8 *) &unk7 != 2) {
-                if (unk2[0] == 0x10) {
+            if (*(u8 *) &mapId != 2) {
+                if (characterIds[0] == 0x10) {
                     mCommands[n].mCommand = 80;
                     mCommands[n].mValue = 0;
                     n++;
                 }
             }
             mCommands[n].mCommand = 81;
-            mCommands[n].mValue = sCharacterOffsets[unk2[0]].mY;
+            mCommands[n].mValue = sCharacterOffsets[characterIds[0]].mY;
             n++;
             mCommands[n].mCommand = 82;
-            mCommands[n].mValue = sCharacterOffsets[unk2[0]].mZ;
+            mCommands[n].mValue = sCharacterOffsets[characterIds[0]].mZ;
             n++;
             mCommands[n].mCommand = 28;
             mCommands[n].mValue = sMessageKind2Camera.mX;
@@ -4559,13 +4562,13 @@ u8 ScriptPlayer::StartDialogueScript(const char *name, const u16 *unk2, const u8
             n++;
             break;
         default:
-            if (*(u8 *) &unk4 == 1) {
-                if (*(u8 *) &unk7 == 2) {
-                    if (unk2[0] == 6) {
+            if (*(u8 *) &characterCount == 1) {
+                if (*(u8 *) &mapId == 2) {
+                    if (characterIds[0] == 6) {
                         mCommands[n].mCommand = 81;
                         mCommands[n].mValue = -20;
                         n++;
-                    } else if (unk2[0] == 0xe) {
+                    } else if (characterIds[0] == 0xe) {
                         mCommands[n].mCommand = 80;
                         mCommands[n].mValue = 15;
                         n++;
@@ -4574,7 +4577,7 @@ u8 ScriptPlayer::StartDialogueScript(const char *name, const u16 *unk2, const u8
                         n++;
                     }
                 }
-            } else if (*(u8 *) &unk4 == 2) {
+            } else if (*(u8 *) &characterCount == 2) {
                 const ScriptPlacement *own = &sCharacterPlacements[17];
                 mCommands[n].mCommand = 80;
                 mCommands[n].mValue = own->mX;
@@ -4585,12 +4588,12 @@ u8 ScriptPlayer::StartDialogueScript(const char *name, const u16 *unk2, const u8
                 mCommands[n].mCommand = 87;
                 mCommands[n].mValue = own->mRotY;
                 n++;
-                const ScriptPlacement *e = &sCharacterPlacements[unk2[1]];
+                const ScriptPlacement *e = &sCharacterPlacements[characterIds[1]];
                 mCommands[n].mCommand = 96;
-                mCommands[n].mValue = unk2[1] % 22;
+                mCommands[n].mValue = characterIds[1] % 22;
                 n++;
                 mCommands[n].mCommand = 97;
-                mCommands[n].mValue = unk3[1];
+                mCommands[n].mValue = animIndices[1];
                 n++;
                 mCommands[n].mCommand = 101;
                 n++;
@@ -4613,7 +4616,7 @@ u8 ScriptPlayer::StartDialogueScript(const char *name, const u16 *unk2, const u8
                 mCommands[n].mValue = 148;
                 n++;
             }
-            if (unk9 != 0) {
+            if (useDialogueCamera != 0) {
                 mCommands[n].mCommand = 28;
                 mCommands[n].mValue = sDialogueCamera.mX;
                 n++;
@@ -4644,23 +4647,23 @@ u8 ScriptPlayer::StartDialogueScript(const char *name, const u16 *unk2, const u8
     mCommands[n].mValue = 0;
     n++;
     s16 value;
-    if (*(u8 *) &unk4 == 1) {
-        value = unk2[0];
+    if (*(u8 *) &characterCount == 1) {
+        value = characterIds[0];
     } else {
-        value = unk2[1];
+        value = characterIds[1];
     }
     mCommands[n].mCommand = 8;
     mCommands[n].mValue = value;
     n++;
     mCommands[n].mCommand = 1;
-    mCommands[n].mValue = *(u16 *) &unk5;
+    mCommands[n].mValue = *(u16 *) &messageIndex;
     n++;
     mCommands[n].mCommand = 0xd7;
-    mCommands[n].mValue = LookupChannel1CommandValue((s8) value, unk6);
+    mCommands[n].mValue = LookupChannel1CommandValue((s8) value, messageKind);
     n++;
     mCommands[n].mCommand = 2;
     n++;
-    if (unk8 != 0) {
+    if (disableSkip != 0) {
         mCommands[n].mCommand = 234;
         n++;
         mSkipDisabled = 1;
@@ -4683,17 +4686,17 @@ u8 ScriptPlayer::StartDialogueScript(const char *name, const u16 *unk2, const u8
     return TRUE;
 }
 
-BOOL ScriptPlayer::MoveCameraTo(s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk5, s32 unk6) {
+BOOL ScriptPlayer::MoveCameraTo(s32 posX, s32 posY, s32 posZ, s32 targetX, s32 targetY, s32 targetZ) {
     if (mCommandIndex != mCommandCount) {
         return FALSE;
     }
     MI_CpuCopy8(sCameraMoveScript, mCommands, 0x24);
-    mCommands[0].mValue = unk1;
-    mCommands[1].mValue = unk2;
-    mCommands[2].mValue = unk3;
-    mCommands[3].mValue = *(s16 *) &unk4;
-    mCommands[4].mValue = *(s16 *) &unk5;
-    mCommands[5].mValue = *(s16 *) &unk6;
+    mCommands[0].mValue = posX;
+    mCommands[1].mValue = posY;
+    mCommands[2].mValue = posZ;
+    mCommands[3].mValue = *(s16 *) &targetX;
+    mCommands[4].mValue = *(s16 *) &targetY;
+    mCommands[5].mValue = *(s16 *) &targetZ;
     mCommandIndex = 0;
     u16 count = mCommandCount = 9;
     mMessageState = 0;

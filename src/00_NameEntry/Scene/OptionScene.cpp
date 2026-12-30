@@ -102,7 +102,7 @@ OptionScene::OptionScene() : SceneBase(2, 0) {
     mWindow = NULL;
     mSelectedId = 0;
     mFile = NULL;
-    mBuf0c = NULL;
+    mTextBuffer = NULL;
     MI_CpuClear32(mCellAnims, sizeof(mCellAnims));
     mState = 0;
     mSaved = *(u16 *) ((u8 *) gSaveData + 0x28);
@@ -120,9 +120,9 @@ void OptionScene::Release() {
         OS_Free(mFile);
         mFile = NULL;
     }
-    if (mBuf0c != NULL) {
-        OS_Free(mBuf0c);
-        mBuf0c = NULL;
+    if (mTextBuffer != NULL) {
+        OS_Free(mTextBuffer);
+        mTextBuffer = NULL;
     }
     CellAnimation *cell;
     u8 i;
@@ -429,7 +429,7 @@ void OptionScene::Init() {
     TextManager::Get().UploadBgPalette(1, 0, 0, 0);
     mFile = (MessageFile *) LoadFile("/font/mes_option.mes", 0, 0, 0, 0, 0);
     mBufSize = TextManager::Get().BufferSize(0x18, 0x20);
-    mBuf0c = OS_Alloc(mBufSize);
+    mTextBuffer = OS_Alloc(mBufSize);
     u16 mapSize = TextManager::Get().BufferSize(0x18, 2);
     u16 *map = (u16 *) OS_Alloc(mapSize);
     MI_CpuClearFast(map, mapSize);
@@ -628,16 +628,16 @@ void OptionScene::BuildMenu3() {
     G2S_SetBlendBrightness(1, -8);
     mWindow->Update(1);
     mSlideTimer = 8;
-    MI_CpuClearFast(mBuf0c, mBufSize);
+    MI_CpuClearFast(mTextBuffer, mBufSize);
     TextManager &text = TextManager::Get();
     s16 outWidth;
     s16 outHeight;
     outHeight = 0x38;
     outWidth = 0;
     MessageFile *file = mFile;
-    text.Print(file->GetText(3), file->GetLength(3), mBuf0c, 0x18, 0x18, &outWidth, &outHeight, NULL, 0, 2, 0, 0x10, 0,
-               0, 1, 1, 1);
-    QueueUpload(1, UPLOAD_KIND_BG2_CHAR, 0, mBuf0c, mBufSize, 0);
+    text.Print(file->GetText(3), file->GetLength(3), mTextBuffer, 0x18, 0x18, &outWidth, &outHeight, NULL, 0, 2, 0,
+               0x10, 0, 0, 1, 1, 1);
+    QueueUpload(1, UPLOAD_KIND_BG2_CHAR, 0, mTextBuffer, mBufSize, 0);
 }
 
 void OptionScene::SlideStep() {
@@ -694,7 +694,7 @@ void OptionScene::DrawMenu4() {
 }
 
 void OptionScene::PrintMessage(u32 index) {
-    MI_CpuClearFast(mBuf0c, mBufSize);
+    MI_CpuClearFast(mTextBuffer, mBufSize);
     TextManager &text = TextManager::Get();
     u16 pixelWidth;
     s16 outWidth;
@@ -702,8 +702,8 @@ void OptionScene::PrintMessage(u32 index) {
     outHeight = 0x38;
     outWidth = 0;
     MessageFile *file = mFile;
-    text.Print(file->GetText(index), file->GetLength(index), mBuf0c, 0x18, 0x18, &outWidth, &outHeight, &pixelWidth, 0,
-               2, 0, 0x10, 0, 0, 0, 1, 1);
-    QueueUpload(0, UPLOAD_KIND_BG1_CHAR, 0, mBuf0c, mBufSize, 0);
+    text.Print(file->GetText(index), file->GetLength(index), mTextBuffer, 0x18, 0x18, &outWidth, &outHeight,
+               &pixelWidth, 0, 2, 0, 0x10, 0, 0, 0, 1, 1);
+    QueueUpload(0, UPLOAD_KIND_BG1_CHAR, 0, mTextBuffer, mBufSize, 0);
     G2_SetBG1Offset((pixelWidth - 0x100) / 2, 0);
 }

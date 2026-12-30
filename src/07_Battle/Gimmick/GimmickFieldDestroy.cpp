@@ -8,7 +8,7 @@
 
 void RemoveCollisionSet(GimmickCollision *data, GimmickSetData *set);
 void LoadCollisionFile(void *buf, u8 id);
-GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 unk);
+GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 tag);
 
 static const u8 sDestroyTurnLimits[4] = {3, 4, 5, 0};
 static const u16 sScriptModeKindWeights[3] = {30, 50, 50};
@@ -18,7 +18,7 @@ static const u16 sKindWeights[3] = {30, 50, 0};
 static ModelResource *sResources[3];
 static const u16 sKindStepIntervals[3] = {10, 10, 6};
 
-extern MtxFx43 data_020c1cf4;
+extern MtxFx43 gCameraManagerMtxC;
 extern MtxFx43 gIdentityMtx43;
 
 GimmickFieldDestroy::GimmickFieldDestroy(u8 gimmickId) : Gimmick(gimmickId, 0) {
@@ -225,7 +225,7 @@ void GimmickFieldDestroy::UpdateKindSequence() {
                     SoundManager::Get().StartSeqArc(0x35);
                     AddRecordGpBonus(p, p->mRecord, 0x1e);
                     CameraManager::Get();
-                    MtxFx43 mtx = data_020c1cf4;
+                    MtxFx43 mtx = gCameraManagerMtxC;
                     VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
                     VecFx32 v = {0, 0xf000, -0xa000};
                     u8 handle = StartEffect(gGameData.mEffects, 1, 3, 0, 0);
@@ -251,7 +251,7 @@ void GimmickFieldDestroy::UpdateKindSequence() {
                         VecFx32 d;
                         VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
                         CameraManager::Get();
-                        MtxFx43 mtx = data_020c1cf4;
+                        MtxFx43 mtx = gCameraManagerMtxC;
                         MTX_SetTranslation43(&mtx, &mPosition);
                         Camera *h = gGameData.mBattlePlayers->mBattleTarget->mCamera;
                         d.x = h->mPosition.x;
@@ -298,7 +298,7 @@ void GimmickFieldDestroy::PickKindAndStartEffect() {
                 return;
             }
             CameraManager::Get();
-            MtxFx43 mtx2 = data_020c1cf4;
+            MtxFx43 mtx2 = gCameraManagerMtxC;
             BattlePlayerList *list = gGameData.mBattlePlayers;
             MtxFx43 mtx = gIdentityMtx43;
             VecFx32 camPos = list->mBattleTarget->mBakugan->mPosition;
@@ -322,7 +322,7 @@ void GimmickFieldDestroy::PickKindAndStartEffect() {
             VecFx32 d;
             VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
             CameraManager::Get();
-            MtxFx43 mtx = data_020c1cf4;
+            MtxFx43 mtx = gCameraManagerMtxC;
             MTX_SetTranslation43(&mtx, &mPosition);
             Camera *h = gGameData.mBattlePlayers->mBattleTarget->mCamera;
             d.x = h->mPosition.x;
@@ -351,7 +351,7 @@ int GimmickFieldDestroy::UpdateModelBAndE() {
         mState++;
     }
     CameraManager::Get();
-    MtxFx43 mtx = data_020c1cf4;
+    MtxFx43 mtx = gCameraManagerMtxC;
     MTX_SetTranslation43(&mtx, &mPosition);
     mModelB->Draw(&mtx, &mScale);
     VecFx32 dir;

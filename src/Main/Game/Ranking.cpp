@@ -50,8 +50,8 @@ Ranking::Ranking() {
 
 Ranking::~Ranking() {}
 
-// Searches mEntries then mUnk_6c by character id. When neither matches it returns &mUnk_6c[4], the player group at
-// 0x8c, never NULL.
+// Searches mEntries then mExtraEntries by character id. When neither matches it returns &mExtraEntries[4], the player
+// group at 0x8c, never NULL.
 RankingEntry *Ranking::FindEntry(u32 characterId) {
     u8 i = 0;
     do {
@@ -228,7 +228,7 @@ u32 Ranking::ComputeScore(u8 index) {
 }
 
 // (0x30bb0 - score) is unsigned, so a score above 0x30bb0 wraps; Build guards the mPlayerScore call but not the
-// mUnk_6c call.
+// mExtraEntries call.
 u16 Ranking::GetRankForScore(u32 score) {
     u32 t = (0x30bb0 - score) / 1000;
     u32 cube = t * t * t;

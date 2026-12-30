@@ -1297,9 +1297,9 @@ gCardModelFrameTaskIds39 kind:data(any) addr:0x0227c3c8
 gCardModelFrameTaskIds61 kind:data(any) addr:0x0227c3dc
 gCardModelLights kind:data(any) addr:0x0227c3f0 local
 gCardModelAnims kind:data(any) addr:0x0227c418 local
-data_ov007_0227c448 kind:data(any) addr:0x0227c448
-data_ov007_0227c590 kind:data(any) addr:0x0227c590
-data_ov007_0227c718 kind:data(any) addr:0x0227c718
+gCamShakeKeys800 kind:data(any) addr:0x0227c448
+gCamShakeKeysB33 kind:data(any) addr:0x0227c590
+gCamShakeKeys1800 kind:data(any) addr:0x0227c718
 gCardModelParts40 kind:data(any) addr:0x0227c8a0 local
 gCardModelParts07 kind:data(any) addr:0x0227ca80 local
 gCardModelParts08 kind:data(any) addr:0x0227cc60 local
@@ -1340,9 +1340,9 @@ gCardModelParts63 kind:data(any) addr:0x02281120 local
 gCardModelParts64 kind:data(any) addr:0x02281350 local
 gCardModelParts65 kind:data(any) addr:0x02281580 local
 gCardModelParts00 kind:data(any) addr:0x022817b0 local
-data_ov007_022819e0 kind:data(any) addr:0x022819e0
-data_ov007_02281ce8 kind:data(any) addr:0x02281ce8
-data_ov007_02281ff0 kind:data(any) addr:0x02281ff0
+gCamShakeKeys2000 kind:data(any) addr:0x022819e0
+gCamShakeKeys12000 kind:data(any) addr:0x02281ce8
+gCamShakeKeys333 kind:data(any) addr:0x02281ff0
 gCardModelEntries00 kind:data(any) addr:0x02282318
 gCardModelEntries01 kind:data(any) addr:0x02282738
 gCardModelEntries02 kind:data(any) addr:0x02282b58

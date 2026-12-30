@@ -114,7 +114,7 @@ public:
     /* 1e4 */ CellAnimation *mNameplateCellAnim;
     /* 1e8 */
 
-    CharacterEditScene(u32 unk);
+    CharacterEditScene(u32 fromMyroom);
     virtual ~CharacterEditScene();
     virtual void Update();
 

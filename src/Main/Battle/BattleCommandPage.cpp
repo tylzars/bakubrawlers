@@ -12,7 +12,7 @@ inline WindowItemRecord *PageItems() {
 }
 
 // tables passed to SpriteScreen::AddOam
-static const u16 data_0209e558[3][6] = {
+static const u16 sPageOam[3][6] = {
     {0x2000, 0xc000, 0, 0, 0, 0},
     {0xa000, 0xc000, 0, 0, 0, 0},
     {0x4000, 0x8000, 0, 0, 0, 0},
@@ -724,8 +724,7 @@ void BattleCommandPage::DrawText() {
     do {
         s16 x = mNameX + (i << 5);
         if ((x < 0x120) & (x > -0x20)) {
-            SpriteManager::Get().mScreens[0].AddOam((void *) data_0209e558[2], 1, x, 8, 1, (u16) (0x80 + i * 2), 0xf,
-                                                    0);
+            SpriteManager::Get().mScreens[0].AddOam((void *) sPageOam[2], 1, x, 8, 1, (u16) (0x80 + i * 2), 0xf, 0);
         }
         i++;
     } while (i < (s32) ((u32) mNameWidth >> 5) + 1);
@@ -741,10 +740,10 @@ void BattleCommandPage::DrawLargeCard() {
     if (mCardHidden != 0) {
         return;
     }
-    SpriteManager::Get().mScreens[0].AddOam((void *) data_0209e558[1], 1, 0x54, 0x25, 3, 0xa0, 0, 0);
-    SpriteManager::Get().mScreens[0].AddOam((void *) data_0209e558[1], 1, 0x54, 0x65, 3, 0xb0, 0, 0);
-    SpriteManager::Get().mScreens[0].AddOam((void *) data_0209e558[0], 1, 0x14, 0x25, 3, 0xc0, 0, 0);
-    SpriteManager::Get().mScreens[0].AddOam((void *) data_0209e558[0], 1, 0x14, 0x65, 3, 0xe0, 0, 0);
+    SpriteManager::Get().mScreens[0].AddOam((void *) sPageOam[1], 1, 0x54, 0x25, 3, 0xa0, 0, 0);
+    SpriteManager::Get().mScreens[0].AddOam((void *) sPageOam[1], 1, 0x54, 0x65, 3, 0xb0, 0, 0);
+    SpriteManager::Get().mScreens[0].AddOam((void *) sPageOam[0], 1, 0x14, 0x25, 3, 0xc0, 0, 0);
+    SpriteManager::Get().mScreens[0].AddOam((void *) sPageOam[0], 1, 0x14, 0x65, 3, 0xe0, 0, 0);
 }
 
 u8 GetCardAttributeValue(u32 id, u32 index);

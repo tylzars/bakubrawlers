@@ -30,10 +30,11 @@ public:
     /* 33 */ u8 mState;
     /* 34 */
 
-    SaveWindow(u32 unk1, u32 unk2, u32 unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7, u32 unk8, u32 unk9);
+    SaveWindow(u32 screen, u32 windowBg, u32 windowCharOffset, u32 windowPaletteOffset, u32 textBg, u32 textCharOffset,
+               u32 textPaletteOffset, u32 cellCharOffset, u32 cellPaletteOffset);
     virtual ~SaveWindow();
     virtual void Update();
     void Load();
     void
-    PrintMessage(u32 unk1); // centres the line with a BG offset, always on the sub screen (G2S_) whatever mScreen is
+    PrintMessage(u32 index); // centres the line with a BG offset, always on the sub screen (G2S_) whatever mScreen is
 };

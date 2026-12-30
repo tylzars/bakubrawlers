@@ -76,9 +76,9 @@ static const WindowItemRecord sTitleThreeItems[3] = {
     {2, WINDOW_ITEM_CURSOR_SKIP, 120, 18, 78, 20, 0, {-1, -1, -1, -1}, 0, 0},
 };
 
-u8 GetSlotBakuganId(SaveData *data, u32 save, u32 slot);
-void SetSlotBakugan(SaveData *base, u32 a, u32 b, u32 c, u32 d, u32 e);
-void SetBakuganEntry(SaveData *base, const u16 *src, u32 b, u32 c);
+u8 GetSlotBakuganId(SaveData *save, u32 set, u32 slot);
+void SetSlotBakugan(SaveData *save, u32 set, u32 slot, u32 entrySet, u32 bakuganId, u32 attribute);
+void SetBakuganEntry(SaveData *save, const u16 *src, u32 bakuganId, u32 attribute);
 void ApplyVolumeOptions(SaveData *base);
 void ResetSaveData();
 void ClearGameData();
@@ -94,7 +94,7 @@ public:
 class CharacterEditScene {
 public:
     u8 mPad[0x1e8];
-    CharacterEditScene(u32 unk);
+    CharacterEditScene(u32 fromMyroom);
 };
 class OptionScene {
 public:
@@ -109,7 +109,7 @@ public:
 class GiftUnlockScene {
 public:
     u8 mPad[0x24];
-    GiftUnlockScene(s32 unk);
+    GiftUnlockScene(s32 emblemIndex);
 };
 
 // Loads the save data.

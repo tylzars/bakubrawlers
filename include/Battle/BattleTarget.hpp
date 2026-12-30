@@ -129,7 +129,7 @@ public:
     /* 184 */ s32 mCameraEaseFactor; // mode 0: fraction of the old offset kept; modes 3, 4 and the jump-obj camera:
                                      // fraction moved toward the goal
     // set by BattleShoot::UpdateCameraOffset each state-12 frame and turned in place by UpdateCameraPosition /
-    // UpdateJumpObjCameraPosition; mUnk_11c is a separate offset
+    // UpdateJumpObjCameraPosition; mCameraExtraOffset is a separate offset
     /* 188 */ VecFx32 mCameraOffset;
     // the camera position before mCameraOffset is added (modes 0 and 4, jump-obj step 2); modes 1-3 do not write it
     /* 194 */ VecFx32 mCameraBasePosition;
@@ -192,7 +192,7 @@ public:
     /* 1ed */ PAD(0x1ed, 0x1f0);
     /* 1f0 */
 
-    BattleTarget(Camera *camera, u8 unk2, u8 unk3);
+    BattleTarget(Camera *camera, u8 player, u8 record);
     virtual ~BattleTarget();
     /* 08 */ virtual void Update();
     void QuitShot();
@@ -200,7 +200,7 @@ public:
     void PlaceBakugan();
     void LoadUnitCollisions();
     void LoadMapCollision();
-    void SetMapPredictVisible(u32 unk);
+    void SetMapPredictVisible(u32 visible);
     // TRUE when |vel| > mHeadingMinSpeeds[index] and the x/z angle between vel and b - a is at most
     // mHeadingAngleLimits[index] (sTables)
     BOOL IsHeadingToward(VecFx32 *a, VecFx32 *b, VecFx32 *vel, u8 index);
@@ -210,7 +210,7 @@ public:
     void UpdateJumpObj();
     void UpdateJumpObjCameraPosition();
     void UpdateCameraTarget(VecFx32 *target); // mCameraMode 2 also scales mCameraShakeY by -0xf33 each call
-    // mCameraMode 0 past mState 1 also scales mUnk_11c and mRotZAdjust by 15/16 each call
+    // mCameraMode 0 past mState 1 also scales mCameraExtraOffset and mRotZAdjust by 15/16 each call
     void UpdateCameraPosition(VecFx32 *target);
     void UpdateCamera();
     void UpdateCameraAndDraw();

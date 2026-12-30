@@ -56,7 +56,7 @@ public:
     /* 36 */ u8 mUnk_36;
     /* 37 */ u8 mBlendBrightness; // sub-screen G2S_SetBlendBrightness level, 0 up to 0x10 (+1 every 4th frame)
     /* 38 */ PAD(0x38, 0x39);
-    // low byte of the state-13 request (1 where this class set mRequest = 1); AddMarker's slot; gSendMessage.mUnk_04
+    // low byte of the state-13 request (1 where this class set mRequest = 1); AddMarker's slot; gSendMessage.mValue
     /* 39 */ u8 mSlot;
     /* 3a */ u8 mUnk_3a;
     /* 3b */ PAD(0x3b, 0x3c);
@@ -65,7 +65,7 @@ public:
     /* 3d */ PAD(0x3d, 0x3e);
     /* 3e */ u8 mSkipMarkerPick;
     /* 3f */ u8
-        mOffsetX; // 0 or 4 by gSaveData mCommandItemXIndex; mUnk_2a is always 0, so the sub screen gets x -mOffsetX
+        mOffsetX; // 0 or 4 by gSaveData mCommandItemXIndex; mScrollX is always 0, so the sub screen gets x -mOffsetX
     /* 40 */
 
     BattleMarkerSetupScene(u8 flag);

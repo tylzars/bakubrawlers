@@ -164,10 +164,10 @@ void MessageWindow::SetVram(u32 vram) {
     mVram = vram;
 }
 
-void MessageWindow::SetPositionAndPriority(u32 unk1, u32 unk2, u32 unk3) {
-    mX = unk1;
-    mY = unk2;
-    mPriority = unk3;
+void MessageWindow::SetPositionAndPriority(u32 x, u32 y, u32 priority) {
+    mX = x;
+    mY = y;
+    mPriority = priority;
 }
 
 void MessageWindow::SetWidth(u32 width) {

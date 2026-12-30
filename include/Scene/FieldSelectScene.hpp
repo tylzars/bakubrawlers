@@ -37,7 +37,7 @@ struct FieldInput {
     /* 0a */ u8 mWindowOpen; // SetWindowOpen creates mWindows[1] only for mLocalSlot; other slots just record it
     /* 0b */ u8 mWindowSelection;
     /* 0c */ u8 mTakenWindowSelection;
-    /* 0d */ u8 mPressTimer; // 8 after an accepted mUnk_07 or mKeys & 1 / & 2; drops those while non-zero
+    /* 0d */ u8 mPressTimer; // 8 after an accepted mCancelPressed or mKeys & 1 / & 2; drops those while non-zero
     /* 0e */ u8 mConfirmPressed;
     /* 0f */ u8 mRulePageRequested;
     /* 10 */

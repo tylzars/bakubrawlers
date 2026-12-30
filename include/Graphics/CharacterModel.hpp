@@ -37,7 +37,7 @@ public:
     /* 48 */ ModelInstance *mParts[6];
     /* 60 */ void *mNodeStore;
     /* 64 */ u8 mVisible; // also reached as CharacterModelView::mVisible (MyroomStatusScene)
-    /* 65 */ u8 mSkinPalette; // 0x65-0x74 are also written as CharacterModelView::mUnk_65[16] (CharacterEditScene)
+    /* 65 */ u8 mSkinPalette; // 0x65-0x74 are also written as CharacterModelView::mLookValues[16] (CharacterEditScene)
     /* 66 */ u8 mFaceKind;
     /* 67 */ u8 mFaceVariant;
     /* 68 */ u8 mHairKind;
@@ -70,8 +70,8 @@ public:
     void CreateHeadAndLoadParts();
     void LoadPart(u32 part, u32 motionKind);
     BOOL LoadHeadFiles(u32 async);
-    void CreateHead(); // also loads the head's texture and palette files (LoadPartTextures(0)) and allocates mUnk_60
-    void FreeParts(); // deletes the six parts and frees mUnk_60
+    void CreateHead(); // also loads the head's texture and palette files (LoadPartTextures(0)) and allocates mNodeStore
+    void FreeParts(); // deletes the six parts and frees mNodeStore
     void DrawParts();
     void LoadPartTextures(u32 part);
     BOOL LoadPartTexture(u32 part, const char *name, const char *file);

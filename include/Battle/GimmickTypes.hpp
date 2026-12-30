@@ -11,7 +11,7 @@
 void LoadCollisionFile(void *buf, u8 id);
 GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 tag);
 void RemoveCollisionSet(GimmickCollision *data, GimmickSetData *set);
-extern MtxFx43 data_020c1cf4;
+extern MtxFx43 gCameraManagerMtxC;
 extern "C" fx32 FX_Div(fx32 num, fx32 den); // fixed point num / den (hardware divider)
 void RotateVecY(VecFx32 *in, u16 angle, VecFx32 *out); // rotates `in` about Y
 

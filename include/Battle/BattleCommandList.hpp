@@ -70,7 +70,7 @@ public:
     /* 15f */ u8 mBakuganHidden;
     /* 160 */ u8 mHideBakuganRequested;
     /* 161 */ u8 mShowPlacedForm;
-    /* 162 */ u8 mUnk_162;
+    /* 162 */ u8 mCell4Visible;
     /* 163 */ u8 mFourItems; // always 0 in this build: every CreateCommandListWindow call passes g = 0
     /* 164 */ u8 mLevel;
     /* 165 */ u8 mCountUpTimer; // frames left before the count-up starts (0x3c), counted down by UpdatePage
@@ -80,7 +80,7 @@ public:
     BattleCommandList(u8 a, u8 b, s32 c, u8 d);
     virtual ~BattleCommandList();
     virtual void Update();
-    void func_02058240(u32 value);
+    void SetCell4Visible(u32 value);
     void CyclePage(u32 flag);
     BOOL IsSettingUp();
     void SetWindowVisible(u32 enable); // the gate also stops UpdateWindow; enabling does nothing while mWindow is NULL
@@ -130,12 +130,12 @@ struct BattleCellPair {
 };
 
 void SetCommandListValues(BattleCommandList *list, u32 a, u32 b, BattleCellPair *pair);
-void SetInitialEntryFields(u32 index, u32 unk2);
+void SetInitialEntryFields(u32 index, u32 attribute);
 
 void CloseCommandList(BattleCommandList *list); // asks the list to end (mCloseRequested)
 void SetCommandListBakuganHidden(BattleCommandList *list, u32 a);
 void SetCommandListAttribute(BattleCommandList *list, u8 b);
-// Also sets mPlayer = c % 4 (-1, with mUnk_16 cleared, when c < 0) and clears mHideBakuganRequested (and mBakuganHidden
+// Also sets mPlayer = c % 4 (-1, with mStats cleared, when c < 0) and clears mHideBakuganRequested (and mBakuganHidden
 // in state 1 or when the ids are unchanged).
 void SetCommandListBakugan(BattleCommandList *list, u8 a, u8 b, s32 c);
 void CreateCommandListWindow(BattleCommandList *list, u32 a, u32 b, s16 c, s16 d, s16 e, s16 f, u32 g);

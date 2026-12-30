@@ -234,18 +234,18 @@ public:
     /* 00 */ PAD(0x00, 0x78);
     /* 78 */ u8 mContinueRequested;
     /* 79 */ PAD(0x79, 0x80);
-    LevelGaugeScene(u8 unk1);
-    void SetBakugan(u32 a, u32 b, u32 c, u8 d);
+    LevelGaugeScene(u8 mode);
+    void SetBakugan(u32 index, u32 bakuganId, u32 attribute, u8 fillToNext);
 };
 BOOL TakeLevelUpFlag(LevelGaugeScene *obj);
-u32 IsGaugeScreenDone(void *obj);
+u32 IsGaugeScreenDone(void *scene);
 
 void ListSceneScrollCallback(void *arg);
 
 // Which screen a sprite or text goes to (passed to SpriteManager::Screen and the cell animation draws).
 enum ScreenId { SCREEN_MAIN, SCREEN_SUB };
 
-u8 GetSlotBakuganId(SaveData *d, u32 a, u32 b);
+u8 GetSlotBakuganId(SaveData *save, u32 set, u32 slot);
 
 extern u8 gBakuganNumbers[];
 
@@ -259,7 +259,7 @@ extern u8 gUnlockedBakuganBits[];
 
 extern u8 gUnlockedCardBits[];
 
-void SetSlotBakugan(SaveData *d, u32 a, u32 b, u32 c, u32 e, u32 f);
+void SetSlotBakugan(SaveData *save, u32 set, u32 slot, u32 entrySet, u32 bakuganId, u32 attribute);
 
 void SortListSceneItems(ListScene *self, u32 byBakuganOrder);
 
@@ -330,7 +330,7 @@ struct BattleSlotMessage {
 
 #define SLOT_MESSAGE ((BattleSlotMessage *) &gSendMessage)
 
-u8 GetSlotBakuganId(SaveData *d, u32 a, u32 b);
+u8 GetSlotBakuganId(SaveData *save, u32 set, u32 slot);
 
 void FillPickListWithShuffledCards(ListScene *self, u32 category);
 
@@ -361,7 +361,7 @@ void PrintListSceneMainScreenText(ListScene *self);
 void SetupListTextKind(ListScene *self, u32 mode);
 void PrintListSceneSubScreenText(ListScene *self);
 void ResetCursorBakuganEntry(ListScene *self);
-void SetupSubScreen(ListScene *self, u32 unk1);
+void SetupSubScreen(ListScene *self, u32 showDeck);
 void CopySlotsToFirstPlayer(ListScene *self);
 BOOL ExchangeRecords(ListScene *self);
 BOOL ExchangeSlots(ListScene *self);
@@ -526,7 +526,7 @@ ListScene::~ListScene() {
 }
 
 // Frees what LoadSubScreenGraphics, LoadMessages and InitMainScreenText built; in wireless mode also sets
-// mAntenna->mUnk_04 = 1; turns the sub-screen windows off (mWndMode 0). With releaseCommands it also closes
+// mAntenna->mFinished = 1; turns the sub-screen windows off (mWndMode 0). With releaseCommands it also closes
 // mCommandList / mCommandPage (those not already closed) and writes mContext->mRequest.
 void ListScene::Release(u32 releaseCommands) {
     for (u8 i = 0; i < 6; i++) {
@@ -1330,7 +1330,7 @@ void ListScene::LoadSubScreenGraphics() {
         ((AntennaIndicator *) mAntenna)->SetupLayout(3);
         return;
     }
-    mAntenna = (UnkObject_02078e14 *) new AntennaIndicator(3);
+    mAntenna = (AntennaIndicatorView *) new AntennaIndicator(3);
 }
 
 void ListScene::LoadMessages() {
@@ -2653,19 +2653,19 @@ void ListScene::LoadRowGraphics() {
     }
 }
 
-BOOL ListScene::IsBakuganListable(u32 unk1, u32 unk2) {
+BOOL ListScene::IsBakuganListable(u32 bakuganId, u32 attribute) {
     BOOL result = FALSE;
-    if (unk1 == 0x22) {
-        if (unk2 == 0) {
+    if (bakuganId == 0x22) {
+        if (attribute == 0) {
             if (gSaveData[0].mSpecialNameCode0Used != 0) {
                 result = TRUE;
             }
         } else {
             result = TRUE;
         }
-    } else if ((unk1 != 0x20) & (unk1 != 0x21)) {
-        if ((unk1 == 0x24) | (unk1 == 0x25)) {
-            if (unk2 == gSaveData[0].mAttribute) {
+    } else if ((bakuganId != 0x20) & (bakuganId != 0x21)) {
+        if ((bakuganId == 0x24) | (bakuganId == 0x25)) {
+            if (attribute == gSaveData[0].mAttribute) {
                 result = TRUE;
             }
         } else {
@@ -2818,7 +2818,7 @@ void ListScene::RefreshCommandList() {
     switch (mMode) {
         case LIST_MODE_STORE_BAKUGAN: {
             BattleCellPair cell;
-            mCommandList->func_02058240(0);
+            mCommandList->SetCell4Visible(0);
             if (mSelectingPage != 0) {
                 SetCommandListAttribute(mCommandList, mPage);
                 return;
@@ -3513,7 +3513,7 @@ void SetupListTextKind(ListScene *self, u32 mode) {
             SetCommandListBakugan(self->mCommandList, (u8) self->mItemIds[self->mCursorItem], self->mListFilter, -1);
             u32 value = GetBakuganPower(gSaveData, state, (u8) self->mItemIds[self->mCursorItem], self->mListFilter);
             SetCommandListValues(self->mCommandList, self->mListFilter, value, pair);
-            self->mCommandList->func_02058240(1);
+            self->mCommandList->SetCell4Visible(1);
             state = 1;
             flag = 0;
             break;
@@ -3733,9 +3733,9 @@ void ListScene::StoreSlotsInSaveData() {
     }
 }
 
-void SetupSubScreen(ListScene *self, u32 unk1) {
+void SetupSubScreen(ListScene *self, u32 showDeck) {
     SpriteScreen &screen = SpriteManager::Get().Screen(1);
-    if (unk1 != 0) {
+    if (showDeck != 0) {
         ChangeDir("/Game/Battle/Bg/");
         LoadAndQueueUpload(1, UPLOAD_KIND_BG_EXT_PLTT, 0, "select_arena_b_bg_00_ncl.bin", 0, 0, 0);
         LoadAndQueueUpload(1, UPLOAD_KIND_BG0_CHAR, 0, "select_arena_b_bg_00_ncg.bin", 0, 0, 0);
@@ -4621,13 +4621,13 @@ u32 ListScene::GetPrice(u32 bakuganId, u32 attribute) {
     return sBakuganPriceEntries[index].mPriceTens * 10;
 }
 
-u32 ListScene::GetInitialBakuganPower(u32 unk1, u32 unk2) {
-    u32 index = GetBakuganTableIndex(this, unk1, unk2);
+u32 ListScene::GetInitialBakuganPower(u32 bakuganId, u32 attribute) {
+    u32 index = GetBakuganTableIndex(this, bakuganId, attribute);
     return (u16) (sBakuganPriceEntries[index].mPowerTens * 10);
 }
 
-u32 ListScene::GetInitialBakuganLevel(u32 unk1, u32 unk2) {
-    GetBakuganTableIndex(this, unk1, unk2);
+u32 ListScene::GetInitialBakuganLevel(u32 bakuganId, u32 attribute) {
+    GetBakuganTableIndex(this, bakuganId, attribute);
     return 0;
 }
 

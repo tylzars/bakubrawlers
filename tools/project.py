@@ -84,7 +84,7 @@ PATH_DROP_FLAGS = {
     "libs/nds/src/gx/g3_fifo.c": ["-inline on,noauto", "-ipa file"],
     "libs/nns/": ["-inline on,noauto"],
     "libs/msl/": ["-inline on,noauto", "-str noreuse"],
-    "libs/cri/": ["-inline on,noauto"],
+    "libs/cri/": ["-inline on,noauto", "-ipa file"],  # defined variables would else be reached through one base
 }
 # Flags added for sources under these paths. A game with Thumb code: "src/": ["-thumb"], with an empty list for an
 # ARM-only folder or file. An ARM function inside a Thumb file can be written between `#pragma thumb off` and

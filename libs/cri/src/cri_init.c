@@ -37,7 +37,7 @@ int gCriSys = 0;
 int data_02215dc0[5] = {0};
 
 int func_0204046c(void) {
-    func_0204327c();
+    AdxAdvanceAll();
     return 0;
 }
 
@@ -56,7 +56,7 @@ void CriInit(void) {
         func_02045f78();
         CriRingPoolAddRef();
         CriBufPoolAddRef();
-        func_02040110();
+        CriErrInit();
         StmPoolAddRef();
         func_02040704();
         func_02051508();
@@ -71,7 +71,7 @@ void CriInit(void) {
         data_02215dc0[1] = CriFuncTableAdd(5, (void *) func_0204045c, 0, "adxt_exec_main_thrd");
         data_02215dc0[0] = 0;
         gCriSys = 0;
-        func_0204324c(0x3c);
+        AdxSetExecRate(0x3c);
         func_0203edb0();
     }
     data_02215dc0[3]++;
@@ -99,7 +99,7 @@ void CriExit(void) {
     CriFuncTableRemove(5, data_02215dc0[1]);
     func_020466bc();
     func_02040764();
-    func_02040140();
+    CriErrExit();
     CriBufPoolReleaseRef();
     CriRingPoolReleaseRef();
     func_02045fe8();
@@ -133,7 +133,7 @@ void func_020406c4(void) {
 
 void func_02040704(void) {
     if (gCriStmSys.refcnt == 0) {
-        func_0203e07c();
+        CriObjInitAll();
         __clear(gCriStm, sizeof(gCriStm));
     }
     gCriStmSys.refcnt++;

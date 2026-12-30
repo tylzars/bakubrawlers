@@ -10,45 +10,45 @@ struct CriObj {
     short used;                       /* 0x00 */
     short s2;
     int state;                        /* 0x04 */
-    struct CriSlot *h;                /* 0x08 */
-    signed char c;                    /* 0x0c */
-    signed char d, e, f;              /* 0x0d.. */
-    int i10, i14, i18;
-    short s1c;
+    struct CriSlot *mSlot;                /* 0x08 */
+    signed char mEncodingType;                    /* 0x0c */
+    signed char mBitsPerSample, mChannelCount, mBlockSize;              /* 0x0d.. */
+    int mBlockSamples, mSampleRate, mTotalSamples;
+    short mCutoffHz;
     short pad1e;
     int i20;
-    short s24, s26;
-    int i28, i2c, i30, i34;
+    short mLoopCount, s26;
+    int mLoopStartSample, mLoopStartByte, mLoopEndSample, mLoopEndByte;
     int i38;
-    short *i3c;                       /* 0x3c, the decoded samples */
-    int i40, i44;
-    unsigned char *i48;               /* 0x48, the input data */
-    int i4c;
-    int i50, i54, i58;
-    short *i5c;                       /* 0x5c */
-    int i60, i64;
-    int i68, i6c, i70;
+    short *mPcmBuf;                       /* 0x3c */
+    int mPcmBufSamples, mPcmStride;
+    unsigned char *mInput;               /* 0x48 */
+    int mInputBlocks;
+    int mJobChannels, mJobBlockSize, mJobBlockSamples;
+    short *mJobPcm;                       /* 0x5c */
+    int mJobPcmSamples, mJobPcmStride;
+    int mWritePos, mWriteSpace, mSamplesRemaining;
     int i74;
-    CriObjPrepareCb cb78;             /* 0x78 */
-    void *i7c;
-    CriObjDoneCb cb80;                /* 0x80 */
-    void *i84;
-    int i88, i8c, i90, i94;
-    short s98, s9a;
+    CriObjPrepareCb mPrepareCallback;             /* 0x78 */
+    void *mPrepareArg;
+    CriObjDoneCb mDoneCallback;                /* 0x80 */
+    void *mDoneArg;
+    int mDecodedTotal, mNextWritePos, mDecodedSamples, mDecodedBytes;
+    short mFormat, mDefaultFormat;
     short pad9c[2];
-    short sa0, sa2, sa4, sa6, sa8, saa;
-    short iac[2];                     /* 0xac */
-    short ib0[2];                     /* 0xb0 */
-    CriPlay *ib4;                     /* 0xb4, the AHX player attached by func_0204bdfc */
-    int ib8;
+    short mKeySeed, mKeyMul, mKeyAdd, mSavedKeySeed, mSavedKeyMul, mSavedKeyAdd;
+    short mSavedHistory[2];                     /* 0xac */
+    short mSavedHistory2[2];                     /* 0xb0 */
+    CriPlay *mAhx;                     /* 0xb4, the AHX player attached by func_0204bdfc */
+    int mMaxSamples;
     int nstep;                        /* 0xbc */
-    int ic0;
-    signed char bc4[16];
-    short sd4, sd6, sd8;
+    int mAinfLength;
+    signed char mAinfData[16];
+    short mDefaultVolume, mDefaultPan, mDefaultPan2;
     short padda;
-    int idc, ie0;
-    void (*cbe4)(int, int, int);
-    int ie8;
+    int mReportedBytes, ie0;
+    void (*mProgressCallback)(int, int, int);
+    int mProgressArg;
 };                                    /* 0xec */
 
 #endif

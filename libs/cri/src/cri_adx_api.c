@@ -3,38 +3,38 @@
 #include "cri_adx_pool.h"
 #include "cri_err.h"
 #include "cri_thread.h"
-extern int data_020afa58;
-extern Pool *data_020afa5c;
-extern char data_020afa60[];
-const char *const data_0209e4a8 = data_020afa60;
+extern int gCriRunMode;
+extern Pool *gGlobalPool;
+extern char gCriAdxcsVersion[];
+const char *const gCriAdxcsVersionPtr = gCriAdxcsVersion;
 
 int CriFuncTableRunAll(void);
-int func_0204e934(int x);
-PoolObj *GlobalPoolAllocObjInner(PoolCfg *a, char *b, int c);
-void GlobalPoolDeallocObjInner(PoolObj *a);
-int GlobalPoolComputeWorkSizeInner(PoolCfg *a);
-void func_0204ea90(PoolObj *a, const char *b);
-void func_0204eab8(PoolObj *a);
-void func_0204eae8(PoolObj *a, int b);
-int func_0204eb18(PoolObj *a);
-void func_0204eb48(PoolObj *a, int b);
-void func_0204eb78(PoolObj *a, int b);
-void func_0204eba8(PoolObj *a, int b);
-void func_0204ebd8(PoolObj *a, int b);
-void func_0204ec08(PoolObj *a, int b);
-void func_0204ec38(PoolObj *a, int b);
-void func_0204ec60(PoolObj *a);
-void func_0204ec88(PoolObj *a);
-void *func_0204ecc0(PoolObj *a, int b);
+int CriResolveRunMode(int mode);
+PoolObj *GlobalPoolAllocObjInner(PoolCfg *cfg, char *buf, int size);
+void GlobalPoolDeallocObjInner(PoolObj *obj);
+int GlobalPoolComputeWorkSizeInner(PoolCfg *cfg);
+void GlobalPoolStartObjInner(PoolObj *obj, const char *fileName);
+void GlobalPoolStopObjInner(PoolObj *obj);
+void GlobalPoolPauseObjInner(PoolObj *obj, int paused);
+int GlobalPoolGetObjStateInner(PoolObj *obj);
+void GlobalPoolSetObjVolumeInner(PoolObj *obj, int volume);
+void GlobalPoolSetObjFadeOutFramesInner(PoolObj *obj, int frames);
+void GlobalPoolSetObjFadeInFramesInner(PoolObj *obj, int frames);
+void GlobalPoolSetObjVolumeFramesInner(PoolObj *obj, int frames);
+void GlobalPoolSetObjFadeDelayInner(PoolObj *obj, int delay);
+void GlobalPoolSetObjFadeHoldFramesInner(PoolObj *obj, int frames);
+void GlobalPoolAttachObjAhxInner(PoolObj *obj);
+void GlobalPoolDetachObjAhxInner(PoolObj *obj);
+void *GlobalPoolGetObjAdxInner(PoolObj *obj, int index);
 
-int data_020afa58 = -1;
+int gCriRunMode = -1;
 
-void func_0204e844(int v) {
-    data_020afa58 = v;
+void CriSetRunMode(int mode) {
+    gCriRunMode = mode;
 }
 
-int func_0204e854(void) {
-    switch (func_0204e934(data_020afa58)) {
+int CriExecMain(void) {
+    switch (CriResolveRunMode(gCriRunMode)) {
         case -1:
             break;
         case 1:
@@ -51,8 +51,8 @@ int func_0204e854(void) {
     return 0;
 }
 
-int func_0204e8ac(void) {
-    switch (func_0204e934(data_020afa58)) {
+int CriExecVBlank(void) {
+    switch (CriResolveRunMode(gCriRunMode)) {
         case -1:
         case 0:
         case 1:
@@ -83,9 +83,9 @@ int CriFuncTableRunAll(void) {
     return 0;
 }
 
-int func_0204e934(int x) {
-    if (x != -1) {
-        return x;
+int CriResolveRunMode(int mode) {
+    if (mode != -1) {
+        return mode;
     }
     if (func_02047680() == 1) {
         return 2;
@@ -94,151 +94,151 @@ int func_0204e934(int x) {
 }
 
 int GlobalPoolAddRef(void) {
-    return PoolAddRef(data_020afa5c, data_0209e4a8);
+    return PoolAddRef(gGlobalPool, gCriAdxcsVersionPtr);
 }   /* PoolAddRef reads no 2nd argument */
 void GlobalPoolReleaseRef(void) {
-    PoolReleaseRef(data_020afa5c);
+    PoolReleaseRef(gGlobalPool);
 }   /* PoolReleaseRef is void: no result */
-PoolObj *GlobalPoolAllocObj(PoolCfg *a, char *b, int c) {
-    PoolObj *r;
+PoolObj *GlobalPoolAllocObj(PoolCfg *cfg, char *buf, int size) {
+    PoolObj *obj;
     func_0204ed44();
-    r = GlobalPoolAllocObjInner(a, b, c);
+    obj = GlobalPoolAllocObjInner(cfg, buf, size);
     func_0204ed48();
-    return r;
+    return obj;
 }
-PoolObj *GlobalPoolAllocObjInner(PoolCfg *a, char *b, int c) {
-    return PoolAllocObj(data_020afa5c, a, b, c);
+PoolObj *GlobalPoolAllocObjInner(PoolCfg *cfg, char *buf, int size) {
+    return PoolAllocObj(gGlobalPool, cfg, buf, size);
 }
-void GlobalPoolDeallocObj(PoolObj *a) {
+void GlobalPoolDeallocObj(PoolObj *obj) {
     func_0204ed44();
-    GlobalPoolDeallocObjInner(a);
-    func_0204ed48();
-}
-void GlobalPoolDeallocObjInner(PoolObj *a) {
-    PoolDeallocObj(data_020afa5c, a);
-}
-int GlobalPoolComputeWorkSize(PoolCfg *a) {
-    int r;
-    func_0204ed44();
-    r = GlobalPoolComputeWorkSizeInner(a);
-    func_0204ed48();
-    return r;
-}
-int GlobalPoolComputeWorkSizeInner(PoolCfg *a) {
-    return PoolComputeWorkSize(data_020afa5c, a);
-}
-void func_0204ea6c(PoolObj *a, const char *b) {
-    func_0204ed44();
-    func_0204ea90(a, b);
+    GlobalPoolDeallocObjInner(obj);
     func_0204ed48();
 }
-void func_0204ea90(PoolObj *a, const char *b) {
-    PoolObjStart(a, b);
+void GlobalPoolDeallocObjInner(PoolObj *obj) {
+    PoolDeallocObj(gGlobalPool, obj);
 }
-void func_0204ea9c(PoolObj *a) {
+int GlobalPoolComputeWorkSize(PoolCfg *cfg) {
+    int size;
     func_0204ed44();
-    func_0204eab8(a);
+    size = GlobalPoolComputeWorkSizeInner(cfg);
+    func_0204ed48();
+    return size;
+}
+int GlobalPoolComputeWorkSizeInner(PoolCfg *cfg) {
+    return PoolComputeWorkSize(gGlobalPool, cfg);
+}
+void GlobalPoolStartObj(PoolObj *obj, const char *fileName) {
+    func_0204ed44();
+    GlobalPoolStartObjInner(obj, fileName);
     func_0204ed48();
 }
-void func_0204eab8(PoolObj *a) {
-    PoolObjStop(a);
+void GlobalPoolStartObjInner(PoolObj *obj, const char *fileName) {
+    PoolObjStart(obj, fileName);
 }
-void func_0204eac4(PoolObj *a, int b) {
+void GlobalPoolStopObj(PoolObj *obj) {
     func_0204ed44();
-    func_0204eae8(a, b);
+    GlobalPoolStopObjInner(obj);
     func_0204ed48();
 }
-void func_0204eae8(PoolObj *a, int b) {
-    func_0204f878(a, b);
+void GlobalPoolStopObjInner(PoolObj *obj) {
+    PoolObjStop(obj);
 }
-int func_0204eaf4(PoolObj *a) {
-    int r;
+void GlobalPoolPauseObj(PoolObj *obj, int paused) {
     func_0204ed44();
-    r = func_0204eb18(a);
-    func_0204ed48();
-    return r;
-}
-int func_0204eb18(PoolObj *a) {
-    return PoolObjGetState(a);
-}
-void func_0204eb24(PoolObj *a, int b) {
-    func_0204ed44();
-    func_0204eb48(a, b);
+    GlobalPoolPauseObjInner(obj, paused);
     func_0204ed48();
 }
-void func_0204eb48(PoolObj *a, int b) {
-    PoolObjSetVolume(a, b);
+void GlobalPoolPauseObjInner(PoolObj *obj, int paused) {
+    PoolObjPause(obj, paused);
 }
-void func_0204eb54(PoolObj *a, int b) {
+int GlobalPoolGetObjState(PoolObj *obj) {
+    int state;
     func_0204ed44();
-    func_0204eb78(a, b);
+    state = GlobalPoolGetObjStateInner(obj);
+    func_0204ed48();
+    return state;
+}
+int GlobalPoolGetObjStateInner(PoolObj *obj) {
+    return PoolObjGetState(obj);
+}
+void GlobalPoolSetObjVolume(PoolObj *obj, int volume) {
+    func_0204ed44();
+    GlobalPoolSetObjVolumeInner(obj, volume);
     func_0204ed48();
 }
-void func_0204eb78(PoolObj *a, int b) {
-    func_0204fa04(a, b);
+void GlobalPoolSetObjVolumeInner(PoolObj *obj, int volume) {
+    PoolObjSetVolume(obj, volume);
 }
-void func_0204eb84(PoolObj *a, int b) {
+void GlobalPoolSetObjFadeOutFrames(PoolObj *obj, int frames) {
     func_0204ed44();
-    func_0204eba8(a, b);
+    GlobalPoolSetObjFadeOutFramesInner(obj, frames);
     func_0204ed48();
 }
-void func_0204eba8(PoolObj *a, int b) {
-    func_0204fa0c(a, b);
+void GlobalPoolSetObjFadeOutFramesInner(PoolObj *obj, int frames) {
+    PoolObjSetFadeOutFrames(obj, frames);
 }
-void func_0204ebb4(PoolObj *a, int b) {
+void GlobalPoolSetObjFadeInFrames(PoolObj *obj, int frames) {
     func_0204ed44();
-    func_0204ebd8(a, b);
+    GlobalPoolSetObjFadeInFramesInner(obj, frames);
     func_0204ed48();
 }
-void func_0204ebd8(PoolObj *a, int b) {
-    func_0204fa14(a, b);
+void GlobalPoolSetObjFadeInFramesInner(PoolObj *obj, int frames) {
+    PoolObjSetFadeInFrames(obj, frames);
 }
-void func_0204ebe4(PoolObj *a, int b) {
+void GlobalPoolSetObjVolumeFrames(PoolObj *obj, int frames) {
     func_0204ed44();
-    func_0204ec08(a, b);
+    GlobalPoolSetObjVolumeFramesInner(obj, frames);
     func_0204ed48();
 }
-void func_0204ec08(PoolObj *a, int b) {
-    func_0204fa1c(a, b);
+void GlobalPoolSetObjVolumeFramesInner(PoolObj *obj, int frames) {
+    PoolObjSetVolumeFrames(obj, frames);
 }
-void func_0204ec14(PoolObj *a, int b) {
+void GlobalPoolSetObjFadeDelay(PoolObj *obj, int delay) {
     func_0204ed44();
-    func_0204ec38(a, b);
+    GlobalPoolSetObjFadeDelayInner(obj, delay);
     func_0204ed48();
 }
-void func_0204ec38(PoolObj *a, int b) {
-    func_0204fa24(a, b);
+void GlobalPoolSetObjFadeDelayInner(PoolObj *obj, int delay) {
+    PoolObjSetFadeDelay(obj, delay);
 }
-void func_0204ec44(PoolObj *a) {
+void GlobalPoolSetObjFadeHoldFrames(PoolObj *obj, int frames) {
     func_0204ed44();
-    func_0204ec60(a);
+    GlobalPoolSetObjFadeHoldFramesInner(obj, frames);
     func_0204ed48();
 }
-void func_0204ec60(PoolObj *a) {
-    func_0204fa2c(a);
+void GlobalPoolSetObjFadeHoldFramesInner(PoolObj *obj, int frames) {
+    PoolObjSetFadeHoldFrames(obj, frames);
 }
-void func_0204ec6c(PoolObj *a) {
+void GlobalPoolAttachObjAhx(PoolObj *obj) {
     func_0204ed44();
-    func_0204ec88(a);
+    GlobalPoolAttachObjAhxInner(obj);
     func_0204ed48();
 }
-void func_0204ec88(PoolObj *a) {
-    func_0204fad4(a);
+void GlobalPoolAttachObjAhxInner(PoolObj *obj) {
+    PoolObjAttachAhx(obj);
 }
-void *func_0204ec94(PoolObj *a, int b) {
-    void *r;
+void GlobalPoolDetachObjAhx(PoolObj *obj) {
     func_0204ed44();
-    r = func_0204ecc0(a, b);
+    GlobalPoolDetachObjAhxInner(obj);
     func_0204ed48();
-    return r;
 }
-void *func_0204ecc0(PoolObj *a, int b) {
-    return PoolObjGetAdx(a, b);
+void GlobalPoolDetachObjAhxInner(PoolObj *obj) {
+    PoolObjDetachAhx(obj);
 }
-int func_0204eccc(PoolObj *a) {
-    int r;
+void *GlobalPoolGetObjAdx(PoolObj *obj, int index) {
+    void *adx;
     func_0204ed44();
-    r = func_0204ecf0(a);
+    adx = GlobalPoolGetObjAdxInner(obj, index);
     func_0204ed48();
-    return r;
+    return adx;
+}
+void *GlobalPoolGetObjAdxInner(PoolObj *obj, int index) {
+    return PoolObjGetAdx(obj, index);
+}
+int GlobalPoolGetObjAdxCount(PoolObj *obj) {
+    int count;
+    func_0204ed44();
+    count = func_0204ecf0(obj);
+    func_0204ed48();
+    return count;
 }

@@ -5,7 +5,7 @@
 
 extern QEnt (*data_02218d08)[16];
 SndGlob data_02218d0c;
-extern const s16 data_0209dae4[];
+extern const s16 gCriPrimeTable[];
 extern signed char data_020ae2c8[];
 
 signed char data_020ae2c8[] = "CRI-MW";
@@ -39,17 +39,17 @@ int func_0204ab54(signed char *p, int n, s16 *o1, s16 *o2, s16 *o3) {
     if (p == 0 && n <= 0) {
         return 0;
     }
-    v1 = data_0209dae4[256];
+    v1 = gCriPrimeTable[256];
     for (i = 0; i < n; i++) {
-        v1 = data_0209dae4[(v1 * data_0209dae4[128 + p[i]]) % 1024];
+        v1 = gCriPrimeTable[(v1 * gCriPrimeTable[128 + p[i]]) % 1024];
     }
-    v2 = data_0209dae4[512];
+    v2 = gCriPrimeTable[512];
     for (i = 0; i < n; i++) {
-        v2 = data_0209dae4[(v2 * data_0209dae4[128 + p[i]]) % 1024];
+        v2 = gCriPrimeTable[(v2 * gCriPrimeTable[128 + p[i]]) % 1024];
     }
-    v3 = data_0209dae4[768];
+    v3 = gCriPrimeTable[768];
     for (i = 0; i < n; i++) {
-        v3 = data_0209dae4[(v3 * data_0209dae4[128 + p[i]]) % 1024];
+        v3 = gCriPrimeTable[(v3 * gCriPrimeTable[128 + p[i]]) % 1024];
     }
     *o1 = v1;
     *o2 = v2;

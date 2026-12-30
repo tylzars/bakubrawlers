@@ -77,7 +77,7 @@ void func_020471d0(void) {
 }
 
 void func_02047224(void) {
-    func_0204e854();
+    CriExecMain();
 }
 void func_02047230(void) {
     CriLockEnter1();
@@ -160,11 +160,11 @@ int func_02047414(unsigned mode, CriCfg *cfg) {
     data_02217a9c.mode = mode;
     __clear(data_02217a5c, sizeof(data_02217a5c));
     if ((unsigned) data_02217a9c.mode <= 1) {
-        func_0204e844(1);
+        CriSetRunMode(1);
         return 1;
     }
     if (data_02217a9c.mode == 2) {
-        func_0204e844(2);
+        CriSetRunMode(2);
     }
     CriStartThreads(cfg);
     return 1;
@@ -259,7 +259,7 @@ int CriStopThreads(void) {
         }
         func_020466bc();
         data_02217a9c.mode = 1;
-        func_0204e844(1);
+        CriSetRunMode(1);
     }
     return 1;
 }

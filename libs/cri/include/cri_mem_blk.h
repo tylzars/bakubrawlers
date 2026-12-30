@@ -11,12 +11,12 @@ typedef struct CriMemSrc {
     int c;                            /* 0x08 */
 } CriMemSrc;
 
-/* vtable data_0209e4ac: CriMemBlkAllocAdx, CriMemBlkDeallocAdx, CriMemBlkRequestStartFile,
-   CriMemBlkRequestStartFileRange here, then func_02050f68.. func_020510a4 (cri_adx_vol.c) */
+/* vtable gCriMemBlkVt: CriMemBlkAllocAdx, CriMemBlkDeallocAdx, CriMemBlkRequestStartFile,
+   CriMemBlkRequestStartFileRange here, then CriMemBlkStartAfs.. CriMemBlkGetAdx (cri_adx_vol.c) */
 typedef struct CriMemBlkVt CriMemBlkVt;
 
 typedef struct CriMemBlk {
-    const CriMemBlkVt *vt;            /* 0x00, data_0209e4ac, set by func_020510ac */
+    const CriMemBlkVt *vt;            /* 0x00, gCriMemBlkVt, set by CriMemBlkReset */
     Adx *adx;                         /* 0x04, the Adx object from AdxAlloc / AdxAllocNch1 */
     int src;                          /* 0x08 */
 } CriMemBlk;

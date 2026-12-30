@@ -8,17 +8,17 @@ void (*data_0221589c)(CriObj *) = 0;
 
 void func_0203de40(CriObj *o, CriVObj *src)
 {
-    if (o->ib4 != 0) {
-        data_02215898(o->ib4, src);
+    if (o->mAhx != 0) {
+        data_02215898(o->mAhx, src);
     }
 }
 
 void func_0203de64(CriObj *o, int v)
 {
-    if (o->ib4 != 0) {
-        data_02215894(o->ib4, v);
+    if (o->mAhx != 0) {
+        data_02215894(o->mAhx, v);
     }
-    o->ib8 = v;
+    o->mMaxSamples = v;
     o->nstep = v / 96;
 }
 
@@ -29,7 +29,7 @@ void func_0203deac(CriObj *o)
 
 void func_0203dec4(CriObj *o)
 {
-    if (o->ib4 != 0) {
-        data_02215890(o->ib4);
+    if (o->mAhx != 0) {
+        data_02215890(o->mAhx);
     }
 }

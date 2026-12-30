@@ -10,8 +10,8 @@ char data_020b00e4[] = "E2003052802 ACSSBADX_CreateHndl : Failed to create handl
 /* CRI audio: CriMemBlk, a 0xc-byte object with a vtable around one Adx object (its other functions are in
    cri_adx_vol.c) */
 
-/* vtable data_0209e4ac: CriMemBlkAllocAdx, CriMemBlkDeallocAdx, CriMemBlkRequestStartFile,
-   CriMemBlkRequestStartFileRange here, then func_02050f68.. func_020510a4 (cri_adx_vol.c) */
+/* vtable gCriMemBlkVt: CriMemBlkAllocAdx, CriMemBlkDeallocAdx, CriMemBlkRequestStartFile,
+   CriMemBlkRequestStartFileRange here, then CriMemBlkStartAfs.. CriMemBlkGetAdx (cri_adx_vol.c) */
 
 extern char data_020b0078[], data_020b00ac[], data_020b00e4[];
 
@@ -25,7 +25,7 @@ CriMemBlk *CriMemBlkCreate(void *work, unsigned size) {
         SendErrWrapper(data_020b00ac);
         return 0;
     }
-    func_020510ac(m);
+    CriMemBlkReset(m);
     return m;
 }
 
@@ -33,7 +33,7 @@ void func_02050ea8(CriMemBlk *m) {
     if (m == 0) {
         return;
     }
-    func_020510ac(m);
+    CriMemBlkReset(m);
 }
 
 int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, void *work, int size) {

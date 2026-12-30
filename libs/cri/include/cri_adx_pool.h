@@ -17,7 +17,7 @@ void PoolDeallocObj(Pool *p, PoolObj *o);
 int PoolComputeWorkSize(Pool *unused, PoolCfg *c);
 void PoolAdvance(Pool *p);
 void PoolAdvanceObj(Pool *p, PoolObj *o);
-CriX *func_0204f2e4(Pool *p);
+CriDuck *func_0204f2e4(Pool *p);
 void PoolClear(Pool *p);
 int PoolHasRef(Pool *p);
 int func_0204f338(Pool *p);

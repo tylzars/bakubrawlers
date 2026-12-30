@@ -5,17 +5,17 @@
 #include "cri_mem_blk.h"
 #include "cri_fader.h"
 typedef struct PoolCfg {
-    int w0, w4, w8, wc, w10;
-    signed char b14, b15, b16, b17;
-    int i18, i1c, i20, i24;
+    int w0, mNch, w8, mTrackCount, w10;
+    signed char mDuckRole, b15, b16, b17;
+    int mUseCrossFade, mUseAix, mUseAhx, mForceMono;
 } PoolCfg;
 
 typedef struct PoolEnt {
-    CriMemBlk *o;                     /* 0x00 */
-    signed char st;                   /* 0x04 */
+    CriMemBlk *mBlk;                     /* 0x00 */
+    signed char mFadeState;                   /* 0x04 */
     signed char mode;                 /* 0x05 */
     short pad6;
-    CriFader *f;                      /* 0x08 */
+    CriFader *mFader;                      /* 0x08 */
 } PoolEnt;
 
 /* a start request: kind picks the CriMemBlkVt start function and the members it takes */
@@ -39,54 +39,54 @@ struct PoolObj {
     int prevIdx;                      /* 0x14 */
     PoolEnt ent[2];                   /* 0x18 */
     CriStartReq req;                  /* 0x30 */
-    int i58, i5c;                     /* 0x58 */
+    int mInitialized, mInitializing;                     /* 0x58 */
     int i60;
-    int i64, i68;                     /* 0x64 */
-    int i6c, i70;
-    char *p74;                        /* 0x74 */
-    char *p78;                        /* 0x78 */
+    int mUseCrossFade, mPaused;                     /* 0x64 */
+    int mStartHeld, i70;
+    char *mAhxWork;                        /* 0x74 */
+    char *mNameBuf;                        /* 0x78 */
     int i7c;
     PoolCfg cfg;                      /* 0x80 */
     int cnt;                          /* 0xa8 */
     signed char state;                /* 0xac */
-    int ib0, ib4, ib8, ibc, ic0, ic4;
-    int *pc8;                         /* 0xc8 */
-    int cc, d0;
-    int d4, d8;
-    PoolObjCb dc;                     /* 0xdc */
+    int mFadeOutFrameCount, mFadeInFrameCount, mVolumeFrameCount, mFadeDelay, mFadeHoldFrameCount, mVolume;
+    int *mTrackVolumes;                         /* 0xc8 */
+    int mVolumeOffset, mOffsetChanged;
+    int mNextVolume, mHasNextVolume;
+    PoolObjCb mFadeCallback;                     /* 0xdc */
 };                                    /* 0xe0 */
 
 typedef struct Pool {
     PoolObj *slot[4];        /* 0x00 */
-    CriX *h;             /* 0x10 */
-    CriX buf;            /* 0x14 */
+    CriDuck *mDuck;             /* 0x10 */
+    CriDuck mDuckBuf;            /* 0x14 */
     int cnt;             /* 0x74 */
-    int i78;
-    int i7c;
-    void (*cb80)(int);
-    int a84;
-    void (*cb88)(int);
-    int a8c;
+    int mInitializing;
+    int mExecMainId;
+    void (*mBeforeCallback)(int);
+    int mBeforeArg;
+    void (*mAfterCallback)(int);
+    int mAfterArg;
 } Pool;
 
-int PoolObjInit(PoolObj *o, PoolCfg *cfg, char *buf, int size);
-void PoolObjReleaseParts(PoolObj *o);
-int PoolObjIsInit(PoolObj *o);
-void PoolObjStart(PoolObj *o, const char *a);
-void PoolObjStop(PoolObj *o);
-void func_0204f878(PoolObj *o, int v);
-int func_0204f8ec(PoolObj *o);
-int PoolObjGetState(PoolObj *o);
-int func_0204f98c(PoolObj *o);
-void PoolObjSetVolume(PoolObj *o, int v);
-void func_0204fa04(PoolObj *o, int v);
-void func_0204fa0c(PoolObj *o, int v);
-void func_0204fa14(PoolObj *o, int v);
-void func_0204fa1c(PoolObj *o, int v);
-void func_0204fa24(PoolObj *o, int v);
-void func_0204fa2c(PoolObj *o);
-void func_0204fad4(PoolObj *o);
-Adx *PoolObjGetAdx(PoolObj *o, int i);
-int PoolObjGetAdxCount(PoolObj *o);
+int PoolObjInit(PoolObj *obj, PoolCfg *cfg, char *buf, int size);
+void PoolObjReleaseParts(PoolObj *obj);
+int PoolObjIsInit(PoolObj *obj);
+void PoolObjStart(PoolObj *obj, const char *fileName);
+void PoolObjStop(PoolObj *obj);
+void PoolObjPause(PoolObj *obj, int paused);
+int PoolObjGetStatePause(PoolObj *obj);
+int PoolObjGetState(PoolObj *obj);
+int PoolObjGetDuckRole(PoolObj *obj);
+void PoolObjSetVolume(PoolObj *obj, int volume);
+void PoolObjSetFadeOutFrames(PoolObj *obj, int frames);
+void PoolObjSetFadeInFrames(PoolObj *obj, int frames);
+void PoolObjSetVolumeFrames(PoolObj *obj, int frames);
+void PoolObjSetFadeDelay(PoolObj *obj, int delay);
+void PoolObjSetFadeHoldFrames(PoolObj *obj, int frames);
+void PoolObjAttachAhx(PoolObj *obj);
+void PoolObjDetachAhx(PoolObj *obj);
+Adx *PoolObjGetAdx(PoolObj *obj, int index);
+int PoolObjGetAdxCount(PoolObj *obj);
 
 #endif

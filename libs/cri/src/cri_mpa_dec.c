@@ -143,8 +143,8 @@ struct {
     short *table;
     int size;
 } data_020ae4ac = {data_020ae4b4, 0x1040};
-extern void (*data_02216808)(Adx *);
-extern void (*data_022158ac)(CriPlay *, short *);
+extern void (*gAdxDetachAhxCallback)(Adx *);
+extern void (*gCriDecGlobals)(CriPlay *, short *);
 
 void func_0204bf3c(Adx *);
 void func_0204bf98(CriPlay *, int);
@@ -176,8 +176,8 @@ void func_0204bdfc(Adx *o, void *buf, int size) {
     AdxStop(o);
     func_0204bf1c(o);
     func_0204d98c();
-    ctx = o->h;
-    h = o->io10;
+    ctx = o->mDecoder;
+    h = o->mStreamRing;
     x = ctx->obj;
     func_02047230();
     r = CriPlayCreate(h, 1, o->ch, buf, size);
@@ -185,20 +185,20 @@ void func_0204bdfc(Adx *o, void *buf, int size) {
         SendErr("E2005092202 : AHXSJD_Create function failed.");
         return;
     }
-    x->ib4 = r;
-    data_02216808 = func_0204bf3c;
+    x->mAhx = r;
+    gAdxDetachAhxCallback = func_0204bf3c;
     data_0221589c = func_0204bfb0;
     data_02215890 = func_0204bfa4;
     data_02215894 = func_0204bf98;
     data_02215898 = CriPlaySetSrc;
-    data_022158ac = func_0204dfa8;
+    gCriDecGlobals = func_0204dfa8;
     func_0204df7c(r, ctx->cb58, ctx->arg5c);
     func_0204723c();
 }
 
 void func_0204bf1c(Adx *o) {
-    if (data_02216808 != 0) {
-        data_02216808(o);
+    if (gAdxDetachAhxCallback != 0) {
+        gAdxDetachAhxCallback(o);
     }
 }
 
@@ -210,15 +210,15 @@ void func_0204bf3c(Adx *o) {
         return;
     }
     AdxStop(o);
-    x = o->h->obj;
-    h = x->ib4;
+    x = o->mDecoder->obj;
+    h = x->mAhx;
     if (h == 0) {
         return;
     }
     func_02047230();
     CriPlayStop(h);
     CriPlayRelease(h);
-    x->ib4 = 0;
+    x->mAhx = 0;
     func_0204723c();
     func_0204da34();
 }
@@ -231,15 +231,15 @@ void func_0204bfa4(CriPlay *o) {
 }
 
 void func_0204bfb0(CriObj *x) {
-    CriPlay *h = x->ib4;
+    CriPlay *h = x->mAhx;
     int i;
     if (CriPlayGetState(h) == 0) {
-        x->i90 = 0;
-        x->i88 = 0;
+        x->mDecodedSamples = 0;
+        x->mDecodedTotal = 0;
         CriPlayStop(h);
     }
     if (x->state == 1) {
-        x->i88 = 0;
+        x->mDecodedTotal = 0;
         CriPlayStart(h);
         x->state = 2;
         return;
@@ -250,9 +250,9 @@ void func_0204bfb0(CriObj *x) {
     for (i = 0; i < x->nstep; i++) {
         CriPlayAdvance(h);
     }
-    x->i90 = func_0204df74(h) - x->i88;
-    x->i88 = x->i88 + x->i90;
-    x->i94 = func_0204df6c(h);
+    x->mDecodedSamples = func_0204df74(h) - x->mDecodedTotal;
+    x->mDecodedTotal = x->mDecodedTotal + x->mDecodedSamples;
+    x->mDecodedBytes = func_0204df6c(h);
     if (CriPlayGetState(h) == 3) {
         CriPlayStop(h);
         x->state = 0;

@@ -37,11 +37,11 @@ void AdxAdvanceInner(Adx *p) {
         } else if (t == 4) {
             AdxAdvanceState4(p);
         } else if (t == 5) {
-            func_02044548(p);
+            AdxAdvanceState5(p);
         }
     }
-    func_020445a8(p);
-    func_0204454c(p);
+    AdxCheckInputEnd(p);
+    AdxCheckError(p);
 }
 
 void CriSlotClearAll(void) {

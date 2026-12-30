@@ -14,284 +14,288 @@
                    /* 0xe0 */
 
 extern void *memset(void *, int, int);
-int PoolObjInit(PoolObj *o, PoolCfg *cfg, char *buf, int size) {
+int PoolObjInit(PoolObj *obj, PoolCfg *cfg, char *buf, int size) {
     unsigned long i;
-    int off;
-    CriMemSrc par;
-    int n;
-    off = 0;
-    if (o->i58 == 1 || o->i5c == 1) {
+    int used;
+    CriMemSrc source;
+    int handleSize;
+    used = 0;
+    if (obj->mInitialized == 1 || obj->mInitializing == 1) {
         SendErrWrapper("E2003052806 ACSSND_Init : Already initialized.");
         return 0;
     }
-    CriFadeGrpReset(o);
-    o->i5c = 1;
-    o->cfg = *cfg;
-    __clear(&par, sizeof(CriMemSrc));
-    par.a = cfg->w4;
-    if (cfg->i1c == 1) {
-        par.b = cfg->wc;
+    CriFadeGrpReset(obj);
+    obj->mInitializing = 1;
+    obj->cfg = *cfg;
+    __clear(&source, sizeof(CriMemSrc));
+    source.a = cfg->mNch;
+    if (cfg->mUseAix == 1) {
+        source.b = cfg->mTrackCount;
     } else {
-        par.b = 1;
+        source.b = 1;
     }
-    par.c = cfg->i24;
-    if (cfg->i18 == 1) {
-        o->i64 = 1;
-        o->cnt = 2;
+    source.c = cfg->mForceMono;
+    if (cfg->mUseCrossFade == 1) {
+        obj->mUseCrossFade = 1;
+        obj->cnt = 2;
     } else {
-        o->i64 = 0;
-        o->cnt = 1;
+        obj->mUseCrossFade = 0;
+        obj->cnt = 1;
     }
-    for (i = 0; (int) i < o->cnt; i++) {
-        if (cfg->i1c == 0) {
-            CriMemBlk *v = CriMemBlkCreate(buf + off, 0xc);
-            o->slot[i] = v;
+    for (i = 0; (int) i < obj->cnt; i++) {
+        if (cfg->mUseAix == 0) {
+            CriMemBlk *v = CriMemBlkCreate(buf + used, 0xc);
+            obj->slot[i] = v;
             if (v == 0) {
                 SendErrWrapper("E2003091204 ACSSND_Init : Failed to create ACSSBADX.");
-                PoolObjReleaseParts(o);
+                PoolObjReleaseParts(obj);
                 return 0;
             }
-            off += 0xc;
-            if (cfg->i24 != 0) {
-                n = cfg->w10 * (((((cfg->w8 / 1000) * 2500) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) +
+            used += 0xc;
+            if (cfg->mForceMono != 0) {
+                handleSize =
+                    cfg->w10 * (((((cfg->w8 / 1000) * 2500) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) +
                     0x2900;
             } else {
-                n = cfg->w10 * (((((cfg->w8 / 1000) * (cfg->w4 * 2500)) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 +
-                                0x24) +
-                    ((cfg->w4 * 0x1460) << 1) + 0x40;
+                handleSize =
+                    cfg->w10 *
+                        (((((cfg->w8 / 1000) * (cfg->mNch * 2500)) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 +
+                         0x24) +
+                    ((cfg->mNch * 0x1460) << 1) + 0x40;
             }
-            if (v->vt->unk00(v, &par, buf + off, n) == 0) {
+            if (v->vt->unk00(v, &source, buf + used, handleSize) == 0) {
                 SendErrWrapper("E2003052808 ACSSND_Init : Failed to create ADXT handle.");
-                PoolObjReleaseParts(o);
+                PoolObjReleaseParts(obj);
                 return 0;
             }
-            off += n;
-            o->ent[i].o = o->slot[i];
+            used += handleSize;
+            obj->ent[i].mBlk = obj->slot[i];
         }
-        o->ent[i].f = CriFaderCreate(buf + off, 0x44);
-        if (o->ent[i].f == 0) {
+        obj->ent[i].mFader = CriFaderCreate(buf + used, 0x44);
+        if (obj->ent[i].mFader == 0) {
             SendErrWrapper("E2003091203 ACSSND_Init : Failed to create fader handle.");
-            PoolObjReleaseParts(o);
+            PoolObjReleaseParts(obj);
             return 0;
         }
-        off += 0x44;
+        used += 0x44;
     }
-    o->idx = 0;
-    o->cur = o->ent[o->idx].o;
-    if (cfg->i20 == 1) {
-        o->p74 = buf + off;
-        off += o->cnt * 0x1800;
+    obj->idx = 0;
+    obj->cur = obj->ent[obj->idx].mBlk;
+    if (cfg->mUseAhx == 1) {
+        obj->mAhxWork = buf + used;
+        used += obj->cnt * 0x1800;
     }
-    o->req.name = o->p78 = buf + off;
-    off += 0x100;
-    if (cfg->i1c == 1) {
-        o->pc8 = (int *) (buf + off);
-        off += cfg->wc * 4;
-        memset(o->pc8, 0, cfg->wc * 4);
+    obj->req.name = obj->mNameBuf = buf + used;
+    used += 0x100;
+    if (cfg->mUseAix == 1) {
+        obj->mTrackVolumes = (int *) (buf + used);
+        used += cfg->mTrackCount * 4;
+        memset(obj->mTrackVolumes, 0, cfg->mTrackCount * 4);
     }
-    if (off > size) {
+    if (used > size) {
         SendErrWrapper("E2003052809 ACSSND_Init : Specified work area size is too small.");
-        PoolObjReleaseParts(o);
+        PoolObjReleaseParts(obj);
         return 0;
     }
-    o->i58 = 1;
-    o->i5c = 0;
+    obj->mInitialized = 1;
+    obj->mInitializing = 0;
     return 1;
 }
 
-/* slot[] and ent[].f are not cleared; CriFadeGrpReset clears them on the next PoolObjInit. */
-void PoolObjReleaseParts(PoolObj *o) {
+/* slot[] and ent[].mFader are not cleared; CriFadeGrpReset clears them on the next PoolObjInit. */
+void PoolObjReleaseParts(PoolObj *obj) {
     int i;
-    if (o->i58 != 1 && o->i5c != 1) {
+    if (obj->mInitialized != 1 && obj->mInitializing != 1) {
         return;
     }
-    o->i58 = 0;
-    o->i5c = 0;
-    for (i = 0; i < o->cnt; i++) {
-        func_020506e0(o->ent[i].f);
-        if (o->slot[i] != 0) {
-            o->slot[i]->vt->unk04(o->slot[i]);
-            if (o->cfg.i1c == 0) {
-                func_02050ea8(o->slot[i]);
+    obj->mInitialized = 0;
+    obj->mInitializing = 0;
+    for (i = 0; i < obj->cnt; i++) {
+        func_020506e0(obj->ent[i].mFader);
+        if (obj->slot[i] != 0) {
+            obj->slot[i]->vt->unk04(obj->slot[i]);
+            if (obj->cfg.mUseAix == 0) {
+                func_02050ea8(obj->slot[i]);
             }
         }
     }
 }
 
-int PoolObjIsInit(PoolObj *o) {
-    return o->i58;
+int PoolObjIsInit(PoolObj *obj) {
+    return obj->mInitialized;
 }
 
-void PoolObjStart(PoolObj *o, const char *a) {
-    if (o->i58 == 0) {
+void PoolObjStart(PoolObj *obj, const char *fileName) {
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052810 ACSSND_StartFname : Not initialized.");
         return;
     }
-    o->req.kind = 0;
-    CriCopyStringN(o->req.name, 0x100, a, 0x100);
-    func_0204fe20(o, &o->req);
+    obj->req.kind = 0;
+    CriCopyStringN(obj->req.name, 0x100, fileName, 0x100);
+    func_0204fe20(obj, &obj->req);
 }
 
 /* Nothing while the current voice reports state 0; else func_0205012c (mode 2): a fade-out first when the voice
-   reports state 2 (and i68 (paused) is 0), else an immediate stop. */
-void PoolObjStop(PoolObj *o) {
-    if (o->i58 == 0) {
+   reports state 2 (and mPaused is 0), else an immediate stop. */
+void PoolObjStop(PoolObj *obj) {
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052901 ACSSND_Stop : Not initialized.");
         return;
     }
-    if (o->cur->vt->unk28(o->cur) == 0) {
+    if (obj->cur->vt->unk28(obj->cur) == 0) {
         return;
     }
     func_0204ed2c();
-    func_0205012c(o, &o->ent[o->idx], 0, 2);
+    func_0205012c(obj, &obj->ent[obj->idx], 0, 2);
     func_0204ed38();
 }
 
-void func_0204f878(PoolObj *o, int v) {
+void PoolObjPause(PoolObj *obj, int paused) {
     int i;
-    if (o->i58 == 0) {
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052902 ACSSND_Pause : Not initialized.");
         return;
     }
     func_0204ed2c();
-    for (i = 0; i < o->cnt; i++) {
-        o->ent[i].o->vt->unk20(o->ent[i].o, v);
+    for (i = 0; i < obj->cnt; i++) {
+        obj->ent[i].mBlk->vt->unk20(obj->ent[i].mBlk, paused);
     }
-    o->i68 = v;
+    obj->mPaused = paused;
     func_0204ed38();
 }
 
-int func_0204f8ec(PoolObj *o) {
-    if (o->i58 == 0) {
+int PoolObjGetStatePause(PoolObj *obj) {
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003062001 ACSSND_GetStatPause : Not initialized.");
         return 4;
     }
-    return o->cur->vt->unk24(o->cur);
+    return obj->cur->vt->unk24(obj->cur);
 }
 
-int PoolObjGetState(PoolObj *o) {
-    int r;
-    if (o->i58 == 0) {
+int PoolObjGetState(PoolObj *obj) {
+    int state;
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003060200 ACSSND_GetStat : Not initialized.");
         return 4;
     }
-    r = o->cur->vt->unk28(o->cur);
-    if (r == 3) {
-        if (CriFaderGetState(o->ent[o->idx].f) != 0) {
-            r = 2;
+    state = obj->cur->vt->unk28(obj->cur);
+    if (state == 3) {
+        if (CriFaderGetState(obj->ent[obj->idx].mFader) != 0) {
+            state = 2;
         }
     }
-    return r;
+    return state;
 }
 
-int func_0204f98c(PoolObj *o) {
-    return o->cfg.b14;
+int PoolObjGetDuckRole(PoolObj *obj) {
+    return obj->cfg.mDuckRole;
 }
 
-/* ic4 (the target of the next fade-in) is always set; while the slot's fade-out runs (st == 1) only that is stored. */
-void PoolObjSetVolume(PoolObj *o, int v) {
-    PoolEnt *base;
-    PoolEnt *e;
-    if (o->i58 == 0) {
+/* mVolume (the target of the next fade-in) is always set; while the slot's fade-out runs (mFadeState == 1) only that is
+ * stored. */
+void PoolObjSetVolume(PoolObj *obj, int volume) {
+    PoolEnt *entries;
+    PoolEnt *entry;
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052903 ACSSND_SetOutVol : Not initialized.");
         return;
     }
     func_0204ed2c();
-    base = o->ent;
-    e = &base[o->idx];
-    o->ic4 = v;
-    if (e->st != 1) {
-        func_02050268(o, &base[o->idx], 0, 0, v);
+    entries = obj->ent;
+    entry = &entries[obj->idx];
+    obj->mVolume = volume;
+    if (entry->mFadeState != 1) {
+        func_02050268(obj, &entries[obj->idx], 0, 0, volume);
     }
     func_0204ed38();
 }
 
-void func_0204fa04(PoolObj *o, int v) {
-    o->ib0 = v;
+void PoolObjSetFadeOutFrames(PoolObj *obj, int frames) {
+    obj->mFadeOutFrameCount = frames;
 }
-void func_0204fa0c(PoolObj *o, int v) {
-    o->ib4 = v;
+void PoolObjSetFadeInFrames(PoolObj *obj, int frames) {
+    obj->mFadeInFrameCount = frames;
 }
-void func_0204fa14(PoolObj *o, int v) {
-    o->ib8 = v;
+void PoolObjSetVolumeFrames(PoolObj *obj, int frames) {
+    obj->mVolumeFrameCount = frames;
 }
-void func_0204fa1c(PoolObj *o, int v) {
-    o->ibc = v;
+void PoolObjSetFadeDelay(PoolObj *obj, int delay) {
+    obj->mFadeDelay = delay;
 }
-void func_0204fa24(PoolObj *o, int v) {
-    o->ic0 = v;
+void PoolObjSetFadeHoldFrames(PoolObj *obj, int frames) {
+    obj->mFadeHoldFrameCount = frames;
 }
 
-/* when cfg.i1c is 1, x is passed on unset */
-void func_0204fa2c(PoolObj *o) {
+/* when cfg.mUseAix is 1, adx is passed on unset */
+void PoolObjAttachAhx(PoolObj *obj) {
     int i;
-    Adx *x;
-    int off;
-    if (o->i58 == 0) {
+    Adx *adx;
+    int offset;
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052911 ACSSND_AttachAhx : Not initialized.");
         return;
     }
-    if (o->cfg.i20 == 0) {
+    if (obj->cfg.mUseAhx == 0) {
         SendErrWrapper("E2003052912 ACSSND_AttachAhx : Can't use AHX.");
         return;
     }
-    for (i = 0; i < o->cnt; i++) {
-        off = i * 0x1800;
-        if (o->cfg.i1c == 1) {
-            func_0204fc00(o, i);
+    for (i = 0; i < obj->cnt; i++) {
+        offset = i * 0x1800;
+        if (obj->cfg.mUseAix == 1) {
+            func_0204fc00(obj, i);
         } else {
-            x = PoolObjGetAdx(o, i);
+            adx = PoolObjGetAdx(obj, i);
         }
-        func_0204bdfc(x, o->p74 + off, 0x1800);
+        func_0204bdfc(adx, obj->mAhxWork + offset, 0x1800);
     }
 }
 
-void func_0204fad4(PoolObj *o) {
+void PoolObjDetachAhx(PoolObj *obj) {
     int i;
-    Adx *x;
-    if (o->i58 == 0) {
+    Adx *adx;
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052913 ACSSND_DetachAhx : Not initialized.");
         return;
     }
-    if (o->cfg.i20 == 0) {
+    if (obj->cfg.mUseAhx == 0) {
         SendErrWrapper("E2003052914 ACSSND_DetachAhx : Can't use AHX.");
         return;
     }
     i = 0;
-    if (o->cnt <= 0) {
+    if (obj->cnt <= 0) {
         return;
     }
-    for (; i < o->cnt; i++) {
-        if (o->cfg.i1c == 1) {
-            func_0204fc00(o, i);
+    for (; i < obj->cnt; i++) {
+        if (obj->cfg.mUseAix == 1) {
+            func_0204fc00(obj, i);
         } else {
-            x = PoolObjGetAdx(o, i);
+            adx = PoolObjGetAdx(obj, i);
         }
-        func_0204bf1c(x);
+        func_0204bf1c(adx);
     }
 }
 
-Adx *PoolObjGetAdx(PoolObj *o, int i) {
-    if (o->i58 == 0) {
+Adx *PoolObjGetAdx(PoolObj *obj, int index) {
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052906 ACSSND_GetAdxt : Not initialized.");
         return 0;
     }
-    if (o->cfg.i1c == 1) {
+    if (obj->cfg.mUseAix == 1) {
         return 0;
     }
-    if (i < 0 || i >= o->cnt) {
+    if (index < 0 || index >= obj->cnt) {
         return 0;
     }
-    return o->slot[i]->vt->unk40(o->slot[i]);
+    return obj->slot[index]->vt->unk40(obj->slot[index]);
 }
 
-int PoolObjGetAdxCount(PoolObj *o) {
-    if (o->i58 == 0) {
+int PoolObjGetAdxCount(PoolObj *obj) {
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052907 ACSSND_GetNumAdxt : Not initialized.");
         return 0;
     }
-    if (o->cfg.i1c == 1) {
+    if (obj->cfg.mUseAix == 1) {
         return 0;
     }
-    return o->cnt;
+    return obj->cnt;
 }

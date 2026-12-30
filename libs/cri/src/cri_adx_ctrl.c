@@ -17,377 +17,377 @@
 
 extern Adx gCriDrv[4];
 
-extern void func_02043554(Adx *, int, int);
-extern void func_02043558(Adx *, int *, int *);
-extern void func_020435c8(Adx *, int, int);
+extern void AdxNopSetPairInner(Adx *, int, int);
+extern void AdxNopGetPairInner(Adx *, int *, int *);
+extern void AdxStartAfsInner(Adx *, int, int);
 extern void AdxRequestStartFileRangeInner(Adx *, const char *, int, int);
 extern void AdxStartBufInner(Adx *, char *, int);
 extern void AdxStartHdrEntryInner(Adx *, Hdr *, int);
 extern void AdxRequestStartFileInner(Adx *, const char *);
-extern void func_0204349c(Adx *, int);
-extern int func_020434d0(Adx *);
-extern void func_02043290(void);
-extern void func_0204339c(Adx *, int);
-extern void func_02043268(int);
-extern void func_020439e0(void *);
+extern void AdxPauseInner(Adx *, int);
+extern int AdxGetStatePauseInner(Adx *);
+extern void AdxAdvanceAllInner(void);
+extern void AdxSetLoopFlagInner(Adx *, int);
+extern void AdxSetExecRateInner(int);
+extern void AdxTrapEntry(void *);
 
-extern Glob data_022167d8;
-int AdxGetVolumeInner(Adx *p) {
-    if (p != 0) {
-        return p->s40;
+extern Glob gAdxServer;
+int AdxGetVolumeInner(Adx *adx) {
+    if (adx != 0) {
+        return adx->mVolume;
     }
     SendErr("E02080824 adxt_GetOutVol: parameter error");
     return 0;
 }
 
-void func_02043244(Adx *p, int v) {
-    p->ba9 = v;
+void AdxSetUseHeaderLevels(Adx *adx, int useHeader) {
+    adx->mUseHeaderLevels = useHeader;
 }
 
-void func_0204324c(int v) {
+void AdxSetExecRate(int rate) {
     func_0203edbc();
-    func_02043268(v);
+    AdxSetExecRateInner(rate);
     func_0203edc0();
 }
 
-void func_02043268(int v) {
-    data_022167d8.i28 = v;
-    data_022167d8.i2c = v;
+void AdxSetExecRateInner(int rate) {
+    gAdxServer.mExecRate = rate;
+    gAdxServer.i2c = rate;
 }
 
-void func_0204327c(void) {
+void AdxAdvanceAll(void) {
     func_0203edbc();
-    func_02043290();
+    AdxAdvanceAllInner();
     func_0203edc0();
 }
 
-void func_02043290(void) {
+void AdxAdvanceAllInner(void) {
     int i;
-    Adx *p;
+    Adx *adx;
     func_0203eda4();
-    if (data_022167d8.st != 0) {
+    if (gAdxServer.mStage != 0) {
         func_0203edb0();
         return;
     }
-    data_022167d8.st = 1;
+    gAdxServer.mStage = 1;
     func_0203edb0();
-    if (data_022167d8.f18 != 0) {
-        data_022167d8.f18(data_022167d8.a14);
+    if (gAdxServer.mStartCallback != 0) {
+        gAdxServer.mStartCallback(gAdxServer.mStartArg);
     }
     CriStmAdvanceAll();
-    data_022167d8.st = 2;
-    p = gCriDrv;
+    gAdxServer.mStage = 2;
+    adx = gCriDrv;
     for (i = 0; i < 4; i++) {
-        if (p->used == 1) {
-            AdxAdvance(p);
+        if (adx->used == 1) {
+            AdxAdvance(adx);
         }
-        p++;
+        adx++;
     }
-    data_022167d8.st = 3;
-    if (data_022167d8.f8 != 0) {
-        data_022167d8.f8(data_022167d8.a4);
+    gAdxServer.mStage = 3;
+    if (gAdxServer.mAdxDoneCallback != 0) {
+        gAdxServer.mAdxDoneCallback(gAdxServer.mAdxDoneArg);
     }
     func_02047950();
-    if (data_022167d8.f0 != 0) {
-        data_022167d8.f0(data_022167d8.a1c);
+    if (gAdxServer.mOutputDoneCallback != 0) {
+        gAdxServer.mOutputDoneCallback(gAdxServer.mOutputDoneArg);
     }
-    data_022167d8.st = 0;
-    if (data_022167d8.f10 != 0) {
-        data_022167d8.f10(data_022167d8.ac);
+    gAdxServer.mStage = 0;
+    if (gAdxServer.mEndCallback != 0) {
+        gAdxServer.mEndCallback(gAdxServer.mEndArg);
     }
 }
 
-void func_02043378(Adx *p, int v) {
+void AdxSetLoopFlag(Adx *adx, int loop) {
     func_0203edbc();
-    func_0204339c(p, v);
+    AdxSetLoopFlagInner(adx, loop);
     func_0203edc0();
 }
 
-void func_0204339c(Adx *o, int flag) {
-    int a, r5, r4, r8;
-    if (o == 0) {
+void AdxSetLoopFlagInner(Adx *adx, int loop) {
+    int sourceSize, endBytes, startSectors, loopBytes;
+    if (adx == 0) {
         SendErr("E02080828 adxt_SetLpFlg: parameter error");
         return;
     }
-    if (o->io == 0) {
-        a = 0;
+    if (adx->mSource == 0) {
+        sourceSize = 0;
     } else {
-        a = o->io->vt->size(o->io, 1);
+        sourceSize = adx->mSource->vt->size(adx->mSource, 1);
     }
-    if (o->mode != 4 && o->b6c == 1 && flag == 0) {
-        r5 = a + func_020416b0(o->h);
-        r4 = (func_02041774(o->h) + 0x7ff) / 2048;
-        r8 = ((func_020417a0(o->h) + 0x7ff) / 2048) * 2048 - r4 * 2048;
-        if (r8 <= 0) {
-            o->ic0 = 0;
+    if (adx->mode != 4 && adx->mLoopFlag == 1 && loop == 0) {
+        endBytes = sourceSize + func_020416b0(adx->mDecoder);
+        startSectors = (func_02041774(adx->mDecoder) + 0x7ff) / 2048;
+        loopBytes = ((func_020417a0(adx->mDecoder) + 0x7ff) / 2048) * 2048 - startSectors * 2048;
+        if (loopBytes <= 0) {
+            adx->mLoopStopBytes = 0;
         } else {
-            o->ic0 = r8 * ((r5 - r4 * 2048) / r8) + r4 * 2048;
+            adx->mLoopStopBytes = loopBytes * ((endBytes - startSectors * 2048) / loopBytes) + startSectors * 2048;
         }
     }
-    o->b6c = flag;
+    adx->mLoopFlag = loop;
 }
 
-void func_02043478(Adx *p, int v) {
+void AdxPause(Adx *adx, int paused) {
     func_0203edbc();
-    func_0204349c(p, v);
+    AdxPauseInner(adx, paused);
     func_0203edc0();
 }
 
-void func_0204349c(Adx *p, int v) {
-    func_020479b0(p->ic, v);
+void AdxPauseInner(Adx *adx, int paused) {
+    func_020479b0(adx->mOutput, paused);
 }
 
-int func_020434ac(Adx *p) {
-    int r;
+int AdxGetStatePause(Adx *adx) {
+    int paused;
     func_0203edbc();
-    r = func_020434d0(p);
+    paused = AdxGetStatePauseInner(adx);
     func_0203edc0();
-    return r;
+    return paused;
 }
 
-int func_020434d0(Adx *p) {
-    if (p == 0) {
+int AdxGetStatePauseInner(Adx *adx) {
+    if (adx == 0) {
         SendErr("E02080847 adxt_GetStatPause: parameter error");
         return 0;
     }
-    return func_020479a4(p->ic);
+    return func_020479a4(adx->mOutput);
 }
 
-void func_020434fc(Adx *p, int a, int b) {
+void AdxNopSetPair(Adx *adx, int first, int second) {
     func_0203edbc();
-    func_02043554(p, a, b);
+    AdxNopSetPairInner(adx, first, second);
     func_0203edc0();
 }
 
-void func_02043528(Adx *p, int *a, int *b) {
+void AdxNopGetPair(Adx *adx, int *first, int *second) {
     func_0203edbc();
-    func_02043558(p, a, b);
+    AdxNopGetPairInner(adx, first, second);
     func_0203edc0();
 }
 
-void func_02043554(Adx *p, int a, int b) {}
-void func_02043558(Adx *p, int *a, int *b) {}
+void AdxNopSetPairInner(Adx *adx, int first, int second) {}
+void AdxNopGetPairInner(Adx *adx, int *first, int *second) {}
 
-void func_0204355c(Adx *p, int v) {
+void AdxSetChainFlag(Adx *adx, int chain) {
     func_0203edbc();
-    func_02043580(p, v);
+    AdxSetChainFlagInner(adx, chain);
     func_0203edc0();
 }
 
-void func_02043580(Adx *p, int v) {
-    p->b98 = v;
-    if (p->h == 0) {
+void AdxSetChainFlagInner(Adx *adx, int chain) {
+    adx->mChainFlag = chain;
+    if (adx->mDecoder == 0) {
         return;
     }
-    func_020416c8(p->h, v);
+    func_020416c8(adx->mDecoder, chain);
 }
 
-void func_0204359c(Adx *p, int a, int b) {
+void AdxStartAfs(Adx *adx, int part, int fileNo) {
     func_0203edbc();
-    func_020435c8(p, a, b);
+    AdxStartAfsInner(adx, part, fileNo);
     func_0203edc0();
 }
 
-void func_020435c8(Adx *o, int a, int b) {
+void AdxStartAfsInner(Adx *adx, int part, int fileNo) {
     char buf[16];
-    int sc, s10, s8;
-    if (o == 0) {
+    int startSector, sectorCount, openArg;
+    if (adx == 0) {
         SendErr("E02080811 adxt_StartAfs: parameter error");
         return;
     }
-    AdxStop(o);
-    if (func_02051514(a, b, o->iac, &s8, &sc, &s10) != 0) {
+    AdxStop(adx);
+    if (CriAfsGetFileRange(part, fileNo, adx->mNameBuf, &openArg, &startSector, &sectorCount) != 0) {
         return;
     }
-    if (o->stm == 0) {
-        func_020402f0(a, b, buf, 16);
+    if (adx->stm == 0) {
+        CriIntPairToString(part, fileNo, buf, 16);
         SendErrConcat("E8101202 adxt_StartAfs: can't open ", buf);
-        *(short *) ((char *) o + 0x60) = -1;
-        o->state = 6;
+        *(short *) ((char *) adx + 0x60) = -1;
+        adx->state = 6;
         return;
     }
-    o->ib0 = o->iac;
-    o->ib4 = s8;
-    o->ib8 = sc;
-    o->ibc = s10;
-    o->state = 1;
-    o->ba8 = 1;
-    o->mode = 1;
-    func_0204355c(o, 0);
+    adx->mFileName = adx->mNameBuf;
+    adx->mOpenArg = openArg;
+    adx->mStartSector = startSector;
+    adx->mSectorCount = sectorCount;
+    adx->state = 1;
+    adx->mOpenPending = 1;
+    adx->mode = 1;
+    AdxSetChainFlag(adx, 0);
 }
 
-void AdxRequestStartFileRange(Adx *p, const char *a, int b, int c) {
+void AdxRequestStartFileRange(Adx *adx, const char *name, int startSector, int sectorCount) {
     func_0203edbc();
-    AdxRequestStartFileRangeInner(p, a, b, c);
+    AdxRequestStartFileRangeInner(adx, name, startSector, sectorCount);
     func_0203edc0();
 }
 
-void AdxRequestStartFileRangeInner(Adx *o, const char *a, int b, int c) {
-    if (o == 0 || a == 0) {
+void AdxRequestStartFileRangeInner(Adx *adx, const char *name, int startSector, int sectorCount) {
+    if (adx == 0 || name == 0) {
         SendErr("E02080807 adxt_StartFnameRange: parameter error");
         return;
     }
-    AdxStop(o);
-    CriCopyString(o->iac, 0x100, a);
-    o->ib0 = o->iac;
-    o->ib4 = 0;
-    o->ib8 = b;
-    o->ibc = c;
-    o->state = 1;
-    o->ba8 = 1;
-    o->mode = 0;
-    func_0204355c(o, 0);
+    AdxStop(adx);
+    CriCopyString(adx->mNameBuf, 0x100, name);
+    adx->mFileName = adx->mNameBuf;
+    adx->mOpenArg = 0;
+    adx->mStartSector = startSector;
+    adx->mSectorCount = sectorCount;
+    adx->state = 1;
+    adx->mOpenPending = 1;
+    adx->mode = 0;
+    AdxSetChainFlag(adx, 0);
 }
 
-void AdxRequestStartFile(Adx *p, const char *a) {
+void AdxRequestStartFile(Adx *adx, const char *name) {
     func_0203edbc();
-    AdxRequestStartFileInner(p, a);
+    AdxRequestStartFileInner(adx, name);
     func_0203edc0();
 }
 
-void AdxRequestStartFileInner(Adx *p, const char *a) {
-    AdxRequestStartFileRangeInner(p, a, 0, 0xfffff);
+void AdxRequestStartFileInner(Adx *adx, const char *name) {
+    AdxRequestStartFileRangeInner(adx, name, 0, 0xfffff);
 }
 
-void AdxStartBuf(Adx *p, char *a, int b) {
+void AdxStartBuf(Adx *adx, char *buf, int size) {
     func_0203edbc();
-    AdxStartBufInner(p, a, b);
+    AdxStartBufInner(adx, buf, size);
     func_0203edc0();
 }
 
-void AdxStartBufInner(Adx *o, char *a, int b) {
-    CriVObj *r;
-    if (o == 0 || a == 0 || b < 0) {
+void AdxStartBufInner(Adx *adx, char *buf, int size) {
+    CriVObj *source;
+    if (adx == 0 || buf == 0 || size < 0) {
         SendErr("E02080809 adxt_StartMem2: parameter error");
         return;
     }
-    AdxStop(o);
+    AdxStop(adx);
     func_0203eda4();
-    r = CriBufAlloc(a, b);
-    if (r == 0) {
+    source = CriBufAlloc(buf, size);
+    if (source == 0) {
         func_0203edb0();
         SendErr("E8101207: can't create sj (adxt_StartMem)");
         return;
     }
-    o->mode = 2;
-    AdxStart(o, r);
-    func_0204355c(o, 0);
+    adx->mode = 2;
+    AdxStart(adx, source);
+    AdxSetChainFlag(adx, 0);
     func_0203edb0();
 }
 
-void AdxStartHdrEntry(Adx *p, Hdr *a, int b) {
+void AdxStartHdrEntry(Adx *adx, Hdr *header, int index) {
     func_0203edbc();
-    AdxStartHdrEntryInner(p, a, b);
+    AdxStartHdrEntryInner(adx, header, index);
     func_0203edc0();
 }
 
 #define BSWAP(x) ((((x) >> 24) & 0xff) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) | ((x) << 24))
 
-void AdxStartHdrEntryInner(Adx *o, Hdr *h, int idx) {
-    CriVObj *r;
-    int off;
-    if (o == 0 || h == 0 || idx < 0) {
+void AdxStartHdrEntryInner(Adx *adx, Hdr *header, int index) {
+    CriVObj *source;
+    int offset;
+    if (adx == 0 || header == 0 || index < 0) {
         SendErr("E02080810 adxt_StartMemIdx: parameter error");
         return;
     }
-    AdxStop(o);
-    if (idx >= BSWAP(h->w4)) {
+    AdxStop(adx);
+    if (index >= BSWAP(header->mEntryCount)) {
         return;
     }
-    if (idx < 0) {
+    if (index < 0) {
         return;
     }
     func_0203eda4();
-    off = h->e[idx].a;
-    r = CriBufAlloc((char *) h + BSWAP(off), 0x40000000);
-    if (r == 0) {
+    offset = header->mEntries[index].mOffset;
+    source = CriBufAlloc((char *) header + BSWAP(offset), 0x40000000);
+    if (source == 0) {
         func_0203edb0();
         SendErr("E8101207: can't create sj (adxt_StartMemIdx)");
         return;
     }
-    o->mode = 2;
-    AdxStart(o, r);
-    func_0204355c(o, 0);
+    adx->mode = 2;
+    AdxStart(adx, source);
+    AdxSetChainFlag(adx, 0);
     func_0203edb0();
 }
 
-void func_0204395c(void *p) {
-    Adx *o = p;
-    CriStm *h = o->h;
-    int a = func_02041764(h);
-    int b = func_02041774(h);
-    int c = func_02041790(h);
-    int d;
-    func_02041850(h);
-    func_020416e4(h, 0);
-    d = c - a;
-    o->i90 = d;
-    CriStmSetEnd(h, d);
-    func_020416ec(h, b);
-    func_020416c0(h, a);
-    CriStmSetEndCallback(h, func_020439e0, o);
+void AdxTrapLoopStart(void *arg) {
+    Adx *adx = arg;
+    CriStm *decoder = adx->mDecoder;
+    int startSample = func_02041764(decoder);
+    int startByte = func_02041774(decoder);
+    int endSample = func_02041790(decoder);
+    int length;
+    func_02041850(decoder);
+    func_020416e4(decoder, 0);
+    length = endSample - startSample;
+    adx->mEndSample = length;
+    CriStmSetEnd(decoder, length);
+    func_020416ec(decoder, startByte);
+    func_020416c0(decoder, startSample);
+    CriStmSetEndCallback(decoder, AdxTrapEntry, adx);
 }
 
-void func_020439e0(void *p) {
-    Adx *o = p;
-    CriSpan out;
-    CriStm *h = o->h;
-    CriVObj *io = o->io;
-    int a = func_02041764(h);
-    int b = func_02041774(h);
-    int c = func_02041790(h);
-    if ((unsigned char) (signed char) (o->mode - 2) <= 1 && o->b6c == 0) {
-        CriStmSetEnd(o->h, -1);
+void AdxTrapEntry(void *arg) {
+    Adx *adx = arg;
+    CriSpan span;
+    CriStm *decoder = adx->mDecoder;
+    CriVObj *source = adx->mSource;
+    int startSample = func_02041764(decoder);
+    int startByte = func_02041774(decoder);
+    int endSample = func_02041790(decoder);
+    if ((unsigned char) (signed char) (adx->mode - 2) <= 1 && adx->mLoopFlag == 0) {
+        CriStmSetEnd(adx->mDecoder, -1);
         return;
     }
-    io->vt->get(io, 1, o->i50, &out);
-    if (out.len < o->i50) {
+    source->vt->get(source, 1, adx->mLoopPadBytes, &span);
+    if (span.len < adx->mLoopPadBytes) {
         SendErr("E8101201 adxt_trap_entry: not enough data");
     }
-    io->vt->commit(io, 0, &out);
-    func_020416e4(h, 0);
-    CriStmSetEnd(h, o->i90 = c - a);
-    func_020416ec(h, b);
-    func_020416c0(h, a);
-    if (o->mode == 2) {
-        io->vt->reset(io);
-        io->vt->get(io, 1, b, &out);
-        io->vt->commit(io, 0, &out);
+    source->vt->commit(source, 0, &span);
+    func_020416e4(decoder, 0);
+    CriStmSetEnd(decoder, adx->mEndSample = endSample - startSample);
+    func_020416ec(decoder, startByte);
+    func_020416c0(decoder, startSample);
+    if (adx->mode == 2) {
+        source->vt->reset(source);
+        source->vt->get(source, 1, startByte, &span);
+        source->vt->commit(source, 0, &span);
     }
-    func_02041860(h);
-    o->i4c++;
+    func_02041860(decoder);
+    adx->mLoopCount++;
 }
 
-void func_02043b44(void *p) {
-    Adx *o = p;
-    CriStm *h = o->h;
-    Stm *io8 = o->stm;
-    int r;
-    if (io8 == 0 || h == 0) {
+void AdxReadEndCallback(void *arg) {
+    Adx *adx = arg;
+    CriStm *decoder = adx->mDecoder;
+    Stm *stream = adx->stm;
+    int startByte;
+    if (stream == 0 || decoder == 0) {
         return;
     }
-    r = func_02041774(h);
-    if (o->mode == 4) {
-        StmSetReadEnd(o->stm, 0x7fffffff);
+    startByte = func_02041774(decoder);
+    if (adx->mode == 4) {
+        StmSetReadEnd(adx->stm, 0x7fffffff);
         return;
     }
-    if (o->b6c == 0) {
-        if (func_020416b0(o->h) >= o->ic0) {
-            CriStmSetEnd(o->h, -1);
+    if (adx->mLoopFlag == 0) {
+        if (func_020416b0(adx->mDecoder) >= adx->mLoopStopBytes) {
+            CriStmSetEnd(adx->mDecoder, -1);
         }
-        StmSetReadEnd(o->stm, 0x7fffffff);
+        StmSetReadEnd(adx->stm, 0x7fffffff);
         return;
     }
-    StmSetPos(io8, r / 2048);
+    StmSetPos(stream, startByte / 2048);
 }
 
-void func_02043bd0(Adx *o) {
-    if (func_02041714(o->h) == 1) {
-        func_0204303c(o, 0, o->s42[0]);
+void AdxApplyPan(Adx *adx) {
+    if (func_02041714(adx->mDecoder) == 1) {
+        AdxSetPan(adx, 0, adx->mPan[0]);
     } else {
-        func_0204303c(o, 0, o->s42[0]);
-        func_0204303c(o, 1, o->s42[1]);
+        AdxSetPan(adx, 0, adx->mPan[0]);
+        AdxSetPan(adx, 1, adx->mPan[1]);
     }
 }
 
-Glob data_022167d8;
+Glob gAdxServer;

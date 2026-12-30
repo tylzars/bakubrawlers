@@ -3,17 +3,17 @@
 
 #include "cri_adx.h"
 
-Adx *AdxAlloc(int a, char *b, int c);
-Adx *AdxAllocNch1(char *a, int b);
-void AdxDealloc(Adx *o);
+Adx *AdxAlloc(int nch, char *buf, int size);
+Adx *AdxAllocNch1(char *buf, int size);
+void AdxDealloc(Adx *adx);
 void AdxDeallocAll(void);
-void AdxStart(Adx *o, CriVObj *v);
-void AdxStartFile(Adx *o, char *a, int b, int c, int d);
-void AdxStop(Adx *o);
-int AdxGetState(Adx *o);
-int func_02042fdc(Adx *o);
-void func_0204303c(Adx *o, int ch, int vol);
-void func_02043188(Adx *o, int v);
-int func_020431fc(Adx *o);
+void AdxStart(Adx *adx, CriVObj *source);
+void AdxStartFile(Adx *adx, char *name, int openArg, int startSector, int sectorCount);
+void AdxStop(Adx *adx);
+int AdxGetState(Adx *adx);
+int AdxGetNumChannels(Adx *adx);
+void AdxSetPan(Adx *adx, int channel, int pan);
+void AdxSetVolume(Adx *adx, int volume);
+int AdxGetVolume(Adx *adx);
 
 #endif

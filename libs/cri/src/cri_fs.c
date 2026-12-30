@@ -92,7 +92,7 @@ int func_02047810(int unused) {
         data_02217a5c.p10 = 1;
         func_020478a8();
     }
-    func_0204e8ac();
+    CriExecVBlank();
     OS_WakeupThreadDirect(&data_02217ac0);
     return 0;
 }

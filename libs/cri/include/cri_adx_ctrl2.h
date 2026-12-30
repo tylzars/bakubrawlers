@@ -4,12 +4,12 @@
 #include "cri_sj.h"
 #include "cri_adx.h"
 
-void AdxAdvanceState1(Adx *o);
-void AdxAdvanceState2(Adx *o);
-void AdxAdvanceState3(Adx *o);
-void AdxAdvanceState4(Adx *o);
-void func_02044548(Adx *o);
-void func_0204454c(Adx *o);
-void func_020445a8(Adx *o);
+void AdxAdvanceState1(Adx *adx);
+void AdxAdvanceState2(Adx *adx);
+void AdxAdvanceState3(Adx *adx);
+void AdxAdvanceState4(Adx *adx);
+void AdxAdvanceState5(Adx *adx);
+void AdxCheckError(Adx *adx);
+void AdxCheckInputEnd(Adx *adx);
 
 #endif

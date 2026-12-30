@@ -9,32 +9,32 @@ extern void CopyShorts(short *, short *, int);
 extern void func_0203e9dc(CriObj *);
 
 void func_0203e954(CriObj *o, int n) {
-    CriSlot *h = o->h;
-    short *p = o->i5c;
-    p += o->i68;
-    CriSlotSetupMode1(h, o->i48, n, p, 0);
+    CriSlot *h = o->mSlot;
+    short *p = o->mJobPcm;
+    p += o->mWritePos;
+    CriSlotSetupMode1(h, o->mInput, n, p, 0);
     CriSlotStart(h);
 }
 
 void func_0203e994(CriObj *o, int n) {
-    short *p = o->i5c + o->i68;
-    CriSlot *h = o->h;
-    CriSlotSetupMode2(h, o->i48, n * 2, p, p + o->i64);
+    short *p = o->mJobPcm + o->mWritePos;
+    CriSlot *h = o->mSlot;
+    CriSlotSetupMode2(h, o->mInput, n * 2, p, p + o->mJobPcmStride);
     CriSlotStart(h);
 }
 
 void func_0203e9dc(CriObj *o) {
     int pos, lim, f, x, u, r5, y, base, t, a, b, yb;
-    f = o->i50;
-    a = o->i4c / f;
-    pos = o->i70;
-    b = o->i58;
+    f = o->mJobChannels;
+    a = o->mInputBlocks / f;
+    pos = o->mSamplesRemaining;
+    b = o->mJobBlockSamples;
     t = pos + b - 1;
-    base = o->i68;
-    r5 = o->i6c;
+    base = o->mWritePos;
+    r5 = o->mWriteSpace;
     x = t / b;
     u = b - 1 - (t % b);
-    lim = o->i60;
+    lim = o->mJobPcmSamples;
     y = (lim - base + b - 1) / b;
     yb = y * b;
     if (x < y) {
@@ -82,30 +82,30 @@ extern void func_0203eb38(short *, int, int, int);
 extern void func_0203eb00(short *, int, int, int);
 
 void func_0203eb4c(CriObj *o) {
-    int c = o->i54;
-    int b = o->i58;
-    int base = o->i68;
-    short *buf = o->i5c;
-    int lim = o->i40;
-    int gap = o->i44;
+    int c = o->mJobBlockSize;
+    int b = o->mJobBlockSamples;
+    int base = o->mWritePos;
+    short *buf = o->mJobPcm;
+    int lim = o->mPcmBufSamples;
+    int gap = o->mPcmStride;
     int v, f, q, r, n, d;
-    int t = o->i70 + b - 1;
+    int t = o->mSamplesRemaining + b - 1;
     int rem = b - 1 - (t % b);
-    v = CriSlotGetResult(o->h);
-    f = o->i50;
+    v = CriSlotGetResult(o->mSlot);
+    f = o->mJobChannels;
     q = (v * b) / f;
     r = t / b;
     if (r * f <= v) {
         q -= rem;
     }
     n = base + q;
-    o->i90 = q;
-    o->i94 = v * c;
+    o->mDecodedSamples = q;
+    o->mDecodedBytes = v * c;
     if (n < lim) {
         return;
     }
     d = n - lim;
-    if (o->i50 == 2) {
+    if (o->mJobChannels == 2) {
         func_0203eb00(buf, lim, gap, d);
     } else {
         func_0203eb38(buf, lim, gap, d);
@@ -113,46 +113,46 @@ void func_0203eb4c(CriObj *o) {
 }
 
 void func_0203ec2c(CriObj *o) {
-    if (o->state == 1 && CriSlotGetState(o->h) == 0) {
-        o->cb78(o->i7c, &o->i68, &o->i6c, &o->i70);
+    if (o->state == 1 && CriSlotGetState(o->mSlot) == 0) {
+        o->mPrepareCallback(o->mPrepareArg, &o->mWritePos, &o->mWriteSpace, &o->mSamplesRemaining);
         func_0203e9dc(o);
         o->state = 2;
     }
     if (o->state != 2) {
         return;
     }
-    CriSlotRun(o->h);
-    if (CriSlotGetState(o->h) != 3) {
+    CriSlotRun(o->mSlot);
+    if (CriSlotGetState(o->mSlot) != 3) {
         return;
     }
     func_0203eb4c(o);
-    func_020448fc(o->h);
-    o->cb80(o->i84, o->i94, o->i90);
+    func_020448fc(o->mSlot);
+    o->mDoneCallback(o->mDoneArg, o->mDecodedBytes, o->mDecodedSamples);
     o->state = 3;
 }
 
 extern void func_0203ed0c(CriObj *);
 
 void CriObjAdvance(CriObj *o) {
-    int m = o->s98;
+    int m = o->mFormat;
     if (m == 0) {
         func_0203ec2c(o);
     } else if (m == 10) {
         func_0203deac(o);
     }
-    if (o->cbe4 != 0) {
+    if (o->mProgressCallback != 0) {
         func_0203ed0c(o);
     }
 }
 
 void func_0203ed0c(CriObj *o) {
-    int c = o->i90;
-    int d = o->i94 - o->idc;
+    int c = o->mDecodedSamples;
+    int d = o->mDecodedBytes - o->mReportedBytes;
     if (d < 0) {
-        d = 0x7fffffff - o->idc + o->i94;
+        d = 0x7fffffff - o->mReportedBytes + o->mDecodedBytes;
     }
-    o->cbe4(o->ie8, d, o->e * (c << 1));
-    o->idc = o->i94;
+    o->mProgressCallback(o->mProgressArg, d, o->mChannelCount * (c << 1));
+    o->mReportedBytes = o->mDecodedBytes;
 }
 
 volatile CriLock data_02215c6c;

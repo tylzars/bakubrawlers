@@ -8,19 +8,19 @@ struct CriMemConfig {
 
 extern "C" void CriGlobInitWithThreads(CriMemConfig *config, int a, const void *b, void (*c)(void *));
 extern "C" void *CriHdlAlloc(CriMemConfig *config, int a, int b);
-extern "C" void func_0205214c(void *handle, int a, int b);
+extern "C" void CriHdlSetFadeTime(void *handle, int a, int b);
 extern "C" void CriHdlSetVolume(void *handle, int a);
 extern "C" void CriHdlDealloc(void *handle);
 extern "C" void CriGlobExit();
 extern "C" int CriHdlGetState(void *handle);
 extern "C" void CriGlobUpdate();
 extern "C" void CriHdlStart(void *handle, const char *path);
-extern "C" void func_02051fb8(void *handle, int a);
+extern "C" void CriHdlPause(void *handle, int a);
 extern "C" void CriHdlStop(void *handle);
 extern "C" void CriHdlSetVolumeFloat(void *handle, float volume);
-extern "C" void func_02051a88();
+extern "C" void CriGlobWaitVBlank();
 extern "C" void OS_WaitVBlankIntr();
-extern "C" void func_02051a5c();
+extern "C" void CriGlobExecVBlank();
 extern const u8 data_0209e538[];
 
 const u8 data_0209e538[4] = {0, 1, 2, 0};
@@ -49,7 +49,7 @@ void TaskBase::Init() {
     CriGlobInitWithThreads(&config, 3, data_0209e538, func_02052518);
     mHandle0 = CriHdlAlloc(&config, 2, 0);
     mHandle1 = CriHdlAlloc(&config, 1, 0);
-    func_0205214c(mHandle1, 0, 0);
+    CriHdlSetFadeTime(mHandle1, 0, 0);
     CriHdlSetVolume(mHandle0, 0);
     CriHdlSetVolume(mHandle1, 0);
     mInitialized = 1;
@@ -82,11 +82,11 @@ void TaskBase::Start1(const char *path) {
 }
 
 void TaskBase::func_02052480() {
-    func_02051fb8(mHandle1, 1);
+    CriHdlPause(mHandle1, 1);
 }
 
 void TaskBase::func_02052494() {
-    func_02051fb8(mHandle1, 0);
+    CriHdlPause(mHandle1, 0);
 }
 
 void TaskBase::Stop0() {
@@ -117,12 +117,12 @@ static void func_02052518(void *unused) {}
 
 void TaskBase::Wait() {
     if (mInitialized != 0) {
-        func_02051a88();
+        CriGlobWaitVBlank();
     } else {
         OS_WaitVBlankIntr();
     }
 }
 
 extern "C" void func_0205253c() {
-    func_02051a5c();
+    CriGlobExecVBlank();
 }

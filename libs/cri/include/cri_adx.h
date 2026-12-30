@@ -12,57 +12,57 @@ typedef struct Adx {
     signed char state;     /* 0x01 */
     signed char mode;      /* 0x02 */
     signed char nch;       /* 0x03 */
-    CriStm *h;             /* 0x04 */
+    CriStm *mDecoder;             /* 0x04 */
     Stm *stm;              /* 0x08 */
-    Ch *ic;                /* 0x0c */
-    CriVObj *io10;         /* 0x10 */
-    CriVObj *io;           /* 0x14 */
+    Ch *mOutput;                /* 0x0c */
+    CriVObj *mStreamRing;         /* 0x10 */
+    CriVObj *mSource;           /* 0x14 */
     CriVObj *ch[2];        /* 0x18 */
-    char *i20;             /* 0x20, the stream buffer */
-    int i24, i28;
-    char *i2c;             /* 0x2c, the decode buffers */
-    int i30, i34, i38;
-    short s3c, s3e, s40, s42[2], s46;
-    int i48, i4c, i50;
+    char *mStreamBuf;             /* 0x20 */
+    int mStreamBufSize, mStreamBufExtra;
+    char *mDecodeBuf;             /* 0x2c */
+    int mDecodeRingSamples, mDecodeStrideSamples, mExecRate;
+    short mStreamBufSectors, mReadThresholdSectors, mVolume, mPan[2], s46;
+    int mMaxDecodeSamples, mLoopCount, mLoopPadBytes;
     int i54, i58, i5c;
-    short s60, pad62;
+    short mErrorCode, pad62;
     int i64;
     short s68, s6a;
-    signed char b6c, b6d, b6e, b6f;
-    signed char b70, b71, b72, b73;
+    signed char mLoopFlag, b6d, b6e, b6f;
+    signed char mHoldStart, mReady, mHoldOutput, b73;
     void *p74;
     CriVObj *p78[2];
     CriVObj *p80[2];
-    int i88, i8c, i90;
+    int i88, mLoopEndSector, mEndSample;
     void *p94;
-    signed char b98, b99, b9a, b9b;
-    int i9c, ia0, ia4;
-    signed char ba8, ba9, baa, bab;
-    char *iac;             /* 0xac, the file name buffer */
-    char *ib0;             /* 0xb0, the file name to open */
-    int ib4, ib8, ibc, ic0;
+    signed char mChainFlag, b99, b9a, b9b;
+    int i9c, ia0, mChainedSamples;
+    signed char mOpenPending, mUseHeaderLevels, baa, bab;
+    char *mNameBuf;             /* 0xac */
+    char *mFileName;             /* 0xb0 */
+    int mOpenArg, mStartSector, mSectorCount, mLoopStopBytes;
 } Adx;                     /* 0xc4 */
 
 typedef struct Hdr {
     int w0;
-    int w4;
+    int mEntryCount;
     struct {
-        int a, b;
-    } e[1];
+        int mOffset, b;
+    } mEntries[1];
 } Hdr;
 
 typedef struct Glob {
-    void (*f0)(int);
-    int a4;
-    void (*f8)(int);
-    int ac;
-    void (*f10)(int);
-    int a14;
-    void (*f18)(int);
-    int a1c;
+    void (*mOutputDoneCallback)(int);
+    int mAdxDoneArg;
+    void (*mAdxDoneCallback)(int);
+    int mEndArg;
+    void (*mEndCallback)(int);
+    int mStartArg;
+    void (*mStartCallback)(int);
+    int mOutputDoneArg;
     int pad20;
-    int st;
-    int i28, i2c;
+    int mStage;
+    int mExecRate, i2c;
 } Glob;
 
 #endif

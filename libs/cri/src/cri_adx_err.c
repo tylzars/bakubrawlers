@@ -9,29 +9,29 @@ typedef struct CriErrCb {
     void (*fn)(int, char *);
     int arg;
 } CriErrCb;
-extern CriErrCb data_02215c7c;       /* error callback + user arg */
-extern char data_02215ca4[0x100];    /* message buffer */
-extern char data_02215c84[];         /* scratch digits */
+extern CriErrCb gCriErrCallback;       /* error callback + user arg */
+extern char gCriErrMessage[0x100];    /* message buffer */
+extern char gCriDigitBuf[];         /* scratch digits */
 
 extern void *memset(void *, int, int);
 extern int strlen(const char *);
 
-char data_02215ca4[0x100];
-char data_02215c84[32];
-CriErrCb data_02215c7c;
+char gCriErrMessage[0x100];
+char gCriDigitBuf[32];
+CriErrCb gCriErrCallback;
 
-/* Same body as func_02040140. */
-void func_02040110(void) {
-    memset(data_02215ca4, 0, 0x100);
-    data_02215c7c.fn = 0;
-    data_02215c7c.arg = 0;
+/* Same body as CriErrExit. */
+void CriErrInit(void) {
+    memset(gCriErrMessage, 0, 0x100);
+    gCriErrCallback.fn = 0;
+    gCriErrCallback.arg = 0;
 }
 
-/* Same body as func_02040110. */
-void func_02040140(void) {
-    memset(data_02215ca4, 0, 0x100);
-    data_02215c7c.fn = 0;
-    data_02215c7c.arg = 0;
+/* Same body as CriErrInit. */
+void CriErrExit(void) {
+    memset(gCriErrMessage, 0, 0x100);
+    gCriErrCallback.fn = 0;
+    gCriErrCallback.arg = 0;
 }
 
 void SendErr(const char *msg) {
@@ -39,58 +39,58 @@ void SendErr(const char *msg) {
         CriSendFormattedText("Error");
         return;
     }
-    CriCopyStringN(data_02215ca4, 0x100, msg, 0xff);
-    if (data_02215c7c.fn != 0) {
-        data_02215c7c.fn(data_02215c7c.arg, data_02215ca4);
+    CriCopyStringN(gCriErrMessage, 0x100, msg, 0xff);
+    if (gCriErrCallback.fn != 0) {
+        gCriErrCallback.fn(gCriErrCallback.arg, gCriErrMessage);
     }
-    CriSendFormattedText(data_02215ca4);
+    CriSendFormattedText(gCriErrMessage);
 }
 
-void SendErrConcat(const char *a, const char *b) {
-    if (a == 0 || b == 0) {
+void SendErrConcat(const char *prefix, const char *detail) {
+    if (prefix == 0 || detail == 0) {
         CriSendFormattedText("Error");
         return;
     }
-    CriCopyStringN(data_02215ca4, 0x100, a, 0xff);
-    CriAppendStringN(data_02215ca4, 0x100, b, 0xff);
-    if (data_02215c7c.fn != 0) {
-        data_02215c7c.fn(data_02215c7c.arg, data_02215ca4);
+    CriCopyStringN(gCriErrMessage, 0x100, prefix, 0xff);
+    CriAppendStringN(gCriErrMessage, 0x100, detail, 0xff);
+    if (gCriErrCallback.fn != 0) {
+        gCriErrCallback.fn(gCriErrCallback.arg, gCriErrMessage);
     }
-    CriSendFormattedText(data_02215ca4);
+    CriSendFormattedText(gCriErrMessage);
 }
 
-void func_02040244(int val, char *buf, int size) {
+void CriIntToString(int value, char *buf, int size) {
     int i = 0;
-    int n, k;
+    int length, pos;
     do {
-        buf[i] = val % 10;
-        val = val / 10;
-        if (val == 0) {
+        buf[i] = value % 10;
+        value = value / 10;
+        if (value == 0) {
             buf[i] = 0;
             break;
         }
         i++;
     } while (i < 0x20);
-    n = strlen(data_02215c84);
-    if (n >= size - 1) {
-        n = size - 1;
+    length = strlen(gCriDigitBuf);
+    if (length >= size - 1) {
+        length = size - 1;
     }
-    k = 0;
-    if (n > 0) {
+    pos = 0;
+    if (length > 0) {
         do {
-            buf[k] = data_02215c84[n - 1 - k];
-            k++;
-        } while (k < n);
+            buf[pos] = gCriDigitBuf[length - 1 - pos];
+            pos++;
+        } while (pos < length);
     }
-    buf[k] = 0;
+    buf[pos] = 0;
 }
 
-void func_020402f0(int a, int b, char *buf, int size) {
-    int n;
-    func_02040244(a, buf, size);
+void CriIntPairToString(int first, int second, char *buf, int size) {
+    int length;
+    CriIntToString(first, buf, size);
     CriAppendStringN(buf, size, " ", size - strlen(buf) - 1);
-    n = strlen(buf);
-    func_02040244(b, buf + n, 4 - strlen(buf));
+    length = strlen(buf);
+    CriIntToString(second, buf + length, 4 - strlen(buf));
 }
 
 int data_020aca40 = 1;

@@ -22,37 +22,37 @@ extern void *memset(void *, int, int);
 extern void OS_Sleep(u32 ms);
 
 int func_02041744(CriStm *s) {
-    return func_0203e6dc(s->obj);
+    return CriObjGetTotalSamples(s->obj);
 }
 int func_02041754(CriStm *s) {
-    return func_0203e6e4(s->obj);
+    return CriObjGetNumLoops(s->obj);
 }
 int func_02041764(CriStm *s) {
-    return func_0203e6ec(s->obj);
+    return CriObjGetLoopStartSample(s->obj);
 }
 int func_02041774(CriStm *s) {
     if (s == 0) {
         return 0;
     }
-    return func_0203e6f4(s->obj);
+    return CriObjGetLoopStartByte(s->obj);
 }
 int func_02041790(CriStm *s) {
-    return func_0203e704(s->obj);
+    return CriObjGetLoopEndSample(s->obj);
 }
 int func_020417a0(CriStm *s) {
-    return func_0203e70c(s->obj);
+    return CriObjGetLoopEndByte(s->obj);
 }
 
 int func_020417b0(CriStm *s) {
-    if (func_0203e714(s->obj) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
-        return func_0203e71c(s->obj);
+    if (CriObjGetAinfLength(s->obj) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
+        return CriObjGetDefaultVolume(s->obj);
     }
     return 0;
 }
 
 int func_020417f8(CriStm *s, int a) {
-    if (func_0203e714(s->obj) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
-        return func_0203e724(s->obj, a);
+    if (CriObjGetAinfLength(s->obj) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
+        return CriObjGetDefaultPan(s->obj, a);
     }
     return -128;
 }

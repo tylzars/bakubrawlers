@@ -4,10 +4,10 @@
 #include "cri_adx_player.h"
 #include "cri_state.h"
 
-void func_02040110(void);
-void func_02040140(void);
+void CriErrInit(void);
+void CriErrExit(void);
 void SendErr(const char *msg);
-void SendErrConcat(const char *a, const char *b);
-void func_020402f0(int a, int b, char *buf, int size);
+void SendErrConcat(const char *prefix, const char *detail);
+void CriIntPairToString(int first, int second, char *buf, int size);
 
 #endif

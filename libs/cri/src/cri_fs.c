@@ -1,4 +1,12 @@
 /* CRI middleware */
+#include "cri_file_obj.h"
+#include "cri_fs.h"
+#include "cri_adx_api.h"
+#include "cri_state.h"
+#include "cri_err.h"
+#include "cri_file.h"
+#include "cri_thread.h"
+#include "cri_wave_ch.h"
 typedef struct CriUsrA {
     int p0;
     int p4;
@@ -38,7 +46,6 @@ typedef struct CriFiles {
     void *cbarg;         /* 0x72c */
     int f730, f734;
 } CriFiles;
-typedef struct FObj FObj;
 typedef struct FObjVt {
     void (*unk00)(void);
     void (*unk04)(void (*)(void *, const char *, int), void *);
@@ -69,38 +76,15 @@ extern char data_020add20[];
 const char *const data_0209e38c = data_020add20;
 const char data_0209e390[] = "\nNITROCI/NITRO Ver.1.04 Build:Apr 28 2008 14:12:41\n\0Append: MW4020\n";
 
-extern int func_02047798(void);
-extern void func_0204e8ac(void);
 extern void OS_WakeupThreadDirect(void *);
-extern void func_02048304(void), func_02048398(void), func_020482f8(void), ChAlloc(void);
-extern void func_02048718(int), ChDealloc(int);
-extern void func_0204871c(void), ChSetSndOutStarted(void), ChGetFilledSamples(void), ChGetSpaceSamples(void);
-extern void func_02048930(void), ChAdvanceAll(void), func_02048f2c(void), func_02048f38(void);
-extern void ChSetVolume(void), func_02049088(void), func_02049118(void), func_02049124(void);
-extern void func_02049138(void), func_02049150(void);
 extern char *func_02015a6c(char *, const char *);
 extern char *strcat(char *, const char *);
 extern int FS_ReadFile(int, int, int); /* declared with int parameters; fs_file.c takes (FSFile *, void *, int) */
 extern int FS_ReadFileAsync(int, int, int); /* the same for FS_ReadFileAsync */
-extern void CriLockEnter1(void), CriLockLeave1(void);
-extern int func_02048274(char *);
-extern int func_02048264(int), func_0204826c(int);
 extern int func_02047cf8(CriFile *);
 extern int memcmp(const void *, const char *, int);
 extern int sscanf(const char *, const char *, ...);
 
-extern void func_020478a8(void);
-
-extern FObj *FObjAlloc(int name, int unused, int flag);
-extern void FObjDealloc(FObj *o);
-extern int FObjSetPos(FObj *o, int off, int whence);
-extern int FObjGetPos(FObj *o);
-extern int FObjStartRead(FObj *o, int n, int arg);
-extern void FObjStopRead(FObj *o);
-extern int FObjGetState(FObj *o);
-extern int FObjGetBlockSize(FObj *o);
-extern void FObjSetBlockSize(FObj *o, int sz);
-extern int FObjGetLastReadSize(FObj *o);
 void func_02047bf8(void);
 void FObjSetCallback(void (*cb)(void *, const char *, int), void *arg);
 int func_02047c44(char *path);
@@ -121,7 +105,7 @@ void CriClearThread0Done(void) {
     data_02217a9c.flag = 0;
 }
 
-int func_02047810(void) {
+int func_02047810(int unused) {
     if (func_02047798() == 0) {
         return 0;
     }
@@ -160,63 +144,63 @@ void func_020478cc(void) {
 void func_020478d8(void) {
     func_02048398();
 }
-void func_020478e4(void) {
-    func_020482f8();
+void func_020478e4(void (*fn)(int, char *), int arg) {
+    func_020482f8(fn, arg);
 }
-void func_020478f0(void) {
-    ChAlloc();
+Ch *func_020478f0(CriVObj **srcs, int n, int a2) {
+    return ChAlloc(srcs, n, a2);
 }
 
-void func_020478fc(int a) {
+void func_020478fc(Ch *a) {
     func_02048718(a);
     ChDealloc(a);
 }
 
-void func_02047914(void) {
-    func_0204871c();
+void func_02047914(Ch *c, int m) {
+    func_0204871c(c, m);
 }
-void func_02047920(void) {
-    ChSetSndOutStarted();
+void func_02047920(Ch *c, int v) {
+    ChSetSndOutStarted(c, v);
 }
-void func_0204792c(void) {
-    ChGetFilledSamples();
+int func_0204792c(Ch *c) {
+    return ChGetFilledSamples(c);
 }
-void func_02047938(void) {
-    ChGetSpaceSamples();
+int func_02047938(Ch *c) {
+    return ChGetSpaceSamples(c);
 }
-void func_02047944(void) {
-    func_02048930();
+int func_02047944(Ch *c) {
+    return func_02048930(c);
 }
 void func_02047950(void) {
     ChAdvanceAll();
 }
-void func_0204795c(void) {
-    func_02048f2c();
+void func_0204795c(Ch *c, int v) {
+    func_02048f2c(c, v);
 }
-void func_02047968(void) {
-    func_02048f38();
+void func_02047968(Ch *c, int rate) {
+    func_02048f38(c, rate);
 }
-void func_02047974(void) {
-    ChSetVolume();
+void func_02047974(Ch *c, int v) {
+    ChSetVolume(c, v);
 }
-void func_02047980(void) {
-    func_02049088();
+void func_02047980(Ch *c, int idx, int v) {
+    func_02049088(c, idx, v);
 }
-void func_0204798c(void) {
-    func_02049118();
+void func_0204798c(Ch *c, int v) {
+    func_02049118(c, v);
 }
-void func_02047998(void) {
-    func_02049124();
+void func_02047998(Ch *c) {
+    func_02049124(c);
 }
-void func_020479a4(void) {
-    func_02049138();
+int func_020479a4(Ch *c) {
+    return func_02049138(c);
 }
-void func_020479b0(void) {
-    func_02049150();
+void func_020479b0(Ch *c, int v) {
+    func_02049150(c, v);
 }
 
-void func_020479bc(void) {}
-int func_020479c0(void) {
+void func_020479bc(Ch *c, int v) {}
+int func_020479c0(Ch *c, void *v) {
     return 0;
 }
 

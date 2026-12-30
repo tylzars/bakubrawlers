@@ -1,4 +1,12 @@
 /* CRI "ADX mixer" high level API and error output */
+#include "cri_thread.h"
+#include "cri_wave_ch.h"
+#include "cri_file.h"
+#include "cri_adx_vobj.h"
+#include "cri_adx_api.h"
+#include "cri_adx_pool.h"
+#include "cri_fs.h"
+#include "cri_init.h"
 
 typedef struct CriMemCfg {
     void *(*alloc)(unsigned);
@@ -19,7 +27,7 @@ typedef struct CriHdl {
     struct CriElem *e;
 } CriHdl;
 typedef struct CriElem {           /* 0x68 bytes */
-    void *h;                       /* 0x00 */
+    PoolObj *h;                    /* 0x00 */
     void *work;                    /* 0x04 */
     CriHdl hdl; /* 0x08, handed out to callers */          /* 0x0c */
     CriMemCfg mem;                 /* 0x10 */
@@ -43,13 +51,6 @@ typedef struct CriGlob {
 
 /* thread configuration handed to func_02047414 (cri_thread.c, same layout as its CriCfg there): three thread
    priorities, three stacks, three stack sizes */
-typedef struct CriCfg {
-    int prio0, prio1, prio2;    /* 0x00, 0x04, 0x08 */
-    void *stk0;                 /* 0x0c */
-    void *stk1;                 /* 0x10 */
-    void *stk2;                 /* 0x14 */
-    int size0, size1, size2;    /* 0x18, 0x1c, 0x20 */
-} CriCfg;
 
 // Function names and messages of the error reports.
 static const char *sFnCreate = "criSsPly_Create";
@@ -70,42 +71,11 @@ CriGlob data_02218fd4;
 
 extern void MI_CpuFill8(void *, int, unsigned);
 extern int sprintf(char *, const char *, ...);
-extern void func_0204713c(void);
-extern void func_02047414(int, CriCfg *);
-extern void CriInit(void);
-extern void GlobalPoolAddRef(void);
-extern void func_0204ecfc(void);
-extern void func_02047408(void (*)(int, const char *), int);
-extern void ChSetChannelIds(const void *, int);
 extern void func_020522e4(void);
 extern void CriGlobTextCallback(int, const char *);
 extern void CriGlobSendErr(const char *, const char *);
 extern void func_02052208(void);
-extern void GlobalPoolReleaseRef(void);
-extern void CriExit(void);
-extern void CriStopThreads(void);
-extern void func_02047224(void);
-extern void func_02047810(int);
-extern void func_020471d0(void);
-extern int GlobalPoolComputeWorkSize(void *);
-extern void *GlobalPoolAllocObj(void *, void *, int);
-extern void func_0204eb54(void *, int);
-extern void func_0204eb84(void *, int);
-extern void func_0204ebb4(void *, int);
-extern void func_0204ebe4(void *, int);
-extern void func_0204ec14(void *, int);
-extern void func_0204ec44(void *);
-extern int func_0204eccc(void *);
-extern void *func_0204ec94(void *, int);
-extern void func_020491c4(void *, int);
 extern void FS_InitFile(void *);
-extern void func_0204ec6c(void *);
-extern void GlobalPoolDeallocObj(void *);
-extern int func_0204eaf4(void *);
-extern void func_0204ea6c(void *, const char *);
-extern void func_0204ea9c(void *);
-extern void func_0204eac4(void *, int);
-extern void func_0204eb24(void *, int);
 extern void FS_CloseFile(void *);
 extern double log10(double);
 CriElem *func_02052248(CriHdl *hdl);
@@ -215,11 +185,7 @@ void *CriHdlAlloc(CriMemCfg *cfg, int a, int b) {
 void *func_02051ae4(CriOpen *p) {
     CriElem *e;
     CriCfg unused;              /* never read or written: only its size (0x24 bytes, CriCfg's) in the frame matters */
-    struct {
-        int a, b, c, d, e;
-        char f;
-        int g, h, i, j;
-    } s;
+    PoolCfg s;
     int size;
     int i;
 
@@ -245,15 +211,15 @@ void *func_02051ae4(CriOpen *p) {
     }
     size = (data_02218fd4.ch + 1) * 0x1ff6;
     MI_CpuFill8(&s, 0, 0x28);
-    s.a = 1;
-    s.b = p->mode;
-    s.c = size;
-    s.d = 0;
-    s.e = 1;
-    s.f = 1;
-    s.g = p->f0c;
-    s.i = p->f10;
-    s.h = 0;
+    s.w0 = 1;
+    s.w4 = p->mode;
+    s.w8 = size;
+    s.wc = 0;
+    s.w10 = 1;
+    s.b14 = 1;
+    s.i18 = p->f0c;
+    s.i20 = p->f10;
+    s.i1c = 0;
     size = GlobalPoolComputeWorkSize(&s);
     if (p->mem == 0) {
         e->work = p->buf;

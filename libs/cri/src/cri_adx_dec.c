@@ -1,4 +1,5 @@
 #include "cri_obj_b.h"
+#include "cri_adx_dec.h"
 
 extern long data_02215c78;           /* decode bias (dither) */
 extern int data_02218f3c;     /* decoder variant: 0 = stereo split, else mono downmix */

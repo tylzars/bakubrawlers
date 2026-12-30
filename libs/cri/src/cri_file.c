@@ -1,110 +1,26 @@
 /* CRI middleware: ADX flag setter, error callback, name table, file stream objects, 8-slot pool
  */
 #include "cri_state.h"
+#include "cri_file.h"
+#include "cri_misc_tail.h"
+#include "cri_snd_out.h"
+#include "cri_adx_buf.h"
+#include "cri_err.h"
+#include "cri_wave_ch.h"
 #pragma dont_inline on
 
-typedef struct CriFlagObj {
-    unsigned char b0;
-    unsigned char b1;
-    unsigned char pad2[4];
-    unsigned char b6;
-    unsigned char pad7;
-    int pad8;
-    struct {
-        int pad[1];
-        unsigned char b4;
-    } *ic;
-} CriFlagObj;
-
-/* error callback pair registered through CriMsgSetCallback */
-typedef struct CriMsgCb {
-    void (*fn)(int, char *);
-    int arg;
-} CriMsgCb;
-/* error handler registered through CriFilSetErrorCallback */
-typedef struct CriErrCb {
-    int arg;
-    void (*fn)(int, int, int);
-} CriErrCb;
-
-typedef struct CriNameEnt {
-    char name[12];
-    int val;
-} CriNameEnt;
-
-/* file stream object, 0x38 bytes */
-typedef struct CriFil {
-    signed char used;     /* 0x00 */
-    signed char state;    /* 0x01 */
-    short pad2;
-    int ssize;            /* 0x04 */
-    int i8;               /* 0x08 */
-    int nsec;             /* 0x0c in blocks of ssize bytes, as pos and CriFilRead's count */
-    int pos;              /* 0x10 */
-    int i14;              /* 0x14 */
-    int cnt;              /* 0x18 */
-    char name[0x14];      /* 0x1c */
-    int off;              /* 0x30 */
-    int len;              /* 0x34 */
-} CriFil;
-
-/* 8-slot pool entry, 0x90 bytes */
-typedef struct CriPool {
-    unsigned short used;  /* 0x00 */
-    unsigned short s2;    /* 0x02 */
-    int i4;               /* 0x04 */
-    int i8;               /* 0x08 */
-    char pad0c[0x0c];
-    unsigned short s18;   /* 0x18 */
-    char pad1a[0x0c];
-    short s26;   /* 0x26 */
-    short s28;   /* 0x28 */
-    unsigned short pad2a;
-    short s2c;   /* 0x2c */
-    unsigned short pad2e;
-    int i30;              /* 0x30 */
-    int h34[23];        /* 0x34 */
-} CriPool;
-
-typedef struct CriFilVt {
-    void (*unk00)(void);
-    void (*unk04)(void (*)(int, int, int), int);
-    int (*unk08)(char *);
-    void *unk0c;
-    CriFil *(*unk10)(char *, int, int);
-    void (*unk14)(CriFil *);
-    int (*unk18)(CriFil *, int, int);
-    int (*unk1c)(CriFil *);
-    int (*unk20)(CriFil *, int, char *);
-    void *unk24;
-    void (*unk28)(CriFil *);
-    int (*unk2c)(CriFil *);
-    int (*unk30)(CriFil *);
-    void (*unk34)(CriFil *, int);
-    int (*unk38)(CriFil *);
-    void *unk3c[9];
-    int (*unk60)(CriFil *, int);
-    void *unk64;
-} CriFilVt;
 extern CriFilVt data_020ae0cc;
 extern void *memset(void *, int, int);
 extern void strncpy(char *, const char *, int);
 extern int strncmp(const char *, const char *, int);
 extern unsigned func_02015a50(const char *);
 extern unsigned strtoul(char *, char **, int);
-extern void CriLockEnter1(void);
-extern void CriLockLeave1(void);
-extern void func_0203eda4(void);
-extern void func_0203edb0(void);
-extern void ChSetSndOutStarted(void *, int);
-extern void CriCopyString(char *, int, char *);
 extern void InitSndStrm(void *);
 extern int ReserveSndStrmChannels(void *, int, void *);
 extern void UnreserveSndStrmChannels(void *);
-extern void SndOutStop(void *);
 extern void CopyBytes(void *, int, int);
 
-CriPool data_02218888[8];
+SndOut data_02218888[8];
 int data_02218884;
 CriFil data_02218654[10];
 CriErrCb data_0221864c;
@@ -122,7 +38,7 @@ extern void CriFilClear(CriFil *);
 extern void CriFilInit(CriFil *);
 extern void CriFilResetState(CriFil *);
 extern int CriFilGetLastReadSize(CriFil *);
-extern void func_02049ad4(CriPool *, short);
+extern void func_02049ad4(SndOut *, short);
 extern void func_02049ab0(short);
 extern unsigned func_02049384(char *, char **, int);
 extern unsigned CriParseUnsigned(char *, char **, int);
@@ -131,17 +47,17 @@ extern CriNameEnt *CriNameTableFind(char *);
 extern void CriFilLockEnter(void);
 extern void CriFilLockLeave(void);
 
-void func_02049150(CriFlagObj *p, int v) {
+void func_02049150(Ch *p, int v) {
     int t;
     if (p == 0) {
         return;
     }
     t = p->b6;
-    if (v == ((p->b1 & 8) == 8 ? 1 : 0)) {
+    if (v == ((p->flags & 8) == 8 ? 1 : 0)) {
         return;
     }
     func_0203eda4();
-    p->b1 = (p->b1 & ~8) | (v << 3);
+    p->flags = (p->flags & ~8) | (v << 3);
     func_0203edb0();
     if (t != 2) {
         return;
@@ -578,29 +494,29 @@ void func_02049ab0(short v) {
     }
 }
 
-void func_02049ad4(CriPool *p, short v) {
+void func_02049ad4(SndOut *p, short v) {
     int i;
     if (p == 0) {
         for (i = 0; i < 8; i++) {
-            data_02218888[i].s26 = v;
-            data_02218888[i].s28 = 8;
+            data_02218888[i].resample = v;
+            data_02218888[i].mode = 8;
         }
     } else {
-        p->s26 = v;
-        p->s28 = 8;
+        p->resample = v;
+        p->mode = 8;
     }
 }
 
-int func_02049b18(CriPool *p) {
-    return p->s26;
+int func_02049b18(SndOut *p) {
+    return p->resample;
 }
 
-CriPool *func_02049b20(int a, int b, unsigned char c, ...) {
+SndOut *func_02049b20(int a, int b, unsigned char c, ...) {
     int i;
     int o;
     int r5;
     for (i = 0; i < 8; i++) {
-        if (data_02218888[i].used == 0) {
+        if (data_02218888[i].flags == 0) {
             break;
         }
     }
@@ -608,26 +524,26 @@ CriPool *func_02049b20(int a, int b, unsigned char c, ...) {
         return 0;
     }
     o = i * 0x90;
-    InitSndStrm(data_02218888[i].h34);
-    if (ReserveSndStrmChannels(data_02218888[i].h34, 1, &c) == 0) {
+    InitSndStrm(data_02218888[i].timer);
+    if (ReserveSndStrmChannels(data_02218888[i].timer, 1, &c) == 0) {
         return 0;
     }
     r5 = a * 0x1800 + b;
-    data_02218888[i].i4 = r5;
-    data_02218888[i].i8 = 16;
-    data_02218888[i].s18 = 0x1800;
-    data_02218888[i].used = 1;
-    data_02218888[i].s2 = c;
+    data_02218888[i].buf = r5;
+    data_02218888[i].i08 = 16;
+    data_02218888[i].size = 0x1800;
+    data_02218888[i].flags = 1;
+    data_02218888[i].id = c;
     return &data_02218888[i];
 }
 
-void func_02049c04(CriPool *p) {
-    if (p == 0 || p->used == 0) {
+void func_02049c04(SndOut *p) {
+    if (p == 0 || p->flags == 0) {
         return;
     }
     SndOutStop(p);
-    UnreserveSndStrmChannels(p->h34);
-    p->i30 = 0;
-    p->used = 0;
+    UnreserveSndStrmChannels(p->timer);
+    p->cb = 0;
+    p->flags = 0;
 }
 

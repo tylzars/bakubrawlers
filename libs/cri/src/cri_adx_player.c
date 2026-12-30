@@ -1,4 +1,9 @@
 /* CRI middleware */
+#include "cri_adx_player.h"
+#include "cri_misc_tail.h"
+#include "cri_slot.h"
+#include "cri_adx_err.h"
+#include "cri_adx_hdr.h"
 typedef struct CriGlobals {
     int f0, f4;
     int init; /* 0x08 */
@@ -10,11 +15,11 @@ typedef struct CriDecGlobals {
     int mode;                         /* 0x0c */
 } CriDecGlobals;
 
-typedef struct CriObj {
+struct CriObj {
     short used;                       /* 0x00 */
     short s2;
     int state;                        /* 0x04 */
-    int h;                            /* 0x08 */
+    struct CriSlot *h;                /* 0x08 */
     signed char c;                    /* 0x0c */
     signed char d, e, f;              /* 0x0d.. */
     int i10, i14, i18;
@@ -41,7 +46,7 @@ typedef struct CriObj {
     short padda;
     int idc, ie0, ie4;
     int pade8;
-} CriObj;                             /* 0xe8 + */
+};                             /* 0xe8 + */
 
 extern CriObj gCriObjs[4];
 /* also read by cri_snd_tbl.c */
@@ -134,27 +139,7 @@ const short data_0209dae4[1024] = {
     26641, 26647, 26669, 26681,
 };
 
-extern void CriSlotClearAll(void);
 extern void *memset(void *, int, int);
-extern int CriSlotAlloc(void);
-extern void CriSlotDealloc(int);
-extern void SendErrConcat(const char *, const char *);
-extern void SendErr(const char *);
-extern int func_0203ef70(int, int, short *, signed char *, signed char *, signed char *, signed char *, int *, int *,
-                         int *);
-extern int func_0203f0f0(int, int, unsigned char *, unsigned char *);
-extern int func_0203f060(int, int, short *);
-extern int func_0203f174(int, int, short *, short *);
-extern int func_0203f2a8(int, int, int *, short *, short *, int *, int *, int *, int *);
-extern int func_0203f4a0(int, int, int *, signed char *, short *, short *);
-extern void func_02044790(int, int, int);
-extern void func_020447ac(int, int *, int *);
-extern void func_020447d0(int, int *, int *);
-extern void func_020447f4(int, int, int, int);
-extern void func_02044804(int, short *, short *, short *);
-extern void CriSlotStop(int);
-extern void func_020448fc(int);
-extern void CriFormatString(void *, int, const char *);
 
 CriGlobals gCri = {0};
 CriDecGlobals data_022158ac = {0};
@@ -196,7 +181,6 @@ int func_0203df04(signed char *s, int n, short *o0, short *o1, short *o2) {
 }
 
 void func_0203e05c(int v);
-int func_0203e06c(void);
 
 void func_0203e05c(int v) {
     data_022158ac.mode = v;
@@ -244,8 +228,6 @@ void func_0203e110(CriObj *o) {
     } while (--i);
 }
 
-extern void CriObjDealloc(CriObj *);
-
 CriObj *CriObjAlloc(int a, int b, int c, int d) {
     CriObj *p = gCriObjs;
     int i;
@@ -280,7 +262,7 @@ CriObj *CriObjAlloc(int a, int b, int c, int d) {
 }
 
 void CriObjDealloc(CriObj *o) {
-    int h;
+    CriSlot *h;
     if (o == 0) {
         return;
     }

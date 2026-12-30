@@ -1,15 +1,13 @@
 /* CRI middleware */
 #include "cri_state.h"
-typedef struct CriSpan {
-    char *ptr;
-    int len;
-} CriSpan;
-typedef void (*CriCb)(void *);
+#include "cri_sj.h"
+#include "cri_err.h"
+#include "cri_misc_tail.h"
+#include "cri_ring2.h"
 typedef struct CriCbPair {
     CriCb fn;
     void *arg;
 } CriCbPair;
-typedef void (*CriCb2)(void *, void *);
 typedef struct CriCbPair2 {
     CriCb2 fn;
     void *arg;
@@ -58,27 +56,15 @@ extern void CopyBytes(void *, const void *, int);
 extern void memset(void *, int, int);
 extern int func_02015a50(const char *);
 extern int strncmp(const char *, const char *, int);
-extern void CriFormatStringV(char *, int, const char *, char *);
-extern void CriCopyStringN(char *, int, const char *, int);
-extern void func_02045f38(void);
-extern void func_02045f60(void);
-extern void func_02045f6c(void);
-extern void CriLockEnter1(void);
 extern void func_02046000(void);
 extern void CriLockEnter(void *);
 extern void CriLockLeave(void *);
 extern void func_020465fc(void);
-extern void CriLockLeave1(void);
 
-void CriSendFormattedText(const char *fmt, ...);
-void CriSendText(const char *msg);
 int CriFuncTableAddNoLock(int a, void *b, void *c, void *d);
 void CriFuncTableRemoveNoLock(int a, int b);
 void CriFuncTableSetNoLock(int a, int b, void *c, void *d, void *e);
 int CriDevTableAdd(const char *s, void *(*f)(void) );
-void *CriDevTableFind(const char *s);
-void CriStrToUpper(char *s);
-void CriDevSendText(char *a);
 void CriLockEnter(void *);
 void CriLockLeave(void *);
 void func_020465fc(void);

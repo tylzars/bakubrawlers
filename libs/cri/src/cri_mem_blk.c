@@ -1,31 +1,19 @@
+#include "cri_mem_blk.h"
+#include "cri_adx_obj.h"
+#include "cri_adx_ctrl.h"
+#include "cri_adx_pool.h"
+#include "cri_adx_vol.h"
 char data_020b0078[] = "E2003052800 ACSSBADX_Create : Work pointor is NULL.";
 char data_020b00ac[] = "E2003091200 ACSSBADX_Create : Work size is too small.";
 char data_020b00e4[] = "E2003052802 ACSSBADX_CreateHndl : Failed to create handle.";
 
 /* CRI audio: CriMemBlk, a 0xc-byte object with a vtable around one Adx object (its other functions are in
    cri_adx_vol.c) */
-typedef struct CriMemSrc {
-    int a;                            /* 0x00 */
-    int b;                            /* 0x04 */
-    int c;                            /* 0x08 */
-} CriMemSrc;
 
 /* vtable data_0209e4ac: CriMemBlkAllocAdx, CriMemBlkDeallocAdx, CriMemBlkRequestStartFile,
    CriMemBlkRequestStartFileRange here, then func_02050f68.. func_020510a4 (cri_adx_vol.c) */
-typedef struct CriMemBlk {
-    void *vt;                         /* 0x00, data_0209e4ac, set by func_020510ac */
-    void *adx;                        /* 0x04, the Adx object from AdxAlloc / AdxAllocNch1 */
-    int src;                          /* 0x08 */
-} CriMemBlk;
 
 extern char data_020b0078[], data_020b00ac[], data_020b00e4[];
-extern void SendErrWrapper(char *);
-extern void func_020510ac(CriMemBlk *);
-extern void *AdxAllocNch1(int, int);
-extern void *AdxAlloc(int, int, int);
-extern void AdxDealloc(void *);
-extern void AdxRequestStartFile(void *, int);
-extern void AdxRequestStartFileRange(void *, int, int, int);
 
 CriMemBlk *CriMemBlkCreate(CriMemBlk *m, unsigned size) {
     if (m == 0) {

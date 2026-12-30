@@ -1,5 +1,5 @@
 /* CRI tail: empty hooks, wrappers, sample cross-fade */
-typedef char *va_list;
+#include "cri_misc_tail.h"
 #define va_start(ap, last) ((ap) = (va_list) ((((int) &(last)) & ~3) + 4))
 
 const char data_0209e4f0[] = "\nCRI CRW:STD/NITRO Ver.0.83 Build:Apr 28 2008 14:12:49\n\0Append: MW4020\n";
@@ -25,27 +25,27 @@ extern int strncat(void *, int, int);
 extern int vsprintf(char *, const char *, va_list);
 extern void CopyBytes(void *, const void *, int);
 
-void func_02051528(void) {}
-void func_0205152c(void) {}
+void func_02051528(void *o) {}
+void func_0205152c(void (*fn)(int, const char *), int arg) {}
 void func_02051530(void) {}
-void func_02051534(void) {}
-void func_02051538(void) {}
+void func_02051534(void *o, Stm *stm) {}
+void func_02051538(void *o) {}
 void func_0205153c(void) {}
 
 int *func_02051540(void) {
     return data_020b01f8 = (int *) data_0209e4f0;
 }
 
-int CriCopyString(void *a, int b, int c) {
+int CriCopyString(char *a, int b, const char *c) {
     return func_02015a6c(a, c);
 }
-int CriCopyStringN(void *a, int b, int c, int d) {
+int CriCopyStringN(char *a, int b, const char *c, int d) {
     return strncpy(a, c, d);
 }
-int CriAppendString(void *a, int b, int c) {
+int CriAppendString(char *a, int b, const char *c) {
     return strcat(a, c);
 }
-int CriAppendStringN(void *a, int b, int c, int d) {
+int CriAppendStringN(char *a, int b, const char *c, int d) {
     return strncat(a, c, d);
 }
 

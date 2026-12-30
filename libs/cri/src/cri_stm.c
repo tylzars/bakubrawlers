@@ -1,36 +1,12 @@
 /* CRI stream objects */
 #include "cri_state.h"
-typedef struct StmIO {
-    struct StmIOVt *vt;
-} StmIO;
-struct StmIOVt {
-    int v[9];
-    int (*get)(StmIO *, int);
-};
-typedef struct Stm {
-    signed char used;      /* 0x00 */
-    signed char state;     /* 0x01 */
-    signed char s2;
-    signed char s3;
-    StmIO *io;             /* 0x04 */
-    void *h8;              /* 0x08 */
+#include "cri_sj.h"
+#include "cri_stm.h"
+#include "cri_stm_c.h"
+#include "cri_adx_finish.h"
+#include "cri_adx_player.h"
+#include "cri_stm_ctl.h"
 
-    int c;                 /* 0x0c */
-    long long size;        /* 0x10 */
-    int sectors;           /* 0x18 */
-    int i1c, i20, i24;
-    int i28, i2c, i30, i34, i38, i3c, i40, i44;
-    signed char b48, b49, b4a, b4b, b4c, b4d;
-    short pad4e;
-    int i50, i54, i58, i5c, i60;
-} Stm;
-
-typedef struct StmGlob {
-    int pad0;
-    int idxB;
-    int idxA;
-    int refs;
-} StmGlob;
 typedef struct StmCfg {
     int countB;
     int startB;
@@ -42,64 +18,56 @@ extern Stm data_022163f0[10];
 StmCfg data_020acb8c = {4, 6, 6};
 extern int data_02215db4;
 
-extern void StmLockEnter(void);
-extern void StmLockLeave(void);
-extern void func_02042748(void);
-extern void func_02042754(void);
 extern void *memset(void *, int, int);
-extern void func_0204035c(void);
 extern void OS_Sleep(int);
-extern int func_0203e6dc(void *), func_0203e6e4(void *), func_0203e6ec(void *), func_0203e6f4(void *);
-extern int func_0203e704(void *), func_0203e70c(void *), func_0203e714(void *), func_0203e71c(void *);
-extern int func_0203e724(void *, int), CriObjSaveSlotValues(void *), CriObjRestoreSlotValues(void *);
 
-int func_02041744(Stm *s) {
-    return func_0203e6dc(s->io);
+int func_02041744(CriStm *s) {
+    return func_0203e6dc(s->obj);
 }
-int func_02041754(Stm *s) {
-    return func_0203e6e4(s->io);
+int func_02041754(CriStm *s) {
+    return func_0203e6e4(s->obj);
 }
-int func_02041764(Stm *s) {
-    return func_0203e6ec(s->io);
+int func_02041764(CriStm *s) {
+    return func_0203e6ec(s->obj);
 }
-int func_02041774(Stm *s) {
+int func_02041774(CriStm *s) {
     if (s == 0) {
         return 0;
     }
-    return func_0203e6f4(s->io);
+    return func_0203e6f4(s->obj);
 }
-int func_02041790(Stm *s) {
-    return func_0203e704(s->io);
+int func_02041790(CriStm *s) {
+    return func_0203e704(s->obj);
 }
-int func_020417a0(Stm *s) {
-    return func_0203e70c(s->io);
+int func_020417a0(CriStm *s) {
+    return func_0203e70c(s->obj);
 }
 
-int func_020417b0(Stm *s) {
-    if (func_0203e714(s->io) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
-        return func_0203e71c(s->io);
+int func_020417b0(CriStm *s) {
+    if (func_0203e714(s->obj) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
+        return func_0203e71c(s->obj);
     }
     return 0;
 }
 
-int func_020417f8(Stm *s, int a) {
-    if (func_0203e714(s->io) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
-        return func_0203e724(s->io, a);
+int func_020417f8(CriStm *s, int a) {
+    if (func_0203e714(s->obj) > 0 && (unsigned char) (signed char) (s->state - 2) <= 1) {
+        return func_0203e724(s->obj, a);
     }
     return -128;
 }
 
-void *func_02041848(Stm *s) {
-    return &s->i60;
+void *func_02041848(CriStm *s) {
+    return s->buf60;
 }
-int func_02041850(Stm *s) {
-    return CriObjSaveSlotValues(s->io);
+void func_02041850(CriStm *s) {
+    CriObjSaveSlotValues(s->obj);
 }
-int func_02041860(Stm *s) {
-    return CriObjRestoreSlotValues(s->io);
+void func_02041860(CriStm *s) {
+    CriObjRestoreSlotValues(s->obj);
 }
-int func_02041870(Stm *s) {
-    return *(int *) ((char *) s + 0xb0);
+int func_02041870(CriStm *s) {
+    return s->pad_b0;
 }
 
 int StmPoolAddRef(void) {
@@ -115,7 +83,7 @@ void StmPoolReleaseRef(void) {
     }
 }
 
-void StmInit(Stm *s, void *h, int c, int size, StmIO *io) {
+void StmInit(Stm *s, void *h, int c, int size, CriVObj *io) {
     StmLockEnter();
     s->state = 1;
     s->s2 = 0;
@@ -129,8 +97,8 @@ void StmInit(Stm *s, void *h, int c, int size, StmIO *io) {
     s->i60 = 0xfffff;
     s->i34 = s->sectors;
     if (s->io != 0) {
-        int a = io->vt->get(io, 0);
-        int b = io->vt->get(io, 1);
+        int a = io->vt->size(io, 0);
+        int b = io->vt->size(io, 1);
         int t = a + b;
         s->i44 = t;
         s->i1c = t;
@@ -141,7 +109,7 @@ void StmInit(Stm *s, void *h, int c, int size, StmIO *io) {
     StmLockLeave();
 }
 
-Stm *StmAllocFromA(void *a, int b, int c, StmIO *d) {
+Stm *StmAllocFromA(void *a, int b, int c, CriVObj *d) {
     Stm *p = 0;
     int n;
     int cnt = data_020acb8c.countA;
@@ -161,7 +129,7 @@ Stm *StmAllocFromA(void *a, int b, int c, StmIO *d) {
 
 /* Never runs in this build: StmAllocInner calls it for n >= 256 and the only StmAlloc call passes 0
    (cri_adx_obj.c). */
-Stm *StmAllocFromB(void *a, int b, int c, StmIO *d) {
+Stm *StmAllocFromB(void *a, int b, int c, CriVObj *d) {
     Stm *p = 0;
     int n;
     int cnt = data_020acb8c.countB;
@@ -182,8 +150,6 @@ Stm *StmAllocFromB(void *a, int b, int c, StmIO *d) {
 extern int StmStartInner(Stm *);
 extern void StmStopAndWait(Stm *);
 extern void StmCloseFileAndWait(Stm *);
-extern void StmStop(Stm *);
-extern void StmCloseFile(Stm *);
 extern void StmCloseFileInner(Stm *);
 extern void StmCloseFileAndWaitInner(Stm *);
 extern void func_02041dc0(Stm *);
@@ -194,7 +160,7 @@ extern void StmDeallocInner(Stm *);
 extern void StmRequestOpenFileInner(Stm *, int, int, int, long long);
 extern int StmGetStateInner(Stm *);
 extern int StmSetPosInner(Stm *, int);
-extern void StmSetReadEndCallbackInner(Stm *, int, int);
+extern void StmSetReadEndCallbackInner(Stm *, void (*)(void *), void *);
 
 Stm *StmAlloc(int a, int n) {
     Stm *r;
@@ -206,9 +172,9 @@ Stm *StmAlloc(int a, int n) {
 
 Stm *StmAllocInner(int a, int n) {
     if (n < 256) {
-        return StmAllocFromA(0, 0, 0, (StmIO *) a);
+        return StmAllocFromA(0, 0, 0, (CriVObj *) a);
     }
-    return StmAllocFromB(0, 0, 0, (StmIO *) a);
+    return StmAllocFromB(0, 0, 0, (CriVObj *) a);
 }
 
 void StmDealloc(Stm *s) {
@@ -314,8 +280,8 @@ void func_02041dc0(Stm *s) {
     s->i50 = 0;
     s->state = (s->sectors == 0) ? 3 : 2;
     s->s2 = 0;
-    s->i28 = 0;
-    s->i2c = 0;
+    s->span.ptr = 0;
+    s->span.len = 0;
     s->b4b = 1;
 }
 
@@ -365,7 +331,7 @@ void StmStopAndWait(Stm *s) {
 void StmStopAndWaitInner(Stm *s) {
     StmStop(s);
     for (;;) {
-        if (s->state == 1 && s->i28 == 0) {
+        if (s->state == 1 && s->span.ptr == 0) {
             return;
         }
         func_0204035c();
@@ -375,14 +341,14 @@ void StmStopAndWaitInner(Stm *s) {
     }
 }
 
-void StmSetReadEndCallback(Stm *s, int a, int b) {
+void StmSetReadEndCallback(Stm *s, void (*a)(void *), void *b) {
     func_02042748();
     StmSetReadEndCallbackInner(s, a, b);
     func_02042754();
 }
 
-void StmSetReadEndCallbackInner(Stm *s, int a, int b) {
-    s->i3c = a;
-    s->i40 = b;
+void StmSetReadEndCallbackInner(Stm *s, void (*a)(void *), void *b) {
+    s->cb = a;
+    s->cbarg = b;
 }
 

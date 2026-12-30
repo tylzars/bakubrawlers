@@ -1,26 +1,12 @@
 /* CRI middleware */
+#include "cri_sj.h"
+#include "cri_ring.h"
+#include "cri_misc_tail.h"
+#include "cri_ring2.h"
 extern void *memset(void *, int, int);
 
 /* ---- 24-entry ring buffer pool (0x48 bytes) ---- */
-typedef struct CriRing {
-    void *vt;           /* 0x00 */
-    int used;           /* 0x04 */
-    void *p8;           /* 0x08 */
-    int c, d10;         /* 0x0c, 0x10 */
-    int rd, wr;         /* 0x14, 0x18 */
-    char *buf;          /* 0x1c */
-    int size;           /* 0x20 */
-    int extra;          /* 0x24 */
-    int tot28, tot2c, tot30, tot34;
-    void (*cb)(void *, int);   /* 0x38 */
-    void *cbarg;        /* 0x3c */
-    int i40, i44;
-} CriRing;
 
-typedef struct CriSpan {
-    char *ptr;
-    int len;
-} CriSpan;
 typedef struct CriRingVt {
     void *unk00[3];
     void (*unk0c)(CriRing *);
@@ -28,7 +14,7 @@ typedef struct CriRingVt {
     void (*unk14)(CriRing *);
     void (*unk18)(CriRing *, int, int, CriSpan *);
     void (*unk1c)(CriRing *, int, CriSpan *);
-    void (*unk20)(void);
+    void (*unk20)(CriRing *, int, CriSpan *);
     int (*unk24)(CriRing *, int);
     int (*unk28)(CriRing *, int, int, int *);
     void (*unk2c)(CriRing *, void (*)(void *, int), void *);
@@ -37,10 +23,8 @@ void CriRingDealloc(CriRing *r);
 int func_02044c94(CriRing *r);
 void CriRingReset(CriRing *r);
 void CriRingGetSpan(CriRing *r, int a, int b, CriSpan *s);
-void CriRingPutBackSpan(CriRing *r, int mode, CriSpan *s);
-void func_02045098(void);
+void func_02045098(CriRing *, int, CriSpan *);
 int CriRingGetSideBytes(CriRing *r, int w);
-int CriRingCanGet(CriRing *r, int mode, int max, int *out);
 void CriRingSetCallback(CriRing *r, void (*cb)(void *, int), void *arg);
 
 CriRingVt data_020ad02c = {
@@ -50,21 +34,8 @@ CriRingVt data_020ad02c = {
 
 CriRing gRings[24];
 int gRingCount;
-typedef struct CriUuid {
-    unsigned int d1;
-    unsigned short d2, d3;
-    unsigned char d4[8];
-} CriUuid;
 const CriUuid data_0209e368 = {0x3b9a9e81, 0x0dbb, 0x11d2, {0xa6, 0xbf, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
 
-extern void func_0204568c(const char *);
-extern void CriCopyString(char *, int, const char *);
-extern void CriAppendString(char *, int, const char *);
-extern void func_02045f10(void);
-extern void func_02045f60(void);
-extern void func_02045f6c(void);
-extern void func_02045f38(void);
-extern void CriRingCommitSpan(void);
 extern void CriRingPoolAddRefNoLock(void);
 extern void CriRingPoolReleaseRefNoLock(void);
 extern CriRing *CriRingAllocNoLock(int, int, int);
@@ -113,7 +84,7 @@ void CriRingPoolReleaseRefNoLock(void) {
     }
 }
 
-CriRing *CriRingAlloc(int a, int b, int c) {
+void *CriRingAlloc(int a, int b, int c) {
     CriRing *r;
     func_02045f60();
     r = CriRingAllocNoLock(a, b, c);
@@ -141,8 +112,8 @@ CriRing *CriRingAllocNoLock(int a, int b, int c) {
         r->p8 = (void *) &data_0209e368;
         r->cb = (void (*)(void *, int)) CriRingDefaultCallback;
         r->cbarg = r;
-        r->i40 = 0;
-        r->i44 = 0;
+        r->peek = 0;
+        r->peekarg = 0;
         CriRingResetNoLock(r);
     }
     return r;
@@ -318,9 +289,7 @@ void CriRingGetSpanNoLock(CriRing *r, int mode, int max, CriSpan *s) {
     }
 }
 
-void func_02045098(void) {
-    CriRingCommitSpan();
+void func_02045098(CriRing *r, int id, CriSpan *s) {
+    CriRingCommitSpan(r, id, s);
 }
 
-extern void CriRingPutBackSpan(CriRing *r, int mode, CriSpan *s);
-extern int CriRingCanGet(CriRing *r, int mode, int max, int *out);

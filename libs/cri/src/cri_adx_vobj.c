@@ -1,128 +1,36 @@
 /* CRI ADX voice object (create/destroy/control) */
+#include "cri_adx_vobj.h"
+#include "cri_misc_tail.h"
+#include "cri_err.h"
+#include "cri_adx_vol.h"
+#include "cri_adx_err.h"
+#include "cri_mpa_dec.h"
+#include "cri_adx_pool.h"
 #pragma dont_inline on
 
-typedef struct VT {
-    int (*f0)();
-    void (*destroy)();
-    int pad8[6];
-    void (*f20)();
-    int (*f24)();
-    int (*f28)();
-    int pad2c[5];
-    void *(*f40)();
-} VT;
-typedef struct VObj {
-    const VT *vt;
-} VObj;
-
-typedef struct Cfg {
-    int w0, w4, w8, wc, w10;
-    signed char b14, b15, b16, b17;
-    int i18, i1c, i20, i24;
-} Cfg;
-
-typedef struct Ent {
-    VObj *o;
-    signed char s4, s5, s6, s7;
-    void *buf;
-} Ent;
-
-typedef struct Obj {
-    VObj *slot[2];       /* 0x00 */
-    VObj *cur;           /* 0x08 */
-    int pad0c;
-    int idx;             /* 0x10 */
-    int pad14;
-    Ent ent[2];          /* 0x18 */
-    int i30;             /* 0x30 */
-    char *p34;           /* 0x34 */
-    int pad38[8];
-    int i58, i5c;        /* 0x58 */
-    int pad60;
-    int i64, i68;        /* 0x64 */
-    int pad6c[2];
-    char *p74;           /* 0x74 */
-    char *p78;           /* 0x78 */
-    int pad7c;
-    Cfg cfg;             /* 0x80 */
-    int cnt;             /* 0xa8 */
-    int padac;
-    int ib0, ib4, ib8, ibc, ic0, ic4;
-    char *pc8;
-    int padcc[5];
-} Obj;                   /* 0xe0 */
-
-typedef struct Pool {
-    Obj *slot[4];        /* 0x00 */
-    int h;               /* 0x10 */
-    char buf[0x60];      /* 0x14 */
-    int cnt;             /* 0x74 */
-    int i78;
-    int i7c;
-    void (*cb80)(int);
-    int a84;
-    void (*cb88)(int);
-    int a8c;
-} Pool;
+                   /* 0xe0 */
 
 extern Pool *data_020afa5c;
 
-extern void SendErr(const char *);
-extern void CriInit(void);
-extern void CriExit(void);
-extern void CriFuncTableSet(int, int, void *, void *, void *);
-extern void CriFuncTableRemove(int, int);
-extern void CriLockEnter3(void), CriLockLeave3(void);
-extern void *CriXCreate(void *, int);
-extern int func_02051124(void);
-extern void func_02051110(int);
-extern void func_020511a4(int);
-extern int func_020511d4(int), func_020511dc(int), func_020511e4(int);
-extern void func_020511f4(int, void *);
-extern void func_020511fc(int);
-extern void func_020511c8(void);
 extern void *memset(void *, int, int);
 extern VObj *CriMemBlkCreate(void *, int);
 extern void func_02050ea8(void *);
 extern void *CriFaderCreate(void *, int);
 extern void func_020506e0(void *);
 extern int CriFaderGetState(void *);
-extern void func_0204fc7c(Obj *), CriFadeGrpAdvance(Obj *), func_0204fc64(Obj *, int);
+extern void func_0204fc7c(PoolObj *), CriFadeGrpAdvance(PoolObj *), func_0204fc64(PoolObj *, int);
 extern void CriFadeGrpReset();
-extern void CriCopyStringN(void *, int, int, int);
-extern void func_0204fe20(Obj *, void *);
-extern void func_0205012c(Obj *, Ent *, int, int);
-extern void func_02050268(Obj *, Ent *, int, int, int);
-extern void func_0204bdfc(void *, void *, int);
-extern void func_0204bf1c(void *);
-extern void *func_0204fc00(Obj *, int);
-
-extern int PoolHasRef(Pool *);
-extern void PoolClear(Pool *);
-extern void SendErrWrapper(const char *);
-extern void PoolReleaseRef(Pool *);
-extern int func_0204f338(Pool *);
-extern int PoolObjInit(Obj *, Cfg *, char *, int);
-extern void PoolObjReleaseParts(Obj *);
-extern void PoolDeallocObj(Pool *, Obj *);
-extern Obj *PoolObjCreate(char *, unsigned);
-extern void func_0204f3b4(Obj *);
-extern void PoolAdvanceObj(Pool *, Obj *);
-extern int PoolObjIsInit(Obj *);
-extern int func_0204f98c(Obj *);
-extern void PoolAdvance(Pool *);
-extern void func_0204ed44(void), func_0204ed48(void), func_0204ed10(void);
-extern void func_0204ed2c(void), func_0204ed38(void);
-extern int func_0204f2e4(Pool *);
-extern void *PoolObjGetAdx(Obj *, int);
-extern int PoolObjGetAdxCount(Obj *);
+extern void func_0204fe20(PoolObj *, void *);
+extern void func_0205012c(PoolObj *, PoolEnt *, int, int);
+extern void func_02050268(PoolObj *, PoolEnt *, int, int, int);
+extern void *func_0204fc00(PoolObj *, int);
 
 typedef struct Par {
     int a, b, c;
 } Par;
 
 /* The same 0xe0 object is declared CriFadeGrp in cri_fade_grp.c (w58 / w5c = i58 / i5c). */
-int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
+int PoolObjInit(PoolObj *o, PoolCfg *cfg, char *buf, int size) {
     unsigned long i;
     int off;
     Par par;
@@ -208,7 +116,7 @@ int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
 }
 
 /* slot[] and ent[].buf are not cleared; CriFadeGrpReset clears them on the next PoolObjInit. */
-void PoolObjReleaseParts(Obj *o) {
+void PoolObjReleaseParts(PoolObj *o) {
     int i;
     if (o->i58 != 1 && o->i5c != 1) {
         return;
@@ -226,11 +134,11 @@ void PoolObjReleaseParts(Obj *o) {
     }
 }
 
-int PoolObjIsInit(Obj *o) {
+int PoolObjIsInit(PoolObj *o) {
     return o->i58;
 }
 
-void PoolObjStart(Obj *o, int a) {
+void PoolObjStart(PoolObj *o, const char *a) {
     if (o->i58 == 0) {
         SendErrWrapper("E2003052810 ACSSND_StartFname : Not initialized.");
         return;
@@ -242,7 +150,7 @@ void PoolObjStart(Obj *o, int a) {
 
 /* Nothing while the current voice reports state 0; else func_0205012c (mode 2): a fade-out first when the voice
    reports state 2 (and w68 is 0), else an immediate stop. */
-void PoolObjStop(Obj *o) {
+void PoolObjStop(PoolObj *o) {
     if (o->i58 == 0) {
         SendErrWrapper("E2003052901 ACSSND_Stop : Not initialized.");
         return;
@@ -255,7 +163,7 @@ void PoolObjStop(Obj *o) {
     func_0204ed38();
 }
 
-void func_0204f878(Obj *o, int v) {
+void func_0204f878(PoolObj *o, int v) {
     int i;
     if (o->i58 == 0) {
         SendErrWrapper("E2003052902 ACSSND_Pause : Not initialized.");
@@ -269,7 +177,7 @@ void func_0204f878(Obj *o, int v) {
     func_0204ed38();
 }
 
-int func_0204f8ec(Obj *o) {
+int func_0204f8ec(PoolObj *o) {
     if (o->i58 == 0) {
         SendErrWrapper("E2003062001 ACSSND_GetStatPause : Not initialized.");
         return 4;
@@ -277,7 +185,7 @@ int func_0204f8ec(Obj *o) {
     return o->cur->vt->f24(o->cur);
 }
 
-int PoolObjGetState(Obj *o) {
+int PoolObjGetState(PoolObj *o) {
     int r;
     if (o->i58 == 0) {
         SendErrWrapper("E2003060200 ACSSND_GetStat : Not initialized.");
@@ -292,14 +200,14 @@ int PoolObjGetState(Obj *o) {
     return r;
 }
 
-int func_0204f98c(Obj *o) {
+int func_0204f98c(PoolObj *o) {
     return o->cfg.b14;
 }
 
 /* ic4 (the target of the next fade-in) is always set; while the slot's fade-out runs (s4 == 1) only that is stored. */
-void PoolObjSetVolume(Obj *o, int v) {
-    Ent *base;
-    Ent *e;
+void PoolObjSetVolume(PoolObj *o, int v) {
+    PoolEnt *base;
+    PoolEnt *e;
     if (o->i58 == 0) {
         SendErrWrapper("E2003052903 ACSSND_SetOutVol : Not initialized.");
         return;
@@ -314,24 +222,24 @@ void PoolObjSetVolume(Obj *o, int v) {
     func_0204ed38();
 }
 
-void func_0204fa04(Obj *o, int v) {
+void func_0204fa04(PoolObj *o, int v) {
     o->ib0 = v;
 }
-void func_0204fa0c(Obj *o, int v) {
+void func_0204fa0c(PoolObj *o, int v) {
     o->ib4 = v;
 }
-void func_0204fa14(Obj *o, int v) {
+void func_0204fa14(PoolObj *o, int v) {
     o->ib8 = v;
 }
-void func_0204fa1c(Obj *o, int v) {
+void func_0204fa1c(PoolObj *o, int v) {
     o->ibc = v;
 }
-void func_0204fa24(Obj *o, int v) {
+void func_0204fa24(PoolObj *o, int v) {
     o->ic0 = v;
 }
 
 /* when cfg.i1c is 1, x is passed on unset */
-void func_0204fa2c(Obj *o) {
+void func_0204fa2c(PoolObj *o) {
     int i;
     void *x;
     int off;
@@ -354,7 +262,7 @@ void func_0204fa2c(Obj *o) {
     }
 }
 
-void func_0204fad4(Obj *o) {
+void func_0204fad4(PoolObj *o) {
     int i;
     void *x;
     if (o->i58 == 0) {
@@ -379,7 +287,7 @@ void func_0204fad4(Obj *o) {
     }
 }
 
-void *PoolObjGetAdx(Obj *o, int i) {
+void *PoolObjGetAdx(PoolObj *o, int i) {
     if (o->i58 == 0) {
         SendErrWrapper("E2003052906 ACSSND_GetAdxt : Not initialized.");
         return 0;
@@ -393,7 +301,7 @@ void *PoolObjGetAdx(Obj *o, int i) {
     return o->slot[i]->vt->f40(o->slot[i]);
 }
 
-int PoolObjGetAdxCount(Obj *o) {
+int PoolObjGetAdxCount(PoolObj *o) {
     if (o->i58 == 0) {
         SendErrWrapper("E2003052907 ACSSND_GetNumAdxt : Not initialized.");
         return 0;

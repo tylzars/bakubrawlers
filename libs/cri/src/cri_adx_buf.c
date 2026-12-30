@@ -1,18 +1,15 @@
 #include "cri_obj_b.h"
+#include "cri_adx_buf.h"
+#include "cri_slot.h"
+#include "cri_adx_hooks.h"
+#include "cri_state.h"
+#include "cri_err.h"
 
-extern void CriSlotSetupMode1(int, int, int, short *, int);
-extern void CriSlotStart(int);
-extern void CriSlotSetupMode2(int, int, int, short *, short *);
-extern int CriSlotGetResult(int);
-extern int CriSlotGetState(int);
-extern void CriSlotRun(int);
-extern void func_020448fc(int);
-extern void func_0203deac(CriObj *);
 extern void CopyShorts(short *, short *, int);
 extern void func_0203e9dc(CriObj *);
 
 void func_0203e954(CriObj *o, int n) {
-    int h = o->h;
+    CriSlot *h = o->h;
     short *p = o->i5c;
     p += o->i68;
     CriSlotSetupMode1(h, o->i48, n, p, 0);
@@ -21,7 +18,7 @@ void func_0203e954(CriObj *o, int n) {
 
 void func_0203e994(CriObj *o, int n) {
     short *p = o->i5c + o->i68;
-    int h = o->h;
+    CriSlot *h = o->h;
     CriSlotSetupMode2(h, o->i48, n * 2, p, p + o->i64);
     CriSlotStart(h);
 }
@@ -158,9 +155,6 @@ void func_0203ed0c(CriObj *o) {
     o->idc = o->i94;
 }
 
-typedef struct CriLock {
-    int f0, f4, cnt;
-} CriLock;
 volatile CriLock data_02215c6c;
 
 void func_0203ed54(void) {
@@ -176,9 +170,6 @@ void func_0203ed7c(void) {
         data_02215c6c.f4 = 0;
     }
 }
-
-extern void CriLockEnter1(void);
-extern void CriLockLeave1(void);
 
 void func_0203eda4(void) {
     CriLockEnter1();

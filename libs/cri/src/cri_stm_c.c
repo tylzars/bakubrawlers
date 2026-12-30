@@ -1,56 +1,19 @@
 /* CRI stream player slots */
 #include "cri_state.h"
-typedef struct CriPair {
-    void *p;
-    int n;
-} CriPair;
+#include "cri_sj.h"
+#include "cri_obj_b.h"
+#include "cri_stm_c.h"
+#include "cri_adx_player.h"
+#include "cri_err.h"
+#include "cri_adx_hooks.h"
+#include "cri_adx_buf.h"
+#include "cri_adx_err.h"
+#include "cri_adx_hdr.h"
+#include "cri_stm.h"
 struct CriStm;
-struct CriVObj;
-typedef struct CriVt {
-    int pad[6];
-    void (*get)(struct CriVObj *, int, int, CriPair *);      /* 0x18 */
-    void (*put)(struct CriVObj *, int, CriPair *);           /* 0x1c */
-    void (*commit)(struct CriVObj *, int, CriPair *);        /* 0x20 */
-    int (*size)(struct CriVObj *, int);                      /* 0x24 */
-} CriVt;
-typedef struct CriVObj {
-    const CriVt *vt;
-} CriVObj;
 
-typedef struct CriPlayer {
-    char pad[0x98];
-    short s98;
-    short s9a;
-} CriPlayer;
+                      /* 0xb4 */
 
-typedef struct CriStm {
-    signed char used;          /* 0x00 */
-    signed char state;         /* 0x01 */
-    signed char nch;           /* 0x02 */
-    signed char flag;          /* 0x03 */
-    CriPlayer *obj;            /* 0x04 */
-    CriVObj *src;              /* 0x08 */
-    CriVObj *ch[2];            /* 0x0c */
-    CriPair in;                /* 0x14 */
-    CriPair chb[2];            /* 0x1c */
-    int i2c, i30, i34, i38, i3c, i40, i44;
-    void (*cb48)(int);         /* 0x48 */
-    int arg4c;
-    int i50, i54;
-    void (*cb58)(int, int, void *, int);   /* 0x58 */
-    int arg5c;
-    char buf60[0x40];
-    int ia0, ia4, ia8, iac;
-    int pad_b0;
-} CriStm;                      /* 0xb4 */
-
-typedef struct CriStmSys {
-    void (*post)(int);
-    int preArg;
-    void (*pre)(int);
-    int refcnt;
-    int postArg;
-} CriStmSys;
 CriStm gCriStm[4];
 CriStmSys gCriStmSys;
 CriHook gCriHook;
@@ -59,49 +22,15 @@ extern char str_cri_a[], str_cri_b[];
 
 extern void *memset(void *, int, int);
 extern void *CopyBytes(void *, void *, int);
-extern void SendErrConcat(const char *, const char *);
 extern int CriRingGetBuf(void *);
 extern int CriRingGetSize(void *);
 extern int CriRingGetExtra(void *);
-extern void CriSplitSpan(CriPair *, int, CriPair *, CriPair *);
-extern void func_0203eda4(void);
-extern void func_0203edb0(void);
-extern int func_0203e06c(void);
-extern void *CriObjAlloc(int, int, int, int);
-extern void CriObjDealloc(void *);
-extern void func_0203e67c(void *, void *, void *);
-extern int func_0203e634(void *, void *, int);
-extern void func_0203e590(void *);
-extern int func_0203e688(void *);
-extern int func_0203e690(void *);
-extern int func_0203e698(void *);
-extern int func_0203e6a0(void *);
-extern int func_0203e6c4(void *);
-extern int func_0203e6cc(void *);
-extern int func_0203e6d4(void *);
-extern int func_0203e6dc(void *);
-extern int CriObjGetState(void *);
-extern void CriObjSetInput(void *, void *, int);
-extern void StartCriObj(void *);
-extern void StopCriObj(void *);
-extern void func_0203e918(void *);
-extern int func_0203e944(void *);
-extern int func_0203e94c(void *);
-extern void CriObjAdvance(void *);
-extern int func_0203f69c(void *, int, short *);
-extern void func_0203de40(void *, int);
-extern void func_0203de64(void *, int);
-extern void func_0203dec4(void *);
-extern int func_02041744(CriStm *);
-extern int func_02041734(CriStm *);
-extern int func_02041870(CriStm *);
 extern int func_02040c40(struct CriStm *, int *, int *, int *);
 extern void CriStmAdvanceState1(CriStm *);
 extern void func_02040d10(CriStm *);
 extern void func_02041110(CriStm *);
 extern void func_020412bc(CriStm *);
 extern void CriStmAdvanceState2(CriStm *);
-extern void CriStmAdvance(CriStm *);
 extern void func_020413f8(CriStm *);
 extern void func_02041528(CriStm *);
 extern void CriStmReset(CriStm *);
@@ -207,32 +136,32 @@ void CriStmStop(CriStm *s) {
 }
 
 void CriStmAdvanceState1(CriStm *s) {
-    CriPlayer *obj;
+    CriObj *obj;
     CriVObj *src;
-    CriPair a, b;
+    CriSpan a, b;
     int i, n, st;
     src = s->src;
     obj = s->obj;
     src->vt->get(src, 1, 0xc800, &a);
     i = 0;
-    if (a.n > 0) {
-        signed char *q = (signed char *) a.p;
+    if (a.len > 0) {
+        signed char *q = (signed char *) a.ptr;
         do {
             if (*q != 0) {
                 break;
             }
             i++;
             q++;
-        } while (i < a.n);
+        } while (i < a.len);
     }
     CriSplitSpan(&a, i, &b, &a);
     src->vt->commit(src, 0, &b);
-    if (0x10 > a.n) {
+    if (0x10 > a.len) {
         src->vt->put(src, 1, &a);
         return;
     }
-    n = func_0203e634(obj, a.p, a.n);
-    if (n == 0 || n > a.n) {
+    n = func_0203e634(obj, a.ptr, a.len);
+    if (n == 0 || n > a.len) {
         src->vt->put(src, 1, &a);
         return;
     }
@@ -261,11 +190,11 @@ void CriStmAdvanceState1(CriStm *s) {
         s->flag = 1;
     }
     if (func_0203e690(obj) == 2) {
-        int l = a.n;
+        int l = a.len;
         if (l >= 0x40) {
             l = 0x40;
         }
-        CopyBytes(s->buf60, a.p, l);
+        CopyBytes(s->buf60, a.ptr, l);
     }
     st = func_0203e690(obj);
     if (st == 10 || st == 11 || st == 12 || st == 20 || st == 15) {
@@ -283,15 +212,15 @@ int func_02040c40(CriStm *s, int *o0, int *o1, int *o2) {
     int i = 0;
     int h;
     if (func_0203e6a0(s->obj) > 0) {
-        CriPair *q = s->chb;
+        CriSpan *q = s->chb;
         do {
             s->ch[i]->vt->get(s->ch[i], 0, 0x4000, q);
             i++;
             q++;
         } while (i < func_0203e6a0(s->obj));
     }
-    *o0 = ((int) s->chb[0].p - CriRingGetBuf(first)) / 2;
-    h = s->chb[0].n / 2;
+    *o0 = ((int) s->chb[0].ptr - CriRingGetBuf(first)) / 2;
+    h = s->chb[0].len / 2;
     if (s->i38 <= h) {
         h = s->i38;
     }
@@ -305,12 +234,12 @@ int func_02040c40(CriStm *s, int *o0, int *o1, int *o2) {
 }
 
 void func_02040d10(CriStm *s) {
-    CriPlayer *obj;
+    CriObj *obj;
     CriVObj *src;
     int flag, i, n, pos;
     short hdr;
-    CriPair t;
-    CriPair u;
+    CriSpan t;
+    CriSpan u;
     short sw;
     obj = s->obj;
     src = s->src;
@@ -327,13 +256,13 @@ void func_02040d10(CriStm *s) {
         }
     }
     src->vt->get(src, 1, 0x7fffffff, &s->in);
-    if (func_0203e690(obj) == 0 && s->in.n >= 4) {
-        short v = *(short *) s->in.p;
+    if (func_0203e690(obj) == 0 && s->in.len >= 4) {
+        short v = *(short *) s->in.ptr;
         sw = ((v >> 8) & 0xff) | ((v << 8) & 0xff00);
         if ((unsigned short) sw == 0x8001) {
             s->state = 3;
-            if (func_0203f69c(s->in.p, s->in.n, &hdr) == 0) {
-                if (hdr > s->in.n) {
+            if (func_0203f69c(s->in.ptr, s->in.len, &hdr) == 0) {
+                if (hdr > s->in.len) {
                     src->vt->put(src, 1, &s->in);
                     return;
                 }
@@ -346,13 +275,13 @@ void func_02040d10(CriStm *s) {
             }
             do {
                 src->vt->get(src, 1, 0x7fffffff, &s->in);
-                n = s->in.n;
+                n = s->in.len;
                 if (n == 0) {
                     return;
                 }
                 i = 0;
                 if (n > 0) {
-                    signed char *q = (signed char *) s->in.p;
+                    signed char *q = (signed char *) s->in.ptr;
                     do {
                         if (*q != 0) {
                             break;
@@ -396,7 +325,7 @@ void func_02040d10(CriStm *s) {
         if (func_0203e6c4(obj) == 16) {
             int nch = func_0203e6a0(s->obj);
             int base = s->i34;
-            int half = (int) (s->in.n / (nch)) / 2;
+            int half = (int) (s->in.len / (nch)) / 2;
             if (base + half > pos) {
                 CriSplitSpan(&s->in, nch * (pos - base) * 2, &s->in, &u);
                 src->vt->put(src, 1, &u);
@@ -408,15 +337,15 @@ void func_02040d10(CriStm *s) {
     if (func_0203e690(obj) == 10) {
         src->vt->put(src, 1, &s->in);
     }
-    CriObjSetInput(obj, s->in.p, s->in.n);
+    CriObjSetInput(obj, s->in.ptr, s->in.len);
     StartCriObj(obj);
 }
 
 void func_02041110(CriStm *s) {
-    CriPlayer *obj = s->obj;
+    CriObj *obj = s->obj;
     CriVObj *src = s->src;
     int a, b, c, i;
-    CriPair x, y;
+    CriSpan x, y;
     a = func_0203e6dc(obj);
     b = func_0203e944(obj);
     c = func_0203e94c(obj);
@@ -430,11 +359,11 @@ void func_02041110(CriStm *s) {
     src->vt->put(src, 1, &y);
     i = 0;
     if (func_0203e6a0(s->obj) > 0) {
-        CriPair *q = s->chb;
+        CriSpan *q = s->chb;
         do {
             CriSplitSpan(q, c * 2, &x, &y);
             if (s->cb58 != 0) {
-                s->cb58(s->arg5c, i, x.p, x.n);
+                s->cb58(s->arg5c, i, x.ptr, x.len);
             }
             s->ch[i]->vt->commit(s->ch[i], 1, &x);
             s->ch[i]->vt->put(s->ch[i], 0, &y);
@@ -451,7 +380,7 @@ void func_02041110(CriStm *s) {
 }
 
 void func_020412bc(CriStm *s) {
-    CriPlayer *obj = s->obj;
+    CriObj *obj = s->obj;
     int a = func_0203e6dc(obj);
     int b = func_0203e944(obj);
     int c = func_0203e94c(obj);
@@ -465,7 +394,7 @@ void func_020412bc(CriStm *s) {
 }
 
 void CriStmAdvanceState2(CriStm *s) {
-    CriPlayer *obj = s->obj;
+    CriObj *obj = s->obj;
     int st;
     if (CriObjGetState(obj) == 0) {
         func_02040d10(s);
@@ -499,14 +428,14 @@ void CriStmAdvance(CriStm *s) {
 }
 
 void func_020413f8(CriStm *s) {
-    CriPair p;
+    CriSpan p;
     int bytes = s->ia8 * 2;
     int i = 0;
     int half, len;
     if (s->nch > 0) {
         do {
             s->ch[i]->vt->get(s->ch[i], 0, 0x7fffffff, &p);
-            bytes = bytes < p.n ? bytes : p.n;
+            bytes = bytes < p.len ? bytes : p.len;
             s->ch[i]->vt->put(s->ch[i], 0, &p);
             i++;
         } while (i < s->nch);
@@ -520,7 +449,7 @@ void func_020413f8(CriStm *s) {
     if (s->nch > 0) {
         do {
             s->ch[i]->vt->get(s->ch[i], 0, len, &p);
-            memset(p.p, 0, len);
+            memset(p.ptr, 0, len);
             s->ch[i]->vt->commit(s->ch[i], 1, &p);
             i++;
         } while (i < s->nch);
@@ -529,14 +458,14 @@ void func_020413f8(CriStm *s) {
 }
 
 void func_02041528(CriStm *s) {
-    CriPair p;
+    CriSpan p;
     int bytes = s->iac * 2;
     int i = 0;
     int half, len;
     if (s->nch > 0) {
         do {
             s->ch[i]->vt->get(s->ch[i], 1, 0x7fffffff, &p);
-            bytes = bytes < p.n ? bytes : p.n;
+            bytes = bytes < p.len ? bytes : p.len;
             s->ch[i]->vt->put(s->ch[i], 1, &p);
             i++;
         } while (i < s->nch);
@@ -587,7 +516,7 @@ void func_020416c0(CriStm *s, int v) {
 void func_020416c8(CriStm *s, int v) {
     s->ia4 = v;
 }
-void CriStmSetEndCallback(CriStm *s, void (*cb)(int), int arg) {
+void CriStmSetEndCallback(CriStm *s, void (*cb)(void *), void *arg) {
     s->cb48 = cb;
     s->arg4c = arg;
 }

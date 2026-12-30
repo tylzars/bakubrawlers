@@ -1,25 +1,12 @@
 /* CRI audio: sound-library init counter, noise table generator */
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef unsigned int u32;
+#include "cri_snd_tbl.h"
+#include "cri_mpa_synth.h"
+#include "cri_types.h"
 
-typedef struct SndGlob {
-    int i00;
-    int cnt;        /* 0x04: table init done */
-    int i08;
-    int i0c;
-    int users;      /* 0x10: init refcount */
-} SndGlob;
 extern int data_02218d08;
 SndGlob data_02218d0c;
 extern const s16 data_0209dae4[];
 extern signed char data_020ae2c8[];
-
-extern void func_0204d814(void);
-extern void func_0204d824(void);
-extern void func_0204d834(void);
-extern void func_0204d8e4(void);
 
 signed char data_020ae2c8[] = "CRI-MW";
 int data_02218d08;
@@ -86,12 +73,12 @@ void func_0204ad0c(int v) {
     data_02218d0c.i0c = v;
 }
 
-void func_0204ad1c(void) {
-    func_0204d814();
+void func_0204ad1c(char *p) {
+    func_0204d814(p);
 }
 
-void func_0204ad28(void) {
-    func_0204d824();
+void func_0204ad28(char *p) {
+    func_0204d824(p);
 }
 
 void func_0204ad34(void) {

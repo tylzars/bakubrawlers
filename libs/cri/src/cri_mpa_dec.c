@@ -1,36 +1,9 @@
 /* CRI MPEG audio: decoder object create/destroy/poll and the synthesis dot products (hand-written asm) */
+#include "cri_mpa_dec.h"
+#include "cri_adx_err.h"
+#include "cri_ahx_play.h"
+#include "cri_thread.h"
 #pragma dont_inline on
-typedef struct MpX {             /* decoder state, X */
-    int i0;
-    int state;                   /* 0x04 */
-    int pad8[0x1d];
-    int i7c[2];
-    int pad84;
-    int i88;                     /* 0x88 */
-    int pad8c;
-    int i90;                     /* 0x90 */
-    int i94;                     /* 0x94 */
-    int pad98[0x7];
-    int h;                       /* 0xb4 */
-    int padb8;
-    int nstep;                   /* 0xbc */
-} MpX;
-
-typedef struct MpCtx {
-    int i0;
-    MpX *x;                      /* 0x04 */
-    int pad8[0x14];
-    int i5c58[2];                /* 0x58, 0x5c */
-} MpCtx;
-
-typedef struct MpObj {
-    int i0;
-    MpCtx *ctx;                  /* 0x04 */
-    int pad8[2];
-    int h10;                     /* 0x10 */
-    int pad14;
-    char area[1];                /* 0x18 */
-} MpObj;
 
 short data_020ae4b4[0x820] = {
     2896,  -2896, -2896, 2896,  2896,  -2896, -2896, 2896,  2896,  -2896, -2896, 2896,  2896,  -2896, -2896, 2896,
@@ -170,35 +143,16 @@ struct {
 } data_020ae4ac = {data_020ae4b4, 0x1040};
 extern void (*data_02216808)(MpObj *);
 extern void (*data_0221589c)(MpX *);
-extern void (*data_02215890)(int);
-extern void (*data_02215894)(int);
-extern void (*data_02215898)(int);
-extern void (*data_022158ac)(int);
+extern void (*data_02215890)(CriPlay *);
+extern void (*data_02215894)(CriPlay *, int);
+extern void (*data_02215898)(CriPlay *, CriVObj *);
+extern int (*data_022158ac)(CriPlay *);
 
-extern void SendErr(const char *);
 extern void AdxStop(void);
-extern void func_02047230(void);
-extern void func_0204723c(void);
-extern void func_0204d98c(void);
-extern int CriPlayCreate(int, int, void *, void *, int);
-extern void func_0204df7c(int, int, int);
-extern void CriPlayStop(int);
-extern void CriPlayRelease(int);
-extern void func_0204da34(void);
-extern int CriPlayGetState(int);
-extern void CriPlayStart(int);
-extern void CriPlayAdvance(int);
-extern int func_0204df74(int);
-extern int func_0204df6c(int);
-extern void CriPlaySetSrc(int);
-extern void func_0204dfa8(int);
-extern void func_0204dfb8(int);
-extern void func_0204dfc0(int);
 
-void func_0204bf1c(MpObj *);
 void func_0204bf3c(MpObj *);
-void func_0204bf98(int);
-void func_0204bfa4(int);
+void func_0204bf98(CriPlay *, int);
+void func_0204bfa4(CriPlay *);
 void func_0204bfb0(MpX *);
 
 void func_0204bdd4(int *a, int *b) {
@@ -213,8 +167,8 @@ void func_0204bdd4(int *a, int *b) {
 void func_0204bdfc(MpObj *o, void *buf, int size) {
     MpCtx *ctx;
     MpX *x;
-    int h;
-    int r;
+    CriVObj *h;
+    CriPlay *r;
     if (o == 0 || buf == 0) {
         SendErr("E2005092203 : NULL pointer is passed.");
         return;
@@ -254,7 +208,7 @@ void func_0204bf1c(MpObj *o) {
 
 void func_0204bf3c(MpObj *o) {
     MpX *x;
-    int h;
+    CriPlay *h;
     if (o == 0) {
         SendErr("E2005092205 : NULL pointer is passed.");
         return;
@@ -273,15 +227,15 @@ void func_0204bf3c(MpObj *o) {
     func_0204da34();
 }
 
-void func_0204bf98(int a) {
-    func_0204dfb8(a);
+void func_0204bf98(CriPlay *o, int v) {
+    func_0204dfb8(o, v);
 }
-void func_0204bfa4(int a) {
-    func_0204dfc0(a);
+void func_0204bfa4(CriPlay *o) {
+    func_0204dfc0(o);
 }
 
 void func_0204bfb0(MpX *x) {
-    int h = x->h;
+    CriPlay *h = x->h;
     int i;
     if (CriPlayGetState(h) == 0) {
         x->i90 = 0;

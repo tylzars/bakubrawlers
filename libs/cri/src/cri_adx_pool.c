@@ -1,125 +1,29 @@
 /* CRI ADX handle pool and work-size calc */
+#include "cri_adx_vobj.h"
+#include "cri_adx_pool.h"
+#include "cri_misc_tail.h"
+#include "cri_fade_grp.h"
+#include "cri_err.h"
+#include "cri_mem_blk.h"
+#include "cri_adx_err.h"
+#include "cri_mpa_dec.h"
+#include "cri_adx_vol.h"
+#include "cri_init.h"
 #pragma dont_inline on
 
-typedef struct VT {
-    int (*f0)();
-    void (*destroy)();
-    int pad8[6];
-    void (*f20)();
-    int (*f24)();
-    int (*f28)();
-    int pad2c[5];
-    void *(*f40)();
-} VT;
-typedef struct VObj {
-    const VT *vt;
-} VObj;
-
-typedef struct Cfg {
-    int w0, w4, w8, wc, w10;
-    signed char b14, b15, b16, b17;
-    int i18, i1c, i20, i24;
-} Cfg;
-
-typedef struct Ent {
-    VObj *o;
-    signed char s4, s5, s6, s7;
-    void *buf;
-} Ent;
-
-typedef struct Obj {
-    VObj *slot[2];       /* 0x00 */
-    VObj *cur;           /* 0x08 */
-    int pad0c;
-    int idx;             /* 0x10 */
-    int pad14;
-    Ent ent[2];          /* 0x18 */
-    int i30;             /* 0x30 */
-    char *p34;           /* 0x34 */
-    int pad38[8];
-    int i58, i5c;        /* 0x58 */
-    int pad60;
-    int i64, i68;        /* 0x64 */
-    int pad6c[2];
-    char *p74;           /* 0x74 */
-    char *p78;           /* 0x78 */
-    int pad7c;
-    Cfg cfg;             /* 0x80 */
-    int cnt;             /* 0xa8 */
-    int padac;
-    int ib0, ib4, ib8, ibc, ic0, ic4;
-    char *pc8;
-    int padcc[5];
-} Obj;                   /* 0xe0 */
-
-typedef struct Pool {
-    Obj *slot[4];        /* 0x00 */
-    int h;               /* 0x10 */
-    char buf[0x60];      /* 0x14 */
-    int cnt;             /* 0x74 */
-    int i78;
-    int i7c;
-    void (*cb80)(int);
-    int a84;
-    void (*cb88)(int);
-    int a8c;
-} Pool;
+                   /* 0xe0 */
 
 Pool data_02218f40;
 Pool *data_020afa5c = &data_02218f40;
 char data_020afa60[] = "\nADXCS/NITRO Ver.1.24 Build:Apr 28 2008 14:12:48\n";
 
-extern void SendErr(const char *);
-extern void CriInit(void);
-extern void CriExit(void);
-extern void CriFuncTableSet(int, int, void *, void *, void *);
-extern void CriFuncTableRemove(int, int);
-extern void CriLockEnter3(void), CriLockLeave3(void);
-extern void *CriXCreate(void *, int);
 extern int func_02051124(void);
-extern void func_02051110(int);
-extern void func_020511a4(int);
-extern int func_020511d4(int), func_020511dc(int), func_020511e4(int);
-extern void func_020511f4(int, void *);
-extern void func_020511fc(int);
 extern void func_020511c8(void);
 extern void *memset(void *, int, int);
-extern VObj *CriMemBlkCreate(void *, int);
-extern void func_02050ea8(void *);
-extern void *CriFaderCreate(void *, int);
-extern void func_020506e0(void *);
-extern int CriFaderGetState(void *);
-extern void func_0204fc7c(Obj *), CriFadeGrpAdvance(Obj *), func_0204fc64(Obj *, int);
+extern void func_0204fc7c(PoolObj *), CriFadeGrpAdvance(PoolObj *), func_0204fc64(PoolObj *, int);
 extern void CriFadeGrpReset();
-extern void CriCopyStringN(void *, int, int, int);
-extern void func_0204fe20(Obj *, void *);
-extern void func_0205012c(Obj *, Ent *, int, int);
-extern void func_02050268(Obj *, Ent *, int, int, int);
-extern void func_0204bdfc(void *, void *, int);
-extern void func_0204bf1c(void *);
-extern void *func_0204fc00(Obj *, int);
 
-extern int PoolHasRef(Pool *);
-extern void PoolClear(Pool *);
-extern void SendErrWrapper(const char *);
-extern void PoolReleaseRef(Pool *);
-extern int func_0204f338(Pool *);
-extern int PoolObjInit(Obj *, Cfg *, char *, int);
-extern void PoolObjReleaseParts(Obj *);
-extern void PoolDeallocObj(Pool *, Obj *);
-extern Obj *PoolObjCreate(char *, unsigned);
-extern void func_0204f3b4(Obj *);
-extern void PoolAdvanceObj(Pool *, Obj *);
-extern int PoolObjIsInit(Obj *);
-extern int func_0204f98c(Obj *);
-extern void PoolAdvance(Pool *);
-extern void func_0204ed44(void), func_0204ed48(void), func_0204ed10(void);
-extern void func_0204ed2c(void), func_0204ed38(void);
-extern int func_0204f2e4(Pool *);
-extern void *PoolObjGetAdx(Obj *, int);
-extern int PoolObjGetAdxCount(Obj *);
-
-int func_0204ecf0(Obj *a) {
+int func_0204ecf0(PoolObj *a) {
     return PoolObjGetAdxCount(a);
 }
 
@@ -143,13 +47,13 @@ void func_0204ed38(void) {
 void func_0204ed44(void) {}
 void func_0204ed48(void) {}
 
-int PoolAddRef(Pool *p) {
+int PoolAddRef(Pool *p, const void *ver) {
     if (PoolHasRef(p) == 0 && p->i78 == 0) {
         PoolClear(p);
         p->i78 = 1;
         CriInit();
         CriFuncTableSet(2, 4, func_0204f338, p, "adxcs_exec_svr");
-        p->h = (int) CriXCreate(p->buf, 0x60);
+        p->h = CriXCreate(&p->buf, 0x60);
         if (func_02051124() == 0) {
             SendErrWrapper("E2003053001 ACSSVR_Init : Failed to initialize VHL.");
             PoolReleaseRef(p);
@@ -188,9 +92,9 @@ void PoolReleaseRef(Pool *p) {
     p->i78 = 0;
 }
 
-Obj *PoolAllocObj(Pool *p, Cfg *cfg, char *buf, int size) {
+PoolObj *PoolAllocObj(Pool *p, PoolCfg *cfg, char *buf, int size) {
     int i;
-    Obj *o = 0;
+    PoolObj *o = 0;
     if (PoolHasRef(p) == 0) {
         SendErrWrapper("E2003053002 ACSSVR_CreatSnd : Not initialized.");
         return 0;
@@ -216,7 +120,7 @@ Obj *PoolAllocObj(Pool *p, Cfg *cfg, char *buf, int size) {
     return 0;
 }
 
-void PoolDeallocObj(Pool *p, Obj *o) {
+void PoolDeallocObj(Pool *p, PoolObj *o) {
     int i;
     if (o == 0) {
         return;
@@ -231,7 +135,7 @@ void PoolDeallocObj(Pool *p, Obj *o) {
     }
 }
 
-int PoolComputeWorkSize(int unused, Cfg *c) {
+int PoolComputeWorkSize(int unused, PoolCfg *c) {
     int base = 0;
     int r0 = 0;
     int has = c->i1c;
@@ -291,7 +195,7 @@ void PoolAdvance(Pool *p) {
     }
 }
 
-void PoolAdvanceObj(Pool *p, Obj *o) {
+void PoolAdvanceObj(Pool *p, PoolObj *o) {
     if (PoolHasRef(p) == 0) {
         return;
     }
@@ -305,7 +209,7 @@ void PoolAdvanceObj(Pool *p, Obj *o) {
     CriFadeGrpAdvance(o);
 }
 
-int func_0204f2e4(Pool *p) {
+CriX *func_0204f2e4(Pool *p) {
     return p->h;
 }
 
@@ -345,8 +249,8 @@ void SendErrWrapper(const char *s) {
     SendErr(s);
 }
 
-Obj *PoolObjCreate(char *buf, unsigned size) {
-    Obj *o = (Obj *) buf;
+PoolObj *PoolObjCreate(char *buf, unsigned size) {
+    PoolObj *o = (PoolObj *) buf;
     if (o == 0) {
         SendErrWrapper("E2003091205 ACSSND_Create : Work pointor is NULL.");
         return 0;
@@ -359,7 +263,7 @@ Obj *PoolObjCreate(char *buf, unsigned size) {
     return o;
 }
 
-void func_0204f3b4(Obj *o) {
+void func_0204f3b4(PoolObj *o) {
     if (o == 0) {
         return;
     }

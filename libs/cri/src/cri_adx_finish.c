@@ -1,16 +1,12 @@
 /* CRI middleware shutdown sequence and error hooks */
 #include "cri_state.h"
+#include "cri_adx_finish.h"
+#include "cri_adx_err.h"
+#include "cri_adx_buf.h"
+#include "cri_adx_vol.h"
+#include "cri_init.h"
+#include "cri_stm_ctl.h"
 
-extern void SendErr(const char *);
-extern void func_0203edbc(void);
-extern void func_0203edc0(void);
-extern void func_0203eda4(void);
-extern void func_0203edb0(void);
-extern void func_020426bc(void);
-extern void StmAdvanceAll(void);
-extern void func_02051510(void);
-extern void func_020426dc(void);
-extern void func_020406b0(void);
 extern void func_02040370(void);
 
 int sFinishDoneArg;
@@ -55,7 +51,7 @@ void func_02040370(void) {
     }
 }
 
-void func_0204043c(int unused, const char *msg) {
+void func_0204043c(int unused, char *msg) {
     SendErr(msg);
 }
 

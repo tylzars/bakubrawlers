@@ -1,9 +1,15 @@
 /* shared declarations of the CRI objects */
-typedef struct CriObj {
+#ifndef CRI_OBJ_B_H
+#define CRI_OBJ_B_H
+
+#include "cri_adx_player.h"
+#include "cri_slot.h"
+
+struct CriObj {
     short used;                       /* 0x00 */
     short s2;
     int state;                        /* 0x04 */
-    int h;                            /* 0x08 */
+    struct CriSlot *h;                            /* 0x08 */
     signed char c;                    /* 0x0c */
     signed char d, e, f;              /* 0x0d.. */
     int i10, i14, i18;
@@ -37,5 +43,6 @@ typedef struct CriObj {
     int idc, ie0;
     void (*cbe4)(int, int, int);
     int ie8;
-} CriObj;
+};
 
+#endif

@@ -1,59 +1,33 @@
 /* CRI middleware: 4-slot object pool (0x3c bytes), plus AdxAdvance / AdxAdvanceInner: those take
  * a gCriDrv Adx entry (declared CriSlot *; byte +1, CriSlotHdr.type, is the Adx state) */
-typedef struct CriSlot {
-    int used; /* 0x00 */
-    int idx; /* 0x04 */
-    int i8; /* 0x08 */
-    int state; /* 0x0c */
-    int result; /* 0x10 */
-    int mode; /* 0x14 */
-    int a18, a1c, a20, a24;
-    union {
-        short s[4];
-        signed char b[8];
-    } u28; /* 0x28 */
-    short s30, s32, s34, s36, s38;
-    short pad3a;
-} CriSlot;
-
-typedef struct CriSlotHdr {
-    char c0;
-    signed char type;
-} CriSlotHdr;
+#include "cri_slot.h"
+#include "cri_adx_err.h"
+#include "cri_adx_hdr.h"
+#include "cri_adx_dec.h"
+#include "cri_adx.h"
+#include "cri_adx_buf.h"
+#include "cri_adx_ctrl2.h"
 
 CriSlot gSlots[4];
 int gFlag;
 
-extern void func_0203edbc(void);
-extern void func_0203edc0(void);
-extern int func_0203edc4(int, int, short *, short *);
-extern void SendErr(const char *);
-extern void AdxAdvanceState3(CriSlot *);
-extern void AdxAdvanceState1(CriSlot *);
-extern void AdxAdvanceState2(CriSlot *);
-extern void AdxAdvanceState4(CriSlot *);
-extern void func_02044548(CriSlot *);
-extern void func_020445a8(CriSlot *);
-extern void func_0204454c(CriSlot *);
 extern void *memset(void *, int, int);
-extern int func_0203f714(int, int, int, short *, int, int, int, int, int);
-extern int func_0204006c(int, int, int, short *, int, short *, int, int, short *, int, int);
 
-void AdxAdvanceInner(CriSlot *p);
+void AdxAdvanceInner(Adx *p);
 
-void AdxAdvance(CriSlot *p) {
+void AdxAdvance(Adx *p) {
     func_0203edbc();
     AdxAdvanceInner(p);
     func_0203edc0();
 }
 
-void AdxAdvanceInner(CriSlot *p) {
+void AdxAdvanceInner(Adx *p) {
     if (p == 0) {
         SendErr("E02080842 adxt_ExecHndl: parameter error");
         return;
     }
     {
-        int t = ((CriSlotHdr *) p)->type;
+        int t = p->state;
         if (t == 3) {
             AdxAdvanceState3(p);
         } else if (t == 1) {
@@ -145,7 +119,7 @@ int CriSlotGetState(CriSlot *p) {
     return p->state;
 }
 
-int CriSlotSetupMode1(CriSlot *p, int a, int b, int c, int d) {
+int CriSlotSetupMode1(CriSlot *p, int a, int b, short *c, short *d) {
     if (p->state != 0) {
         return 0;
     }
@@ -157,7 +131,7 @@ int CriSlotSetupMode1(CriSlot *p, int a, int b, int c, int d) {
     return 1;
 }
 
-int CriSlotSetupMode2(CriSlot *p, int a, int b, int c, int d) {
+int CriSlotSetupMode2(CriSlot *p, int a, int b, short *c, short *d) {
     if (p->state != 0) {
         return 0;
     }

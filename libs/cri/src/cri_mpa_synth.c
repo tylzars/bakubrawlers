@@ -1,29 +1,15 @@
 /* CRI MPEG audio: synthesis filter driver and table setup */
+#include "cri_mpa_synth.h"
+#include "cri_mpa_dec.h"
+#include "cri_snd_tbl.h"
 #pragma dont_inline on
-typedef struct MpSyn {
-    signed char used;            /* 0x00 */
-    char pad1[3];
-    int pos[2];                  /* 0x04 */
-    short *win;                  /* 0x0c */
-    short *coef;                 /* 0x10 */
-    short buf[2][1024];          /* 0x14 */
-} MpSyn;                         /* 0x814 */
-
-typedef struct MpTab {
-    int count;                   /* 0x00 */
-    char *coefCopy;              /* 0x04 */
-    char *winCopy;               /* 0x08 */
-    int ready;                   /* 0x0c */
-} MpTab;
 
 extern MpTab data_02218f20;
 extern char *data_02218f30;
 extern char *data_02218f34;
 extern void (*data_020af5a0[16])(short *, short *, short *);
 
-extern void func_0204c088(short *, short *, short *);
 extern void memset(void *, int, int);
-extern void func_0204ad00(void);
 
 void func_0204d864(void);
 
@@ -84,7 +70,8 @@ void func_0204d8e4(void) {
     data_02218f20.count--;
 }
 
-MpSyn *func_0204d8fc(MpSyn *o, int size) {
+MpSyn *func_0204d8fc(void *work, int size) {
+    MpSyn *o = work;
     memset(o, 0, size);
     o->pos[0] = o->pos[1] = 0x40;
     o->coef = (short *) data_02218f20.coefCopy;
@@ -97,8 +84,8 @@ void func_0204d944(MpSyn *o) {
     memset(o, 0, 0x814);
 }
 
-void func_0204d95c(void) {
-    func_0204ad00();
+void func_0204d95c(int v) {
+    func_0204ad00(v);
 }
 
 extern void func_0204c40c(short *, short *, short *);

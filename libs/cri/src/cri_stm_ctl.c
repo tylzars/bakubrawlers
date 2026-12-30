@@ -1,70 +1,19 @@
 /* CRI stream control */
-typedef struct StmIO {
-    struct StmIOVt *vt;
-} StmIO;
-struct StmIOVt {
-    int v[6];
-    void (*get18)(StmIO *, int, int, void *);
-    void (*put1c)(StmIO *, int, void *);
-    void (*put20)(StmIO *, int, void *);
-    int (*get24)(StmIO *, int);
-};
-typedef struct Span {
-    int p;
-    int n;
-} Span;
-typedef struct Stm {
-    signed char used, state, s2, s3;
-    StmIO *io;
-    void *h8;
-    int c;
-    long long size;
-    int sectors;
-    int i1c, i20, i24;
-    Span span;
-    int i30, i34;
-    int i38;
-    void (*cb)(int);
-    int cbarg;
-    int i44;
-    signed char b48, b49, b4a, b4b, b4c, b4d;
-    short pad4e;
-    int i50, i54, i58, i5c;
-    unsigned i60;
-} Stm;
-
-typedef struct StmGlob {
-    int pad0;
-    int i4;
-    int idxA;
-    int refs;
-    int i10;
-    int i14;
-} StmGlob;
+#include "cri_sj.h"
+#include "cri_stm.h"
+#include "cri_stm_ctl.h"
+#include "cri_dev.h"
+#include "cri_err.h"
+#include "cri_adx_err.h"
+#include "cri_adx_buf.h"
 
 extern int data_022163dc;
 Stm data_022163f0[10];
 StmGlob data_022163d8;
 
-extern void func_0203eda4(void), func_0203edb0(void), func_0203edbc(void), func_0203edc0(void);
-extern int CriTrySetFlag(void *);
-extern void CriDevAdvanceAll(void);
-extern int CriDevGetState(void *);
-extern int func_020470e0(void *);
-extern void CriSplitSpan(void *, int, void *, void *);
-extern void CriDevDeallocHandle(void *);
-extern void *CriDevAllocHandle(int, int, int);
-extern int CriDevGetSize(void *);
-extern int CriDevGetSizeByPath(int);
-extern int CriDevSetPos(void *, int, int);
-extern int CriDevGetPos(void *);
-extern int CriDevRead(void *, int, int);
-extern void SendErrConcat(const char *, int);
-extern void StmSetPos(Stm *, int);
 extern void func_02041f84(void);
 extern void StmAdvance(Stm *);
 extern void StmAdvanceRead(Stm *);
-extern void StmLockEnter(void), StmLockLeave(void), func_02042748(void), func_02042754(void);
 extern int func_0204273c(void *);
 extern int func_02042714(Stm *, int, int);
 extern void StmAdvanceAllInner(void);
@@ -103,26 +52,26 @@ static inline int tail(Stm *s) {
 
 void StmAdvanceRead(Stm *s) {
     void *h = s->h8;
-    StmIO *io = s->io;
+    CriVObj *io = s->io;
     int st = CriDevGetState(h);
     StmLockEnter();
     if (s->s2 == 1) {
         if (st == 1) {
             int n;
             int sec;
-            Span a;
-            Span c;
-            Span b;
+            CriSpan a;
+            CriSpan c;
+            CriSpan b;
             s->s2 = 0;
             StmLockLeave();
             n = s->i24;
             CriSplitSpan(&s->span, n << 11, &c, &b);
-            io->vt->put20(io, 1, &c);
-            io->vt->put1c(io, 0, &b);
+            io->vt->commit(io, 1, &c);
+            io->vt->put(io, 0, &b);
             s->i5c += s->i24;
             s->i38 += n << 11;
-            s->span.p = 0;
-            s->span.n = 0;
+            s->span.ptr = 0;
+            s->span.len = 0;
             sec = s->sectors;
             if (s->i5c == s->i34 && s->cb) {
                 s->cb(s->cbarg);
@@ -138,9 +87,9 @@ void StmAdvanceRead(Stm *s) {
         } else if (st == 3) {
             s->s2 = 0;
             StmLockLeave();
-            io->vt->put1c(io, 0, &s->span);
-            s->span.p = 0;
-            s->span.n = 0;
+            io->vt->put(io, 0, &s->span);
+            s->span.ptr = 0;
+            s->span.len = 0;
             if (func_020470e0(s->h8) == 0) {
                 s->state = 4;
             } else {
@@ -158,8 +107,8 @@ void StmAdvanceRead(Stm *s) {
     StmLockEnter();
     if (s->s2 == 0) {
         s->s2 = 1;
-        s->span.p = 0;
-        s->span.n = 0;
+        s->span.ptr = 0;
+        s->span.len = 0;
         StmLockLeave();
         if (s->b48 == 1 || s->b4c == 1) {
             s->s2 = 0;
@@ -177,15 +126,15 @@ void StmAdvanceRead(Stm *s) {
             return;
         }
         {
-            int r = io->vt->get24(io, 0);
+            int r = io->vt->size(io, 0);
             int n;
-            Span a;
+            CriSpan a;
             if (s->i44 - r >= s->i20) {
                 s->s2 = 0;
                 return;
             }
-            io->vt->get18(io, 0, s->i1c, &a);
-            n = a.n / 2048;
+            io->vt->get(io, 0, s->i1c, &a);
+            n = a.len / 2048;
             if (s->i34 - s->i5c <= n) {
                 n = s->i34 - s->i5c;
             }
@@ -202,15 +151,15 @@ void StmAdvanceRead(Stm *s) {
                     n = x;
                 }
             }
-            s->i24 = CriDevRead(s->h8, n, a.p);
-            s->span.p = a.p;
-            s->span.n = a.n;
+            s->i24 = CriDevRead(s->h8, n, a.ptr);
+            s->span.ptr = a.ptr;
+            s->span.len = a.len;
             if (s->i24 > 0) {
                 return;
             }
-            io->vt->put1c(io, 0, &s->span);
-            s->span.p = 0;
-            s->span.n = 0;
+            io->vt->put(io, 0, &s->span);
+            s->span.ptr = 0;
+            s->span.len = 0;
             s->s2 = 0;
             if (CriDevGetState(s->h8) != 3) {
                 return;
@@ -347,7 +296,7 @@ void StmAdvanceAllInner(void) {
             StmAdvance(p);
         }
     }
-    data_022163d8.i4 = 0;
+    data_022163d8.idxB = 0;
 }
 
 void func_020426bc(void) {

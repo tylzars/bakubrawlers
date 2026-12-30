@@ -2,27 +2,12 @@
 
 /* device driver vtable: function pointer slots indexed by offset/4 */
 #include "cri_state.h"
-typedef struct CriDev {
-    int (*f0)();        /* 0x00 */
-    int pad4;
-    int (*f8)();        /* 0x08 */
-    int padc;
-    int (*f10)();       /* 0x10 */
-    int (*f14)();       /* 0x14 */
-    int (*f18)(void *, int, int);       /* 0x18 */
-    int (*f1c)();       /* 0x1c */
-    int (*f20)(void *, int, int);       /* 0x20 */
-    int pad24, pad28;
-    int (*f2c)();       /* 0x2c */
-    int pad30[12];
-    int (*f60)();       /* 0x60 */
-} CriDev;
+#include "cri_dev.h"
+#include "cri_misc_tail.h"
+#include "cri_err.h"
+#include "cri_adx_err.h"
 
 /* open handle: 8-byte slot */
-typedef struct CriDevHandle {
-    CriDev *dev;
-    void *obj;
-} CriDevHandle;
 
 typedef struct CriDevEntry {
     int f0;
@@ -36,15 +21,9 @@ CriDevEntry data_022176b4[32];
 extern int data_022176a8[3];
 extern int data_0209e388;
 
-extern void CriDevSendText(const char *);
 extern int func_02015a50(const char *);
 extern void *CopyBytes(void *, const void *, int);
 extern int strncmp(const char *, const char *, int);
-extern void CriStrToUpper(char *);
-extern CriDev *CriDevTableFind(char *);
-extern void CriCopyString(char *, int, const char *);
-extern void CriFormatString(char *, int, const char *, char *, char *);
-extern void SendErr(const char *, ...);
 
 extern int CriDevTableHasName(char *, int);
 extern char *CriDevGetDefaultName(void);
@@ -259,7 +238,7 @@ int CriDevSetPos(CriDevHandle *h, int a, int b) {
     return r;
 }
 
-int CriDevRead(CriDevHandle *h, int a, int b) {
+int CriDevRead(CriDevHandle *h, int a, void *b) {
     int r;
     if (h == 0) {
         CriDevSendText("cvFsReqRd #1:handle error");

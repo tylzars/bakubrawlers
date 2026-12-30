@@ -1,37 +1,17 @@
 /* CRI file reader objects */
-typedef struct FObj {
-    signed char used, state, b2, b3;
-    int h4[18];            /* embedded file handle, 0x4..0x4b */
-    int *hp;               /* 0x4c */
-    int mode;              /* 0x50 */
-    int i54;
-    int secsize;           /* 0x58 */
-    int size;              /* 0x5c */
-    int nsect;             /* 0x60 */
-    int pos;               /* 0x64 */
-    int i68;
-    int i6c;
-    int i70;
-    int i74;
-    int i78;
-    int idx;               /* 0x7c */
-    int base;              /* 0x80 */
-} FObj;
+#include "cri_file_obj.h"
+#include "cri_file.h"
+#include "cri_fs.h"
+#include "cri_err.h"
 
 extern FObj data_02217d14[10];
 
-extern void FObjCallCallback(int, const char *);
-extern void FObjBuildPath(char *, int);
-extern int func_02047d00(int, int *, int *, int *);
 extern void FS_InitFile(void *);
 extern int FS_OpenFile(void *, char *);
 extern void FS_CloseFile(void *);
 extern void FS_SeekFile(int *, int, int);
 extern void FS_CancelFile(int *);
 extern void memset(void *, int, int);
-extern void CriLockEnter1(void);
-extern void CriLockLeave1(void);
-extern void CriMsgSetCallback(void);
 
 /* Takes a free entry. When func_02047d00 knows the name it gives the handle, base and size; otherwise the file is
    opened by its path on the embedded handle. secsize starts at 0x800. */
@@ -228,7 +208,7 @@ int FObjGetLastReadSize(FObj *o) {
     return 0;
 }
 
-int func_02048264(void) {
+int func_02048264(int a) {
     return 0;
 }
 int func_0204826c(FObj *o) {
@@ -258,6 +238,6 @@ void func_020482e0(void) {
 void func_020482ec(void) {
     CriLockLeave1();
 }
-void func_020482f8(void) {
-    CriMsgSetCallback();
+void func_020482f8(void (*fn)(int, char *), int arg) {
+    CriMsgSetCallback(fn, arg);
 }

@@ -1,4 +1,5 @@
 #include "cri_obj_b.h"
+#include "cri_adx_hdr.h"
 
 extern double sqrt(double);
 extern double cos(double);

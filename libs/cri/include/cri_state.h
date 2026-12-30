@@ -1,6 +1,9 @@
 #ifndef CRI_STATE_H
 #define CRI_STATE_H
 
+#include "cri_sj.h"
+#include "cri_snd_out.h"
+
 typedef struct CriLock {
     int pad0;
     int f4;
@@ -12,11 +15,6 @@ typedef struct CriHook {
     void (*pre)(int);            /* 0x08 */
     int postArg;                 /* 0x0c */
 } CriHook;
-typedef struct PlObj {
-    short s0, s2;
-    int pad[4];
-    int i14;
-} PlObj;
 typedef struct Ch {
     signed char used;
     unsigned char flags;
@@ -25,11 +23,11 @@ typedef struct Ch {
     signed char b7;
     int pad8;
     short s0c, s0e;
-    int *src[2];          /* 0x10 */
+    CriVObj *src[2];      /* 0x10 */
     short s18;
     short s1a[2];
     short pad1e;
-    PlObj *pl[2];         /* 0x20 */
+    SndOut *pl[2];        /* 0x20 */
     short *buf;           /* 0x28 */
     unsigned short s2c, s2e, s30, s32;
 } Ch;

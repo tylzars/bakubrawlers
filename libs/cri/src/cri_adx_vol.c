@@ -7,51 +7,14 @@
    func_02051078 act only when their first argument is 0, and func_020510a4 returns the object. CriX (0x60 bytes,
    CriXCreate checks the size): the pool fader object, created by PoolAddRef in a Pool's buf (cri_adx_pool.c);
    func_020511f4 stores the owning Pool at +0. */
-typedef struct CriMemBlk {
-    void *vt;                         /* 0x00, data_0209e4ac */
-    void *adx;                        /* 0x04 */
-    int src;                          /* 0x08 */
-} CriMemBlk;
-typedef struct CriMemSrc CriMemSrc;
-typedef struct CriMemBlkVt {
-    int (*unk00)(CriMemBlk *, CriMemSrc *, int, int);
-    void (*unk04)(CriMemBlk *);
-    void (*unk08)(CriMemBlk *, int);
-    void (*unk0c)(CriMemBlk *, int, int, int);
-    void (*unk10)(CriMemBlk *, int, int);
-    void (*unk14)(CriMemBlk *, int, int);
-    void (*unk18)(CriMemBlk *, int, int);
-    void (*unk1c)(CriMemBlk *);
-    void (*unk20)(CriMemBlk *, int);
-    int (*unk24)(CriMemBlk *);
-    int (*unk28)(CriMemBlk *);
-    void (*unk2c)(CriMemBlk *, int);
-    int (*unk30)(CriMemBlk *);
-    void (*unk34)(CriMemBlk *, int, int);
-    int (*unk38)(CriMemBlk *, int);
-    void (*unk3c)(CriMemBlk *, int);
-    void *(*unk40)(CriMemBlk *);
-} CriMemBlkVt;
+#include "cri_mem_blk.h"
+#include "cri_adx_vol.h"
+#include "cri_adx_ctrl.h"
+#include "cri_adx_vobj.h"
+#include "cri_adx_obj.h"
+#include "cri_adx_pool.h"
 extern const CriMemBlkVt data_0209e4ac;
 
-typedef struct CriX {
-    void *pool;                       /* 0x00, the owning Pool: its slot[4] are read in func_020511fc */
-    int h;
-    char sub[0x44];
-    int f4c;
-    signed char mode;
-    int t54, t58, t5c;
-} CriX;
-
-extern void func_0204359c(void *, int, int), AdxStartBuf(void *, int, int), AdxStartHdrEntry(void *, int, int);
-extern void AdxStop(void *), func_02043478(void *, int);
-extern int func_020434ac(void *);
-extern int AdxGetState(void *);
-extern void func_02043188(void *, int);
-extern int func_020431fc(void *);
-extern void func_02043378(void *, int);
-extern void SendErrWrapper(void *);
-extern int PoolObjIsInit(int), func_0204f98c(int), PoolObjGetState(int), func_0204f8ec(int);
 extern int CriFaderCreate(void *, int);
 extern void func_020506e0(int);
 extern int CriFaderGetState(int), CriFaderGetValue(int);
@@ -202,7 +165,7 @@ void func_020511fc(CriX *o) {
     int i;
     int busy = 0;
     for (i = 0; i < 4; i++) {
-        int s = ((int *) o->pool)[i];
+        PoolObj *s = o->pool->slot[i];
         if (s != 0 && PoolObjIsInit(s) != 0 && func_0204f98c(s) == 2) {
             switch (PoolObjGetState(s)) {
                 case 0:
@@ -302,10 +265,10 @@ int FindFourBytes(char *s, int n, short *out) {
     return -1;
 }
 
-void func_020514f8(void) {}
-void func_020514fc(void) {}
-void func_02051500(void) {}
-void func_02051504(void) {}
+void func_020514f8(void *o) {}
+void func_020514fc(void *o) {}
+void func_02051500(void *o, int v) {}
+void func_02051504(void *o) {}
 void func_02051508(void) {}
 void func_0205150c(void) {}
 void func_02051510(void) {}
@@ -316,10 +279,6 @@ void func_0205151c(void) {}
 void func_02051520(void) {}
 void func_02051524(void) {}
 
-extern int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, int a, int b);
-extern void CriMemBlkDeallocAdx(CriMemBlk *m);
-extern void CriMemBlkRequestStartFile(CriMemBlk *m, int a);
-extern void CriMemBlkRequestStartFileRange(CriMemBlk *m, int a, int b, int c);
 const CriMemBlkVt data_0209e4ac = {
     CriMemBlkAllocAdx,
     CriMemBlkDeallocAdx,

@@ -1,4 +1,6 @@
 /* CRI MPEG bit reader */
+#include "cri_sj.h"
+#include "cri_ahx_bitrd.h"
 const int data_0209e424[33] = {
     0x0,       0x1,       0x3,        0x7,        0xf,        0x1f,       0x3f,     0x7f,      0xff,
     0x1ff,     0x3ff,     0x7ff,      0xfff,      0x1fff,     0x3fff,     0x7fff,   0xffff,    0x1ffff,
@@ -6,38 +8,10 @@ const int data_0209e424[33] = {
     0x7ffffff, 0xfffffff, 0x1fffffff, 0x3fffffff, 0x7fffffff, 0xffffffff,
 };
 
-typedef struct CriPair { void *p; int n; } CriPair;
-struct CriVObj;
-typedef struct CriVt {
-    int pad[6];
-    void (*get)(struct CriVObj *, int, int, CriPair *);      /* 0x18 */
-    void (*put)(struct CriVObj *, int, CriPair *);           /* 0x1c */
-    void (*commit)(struct CriVObj *, int, CriPair *);        /* 0x20 */
-    int (*size)(struct CriVObj *, int);                      /* 0x24 */
-} CriVt;
-typedef struct CriVObj { const CriVt *vt; } CriVObj;
-
-typedef struct CriBits {
-    int used;                      /* 0x00 */
-    CriVObj *src;                  /* 0x04 */
-    int acc;                       /* 0x08 */
-    int bits;                      /* 0x0c */
-    int pos;                       /* 0x10 */
-    int total;                     /* 0x14 */
-    int chunk;                     /* 0x18 */
-    unsigned char *base;           /* 0x1c */
-    int len;                       /* 0x20 */
-    int avail;                     /* 0x24 */
-    unsigned char *cur;            /* 0x28 */
-} CriBits;
-
 extern void *memset(void *, int, int);
 extern const int data_0209e424[];
 extern void CriBitsRefill(CriBits *);
-extern void func_0204e67c(CriPair *, int, CriPair *, CriPair *);
-extern int CriBitsRead(CriBits *, int);
-extern int CriBitsGetPos(CriBits *);
-extern int CriBitsIsEmpty(CriBits *);
+extern void func_0204e67c(CriSpan *, int, CriSpan *, CriSpan *);
 
 CriBits *CriBitsCreate(CriVObj *src, char *buf, int size)
 {
@@ -86,22 +60,22 @@ void CriBitsReset(CriBits *r, CriVObj *src)
 
 void CriBitsRefill(CriBits *r)
 {
-    CriPair pa;
-    CriPair pb;
+    CriSpan pa;
+    CriSpan pb;
     int n = (0x20 - r->bits) / 8;
     unsigned char *p;
     int a;
     if (r->avail < 4) {
         int len = r->len;
-        CriPair *pp = &pa;
-        pa.p = r->base;
-        pa.n = len;
+        CriSpan *pp = &pa;
+        pa.ptr = r->base;
+        pa.len = len;
         if (len != 0) {
             func_0204e67c(pp, len - r->avail, pp, &pb);
             r->src->vt->commit(r->src, 0, &pa);
             r->src->vt->put(r->src, 1, &pb);
         }
-        r->src->vt->get(r->src, 1, r->chunk, (CriPair *)&r->base);
+        r->src->vt->get(r->src, 1, r->chunk, (CriSpan *)&r->base);
         r->cur = r->base;
         r->avail = r->len;
     }
@@ -147,20 +121,20 @@ void CriBitsRefill(CriBits *r)
     }
 }
 
-/* Same body as CriSplitSpan (cri_err.c) and func_0204df00 (cri_ahx_play.c), on CriPair. */
-void func_0204e67c(CriPair *src, int limit, CriPair *a, CriPair *b)
+/* Same body as CriSplitSpan (cri_err.c) and func_0204df00 (cri_ahx_play.c), on CriSpan. */
+void func_0204e67c(CriSpan *src, int limit, CriSpan *a, CriSpan *b)
 {
-    int len = src->n;
-    char *p = src->p;
-    a->p = p;
-    a->n = len;
-    b->n = len;
-    if (a->n > limit) a->n = limit;
-    b->n = b->n - a->n;
-    if (b->n == 0) {
-        b->p = 0;
+    int len = src->len;
+    char *p = src->ptr;
+    a->ptr = p;
+    a->len = len;
+    b->len = len;
+    if (a->len > limit) a->len = limit;
+    b->len = b->len - a->len;
+    if (b->len == 0) {
+        b->ptr = 0;
     } else {
-        b->p = (char *)a->p + a->n;
+        b->ptr = (char *)a->ptr + a->len;
     }
 }
 

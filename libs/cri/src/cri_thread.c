@@ -2,14 +2,12 @@
 
 /* init configuration passed to func_02047414/CriStartThreads (0x24 bytes) */
 #include "cri_state.h"
-
-typedef struct CriCfg {
-    int prio0, prio1, prio2;    /* 0x00, 0x04, 0x08 */
-    void *stk0;                 /* 0x0c */
-    void *stk1;                 /* 0x10 */
-    void *stk2;                 /* 0x14 */
-    int size0, size1, size2;    /* 0x18, 0x1c, 0x20 */
-} CriCfg;
+#include "cri_thread.h"
+#include "cri_dev.h"
+#include "cri_fs.h"
+#include "cri_adx_api.h"
+#include "cri_err.h"
+#include "cri_file.h"
 
 /* thread control block, data_02217a9c */
 typedef struct CriThreadCtl {
@@ -37,38 +35,13 @@ const char *volatile const data_0209e388 = "\nADXNITROSDK Ver.";
 extern int OSi_ThreadInfo[2];
 
 extern void SendErr(const char *, ...);
-extern void func_020479fc(void);
-extern void CriDevSetCallback(int, int);
-extern void func_0204712c(int, int);
 extern void CriDevTableAddAndSetCallback(int *, void *, int);
-extern void CriFilGetDevice(void);
-extern void func_020479f0(void);
-extern void CriDevSetDefaultName(int *);
 extern void SleepUntilVBlank(void);
-extern void func_02047884(void);
 extern void OS_WakeupThreadDirect(void *);
 extern void OS_SleepThread(int);
-extern void func_0204e854(void);
-extern void CriLockEnter1(void);
-extern void CriLockLeave1(void);
 extern void OS_DisableIrqMask(int);
 extern void OS_EnableIrqMask(int);
-extern void CriFuncTableRun1(void);
-extern void CriFuncTableRun2(void);
-extern void CriSetThread0Done(void);
-extern void CriFuncTableRun4(void);
-extern int CriFuncTableRun6(void);
-extern void func_020478a8(void);
-extern void CriSetTextCallback(void *, void *);
-extern void func_0204e844(int);
-extern void CriSendFormattedText(char *);
 extern void func_020477a8(void);
-extern int func_02047798(void);
-extern void func_0204668c(void);
-extern void CriSetLockEnterHook(void *, int);
-extern void CriSetLockLeaveHook(void *, int);
-extern int CriNameTableGetValue(int *, int *);
-extern void CriClearThread0Done(void);
 extern void OS_CreateThread(void *, void *, int, int, int, int);
 extern void CriDisableIrqMaskNested(void);
 extern void CriEnableIrqMaskNested(void);
@@ -76,11 +49,8 @@ extern void CriThread0Func(void);
 extern void CriThread1Func(void);
 extern void CriThread2Func(void);
 extern void CriStartThreads(CriCfg *);
-extern int func_02047680(void);
 extern void func_020477c0(void);
 extern void OS_SetThreadPriority(void *, unsigned);
-extern int CriGetThread0Done(void);
-extern void func_020466bc(void);
 
 void func_0204713c(void) {
     int v = data_0209e388;

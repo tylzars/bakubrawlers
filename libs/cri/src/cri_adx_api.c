@@ -1,71 +1,31 @@
+#include "cri_adx_api.h"
+#include "cri_adx_vobj.h"
+#include "cri_adx_pool.h"
+#include "cri_err.h"
+#include "cri_thread.h"
 extern int data_020afa58;
-extern int data_020afa5c;
+extern Pool *data_020afa5c;
 extern char data_020afa60[];
 const char *const data_0209e4a8 = data_020afa60;
-extern int func_02047680(void);
-extern void CriFuncTableRun0(void), CriFuncTableRun1(void), CriFuncTableRun2(void), CriFuncTableRun3(void),
-    CriFuncTableRun4(void), CriFuncTableRun5(void), CriFuncTableRun6(void), CriFuncTableRun7(void);
-extern void func_0204ed44(void), func_0204ed48(void);
-extern int func_0204ecf0(int);
-extern int PoolAddRef(int, int);
-extern int PoolReleaseRef(int);
-extern int PoolAllocObj(int, int, int, int);
-extern int PoolDeallocObj(int, int);
-extern int PoolComputeWorkSize(int, int);
-extern void PoolObjStart(int, int);
-extern void PoolObjStop(int);
-extern void func_0204f878(int, int);
-extern int PoolObjGetState(int);
-extern void PoolObjSetVolume(int, int);
-extern void func_0204fa04(int, int);
-extern void func_0204fa0c(int, int);
-extern void func_0204fa14(int, int);
-extern void func_0204fa1c(int, int);
-extern void func_0204fa24(int, int);
-extern void func_0204fa2c(int);
-extern void func_0204fad4(int);
-extern int PoolObjGetAdx(int, int);
 
-void func_0204e844(int v);
-int func_0204e854(void);
-int func_0204e8ac(void);
 int CriFuncTableRunAll(void);
 int func_0204e934(int x);
-int GlobalPoolAddRef(void);
-int GlobalPoolReleaseRef(void);
-int GlobalPoolAllocObj(int a, int b, int c);
-int GlobalPoolAllocObjInner(int a, int b, int c);
-void GlobalPoolDeallocObj(int a);
-int GlobalPoolDeallocObjInner(int a);
-int GlobalPoolComputeWorkSize(int a);
-int GlobalPoolComputeWorkSizeInner(int a);
-void func_0204ea6c(int a, int b);
-void func_0204ea90(int a, int b);
-void func_0204ea9c(int a);
-void func_0204eab8(int a);
-void func_0204eac4(int a, int b);
-void func_0204eae8(int a, int b);
-int func_0204eaf4(int a);
-int func_0204eb18(int a);
-void func_0204eb24(int a, int b);
-void func_0204eb48(int a, int b);
-void func_0204eb54(int a, int b);
-void func_0204eb78(int a, int b);
-void func_0204eb84(int a, int b);
-void func_0204eba8(int a, int b);
-void func_0204ebb4(int a, int b);
-void func_0204ebd8(int a, int b);
-void func_0204ebe4(int a, int b);
-void func_0204ec08(int a, int b);
-void func_0204ec14(int a, int b);
-void func_0204ec38(int a, int b);
-void func_0204ec44(int a);
-void func_0204ec60(int a);
-void func_0204ec6c(int a);
-void func_0204ec88(int a);
-int func_0204ec94(int a, int b);
-int func_0204ecc0(int a, int b);
-int func_0204eccc(int a);
+PoolObj *GlobalPoolAllocObjInner(PoolCfg *a, char *b, int c);
+void GlobalPoolDeallocObjInner(PoolObj *a);
+int GlobalPoolComputeWorkSizeInner(PoolCfg *a);
+void func_0204ea90(PoolObj *a, const char *b);
+void func_0204eab8(PoolObj *a);
+void func_0204eae8(PoolObj *a, int b);
+int func_0204eb18(PoolObj *a);
+void func_0204eb48(PoolObj *a, int b);
+void func_0204eb78(PoolObj *a, int b);
+void func_0204eba8(PoolObj *a, int b);
+void func_0204ebd8(PoolObj *a, int b);
+void func_0204ec08(PoolObj *a, int b);
+void func_0204ec38(PoolObj *a, int b);
+void func_0204ec60(PoolObj *a);
+void func_0204ec88(PoolObj *a);
+void *func_0204ecc0(PoolObj *a, int b);
 
 int data_020afa58 = -1;
 
@@ -134,148 +94,148 @@ int func_0204e934(int x) {
 }
 
 int GlobalPoolAddRef(void) {
-    return PoolAddRef(data_020afa5c, (int) data_0209e4a8);
+    return PoolAddRef(data_020afa5c, data_0209e4a8);
 }   /* PoolAddRef reads no 2nd argument */
-int GlobalPoolReleaseRef(void) {
-    return PoolReleaseRef(data_020afa5c);
+void GlobalPoolReleaseRef(void) {
+    PoolReleaseRef(data_020afa5c);
 }   /* PoolReleaseRef is void: no result */
-int GlobalPoolAllocObj(int a, int b, int c) {
-    int r;
+PoolObj *GlobalPoolAllocObj(PoolCfg *a, char *b, int c) {
+    PoolObj *r;
     func_0204ed44();
     r = GlobalPoolAllocObjInner(a, b, c);
     func_0204ed48();
     return r;
 }
-int GlobalPoolAllocObjInner(int a, int b, int c) {
+PoolObj *GlobalPoolAllocObjInner(PoolCfg *a, char *b, int c) {
     return PoolAllocObj(data_020afa5c, a, b, c);
 }
-void GlobalPoolDeallocObj(int a) {
+void GlobalPoolDeallocObj(PoolObj *a) {
     func_0204ed44();
     GlobalPoolDeallocObjInner(a);
     func_0204ed48();
 }
-int GlobalPoolDeallocObjInner(int a) {
-    return PoolDeallocObj(data_020afa5c, a);
+void GlobalPoolDeallocObjInner(PoolObj *a) {
+    PoolDeallocObj(data_020afa5c, a);
 }
-int GlobalPoolComputeWorkSize(int a) {
+int GlobalPoolComputeWorkSize(PoolCfg *a) {
     int r;
     func_0204ed44();
     r = GlobalPoolComputeWorkSizeInner(a);
     func_0204ed48();
     return r;
 }
-int GlobalPoolComputeWorkSizeInner(int a) {
+int GlobalPoolComputeWorkSizeInner(PoolCfg *a) {
     return PoolComputeWorkSize(data_020afa5c, a);
 }
-void func_0204ea6c(int a, int b) {
+void func_0204ea6c(PoolObj *a, const char *b) {
     func_0204ed44();
     func_0204ea90(a, b);
     func_0204ed48();
 }
-void func_0204ea90(int a, int b) {
+void func_0204ea90(PoolObj *a, const char *b) {
     PoolObjStart(a, b);
 }
-void func_0204ea9c(int a) {
+void func_0204ea9c(PoolObj *a) {
     func_0204ed44();
     func_0204eab8(a);
     func_0204ed48();
 }
-void func_0204eab8(int a) {
+void func_0204eab8(PoolObj *a) {
     PoolObjStop(a);
 }
-void func_0204eac4(int a, int b) {
+void func_0204eac4(PoolObj *a, int b) {
     func_0204ed44();
     func_0204eae8(a, b);
     func_0204ed48();
 }
-void func_0204eae8(int a, int b) {
+void func_0204eae8(PoolObj *a, int b) {
     func_0204f878(a, b);
 }
-int func_0204eaf4(int a) {
+int func_0204eaf4(PoolObj *a) {
     int r;
     func_0204ed44();
     r = func_0204eb18(a);
     func_0204ed48();
     return r;
 }
-int func_0204eb18(int a) {
+int func_0204eb18(PoolObj *a) {
     return PoolObjGetState(a);
 }
-void func_0204eb24(int a, int b) {
+void func_0204eb24(PoolObj *a, int b) {
     func_0204ed44();
     func_0204eb48(a, b);
     func_0204ed48();
 }
-void func_0204eb48(int a, int b) {
+void func_0204eb48(PoolObj *a, int b) {
     PoolObjSetVolume(a, b);
 }
-void func_0204eb54(int a, int b) {
+void func_0204eb54(PoolObj *a, int b) {
     func_0204ed44();
     func_0204eb78(a, b);
     func_0204ed48();
 }
-void func_0204eb78(int a, int b) {
+void func_0204eb78(PoolObj *a, int b) {
     func_0204fa04(a, b);
 }
-void func_0204eb84(int a, int b) {
+void func_0204eb84(PoolObj *a, int b) {
     func_0204ed44();
     func_0204eba8(a, b);
     func_0204ed48();
 }
-void func_0204eba8(int a, int b) {
+void func_0204eba8(PoolObj *a, int b) {
     func_0204fa0c(a, b);
 }
-void func_0204ebb4(int a, int b) {
+void func_0204ebb4(PoolObj *a, int b) {
     func_0204ed44();
     func_0204ebd8(a, b);
     func_0204ed48();
 }
-void func_0204ebd8(int a, int b) {
+void func_0204ebd8(PoolObj *a, int b) {
     func_0204fa14(a, b);
 }
-void func_0204ebe4(int a, int b) {
+void func_0204ebe4(PoolObj *a, int b) {
     func_0204ed44();
     func_0204ec08(a, b);
     func_0204ed48();
 }
-void func_0204ec08(int a, int b) {
+void func_0204ec08(PoolObj *a, int b) {
     func_0204fa1c(a, b);
 }
-void func_0204ec14(int a, int b) {
+void func_0204ec14(PoolObj *a, int b) {
     func_0204ed44();
     func_0204ec38(a, b);
     func_0204ed48();
 }
-void func_0204ec38(int a, int b) {
+void func_0204ec38(PoolObj *a, int b) {
     func_0204fa24(a, b);
 }
-void func_0204ec44(int a) {
+void func_0204ec44(PoolObj *a) {
     func_0204ed44();
     func_0204ec60(a);
     func_0204ed48();
 }
-void func_0204ec60(int a) {
+void func_0204ec60(PoolObj *a) {
     func_0204fa2c(a);
 }
-void func_0204ec6c(int a) {
+void func_0204ec6c(PoolObj *a) {
     func_0204ed44();
     func_0204ec88(a);
     func_0204ed48();
 }
-void func_0204ec88(int a) {
+void func_0204ec88(PoolObj *a) {
     func_0204fad4(a);
 }
-int func_0204ec94(int a, int b) {
-    int r;
+void *func_0204ec94(PoolObj *a, int b) {
+    void *r;
     func_0204ed44();
     r = func_0204ecc0(a, b);
     func_0204ed48();
     return r;
 }
-int func_0204ecc0(int a, int b) {
+void *func_0204ecc0(PoolObj *a, int b) {
     return PoolObjGetAdx(a, b);
 }
-int func_0204eccc(int a) {
+int func_0204eccc(PoolObj *a) {
     int r;
     func_0204ed44();
     r = func_0204ecf0(a);

@@ -1,77 +1,11 @@
 /* CRI audio: fade group controller */
-typedef struct CriFader CriFader;
-typedef struct CriFx CriFx;
+#include "cri_fade_grp.h"
+#include "cri_adx_pool.h"
 
-typedef struct CriFxVt {
-    int p0, p4;
-    void (*m08)(CriFx *, int);
-    void (*m0c)(CriFx *, int, int, int);
-    void (*m10)(CriFx *, int, int);
-    void (*m14)(CriFx *, int, int);
-    void (*m18)(CriFx *, int, int);
-    void (*m1c)(CriFx *);
-    void (*m20)(CriFx *, int);
-    int p24;
-    int (*m28)(CriFx *);
-    void (*m2c)(CriFx *, int);
-    int p30;
-    void (*m34)(CriFx *, int, int);
-    int p38, p3c;
-    int (*m40)(CriFx *);
-} CriFxVt;
-
-struct CriFx {
-    CriFxVt *vt;
-};
-
-typedef struct CriSlot {
-    CriFx *obj;                       /* 0x00 */
-    signed char st;                   /* 0x04 */
-    signed char mode;                 /* 0x05 */
-    short pad6;
-    CriFader *f;                      /* 0x08 */
-} CriSlot;
-
-typedef struct CriFadeGrp CriFadeGrp;
-typedef void (*CriGrpCb)(CriFadeGrp *, int);
-
-struct CriFadeGrp {
-    CriFx *objs[2];                   /* 0x00 */
-    CriFx *cur;                       /* 0x08 */
-    CriFx *prev;                      /* 0x0c */
-    int i10, i14;
-    CriSlot slot[2];                  /* 0x18 */
-    int w30[10];                      /* 0x30 */
-    int w58, w5c, w60, w64, w68, w6c, w70, w74, w78, w7c;
-    int w80[3];                       /* 0x80 */
-    int ch_n;                         /* 0x8c */
-    int w90[3];
-    int w9c;                          /* 0x9c */
-    int wa0[2];
-    int n;                            /* 0xa8 */
-    signed char state;                /* 0xac */
-    int b0, b4, b8, bc, c0, c4;
-    int *pc8;                         /* 0xc8 */
-    int cc, d0;
-    int d4, d8;
-    CriGrpCb dc;                      /* 0xdc */
-};
-
-struct CriFader {
-    signed char st;                   /* 0x00 */
-    int i4, i8, ic, i10, i14;
-    signed char curve;                /* 0x18 */
-    int i1c, i20, i24, i28;
-    void (*cb1)(CriFadeGrp *, int);   /* 0x2c */
-    CriFadeGrp *a1;
-    int b1;
-    void (*cb2)(CriFadeGrp *, int);   /* 0x38 */
-    CriFadeGrp *a2;
-    int b2;
-};
-
-extern void SendErrWrapper(char *);
-extern void func_0204ed2c(void), func_0204ed38(void);
+void func_0205012c(CriFadeGrp *g, CriFadeSlot *s, int a, int b);
+int CriFaderGetState(CriFader *f);
+void CriFaderStart(CriFader *f, int a, int b, int c, int d);
+void CriFaderAdvance(CriFader *f);
 extern void *memset(void *, int, int);
 extern double cos(double);   /* cos */
 extern double sin(double);   /* sin */
@@ -80,32 +14,23 @@ extern double asin(double);   /* asin */
 extern double log10(double);   /* log10 */
 extern double pow(double, double); /* pow */
 
-int func_0204fc00(CriFadeGrp *g, int i);
 void func_0204fc64(CriFadeGrp *g, int v);
 void func_0204fc7c(CriFadeGrp *g);
 void CriFadeGrpAdvance(CriFadeGrp *g);
 void CriFadeGrpReset(CriFadeGrp *g);
-void func_0204fe20(CriFadeGrp *g, int *arg);
 void func_0204ffc8(CriFadeGrp *g, int *c);
-void func_02050080(CriFadeGrp *g, CriSlot *s, int a, int b);
-void func_0205012c(CriFadeGrp *g, CriSlot *s, int a, int b);
-void func_02050268(CriFadeGrp *g, CriSlot *s, int a, int b, int t);
+void func_02050080(CriFadeGrp *g, CriFadeSlot *s, int a, int b);
 void CriFadeGrpSetState(CriFadeGrp *g, int v);
-void func_020502f0(CriFadeGrp *g, CriSlot *s);
+void func_020502f0(CriFadeGrp *g, CriFadeSlot *s);
 void func_02050390(CriFadeGrp *g);
 void func_02050414(CriFadeGrp *g);
 void func_020504c4(CriFadeGrp *g);
-void CriFadeGrpSendValue(CriFadeGrp *g, CriSlot *s);
+void CriFadeGrpSendValue(CriFadeGrp *g, CriFadeSlot *s);
 int CriFadeGrpNoFaderRunning(CriFadeGrp *g);
 void CriFadeGrpCallCallback(CriFadeGrp *g, int ev);
-CriFader *CriFaderCreate(CriFader *f, unsigned size);
-void func_020506e0(CriFader *f);
-int CriFaderGetState(CriFader *f);
 int CriFaderGetValue(CriFader *f);
 void CriFaderSetValue(CriFader *f, int v);
-void CriFaderStart(CriFader *f, int a, int b, int c, int d);
 void CriFaderSkipToEnd(CriFader *f);
-void CriFaderAdvance(CriFader *f);
 void CriFaderSetRampStartCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeGrp *a, int b);
 void CriFaderSetEndCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeGrp *a, int b);
 void CriFaderReset(CriFader *f);
@@ -116,25 +41,18 @@ int CriFaderLinearToValue(CriFader *f, int x);
 int CriFaderValueToLinear(CriFader *f, int x);
 
 void func_0204ffc8(CriFadeGrp *g, int *c);
-void func_02050080(CriFadeGrp *g, CriSlot *s, int a, int b);
-void func_0205012c(CriFadeGrp *g, CriSlot *s, int a, int b);
-void func_02050268(CriFadeGrp *g, CriSlot *s, int a, int b, int t);
+void func_02050080(CriFadeGrp *g, CriFadeSlot *s, int a, int b);
 void CriFadeGrpSetState(CriFadeGrp *g, int v);
-void func_020502f0(CriFadeGrp *g, CriSlot *s);
+void func_020502f0(CriFadeGrp *g, CriFadeSlot *s);
 void func_02050390(CriFadeGrp *g);
 void func_02050414(CriFadeGrp *g);
 void func_020504c4(CriFadeGrp *g);
-void CriFadeGrpSendValue(CriFadeGrp *g, CriSlot *s);
+void CriFadeGrpSendValue(CriFadeGrp *g, CriFadeSlot *s);
 int CriFadeGrpNoFaderRunning(CriFadeGrp *g);
 void CriFadeGrpCallCallback(CriFadeGrp *g, int ev);
-CriFader *CriFaderCreate(CriFader *f, unsigned size);
-void func_020506e0(CriFader *f);
-int CriFaderGetState(CriFader *f);
 int CriFaderGetValue(CriFader *f);
 void CriFaderSetValue(CriFader *f, int v);
-void CriFaderStart(CriFader *f, int a, int b, int c, int d);
 void CriFaderSkipToEnd(CriFader *f);
-void CriFaderAdvance(CriFader *f);
 void CriFaderSetRampStartCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeGrp *a, int b);
 void CriFaderSetEndCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeGrp *a, int b);
 void CriFaderReset(CriFader *f);
@@ -302,7 +220,7 @@ void func_0204ffc8(CriFadeGrp *g, int *c) {
     }
 }
 
-void func_02050080(CriFadeGrp *g, CriSlot *s, int a, int b) {
+void func_02050080(CriFadeGrp *g, CriFadeSlot *s, int a, int b) {
     CriFader *f = s->f;
     CriFadeGrpSetState(g, 1);
     g->cur->vt->m20(g->cur, 1);
@@ -315,7 +233,7 @@ void func_02050080(CriFadeGrp *g, CriSlot *s, int a, int b) {
     s->mode = b;
 }
 
-void func_0205012c(CriFadeGrp *g, CriSlot *s, int a, int b) {
+void func_0205012c(CriFadeGrp *g, CriFadeSlot *s, int a, int b) {
     CriFader *f = s->f;
     CriFadeGrpSetState(g, 1);
     if (s->obj == g->cur) {
@@ -339,7 +257,7 @@ void func_0205012c(CriFadeGrp *g, CriSlot *s, int a, int b) {
     s->mode = b;
 }
 
-void func_02050268(CriFadeGrp *g, CriSlot *s, int a, int b, int t) {
+void func_02050268(CriFadeGrp *g, CriFadeSlot *s, int a, int b, int t) {
     CriFader *f = s->f;
     CriFadeGrpSetState(g, 1);
     CriFaderStart(f, t, g->b8, a, g->c0);
@@ -353,7 +271,7 @@ void CriFadeGrpSetState(CriFadeGrp *g, int v) {
     g->state = v;
 }
 
-void func_020502f0(CriFadeGrp *g, CriSlot *s) {
+void func_020502f0(CriFadeGrp *g, CriFadeSlot *s) {
     switch (s->mode) {
         case 0:
             break;
@@ -411,7 +329,7 @@ void func_02050414(CriFadeGrp *g) {
 
 void func_020504c4(CriFadeGrp *g) {
     int i;
-    CriSlot *s;
+    CriFadeSlot *s;
     CriFader *f;
     if (g->state != 1) {
         return;
@@ -435,7 +353,7 @@ void func_020504c4(CriFadeGrp *g) {
     }
 }
 
-void CriFadeGrpSendValue(CriFadeGrp *g, CriSlot *s) {
+void CriFadeGrpSendValue(CriFadeGrp *g, CriFadeSlot *s) {
     int i;
     CriFader *f = s->f;
     if (g->w9c == 1) {

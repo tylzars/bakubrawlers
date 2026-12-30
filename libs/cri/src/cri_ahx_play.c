@@ -1,65 +1,20 @@
 /* CRI play object */
-typedef struct CriPair {
-    void *p;
-    int n;
-} CriPair;
-struct CriVObj;
-typedef struct CriVt {
-    int pad[6];
-    void (*get)(struct CriVObj *, int, int, CriPair *);      /* 0x18 */
-    void (*put)(struct CriVObj *, int, CriPair *);           /* 0x1c */
-    void (*commit)(struct CriVObj *, int, CriPair *);        /* 0x20 */
-    int (*size)(struct CriVObj *, int);                      /* 0x24 */
-} CriVt;
-typedef struct CriVObj {
-    const CriVt *vt;
-} CriVObj;
-
-typedef struct CriPlay {
-    void *dec;                 /* 0x00 */
-    void *bits;                /* 0x04 */
-    signed char used;          /* 0x08 */
-    signed char state;         /* 0x09 */
-    signed char nch;           /* 0x0a */
-    signed char f0b;           /* 0x0b */
-    int i0c;
-    CriVObj *src;              /* 0x10 */
-    CriVObj *ch[2];            /* 0x14 */
-    int i1c, i20, i24, i28, i2c;
-    int i30, i34, i38, i3c, i40;
-    void (*cb44)(int);
-    int arg48;
-    void (*cb4c)(int, int, int, int);
-    int arg50;
-} CriPlay;
+#include "cri_sj.h"
+#include "cri_ahx_play.h"
+#include "cri_ahx_bitrd.h"
+#include "cri_mpa_synth.h"
+#include "cri_mpa_l2.h"
+#include "cri_misc_tail.h"
+#include "cri_mpa_dec.h"
+#include "cri_snd_play.h"
+#include "cri_snd_tbl.h"
 
 extern void *memset(void *, int, int);
 extern void func_0204ad0c(int, int);
 extern void func_0204ad1c(int, int);
 extern void func_0204ad28(int, int);
-extern void func_0204ad34(void);
-extern void func_0204ad64(void);
 extern void *SndPlayerCreate(void *, int);
-extern void SndPlayerRelease(void *);
-extern void SndPlayerReset(void *);
-extern void SndPlayerResetAndSetSrc(void *, void *);
-extern void SndPlayerReadHdr(void *);
-extern int func_0204b150(void *);
-extern int func_0204b224(void *);
 extern int func_0204b238(void *, int, int, int);
-extern int func_0204b2dc(void *);
-extern int func_0204b2e8(void *);
-extern int func_0204b2f4(void *);
-extern int func_0204b314(void *);
-extern void func_0204bdd4(int *, int *);
-extern void func_020517b4(int *, int *);
-extern void func_020517dc(int *, int *);
-extern void func_0204d95c(int, int);
-extern void *CriBitsCreate(CriVObj *, void *, int);
-extern void CriBitsClear(void *);
-extern void CriBitsReset(void *, CriVObj *);
-extern int CriBitsGetPos(void *);
-extern int CriBitsIsEmpty(void *);
 extern int data_02218f38;
 extern const char *volatile const data_0209e420;
 extern short data_020af618[0x220];
@@ -71,7 +26,7 @@ extern struct CriTblRef data_020af610;
 
 extern void func_0204dfcc(int *, int *);
 extern void CriPlayReset(CriPlay *);
-extern void func_0204df00(CriPair *, int, CriPair *, CriPair *);
+extern void func_0204df00(CriSpan *, int, CriSpan *, CriSpan *);
 extern void CriPlayAdvanceState2(CriPlay *);
 extern void CriPlayAdvanceState1(CriPlay *);
 extern int func_0204df88(CriPlay *);
@@ -218,8 +173,8 @@ void CriPlayAdvanceState1(CriPlay *o) {
 }
 
 void CriPlayAdvanceState2(CriPlay *o) {
-    CriPair in;
-    CriPair out;
+    CriSpan in;
+    CriSpan out;
     int c = o->f0b;
     void *dec = o->dec;
     CriVObj *src = o->src;
@@ -246,11 +201,11 @@ void CriPlayAdvanceState2(CriPlay *o) {
         }
     }
     o->ch[0]->vt->get(o->ch[0], 0, blk * unit, &in);
-    if (blk != (int) (in.n / unit)) {
+    if (blk != (int) (in.len / unit)) {
         o->ch[0]->vt->put(o->ch[0], 0, &in);
         return;
     }
-    n = func_0204b238(dec, (int) in.p, 0, blk);
+    n = func_0204b238(dec, (int) in.ptr, 0, blk);
     if (o->i20 < 0x1e0) {
         take = 0;
     } else {
@@ -263,7 +218,7 @@ void CriPlayAdvanceState2(CriPlay *o) {
     func_0204df00(&in, take * unit, &in, &out);
     cb = (void (*)(int, int, void *, int)) o->cb4c;
     if (cb && take > 0) {
-        cb(o->arg50, 0, in.p, in.n);
+        cb(o->arg50, 0, in.ptr, in.len);
     }
     o->ch[0]->vt->commit(o->ch[0], 1, &in);
     o->ch[0]->vt->put(o->ch[0], 0, &out);
@@ -282,21 +237,21 @@ void CriPlayAdvanceState2(CriPlay *o) {
     }
 }
 
-/* Same body as CriSplitSpan (cri_err.c) and func_0204e67c (cri_ahx_bitrd.c), on CriPair. */
-void func_0204df00(CriPair *src, int limit, CriPair *a, CriPair *b) {
-    int len = src->n;
-    char *p = src->p;
-    a->p = p;
-    a->n = len;
-    b->n = len;
-    if (a->n > limit) {
-        a->n = limit;
+/* Same body as CriSplitSpan (cri_err.c) and func_0204e67c (cri_ahx_bitrd.c), on CriSpan. */
+void func_0204df00(CriSpan *src, int limit, CriSpan *a, CriSpan *b) {
+    int len = src->len;
+    char *p = src->ptr;
+    a->ptr = p;
+    a->len = len;
+    b->len = len;
+    if (a->len > limit) {
+        a->len = limit;
     }
-    b->n = b->n - a->n;
-    if (b->n == 0) {
-        b->p = 0;
+    b->len = b->len - a->len;
+    if (b->len == 0) {
+        b->ptr = 0;
     } else {
-        b->p = (char *) a->p + a->n;
+        b->ptr = (char *) a->ptr + a->len;
     }
 }
 

@@ -1,23 +1,5 @@
 /* ADX header parse, 0x0204dff4-0x0204e330 */
-typedef struct CriHdrA {           /* 0x14 bytes */
-    short w0, w2;
-    int i4, i8, ic, i10;
-} CriHdrA;
-typedef struct CriHdrB {           /* 0xc bytes */
-    short w0, w2;
-    signed char b4, b5, b6, b7, b8, b9, ba, bb;
-} CriHdrB;
-typedef struct CriHdr {
-    signed char b0, b1, b2, nb;    /* 0x00 */
-    int i4;
-    int i8;
-    unsigned short wc;
-    short na;                      /* 0x0e */
-    CriHdrA a[1];                  /* 0x10 */
-    CriHdrB b[2];                  /* 0x24 */
-    signed char b3c, b3d;
-    short pad3e;
-} CriHdr;
+#include "cri_adx_hdrparse.h"
 
 extern void func_0204dff4(unsigned char *, CriHdr *);
 extern void func_0204e080(unsigned char *, CriHdr *);

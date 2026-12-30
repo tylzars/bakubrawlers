@@ -1,6 +1,9 @@
 #include "cri_obj_b.h"
 
 #include "cri_state.h"
+#include "cri_adx_err.h"
+#include "cri_misc_tail.h"
+#include "cri_err.h"
 
 typedef struct CriErrCb {
     void (*fn)(int, char *);
@@ -12,9 +15,6 @@ extern char data_02215c84[];         /* scratch digits */
 
 extern void *memset(void *, int, int);
 extern int func_02015a50(const char *);
-extern void CriSendFormattedText(const char *);
-extern void CriCopyStringN(char *, int, const char *, int);
-extern void CriAppendStringN(char *, int, const char *, int);
 
 char data_02215ca4[0x100];
 char data_02215c84[32];

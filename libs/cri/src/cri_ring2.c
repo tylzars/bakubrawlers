@@ -1,46 +1,15 @@
 /* CRI middleware */
 #include "cri_state.h"
-
-typedef struct CriRing {
-    void *vt;           /* 0x00 */
-    int used;           /* 0x04 */
-    void *p8;           /* 0x08 */
-    int c, d10;         /* 0x0c, 0x10 */
-    int rd, wr;         /* 0x14, 0x18 */
-    char *buf;          /* 0x1c */
-    int size;           /* 0x20 */
-    int extra;          /* 0x24 */
-    int tot28, tot2c, tot30, tot34;
-    void (*cb)(void *, int);   /* 0x38 */
-    void *cbarg;        /* 0x3c */
-    void (*peek)(void *, void *);  /* 0x40 */
-    void *peekarg;      /* 0x44 */
-} CriRing;
-
-typedef struct CriSpan {
-    char *ptr;
-    int len;
-} CriSpan;
+#include "cri_sj.h"
+#include "cri_ring.h"
+#include "cri_ring2.h"
+#include "cri_misc_tail.h"
+#include "cri_err.h"
 
 /* 0x24-byte object (6-entry pool) */
-typedef struct CriBuf {
-    void *vt;           /* 0x00 */
-    int used;           /* 0x04 */
-    void *p8;           /* 0x08 */
-    int c, d10;         /* 0x0c, 0x10 */
-    char *buf;          /* 0x14 */
-    int size;           /* 0x18 */
-    void (*cb)(void *, int);   /* 0x1c */
-    void *cbarg;        /* 0x20 */
-} CriBuf;
 
 extern char gPool3[0x240];
 extern int gPool3Count;
-typedef struct CriUuid {
-    unsigned int d1;
-    unsigned short d2, d3;
-    unsigned char d4[8];
-} CriUuid;
 const CriUuid data_0209e378 = {0xdd9eee41, 0x1679, 0x11d2, {0x93, 0x6c, 0x00, 0x60, 0x08, 0x94, 0x48, 0xbc}};
 
 typedef struct CriBufVt {
@@ -56,26 +25,14 @@ typedef struct CriBufVt {
     void (*unk2c)(CriBuf *, void (*)(void *, int), void *);
 } CriBufVt;
 extern CriBufVt data_020ad4a0;
-extern void CriRingSendJoinedText(const char *, const char *);
 extern void *CopyBytes(void *, void *, int);
 extern void *memset(void *, int, int);
-extern void CriSendText(const char *);
-extern void CriCopyString(char *, int, const char *);
-extern void CriAppendString(char *, int, const char *);
-extern void func_02045f10(void);
-extern void func_02045f38(void);
-extern void func_02045f60(void);
-extern void func_02045f6c(void);
-extern void CriLockEnter1(void);
-extern void CriLockLeave1(void);
 
-extern void CriRingCommitSpan(CriRing *, int, CriSpan *);
 extern void CriRingPutBackSpanNoLock(CriRing *, int, CriSpan *);
 extern int CriRingCanGetNoLock(CriRing *, int, int, int *);
 extern void *CriRingGetBufNoLock(CriRing *);
 extern int CriRingGetSizeNoLock(CriRing *);
 extern int CriRingGetExtraNoLock(CriRing *);
-extern void func_0204568c(const char *);
 extern void CriBufDefaultCallback(void);
 extern void CriBufSendJoinedText(const char *, const char *);
 extern void CriBufPoolAddRefNoLock(void);
@@ -90,7 +47,6 @@ extern void CriBufGetSpanNoLock(CriBuf *, int, int, CriSpan *);
 extern void func_02045c58(CriBuf *, int, CriSpan *);
 extern void CriBufPutBackSpanNoLock(CriBuf *, int, CriSpan *);
 extern int CriBufCanGetNoLock(CriBuf *, int, int, int *);
-extern void func_02045f90(void);
 
 CriLock gLock;
 CriBuf gBufs[6];

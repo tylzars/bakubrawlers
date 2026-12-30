@@ -1,79 +1,36 @@
 /* CRI middleware init/exit */
 #include "cri_state.h"
+#include "cri_stm_c.h"
+#include "cri_init.h"
+#include "cri_err.h"
+#include "cri_stm.h"
+#include "cri_adx_finish.h"
+#include "cri_misc_tail.h"
+#include "cri_adx_ctrl.h"
+#include "cri_adx.h"
+#include "cri_adx_buf.h"
+#include "cri_adx_err.h"
+#include "cri_adx_obj.h"
+#include "cri_adx_player.h"
+#include "cri_adx_vol.h"
+#include "cri_fs.h"
+#include "cri_ring.h"
+#include "cri_ring2.h"
 
-typedef struct CriDrvObj {
-    signed char used;
-    char pad[3];
-    int rest[0x30];
-} CriDrvObj;  /* 0xc4 */
-
-extern CriDrvObj gCriDrv[4];
+extern Adx gCriDrv[4];
 extern CriHook gCriHook;
-typedef struct CriStmSys {
-    void (*post)(int);           /* 0x00 */
-    int preArg;                  /* 0x04 */
-    void (*pre)(int);            /* 0x08 */
-    int refcnt;                  /* 0x0c */
-    int postArg;                 /* 0x10 */
-} CriStmSys;
-typedef struct CriStmSlot {
-    signed char used;
-    char pad[3];
-    int rest[0x2c];
-} CriStmSlot;  /* 0xb4 */
 extern CriStmSys gCriStmSys;
-extern CriStmSlot gCriStm[4];
+extern CriStm gCriStm[4];
 
 const char data_0209e324[] = "\nADXT/NITRO Ver.10.56 Build:Apr 28 2008 14:12:39\n\0Append: MW4020\n";
 #pragma explicit_zero_data on
 char *data_020aca44 = 0;
 #pragma explicit_zero_data reset
 
-extern int func_0204327c(void);
-extern int func_0204035c(void);
-extern int *func_02051540(void);
-extern void func_0203ed54(void);
-extern void func_0203eda4(void);
-extern void func_0203edb0(void);
-extern void func_0203edbc(void);
-extern void func_0203edc0(void);
-extern void func_0203ed7c(void);
-extern void func_02045f78(void);
-extern void CriRingPoolAddRef(void);
-extern void CriBufPoolAddRef(void);
-extern void func_02040110(void);
-extern void StmPoolAddRef(void);
 extern void func_02040704(void);
-extern void func_02051508(void);
-extern void func_020478cc(void);
-extern void func_0205151c(void);
-extern void func_0204668c(void);
-extern void func_020478e4(void *, int);
-extern void func_0205152c(void *, int);
-extern void func_0204043c(void);
-extern void func_0204044c(void);
-extern void func_0204045c(void);
 extern int func_0204046c(void);
 extern int func_0204047c(void);
-extern int CriFuncTableSet(int, int, void *, int, void *);
-extern int CriFuncTableAdd(int, void *, int, void *);
-extern void func_0204324c(int);
-extern void CriSendText(void *);
-extern void AdxDeallocAll(void);
-extern void func_020478d8(void);
-extern void func_0205150c(void);
-extern void StmPoolReleaseRef(void);
-extern void func_02051520(void);
-extern void CriFuncTableRemove(int, int);
-extern void func_020466bc(void);
 extern void func_02040764(void);
-extern void func_02040140(void);
-extern void CriBufPoolReleaseRef(void);
-extern void CriRingPoolReleaseRef(void);
-extern void func_02045fe8(void);
-extern void AdxDealloc(void *);
-extern void func_0205153c(void);
-extern void func_0203e07c(void);
 extern void func_020406c4(void);
 
 int gCriSys = 0;
@@ -106,8 +63,8 @@ void CriInit(void) {
         func_020478cc();
         func_0205151c();
         func_0204668c();
-        func_020478e4((void *) func_0204043c, 0);
-        func_0205152c((void *) func_0204044c, 0);
+        func_020478e4(func_0204043c, 0);
+        func_0205152c(func_0204044c, 0);
         __clear(gCriDrv, sizeof(gCriDrv));
         CriFuncTableSet(2, 1, (void *) func_0204046c, 0, "adxt_exec_tsvr");
         data_02215dc0[4] = CriFuncTableAdd(4, (void *) func_0204047c, 0, "adxt_exec_fssvr");
@@ -123,7 +80,7 @@ void CriInit(void) {
 /* Counted: the clean-up runs when the last reference goes. */
 void CriExit(void) {
     int i;
-    CriDrvObj *p;
+    Adx *p;
     if (data_02215dc0[3] <= 0) {
         CriSendText("E2006100201: ADXT_Finish function has been executed before initialization.");
         return;
@@ -191,4 +148,4 @@ void func_02040764(void) {
     __clear(gCriStm, sizeof(gCriStm));
 }
 
-CriDrvObj gCriDrv[4];
+Adx gCriDrv[4];

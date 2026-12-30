@@ -1,34 +1,6 @@
 #include "registers.h"
-
-/* CRI audio: PCM output stream (ring buffer fed to a sound timer, with rate conversion) */
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef signed short s16;
-typedef unsigned int u32;
-
-typedef struct SndOut SndOut;
-struct SndOut {
-    u16 flags;      /* 0x00: 2 = updating, 4 = measure level, 8 = set up (SndOutSetup) until SndOutStop */
-    s16 id;         /* 0x02 */
-    u8 *buf;        /* 0x04 */
-    int i08;        /* 0x08 */
-    u32 played;     /* 0x0c */
-    u32 mark;       /* 0x10 */
-    u32 i14;
-    u16 size;       /* 0x18 */
-    u16 wpos;       /* 0x1a */
-    u16 filled;     /* 0x1c */
-    u16 space;      /* 0x1e */
-    u16 u20;
-    s16 pan;        /* 0x22: the value SetSndStrmVolume gets (SndOutSetVolume), a volume, not a pan */
-    u16 level;      /* 0x24 */
-    s16 resample;   /* 0x26 */
-    u16 mode;       /* 0x28: 1..6 = upsampling ratio, 8 = copy */
-    s16 prev;       /* 0x2a */
-    s16 s2c;
-    void (*cb)(int, u8 *, int);  /* 0x30 */
-    u8 timer[1];    /* 0x34 */
-};
+#include "cri_snd_out.h"
+#include "cri_types.h"
 
 typedef volatile u16 vu16;
 #define REG_IME (reg_OS_IME)
@@ -49,14 +21,12 @@ extern void MI_CpuFill8(void *, int, int);
 extern void (*data_02218884)(SndOut *, void *);
 extern char data_020ae2bc[];
 
-extern void SndOutStop(SndOut *);
 extern void SndOutResetCounters(SndOut *);
 extern void SndOutStrmCallback(int, int, int, u32, int, SndOut *);
 extern void SndOutGetSpaceAndFilled(SndOut *, u16 *, u16 *);
 extern void SndOutMoveSpaceToFilled(SndOut *, int);
 extern u16 SndOutSplitSpace(SndOut *, u16 *, u16 *);
 extern s16 *func_0204a320(SndOut *, s16 *, u32);
-extern int SndOutSetup(SndOut *);
 
 char data_020ae2bc[12] = {'N', 'N', 'S', ':', 's', 'h', 'o', 'r', 't', '.', 0xa, 0};
 

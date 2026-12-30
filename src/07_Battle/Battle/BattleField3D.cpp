@@ -26,6 +26,13 @@ extern const BattleCamRow gRealBakuPositions[40] = {
     {-0xa42c, -0x13de9, 0x2512eb},
 };
 extern const ModelLightEntry gField3DLights[];
+
+extern const VecFx32 gAuraFollowPosition = {0, 0, 0x260000};
+
+extern const VecFx32 gRealBakuScale = {0x1000, 0x1000, 0x1000};
+
+extern const VecFx32 gAuraCreatePosition = {0, 0, 0x260000};
+
 extern "C" void MTX_ApplyRotY43(MtxFx43 *mtx, u16 angle);
 void FreeAuras(BattleField3D *obj);
 
@@ -219,7 +226,7 @@ void BattleField3D::MoveModels(float a, float b) {
 void BattleField3D::CreateAuras() {
     mAura[0] = StartEffect(mEffects, 0, 0, 0, 0);
     mAura[1] = StartEffect(mEffects, 1, 1, 0, 0);
-    VecFx32 pos = {0, 0, 0x260000};
+    VecFx32 pos = gAuraCreatePosition;
     pos.x = mAuraX;
     SetEffectPosition(mEffects, mAura[0], &pos);
     pos.x = mAuraX + 0xccd;
@@ -256,7 +263,7 @@ void BattleField3D::FollowPushPercent(u32 percent) {
     mPos[0].x += delta;
     mPos[1].x += delta;
     mAuraX += delta / 4;
-    VecFx32 pos = {0, 0, 0x260000};
+    VecFx32 pos = gAuraFollowPosition;
     pos.x = mAuraX;
     if (mAura[0] != -1) {
         SetEffectPosition(mEffects, mAura[0], &pos);
@@ -269,7 +276,7 @@ void BattleField3D::FollowPushPercent(u32 percent) {
 }
 
 void BattleField3D::Draw(u32 percent) {
-    VecFx32 scale = {0x1000, 0x1000, 0x1000};
+    VecFx32 scale = gRealBakuScale;
     MtxFx43 mtx = gIdentityMtx43;
     if (mFollowEnabled) {
         FollowPushPercent(percent);

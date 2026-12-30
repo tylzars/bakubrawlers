@@ -88,6 +88,7 @@ src/07_Battle/Battle/BattleHud.cpp:
     .bss        start:0x0228b6c4 end:0x0228b6e8
 
 src/07_Battle/Battle/BattleField3D.cpp:
+    complete
     .text       start:0x02228bcc end:0x02229c5c
     .rodata     start:0x022791a0 end:0x022793cc
     .data       start:0x02286bfc end:0x02286c54

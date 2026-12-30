@@ -61,8 +61,8 @@ typedef struct {
 
 extern SndPlayer data_02213e64[32];
 extern SndSound data_02213a24[16];
-extern NNSFndList data_02213a18;
 extern NNSFndList data_02213a0c;
+extern NNSFndList data_02213a18;
 
 extern void NNS_FndInitList(void *list, u16 offset);
 extern void NNS_FndAppendListObject(void *list, void *obj);
@@ -388,7 +388,6 @@ void InsertSoundIntoUsedList(SndSound *s) {   // insert into the global active l
 
 SndPlayer data_02213e64[32];
 
-NNSFndList data_02213a0c;
-
 NNSFndList data_02213a18;
-SndRes data_02213a00;
+
+NNSFndList data_02213a0c;

@@ -32,8 +32,8 @@ alias data_027ffc30 0x027ffc30 0
 alias data_04000300 0x04000300 0
 
 # fs_overlay: the overlay digest table is empty, so its end is its start, the end of .data.
-alias data_020baef8 0x020baef8 0
-alias data_020baef8_end 0x020baef8 0
+alias data_020baef8 ARM9_DATA_END 0
+alias data_020baef8_end ARM9_DATA_END 0
 
 # Game.cpp: the destructor record main registers for the GameSystem instance (@N, local to Game.o). main is
 # delinked as its own unit, so its reference needs a global name.

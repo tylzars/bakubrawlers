@@ -76,12 +76,14 @@ typedef struct {
     u32 size;                    // 0x2c bytes to produce
 } WavStrmCmd;
 
+typedef struct { u32 w[6]; } SndMutex;   // OSMutex
+
 // Stream thread manager (data_02214ba0).
 typedef struct {
     u8 thread[0xc0];             // 0x000 OSThread
     u8 stack[0x400];             // 0x0c0
     u8 sleepQueue[8];            // 0x4c0 OSThreadQueue
-    u8 mutex[0x18];              // 0x4c8
+    SndMutex mutex;              // 0x4c8
     NNSFndList cmds;             // 0x4e0
 } WavStrmMgr;
 
@@ -89,8 +91,8 @@ typedef struct { int init; WavStrmMgr *mgr; u8 *adpcmBuf; } WavStrmGlobals;   //
 
 extern WavStrm data_0221508c[4];
 extern WavStrmGlobals data_022149f0;
-extern u8 data_02215068[], data_02214a08[];
-extern NNSFndList data_02215080, data_022149fc;
+extern SndMutex data_02214a08;
+extern NNSFndList data_022149fc;
 extern WavStrmCmd data_02214a20[8];
 extern WavStrmMgr data_02214ba0;
 extern u8 data_02215660[];

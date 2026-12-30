@@ -70,7 +70,7 @@ extern void func_0203a40c(WavStrm *s);
 extern void AdvanceRamp(SndLerp *l);
 
 WavStrmGlobals data_022149f0;
-WavStrmCmd data_02214a20[8] __attribute__((aligned(32)));
+WavStrmCmd data_02214a20[8];
 WavStrmMgr data_02214ba0;
 u8 data_02215660[512] __attribute__((aligned(32)));
 
@@ -133,7 +133,7 @@ void InitWavStrms(u32 a, void *heap) {   // initialise the stream player
     for (i = 0; i < 8; i++) {
         NNS_FndAppendListObject(&data_022149fc, &data_02214a20[i]);
     }
-    OS_InitMutex(data_02214a08);
+    OS_InitMutex(&data_02214a08);
     data_022149f0.adpcmBuf = data_02215660;
     for (j = 0; j < 4; j++) {
         s = &data_0221508c[j];
@@ -226,9 +226,9 @@ void func_020395d8(WavStrm *s) {
 }
 
 void StopWavStrm(WavStrm *s) { // stop a stream
-    OS_LockMutex(data_02215068);
+    OS_LockMutex(&data_02214ba0.mutex);
     if (data_022149f0.mgr != 0) {
-        OS_LockMutex(data_022149f0.mgr->mutex);
+        OS_LockMutex(&data_022149f0.mgr->mutex);
     }
     if (s->b1) {
         StopSndStrmIfActive(s);
@@ -237,9 +237,9 @@ void StopWavStrm(WavStrm *s) { // stop a stream
         s->done(s);
     }
     CloseWavStrm(s);
-    OS_UnlockMutex(data_02215068);
+    OS_UnlockMutex(&data_02214ba0.mutex);
     if (data_022149f0.mgr != 0) {
-        OS_UnlockMutex(data_022149f0.mgr->mutex);
+        OS_UnlockMutex(&data_022149f0.mgr->mutex);
     }
 }
 
@@ -249,7 +249,7 @@ void CloseWavStrm(WavStrm *s) {
     }
     ReleaseWavStrmChannelRef(s);
     s->close(s);
-    RemoveWavStrmCmds(&data_02215080, s);
+    RemoveWavStrmCmds(&data_02214ba0.cmds, s);
     if (data_022149f0.mgr != 0) {
         RemoveWavStrmCmds(&data_022149f0.mgr->cmds, s);
     }
@@ -269,7 +269,7 @@ void ReleaseWavStrmChannelRef(WavStrm *s) {
 void CreateWavStrmThread(WavStrmMgr *m, u32 prio) { // create the decode thread
     OS_CreateThread(m, WavStrmThreadLoop, m, m->sleepQueue, 0x400, prio);
     NNS_FndInitList(&m->cmds, 0);
-    OS_InitMutex(m->mutex);
+    OS_InitMutex(&m->mutex);
     ((u32 *) m->sleepQueue)[1] = 0;
     ((u32 *) m->sleepQueue)[0] = 0;
     OS_WakeupThreadDirect(m);
@@ -311,9 +311,9 @@ void WavStrmBufferFreeCallback(void *ptr, u32 size, WavStrm *s) { // sound-heap 
     if (ptr != s->buf) {
         return;
     }
-    OS_LockMutex(data_02215068);
+    OS_LockMutex(&data_02214ba0.mutex);
     if (data_022149f0.mgr != 0) {
-        OS_LockMutex(data_022149f0.mgr->mutex);
+        OS_LockMutex(&data_022149f0.mgr->mutex);
     }
     StopWavStrm(s);
     s->buf = 0;
@@ -323,9 +323,9 @@ void WavStrmBufferFreeCallback(void *ptr, u32 size, WavStrm *s) { // sound-heap 
         UnreserveSndStrmChannels(s);
         s->cnt120 = 0;
     }
-    OS_UnlockMutex(data_02215068);
+    OS_UnlockMutex(&data_02214ba0.mutex);
     if (data_022149f0.mgr != 0) {
-        OS_UnlockMutex(data_022149f0.mgr->mutex);
+        OS_UnlockMutex(&data_022149f0.mgr->mutex);
     }
 }
 
@@ -589,7 +589,7 @@ void FillWavStrmBuffers(WavStrmCmd *c) { // fill one decode buffer of a stream
                     dst = (s16 *) src;
                     if (ch < s->channels) {
                         if (s->format == 2) {
-                            OS_LockMutex(data_02214a08);
+                            OS_LockMutex(&data_02214a08);
                             src = (u8 *) data_022149f0.adpcmBuf;
                         }
                         got = s->read(s, src, readBytes, readPos + ch * blockBytes);
@@ -599,7 +599,7 @@ void FillWavStrmBuffers(WavStrmCmd *c) { // fill one decode buffer of a stream
                             samples = 0;
                             loopNow = 0;
                             if (s->format == 2) {
-                                OS_UnlockMutex(data_02214a08);
+                                OS_UnlockMutex(&data_02214a08);
                             }
                             break;
                         }
@@ -613,7 +613,7 @@ void FillWavStrmBuffers(WavStrmCmd *c) { // fill one decode buffer of a stream
                                 }
                             }
                             DecodeAdpcm(startSample, samples, dst, src, st);
-                            OS_UnlockMutex(data_02214a08);
+                            OS_UnlockMutex(&data_02214a08);
                         }
                     } else if (s->b6) {
                         MI_CpuFill8(dst, 0, outBytes);
@@ -710,15 +710,15 @@ void WavStrmThreadLoop(WavStrmMgr *m) { // decode thread
     for (;;) {
         OS_SleepThread(m->sleepQueue);
         for (;;) {
-            OS_LockMutex(m->mutex);
+            OS_LockMutex(&m->mutex);
             c = PopWavStrmCmd(&m->cmds);
             if (c == 0) {
-                OS_UnlockMutex(m->mutex);
+                OS_UnlockMutex(&m->mutex);
                 break;
             }
             FillWavStrmBuffers(c);
             FreeWavStrmCmd(c);
-            OS_UnlockMutex(m->mutex);
+            OS_UnlockMutex(&m->mutex);
         }
     }
 }
@@ -782,5 +782,5 @@ int IsRampDone(SndLerp *l) { // has the ramp finished
 }
 
 NNSFndList data_022149fc;
-u8 data_02214a08[0x18];
+SndMutex data_02214a08;
 WavStrm data_0221508c[4];

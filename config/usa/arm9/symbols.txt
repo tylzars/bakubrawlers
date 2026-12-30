@@ -4489,7 +4489,7 @@ _ZTV11UnlockPopup kind:data(any) addr:0x020badb4
 @1131 kind:data(any) addr:0x020baec0 local
 @1132 kind:data(any) addr:0x020baedc local
 @1133 kind:data(any) addr:0x020baef4 local
-data_020baef8 kind:data(any) addr:0x020baef8
+ARM9_DATA_END kind:data(any) addr:0x020baef8
 data_020baf00 kind:bss addr:0x020baf00
 data_020baf04 kind:bss addr:0x020baf04
 data_020bbd04 kind:bss addr:0x020bbd04
@@ -4801,8 +4801,6 @@ data_022149fc kind:bss addr:0x022149fc
 data_02214a08 kind:bss addr:0x02214a08
 data_02214a20 kind:bss addr:0x02214a20
 data_02214ba0 kind:bss addr:0x02214ba0
-data_02215068 kind:bss addr:0x02215068
-data_02215080 kind:bss addr:0x02215080
 data_0221508c kind:bss addr:0x0221508c
 data_02215660 kind:bss addr:0x02215660
 data_02215860 kind:bss addr:0x02215860

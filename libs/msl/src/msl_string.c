@@ -1,4 +1,4 @@
-/* MSL string / mem / wchar helpers, main 0x020122b0-0x02012504. */
+/* MSL string / mem / wchar helpers */
 
 typedef unsigned short wchar_t_;
 typedef unsigned int size_t_;
@@ -39,7 +39,7 @@ extern Locale data_020a50d8;
 extern void strncpy(char *, const char *, size_t_);
 extern void FillBytes(void *, int, size_t_);
 
-/* 0x020122b0: population count */
+/* population count */
 unsigned CountSetBits(unsigned x) {
     x = x - ((x >> 1) & 0x55555555);
     x = (x & 0x33333333) + ((x >> 2) & 0x33333333);
@@ -49,7 +49,7 @@ unsigned CountSetBits(unsigned x) {
     return x & 0xff;
 }
 
-/* 0x020122f4: strcpy */
+/* strcpy */
 char *func_020122f4(char *dst, const char *src) {
     char *ret = dst;
     while (*src) {
@@ -59,7 +59,7 @@ char *func_020122f4(char *dst, const char *src) {
     return ret;
 }
 
-/* 0x02012328: strlen */
+/* strlen */
 int func_02012328(const char *s) {
     int n = 0;
     while (s[n]) {
@@ -68,17 +68,16 @@ int func_02012328(const char *s) {
     return n;
 }
 
-/* 0x02012350: the quiet NaN constant as a double; the NAN(...) text argument is ignored */
+/* the quiet NaN constant as a double; the NAN(...) text argument is ignored */
 double func_02012350(const char *tag) {
     return data_020a5078;
 }
 
-/* 0x02012368 */
 int func_02012368(wchar_t_ *pwc, const char *s, size_t_ n) {
     return data_020a50d8.conv->mbtowc(pwc, s, n);
 }
 
-/* 0x02012384: mbtowc */
+/* mbtowc */
 int func_02012384(wchar_t_ *pwc, const char *s, size_t_ n) {
     if (s == 0) {
         return 0;
@@ -95,7 +94,7 @@ int func_02012384(wchar_t_ *pwc, const char *s, size_t_ n) {
     return 1;
 }
 
-/* 0x020123bc: wctomb */
+/* wctomb */
 int func_020123bc(char *s, wchar_t_ wc) {
     if (s == 0) {
         return 0;
@@ -104,12 +103,11 @@ int func_020123bc(char *s, wchar_t_ wc) {
     return 1;
 }
 
-/* 0x020123d0 */
 int func_020123d0(char *s, wchar_t_ wc) {
     return data_020a50d8.conv->wctomb(s, wc);
 }
 
-/* 0x020123ec: converts the wide string src into dst through the locale's wctomb (func_020123bc here: the low byte,
+/* converts the wide string src into dst through the locale's wctomb (func_020123bc here: the low byte,
    one byte per character), stopping before a character that would pass n bytes. At the wide NUL it writes
    dst[len] = 0 even when len == n (one byte past n). Returns the byte count, 0 for a null dst or src, never an
    error. */
@@ -138,7 +136,7 @@ size_t_ func_020123ec(char *dst, const wchar_t_ *src, size_t_ n) {
     return len;
 }
 
-/* 0x02012464: forward byte copy */
+/* forward byte copy */
 void *CopyBytes(void *dst, const char *src, size_t_ n) {
     char *d = dst;
     if (n) {
@@ -149,13 +147,13 @@ void *CopyBytes(void *dst, const char *src, size_t_ n) {
     return dst;
 }
 
-/* 0x02012484: memset */
+/* memset */
 void *memset(void *dst, int c, size_t_ n) {
     FillBytes(dst, c, n);
     return dst;
 }
 
-/* 0x02012498: memchr */
+/* memchr */
 void *memchr(const void *p, int c, size_t_ n) {
     const unsigned char *s = p;
     unsigned char ch = c;
@@ -169,7 +167,7 @@ void *memchr(const void *p, int c, size_t_ n) {
     return 0;
 }
 
-/* 0x020124c4: memcmp */
+/* memcmp */
 int memcmp(const void *a, const void *b, size_t_ n) {
     const unsigned char *p = a, *q = b;
     if (n) {
@@ -182,7 +180,7 @@ int memcmp(const void *a, const void *b, size_t_ n) {
     return 0;
 }
 
-/* 0x02012504: fill memory with a byte */
+/* fill memory with a byte */
 void FillBytes(void *dst, int val, size_t_ n) {
     unsigned char *p = dst;
     unsigned v = (unsigned char) val;

@@ -1,4 +1,4 @@
-/* CRI middleware, 0x0203dee8-0x0203e954 */
+/* CRI middleware */
 typedef struct CriGlobals {
     int f0, f4;
     int init; /* 0x08 */
@@ -43,8 +43,8 @@ typedef struct CriObj {
     int pade8;
 } CriObj;                             /* 0xe8 + */
 
-extern CriObj gCriObjs[4];           /* 0x022158bc */
-/* 0x0209dae4; also read by cri_snd_tbl.c */
+extern CriObj gCriObjs[4];
+/* also read by cri_snd_tbl.c */
 const short data_0209dae4[1024] = {
     16411, 16417, 16421, 16427, 16433, 16447, 16451, 16453, 16477, 16481, 16487, 16493,
     16519, 16529, 16547, 16553, 16561, 16567, 16573, 16603, 16607, 16619, 16631, 16633,

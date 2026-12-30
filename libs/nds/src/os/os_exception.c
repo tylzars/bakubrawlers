@@ -1,8 +1,7 @@
 #include <nitro/private/os_types.h>
 
-extern void OSi_ExceptionHandler(void);   // 0x020068f4 (asm)
+extern void OSi_ExceptionHandler(void);   // (asm)
 
-// 0x020bdf6c
 struct {
     u32 buf;
     u32 unk04;
@@ -35,16 +34,16 @@ extern void func_02006850(void);
 
 // OSi_ExceptionHandler: entry for processor exceptions (abort or undefined
 // instruction). If the first word of exceptionState is non-zero (the
-// address OS_InitException took from 0x027ffd9c), it is called first (lr set
+// address of the debugger's handler), it is called first (lr set
 // to the following branch so it returns here). Then r0-r3, the entry sp and lr
-// are pushed onto a small stack at 0x02000000 going down, r0 is set to the
+// are pushed onto a small stack going down, r0 is set to the
 // entry sp's low bit, and sp is moved to that stack. The mode bits of CPSR are
 // tested: for modes 0x17 and 0x1b (abort/undefined) the context capture is run
 // (func_02006978). Afterwards the code loops forever whether or not the first
 // word is non-zero; the trailing restore of r0-r3, sp (through ip) and lr and
 // the return are never reached.
 // Not compiled: reads the processor mode from CPSR with mrs, which C has no expression for. It also calls the hook
-// with `mov lr, pc; bx ip` and moves sp onto a fixed stack below 0x02000000.
+// with `mov lr, pc; bx ip` and moves sp onto a fixed stack below main memory.
 // clang-format off
 asm void OSi_ExceptionHandler(void) {
     ldr ip, =exceptionState
@@ -162,7 +161,7 @@ asm void func_0200698c(void) {
 // caller's stack, pushes system mode's own sp and the caller's CPSR there,
 // calls func_02006840, then jumps to the function in the third word with r0 =
 // data_020bdf98 and r1 = the second word, lr preset to the following
-// 'bl func_02006850' instruction (address 0x02006a6c, held as a constant).
+// 'bl func_02006850' instruction (its address is held as a constant).
 // After that function returns, calls func_02006850, restores system mode's sp
 // and the caller's CPSR and returns.
 // Not compiled: reads CPSR with mrs and changes mode with msr, which C has no expression for. It also calls the hook

@@ -8,6 +8,7 @@
 
 #include <nitro/gx.h>
 #include <nitro/mi.h>
+#include "registers.h"
 
 // SDK matrix helpers (ITCM / main).
 void MTX_Identity22_(MtxFx22 *mtx);
@@ -31,9 +32,11 @@ extern "C" s64 FX_DivFx64c(fx32 a, fx32 b); // 64-bit fixed-point division (32 f
 extern "C" fx32 FX_Modf(fx32 value, fx32 *integer); // splits into integer part and fraction
 
 // MTX_Perspective
-extern "C" void MTX_Perspective(fx32 sin, fx32 cos, fx32 aspect, fx32 nearPlane, fx32 farPlane, fx32 scale, MtxFx44 *mtx);
+extern "C" void MTX_Perspective(fx32 sin, fx32 cos, fx32 aspect, fx32 nearPlane, fx32 farPlane, fx32 scale,
+                                MtxFx44 *mtx);
 // builds a perspective (frustum) matrix
-extern "C" void MTX_Frustum(fx32 top, fx32 bottom, fx32 left, fx32 right, fx32 nearPlane, fx32 farPlane, fx32 scale, MtxFx44 *mtx);
+extern "C" void MTX_Frustum(fx32 top, fx32 bottom, fx32 left, fx32 right, fx32 nearPlane, fx32 farPlane, fx32 scale,
+                            MtxFx44 *mtx);
 extern "C" void FlushFifoCommandBuffer();
 extern MtxFx33 data_02211430; // G3dGlb base rotation
 extern const VecFx32 gDefaultBaseTrans = {0, 0, 0};
@@ -87,16 +90,14 @@ struct UnkStruct_020c2acc {
     u16 mPos;
 };
 
-#define REG_G3_DISP3DCNT (*(vu16 *) 0x4000060)
-#define REG_G3_SWAP_BUFFERS (*(vu32 *) 0x4000540)
+#define REG_G3_DISP3DCNT (reg_G3X_DISP3DCNT)
+#define REG_G3_SWAP_BUFFERS (reg_G3_SWAP_BUFFERS)
 
 extern const u8 gEdgeColorTable[];
 extern const u8 gToonTable[];
 extern const u8 gShininessTable[];
 
-
 #define INT_TO_FX(n) ((fx32) ((n) > 0 ? (float) ((n) << 12) + 0.5f : (float) ((n) << 12) - 0.5f))
-
 
 static inline fx32 SinIdx(int idx) {
     return FX_SinCosTable_[(idx >> 4) * 2];
@@ -115,16 +116,16 @@ void InitIdentityMatrices() {
 }
 
 Camera::Camera() {
-    mNear      = 0x1000;
-    mFar       = 0x190000;
-    mDistance  = 0x1000;
+    mNear = 0x1000;
+    mFar = 0x190000;
+    mDistance = 0x1000;
     mFrameCount = 0;
-    mFrameIndex      = 0;
-    mPath       = NULL;
-    mPathFov     = 0;
-    mPitch      = 0;
-    mYaw        = 0;
-    mRoll       = 0;
+    mFrameIndex = 0;
+    mPath = NULL;
+    mPathFov = 0;
+    mPitch = 0;
+    mYaw = 0;
+    mRoll = 0;
     SetPosition(0, 0, 0);
     SetTarget(0, 0, -0x1000);
     SetUp(0, 0x1000, 0);
@@ -139,7 +140,7 @@ void Camera::ComputeDistanceAndAngles() {
     VEC_Subtract(&mTarget, &mPosition, &dir);
     mDistance = VEC_Mag(&dir);
     VEC_Normalize(&dir, &dir);
-    mYaw   = FX_Atan2Idx(-dir.x, -dir.z);
+    mYaw = FX_Atan2Idx(-dir.x, -dir.z);
     mPitch = FX_AsinIdx(dir.y);
     mtx = gIdentityMtx33;
     if (mYaw != 0) {
@@ -159,24 +160,24 @@ void Camera::SetFov(u32 fov) {
     u16 angle = fov;
     u16 scaled = angle * 3 / 4;
     u16 h = scaled >> 1;
-    int half  = h;
-    mFov      = angle;
-    mSin      = SinIdx(half);
-    mCos      = CosIdx(half);
-    mNearHeight   = FX_Div(mNear * 2, mCos);
-    mNearHeight   = FX_Mul(mSin, mNearHeight);
-    mNearHalfWidth   = FX_Mul(mNearHeight / 2, 0x1555);
-    mUnk_48   = mNearHeight * 0x69 / 192;
-    mUnk_34   = FX_Div(mCos << 7, mSin) * 3 / 4;
+    int half = h;
+    mFov = angle;
+    mSin = SinIdx(half);
+    mCos = CosIdx(half);
+    mNearHeight = FX_Div(mNear * 2, mCos);
+    mNearHeight = FX_Mul(mSin, mNearHeight);
+    mNearHalfWidth = FX_Mul(mNearHeight / 2, 0x1555);
+    mUnk_48 = mNearHeight * 0x69 / 192;
+    mUnk_34 = FX_Div(mCos << 7, mSin) * 3 / 4;
 }
 
 void Camera::SetPath(void *file, u32 frameCount) {
     const u32 *path = (const u32 *) file;
-    mFrameIndex  = 0;
+    mFrameIndex = 0;
     mPathFov = 0;
     if (path[0] == 0) {
         if (path[1] == 0) {
-            mPath   = path + 3;
+            mPath = path + 3;
             mPathFov = path[2];
         }
     } else {
@@ -200,10 +201,10 @@ void Camera::ApplyPath() {
     if (mPathFov != 0) {
         SetFov(mPathFov);
     }
-    fx32 keys   = INT_TO_FX(mPath[0]);
+    fx32 keys = INT_TO_FX(mPath[0]);
     fx32 frames = INT_TO_FX(mFrameCount);
-    s64 ratio   = FX_DivFx64c(keys, frames);
-    fx32 t      = (fx32) ((ratio * INT_TO_FX(mFrameIndex) + 0x80000000LL) >> 32);
+    s64 ratio = FX_DivFx64c(keys, frames);
+    fx32 t = (fx32) ((ratio * INT_TO_FX(mFrameIndex) + 0x80000000LL) >> 32);
     VecFx32 v;
     SampleTrack(&v, 0, t);
     mPosition = v;
@@ -213,9 +214,9 @@ void Camera::ApplyPath() {
 
 void Camera::SampleTrack(VecFx32 *out, u32 track, fx32 t) {
     const VecFx32 *keys;
-    u32 n      = mPath[0];
-    keys       = (const VecFx32 *) (mPath + 1) + track * n;
-    u32 index  = (u32) (t << 4) >> 16;
+    u32 n = mPath[0];
+    keys = (const VecFx32 *) (mPath + 1) + track * n;
+    u32 index = (u32) (t << 4) >> 16;
     if (n <= index) {
         *out = keys[n - 1];
         return;
@@ -231,13 +232,13 @@ void Camera::SampleTrack(VecFx32 *out, u32 track, fx32 t) {
         *out = keys[index];
         return;
     }
-    w         = 0x1000 - frac;
+    w = 0x1000 - frac;
     VecFx32 a = keys[index];
     VecFx32 b = keys[next];
     VecFx32 r;
-    r.z  = FX_Div(FX_Mul(a.z, w) + FX_Mul(b.z, frac), 0x1000);
-    r.y  = FX_Div(FX_Mul(a.y, w) + FX_Mul(b.y, frac), 0x1000);
-    r.x  = FX_Div(FX_Mul(a.x, w) + FX_Mul(b.x, frac), 0x1000);
+    r.z = FX_Div(FX_Mul(a.z, w) + FX_Mul(b.z, frac), 0x1000);
+    r.y = FX_Div(FX_Mul(a.y, w) + FX_Mul(b.y, frac), 0x1000);
+    r.x = FX_Div(FX_Mul(a.x, w) + FX_Mul(b.x, frac), 0x1000);
     *out = r;
 }
 
@@ -253,8 +254,7 @@ void Camera::AdvanceFrame(u32 loop) {
     }
 }
 
-CameraManager::CameraManager() {
-}
+CameraManager::CameraManager() {}
 
 void CameraManager::Reset() {
     mModelsVisible = 1;
@@ -302,33 +302,38 @@ void CameraManager::UpdateProjection() {
     switch (mMode) {
         case 1: {
             Camera *camera = mCameras[mCameraIndex];
-            MTX_Perspective(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a, &data_02211374.mProjection);
+            MTX_Perspective(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a,
+                            &data_02211374.mProjection);
             data_02211374.mFlags &= ~0x50;
             break;
         }
         case 2:
             if (mCameraIndex == 0) {
-                MTX_Frustum(cam0->mNearHeight / 2, -cam0->mNearHeight / 2, -cam0->mNearHalfWidth, cam0->mNearHalfWidth, cam0->mNear, cam0->mFar,
-                              0x19a, &data_02211374.mProjection);
+                MTX_Frustum(cam0->mNearHeight / 2, -cam0->mNearHeight / 2, -cam0->mNearHalfWidth, cam0->mNearHalfWidth,
+                            cam0->mNear, cam0->mFar, 0x19a, &data_02211374.mProjection);
                 data_02211374.mFlags &= ~0x50;
             } else {
-                MTX_Frustum(-cam1->mNearHeight / 2 - cam1->mUnk_48, -cam1->mNearHeight - cam1->mNearHeight / 2 - cam1->mUnk_48,
-                              -cam1->mNearHalfWidth, cam1->mNearHalfWidth, cam1->mNear, cam1->mFar, 0x19a, &data_02211374.mProjection);
+                MTX_Frustum(-cam1->mNearHeight / 2 - cam1->mUnk_48,
+                            -cam1->mNearHeight - cam1->mNearHeight / 2 - cam1->mUnk_48, -cam1->mNearHalfWidth,
+                            cam1->mNearHalfWidth, cam1->mNear, cam1->mFar, 0x19a, &data_02211374.mProjection);
                 data_02211374.mFlags &= ~0x50;
             }
             break;
         case 3: {
             Camera *camera = mCameras[mCameraIndex];
-            MTX_Perspective(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a, &data_02211374.mProjection);
+            MTX_Perspective(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a,
+                            &data_02211374.mProjection);
             data_02211374.mFlags &= ~0x50;
             break;
         }
         case 4:
             if (mCameraIndex == 0) {
-                MTX_Perspective(cam0->mSin, cam0->mCos, 0x1555, cam0->mNear, 0x18000, 0x1000, &data_02211374.mProjection);
+                MTX_Perspective(cam0->mSin, cam0->mCos, 0x1555, cam0->mNear, 0x18000, 0x1000,
+                                &data_02211374.mProjection);
                 data_02211374.mFlags &= ~0x50;
             } else {
-                MTX_Perspective(cam1->mSin, cam1->mCos, 0x1555, 0x14000, cam1->mFar, 0x1000, &data_02211374.mProjection);
+                MTX_Perspective(cam1->mSin, cam1->mCos, 0x1555, 0x14000, cam1->mFar, 0x1000,
+                                &data_02211374.mProjection);
                 data_02211374.mFlags &= ~0x50;
             }
             break;
@@ -345,7 +350,7 @@ void CameraManager::SwapBuffers() {
         return;
     }
     FlushFifoCommandBuffer();
-    *(vu32 *) 0x4000540 = 3;
+    reg_G3_SWAP_BUFFERS = 3;
 }
 
 void CameraManager::ResetBaseTransform() {
@@ -356,7 +361,7 @@ void CameraManager::ResetBaseTransform() {
 }
 void CameraManager::UpdateMode() {
     if (mDirty != 0) {
-        mMode  = mRequestedMode;
+        mMode = mRequestedMode;
         mDirty = 0;
         SpriteManager::Get().func_02026d90();
         switch (mMode) {
@@ -397,7 +402,7 @@ void CameraManager::UpdateMode() {
                 GX_SetBankForLCDC(8);
                 GX_SetBankForSubBG(4);
                 reg_GXS_DB_DISPCNT = (reg_GXS_DB_DISPCNT & ~0x1f00) | 0x400;
-                *(vu32 *) 0x4000064 = 0x80330010;
+                reg_GX_DISPCAPCNT = 0x80330010;
                 mCameraIndex = 1;
             } else {
                 reg_GX_POWCNT = reg_GX_POWCNT & ~0x8000;
@@ -406,7 +411,7 @@ void CameraManager::UpdateMode() {
                 GX_SetBankForSubOBJ(8);
                 reg_GX_DISPCNT = (reg_GX_DISPCNT & 0xffbfff9f) | 0x20;
                 reg_GXS_DB_DISPCNT = (reg_GXS_DB_DISPCNT & ~0x1f00) | 0x1000;
-                *(vu32 *) 0x4000064 = 0x80320010;
+                reg_GX_DISPCAPCNT = 0x80320010;
                 mCameraIndex = 0;
             }
             {
@@ -416,7 +421,7 @@ void CameraManager::UpdateMode() {
                     s32 col = i % 4;
                     UnkStruct_020c2acc *e = p++;
                     e->mAttr = (((col << 6) & 0x1ff) << 16) | (((row << 6) & 0xff) | 0xc0000c00);
-                    e->mPos  = (col << 3) + (row << 8) | 0xf000;
+                    e->mPos = (col << 3) + (row << 8) | 0xf000;
                 }
             }
             return;
@@ -427,7 +432,7 @@ void CameraManager::UpdateMode() {
                 GX_SetBankForBG(2);
                 reg_G2_BG0CNT = (reg_G2_BG0CNT & ~3) | 2;
                 reg_G2_BG2CNT = (reg_G2_BG2CNT & ~3) | 3;
-                *(vu32 *) 0x4000064 = 0x81330010;
+                reg_GX_DISPCAPCNT = 0x81330010;
                 mCameraIndex = 1;
                 return;
             } else {
@@ -436,10 +441,9 @@ void CameraManager::UpdateMode() {
                 GX_SetBankForBG(8);
                 reg_G2_BG2CNT = (reg_G2_BG2CNT & ~3) | 2;
                 reg_G2_BG0CNT = (reg_G2_BG0CNT & ~3) | 3;
-                *(vu32 *) 0x4000064 = 0x81310010;
+                reg_GX_DISPCAPCNT = 0x81310010;
                 mCameraIndex = 0;
                 return;
             }
     }
 }
-

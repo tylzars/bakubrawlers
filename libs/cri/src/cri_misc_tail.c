@@ -1,4 +1,4 @@
-/* CRI tail: empty hooks, wrappers, sample cross-fade, 0x02051528-0x02051800 */
+/* CRI tail: empty hooks, wrappers, sample cross-fade */
 typedef char *va_list;
 #define va_start(ap, last) ((ap) = (va_list) ((((int) &(last)) & ~3) + 4))
 
@@ -17,7 +17,6 @@ struct CriSizes {
 extern unsigned int data_020b020c[64];
 extern UnkCri020b030c data_020b030c[0x200];
 extern struct CriSizes data_020b01fc;
-
 
 extern int func_02015a6c(void *, int);
 extern int strncpy(void *, int, int);

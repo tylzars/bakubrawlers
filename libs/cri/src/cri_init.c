@@ -1,4 +1,4 @@
-/* CRI middleware init/exit, 0x0204046c-0x020407bc */
+/* CRI middleware init/exit */
 #include "cri_state.h"
 
 typedef struct CriDrvObj {
@@ -7,9 +7,9 @@ typedef struct CriDrvObj {
     int rest[0x30];
 } CriDrvObj;  /* 0xc4 */
 
-extern CriDrvObj gCriDrv[4];    /* 0x02215dd4 */
-extern CriHook gCriHook;        /* 0x022160e4 */
-typedef struct CriStmSys {       /* 0x022160f4 */
+extern CriDrvObj gCriDrv[4];
+extern CriHook gCriHook;
+typedef struct CriStmSys {
     void (*post)(int);           /* 0x00 */
     int preArg;                  /* 0x04 */
     void (*pre)(int);            /* 0x08 */
@@ -21,8 +21,8 @@ typedef struct CriStmSlot {
     char pad[3];
     int rest[0x2c];
 } CriStmSlot;  /* 0xb4 */
-extern CriStmSys gCriStmSys;    /* 0x022160f4 */
-extern CriStmSlot gCriStm[4];   /* 0x02216108 */
+extern CriStmSys gCriStmSys;
+extern CriStmSlot gCriStm[4];
 
 const char data_0209e324[] = "\nADXT/NITRO Ver.10.56 Build:Apr 28 2008 14:12:39\n\0Append: MW4020\n";
 #pragma explicit_zero_data on
@@ -76,7 +76,7 @@ extern void func_0205153c(void);
 extern void func_0203e07c(void);
 extern void func_020406c4(void);
 
-int gCriSys = 0;                 /* 0x02215dbc */
+int gCriSys = 0;
 int data_02215dc0[5] = {0};
 
 int func_0204046c(void) {

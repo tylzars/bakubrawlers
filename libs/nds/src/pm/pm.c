@@ -1,4 +1,5 @@
 #include <nitro/private/sdk_tp.h>
+#include "registers.h"
 
 extern void PmFifoReceive(u32 tag, u32 data, int err);
 extern int PmTryLock(void);
@@ -24,17 +25,17 @@ extern u32 func_0200d2b4(void);
 extern void PmPrependCallback(PMCallbackInfo **head, PMCallbackInfo *node);
 extern void PmAppendCallback(PMCallbackInfo **head, PMCallbackInfo *node);
 extern void PmRemoveCallback(PMCallbackInfo **head, PMCallbackInfo *node);
-extern u32 OS_DisableIrqMask(u32 mask);       // 0x02004bc0
-extern void OS_SetIrqMask(u32 mask);          // 0x02004b64
+extern u32 OS_DisableIrqMask(u32 mask);
+extern void OS_SetIrqMask(u32 mask);
 extern int OS_IsTickAvailable(void);
 extern void SleepUntilVBlank(void);
-extern void OS_Halt(void);                    // 0x02007530
+extern void OS_Halt(void);
 extern void MI_StopAllDma(void);
 extern int func_02011b28(void);
 extern void func_0200da80(void);
 
-#define REG_IME (*(vu16 *) 0x04000208)
-#define REG_POWCNT (*(vu16 *) 0x04000304)
+#define REG_IME (reg_OS_IME)
+#define REG_POWCNT (reg_GX_POWCNT)
 
 void (*pmWaitFunc)(void) = func_0200cc58;
 PMWork pmWork;
@@ -396,8 +397,8 @@ void func_0200d3e0(u32 flags, u32 a, u32 b) {
             flags &= ~0x10;
         }
     }
-    dispA = *(vu32 *) 0x04000000;
-    dispB = *(vu32 *) 0x04001000;
+    dispA = reg_GX_DISPCNT;
+    dispB = reg_GXS_DB_DISPCNT;
     lcd = func_0200d924();
     while (func_0200d354(&led0, &led1)) {
         OS_SpinWait(0xa3a47);
@@ -410,8 +411,8 @@ void func_0200d3e0(u32 flags, u32 a, u32 b) {
         cur = *(vu32 *) 0x027ffc3c;
     } while (tick == cur);
     tick = *(vu32 *) 0x027ffc3c;
-    *(vu32 *) 0x04000000 &= ~0x30000;
-    *(vu32 *) 0x04001000 &= ~0x10000;
+    reg_GX_DISPCNT &= ~0x30000;
+    reg_GXS_DB_DISPCNT &= ~0x10000;
     do {
         cur = *(vu32 *) 0x027ffc3c;
     } while (tick == cur);
@@ -425,7 +426,7 @@ void func_0200d3e0(u32 flags, u32 a, u32 b) {
         OS_Halt();
     }
     if (flags & 8) {
-        if (*(vu32 *) 0x04000214 & 0x100000) {
+        if (reg_OS_IF & 0x100000) {
             ok = 1;
         }
     }
@@ -440,8 +441,8 @@ void func_0200d3e0(u32 flags, u32 a, u32 b) {
                 } while (func_0200d124(1));
             }
         }
-        *(vu32 *) 0x04000000 = dispA;
-        *(vu32 *) 0x04001000 = dispB;
+        reg_GX_DISPCNT = dispA;
+        reg_GXS_DB_DISPCNT = dispB;
     }
     OS_SpinWait(0x360000);
     OS_DisableInterrupts();

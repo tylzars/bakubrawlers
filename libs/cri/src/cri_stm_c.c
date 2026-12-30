@@ -1,4 +1,4 @@
-/* CRI stream player slots, 0x020407bc-0x02041744 */
+/* CRI stream player slots */
 #include "cri_state.h"
 typedef struct CriPair {
     void *p;

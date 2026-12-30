@@ -1,8 +1,7 @@
 /* MSL float scanner (strtod core used by scanf %a %e %f %g): state machine over the reader
    callback rd(ctx, ch, op). Handles sign, INF/INFINITY, NAN/NAN(...), decimal digits with
    fraction/exponent, and 0x hex floats with p-exponent. maxw = field width, *nread = chars
-   consumed (0 on failure), *ovf = range error flag. Returns the value as a double.
-   Main 0x02015c74, 0x124c bytes. */
+   consumed (0 on failure), *ovf = range error flag. Returns the value as a double. */
 typedef struct S9 {
     char s[9];
 } S9;

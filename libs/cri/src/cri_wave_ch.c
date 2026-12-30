@@ -1,4 +1,4 @@
-/* CRI sound channel objects, 0x02048304-0x02048e30 and 0x02048e30-0x02049150 */
+/* CRI sound channel objects */
 #include "cri_state.h"
 
 ChGlob data_02218450;

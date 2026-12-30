@@ -1,3 +1,5 @@
+#include "registers.h"
+
 /* CRI audio: PCM output stream (ring buffer fed to a sound timer, with rate conversion) */
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -29,7 +31,7 @@ struct SndOut {
 };
 
 typedef volatile u16 vu16;
-#define REG_IME (*(vu16 *) 0x4000208)
+#define REG_IME (reg_OS_IME)
 
 #define AVG(a, b) ((s16) (((a) + (b)) / 2))
 #define PACK(lo, hi) (((u32) (u16) (lo)) | ((u32) (u16) (hi) << 16))

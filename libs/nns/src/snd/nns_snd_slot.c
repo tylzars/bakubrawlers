@@ -1,4 +1,4 @@
-// NitroSystem sound library: sound slot allocation and player heap blocks. 0x02037090-0x02037264
+// NitroSystem sound library: sound slot allocation and player heap blocks.
 #include <nnsys/private/nns_snd_types.h>
 
 extern SndPlayer data_02213e64[32];

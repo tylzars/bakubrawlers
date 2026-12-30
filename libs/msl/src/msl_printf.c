@@ -1,4 +1,4 @@
-/* MSL printf core, main 0x020125b4-0x02014704 (format spec parser, integer and float conversion, formatter). */
+/* MSL printf core (format spec parser, integer and float conversion, formatter). */
 
 typedef struct FmtSpec {
     unsigned char justify;   /* 0 left, 1 right, 2 right with zero fill */
@@ -27,7 +27,7 @@ typedef struct DecForm {
 extern const unsigned short gCharTypeMap[];   /* character class table */
 #define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 8))
 
-/* 0x020125b4: parse one conversion spec after '%'; returns the char after it */
+/* parse one conversion spec after '%'; returns the char after it */
 const char *ParsePrintfSpec(const char *fmt, char **ap, FmtSpec *out) {
     FmtSpec s;
     const char *p = fmt + 1;
@@ -227,7 +227,7 @@ const char *ParsePrintfSpec(const char *fmt, char **ap, FmtSpec *out) {
     return p + 1;
 }
 
-/* 0x02012b44: integer to digits, written backwards from end; returns start (0 if too long) */
+/* integer to digits, written backwards from end; returns start (0 if too long) */
 char *WriteIntDigits(int val, char *end, FmtSpec spec) {
     unsigned u, base;
     char *p;
@@ -316,7 +316,7 @@ char *WriteIntDigits(int val, char *end, FmtSpec spec) {
     return p;
 }
 
-/* 0x02012d90: the same for 64-bit values */
+/* the same for 64-bit values */
 char *WriteLongLongDigits(long long val, char *end, FmtSpec spec) {
     unsigned long long u, base;
     char *p;
@@ -408,7 +408,7 @@ char *WriteLongLongDigits(long long val, char *end, FmtSpec spec) {
 extern void func_0201cf1c(DecForm *, double, DecDigits *);
 extern double fabs(double);
 
-/* 0x0201308c: double to "0x1.xxxp+e" (hex float), inf and nan; digits written backwards from end */
+/* double to "0x1.xxxp+e" (hex float), inf and nan; digits written backwards from end */
 #define XB ((unsigned char *) &x)
 char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
     char *p = end;
@@ -535,7 +535,7 @@ char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
     return p;
 }
 
-/* 0x02013568: round a decimal digit string to n digits (half to even) */
+/* round a decimal digit string to n digits (half to even) */
 void RoundDecimalDigits(DecDigits *d, int n) {
     char *t;
     int len;
@@ -1065,7 +1065,7 @@ typedef struct StrWriteCtx {
 
 extern void *CopyBytes(void *, const void *, size_t_);
 
-/* 0x02014614: formatter output callback, appends to a bounded buffer */
+/* formatter output callback, appends to a bounded buffer */
 int WriteToStrBuffer(void *arg, const char *src, size_t_ n) {
     StrWriteCtx *c = arg;
     size_t_ pos = c->pos;
@@ -1078,7 +1078,7 @@ int WriteToStrBuffer(void *arg, const char *src, size_t_ n) {
     return 1;
 }
 
-/* 0x02014658: vsnprintf */
+/* vsnprintf */
 size_t_ vsnprintf(char *buf, size_t_ size, const char *fmt, char *ap) {
     StrWriteCtx c;
     size_t_ n;
@@ -1099,12 +1099,11 @@ size_t_ vsnprintf(char *buf, size_t_ size, const char *fmt, char *ap) {
     return n;
 }
 
-/* 0x020146c0: vsprintf */
+/* vsprintf */
 size_t_ vsprintf(char *buf, const char *fmt, char *ap) {
     return vsnprintf(buf, -1, fmt, ap);
 }
 
-/* 0x020146d8 */
 int sprintf(char *buf, const char *fmt, ...) {
     char *ap = (char *) ((unsigned) &fmt & ~3) + 4;
     return vsnprintf(buf, -1, fmt, ap);

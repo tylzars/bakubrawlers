@@ -1,4 +1,4 @@
-/* MSL scanf format spec parser, main 0x02014704 */
+/* MSL scanf format spec parser */
 
 typedef struct ScanSpec {
     unsigned char suppress;   /* '*' */
@@ -12,7 +12,7 @@ typedef struct ScanSpec {
 extern const unsigned short gCharTypeMap[];   /* character class table */
 #define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 8))
 
-/* 0x02014704: parse one conversion spec after '%'; returns the char after it */
+/* parse one conversion spec after '%'; returns the char after it */
 const char *ParseScanfSpec(const char *fmt, ScanSpec *out)
 {
     ScanSpec s = {0, 0, 0, 0, 0x7fffffff};

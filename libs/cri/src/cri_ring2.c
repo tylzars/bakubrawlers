@@ -1,4 +1,4 @@
-/* CRI middleware, 0x020450a4-0x02045f90 */
+/* CRI middleware */
 #include "cri_state.h"
 
 typedef struct CriRing {
@@ -34,8 +34,8 @@ typedef struct CriBuf {
     void *cbarg;        /* 0x20 */
 } CriBuf;
 
-extern char gPool3[0x240];     /* 0x022170f0 */
-extern int gPool3Count;        /* 0x022170ec */
+extern char gPool3[0x240];
+extern int gPool3Count;
 typedef struct CriUuid {
     unsigned int d1;
     unsigned short d2, d3;

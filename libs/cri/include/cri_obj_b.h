@@ -1,4 +1,4 @@
-/* shared declarations for the CRI slice 0x0203e954-0x0204046c */
+/* shared declarations of the CRI objects */
 typedef struct CriObj {
     short used;                       /* 0x00 */
     short s2;

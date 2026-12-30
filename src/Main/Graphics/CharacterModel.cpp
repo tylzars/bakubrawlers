@@ -7,8 +7,7 @@
 MtxFx43 gHeadNodeMtx;
 
 // the original passes a pointer here (the declaration in FileSystem.hpp takes u32)
-const char *gCharacterPartNames[6] = {"head", "up",     "down",
-                                      "hair", "glasse", "cap"}; // part names, .data 0x020b24bc-0x020b24fc
+const char *gCharacterPartNames[6] = {"head", "up", "down", "hair", "glasse", "cap"}; // part names
 extern MtxFx43 gIdentityMtx43;
 extern MtxFx43 gHeadNodeMtx; // rotated in place (Y 0x8000, Z 0x4000) before parts 3-5 are drawn with it
 extern "C" void func_02031838(void *renderObj, void (*callback)(NNSG3dRS *));

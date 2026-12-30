@@ -1,4 +1,4 @@
-// NitroSystem sound library: sound player setup from the archive and sound start helpers. 0x02038fac-0x0203913c
+// NitroSystem sound library: sound player setup from the archive and sound start helpers.
 #include <nnsys/private/nns_snd_arc.h>
 
 typedef struct { u8 maxSounds; u8 pad1; u16 channels; u32 heapSize; } SndPlayerInfo;   // INFO player record

@@ -1,4 +1,5 @@
 #include <nitro/internal.h>
+#include "registers.h"
 extern u16 data_020bdc08[];
 
 u16 data_020bdc08[14];
@@ -32,23 +33,23 @@ void GX_SetBankForBG(int bg) {
             reg_GX_VRAMCNT_A = 0x81;
             break;
         case 11:
-            *(vu8 *) 0x04000240 = 0x81;
-            *(vu8 *) 0x04000241 = 0x89;
-            *(vu8 *) 0x04000243 = 0x91;
+            reg_GX_VRAMCNT_A = 0x81;
+            reg_GX_VRAMCNT_B = 0x89;
+            reg_GX_VRAMCNT_D = 0x91;
             break;
         case 13:
             reg_GX_VRAMCNT_D = 0x91;
         case 5:
-            *(vu8 *) 0x04000240 = 0x81;
-            *(vu8 *) 0x04000242 = 0x89;
+            reg_GX_VRAMCNT_A = 0x81;
+            reg_GX_VRAMCNT_C = 0x89;
             break;
         case 9:
-            *(vu8 *) 0x04000240 = 0x81;
-            *(vu8 *) 0x04000243 = 0x89;
+            reg_GX_VRAMCNT_A = 0x81;
+            reg_GX_VRAMCNT_D = 0x89;
             break;
         case 10:
-            *(vu8 *) 0x04000241 = 0x81;
-            *(vu8 *) 0x04000243 = 0x89;
+            reg_GX_VRAMCNT_B = 0x81;
+            reg_GX_VRAMCNT_D = 0x89;
             break;
         case 0x70:
             reg_GX_VRAMCNT_G = 0x99;
@@ -58,8 +59,8 @@ void GX_SetBankForBG(int bg) {
             reg_GX_VRAMCNT_E = 0x81;
             break;
         case 0x50:
-            *(vu8 *) 0x04000246 = 0x91;
-            *(vu8 *) 0x04000244 = 0x81;
+            reg_GX_VRAMCNT_G = 0x91;
+            reg_GX_VRAMCNT_E = 0x81;
             break;
         case 0x60:
             reg_GX_VRAMCNT_G = 0x89;
@@ -95,8 +96,8 @@ void GX_SetBankForOBJ(int obj) {
             reg_GX_VRAMCNT_E = 0x82;
             break;
         case 0x50:
-            *(vu8 *) 0x04000246 = 0x92;
-            *(vu8 *) 0x04000244 = 0x82;
+            reg_GX_VRAMCNT_G = 0x92;
+            reg_GX_VRAMCNT_E = 0x82;
             break;
         case 0x60:
             reg_GX_VRAMCNT_G = 0x8a;
@@ -154,7 +155,7 @@ void GX_SetBankForOBJExtPltt(int obj) {
     func_02001fb8(data_020bdc08[0]);
 }
 
-#define reg_GX_DISP3DCNT (*(vu16 *) 0x04000060)
+#define reg_GX_DISP3DCNT (reg_G3X_DISP3DCNT)
 
 void GX_SetBankForTex(int tex) {
     data_020bdc08[0] = (u16) ((data_020bdc08[0] | data_020bdc08[4]) & ~tex);
@@ -173,18 +174,18 @@ void GX_SetBankForTex(int tex) {
                 reg_GX_VRAMCNT_D = 0x8b;
                 break;
             case 10:
-                *(vu8 *) 0x04000241 = 0x83;
-                *(vu8 *) 0x04000243 = 0x8b;
+                reg_GX_VRAMCNT_B = 0x83;
+                reg_GX_VRAMCNT_D = 0x8b;
                 break;
             case 11:
                 reg_GX_VRAMCNT_A = 0x83;
-                *(vu8 *) 0x04000241 = 0x8b;
-                *(vu8 *) 0x04000243 = 0x93;
+                reg_GX_VRAMCNT_B = 0x8b;
+                reg_GX_VRAMCNT_D = 0x93;
                 break;
             case 13:
                 reg_GX_VRAMCNT_A = 0x83;
-                *(vu8 *) 0x04000242 = 0x8b;
-                *(vu8 *) 0x04000243 = 0x93;
+                reg_GX_VRAMCNT_C = 0x8b;
+                reg_GX_VRAMCNT_D = 0x93;
                 break;
             case 8:
                 reg_GX_VRAMCNT_D = 0x83;

@@ -1,4 +1,4 @@
-// NitroSystem G3d: animation data evaluation (material colour, texture SRT, ...). 0x0203382c-
+// NitroSystem G3d: animation data evaluation (material colour, texture SRT, ...).
 #include <nnsys/private/nns_g3d.h>
 #define U16(p, o) (*(u16 *) ((u8 *) (p) + (o)))
 #define U32(p, o) (*(u32 *) ((u8 *) (p) + (o)))

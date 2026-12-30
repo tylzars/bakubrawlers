@@ -1,4 +1,4 @@
-/* CRI stream control, 0x02041f50-0x02042760 */
+/* CRI stream control */
 typedef struct StmIO {
     struct StmIOVt *vt;
 } StmIO;

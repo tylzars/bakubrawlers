@@ -81,7 +81,7 @@ static inline void SetCellPos(SelectWindow *window, int index, s16 x, s16 y) {
     window->mCellPos[index].y = y;
 }
 
-// Writes the save data (vtable 0x020a54a8; defined in FileLoader.cpp). Created once the save dialog is done.
+// Writes the save data (defined in FileLoader.cpp). Created once the save dialog is done.
 class SaveWriter : public SceneBase {
 public:
     SaveWriter() : SceneBase(0xffdc, 0) {

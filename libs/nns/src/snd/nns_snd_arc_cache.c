@@ -1,4 +1,4 @@
-// NitroSystem sound library: sound archive file cache and archive loader callbacks. 0x020381b0-0x02038240
+// NitroSystem sound library: sound archive file cache and archive loader callbacks.
 #include <nnsys/private/nns_snd_arc.h>
 
 void GetCurrentArcFileId(SndFileId *out) {   // copy the current archive's FSFileID

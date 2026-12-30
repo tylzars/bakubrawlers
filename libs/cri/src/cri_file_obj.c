@@ -1,4 +1,4 @@
-/* CRI file reader objects, 0x02047d80-0x02048304 */
+/* CRI file reader objects */
 typedef struct FObj {
     signed char used, state, b2, b3;
     int h4[18];            /* embedded file handle, 0x4..0x4b */

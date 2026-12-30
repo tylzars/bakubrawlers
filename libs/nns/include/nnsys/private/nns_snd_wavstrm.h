@@ -1,4 +1,4 @@
-// Types for the NNS sound file-stream player (streams ADPCM/PCM wave data from a file, 0x0203913c-0x0203a52c).
+// Types for the NNS sound file-stream player (streams ADPCM/PCM wave data from a file).
 #ifndef NNS_SND_WAVSTRM_H
 #define NNS_SND_WAVSTRM_H
 #include <nnsys/private/nns_types.h>

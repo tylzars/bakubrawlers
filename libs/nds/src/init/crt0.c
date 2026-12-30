@@ -1,5 +1,5 @@
 // Startup code: the entry point, its fill/expand/autoload helpers and the cache and protection setup
-// (0x02000800-0x02000ba0). All of it is hand-written assembly.
+// All of it is hand-written assembly.
 
 extern char SDK_AUTOLOAD_DTCM_START[];
 extern char BuildInfo[];
@@ -19,7 +19,7 @@ void AutoloadCallback(void);
 // +0x2f80), switches to system mode, clears the 16 KB data TCM and 1 KB of palette memory, fills
 // 1 KB of OAM with the word 0x200, unpacks the compressed block described by the build table,
 // copies and zero-fills the autoload areas, clears the BSS range and flushes both caches over it,
-// zeroes the word at 0x027fff9c, stores the IRQ handler address at data TCM + 0x3ffc, calls
+// zeroes the word, stores the IRQ handler address at data TCM + 0x3ffc, calls
 // func_020202bc (empty), func_02000b98 (empty) and CallStaticConstructors, and finally jumps to main with
 // lr = 0xffff0000 and sp lowered to an 8-byte boundary.
 // Not compiled: switches processor modes with msr (setting each mode's sp) and keeps the caches coherent with CP15

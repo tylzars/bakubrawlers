@@ -1,4 +1,4 @@
-// NitroSystem sound library: sound heap (NNSSndHeap). 0x0203824c-0x020385b8
+// NitroSystem sound library: sound heap (NNSSndHeap).
 #include <nnsys/private/nns_snd_arc.h>
 
 extern u32 SND_GetCurrentCommandTag(void);

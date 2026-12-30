@@ -4,7 +4,7 @@
 #include "types.h"
 #include "Video/MobiclipContext.hpp"
 
-// byte source (vtables _ZTV6Reader 0x020a5948 over _ZTV10ReaderBase 0x020a5924, whose virtuals are pure)
+// byte source; the virtuals of ReaderBase are pure
 struct Reader;
 extern "C" void func_0203b64c(Reader *r);
 struct ReaderBase {

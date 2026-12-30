@@ -17,9 +17,9 @@ FSFile *func_02009fa4(FSArchive *arc);
 void RunFileQueue(FSFile *f);
 BOOL func_0200a24c(FSFile *f);
 BOOL RequestFileCommand(FSFile *f, u32 cmd);
-FSDirPos gCurrentDirPos;      // gCurrentDirPos
+FSDirPos gCurrentDirPos;
 extern char data_020a4f3c[];
-FSArchive *data_arc_list;   // data_020bfc88
+FSArchive *data_arc_list;
 int ReadFromAbsoluteAddress(FSArchive *arc, void *dst, u32 pos, u32 len);
 int ReadFromArchiveBase(FSArchive *arc, void *dst, u32 pos, u32 len);
 int WriteToArchiveBase(FSArchive *arc, void *src, u32 pos, u32 len);

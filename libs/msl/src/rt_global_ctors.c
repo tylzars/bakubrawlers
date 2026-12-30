@@ -1,4 +1,4 @@
-// Start-up constructor walk and the global-destructor registration list (0x020202bc-0x0202030c).
+// Start-up constructor walk and the global-destructor registration list.
 
 typedef struct DtorNode {
     struct DtorNode *next;

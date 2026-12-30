@@ -1,5 +1,4 @@
-/* CRI MPEG audio: decoder object create/destroy/poll and the synthesis dot products (hand-written asm),
- * 0x0204bdd4-0x0204c40c */
+/* CRI MPEG audio: decoder object create/destroy/poll and the synthesis dot products (hand-written asm) */
 #pragma dont_inline on
 typedef struct MpX {             /* decoder state, X */
     int i0;

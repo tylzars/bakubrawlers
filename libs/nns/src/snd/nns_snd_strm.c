@@ -1,4 +1,4 @@
-// NitroSystem sound library: PCM stream (NNSSndStrm). 0x02037264-0x02037884
+// NitroSystem sound library: PCM stream (NNSSndStrm).
 #include <nnsys/private/nns_snd_types.h>
 
 extern u32 data_022142e4;             // list initialised flag

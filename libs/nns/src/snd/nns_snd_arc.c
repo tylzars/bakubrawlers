@@ -1,4 +1,4 @@
-// NitroSystem sound library: sound archive (SDAT) access. 0x02037af8-0x020381b0
+// NitroSystem sound library: sound archive (SDAT) access.
 #include <nnsys/private/nns_snd_types.h>
 
 SndArc *sCurrent;   // current archive

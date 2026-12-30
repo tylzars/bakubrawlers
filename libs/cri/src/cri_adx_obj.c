@@ -1,4 +1,4 @@
-/* CRI ADX player object create/destroy/accessors, 0x02042760-0x02043220 */
+/* CRI ADX player object create/destroy/accessors */
 struct ObjVt {
     void *v0, *v4, *v8;
     void (*del)(void *);

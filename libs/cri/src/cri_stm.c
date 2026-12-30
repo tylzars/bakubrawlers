@@ -1,4 +1,4 @@
-/* CRI stream objects, 0x02041744-0x02041f50 */
+/* CRI stream objects */
 #include "cri_state.h"
 typedef struct StmIO {
     struct StmIOVt *vt;

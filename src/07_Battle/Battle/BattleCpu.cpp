@@ -23,7 +23,7 @@ struct BattleCpuShot {
     s8 mTilt;
     u8 mPitch;
     u8 mPower;
-    u8 mUnk_3;
+    u8 mUnk_03;
 };
 
 static const u8 sShotRotYDegrees[5] = {95, 110, 125, 140, 155};
@@ -35,24 +35,10 @@ static const u8 data_ov007_022796f8[17] = {2, 4, 3, 0, 2, 0, 1, 0, 2, 0, 2, 4, 2
 static const u8 sSpKindChances[17] = {90, 60, 70, 75, 50, 30, 60, 100, 80, 40, 80, 90, 60, 30, 20, 90, 60};
 
 static const u8 sShotRotYWeights[17][5] = {
-    {5, 10, 70, 10, 5},
-    {10, 30, 20, 30, 10},
-    {20, 20, 20, 20, 20},
-    {15, 20, 30, 20, 15},
-    {10, 10, 60, 10, 10},
-    {20, 20, 20, 20, 20},
-    {10, 30, 20, 30, 10},
-    {0, 30, 40, 30, 0},
-    {0, 45, 10, 45, 0},
-    {25, 20, 10, 20, 25},
-    {20, 30, 0, 30, 20},
-    {20, 20, 20, 20, 20},
-    {15, 30, 10, 30, 15},
-    {0, 40, 20, 40, 0},
-    {0, 25, 50, 25, 0},
-    {0, 0, 30, 50, 20},
-    {20, 50, 30, 0, 0}
-};
+    {5, 10, 70, 10, 5},   {10, 30, 20, 30, 10}, {20, 20, 20, 20, 20}, {15, 20, 30, 20, 15}, {10, 10, 60, 10, 10},
+    {20, 20, 20, 20, 20}, {10, 30, 20, 30, 10}, {0, 30, 40, 30, 0},   {0, 45, 10, 45, 0},   {25, 20, 10, 20, 25},
+    {20, 30, 0, 30, 20},  {20, 20, 20, 20, 20}, {15, 30, 10, 30, 15}, {0, 40, 20, 40, 0},   {0, 25, 50, 25, 0},
+    {0, 0, 30, 50, 20},   {20, 50, 30, 0, 0}};
 
 // Seven weights per row, one row per value of the player's mCharacterId, summed until they pass a random roll. A
 // function-local static of an inline accessor gets a section of its own; defined ahead of ShotTable() it keeps its
@@ -60,23 +46,12 @@ static const u8 sShotRotYWeights[17][5] = {
 typedef u8 RollWeightRow[7];
 inline const RollWeightRow *RollWeights() {
     static const u8 data_ov007_02279804[17][7] = {
-        {10, 20, 20, 0, 20, 20, 10},
-        {0, 5, 5, 25, 30, 25, 10},
-        {20, 20, 0, 30, 20, 0, 10},
-        {10, 10, 10, 20, 20, 20, 10},
-        {0, 20, 30, 0, 20, 20, 10},
-        {20, 20, 20, 10, 10, 10, 10},
-        {10, 10, 20, 20, 20, 20, 0},
-        {20, 20, 20, 10, 10, 10, 10},
-        {10, 20, 30, 20, 10, 0, 10},
-        {0, 10, 30, 20, 30, 10, 0},
-        {0, 5, 45, 0, 5, 40, 5},
-        {10, 10, 40, 10, 10, 10, 10},
-        {10, 20, 15, 15, 20, 10, 10},
-        {30, 10, 0, 20, 10, 10, 20},
-        {10, 20, 0, 20, 10, 10, 30},
-        {0, 0, 20, 10, 30, 30, 10},
-        {10, 10, 0, 30, 30, 10, 10},
+        {10, 20, 20, 0, 20, 20, 10},  {0, 5, 5, 25, 30, 25, 10},    {20, 20, 0, 30, 20, 0, 10},
+        {10, 10, 10, 20, 20, 20, 10}, {0, 20, 30, 0, 20, 20, 10},   {20, 20, 20, 10, 10, 10, 10},
+        {10, 10, 20, 20, 20, 20, 0},  {20, 20, 20, 10, 10, 10, 10}, {10, 20, 30, 20, 10, 0, 10},
+        {0, 10, 30, 20, 30, 10, 0},   {0, 5, 45, 0, 5, 40, 5},      {10, 10, 40, 10, 10, 10, 10},
+        {10, 20, 15, 15, 20, 10, 10}, {30, 10, 0, 20, 10, 10, 20},  {10, 20, 0, 20, 10, 10, 30},
+        {0, 0, 20, 10, 30, 30, 10},   {10, 10, 0, 30, 30, 10, 10},
     };
     return data_ov007_02279804;
 }
@@ -140,16 +115,15 @@ inline const BattleCpuShotTable &ShotTable() {
 }
 static inline fx32 Abs(fx32 v);
 
-
 BattleCpu::BattleCpu(u32 player) {
     mUnk_78 = 0;
     mRecord = 0xff;
     mPlayer = player;
     mUnk_54 = 0;
     mUsingTargets = 0;
-    mPos.x  = 0;
-    mPos.y  = 0;
-    mPos.z  = 0;
+    mPos.x = 0;
+    mPos.y = 0;
+    mPos.z = 0;
     mSavedPos.x = 0;
     mSavedPos.y = 0;
     mSavedPos.z = 0;
@@ -174,8 +148,7 @@ BattleCpu::BattleCpu(u32 player) {
     mPushOffsetInterval = 20;
 }
 
-BattleCpu::~BattleCpu() {
-}
+BattleCpu::~BattleCpu() {}
 
 void BattleCpu::func_ov007_02231038() {
     mUnk_7b = 3;
@@ -214,11 +187,11 @@ u8 BattleCpu::TryPickUnflaggedSlot54() {
     BOOL c = FALSE;
     if (gGameData.mHasPartners) {
         BattlePlayerList *list = gGameData.mBattlePlayers;
-        u8 a                   = list->MarkerCount();
-        u8 b                   = list->mPlayers[mPlayer]->Partner();
-        u8 i                   = 0;
+        u8 a = list->MarkerCount();
+        u8 b = list->mPlayers[mPlayer]->Partner();
+        u8 i = 0;
         BattleUnit *u;
-        u8 n                   = 0;
+        u8 n = 0;
         do {
             u = &list->Units()[i];
             if (u->mStatus != 0 && b == u->mPlayer) {
@@ -241,10 +214,10 @@ u8 BattleCpu::TryPickUnflaggedSlot54() {
         u32 i;
         u8 m;
         BattlePlayer *pl;
-        i     = 0;
+        i = 0;
         count = gGameData.mSlotsPerPlayer;
-        pl    = gGameData.mBattlePlayers->mPlayers[mPlayer];
-        free  = 0;
+        pl = gGameData.mBattlePlayers->mPlayers[mPlayer];
+        free = 0;
         do {
             if (pl->Flag56(i) == 0) {
                 free++;
@@ -260,10 +233,10 @@ u8 BattleCpu::TryPickUnflaggedSlot54() {
             m++;
         } while (m < count);
         if (free != 0) {
-            u8 pick          = MATH_Rand32(&gRandom, free);
-            u8 k             = 0;
+            u8 pick = MATH_Rand32(&gRandom, free);
+            u8 k = 0;
             BattlePlayer *p2 = gGameData.mBattlePlayers->mPlayers[mPlayer];
-            u8 j             = 0;
+            u8 j = 0;
             do {
                 if (p2->Flag56(j) == 0) {
                     if (pick == k) {
@@ -281,7 +254,7 @@ u8 BattleCpu::TryPickUnflaggedSlot54() {
 
 u8 BattleCpu::PickMarkerCell() {
     u8 roll = MATH_Rand32(&gRandom, 100);
-    u8 t    = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCorner;
+    u8 t = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCorner;
     if (roll < 50) {
         t = 4;
     } else if (roll < 75) {
@@ -336,16 +309,16 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
     cpu->mPos.x = 0;
     cpu->mPos.y = 0;
     cpu->mPos.z = 0;
-    u8 own[6]   = {0, 0, 0, 0, 0, 0};
+    u8 own[6] = {0, 0, 0, 0, 0, 0};
     u8 other[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-    u8 nOwn     = 0;
-    u8 nOther   = 0;
-    u8 cntA     = 0;
-    u8 cntB     = 0;
+    u8 nOwn = 0;
+    u8 nOther = 0;
+    u8 cntA = 0;
+    u8 cntB = 0;
     u8 type;
     BattlePlayerList *list = gGameData.mBattlePlayers;
-    u8 kind                = list->mPlayers[cpu->mPlayer]->mCharacterId;
-    u8 i                   = 0;
+    u8 kind = list->mPlayers[cpu->mPlayer]->mCharacterId;
+    u8 i = 0;
     do {
         BattleMarker *m = &list->Markers()[i];
         if (m->mStatus != 0) {
@@ -373,7 +346,7 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
     type = list->mPlayers[cpu->mPlayer]->mRecords[cpu->mRecord].mAttribute;
     cpu->mSpKind = 0;
     BattlePlayerList *list2 = gGameData.mBattlePlayers;
-    BattlePlayer *pl        = list2->mPlayers[cpu->mPlayer];
+    BattlePlayer *pl = list2->mPlayers[cpu->mPlayer];
     if ((s32) pl->mRecords[cpu->mRecord].mLevel >= 2 && pl->mSpGauge == 0xbe) {
         u8 roll = MATH_Rand32(&gRandom, 100);
         if (cpu->mUnk_7b == 0) {
@@ -449,10 +422,10 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
     do {
         switch (state) {
             case 0: {
-                u8 idx   = MATH_Rand32(&gRandom, 12);
+                u8 idx = MATH_Rand32(&gRandom, 12);
                 u8 found = 0;
                 BattlePlayerList *l;
-                u8 n     = 0;
+                u8 n = 0;
                 l = gGameData.mBattlePlayers;
                 do {
                     BattleUnit *u = &l->Units()[idx];
@@ -530,16 +503,16 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
             case 4: {
                 RecordIndex index = (RecordIndex) cpu->mRecord;
                 BattleRecord *rec = &gGameData.mBattlePlayers->mPlayers[cpu->mPlayer]->mRecords[index];
-                u32 recKind       = rec->mBakuganId;
-                u16 recValue      = rec->mUnk_04;
-                j                 = 0;
+                u32 recKind = rec->mBakuganId;
+                u16 recValue = rec->mUnk_04;
+                j = 0;
                 do {
                     BattlePlayerList *l = gGameData.mBattlePlayers;
-                    BattleMarker *m     = &l->Markers()[j];
+                    BattleMarker *m = &l->Markers()[j];
                     if (m->mStatus != 0) {
-                        bool ok  = false;
+                        bool ok = false;
                         u8 owner = m->mPlayer;
-                        u16 val  = l->mPlayers[owner]->Slot54(m->mSlot);
+                        u16 val = l->mPlayers[owner]->Slot54(m->mSlot);
                         if (cpu->mPlayer == owner || owner == l->mPlayers[cpu->mPlayer]->Partner()) {
                             ok = cpu->func_ov007_02232e04(val, recValue, recKind);
                         }
@@ -553,18 +526,18 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
                 if (pick >= 12) {
                     u32 best;
                     u8 bestIdx;
-                    j       = 0;
-                    best    = 0;
+                    j = 0;
+                    best = 0;
                     bestIdx = 0;
                     do {
                         BattlePlayerList *l = gGameData.mBattlePlayers;
-                        BattleMarker *m     = &l->Markers()[j];
+                        BattleMarker *m = &l->Markers()[j];
                         if (m->mStatus != 0) {
                             u8 me = cpu->mPlayer;
                             if (me == m->mPlayer || m->mPlayer == l->mPlayers[me]->Partner()) {
                                 u32 v = GetCardAttributeValue(m->mSlot, recKind);
                                 if (v > best) {
-                                    best    = v;
+                                    best = v;
                                     bestIdx = j;
                                 }
                             }
@@ -601,7 +574,7 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
         }
     } while (pick >= 12);
     if (gGameData.mHasPartners != 0) {
-        BattleMarker *m     = &gGameData.mBattlePlayers->Markers()[pick];
+        BattleMarker *m = &gGameData.mBattlePlayers->Markers()[pick];
         if (m->mUnitHandle != 0) {
             u8 owner = gGameData.mBattlePlayers->Units()[(u8) (m->mUnitHandle - 1)].mPlayer;
             if (owner == gGameData.mBattlePlayers->mPlayers[cpu->mPlayer]->Partner()) {
@@ -610,7 +583,8 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
                     BattleMarker *m2 = &gGameData.mBattlePlayers->mMarkers[j];
                     if (m2->mStatus != 0) {
                         if (m2->mUnitHandle != 0) {
-                            if (gGameData.mBattlePlayers->Units()[(u8) (m2->mUnitHandle - 1)].mPlayer != gGameData.mBattlePlayers->mPlayers[cpu->mPlayer]->Partner()) {
+                            if (gGameData.mBattlePlayers->Units()[(u8) (m2->mUnitHandle - 1)].mPlayer !=
+                                gGameData.mBattlePlayers->mPlayers[cpu->mPlayer]->Partner()) {
                                 pick = j;
                                 break;
                             }
@@ -634,10 +608,10 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
 }
 
 u8 BattleCpu::PickRecord() {
-    u8 found         = 0;
-    u8 i             = 0;
+    u8 found = 0;
+    u8 i = 0;
     BattlePlayer *pl = gGameData.mBattlePlayers->mPlayers[mPlayer];
-    u8 count         = gGameData.mSlotsPerPlayer;
+    u8 count = gGameData.mSlotsPerPlayer;
     do {
         if (pl->mRecords[i].mStatus == 0) {
             found = i;
@@ -650,15 +624,15 @@ u8 BattleCpu::PickRecord() {
 }
 
 void BattleCpu::PickShot(BattleCpuRot *rot, u16 *outA, u16 *outB, u8 *outC) {
-    u8 a    = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCharacterId;
+    u8 a = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCharacterId;
     u8 idx2 = 0;
     u8 spin;
     u8 idx1 = 6;
     u8 power;
-    u8 i    = 0;
+    u8 i = 0;
     s8 tilt;
     u8 roll = MATH_Rand32(&gRandom, 100);
-    u8 sum  = 0;
+    u8 sum = 0;
     do {
         sum += RollWeights()[a][i];
         if (sum > roll) {
@@ -668,7 +642,7 @@ void BattleCpu::PickShot(BattleCpuRot *rot, u16 *outA, u16 *outB, u8 *outC) {
         i++;
     } while (i < 7);
     roll = MATH_Rand32(&gRandom, 100);
-    i   = 0;
+    i = 0;
     sum = 0;
     do {
         sum += sShotRotYWeights[a][i];
@@ -682,44 +656,44 @@ void BattleCpu::PickShot(BattleCpuRot *rot, u16 *outA, u16 *outB, u8 *outC) {
     r.y = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 125) * 65536.0f / 360.0f);
     r.z = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 10) * 65536.0f / 360.0f);
     power = MATH_Rand32(&gRandom, 30) + 50;
-    spin  = 30; // never read (idx1 is always 0..6), but the original keeps 30 in spin's register
-    tilt  = 0;
+    spin = 30; // never read (idx1 is always 0..6), but the original keeps 30 in spin's register
+    tilt = 0;
     switch (idx1) {
-    case 0:
-        power = MATH_Rand32(&gRandom, 20) + 60;
-        spin  = MATH_Rand32(&gRandom, 30) + 30;
-        r.z  = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 20) * 65536.0f / 360.0f);
-        break;
-    case 1:
-        power = MATH_Rand32(&gRandom, 20) + 60;
-        spin  = MATH_Rand32(&gRandom, 30);
-        r.z  = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 5) * 65536.0f / 360.0f);
-        break;
-    case 2:
-        power = MATH_Rand32(&gRandom, 20) + 60;
-        spin  = 0;
-        r.z  = (u16) ((float) (MATH_Rand32(&gRandom, 10) + 5) * 65536.0f / 360.0f);
-        break;
-    case 3:
-        power = MATH_Rand32(&gRandom, 30) + 40;
-        spin  = MATH_Rand32(&gRandom, 30) + 30;
-        r.z  = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 20) * 65536.0f / 360.0f);
-        break;
-    case 4:
-        power = MATH_Rand32(&gRandom, 30) + 40;
-        spin  = MATH_Rand32(&gRandom, 30);
-        r.z  = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 5) * 65536.0f / 360.0f);
-        break;
-    case 5:
-        power = MATH_Rand32(&gRandom, 30) + 40;
-        spin  = 0;
-        r.z  = (u16) ((float) (MATH_Rand32(&gRandom, 10) + 5) * 65536.0f / 360.0f);
-        break;
-    case 6:
-        power = MATH_Rand32(&gRandom, 30) + 10;
-        spin  = MATH_Rand32(&gRandom, 30);
-        r.z  = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 5) * 65536.0f / 360.0f);
-        break;
+        case 0:
+            power = MATH_Rand32(&gRandom, 20) + 60;
+            spin = MATH_Rand32(&gRandom, 30) + 30;
+            r.z = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 20) * 65536.0f / 360.0f);
+            break;
+        case 1:
+            power = MATH_Rand32(&gRandom, 20) + 60;
+            spin = MATH_Rand32(&gRandom, 30);
+            r.z = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 5) * 65536.0f / 360.0f);
+            break;
+        case 2:
+            power = MATH_Rand32(&gRandom, 20) + 60;
+            spin = 0;
+            r.z = (u16) ((float) (MATH_Rand32(&gRandom, 10) + 5) * 65536.0f / 360.0f);
+            break;
+        case 3:
+            power = MATH_Rand32(&gRandom, 30) + 40;
+            spin = MATH_Rand32(&gRandom, 30) + 30;
+            r.z = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 20) * 65536.0f / 360.0f);
+            break;
+        case 4:
+            power = MATH_Rand32(&gRandom, 30) + 40;
+            spin = MATH_Rand32(&gRandom, 30);
+            r.z = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 5) * 65536.0f / 360.0f);
+            break;
+        case 5:
+            power = MATH_Rand32(&gRandom, 30) + 40;
+            spin = 0;
+            r.z = (u16) ((float) (MATH_Rand32(&gRandom, 10) + 5) * 65536.0f / 360.0f);
+            break;
+        case 6:
+            power = MATH_Rand32(&gRandom, 30) + 10;
+            spin = MATH_Rand32(&gRandom, 30);
+            r.z = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 5) * 65536.0f / 360.0f);
+            break;
     }
     if (gGameData.mFieldId == 3) {
         r.y = (u16) ((float) (MATH_Rand32(&gRandom, 30) + 120) * 65536.0f / 360.0f);
@@ -728,37 +702,37 @@ void BattleCpu::PickShot(BattleCpuRot *rot, u16 *outA, u16 *outB, u8 *outC) {
     }
     roll = MATH_Rand32(&gRandom, 100);
     if (roll < sShotTableChances[a]) {
-        u8 f1  = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCorner;
+        u8 f1 = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCorner;
         u8 sel = gGameData.mFieldVariant;
         switch (sel) {
-        case 0:
-        case 1:
-        case 2:
-            if (MATH_Rand32(&gRandom, 100) >= 100) {
+            case 0:
+            case 1:
+            case 2:
+                if (MATH_Rand32(&gRandom, 100) >= 100) {
+                    sel = MATH_Rand32(&gRandom, 3);
+                }
+                break;
+            default:
                 sel = MATH_Rand32(&gRandom, 3);
-            }
-            break;
-        default:
-            sel = MATH_Rand32(&gRandom, 3);
-            break;
+                break;
         }
         power = ShotTable()[gGameData.mFieldId][f1][sel].mPower;
-        r.y   = 0x6000;
-        r.z   = (u16) ((float) ShotTable()[gGameData.mFieldId][f1][sel].mPitch * 65536.0f / 360.0f);
-        tilt  = ShotTable()[gGameData.mFieldId][f1][sel].mTilt;
-        spin  = 0;
+        r.y = 0x6000;
+        r.z = (u16) ((float) ShotTable()[gGameData.mFieldId][f1][sel].mPitch * 65536.0f / 360.0f);
+        tilt = ShotTable()[gGameData.mFieldId][f1][sel].mTilt;
+        spin = 0;
     }
     if (gGameData.mTutorialId == 2) {
-        r.y  = 0x6000;
-        spin  = 0;
-        tilt  = 0;
-        r.z  = 0x1777;
+        r.y = 0x6000;
+        spin = 0;
+        tilt = 0;
+        r.z = 0x1777;
         power = 0x3e;
     } else if (gGameData.mTutorialId == 7) {
-        r.y  = 0x6000;
-        spin  = 0;
-        tilt  = 0;
-        r.z  = 0x1555;
+        r.y = 0x6000;
+        spin = 0;
+        tilt = 0;
+        r.z = 0x1555;
         power = 0x32;
     }
     *rot = r;
@@ -777,32 +751,19 @@ struct BattleCpuOdds {
 };
 
 static const BattleCpuOdds sPushIndexOdds[17] = {
-    {{5, 50}, {40, 40}},
-    {{0, 30}, {0, 50}},
-    {{0, 40}, {0, 60}},
-    {{0, 70}, {30, 50}},
-    {{10, 30}, {30, 30}},
-    {{70, 20}, {70, 20}},
-    {{50, 30}, {70, 30}},
-    {{45, 50}, {48, 52}},
-    {{20, 10}, {40, 0}},
-    {{20, 65}, {30, 70}},
-    {{40, 25}, {70, 20}},
-    {{30, 30}, {40, 40}},
-    {{50, 0}, {70, 0}},
-    {{0, 30}, {0, 40}},
-    {{0, 10}, {0, 20}},
-    {{0, 50}, {0, 90}},
-    {{1, 20}, {5, 80}},
+    {{5, 50}, {40, 40}},  {{0, 30}, {0, 50}},   {{0, 40}, {0, 60}},   {{0, 70}, {30, 50}}, {{10, 30}, {30, 30}},
+    {{70, 20}, {70, 20}}, {{50, 30}, {70, 30}}, {{45, 50}, {48, 52}}, {{20, 10}, {40, 0}}, {{20, 65}, {30, 70}},
+    {{40, 25}, {70, 20}}, {{30, 30}, {40, 40}}, {{50, 0}, {70, 0}},   {{0, 30}, {0, 40}},  {{0, 10}, {0, 20}},
+    {{0, 50}, {0, 90}},   {{1, 20}, {5, 80}},
 };
 
 void BattleCpu::PickPushIndex() {
     u8 roll;
     u8 b;
     u8 a;
-    a    = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCharacterId;
+    a = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCharacterId;
     roll = MATH_Rand32(&gRandom, 100);
-    b    = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCharacterLevel;
+    b = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCharacterLevel;
     if (b >= 2) {
         b = 1;
     }
@@ -872,11 +833,11 @@ void BattleCpu::StartJumpObjTargets(int limit) {
     next:
         k = (u8) (k + 1);
     } while (k < 4);
-    mUsingTargets    = 1;
-    mSavedPos  = mPos;
-    mPos       = mTargets[mTargetIndex];
-    mUnk_54    = MATH_Rand32(&gRandom, 301) + 0x47e;
-    mUnk_58    = 0xe10;
+    mUsingTargets = 1;
+    mSavedPos = mPos;
+    mPos = mTargets[mTargetIndex];
+    mUnk_54 = MATH_Rand32(&gRandom, 301) + 0x47e;
+    mUnk_58 = 0xe10;
 }
 
 void BattleCpu::NextTarget() {
@@ -887,19 +848,19 @@ void BattleCpu::NextTarget() {
         return;
     }
     mTargetIndex = (mTargetIndex + 1) % mJumpObjCount;
-    mPos    = mTargets[mTargetIndex];
+    mPos = mTargets[mTargetIndex];
 }
 
 void BattleCpu::StopJumpObjTargets() {
-    mUsingTargets   = 0;
-    mPos      = mSavedPos;
-    mUnk_54   = 0;
-    mJumpObjCount   = 0;
+    mUsingTargets = 0;
+    mPos = mSavedPos;
+    mUnk_54 = 0;
+    mJumpObjCount = 0;
 }
 
 void BattleCpu::RandomizePushOffsets() {
     mPushOffsetFrames = 0;
-    u8 i    = 0;
+    u8 i = 0;
     do {
         mPushOffsetEntries[i] = MATH_Rand32(&gRandom, 10);
         if (mPushOffsetEntries[i] == 0) {
@@ -917,7 +878,8 @@ void BattleCpu::SetPushOffset() {
         return;
     }
     s32 offsets[9][2] = {
-        {0, 0}, {0, 0x59a}, {0x333, 0x2cd}, {0x666, 0}, {0x333, -0x2cd}, {0, -0x59a}, {-0x333, -0x2cd}, {-0x666, 0}, {-0x333, 0x2cd},
+        {0, 0},      {0, 0x59a},       {0x333, 0x2cd}, {0x666, 0},      {0x333, -0x2cd},
+        {0, -0x59a}, {-0x333, -0x2cd}, {-0x666, 0},    {-0x333, 0x2cd},
     };
     mPushOffsetX = offsets[mPushOffsetEntries[mPushOffsetEntryIndex]][0];
     mPushOffsetZ = offsets[mPushOffsetEntries[mPushOffsetEntryIndex]][1];
@@ -935,29 +897,30 @@ bool BattleCpu::func_ov007_02232e04(u32 a, u32 b, u32 c) {
         }
     } else {
         switch (a) {
-        case 0x4a:
-        case 0x52:
-        case 0x53:
-        case 0x54:
-        case 0x55:
-        case 0x56:
-        case 0x57:
-        case 0x58:
-        case 0x59:
-        case 0x5a:
-        case 0x5b:
-        case 0x5c:
-            if (b < 200) {
-                result = true;
-            }
-            break;
+            case 0x4a:
+            case 0x52:
+            case 0x53:
+            case 0x54:
+            case 0x55:
+            case 0x56:
+            case 0x57:
+            case 0x58:
+            case 0x59:
+            case 0x5a:
+            case 0x5b:
+            case 0x5c:
+                if (b < 200) {
+                    result = true;
+                }
+                break;
         }
     }
     return result;
 }
 
 void BattleCpu::GetPushOffset(s32 *x, s32 *z) {
-    if (gGameData.mBattlePlayers->mPlayers[mPlayer]->mCharacterLevel != 0 && mPushOffsetFrames % mPushOffsetInterval == 0) {
+    if (gGameData.mBattlePlayers->mPlayers[mPlayer]->mCharacterLevel != 0 &&
+        mPushOffsetFrames % mPushOffsetInterval == 0) {
         *x = mPushOffsetX;
         *z = mPushOffsetZ;
         return;
@@ -977,7 +940,7 @@ BOOL SimulateStep(VecFx32 *pos, VecFx32 *vel);
 BOOL SimulateStep(VecFx32 *pos, VecFx32 *vel) {
     VecFx32 p = *pos;
     VecFx32 v = *vel;
-    BOOL r    = TRUE;
+    BOOL r = TRUE;
     if (p.y < 0x899a) {
         if ((v.x < 0 ? -v.x : v.x) <= 0xcd) {
             v.x = 0;
@@ -1004,9 +967,9 @@ BOOL SimulateStep(VecFx32 *pos, VecFx32 *vel) {
 
 void PredictPosition(VecFx32 *pos, VecFx32 *vel, int steps, VecFx32 *out) {
     VecFx32 v = *vel;
-    v.x       = FX_Mul(v.x, 0xb800);
-    v.y       = FX_Mul(v.y, 0xb800);
-    v.z       = FX_Mul(v.z, 0xb800);
+    v.x = FX_Mul(v.x, 0xb800);
+    v.y = FX_Mul(v.y, 0xb800);
+    v.z = FX_Mul(v.z, 0xb800);
     VecFx32 p = *pos;
     if (steps != 0) {
         do {
@@ -1022,10 +985,10 @@ void PredictPosition(VecFx32 *pos, VecFx32 *vel, int steps, VecFx32 *out) {
 int PredictLanding(VecFx32 *pos, VecFx32 *vel, VecFx32 *out) {
     VecFx32 p = *pos;
     VecFx32 v = *vel;
-    v.x       = FX_Mul(v.x, 0xb800);
-    v.y       = FX_Mul(v.y, 0xb800);
-    v.z       = FX_Mul(v.z, 0xb800);
-    int n     = 0;
+    v.x = FX_Mul(v.x, 0xb800);
+    v.y = FX_Mul(v.y, 0xb800);
+    v.z = FX_Mul(v.z, 0xb800);
+    int n = 0;
     if (vel->x == 0 && vel->y == 0 && vel->z == 0) {
         return 0;
     }
@@ -1039,14 +1002,14 @@ int PredictLanding(VecFx32 *pos, VecFx32 *vel, VecFx32 *out) {
 int PredictStop(VecFx32 *pos, VecFx32 *vel, VecFx32 *out, u32 unk4, u32 unk5) {
     VecFx32 p = *pos;
     VecFx32 v = *vel;
-    v.x       = FX_Mul(v.x, 0xb800);
-    v.y       = FX_Mul(v.y, 0xb800);
-    v.z       = FX_Mul(v.z, 0xb800);
-    u32 t     = 0;
-    int n     = 0;
+    v.x = FX_Mul(v.x, 0xb800);
+    v.y = FX_Mul(v.y, 0xb800);
+    v.z = FX_Mul(v.z, 0xb800);
+    u32 t = 0;
+    int n = 0;
     for (;;) {
         fx32 vy = v.y;
-        p.y     = (s32) (25805.0f + (9421.0f + ((float) (u32) (vy * t) - 430.0f * (float) (u32) (t * t) / 2.0f)));
+        p.y = (s32) (25805.0f + (9421.0f + ((float) (u32) (vy * t) - 430.0f * (float) (u32) (t * t) / 2.0f)));
         t++;
         if (p.y < 0x899a || vy == 0) {
             t = 0;
@@ -1103,12 +1066,12 @@ void GetVelocityTowardXZ(VecFx32 *a, VecFx32 *b, VecFx32 *speed, VecFx32 *out) {
     d.z = dz;
     VEC_Normalize(&d, &d);
     fx32 len = VEC_Mag(speed);
-    d.x      = FX_Mul(d.x, len);
-    d.y      = FX_Mul(d.y, len);
-    d.z      = FX_Mul(d.z, len);
-    out->x   = d.x;
-    out->y   = d.y;
-    out->z   = d.z;
+    d.x = FX_Mul(d.x, len);
+    d.y = FX_Mul(d.y, len);
+    d.z = FX_Mul(d.z, len);
+    out->x = d.x;
+    out->y = d.y;
+    out->z = d.z;
 }
 
 void func_ov007_022337ec(VecFx32 *A, VecFx32 *B, VecFx32 *C, VecFx32 *D, VecFx32 *E, fx32 F, fx32 G, int flag) {
@@ -1126,7 +1089,7 @@ void func_ov007_022337ec(VecFx32 *A, VecFx32 *B, VecFx32 *C, VecFx32 *D, VecFx32
         C->y = FX_Mul(C->y, G);
         C->z = FX_Mul(E->z, Abs(C->z));
         C->z = FX_Mul(C->z, F);
-        len  = VEC_Mag(D);
+        len = VEC_Mag(D);
         D->x = FX_Mul(E->x, len);
         D->x = FX_Mul(D->x, F);
         D->z = FX_Mul(E->z, len);
@@ -1145,25 +1108,25 @@ void func_ov007_022337ec(VecFx32 *A, VecFx32 *B, VecFx32 *C, VecFx32 *D, VecFx32
         if (a.x != 0) {
             float fa = a.x > 0 ? 0.5f + (float) (a.x << 12) : (float) (a.x << 12) - 0.5f;
             float fb = A->x > 0 ? 0.5f + (float) (A->x << 12) : (float) (A->x << 12) - 0.5f;
-            ratio.x  = FX_Div((s32) fb, (s32) fa);
+            ratio.x = FX_Div((s32) fb, (s32) fa);
         }
         if (a.y != 0) {
             float fa = a.y > 0 ? 0.5f + (float) (a.y << 12) : (float) (a.y << 12) - 0.5f;
             float fb = A->y > 0 ? 0.5f + (float) (A->y << 12) : (float) (A->y << 12) - 0.5f;
-            ratio.y  = FX_Div((s32) fb, (s32) fa);
+            ratio.y = FX_Div((s32) fb, (s32) fa);
         }
         if (a.z != 0) {
             float fa = a.z > 0 ? 0.5f + (float) (a.z << 12) : (float) (a.z << 12) - 0.5f;
             float fb = A->z > 0 ? 0.5f + (float) (A->z << 12) : (float) (A->z << 12) - 0.5f;
-            ratio.z  = FX_Div((s32) fb, (s32) fa);
+            ratio.z = FX_Div((s32) fb, (s32) fa);
         }
         a.x = FX_Mul(a.x, FX32_CONST(-1.0f));
         a.y = FX_Mul(a.y, FX32_CONST(-1.0f));
         a.z = FX_Mul(a.z, FX32_CONST(-1.0f));
         fx32 dot = VEC_DotProduct(&a, &e) * 2;
-        e.x      = FX_Mul(e.x, dot);
-        e.y      = FX_Mul(e.y, dot);
-        e.z      = FX_Mul(e.z, dot);
+        e.x = FX_Mul(e.x, dot);
+        e.y = FX_Mul(e.y, dot);
+        e.z = FX_Mul(e.z, dot);
         VEC_Subtract(&e, &a, &a);
         *B = a;
         u8 i = 0;
@@ -1198,7 +1161,6 @@ void RotateVecY(VecFx32 *in, u16 angle, VecFx32 *out) {
     MTX_ApplyRotY33(&m, angle);
     MTX_MultVec33(in, &m, out);
 }
-
 
 static inline fx32 Abs(fx32 v) {
     return v < 0 ? -v : v;

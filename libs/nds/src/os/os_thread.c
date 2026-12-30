@@ -1,15 +1,15 @@
 #include <nitro/private/os_types.h>
 #include <nitro/mi.h>
 
-extern OSIntrMode OS_EnableInterrupts(void);   // 0x020070f8
-extern u32 OS_GetProcMode(void);               // 0x02007170
-extern void OS_Halt(void);                     // 0x02007530
-extern void OS_Terminate(void);                // 0x02007520
-extern u32 OS_SaveContext(OSContext *ctx);     // 0x020059d0 (asm, below)
-extern void OS_LoadContext(OSContext *ctx);    // 0x02005a1c (asm, below)
-extern void OS_CreateAlarm(OSAlarm *alarm);    // 0x02006d10
-extern void OS_SetAlarm(OSAlarm *alarm, u64 tick, void (*handler)(void *), void *arg); // 0x02006e4c
-extern void OSi_UnlockAllMutex(OSThread *thread); // 0x02005d74
+extern OSIntrMode OS_EnableInterrupts(void);
+extern u32 OS_GetProcMode(void);
+extern void OS_Halt(void);
+extern void OS_Terminate(void);
+extern u32 OS_SaveContext(OSContext *ctx);     // (asm, below)
+extern void OS_LoadContext(OSContext *ctx);    // (asm, below)
+extern void OS_CreateAlarm(OSAlarm *alarm);
+extern void OS_SetAlarm(OSAlarm *alarm, u64 tick, void (*handler)(void *), void *arg);
+extern void OSi_UnlockAllMutex(OSThread *thread);
 extern void OS_SleepThread(OSThreadQueue *queue);
 extern void OS_WakeupThreadDirect(OSThread *thread);
 extern u32 OS_EnableScheduler(void);

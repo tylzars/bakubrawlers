@@ -1,4 +1,4 @@
-// NitroSystem sound library: reverb/capture effect. 0x02037884-0x02037af8
+// NitroSystem sound library: reverb/capture effect.
 #include <nnsys/private/nns_snd_types.h>
 
 // Queue of the messages from the capture alarm.

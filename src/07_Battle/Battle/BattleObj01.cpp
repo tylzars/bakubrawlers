@@ -1,4 +1,3 @@
-
 #include "Battle/BattleObj01.hpp"
 
 #include "Battle/BattleBase.hpp"
@@ -9,7 +8,7 @@
 #include "Graphics/SpriteManager.hpp"
 #include "System/FileSystem.hpp"
 
-// One 0x14-byte motion record of the table at 0x02279080.
+// One 0x14-byte motion record of the table.
 extern const BattleObj01Motion gBattleObj01Motions[3] = {
     {5.0f, 2.0f, 1.0f, 5.0f, 0.5f},
     {5.0f, 2.0f, 1.0f, 8.0f, 0.2f},

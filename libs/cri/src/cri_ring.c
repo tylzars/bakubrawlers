@@ -1,7 +1,7 @@
-/* CRI middleware, 0x02044a20-0x020450a4 */
+/* CRI middleware */
 extern void *memset(void *, int, int);
 
-/* ---- 0x02044a20-0x02045098: 24-entry ring buffer pool (0x48 bytes) ---- */
+/* ---- 24-entry ring buffer pool (0x48 bytes) ---- */
 typedef struct CriRing {
     void *vt;           /* 0x00 */
     int used;           /* 0x04 */
@@ -48,8 +48,8 @@ CriRingVt data_020ad02c = {
     func_02045098, CriRingGetSideBytes, CriRingCanGet, CriRingSetCallback,
 };
 
-CriRing gRings[24];     /* 0x02216944 */
-int gRingCount;         /* 0x02216940 */
+CriRing gRings[24];
+int gRingCount;
 typedef struct CriUuid {
     unsigned int d1;
     unsigned short d2, d3;

@@ -1,5 +1,5 @@
 // NitroSystem G3d: texture SRT matrix builders (the "rotate about centre" family) and node matrix cache.
- // 0x02034d5c-0x02035c68
+
 #include <nnsys/private/nns_g3d.h>
 #define U32(p, o) (*(u32 *) ((u8 *) (p) + (o)))
 #define P32(p, o) (*(s32 *) ((u8 *) (p) + (o)))

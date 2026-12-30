@@ -1,4 +1,4 @@
-/* CRI ADX handle pool and work-size calc, 0x0204ecf0-0x0204f3c8 */
+/* CRI ADX handle pool and work-size calc */
 #pragma dont_inline on
 
 typedef struct VT {

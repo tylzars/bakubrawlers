@@ -1,4 +1,4 @@
-/* CRI ADX player decode/stream-state code, 0x02043c14-0x02044614 */
+/* CRI ADX player decode/stream-state code */
 #pragma dont_inline on
 
 typedef struct Io {

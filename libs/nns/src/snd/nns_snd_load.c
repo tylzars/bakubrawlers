@@ -1,5 +1,5 @@
 // NitroSystem sound library: loading archive files into the sound heap (sequences, banks, wave archives).
- // 0x02038984-0x02038fac
+
 #include <nnsys/private/nns_snd_arc.h>
 
 extern void DC_StoreRange(void *p, u32 size);        // DC_FlushRange

@@ -1,6 +1,7 @@
 // NitroSystem G3d SBC renderer and its opcode handlers, ITCM 0x01ffae10-0x01ffc93c.
 // Compiler: 2.0/sp1p5 (same bytes on sp2p2).
 #include <nnsys/private/g3d_rs.h>
+#include "registers.h"
 
 // material flag bits to the colour mask they select
 extern const u32 matColorMask_[8];
@@ -32,7 +33,7 @@ extern void *func_020326d8(void);
 extern void *func_020323b8(void);
 extern void FlushFifoCommandBuffer(void);
 extern void MI_CpuSend32(const void *src, void *dst, u32 size);
-#define GXFIFO (*(vu32 *) 0x04000400)
+#define GXFIFO (reg_G3X_GXFIFO)
 
 // Two geometry-command blocks kept in ITCM in front of the renderer: MTX_POP(1), MTX_MODE(2), MTX_LOAD_4x3, MTX_SCALE.
 // func_01ffbbac and func_01ffbe2c fill in the translation and scale (and the second block's rotation) before sending.
@@ -58,10 +59,10 @@ extern int G3X_GetVectorMtx(void *p);
 extern void G3_MultMtx33(void *p);
 extern void G3_LoadMtx43(void *p);
 extern u8 data_020bc304[]; // per-matrix cache entries, 100 bytes each: 4x4 position matrix then 3x3 normal matrix
-#define MTX_MODE (*(vu32 *) 0x04000440)
-#define MTX_STORE (*(vu32 *) 0x0400044c)
-#define MTX_RESTORE (*(vu32 *) 0x04000450)
-#define MTX_IDENTITY (*(vu32 *) 0x04000454)
+#define MTX_MODE (reg_G3_MTX_MODE)
+#define MTX_STORE (reg_G3_MTX_STORE)
+#define MTX_RESTORE (reg_G3_MTX_RESTORE)
+#define MTX_IDENTITY (reg_G3_MTX_IDENTITY)
 #define NRM(k) acc.nrm[k] += (w64 * prevNrm[k]) >> 12
 #define NRMALL                                                                                                         \
     NRM(0);                                                                                                            \

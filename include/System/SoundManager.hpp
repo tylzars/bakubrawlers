@@ -5,8 +5,8 @@
 
 // One entry of a sound table: two ids, negative when unused.
 struct SoundEntry {
-    /* 0 */ s16 mUnk_0; // mSeqTable: the group LoadGroup loads; mSeqArcTable: first id of the pair
-    /* 2 */ s16 mUnk_2; // mSeqTable: the id StartSeqFromInfo starts; mSeqArcTable: second id of the pair
+    /* 0 */ s16 mUnk_00; // mSeqTable: the group LoadGroup loads; mSeqArcTable: first id of the pair
+    /* 2 */ s16 mUnk_02; // mSeqTable: the id StartSeqFromInfo starts; mSeqArcTable: second id of the pair
     /* 4 */
 };
 
@@ -42,7 +42,7 @@ public:
     void RestoreHeapState(); // RestoreSndHeapState(mHeap, 1); also sets mSeqIndex = -1
     void func_020245c4(u32 unk1);
     void LoadAndStartSeq(u32 unk1); // each step is skipped for a negative id or when unk1 is already mSeqIndex
-    void LoadSeqGroup(u32 unk1); // LoadGroup(mSeqTable[unk1].mUnk_0); skipped when that is < 0 or unk1 is mSeqIndex
+    void LoadSeqGroup(u32 unk1); // LoadGroup(mSeqTable[unk1].mUnk_00); skipped when that is < 0 or unk1 is mSeqIndex
     void StartSeq(u32 unk1);
     void StopSeq(u32 fadeFrames);
     void SetSeqVolume(s32 unk1);

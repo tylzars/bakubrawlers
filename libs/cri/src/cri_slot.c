@@ -1,4 +1,4 @@
-/* CRI middleware, 0x02044614-0x02044a20: 4-slot object pool (0x3c bytes), plus AdxAdvance / AdxAdvanceInner: those take
+/* CRI middleware: 4-slot object pool (0x3c bytes), plus AdxAdvance / AdxAdvanceInner: those take
  * a gCriDrv Adx entry (declared CriSlot *; byte +1, CriSlotHdr.type, is the Adx state) */
 typedef struct CriSlot {
     int used; /* 0x00 */
@@ -21,8 +21,8 @@ typedef struct CriSlotHdr {
     signed char type;
 } CriSlotHdr;
 
-CriSlot gSlots[4]; /* 0x02216850 */
-int gFlag; /* 0x0221684c */
+CriSlot gSlots[4];
+int gFlag;
 
 extern void func_0203edbc(void);
 extern void func_0203edc0(void);
@@ -222,5 +222,4 @@ void CriSlotRun(CriSlot *p) {
     }
     p->state = 3;
 }
-
 

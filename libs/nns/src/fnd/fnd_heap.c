@@ -1,4 +1,4 @@
-// NitroSystem foundation heaps: expanded heap, frame heap, unit heap, allocators. 0x02030b7c-0x02031418
+// NitroSystem foundation heaps: expanded heap, frame heap, unit heap, allocators.
 #include <nnsys/private/nns_types.h>
 
 typedef struct MBlock {
@@ -22,7 +22,7 @@ static inline void SetGroup(MBlock *b, u8 g) { b->attr &= ~0xff; b->attr |= g & 
 static inline u16 GetAllocMode(ExpHeap *h) { return h->body.flags & 1; }
 static inline u16 GetOpt(NNSFndHeapHead *h) { return h->opts & 0xff; }
 // Not run in this build: the expanded heap (GetMBlockRegion .. ExpHeapFree) and the unit heap (PopFreeNode ..
-// UnitHeapFree) are reached only through the allocator table at 0x02090a40, which nothing references.
+// UnitHeapFree) are reached only through the allocator table, which nothing references.
 void GetMBlockRegion(MBRegion *r, MBlock *b) {   // block's region incl. alignment padding
     r->start = (u32)b - GetAlign(b);
     r->end = b->size + ((u32)b + 0x10);

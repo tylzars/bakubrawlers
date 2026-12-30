@@ -1,4 +1,4 @@
-/* CRI middleware shutdown sequence and error hooks, 0x0204035c-0x0204046c */
+/* CRI middleware shutdown sequence and error hooks */
 #include "cri_state.h"
 
 extern void SendErr(const char *);

@@ -153,7 +153,7 @@ static inline void SnapshotCamera() {
 
 // Bits 12-14 of the halfword at +2 of a record.
 struct RecordBits {
-    u16 mUnk_0 : 12;
+    u16 mUnk_00 : 12;
     u16 mIndex : 3;
     u16 mUnk_15 : 1;
 };

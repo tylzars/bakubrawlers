@@ -1,17 +1,17 @@
-/* CRI middleware, 0x020477d8-0x02047d80 */
+/* CRI middleware */
 typedef struct CriUsrA {
     int p0;
     int p4;
     int p8;
     int pc;
     int p10;
-} CriUsrA;      /* 0x02217a5c */
+} CriUsrA;
 typedef struct CriUsrB {
     int p0[3];
     int flag;
     int p10[4];
     int mode;
-} CriUsrB;    /* 0x02217a9c */
+} CriUsrB;
 struct CriH {
     int a, b, c, flags;
 };

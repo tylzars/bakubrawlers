@@ -1,4 +1,4 @@
-// NitroSystem Gfd: link-list texture/palette VRAM manager entry points (continues gfd_vram.c). 0x02036538-0x020366f8
+// NitroSystem Gfd: link-list texture/palette VRAM manager entry points (continues gfd_vram.c).
 #include <nnsys/private/nns_types.h>
 
 typedef struct {

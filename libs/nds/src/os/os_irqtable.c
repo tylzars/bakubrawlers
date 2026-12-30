@@ -1,5 +1,6 @@
-// Interrupt handler table: setting and reading handlers, the DMA/timer callback entries (0x020047d8-0x02004b64).
+// Interrupt handler table: setting and reading handlers, the DMA/timer callback entries.
 
+#include "registers.h"
 #include <nitro/private/os_types.h>
 
 extern void OS_DisableIrqMask(u32);
@@ -16,8 +17,6 @@ extern IrqSlot data_020bdc60[8];   // DMA slots 0-3, timer slots 4-7
 extern IrqSlot data_020bdc90[4];   // timer slots (same storage as data_020bdc60[4..7])
 extern u16 data_020a4f28[8];       // slot number -> interrupt bit index
 extern OSThreadQueue OSi_IrqThreadQueue;
-
-#define IRQ_CHECK (*(vu32 *) (HW_DTCM + 0x3ff8))
 
 u16 data_020a4f28[8] = {8, 9, 0xa, 0xb, 3, 4, 5, 6};
 
@@ -68,10 +67,10 @@ asm void MI_Send128B(const u32 *src, vu32 *dst) {
 void SleepUntilIrq(BOOL clear, u32 mask) {
     OSIntrMode e = OS_DisableInterrupts();
     if (clear) {
-        IRQ_CHECK &= ~mask;
+        OS_IRQ_CHECK_FLAGS &= ~mask;
     }
     OS_RestoreInterrupts(e);
-    while ((mask & IRQ_CHECK) == 0) {
+    while ((mask & OS_IRQ_CHECK_FLAGS) == 0) {
         OS_SleepThread(&OSi_IrqThreadQueue);
     }
 }
@@ -90,13 +89,13 @@ void RunIrqSlot(int n) {
     if (fn != 0) {
         fn(data_020bdc60[n].arg);
     }
-    IRQ_CHECK |= bit;
+    OS_IRQ_CHECK_FLAGS |= bit;
     if (data_020bdc60[n].keep == 0) {
         OS_DisableIrqMask(bit);
     }
 }
 
-// RunIrqSlot0..7: nothing in the code calls them by name; their addresses sit in the DTCM word table at 0x027e0000
+// RunIrqSlot0..7: nothing in the code calls them by name; their addresses sit in the DTCM word table
 // (slots 4-7 at +0x0c..+0x18, 0-3 at +0x20..+0x2c; the other words point at func_0200489c).
 void RunIrqSlot0(void) {
     RunIrqSlot(0);

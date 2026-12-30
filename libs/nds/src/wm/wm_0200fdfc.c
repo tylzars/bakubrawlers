@@ -1,4 +1,4 @@
-// WM wireless / ctrdg-detect library, 0x0200fdfc-0x02011c34 (2.0/sp1p5 -O4,p -ipa file -enum int)
+// WM wireless / ctrdg-detect library (2.0/sp1p5 -O4,p -ipa file -enum int)
 #include <nitro/private/wm_dev.h>
 #define H(b, i) (((u16 *) ((b) + 0x800))[i])
 typedef struct {

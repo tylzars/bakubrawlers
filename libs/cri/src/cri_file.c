@@ -1,4 +1,4 @@
-/* CRI middleware, 0x02049150-0x02049c34: ADX flag setter, error callback, name table, file stream objects, 8-slot pool
+/* CRI middleware: ADX flag setter, error callback, name table, file stream objects, 8-slot pool
  */
 #include "cri_state.h"
 #pragma dont_inline on

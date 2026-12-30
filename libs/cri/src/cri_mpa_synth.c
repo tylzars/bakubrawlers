@@ -1,4 +1,4 @@
-/* CRI MPEG audio: synthesis filter driver and table setup, 0x0204d78c-0x0204d968 */
+/* CRI MPEG audio: synthesis filter driver and table setup */
 #pragma dont_inline on
 typedef struct MpSyn {
     signed char used;            /* 0x00 */

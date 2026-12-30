@@ -1,4 +1,4 @@
-// NitroSystem G3d: animation objects, render objects, texture / material binding. 0x02031418-0x02032130
+// NitroSystem G3d: animation objects, render objects, texture / material binding.
 #include <nnsys/private/nns_g3d.h>
 
 u32 GetAnmObjSize(u8 *anm, u8 *mdl) {

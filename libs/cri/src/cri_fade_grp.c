@@ -1,4 +1,4 @@
-/* CRI audio: fade group controller, 0x0204fc00-0x02050698 */
+/* CRI audio: fade group controller */
 typedef struct CriFader CriFader;
 typedef struct CriFx CriFx;
 

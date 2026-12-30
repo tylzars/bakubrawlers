@@ -1,4 +1,4 @@
-/* CRI ADX voice object (create/destroy/control), 0x0204f3c8-0x0204fc00 */
+/* CRI ADX voice object (create/destroy/control) */
 #pragma dont_inline on
 
 typedef struct VT {

@@ -23,7 +23,7 @@ typedef struct {
     HeapDesc *heapArray;  // 0x10
 } HeapInfo;               // 0x14, the descriptors follow
 
-extern HeapInfo *heapTable[];   // 0x020bdf48
+extern HeapInfo *heapTable[];
 
 HeapInfo *heapTable[9];
 

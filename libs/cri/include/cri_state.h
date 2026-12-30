@@ -6,7 +6,7 @@ typedef struct CriLock {
     int f4;
     volatile int cnt;
 } CriLock;
-typedef struct CriHook {         /* 0x022160e4 */
+typedef struct CriHook {
     void (*post)(int);           /* 0x00 */
     int preArg;                  /* 0x04 */
     void (*pre)(int);            /* 0x08 */

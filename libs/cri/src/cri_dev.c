@@ -1,4 +1,4 @@
-/* CRI middleware, device/path layer, 0x02046924-0x02047138 */
+/* CRI middleware, device/path layer */
 
 /* device driver vtable: function pointer slots indexed by offset/4 */
 #include "cri_state.h"

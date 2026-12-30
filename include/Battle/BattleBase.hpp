@@ -34,7 +34,7 @@ public:
 // reads it.
 #define BATTLE_MODE_SPECTATOR 7
 
-// Per-player helper object (0x38 bytes, created by func_ov007_022227e4).
+// Per-player helper object (0x38 bytes).
 class BattleSlot : public BattleObject {
 public:
     /* 04 */ u8 mMode; // BATTLE_MODE_* (0..5)
@@ -85,7 +85,7 @@ public:
 
 u32 func_ov007_022234f0(int player, u8 mode, u8 ch);
 
-// Per-side helper object (0x14 bytes, created by func_ov007_02223534).
+// Per-side helper object (0x14 bytes).
 class BattleSideHelper : public BattleObject {
 public:
     /* 04 */ u8 mRollEnabled; // one-shot: set by the ctor for a card of kind 0-3, cleared by the first roll that hits
@@ -179,7 +179,7 @@ struct BattleData {
     void RemoveCard(u8 side, u8 kind);
 };
 
-// 12-byte per-mode parameter record (table at 0x02278b20).
+// 12-byte per-mode parameter record (table).
 struct BattleParam {
     /* 00 */ u8 mKind;
     /* 01 */ u8 mCutinDelayFrameCount; // frames after the mTouched request before the cut-in cell plays animation 2
@@ -259,7 +259,7 @@ struct BattleMapObjTable;
 #define MAP_OBJ_KIND_REALPOP 12 // "realpop" model
 #define MAP_OBJ_KIND_COMMANDFILED0 13 // "commandfiled0" model
 
-// Helper of the battle map scene (0x24 bytes): ctor 0x0224916c, destructor 0x02249198 (non-virtual).
+// Helper of the battle map scene (0x24 bytes); its destructor is not virtual.
 // Loads the 3D model parts of the map field of the given kind (MAP_OBJ_KIND_*; other
 // kinds use the table gMapObjKindTables).
 class BattleMapObj {
@@ -279,7 +279,7 @@ public:
     void Draw();
 };
 
-// A Real Bakugan model (0x10 bytes, ctor 0x0227430c), deleted through its vtable.
+// A Real Bakugan model (0x10 bytes), deleted through its vtable.
 class BattleRealBaku : public BattleObject {
 public:
     /* 04 */ u8 mId;
@@ -304,7 +304,7 @@ public:
     void LoadModel();
 };
 
-// Rows of model positions of the 3D battle field (12 bytes, table at 0x022791ec).
+// Rows of model positions of the 3D battle field (12 bytes, table).
 struct BattleCamRow {
     /* 00 */ s32 mX;
     /* 04 */ s32 mY;

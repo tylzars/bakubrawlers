@@ -1,4 +1,4 @@
-/* CRI MPEG audio: frame header, layer II allocation/scalefactors/requantisation, 0x0204b314-0x0204bdd4 */
+/* CRI MPEG audio: frame header, layer II allocation/scalefactors/requantisation */
 #pragma dont_inline on
 typedef struct Bs Bs;
 

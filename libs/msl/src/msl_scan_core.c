@@ -2,7 +2,7 @@
    callback rd(ctx, ch, op) (op 0 = get, 1 = unget, 2 = test eof), stores converted values
    through ap. flag != 0 selects the "secure"/length-checked mode (%c/%s/%[ take a buffer size).
    Returns the number of stored conversions, or -1 if input ended before any conversion.
-   Main 0x02014bfc, 0xd54 bytes. Types: ScanSpec from msl_scan_spec.c (spec parser is
+   Types: ScanSpec from msl_scan_spec.c (spec parser is
    ParseScanfSpec). ScanULongLong / ScanULong are the 64-bit / 32-bit integer readers
    (base, width, rd, ctx, &consumed, &neg, &overflow); ScanDouble is the float reader. */
 typedef struct ScanSpec {

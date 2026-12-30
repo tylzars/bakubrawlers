@@ -1,4 +1,4 @@
-/* CRI middleware, driver thread control, 0x0204713c-0x020477d8 */
+/* CRI middleware, driver thread control */
 
 /* init configuration passed to func_02047414/CriStartThreads (0x24 bytes) */
 #include "cri_state.h"

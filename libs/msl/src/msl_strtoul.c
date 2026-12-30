@@ -1,4 +1,4 @@
-/* MSL strtoul/strtoull, main 0x02016ec0-0x020177ac: the 32-bit reader (16ec0), the 64-bit reader (172a8), strtoul (17714). */
+/* MSL strtoul/strtoull: the 32-bit reader, the 64-bit reader, strtoul. */
 extern const unsigned short gCharTypeMap[];
 extern const unsigned char gUpperCaseMap[];
 extern int data_020c1790;
@@ -107,7 +107,6 @@ unsigned long ScanULong(int base, int maxw, int (*rd)(void *, int, int), void *c
     return value;
 }
 
-
 unsigned long long ScanULongLong(int base, int maxw, int (*rd)(void *, int, int), void *ctx,
                             int *nread, int *neg, int *ovf)
 {
@@ -203,7 +202,6 @@ unsigned long long ScanULongLong(int base, int maxw, int (*rd)(void *, int, int)
     rd(ctx, ch, 1);
     return value;
 }
-
 
 unsigned long strtoul(const char *str, char **end, int base)
 {

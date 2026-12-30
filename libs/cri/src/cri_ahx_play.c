@@ -1,4 +1,4 @@
-/* CRI play object, 0x0204d968-0x0204dfcc */
+/* CRI play object */
 typedef struct CriPair {
     void *p;
     int n;

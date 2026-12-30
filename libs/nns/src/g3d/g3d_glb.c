@@ -1,4 +1,4 @@
-// NitroSystem G3d: global state (G3dGlb), matrix helpers, resource setup. 0x02032130-0x02033574
+// NitroSystem G3d: global state (G3dGlb), matrix helpers, resource setup.
 #include <nnsys/private/nns_g3d.h>
 #define U16(p, o) (*(u16 *) ((u8 *) (p) + (o)))
 #define U32(p, o) (*(u32 *) ((u8 *) (p) + (o)))

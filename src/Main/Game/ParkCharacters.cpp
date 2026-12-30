@@ -328,7 +328,7 @@ BOOL CanUnlockProgressEntry(u32 id);
 BOOL AreProgressEntries6To10Unlocked();
 BOOL AreProgressEntries11To15Unlocked();
 
-// Moved here from StorytalkWindow.cpp, where it currently sits past the end of that unit (0x02088f38).
+// Moved here from StorytalkWindow.cpp, where it currently sits past the end of that unit.
 u8 GetStageParkCategory() {
     u8 stage = gSaveData[0].mUnk_42;
     if (stage == 0 || (stage == 1 && gSaveData[0].mUnk_43 == 0)) {

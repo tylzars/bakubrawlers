@@ -1,4 +1,4 @@
-// NitroSystem sound library: players, player heaps, sound slots and the per-frame sound update. 0x02036918-0x02037090
+// NitroSystem sound library: players, player heaps, sound slots and the per-frame sound update.
 #include <nnsys/private/nns_types.h>
 
 typedef struct SndHandle SndHandle;

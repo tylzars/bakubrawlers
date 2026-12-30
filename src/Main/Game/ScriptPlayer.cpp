@@ -43,8 +43,8 @@ struct UnkStruct_020a2198 {
 };
 
 struct UnkStruct_Pair {
-    u8 mUnk_0;
-    u8 mUnk_1;
+    u8 mUnk_00;
+    u8 mUnk_01;
 };
 
 struct UnkStruct_020b4324_entry {
@@ -89,9 +89,9 @@ struct ScriptCameraPreset {
 };
 
 struct UnkStruct_020a1b12 {
-    /* 0 */ s16 mUnk_0;
-    /* 2 */ u8 mUnk_2;
-    /* 3 */ s8 mUnk_3;
+    /* 0 */ s16 mUnk_00;
+    /* 2 */ u8 mUnk_02;
+    /* 3 */ s8 mUnk_03;
     /* 4 */
 };
 
@@ -791,6 +791,7 @@ extern const UnkStruct_s16x4 data_020a221c[18] = {
 #include "System/InputManager.hpp"
 #include "System/FrameTask.hpp"
 #include "Graphics/Camera.hpp"
+#include "registers.h"
 
 extern const u32 gScriptSpriteSlots[8][6] = {
     // the first six words of each slot SetupSpriteSlots passes to SetSlot
@@ -1351,14 +1352,14 @@ u8 ScriptPlayer::func_02067120(u32 unk1, u32 unk2, u32 unk3, u32 unk4) {
             u8 row = group % 5;
             u8 flag = *(u8 *) &unk4;
             if (flag == 0) {
-                return sStoryPairs[kind - 1][row][unk2][slot].mUnk_0;
+                return sStoryPairs[kind - 1][row][unk2][slot].mUnk_00;
             }
-            return sStoryPairs[kind - 1][row][unk2][slot].mUnk_1;
+            return sStoryPairs[kind - 1][row][unk2][slot].mUnk_01;
         }
         if (*(u8 *) &unk4 == 0) {
-            return data_020b4324[unk1]->mEntries[unk2].mPairs[slot].mUnk_0;
+            return data_020b4324[unk1]->mEntries[unk2].mPairs[slot].mUnk_00;
         }
-        return data_020b4324[unk1]->mEntries[unk2].mPairs[slot].mUnk_1;
+        return data_020b4324[unk1]->mEntries[unk2].mPairs[slot].mUnk_01;
     }
     if (*(u8 *) &unk4 == 0) {
         return 0x15;
@@ -1637,7 +1638,7 @@ void ScriptPlayer::UpdateBrightnessFade() {
     }
 }
 
-#define REG_G3_DISP3DCNT (*(vu16 *) 0x4000060)
+#define REG_G3_DISP3DCNT (reg_G3X_DISP3DCNT)
 
 void ScriptPlayer::LoadGraphics() {
     char path[0x80];
@@ -4042,7 +4043,7 @@ void ScriptPlayer::SetBg0Wave(u32 flag) {
 }
 
 extern "C" void Bg0WaveCallback() {
-    s32 line = *(vu16 *) 0x4000006;
+    s32 line = reg_GX_VCOUNT;
     if (line >= 0xc0) {
         return;
     }
@@ -4416,14 +4417,14 @@ extern "C" void func_0206f88c(ScriptPlayer *event, u32 category, s32 value, u32 
         return;
     }
     MIi_CpuCopy32(data_020a2118, event->mCommands, 0x80);
-    s32 offset = data_020a1b12[category].mUnk_3;
+    s32 offset = data_020a1b12[category].mUnk_03;
     if (offset < 0) {
         event->mCommands[5].mValue = -1;
     } else {
         event->mCommands[5].mValue = offset + 0x24;
     }
-    u8 kind = data_020a1b12[category].mUnk_2;
-    s16 extra = data_020a1b12[category].mUnk_0;
+    u8 kind = data_020a1b12[category].mUnk_02;
+    s16 extra = data_020a1b12[category].mUnk_00;
     event->mCommands[10].mValue = kind;
     event->mCommands[13].mValue = extra;
     event->mCommands[29].mValue = event->LookupChannel1CommandValue((s8) kind, unk4);

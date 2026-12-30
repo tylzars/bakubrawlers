@@ -1,4 +1,4 @@
-// NitroSystem foundation: lists and heap heads. 0x02030880-0x02030b7c
+// NitroSystem foundation: lists and heap heads.
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;

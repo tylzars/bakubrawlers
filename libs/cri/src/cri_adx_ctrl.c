@@ -1,4 +1,4 @@
-/* CRI ADX player control, 0x02043220-0x020445a8 */
+/* CRI ADX player control */
 #pragma dont_inline on
 
 typedef struct Io {

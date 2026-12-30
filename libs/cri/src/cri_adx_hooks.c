@@ -1,4 +1,4 @@
-/* CRI middleware callback thunks, 0x0203de40-0x0203dee8 (precede cri_adx_player.c). */
+/* CRI middleware callback thunks (precede cri_adx_player.c). */
 void (*data_02215898)(int, int) = 0;
 void (*data_02215894)(int, int) = 0;
 void (*data_02215890)(int) = 0;

@@ -1,4 +1,4 @@
-/* CRI "ADX mixer" high level API and error output, 0x02051804-0x02052320 */
+/* CRI "ADX mixer" high level API and error output */
 
 typedef struct CriMemCfg {
     void *(*alloc)(unsigned);
@@ -18,7 +18,7 @@ typedef struct CriHdl {
     int pad;
     struct CriElem *e;
 } CriHdl;
-typedef struct CriElem {           /* 0x68 bytes, array at 0x02218fd8 */
+typedef struct CriElem {           /* 0x68 bytes */
     void *h;                       /* 0x00 */
     void *work;                    /* 0x04 */
     CriHdl hdl; /* 0x08, handed out to callers */          /* 0x0c */
@@ -28,7 +28,7 @@ typedef struct CriElem {           /* 0x68 bytes, array at 0x02218fd8 */
     unsigned flags;                /* 0x28 */
     char rest[0x3c];
 } CriElem;
-/* 0x02218fd4, 0x200 bytes */
+/* 0x200 bytes */
 typedef struct CriGlob {
     signed char sflag;             /* 0x00 */
     unsigned char count;           /* 0x01 */

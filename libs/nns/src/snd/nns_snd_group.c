@@ -1,4 +1,4 @@
-// NitroSystem sound library: loading sequences, sequence archives, banks and wave archives (singly and by group). 0x020385b8-0x02038984
+// NitroSystem sound library: loading sequences, sequence archives, banks and wave archives (singly and by group).
 #include <nnsys/private/nns_snd_arc.h>
 
 typedef struct { u8 type; u8 flags; u16 pad; u32 id; } SndGroupEnt;   // 0 sequence, 1 bank, 2 wave archive, 3 sequence archive

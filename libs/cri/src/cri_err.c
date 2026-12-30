@@ -1,4 +1,4 @@
-/* CRI middleware, 0x02045f90-0x02046924 */
+/* CRI middleware */
 #include "cri_state.h"
 typedef struct CriSpan {
     char *ptr;
@@ -48,9 +48,9 @@ CriCbPair2 data_02217350[9];    /* only the first is used */
 int (*data_0221734c)(int *);
 int data_02217344[2];
 int data_0221733c[2];
-CriLockSt gLockSt;              /* 0x02217330 */
-int gPool3[0x90];               /* 0x022170f0 */
-int gPool3Count;                /* 0x022170ec */
+CriLockSt gLockSt;
+int gPool3[0x90];
+int gPool3Count;
 extern char data_022176b0[];
 extern CriNameEnt data_022176b4[32];
 

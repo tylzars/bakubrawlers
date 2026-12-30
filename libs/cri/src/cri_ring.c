@@ -17,7 +17,10 @@ typedef struct CriRing {
     int i40, i44;
 } CriRing;
 
-typedef struct CriSpan { char *ptr; int len; } CriSpan;
+typedef struct CriSpan {
+    char *ptr;
+    int len;
+} CriSpan;
 
 extern int gRingCount;         /* 0x02216940 */
 extern CriRing gRings[24];     /* 0x02216944 */
@@ -48,52 +51,45 @@ extern void CriRingResetNoLock(CriRing *);
 extern int CriRingGetSideBytesNoLock(CriRing *, int);
 extern void CriRingGetSpanNoLock(CriRing *, int, int, CriSpan *);
 
-void CriRingDefaultCallback(void)
-{
+void CriRingDefaultCallback(void) {
     func_0204568c(data_020ad05c);
 }
 
-void CriRingSendJoinedText(const char *a, const char *b)
-{
+void CriRingSendJoinedText(const char *a, const char *b) {
     char buf[64];
     CriCopyString(buf, 64, a);
     CriAppendString(buf, 64, b);
     func_0204568c(buf);
 }
 
-void CriRingPoolAddRef(void)
-{
+void CriRingPoolAddRef(void) {
     func_02045f10();
     func_02045f60();
     CriRingPoolAddRefNoLock();
     func_02045f6c();
 }
 
-void CriRingPoolAddRefNoLock(void)
-{
+void CriRingPoolAddRefNoLock(void) {
     if (gRingCount == 0) {
         __clear(gRings, sizeof(gRings));
     }
     gRingCount++;
 }
 
-void CriRingPoolReleaseRef(void)
-{
+void CriRingPoolReleaseRef(void) {
     func_02045f60();
     CriRingPoolReleaseRefNoLock();
     func_02045f6c();
     func_02045f38();
 }
 
-void CriRingPoolReleaseRefNoLock(void)
-{
+void CriRingPoolReleaseRefNoLock(void) {
     if (--gRingCount == 0) {
         __clear(gRings, sizeof(gRings));
     }
 }
 
-CriRing *CriRingAlloc(int a, int b, int c)
-{
+CriRing *CriRingAlloc(int a, int b, int c) {
     CriRing *r;
     func_02045f60();
     r = CriRingAllocNoLock(a, b, c);
@@ -101,12 +97,13 @@ CriRing *CriRingAlloc(int a, int b, int c)
     return r;
 }
 
-CriRing *CriRingAllocNoLock(int a, int b, int c)
-{
+CriRing *CriRingAllocNoLock(int a, int b, int c) {
     int i;
     CriRing *r;
     for (i = 0; i < 24; i++) {
-        if (gRings[i].used == 0) break;
+        if (gRings[i].used == 0) {
+            break;
+        }
     }
     if (i == 24) {
         r = 0;
@@ -114,11 +111,11 @@ CriRing *CriRingAllocNoLock(int a, int b, int c)
         r = &gRings[i];
         r->used = 1;
         r->vt = data_020ad02c;
-        r->buf = (char *)a;
+        r->buf = (char *) a;
         r->size = b;
         r->extra = c;
         r->p8 = data_0209e368;
-        r->cb = (void (*)(void *, int))CriRingDefaultCallback;
+        r->cb = (void (*)(void *, int)) CriRingDefaultCallback;
         r->cbarg = r;
         r->i40 = 0;
         r->i44 = 0;
@@ -127,15 +124,13 @@ CriRing *CriRingAllocNoLock(int a, int b, int c)
     return r;
 }
 
-void CriRingDealloc(CriRing *r)
-{
+void CriRingDealloc(CriRing *r) {
     func_02045f60();
     CriRingDeallocNoLock(r);
     func_02045f6c();
 }
 
-void CriRingDeallocNoLock(CriRing *r)
-{
+void CriRingDeallocNoLock(CriRing *r) {
     if (r == 0) {
         CriRingSendJoinedText(data_020ad068, data_020ad074);
         return;
@@ -148,8 +143,7 @@ void CriRingDeallocNoLock(CriRing *r)
     r->used = 0;
 }
 
-int func_02044c94(CriRing *r)
-{
+int func_02044c94(CriRing *r) {
     int v;
     func_02045f60();
     v = func_02044cb8(r);
@@ -157,26 +151,25 @@ int func_02044c94(CriRing *r)
     return v;
 }
 
-int func_02044cb8(CriRing *r)
-{
+int func_02044cb8(CriRing *r) {
     if (r == 0) {
         CriRingSendJoinedText(data_020ad0bc, data_020ad0c8);
         return 0;
     }
-    if (r->used != 0) return (int)r->p8;
+    if (r->used != 0) {
+        return (int) r->p8;
+    }
     CriRingSendJoinedText(data_020ad0e4, data_020ad0f0);
     return 0;
 }
 
-void CriRingSetCallback(CriRing *r, void (*cb)(void *, int), void *arg)
-{
+void CriRingSetCallback(CriRing *r, void (*cb)(void *, int), void *arg) {
     func_02045f60();
     CriRingSetCallbackNoLock(r, cb, arg);
     func_02045f6c();
 }
 
-void CriRingSetCallbackNoLock(CriRing *r, void (*cb)(void *, int), void *arg)
-{
+void CriRingSetCallbackNoLock(CriRing *r, void (*cb)(void *, int), void *arg) {
     if (r == 0) {
         CriRingSendJoinedText(data_020ad110, data_020ad11c);
         return;
@@ -189,15 +182,13 @@ void CriRingSetCallbackNoLock(CriRing *r, void (*cb)(void *, int), void *arg)
     CriRingSendJoinedText(data_020ad138, data_020ad144);
 }
 
-void CriRingReset(CriRing *r)
-{
+void CriRingReset(CriRing *r) {
     func_02045f60();
     CriRingResetNoLock(r);
     func_02045f6c();
 }
 
-void CriRingResetNoLock(CriRing *r)
-{
+void CriRingResetNoLock(CriRing *r) {
     if (r == 0) {
         CriRingSendJoinedText(data_020ad164, data_020ad170);
         return;
@@ -216,8 +207,7 @@ void CriRingResetNoLock(CriRing *r)
     r->tot34 = 0;
 }
 
-int CriRingGetSideBytes(CriRing *r, int w)
-{
+int CriRingGetSideBytes(CriRing *r, int w) {
     int v;
     func_02045f60();
     v = CriRingGetSideBytesNoLock(r, w);
@@ -225,8 +215,7 @@ int CriRingGetSideBytes(CriRing *r, int w)
     return v;
 }
 
-int CriRingGetSideBytesNoLock(CriRing *r, int w)
-{
+int CriRingGetSideBytesNoLock(CriRing *r, int w) {
     if (r == 0) {
         CriRingSendJoinedText(data_020ad1b8, data_020ad1c4);
         return 0;
@@ -235,21 +224,25 @@ int CriRingGetSideBytesNoLock(CriRing *r, int w)
         CriRingSendJoinedText(data_020ad1e0, data_020ad1ec);
         return 0;
     }
-    if (w == 1) return r->c;
-    if (w == 0) return r->d10;
-    if (r->cb != 0) r->cb(r->cbarg, -3);
+    if (w == 1) {
+        return r->c;
+    }
+    if (w == 0) {
+        return r->d10;
+    }
+    if (r->cb != 0) {
+        r->cb(r->cbarg, -3);
+    }
     return 0;
 }
 
-void CriRingGetSpan(CriRing *r, int a, int b, CriSpan *s)
-{
+void CriRingGetSpan(CriRing *r, int a, int b, CriSpan *s) {
     func_02045f60();
     CriRingGetSpanNoLock(r, a, b, s);
     func_02045f6c();
 }
 
-void CriRingGetSpanNoLock(CriRing *r, int mode, int max, CriSpan *s)
-{
+void CriRingGetSpanNoLock(CriRing *r, int mode, int max, CriSpan *s) {
     if (r == 0) {
         CriRingSendJoinedText(data_020ad20c, data_020ad218);
         return;
@@ -265,9 +258,13 @@ void CriRingGetSpanNoLock(CriRing *r, int mode, int max, CriSpan *s)
     if (mode == 0) {
         int lim = r->extra + (r->size - r->rd);
         int n = r->d10;
-        if (n >= lim) n = lim;
+        if (n >= lim) {
+            n = lim;
+        }
         s->len = n;
-        if (n >= max) n = max;
+        if (n >= max) {
+            n = max;
+        }
         s->len = n;
         s->ptr = r->buf + r->rd;
         r->rd = (r->rd + s->len) % r->size;
@@ -276,9 +273,13 @@ void CriRingGetSpanNoLock(CriRing *r, int mode, int max, CriSpan *s)
     } else if (mode == 1) {
         int lim = r->extra + (r->size - r->wr);
         int n = r->c;
-        if (n >= lim) n = lim;
+        if (n >= lim) {
+            n = lim;
+        }
         s->len = n;
-        if (n >= max) n = max;
+        if (n >= max) {
+            n = max;
+        }
         s->len = n;
         s->ptr = r->buf + r->wr;
         r->wr = (r->wr + s->len) % r->size;
@@ -287,11 +288,12 @@ void CriRingGetSpanNoLock(CriRing *r, int mode, int max, CriSpan *s)
     } else {
         s->len = 0;
         s->ptr = 0;
-        if (r->cb != 0) r->cb(r->cbarg, -3);
+        if (r->cb != 0) {
+            r->cb(r->cbarg, -3);
+        }
     }
 }
 
-void func_02045098(void)
-{
+void func_02045098(void) {
     CriRingCommitSpan();
 }

@@ -1,5 +1,9 @@
 /* CRI sound channel objects, 0x02048304-0x02048e30 and 0x02048e30-0x02049150 */
-typedef struct PlObj { short s0, s2; int pad[4]; int i14; } PlObj;
+typedef struct PlObj {
+    short s0, s2;
+    int pad[4];
+    int i14;
+} PlObj;
 typedef struct Ch {
     signed char used;
     unsigned char flags;
@@ -50,10 +54,20 @@ extern int SndOutGetSpaceSamples(PlObj *);
 extern void SndOutSetVolume(PlObj *, int);
 extern void func_0204aab0(PlObj *, int);
 
-typedef struct SpanV { short *p; int n; } SpanV;
-typedef struct SrcVt { int v[6]; void (*get18)(void *, int, int, SpanV *); void (*put1c)(void *, int, SpanV *);
-                       void (*put20)(void *, int, SpanV *); int (*get24)(void *, int); } SrcVt;
-typedef struct SrcObj { SrcVt *vt; } SrcObj;
+typedef struct SpanV {
+    short *p;
+    int n;
+} SpanV;
+typedef struct SrcVt {
+    int v[6];
+    void (*get18)(void *, int, int, SpanV *);
+    void (*put1c)(void *, int, SpanV *);
+    void (*put20)(void *, int, SpanV *);
+    int (*get24)(void *, int);
+} SrcVt;
+typedef struct SrcObj {
+    SrcVt *vt;
+} SrcObj;
 extern unsigned short func_0204a05c(PlObj *, unsigned, unsigned short *);
 extern unsigned func_0204a244(PlObj *, short *, unsigned);
 extern void CriCrossFadeResizeSamples(short *, int, short *, int);
@@ -95,8 +109,7 @@ void func_02048f38(Ch *c, int rate);
 void ChSetVolume(Ch *c, int v);
 void func_02049088(Ch *c, int idx, int v);
 
-void func_02048304(void)
-{
+void func_02048304(void) {
     data_020ae094 = data_0209e3d4;
     if (data_0221844c == 0) {
         func_020491d0();
@@ -109,39 +122,54 @@ void func_02048304(void)
     data_0221844c++;
 }
 
-void func_02048398(void)
-{
+void func_02048398(void) {
     int i;
-    if (--data_0221844c != 0) return;
+    if (--data_0221844c != 0) {
+        return;
+    }
     for (i = 0; i < 4; i++) {
-        if (data_02218450.ch[i].used == 1) ChDealloc(&data_02218450.ch[i]);
+        if (data_02218450.ch[i].used == 1) {
+            ChDealloc(&data_02218450.ch[i]);
+        }
     }
     func_02049aac();
     func_02049200();
 }
 
-void ChSetChannelIds(void *p, int n)
-{
-    if (n > 8) return;
+void ChSetChannelIds(void *p, int n) {
+    if (n > 8) {
+        return;
+    }
     data_02218450.n = n;
-    if (n <= 0) return;
-    if (p == 0) return;
+    if (n <= 0) {
+        return;
+    }
+    if (p == 0) {
+        return;
+    }
     CopyBytes(data_02218450.ids, p, n);
 }
 
-Ch *ChAlloc(int **srcs, int n, int a2)
-{
+Ch *ChAlloc(int **srcs, int n, int a2) {
     Ch *c;
     int i, j;
     unsigned char id;
     PlObj *p;
-    if (n <= 0) return 0;
-    if (srcs == 0) return 0;
+    if (n <= 0) {
+        return 0;
+    }
+    if (srcs == 0) {
+        return 0;
+    }
     for (i = 0; i < n; i++) {
-        if (srcs[i] == 0) return 0;
+        if (srcs[i] == 0) {
+            return 0;
+        }
     }
     for (i = 0; i < 4; i++) {
-        if (data_02218450.ch[i].used == 0) break;
+        if (data_02218450.ch[i].used == 0) {
+            break;
+        }
     }
     if (i == 4) {
         CriMsgSendText(data_020ae04c);
@@ -150,7 +178,9 @@ Ch *ChAlloc(int **srcs, int n, int a2)
     c = &data_02218450.ch[i];
     c->ncnt = n;
     c->nch = c->ncnt;
-    for (i = 0; i < c->nch; i++) c->src[i] = srcs[i];
+    for (i = 0; i < c->nch; i++) {
+        c->src[i] = srcs[i];
+    }
     c->s18 = 0;
     for (j = 0; j < n; j++) {
         id = 0xff;
@@ -195,10 +225,11 @@ Ch *ChAlloc(int **srcs, int n, int a2)
     return c;
 }
 
-void ChDealloc(Ch *c)
-{
+void ChDealloc(Ch *c) {
     int i, j;
-    if (c == 0) return;
+    if (c == 0) {
+        return;
+    }
     ChSetSndOutStarted(c, 0);
     func_0204871c(c, 0);
     for (i = 0; i < c->nch; i++) {
@@ -215,11 +246,14 @@ void ChDealloc(Ch *c)
 
 void func_02048718(void) {}
 
-void func_0204871c(Ch *c, int m)
-{
+void func_0204871c(Ch *c, int m) {
     int n, i;
-    if (c == 0) return;
-    if (m == func_020487e8(c)) return;
+    if (c == 0) {
+        return;
+    }
+    if (m == func_020487e8(c)) {
+        return;
+    }
     if (m == 1) {
         func_020482e0();
         n = nplay(c);
@@ -239,53 +273,75 @@ void func_0204871c(Ch *c, int m)
     }
 }
 
-int func_020487e8(Ch *c)
-{
+int func_020487e8(Ch *c) {
     int r;
-    if (c == 0) return -1;
-    if (c->flags & 1) r = 1; else r = 0;
+    if (c == 0) {
+        return -1;
+    }
+    if (c->flags & 1) {
+        r = 1;
+    } else {
+        r = 0;
+    }
     return r;
 }
 
-void ChSetSndOutStarted(Ch *c, int m)
-{
+void ChSetSndOutStarted(Ch *c, int m) {
     int n, i;
-    if (c == 0) return;
-    if (m == ChIsSndOutStarted(c)) return;
+    if (c == 0) {
+        return;
+    }
+    if (m == ChIsSndOutStarted(c)) {
+        return;
+    }
     n = nplay(c);
     if (m == 1) {
-        if ((c->flags & 8) == 8) return;
-        for (i = 0; i < n; i++) SndOutStart(c->pl[i]);
+        if ((c->flags & 8) == 8) {
+            return;
+        }
+        for (i = 0; i < n; i++) {
+            SndOutStart(c->pl[i]);
+        }
         c->flags = (c->flags | 2) & ~4;
     } else if (m == 0) {
-        for (i = 0; i < n; i++) SndOutStop(c->pl[i]);
+        for (i = 0; i < n; i++) {
+            SndOutStop(c->pl[i]);
+        }
         c->flags ^= 2;
     }
 }
 
-int ChIsSndOutStarted(Ch *c)
-{
+int ChIsSndOutStarted(Ch *c) {
     int r;
-    if (c == 0) return -1;
-    if (c->flags & 2) r = 1; else r = 0;
+    if (c == 0) {
+        return -1;
+    }
+    if (c->flags & 2) {
+        r = 1;
+    } else {
+        r = 0;
+    }
     return r;
 }
 
-int ChGetFilledSamples(Ch *c)
-{
-    if (c == 0) return -1;
+int ChGetFilledSamples(Ch *c) {
+    if (c == 0) {
+        return -1;
+    }
     return SndOutGetFilledSamples(c->pl[0]);
 }
 
-int ChGetSpaceSamples(Ch *c)
-{
-    if (c == 0) return -1;
+int ChGetSpaceSamples(Ch *c) {
+    if (c == 0) {
+        return -1;
+    }
     return SndOutGetSpaceSamples(c->pl[0]);
 }
 
-int func_02048930(Ch *c)
-{
-    if (c == 0) return -1;
+int func_02048930(Ch *c) {
+    if (c == 0) {
+        return -1;
+    }
     return c->b6;
 }
 
@@ -296,8 +352,7 @@ int func_02048930(Ch *c)
 // pointer r5 and the get24 value r6. After colouring, the head/tail merge and the conditional optimisation drop the
 // repeated compare and its branch. The same repeat on the c->b5 test works too; a different-looking second test
 // (`r6 >= 1`) keeps its compare. The original's own form of this is not known.
-void func_02048940(Ch *c)
-{
+void func_02048940(Ch *c) {
     unsigned short so;
     unsigned short k;
     int r4;
@@ -317,28 +372,28 @@ void func_02048940(Ch *c)
             r4 = c->s2c;
             r5 = c->buf + c->s2e;
         } else {
-            r6 = ((SrcObj *)c->src[0])->vt->get24(c->src[0], 1);
+            r6 = ((SrcObj *) c->src[0])->vt->get24(c->src[0], 1);
             if (r6 > 0 || r6 > 0) {
-                ((SrcObj *)c->src[0])->vt->get18(c->src[0], 1, r6, &sp[0]);
+                ((SrcObj *) c->src[0])->vt->get18(c->src[0], 1, r6, &sp[0]);
                 r5 = sp[0].p;
                 r4 = sp[0].n;
                 if (c->b5 != 0) {
                     if (r6 >= c->s32 * 2) {
                         r8 = c->s32;
                         if (r4 >= c->s32 * 2) {
-                            r7 = (unsigned short)(c->s32 * 2);
+                            r7 = (unsigned short) (c->s32 * 2);
                         } else {
                             CopyBytes(data_02218450.tmp, r5, r4);
-                            ((SrcObj *)c->src[0])->vt->put20(c->src[0], 0, &sp[0]);
-                            r7 = (unsigned short)(r8 * 2 - r4);
-                            ((SrcObj *)c->src[0])->vt->get18(c->src[0], 1, r7, &sp[0]);
+                            ((SrcObj *) c->src[0])->vt->put20(c->src[0], 0, &sp[0]);
+                            r7 = (unsigned short) (r8 * 2 - r4);
+                            ((SrcObj *) c->src[0])->vt->get18(c->src[0], 1, r7, &sp[0]);
                             CopyBytes(data_02218450.tmp + r4 / 2, sp[0].p, sp[0].n);
                             r4 = sp[0].n;
                             r5 = data_02218450.tmp;
                         }
                     } else if (c->flags & 4) {
                         r8 = r4 / 2;
-                        r7 = (unsigned short)r4;
+                        r7 = (unsigned short) r4;
                     } else {
                         r5 = 0;
                         r4 = 0;
@@ -350,12 +405,14 @@ void func_02048940(Ch *c)
                         CriCrossFadeResizeSamples(r5, r8, c->buf + c->s30, r6);
                         c->s30 += r6;
                         r5 = c->buf + c->s2e;
-                        c->s2c += (unsigned short)r4;
+                        c->s2c += (unsigned short) r4;
                     }
                 }
             } else {
                 r4 = c->s2c;
-                if (r4 == 0) return;
+                if (r4 == 0) {
+                    return;
+                }
                 r5 = c->buf + c->s2e;
                 sp[0].p = 0;
             }
@@ -363,7 +420,7 @@ void func_02048940(Ch *c)
         if (c->nch == 2 && c->b4 >= 1) {
             r6 = func_0204a05c(c->pl[0], r4, &s2);
             t7 = func_0204a05c(c->pl[1], r4, &s0);
-            if ((unsigned)r6 > t7) {
+            if ((unsigned) r6 > t7) {
                 r6 = t7;
                 so = s0;
             } else {
@@ -375,15 +432,19 @@ void func_02048940(Ch *c)
             }
         } else {
             r6 = func_0204a05c(c->pl[0], r4, &so);
-            if (so != 0) func_0204a244(c->pl[0], r5, so);
+            if (so != 0) {
+                func_0204a244(c->pl[0], r5, so);
+            }
         }
         if (c->b5 != 0) {
             if (c->s2c != 0) {
-                c->s2e += (unsigned)r6 >> 1;
+                c->s2e += (unsigned) r6 >> 1;
                 c->s2c -= r6;
                 if (c->s2c < 6) {
-                    if (c->s2c != 0) CopyBytes(c->buf, c->buf + c->s2e, c->s2c);
-                    c->s30 = (unsigned)c->s2c >> 1;
+                    if (c->s2c != 0) {
+                        CopyBytes(c->buf, c->buf + c->s2e, c->s2c);
+                    }
+                    c->s30 = (unsigned) c->s2c >> 1;
                     c->s2e = 0;
                 }
             }
@@ -391,13 +452,13 @@ void func_02048940(Ch *c)
             r7 = r6;
         }
     } else {
-        int a = ((SrcObj *)c->src[0])->vt->get24(c->src[0], 1);
-        int b = ((SrcObj *)c->src[1])->vt->get24(c->src[1], 1);
-        ((SrcObj *)c->src[0])->vt->get18(c->src[0], 1, a, &sp[0]);
-        ((SrcObj *)c->src[1])->vt->get18(c->src[1], 1, b, &sp[1]);
+        int a = ((SrcObj *) c->src[0])->vt->get24(c->src[0], 1);
+        int b = ((SrcObj *) c->src[1])->vt->get24(c->src[1], 1);
+        ((SrcObj *) c->src[0])->vt->get18(c->src[0], 1, a, &sp[0]);
+        ((SrcObj *) c->src[1])->vt->get18(c->src[1], 1, b, &sp[1]);
         r4 = func_0204a05c(c->pl[0], sp[0].n, &s2);
         r7 = func_0204a05c(c->pl[1], sp[1].n, &s0);
-        if ((unsigned)r4 > (unsigned)r7) {
+        if ((unsigned) r4 > (unsigned) r7) {
             so = s0;
         } else {
             r7 = r4;
@@ -408,71 +469,87 @@ void func_02048940(Ch *c)
             func_0204a244(c->pl[1], sp[1].p, so);
         }
     }
-    if (sp[0].p == 0) return;
+    if (sp[0].p == 0) {
+        return;
+    }
     zero = 0;
     for (k = zero; c->ncnt > k; k++) {
         if (r7 == sp[k].n) {
-            ((SrcObj *)c->src[k])->vt->put20(c->src[k], zero, &sp[k]);
+            ((SrcObj *) c->src[k])->vt->put20(c->src[k], zero, &sp[k]);
         } else if (r7 == 0) {
-            ((SrcObj *)c->src[k])->vt->put1c(c->src[k], 1, &sp[k]);
+            ((SrcObj *) c->src[k])->vt->put1c(c->src[k], 1, &sp[k]);
         } else {
             CriSplitSpan(&sp[k], r7, &sp[k], &tm[k]);
-            ((SrcObj *)c->src[k])->vt->put20(c->src[k], zero, &sp[k]);
-            ((SrcObj *)c->src[k])->vt->put1c(c->src[k], 1, &tm[k]);
+            ((SrcObj *) c->src[k])->vt->put20(c->src[k], zero, &sp[k]);
+            ((SrcObj *) c->src[k])->vt->put1c(c->src[k], 1, &tm[k]);
         }
     }
 }
 
-void ChClearSpace(Ch *c)
-{
+void ChClearSpace(Ch *c) {
     int n, i;
     n = nplay(c);
-    for (i = 0; i < n; i++) SndOutClearSpace(c->pl[i]);
+    for (i = 0; i < n; i++) {
+        SndOutClearSpace(c->pl[i]);
+    }
 }
 
-static inline int nplay(Ch *c)
-{
+static inline int nplay(Ch *c) {
     int n;
-    if (c->b4 >= 1 && c->ncnt == 1 && c->nch == 2) n = 2; else n = c->ncnt;
+    if (c->b4 >= 1 && c->ncnt == 1 && c->nch == 2) {
+        n = 2;
+    } else {
+        n = c->ncnt;
+    }
     return n;
 }
 
-void ChAdvance(Ch *c)
-{
+void ChAdvance(Ch *c) {
     if (func_020487e8(c) == 1) {
         func_02048940(c);
         return;
     }
-    if (ChIsSndOutStarted(c) != 1) return;
-    if (c->s2c != 0) func_02048940(c); else ChClearSpace(c);
-    if (SndOutGetFilledSamples(c->pl[0]) != 0) return;
+    if (ChIsSndOutStarted(c) != 1) {
+        return;
+    }
+    if (c->s2c != 0) {
+        func_02048940(c);
+    } else {
+        ChClearSpace(c);
+    }
+    if (SndOutGetFilledSamples(c->pl[0]) != 0) {
+        return;
+    }
     c->b6 = 0;
     ChSetSndOutStarted(c, 0);
 }
 
-void ChAdvanceAll(void)
-{
+void ChAdvanceAll(void) {
     int i;
     for (i = 0; i < 4; i++) {
-        if (data_02218450.ch[i].used == 1) ChAdvance(&data_02218450.ch[i]);
+        if (data_02218450.ch[i].used == 1) {
+            ChAdvance(&data_02218450.ch[i]);
+        }
     }
 }
 
-void func_02048f2c(Ch *c, int v)
-{
-    if (c != 0) c->ncnt = v;
+void func_02048f2c(Ch *c, int v) {
+    if (c != 0) {
+        c->ncnt = v;
+    }
 }
 
-void func_02048f38(Ch *c, int rate)
-{
+void func_02048f38(Ch *c, int rate) {
     int i;
-    if (c == 0) return;
+    if (c == 0) {
+        return;
+    }
     if (func_02049b18(c->pl[0]) == 0) {
         c->b7 = 0;
     } else if (rate == 0x7fd8) {
         c->b7 = 0;
-    } else if (rate == 0x7fd8 / 8 || rate == 0x7fd8 / 4 || rate == 0x7fd8 / 2 ||
-               rate == 0x2ff1 || rate == 0x2ff1 * 2 || rate == 0x4fe7) {
+    } else if (rate == 0x7fd8 / 8 || rate == 0x7fd8 / 4 || rate == 0x7fd8 / 2 || rate == 0x2ff1 || rate == 0x2ff1 * 2 ||
+               rate == 0x4fe7) {
         c->b7 = rate / 4091;
     } else if (rate == 0x553a) {
         c->b7 = 9;
@@ -480,29 +557,45 @@ void func_02048f38(Ch *c, int rate)
         c->b7 = 0;
         CriMsgSendText(data_020ae070);
     }
-    for (i = 0; i < c->nch; i++) c->s0c = func_02049e08(c->pl[i], rate);
+    for (i = 0; i < c->nch; i++) {
+        c->s0c = func_02049e08(c->pl[i], rate);
+    }
 }
 
-void ChSetVolume(Ch *c, int v)
-{
+void ChSetVolume(Ch *c, int v) {
     short x;
     int i;
-    if (c == 0) return;
-    if (v >= 0) v = 0;
+    if (c == 0) {
+        return;
+    }
+    if (v >= 0) {
+        v = 0;
+    }
     x = v;
-    if (x <= -999) x = -999;
+    if (x <= -999) {
+        x = -999;
+    }
     c->s18 = x;
-    for (i = 0; i < c->nch; i++) SndOutSetVolume(c->pl[i], c->s18);
+    for (i = 0; i < c->nch; i++) {
+        SndOutSetVolume(c->pl[i], c->s18);
+    }
 }
 
-void func_02049088(Ch *c, int idx, int v)
-{
+void func_02049088(Ch *c, int idx, int v) {
     short t;
-    if (c == 0) return;
-    if (idx >= c->nch) return;
-    if (v >= 15) v = 15;
+    if (c == 0) {
+        return;
+    }
+    if (idx >= c->nch) {
+        return;
+    }
+    if (v >= 15) {
+        v = 15;
+    }
     t = v;
-    if (t <= -15) t = -15;
+    if (t <= -15) {
+        t = -15;
+    }
     c->s1a[idx] = t;
     if (c->b4 >= 1 && c->ncnt == 1 && c->nch == 2) {
         func_0204aab0(c->pl[0], -15);
@@ -512,17 +605,18 @@ void func_02049088(Ch *c, int idx, int v)
     }
 }
 
-void func_02049118(Ch *c, int v)
-{
-    if (c != 0) c->s0e = v;
+void func_02049118(Ch *c, int v) {
+    if (c != 0) {
+        c->s0e = v;
+    }
 }
 
-void func_02049124(Ch *c)
-{
-    if (c != 0) c->flags |= 4;
+void func_02049124(Ch *c) {
+    if (c != 0) {
+        c->flags |= 4;
+    }
 }
 
-int func_02049138(Ch *c)
-{
+int func_02049138(Ch *c) {
     return (c->flags & 8) == 8 ? 1 : 0;
 }

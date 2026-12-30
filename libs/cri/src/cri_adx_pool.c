@@ -11,7 +11,9 @@ typedef struct VT {
     int pad2c[5];
     void *(*f40)();
 } VT;
-typedef struct VObj { const VT *vt; } VObj;
+typedef struct VObj {
+    const VT *vt;
+} VObj;
 
 typedef struct Cfg {
     int w0, w4, w8, wc, w10;
@@ -65,7 +67,8 @@ typedef struct Pool {
 
 extern Pool *data_020afa5c;
 extern char data_020afa94[], data_020afaa4[], data_020afad8[], data_020afb10[], data_020afb40[], data_020afb7c[];
-extern char data_020afbb4[], data_020afbe8[], data_020afc1c[], data_020afc4c[], data_020afc84[], data_020afcbc[], data_020afcf8[];
+extern char data_020afbb4[], data_020afbe8[], data_020afc1c[], data_020afc4c[], data_020afc84[], data_020afcbc[],
+    data_020afcf8[];
 extern char data_020afd3c[], data_020afd70[], data_020afd9c[], data_020afdc8[], data_020afdfc[], data_020afe2c[];
 extern char data_020afe5c[], data_020afe8c[], data_020afebc[], data_020afeec[], data_020aff1c[], data_020aff4c[];
 
@@ -119,28 +122,31 @@ extern int func_0204f2e4(Pool *);
 extern void *PoolObjGetAdx(Obj *, int);
 extern int PoolObjGetAdxCount(Obj *);
 
-int func_0204ecf0(Obj *a) { return PoolObjGetAdxCount(a); }
+int func_0204ecf0(Obj *a) {
+    return PoolObjGetAdxCount(a);
+}
 
-void func_0204ecfc(void)
-{
+void func_0204ecfc(void) {
     func_0204ed44();
     func_0204ed10();
     func_0204ed48();
 }
 
-void func_0204ed10(void)
-{
+void func_0204ed10(void) {
     func_0204f2e4(data_020afa5c);
     func_020511c8();
 }
 
-void func_0204ed2c(void) { CriLockEnter3(); }
-void func_0204ed38(void) { CriLockLeave3(); }
-void func_0204ed44(void) { }
-void func_0204ed48(void) { }
+void func_0204ed2c(void) {
+    CriLockEnter3();
+}
+void func_0204ed38(void) {
+    CriLockLeave3();
+}
+void func_0204ed44(void) {}
+void func_0204ed48(void) {}
 
-int PoolAddRef(Pool *p)
-{
+int PoolAddRef(Pool *p) {
     if (PoolHasRef(p) == 0 && p->i78 == 0) {
         PoolClear(p);
         p->i78 = 1;
@@ -159,8 +165,7 @@ int PoolAddRef(Pool *p)
     return 1;
 }
 
-void PoolReleaseRef(Pool *p)
-{
+void PoolReleaseRef(Pool *p) {
     int i;
     if (p->i78 == 0) {
         p->cnt--;
@@ -186,8 +191,7 @@ void PoolReleaseRef(Pool *p)
     p->i78 = 0;
 }
 
-Obj *PoolAllocObj(Pool *p, Cfg *cfg, char *buf, int size)
-{
+Obj *PoolAllocObj(Pool *p, Cfg *cfg, char *buf, int size) {
     int i;
     Obj *o = 0;
     if (PoolHasRef(p) == 0) {
@@ -215,10 +219,11 @@ Obj *PoolAllocObj(Pool *p, Cfg *cfg, char *buf, int size)
     return 0;
 }
 
-void PoolDeallocObj(Pool *p, Obj *o)
-{
+void PoolDeallocObj(Pool *p, Obj *o) {
     int i;
-    if (o == 0) return;
+    if (o == 0) {
+        return;
+    }
     PoolObjReleaseParts(o);
     for (i = 0; i < 4; i++) {
         if (p->slot[i] == o) {
@@ -229,8 +234,7 @@ void PoolDeallocObj(Pool *p, Obj *o)
     }
 }
 
-int PoolComputeWorkSize(int unused, Cfg *c)
-{
+int PoolComputeWorkSize(int unused, Cfg *c) {
     int base = 0;
     int r0 = 0;
     int has = c->i1c;
@@ -238,31 +242,42 @@ int PoolComputeWorkSize(int unused, Cfg *c)
     if (has != 0) {
         base += 0x10;
         if (c->i24 != 0) {
-            base += c->wc * (((((c->w8 / 1000) * 2500) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24 + 0x28c0u) + 0x40;
+            base += c->wc * (((((c->w8 / 1000) * 2500) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24 + 0x28c0u) +
+                    0x40;
         } else {
-            base += c->wc * (((((c->w8 / 1000) * (c->w4 * 2500)) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24 + ((c->w4 * 0x1460) << 1)) + 0x40;
+            base += c->wc * (((((c->w8 / 1000) * (c->w4 * 2500)) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24 +
+                             ((c->w4 * 0x1460) << 1)) +
+                    0x40;
         }
     } else {
         base += 0xc;
         if (c->i24 != 0) {
             base += c->w10 * (((((c->w8 / 1000) * 2500) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) + 0x2900;
         } else {
-            base += c->w10 * (((((c->w8 / 1000) * (c->w4 * 2500)) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) + ((c->w4 * 0x1460) << 1) + 0x40;
+            base += c->w10 * (((((c->w8 / 1000) * (c->w4 * 2500)) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) +
+                    ((c->w4 * 0x1460) << 1) + 0x40;
         }
     }
-    if (c->i20 != 0) base += 0x1800;
+    if (c->i20 != 0) {
+        base += 0x1800;
+    }
     base += 0x44;
-    if (c->i18 != 0) base <<= 1;
+    if (c->i18 != 0) {
+        base <<= 1;
+    }
     r0 += base;
     r0 += 0x100;
-    if (has != 0) r0 += c->wc * 4;
+    if (has != 0) {
+        r0 += c->wc * 4;
+    }
     return r0;
 }
 
-void PoolAdvance(Pool *p)
-{
+void PoolAdvance(Pool *p) {
     int i;
-    if (PoolHasRef(p) == 0) return;
+    if (PoolHasRef(p) == 0) {
+        return;
+    }
     if (p->cb80 != 0) {
         p->cb80(p->a84);
     }
@@ -279,10 +294,13 @@ void PoolAdvance(Pool *p)
     }
 }
 
-void PoolAdvanceObj(Pool *p, Obj *o)
-{
-    if (PoolHasRef(p) == 0) return;
-    if (PoolObjIsInit(o) == 0) return;
+void PoolAdvanceObj(Pool *p, Obj *o) {
+    if (PoolHasRef(p) == 0) {
+        return;
+    }
+    if (PoolObjIsInit(o) == 0) {
+        return;
+    }
     func_0204fc7c(o);
     if (func_020511d4(p->h) != 0 && func_020511dc(p->h) != 0 && func_0204f98c(o) == 1) {
         func_0204fc64(o, func_020511e4(p->h));
@@ -290,11 +308,12 @@ void PoolAdvanceObj(Pool *p, Obj *o)
     CriFadeGrpAdvance(o);
 }
 
-int func_0204f2e4(Pool *p) { return p->h; }
+int func_0204f2e4(Pool *p) {
+    return p->h;
+}
 
 /* Zeroes every member except h and buf. */
-void PoolClear(Pool *p)
-{
+void PoolClear(Pool *p) {
     int i;
     for (i = 0; i < 4; i++) {
         p->slot[i] = 0;
@@ -308,25 +327,28 @@ void PoolClear(Pool *p)
     p->a8c = 0;
 }
 
-int PoolHasRef(Pool *p)
-{
-    if (p->cnt > 0) return 1;
+int PoolHasRef(Pool *p) {
+    if (p->cnt > 0) {
+        return 1;
+    }
     return 0;
 }
 
-int func_0204f338(Pool *p)
-{
-    if (p == 0) return 0;
+int func_0204f338(Pool *p) {
+    if (p == 0) {
+        return 0;
+    }
     func_0204ed44();
     PoolAdvance(p);
     func_0204ed48();
     return 0;
 }
 
-void SendErrWrapper(const char *s) { SendErr(s); }
+void SendErrWrapper(const char *s) {
+    SendErr(s);
+}
 
-Obj *PoolObjCreate(char *buf, unsigned size)
-{
+Obj *PoolObjCreate(char *buf, unsigned size) {
     Obj *o = (Obj *) buf;
     if (o == 0) {
         SendErrWrapper(data_020afbb4);
@@ -340,8 +362,9 @@ Obj *PoolObjCreate(char *buf, unsigned size)
     return o;
 }
 
-void func_0204f3b4(Obj *o)
-{
-    if (o == 0) return;
+void func_0204f3b4(Obj *o) {
+    if (o == 0) {
+        return;
+    }
     CriFadeGrpReset(o);
 }

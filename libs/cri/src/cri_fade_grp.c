@@ -142,8 +142,7 @@ void CriFaderSetEndCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeG
 void CriFaderReset(CriFader *f);
 int CriFaderComputeIncrement(CriFader *f, int a, int b, int c);
 
-int func_0204fc00(CriFadeGrp *g, int i)
-{
+int func_0204fc00(CriFadeGrp *g, int i) {
     if (g->w58 == 0) {
         SendErrWrapper(data_020aff80);
         return 0;
@@ -157,20 +156,17 @@ int func_0204fc00(CriFadeGrp *g, int i)
     return g->objs[i]->vt->m40(g->objs[i]);
 }
 
-void func_0204fc64(CriFadeGrp *g, int v)
-{
+void func_0204fc64(CriFadeGrp *g, int v) {
     g->cc += v;
     g->d0 = 1;
 }
 
-void func_0204fc7c(CriFadeGrp *g)
-{
+void func_0204fc7c(CriFadeGrp *g) {
     g->cc = 0;
     g->d0 = 0;
 }
 
-void CriFadeGrpAdvance(CriFadeGrp *g)
-{
+void CriFadeGrpAdvance(CriFadeGrp *g) {
     int i;
     if (g->w58 == 0) {
         SendErrWrapper(data_020affb0);
@@ -189,8 +185,7 @@ void CriFadeGrpAdvance(CriFadeGrp *g)
     func_0204ed38();
 }
 
-void CriFadeGrpReset(CriFadeGrp *g)
-{
+void CriFadeGrpReset(CriFadeGrp *g) {
     int i;
     unsigned char *p;
     g->cur = 0;
@@ -241,8 +236,7 @@ void CriFadeGrpReset(CriFadeGrp *g)
     g->d8 = 0;
 }
 
-void func_0204fe20(CriFadeGrp *g, int *arg)
-{
+void func_0204fe20(CriFadeGrp *g, int *arg) {
     int done = 0;
     int in;
     int out;
@@ -290,29 +284,27 @@ void func_0204fe20(CriFadeGrp *g, int *arg)
     func_0204ffc8(g, arg);
 }
 
-void func_0204ffc8(CriFadeGrp *g, int *c)
-{
+void func_0204ffc8(CriFadeGrp *g, int *c) {
     switch (c[0]) {
-    case 0:
-        g->cur->vt->m08(g->cur, c[1]);
-        break;
-    case 1:
-        g->cur->vt->m0c(g->cur, c[1], c[8], c[9]);
-        break;
-    case 2:
-        g->cur->vt->m10(g->cur, c[2], c[3]);
-        break;
-    case 3:
-        g->cur->vt->m14(g->cur, c[4], c[5]);
-        break;
-    case 4:
-        g->cur->vt->m18(g->cur, c[6], c[7]);
-        break;
+        case 0:
+            g->cur->vt->m08(g->cur, c[1]);
+            break;
+        case 1:
+            g->cur->vt->m0c(g->cur, c[1], c[8], c[9]);
+            break;
+        case 2:
+            g->cur->vt->m10(g->cur, c[2], c[3]);
+            break;
+        case 3:
+            g->cur->vt->m14(g->cur, c[4], c[5]);
+            break;
+        case 4:
+            g->cur->vt->m18(g->cur, c[6], c[7]);
+            break;
     }
 }
 
-void func_02050080(CriFadeGrp *g, CriSlot *s, int a, int b)
-{
+void func_02050080(CriFadeGrp *g, CriSlot *s, int a, int b) {
     CriFader *f = s->f;
     CriFadeGrpSetState(g, 1);
     g->cur->vt->m20(g->cur, 1);
@@ -325,8 +317,7 @@ void func_02050080(CriFadeGrp *g, CriSlot *s, int a, int b)
     s->mode = b;
 }
 
-void func_0205012c(CriFadeGrp *g, CriSlot *s, int a, int b)
-{
+void func_0205012c(CriFadeGrp *g, CriSlot *s, int a, int b) {
     CriFader *f = s->f;
     CriFadeGrpSetState(g, 1);
     if (s->obj == g->cur) {
@@ -350,8 +341,7 @@ void func_0205012c(CriFadeGrp *g, CriSlot *s, int a, int b)
     s->mode = b;
 }
 
-void func_02050268(CriFadeGrp *g, CriSlot *s, int a, int b, int t)
-{
+void func_02050268(CriFadeGrp *g, CriSlot *s, int a, int b, int t) {
     CriFader *f = s->f;
     CriFadeGrpSetState(g, 1);
     CriFaderStart(f, t, g->b8, a, g->c0);
@@ -361,34 +351,31 @@ void func_02050268(CriFadeGrp *g, CriSlot *s, int a, int b, int t)
     s->mode = b;
 }
 
-void CriFadeGrpSetState(CriFadeGrp *g, int v)
-{
+void CriFadeGrpSetState(CriFadeGrp *g, int v) {
     g->state = v;
 }
 
-void func_020502f0(CriFadeGrp *g, CriSlot *s)
-{
+void func_020502f0(CriFadeGrp *g, CriSlot *s) {
     switch (s->mode) {
-    case 0:
-        break;
-    case 1:
-        func_0204ed2c();
-        func_02050080(g, s, g->bc > g->b0 ? g->bc - g->b0 : 0, 0);
-        func_0204ed38();
-        CriFadeGrpSendValue(g, s);
-        func_0204ffc8(g, g->w30);
-        break;
-    case 2:
-        s->obj->vt->m1c(s->obj);
-        break;
-    case 3:
-        s->obj->vt->m20(s->obj, 1);
-        break;
+        case 0:
+            break;
+        case 1:
+            func_0204ed2c();
+            func_02050080(g, s, g->bc > g->b0 ? g->bc - g->b0 : 0, 0);
+            func_0204ed38();
+            CriFadeGrpSendValue(g, s);
+            func_0204ffc8(g, g->w30);
+            break;
+        case 2:
+            s->obj->vt->m1c(s->obj);
+            break;
+        case 3:
+            s->obj->vt->m20(s->obj, 1);
+            break;
     }
 }
 
-void func_02050390(CriFadeGrp *g)
-{
+void func_02050390(CriFadeGrp *g) {
     func_0204ed2c();
     if (g->w68 == 0 && g->w6c == 1) {
         g->cur->vt->m20(g->cur, 0);
@@ -403,8 +390,7 @@ void func_02050390(CriFadeGrp *g)
     func_0204ed38();
 }
 
-void func_02050414(CriFadeGrp *g)
-{
+void func_02050414(CriFadeGrp *g) {
     int i;
     if (g->w68 == 1) {
         return;
@@ -425,8 +411,7 @@ void func_02050414(CriFadeGrp *g)
     }
 }
 
-void func_020504c4(CriFadeGrp *g)
-{
+void func_020504c4(CriFadeGrp *g) {
     int i;
     CriSlot *s;
     CriFader *f;
@@ -452,13 +437,13 @@ void func_020504c4(CriFadeGrp *g)
     }
 }
 
-void CriFadeGrpSendValue(CriFadeGrp *g, CriSlot *s)
-{
+void CriFadeGrpSendValue(CriFadeGrp *g, CriSlot *s) {
     int i;
     CriFader *f = s->f;
     if (g->w9c == 1) {
         for (i = 0; i < g->ch_n; i++) {
-int v = g->cc + (CriFaderGetValue(f) + g->pc8[i]); s->obj->vt->m34(s->obj, i, v);
+            int v = g->cc + (CriFaderGetValue(f) + g->pc8[i]);
+            s->obj->vt->m34(s->obj, i, v);
         }
     } else {
         int v = CriFaderGetValue(f);
@@ -466,8 +451,7 @@ int v = g->cc + (CriFaderGetValue(f) + g->pc8[i]); s->obj->vt->m34(s->obj, i, v)
     }
 }
 
-int CriFadeGrpNoFaderRunning(CriFadeGrp *g)
-{
+int CriFadeGrpNoFaderRunning(CriFadeGrp *g) {
     int i;
     int r = 0;
     for (i = 0; i < g->n; i++) {
@@ -483,15 +467,13 @@ int CriFadeGrpNoFaderRunning(CriFadeGrp *g)
 
 /* g->dc(g, ev): the callback the group installs as its faders' ramp-start and end callbacks (func_02050080,
    func_0205012c, func_02050268). */
-void CriFadeGrpCallCallback(CriFadeGrp *g, int ev)
-{
+void CriFadeGrpCallCallback(CriFadeGrp *g, int ev) {
     if (g != 0 && g->dc != 0) {
         g->dc(g, ev);
     }
 }
 
-CriFader *CriFaderCreate(CriFader *f, unsigned size)
-{
+CriFader *CriFaderCreate(CriFader *f, unsigned size) {
     if (f == 0) {
         SendErrWrapper(data_020b0010);
         return 0;
@@ -504,32 +486,27 @@ CriFader *CriFaderCreate(CriFader *f, unsigned size)
     return f;
 }
 
-void func_020506e0(CriFader *f)
-{
+void func_020506e0(CriFader *f) {
     if (f == 0) {
         return;
     }
     CriFaderReset(f);
 }
 
-int CriFaderGetState(CriFader *f)
-{
+int CriFaderGetState(CriFader *f) {
     return f->st;
 }
 
-int CriFaderGetValue(CriFader *f)
-{
+int CriFaderGetValue(CriFader *f) {
     return f->i1c;
 }
 
-void CriFaderSetValue(CriFader *f, int v)
-{
+void CriFaderSetValue(CriFader *f, int v) {
     f->i1c = v;
     f->i20 = CriFaderValueToLinear(f, v);
 }
 
-void CriFaderStart(CriFader *f, int a, int b, int c, int d)
-{
+void CriFaderStart(CriFader *f, int a, int b, int c, int d) {
     f->i28 = f->i24;
     f->i24 = a;
     f->i4 = CriFaderComputeIncrement(f, f->i1c, a, b);
@@ -545,15 +522,13 @@ void CriFaderStart(CriFader *f, int a, int b, int c, int d)
     CriFaderSetValue(f, a);
 }
 
-void CriFaderSkipToEnd(CriFader *f)
-{
+void CriFaderSkipToEnd(CriFader *f) {
     CriFaderSetValue(f, f->i24);
     f->st = 0;
     CriFaderCallEndCallback(f);
 }
 
-void CriFaderAdvance(CriFader *f)
-{
+void CriFaderAdvance(CriFader *f) {
     int st = CriFaderGetState(f);
     if (st == 0) {
         return;
@@ -596,22 +571,19 @@ void CriFaderAdvance(CriFader *f)
 
 /* The callback runs when CriFaderAdvance moves state 1 to 2; a CriFaderStart without ramp and delay (b, c <= 0)
    enters state 2 at once and never calls it. */
-void CriFaderSetRampStartCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeGrp *a, int b)
-{
+void CriFaderSetRampStartCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeGrp *a, int b) {
     f->cb1 = cb;
     f->a1 = a;
     f->b1 = b;
 }
 
-void CriFaderSetEndCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeGrp *a, int b)
-{
+void CriFaderSetEndCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeGrp *a, int b) {
     f->cb2 = cb;
     f->a2 = a;
     f->b2 = b;
 }
 
-void CriFaderReset(CriFader *f)
-{
+void CriFaderReset(CriFader *f) {
     unsigned char *p;
     f->st = 0;
     f->i4 = 0;
@@ -651,16 +623,14 @@ void CriFaderReset(CriFader *f)
     p[23] = 0;
 }
 
-int CriFaderComputeIncrement(CriFader *f, int a, int b, int c)
-{
+int CriFaderComputeIncrement(CriFader *f, int a, int b, int c) {
     if (c <= 0) {
         return 0x316938;
     }
     return (CriFaderValueToLinear(f, b) - CriFaderValueToLinear(f, a)) / c;
 }
 
-int CriFaderLinearToValue(CriFader *f, int x)
-{
+int CriFaderLinearToValue(CriFader *f, int x) {
     float t;
     float s;
     if (x == 0) {
@@ -670,26 +640,25 @@ int CriFaderLinearToValue(CriFader *f, int x)
         return 0;
     }
     switch (f->curve) {
-    case 0:
-    default:
-        t = (float) (200.0 * log10((double) ((float) x / 3238200.0f)));
-        break;
-    case 1:
-        t = -960.0f + 960.0f * ((float) x / 3238200.0f);
-        break;
-    case 2:
-        s = (float) sin((double) (1.5707964f * (float) x / 3238200.0f));
-        t = (float) (200.0 * log10((double) (3238200.0f * s / 3238200.0f)));
-        break;
-    case 3:
-        s = (float) cos((double) (1.5707964f * (float) x / 3238200.0f));
-        t = (float) (200.0 * log10((double) (3238200.0f * (1.0f - s) / 3238200.0f)));
-        break;
-    case 4:
-        s = (float) log10(960.0);
-        t = 0.0f - (float) pow(10.0, (double) (s * (float) (0x316938 - x) / 3238200.0f));
-        break;
-
+        case 0:
+        default:
+            t = (float) (200.0 * log10((double) ((float) x / 3238200.0f)));
+            break;
+        case 1:
+            t = -960.0f + 960.0f * ((float) x / 3238200.0f);
+            break;
+        case 2:
+            s = (float) sin((double) (1.5707964f * (float) x / 3238200.0f));
+            t = (float) (200.0 * log10((double) (3238200.0f * s / 3238200.0f)));
+            break;
+        case 3:
+            s = (float) cos((double) (1.5707964f * (float) x / 3238200.0f));
+            t = (float) (200.0 * log10((double) (3238200.0f * (1.0f - s) / 3238200.0f)));
+            break;
+        case 4:
+            s = (float) log10(960.0);
+            t = 0.0f - (float) pow(10.0, (double) (s * (float) (0x316938 - x) / 3238200.0f));
+            break;
     }
     if (!(t > -960.0f)) {
         t = -960.0f;
@@ -700,8 +669,7 @@ int CriFaderLinearToValue(CriFader *f, int x)
     return (int) t;
 }
 
-int CriFaderValueToLinear(CriFader *f, int x)
-{
+int CriFaderValueToLinear(CriFader *f, int x) {
     float t;
     float q;
     float L;
@@ -712,27 +680,27 @@ int CriFaderValueToLinear(CriFader *f, int x)
         return 0;
     }
     switch (f->curve) {
-    case 0:
-    default:
-        t = 3238200.0f * (float) pow(10.0, (double) ((float) x / 200.0f));
-        break;
-    case 1:
-        t = 3238200.0f * ((float) (x + 960) / 960.0f);
-        break;
-    case 2:
-        t = 3238200.0f * (float) pow(10.0, (double) ((float) x / 200.0f));
-        q = t / 3238200.0f;
-        t = 3238200.0f * ((float) asin((double) q) / 1.5707964f);
-        break;
-    case 3:
-        t = 3238200.0f * (float) pow(10.0, (double) ((float) x / 200.0f));
-        q = t / 3238200.0f;
-        t = 3238200.0f * ((float) acos((double) (1.0f - q)) / 1.5707964f);
-        break;
-    case 4:
-        L = (float) log10(960.0);
-        t = 3238200.0f * (float) log10((double) -x) / L;
-        break;
+        case 0:
+        default:
+            t = 3238200.0f * (float) pow(10.0, (double) ((float) x / 200.0f));
+            break;
+        case 1:
+            t = 3238200.0f * ((float) (x + 960) / 960.0f);
+            break;
+        case 2:
+            t = 3238200.0f * (float) pow(10.0, (double) ((float) x / 200.0f));
+            q = t / 3238200.0f;
+            t = 3238200.0f * ((float) asin((double) q) / 1.5707964f);
+            break;
+        case 3:
+            t = 3238200.0f * (float) pow(10.0, (double) ((float) x / 200.0f));
+            q = t / 3238200.0f;
+            t = 3238200.0f * ((float) acos((double) (1.0f - q)) / 1.5707964f);
+            break;
+        case 4:
+            L = (float) log10(960.0);
+            t = 3238200.0f * (float) log10((double) -x) / L;
+            break;
     }
     if (!(t > 0.0f)) {
         t = 0.0f;
@@ -743,8 +711,7 @@ int CriFaderValueToLinear(CriFader *f, int x)
     return (int) t;
 }
 
-int CriFaderCallRampStartCallback(CriFader *f)
-{
+int CriFaderCallRampStartCallback(CriFader *f) {
     if (f->cb1 == 0) {
         return 0;
     }
@@ -752,8 +719,7 @@ int CriFaderCallRampStartCallback(CriFader *f)
     return 1;
 }
 
-int CriFaderCallEndCallback(CriFader *f)
-{
+int CriFaderCallEndCallback(CriFader *f) {
     if (f->cb2 == 0) {
         return 0;
     }

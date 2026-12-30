@@ -1,4 +1,5 @@
-/* CRI middleware, 0x02049150-0x02049c34: ADX flag setter, error callback, name table, file stream objects, 8-slot pool */
+/* CRI middleware, 0x02049150-0x02049c34: ADX flag setter, error callback, name table, file stream objects, 8-slot pool
+ */
 #pragma dont_inline on
 
 typedef struct CriFlagObj {
@@ -8,15 +9,27 @@ typedef struct CriFlagObj {
     unsigned char b6;
     unsigned char pad7;
     int pad8;
-    struct { int pad[1]; unsigned char b4; } *ic;
+    struct {
+        int pad[1];
+        unsigned char b4;
+    } *ic;
 } CriFlagObj;
 
 /* error callback pair registered through CriMsgSetCallback */
-typedef struct CriMsgCb { void (*fn)(int, char *); int arg; } CriMsgCb;
+typedef struct CriMsgCb {
+    void (*fn)(int, char *);
+    int arg;
+} CriMsgCb;
 /* error handler registered through CriFilSetErrorCallback */
-typedef struct CriErrCb { int arg; void (*fn)(int, int, int); } CriErrCb;
+typedef struct CriErrCb {
+    int arg;
+    void (*fn)(int, int, int);
+} CriErrCb;
 
-typedef struct CriNameEnt { char name[12]; int val; } CriNameEnt;
+typedef struct CriNameEnt {
+    char name[12];
+    int val;
+} CriNameEnt;
 
 /* file stream object, 0x38 bytes */
 typedef struct CriFil {
@@ -80,7 +93,8 @@ extern CriPool data_02218888[8];
 extern volatile int data_0209e41c;
 extern char data_020ae0cc[];
 extern char data_020ae134[], data_020ae158[], data_020ae17c[], data_020ae1ac[], data_020ae1c8[], data_020ae1e4[];
-extern char data_020ae200[], data_020ae220[], data_020ae244[], data_020ae25c[], data_020ae274[], data_020ae28c[], data_020ae2a4[];
+extern char data_020ae200[], data_020ae220[], data_020ae244[], data_020ae25c[], data_020ae274[], data_020ae28c[],
+    data_020ae2a4[];
 
 extern void CriFilCallErrorCallback(int, void *);
 extern unsigned CriParseHexPair(char *, unsigned *);
@@ -99,16 +113,21 @@ extern CriNameEnt *CriNameTableFind(char *);
 extern void CriFilLockEnter(void);
 extern void CriFilLockLeave(void);
 
-void func_02049150(CriFlagObj *p, int v)
-{
+void func_02049150(CriFlagObj *p, int v) {
     int t;
-    if (p == 0) return;
+    if (p == 0) {
+        return;
+    }
     t = p->b6;
-    if (v == ((p->b1 & 8) == 8 ? 1 : 0)) return;
+    if (v == ((p->b1 & 8) == 8 ? 1 : 0)) {
+        return;
+    }
     func_0203eda4();
     p->b1 = (p->b1 & ~8) | (v << 3);
     func_0203edb0();
-    if (t != 2) return;
+    if (t != 2) {
+        return;
+    }
     if (v == 1) {
         ChSetSndOutStarted(p, 0);
     } else {
@@ -116,33 +135,28 @@ void func_02049150(CriFlagObj *p, int v)
     }
 }
 
-void func_020491c4(CriFlagObj *p, int v)
-{
+void func_020491c4(CriFlagObj *p, int v) {
     p->ic->b4 = v;
 }
 
-void func_020491d0(void)
-{
+void func_020491d0(void) {
     memset(data_02218544, 0, 0x100);
     data_0221853c.fn = 0;
     data_0221853c.arg = 0;
 }
 
-void func_02049200(void)
-{
+void func_02049200(void) {
     memset(data_02218544, 0, 0x100);
     data_0221853c.fn = 0;
     data_0221853c.arg = 0;
 }
 
-void CriMsgSetCallback(void (*fn)(int, char *), int arg)
-{
+void CriMsgSetCallback(void (*fn)(int, char *), int arg) {
     data_0221853c.fn = fn;
     data_0221853c.arg = arg;
 }
 
-void CriMsgSendText(char *msg)
-{
+void CriMsgSendText(char *msg) {
     strncpy(data_02218544, msg, 0xff);
     if (data_0221853c.fn) {
         data_0221853c.fn(data_0221853c.arg, data_02218544);
@@ -150,62 +164,62 @@ void CriMsgSendText(char *msg)
 }
 
 /* Never runs in this build: CriNameTableGetValue, its only caller, returns -1 first. */
-CriNameEnt *CriNameTableFind(char *name)
-{
+CriNameEnt *CriNameTableFind(char *name) {
     int i;
     CriNameEnt *e;
     int n;
-    if (name[0] == 0) return 0;
+    if (name[0] == 0) {
+        return 0;
+    }
     e = data_02218648;
     n = data_02218644;
     for (i = 0; i < n; i++) {
-        if (strncmp((char *)e, name, 12) == 0) return e;
+        if (strncmp((char *) e, name, 12) == 0) {
+            return e;
+        }
         e++;
     }
     return 0;
 }
 
 /* Always -1 in this build: nothing writes data_02218648. */
-int CriNameTableGetValue(char *name, int *out)
-{
+int CriNameTableGetValue(char *name, int *out) {
     CriNameEnt *e;
-    if (data_02218648 == 0) return -1;
+    if (data_02218648 == 0) {
+        return -1;
+    }
     e = CriNameTableFind(name);
-    if (e == 0) return -3;
+    if (e == 0) {
+        return -3;
+    }
     *out = e->val;
     return 0;
 }
 
-void CriFilLockEnter(void)
-{
+void CriFilLockEnter(void) {
     CriLockEnter1();
 }
 
-void CriFilLockLeave(void)
-{
+void CriFilLockLeave(void) {
     CriLockLeave1();
 }
 
-char *CriFilGetDevice(void)
-{
+char *CriFilGetDevice(void) {
     int a = data_0209e41c;
     return data_020ae0cc;
 }
 
-void CriFilCallErrorCallback(int a, void *msg)
-{
+void CriFilCallErrorCallback(int a, void *msg) {
     if (data_0221864c.fn) {
-        data_0221864c.fn(data_0221864c.arg, (int)msg, a);
+        data_0221864c.fn(data_0221864c.arg, (int) msg, a);
     }
 }
 
-unsigned func_02049384(char *s, char **e, int b)
-{
+unsigned func_02049384(char *s, char **e, int b) {
     return strtoul(s, e, b);
 }
 
-unsigned CriParseUnsigned(char *s, char **end, int base)
-{
+unsigned CriParseUnsigned(char *s, char **end, int base) {
     unsigned v = 0;
     int c;
     for (;;) {
@@ -226,8 +240,7 @@ unsigned CriParseUnsigned(char *s, char **end, int base)
     return v;
 }
 
-unsigned CriParseHexPair(char *s, unsigned *out)
-{
+unsigned CriParseHexPair(char *s, unsigned *out) {
     char *p;
     unsigned r;
     if (func_02015a50(s) >= 0x12) {
@@ -235,19 +248,18 @@ unsigned CriParseHexPair(char *s, unsigned *out)
     }
     p = s;
     r = CriParseUnsigned(s, &p, 16);
-    if (*p != 0) p++;
+    if (*p != 0) {
+        p++;
+    }
     if (out != 0) {
         *out = func_02049384(p, &p, 16);
     }
     return r;
 }
 
-void func_02049460(CriFil *f)
-{
-}
+void func_02049460(CriFil *f) {}
 
-void func_02049464(void)
-{
+void func_02049464(void) {
     int i;
     for (i = 0; i < 10; i++) {
         if (data_02218654[i].used != 0) {
@@ -256,21 +268,18 @@ void func_02049464(void)
     }
 }
 
-void CriFilSetErrorCallback(void (*fn)(int, int, int), int arg)
-{
+void CriFilSetErrorCallback(void (*fn)(int, int, int), int arg) {
     data_0221864c.fn = fn;
     data_0221864c.arg = arg;
 }
 
-int CriParseHexPairSecond(char *s)
-{
+int CriParseHexPairSecond(char *s) {
     unsigned v;
     CriParseHexPair(s, &v);
     return v;
 }
 
-CriFil *CriFilFindFree(void)
-{
+CriFil *CriFilFindFree(void) {
     CriFil *r = 0;
     int i;
     for (i = 0; i < 10; i++) {
@@ -282,13 +291,11 @@ CriFil *CriFilFindFree(void)
     return r;
 }
 
-void CriFilClear(CriFil *f)
-{
+void CriFilClear(CriFil *f) {
     memset(f, 0, 0x38);
 }
 
-void CriFilInit(CriFil *f)
-{
+void CriFilInit(CriFil *f) {
     f->ssize = 0x800;
     f->i8 = CriParseHexPairSecond(f->name);
     f->nsec = (f->i8 + (f->ssize - 1)) / f->ssize;
@@ -299,8 +306,7 @@ void CriFilInit(CriFil *f)
     f->used = 1;
 }
 
-CriFil *CriFilAlloc(char *name, int a1, int a2)
-{
+CriFil *CriFilAlloc(char *name, int a1, int a2) {
     CriFil *f;
     if (name == 0) {
         CriFilCallErrorCallback(0, data_020ae134);
@@ -320,9 +326,10 @@ CriFil *CriFilAlloc(char *name, int a1, int a2)
     return f;
 }
 
-void CriFilDealloc(CriFil *f)
-{
-    if (f == 0) return;
+void CriFilDealloc(CriFil *f) {
+    if (f == 0) {
+        return;
+    }
     CriFilResetState(f);
     if (f->used == 1) {
         f->used = 0;
@@ -330,8 +337,7 @@ void CriFilDealloc(CriFil *f)
     }
 }
 
-int CriFilSetPos(CriFil *f, int off, int whence)
-{
+int CriFilSetPos(CriFil *f, int off, int whence) {
     int p;
     int n;
     if (f == 0) {
@@ -348,23 +354,27 @@ int CriFilSetPos(CriFil *f, int off, int whence)
     }
     n = f->nsec;
     p = f->pos;
-    if (p >= n) p = n;
+    if (p >= n) {
+        p = n;
+    }
     f->pos = p;
-    if (p <= 0) p = 0;
+    if (p <= 0) {
+        p = 0;
+    }
     f->pos = p;
     CriFilLockLeave();
     return f->pos;
 }
 
-int CriFilGetPos(CriFil *f)
-{
-    if (f != 0) return f->pos;
+int CriFilGetPos(CriFil *f) {
+    if (f != 0) {
+        return f->pos;
+    }
     CriFilCallErrorCallback(0, data_020ae1c8);
     return 0;
 }
 
-int CriFilRead(CriFil *f, int n, char *buf)
-{
+int CriFilRead(CriFil *f, int n, char *buf) {
     int a;
     int b;
     int rem;
@@ -375,22 +385,26 @@ int CriFilRead(CriFil *f, int n, char *buf)
         return 0;
     }
     if (n < 0) {
-        CriFilCallErrorCallback((int)f, data_020ae200);
+        CriFilCallErrorCallback((int) f, data_020ae200);
         return 0;
     }
     if (buf == 0) {
-        CriFilCallErrorCallback((int)f, data_020ae220);
+        CriFilCallErrorCallback((int) f, data_020ae220);
         return 0;
     }
     if (n == 0) {
         f->state = 1;
         return 0;
     }
-    if (f->state == 2) return 0;
+    if (f->state == 2) {
+        return 0;
+    }
     CriFilLockEnter();
     f->i14 = 0;
     rem = f->nsec - f->pos;
-    if (n >= rem) n = rem;
+    if (n >= rem) {
+        n = rem;
+    }
     f->cnt = n;
     a = f->pos * f->ssize;
     b = f->cnt * f->ssize;
@@ -404,7 +418,9 @@ int CriFilRead(CriFil *f, int n, char *buf)
     f->state = 2;
     base = CriParseHexPair(f->name, &sz);
     rem = sz - f->off;
-    if (f->len <= rem) rem = f->len;
+    if (f->len <= rem) {
+        rem = f->len;
+    }
     CriFilLockLeave();
     CopyBytes(buf, base + f->off, f->len);
     memset(buf + rem, 0, f->len - rem);
@@ -416,8 +432,7 @@ int CriFilRead(CriFil *f, int n, char *buf)
     return f->cnt;
 }
 
-void CriFilResetState(CriFil *f)
-{
+void CriFilResetState(CriFil *f) {
     if (f == 0) {
         CriFilCallErrorCallback(0, data_020ae244);
         return;
@@ -427,22 +442,23 @@ void CriFilResetState(CriFil *f)
     CriFilLockLeave();
 }
 
-int CriFilGetState(CriFil *f)
-{
-    if (f != 0) return f->state;
+int CriFilGetState(CriFil *f) {
+    if (f != 0) {
+        return f->state;
+    }
     CriFilCallErrorCallback(0, data_020ae25c);
     return 0;
 }
 
-int CriFilGetBlockSize(CriFil *f)
-{
-    if (f != 0) return f->ssize;
+int CriFilGetBlockSize(CriFil *f) {
+    if (f != 0) {
+        return f->ssize;
+    }
     CriFilCallErrorCallback(0, data_020ae274);
     return 0;
 }
 
-void CriFilSetBlockSize(CriFil *f, int ss)
-{
+void CriFilSetBlockSize(CriFil *f, int ss) {
     int t;
     if (f == 0) {
         CriFilCallErrorCallback(0, data_020ae28c);
@@ -455,55 +471,64 @@ void CriFilSetBlockSize(CriFil *f, int ss)
     f->i14 = f->cnt * ss;
 }
 
-int CriFilGetLastReadSize(CriFil *f)
-{
-    if (f != 0) return f->i14;
+int CriFilGetLastReadSize(CriFil *f) {
+    if (f != 0) {
+        return f->i14;
+    }
     CriFilCallErrorCallback(0, data_020ae2a4);
     return 0;
 }
 
-int func_02049960(CriFil *f, int id)
-{
-    if (f == 0) return 0;
+int func_02049960(CriFil *f, int id) {
+    if (f == 0) {
+        return 0;
+    }
     switch (id) {
-    case 300: return f->i8;
-    case 301: return 0;
-    case 302: return f->i8;
-    case 200: return 0;
-    case 201: return CriFilGetLastReadSize(f);
-    case 202: return 0;
-    case 203: return CriParseHexPairSecond((char *)f);
-    case 204: return 0;
-    case 205: return CriParseHexPairSecond((char *)f);
-    case 299: return 0;
-    case 600: return 1;
-    case 400: return 0;
+        case 300:
+            return f->i8;
+        case 301:
+            return 0;
+        case 302:
+            return f->i8;
+        case 200:
+            return 0;
+        case 201:
+            return CriFilGetLastReadSize(f);
+        case 202:
+            return 0;
+        case 203:
+            return CriParseHexPairSecond((char *) f);
+        case 204:
+            return 0;
+        case 205:
+            return CriParseHexPairSecond((char *) f);
+        case 299:
+            return 0;
+        case 600:
+            return 1;
+        case 400:
+            return 0;
     }
     return -1;
 }
 
-void func_02049a58(void)
-{
+void func_02049a58(void) {
     __clear(data_02218888, sizeof(data_02218888));
     data_02218884 = 0;
     func_02049ad4(0, 1);
     func_02049ab0(2);
 }
 
-void func_02049aac(void)
-{
-}
+void func_02049aac(void) {}
 
-void func_02049ab0(short v)
-{
+void func_02049ab0(short v) {
     int i;
     for (i = 0; i < 8; i++) {
         data_02218888[i].s2c = v;
     }
 }
 
-void func_02049ad4(CriPool *p, short v)
-{
+void func_02049ad4(CriPool *p, short v) {
     int i;
     if (p == 0) {
         for (i = 0; i < 8; i++) {
@@ -516,23 +541,27 @@ void func_02049ad4(CriPool *p, short v)
     }
 }
 
-int func_02049b18(CriPool *p)
-{
+int func_02049b18(CriPool *p) {
     return p->s26;
 }
 
-CriPool *func_02049b20(int a, int b, unsigned char c, ...)
-{
+CriPool *func_02049b20(int a, int b, unsigned char c, ...) {
     int i;
     int o;
     int r5;
     for (i = 0; i < 8; i++) {
-        if (data_02218888[i].used == 0) break;
+        if (data_02218888[i].used == 0) {
+            break;
+        }
     }
-    if (i == 8) return 0;
+    if (i == 8) {
+        return 0;
+    }
     o = i * 0x90;
     InitSndStrm(data_02218888[i].h34);
-    if (ReserveSndStrmChannels(data_02218888[i].h34, 1, &c) == 0) return 0;
+    if (ReserveSndStrmChannels(data_02218888[i].h34, 1, &c) == 0) {
+        return 0;
+    }
     r5 = a * 0x1800 + b;
     data_02218888[i].i4 = r5;
     data_02218888[i].i8 = 16;
@@ -542,9 +571,10 @@ CriPool *func_02049b20(int a, int b, unsigned char c, ...)
     return &data_02218888[i];
 }
 
-void func_02049c04(CriPool *p)
-{
-    if (p == 0 || p->used == 0) return;
+void func_02049c04(CriPool *p) {
+    if (p == 0 || p->used == 0) {
+        return;
+    }
     SndOutStop(p);
     UnreserveSndStrmChannels(p->h34);
     p->i30 = 0;

@@ -208,8 +208,7 @@ OSHeapHandle OS_CreateHeap(OSArenaId id, void *lo, void *hi) {
     return -1;
 }
 
-void OS_DestroyHeap(OSArenaId id, OSHeapHandle heap) {
-}
+void OS_DestroyHeap(OSArenaId id, OSHeapHandle heap) {}
 
 s32 OS_CheckHeap(OSArenaId id, OSHeapHandle heap) {
     s32 total = 0;

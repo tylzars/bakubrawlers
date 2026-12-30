@@ -16,13 +16,13 @@ extern void (*data_020a57f8[])(void);
 extern void (*data_020a5810[])(void);
 extern void (*data_020a4e80[])(Rs *, u32, u16 *, u32);   // material handlers
 extern void (*data_020a4e90[])(Rs *, u32, u16 *, u32);   // dShp entry handlers (opcode 5; the entry's first u16
-                                                          // selects; 0 sends its command block)
+                                                       // selects; 0 sends its command block)
 
-extern s32 VEC_Mag(const s32 *v);        // VEC_Mag
-extern void VEC_Normalize(const s32 *src, s32 *dst);    // VEC_Normalize
-extern void MTX_Copy43To44(const void *src, void *dst);  // 4x3 to 4x4
-extern void MTX_Concat44(const s32 *a, const s32 *b, s32 *ab);   // MTX_Concat44
-extern int G3X_GetClipMtx(s32 *m);   // G3X_GetClipMtx
+extern s32 VEC_Mag(const s32 *v); // VEC_Mag
+extern void VEC_Normalize(const s32 *src, s32 *dst); // VEC_Normalize
+extern void MTX_Copy43To44(const void *src, void *dst); // 4x3 to 4x4
+extern void MTX_Concat44(const s32 *a, const s32 *b, s32 *ab); // MTX_Concat44
+extern int G3X_GetClipMtx(s32 *m); // G3X_GetClipMtx
 extern void *func_020326a0(void);
 extern void *func_020326d8(void);
 extern void *func_020323b8(void);
@@ -33,15 +33,16 @@ extern void MI_CpuSend32(const void *src, void *dst, u32 size);
 // Two geometry-command blocks kept in ITCM in front of the renderer: MTX_POP(1), MTX_MODE(2), MTX_LOAD_4x3, MTX_SCALE.
 // func_01ffbbac and func_01ffbe2c fill in the translation and scale (and the second block's rotation) before sending.
 typedef struct {
-    u32 op;          // packed command bytes 0x12, 0x10, 0x17, 0x1b
+    u32 op; // packed command bytes 0x12, 0x10, 0x17, 0x1b
     u32 pop;
     u32 mode;
-    s32 mtx[9];      // 3x3 part of the 4x3 load
+    s32 mtx[9]; // 3x3 part of the 4x3 load
     s32 trans[3];
     s32 scale[3];
 } EnvCmd;
 
-#pragma define_section ITCMDATA ".text" ".text"
+#pragma define_section ITCMDATA ".text"                                                                                \
+                                ".text"
 #pragma section ITCMDATA begin
 EnvCmd data_01ffae10[2] = {
     {0x1b171012, 1, 2, {0x1000, 0, 0, 0, 0x1000, 0, 0, 0, 0x1000}, {0, 0, 0}, {0, 0, 0}},
@@ -52,13 +53,22 @@ extern void G3_MultMtx43(void *p);
 extern int G3X_GetVectorMtx(void *p);
 extern void G3_MultMtx33(void *p);
 extern void G3_LoadMtx43(void *p);
-extern u8 data_020bc304[];   // per-matrix cache entries, 100 bytes each: 4x4 position matrix then 3x3 normal matrix
+extern u8 data_020bc304[]; // per-matrix cache entries, 100 bytes each: 4x4 position matrix then 3x3 normal matrix
 #define MTX_MODE (*(vu32 *) 0x04000440)
 #define MTX_STORE (*(vu32 *) 0x0400044c)
 #define MTX_RESTORE (*(vu32 *) 0x04000450)
 #define MTX_IDENTITY (*(vu32 *) 0x04000454)
 #define NRM(k) acc.nrm[k] += (w64 * prevNrm[k]) >> 12
-#define NRMALL NRM(0); NRM(1); NRM(2); NRM(3); NRM(4); NRM(5); NRM(6); NRM(7); NRM(8);
+#define NRMALL                                                                                                         \
+    NRM(0);                                                                                                            \
+    NRM(1);                                                                                                            \
+    NRM(2);                                                                                                            \
+    NRM(3);                                                                                                            \
+    NRM(4);                                                                                                            \
+    NRM(5);                                                                                                            \
+    NRM(6);                                                                                                            \
+    NRM(7);                                                                                                            \
+    NRM(8);
 #define POS(k, e) acc.pos[k] += ((s64) (s32) w64 * pos[e]) >> 12
 
 void func_01ffaea0(Rs *rs) {
@@ -112,8 +122,8 @@ void func_01ffaee8(Rs *rs, RObj *obj) {
     if (obj->flag & 8) {
         rs->flag |= 0x400;
     }
-    if (*(void (**)(Rs *)) ((u8 *) obj + 0x28) != 0) {
-        (*(void (**)(Rs *)) ((u8 *) obj + 0x28))(rs);
+    if (*(void (**)(Rs *))((u8 *) obj + 0x28) != 0) {
+        (*(void (**)(Rs *))((u8 *) obj + 0x28))(rs);
     }
     func_01ffaea0(rs);
     obj->flag &= ~1;
@@ -121,10 +131,10 @@ void func_01ffaee8(Rs *rs, RObj *obj) {
 
 typedef struct BitNode {
     u8 pad0[0x10];
-    struct BitNode *next;      // 0x10
+    struct BitNode *next; // 0x10
     u8 pad14[5];
-    u8 count;                  // 0x19
-    u16 info[1];               // 0x1a
+    u8 count; // 0x19
+    u16 info[1]; // 0x1a
 } BitNode;
 
 void func_01ffb084(u32 *bits, BitNode *n) {
@@ -179,7 +189,7 @@ void func_01ffb1b4(Rs *rs, u32 op) {
         rs->pVis = &rs->visStore;
         o = rs->obj;
         if (*(u32 *) ((u8 *) o + 0x18) == 0 || !(*(u32 *) ((u8 *) o + 0x4c + (idx >> 5) * 4) & (1 << (idx & 0x1f))) ||
-            (*(int (**)(s32 *, u32, u32)) ((u8 *) o + 0x1c))(rs->pVis, *(u32 *) ((u8 *) o + 0x18), idx) == 0) {
+            (*(int (**)(s32 *, u32, u32))((u8 *) o + 0x1c))(rs->pVis, *(u32 *) ((u8 *) o + 0x18), idx) == 0) {
             *rs->pVis = rs->cmd[2] & 1;
         }
         if (*rs->pVis != 0) {
@@ -284,7 +294,7 @@ void func_01ffb2c8(Rs *rs, u32 op, MatRes *md, u32 idx) {
         RObj *o = rs->obj;
         u32 cb = *(u32 *) ((u8 *) o + 8);
         if (cb != 0 && (*(u32 *) ((u8 *) o + 0x3c + (idx >> 5) * 4) & (1 << (idx & 0x1f)))) {
-            (*(void (**)(MatSt *, u32, u32)) ((u8 *) o + 0xc))(cur, cb, idx);
+            (*(void (**)(MatSt *, u32, u32))((u8 *) o + 0xc))(cur, cb, idx);
         }
     }
     if (cur->flag & 0x18) {
@@ -428,7 +438,7 @@ void func_01ffb7f8(Rs *rs, u32 op) {
         s32 *p;
         s->flag = 0;
         if (*(u32 *) ((u8 *) rs->obj + 0x10) != 0 &&
-            (*(int (**)(NodeSt *, u32, u32)) ((u8 *) rs->obj + 0x14))(s, *(u32 *) ((u8 *) rs->obj + 0x10), idx) != 0) {
+            (*(int (**)(NodeSt *, u32, u32))((u8 *) rs->obj + 0x14))(s, *(u32 *) ((u8 *) rs->obj + 0x10), idx) != 0) {
             goto emit;
         }
         n = NodePtr(rs->dNode, idx);
@@ -466,12 +476,12 @@ void func_01ffb7f8(Rs *rs, u32 op) {
             s->mtx[8] = ((s16 *) p)[7];
             p += 4;
         }
-        (*(void (**)(NodeSt *, s32 *, u8 *, u32)) &rs->cbE8)(s, p, rs->cmd, n->flag);
+        (*(void (**)(NodeSt *, s32 *, u8 *, u32)) & rs->cbE8)(s, p, rs->cmd, n->flag);
     }
 emit:
     rs->pNode = s;
     if (!(rs->flag & 0x100)) {
-        (*(void (**)(NodeSt *)) &rs->cbEc)(rs->pNode);
+        (*(void (**)(NodeSt *)) & rs->cbEc)(rs->pNode);
     }
     rs->pNode = 0;
     skip = 0;

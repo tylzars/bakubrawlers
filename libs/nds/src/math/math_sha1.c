@@ -26,8 +26,7 @@ void MIi_CpuClear32(u32 d, void *p, u32 n);
 #define MI_CpuClear32(p, n) MIi_CpuClear32(0, p, n)
 void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *d);
 
-void MATH_SHA1Init(SHA1Ctx *c)
-{
+void MATH_SHA1Init(SHA1Ctx *c) {
     c->h[0] = 0x67452301;
     c->h[1] = 0xefcdab89;
     c->h[2] = 0x98badcfe;
@@ -38,13 +37,16 @@ void MATH_SHA1Init(SHA1Ctx *c)
     c->fill = 0;
 }
 
-void MATH_SHA1Update(SHA1Ctx *c, const u8 *data, u32 len)
-{
+void MATH_SHA1Update(SHA1Ctx *c, const u8 *data, u32 len) {
     u8 *buf = c->buf;
     u32 n, sum;
-    if (len == 0) return;
+    if (len == 0) {
+        return;
+    }
     sum = c->len_lo + (len << 3);
-    if (sum < c->len_lo) c->len_hi++;
+    if (sum < c->len_lo) {
+        c->len_hi++;
+    }
     c->len_hi += len >> 29;
     c->len_lo = sum;
     if (c->fill != 0) {
@@ -77,18 +79,21 @@ void MATH_SHA1Update(SHA1Ctx *c, const u8 *data, u32 len)
         }
     }
     c->fill = len;
-    if (len == 0) return;
+    if (len == 0) {
+        return;
+    }
     MI_CpuCopy8(data, buf, len);
 }
 
-void MATH_SHA1Final(SHA1Ctx *c, u8 *out)
-{
+void MATH_SHA1Final(SHA1Ctx *c, u8 *out) {
     u32 *w = (u32 *) c->buf;
     int i;
     int fill = c->fill;
     u8 *b;
     i = fill >> 2;
-    if ((fill & 3) == 0) w[i] = 0;
+    if ((fill & 3) == 0) {
+        w[i] = 0;
+    }
     b = c->buf;
     b[fill] = 0x80;
     fill++;
@@ -98,11 +103,15 @@ void MATH_SHA1Final(SHA1Ctx *c, u8 *out)
     }
     i++;
     if ((int) c->fill >= 0x38) {
-        for (; i < 16; i++) w[i] = 0;
+        for (; i < 16; i++) {
+            w[i] = 0;
+        }
         data_020a4f50(c, w, 0x40);
         i = 0;
     }
-    for (; i < 14; i++) w[i] = 0;
+    for (; i < 14; i++) {
+        w[i] = 0;
+    }
     {
         u32 lo = c->len_lo;
         b[0x3f] = lo;
@@ -157,11 +166,10 @@ void MATH_SHA1Final(SHA1Ctx *c, u8 *out)
     MI_CpuClear32(&c, 4);
 }
 
-void MATH_HmacSHA1(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen)
-{
+void MATH_HmacSHA1(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen) {
     SHA1Ctx ctx;
     u8 dig[20];
-    HashDesc d = { 20, 64, NULL, NULL, NULL, NULL, NULL };
+    HashDesc d = {20, 64, NULL, NULL, NULL, NULL, NULL};
     d.ctx = &ctx;
     d.dig = dig;
     d.init = (void (*)(void *)) MATH_SHA1Init;
@@ -170,13 +178,14 @@ void MATH_HmacSHA1(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen)
     MATH_Hmac(out, data, len, key, keylen, &d);
 }
 
-void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *d)
-{
+void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *d) {
     u8 kh[0x40];
     u8 ipad[0x40];
     u8 opad[0x40];
     int i;
-    if (out == NULL || data == NULL || len == 0 || key == NULL || keylen == 0 || d == NULL) return;
+    if (out == NULL || data == NULL || len == 0 || key == NULL || keylen == 0 || d == NULL) {
+        return;
+    }
     if (keylen > d->block_len) {
         d->init(d->ctx);
         d->update(d->ctx, key, keylen);
@@ -184,14 +193,22 @@ void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, Hash
         keylen = d->digest_len;
         key = kh;
     }
-    for (i = 0; i < keylen; i++) ipad[i] = key[i] ^ 0x36;
-    for (; i < d->block_len; i++) ipad[i] = 0x36;
+    for (i = 0; i < keylen; i++) {
+        ipad[i] = key[i] ^ 0x36;
+    }
+    for (; i < d->block_len; i++) {
+        ipad[i] = 0x36;
+    }
     d->init(d->ctx);
     d->update(d->ctx, ipad, d->block_len);
     d->update(d->ctx, data, len);
     d->final(d->ctx, d->dig);
-    for (i = 0; i < keylen; i++) opad[i] = key[i] ^ 0x5c;
-    for (; i < d->block_len; i++) opad[i] = 0x5c;
+    for (i = 0; i < keylen; i++) {
+        opad[i] = key[i] ^ 0x5c;
+    }
+    for (; i < d->block_len; i++) {
+        opad[i] = 0x5c;
+    }
     d->init(d->ctx);
     d->update(d->ctx, opad, d->block_len);
     d->update(d->ctx, d->dig, d->digest_len);
@@ -204,6 +221,7 @@ void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, Hash
 // Not compiled as C data here: a table placed in .text through a section pragma is emitted ahead of every function of
 // the file (its section comes first in the object), so it would land at the start of this unit, ahead of
 // MATH_SHA1Init, not directly in front of SHA1ProcessBlocks.
+// clang-format off
 asm void data_0200bb74(void) {
     dcd 0x00ff00ff
     dcd 0x5a827999
@@ -211,6 +229,7 @@ asm void data_0200bb74(void) {
     dcd 0x8f1bbcdc
     dcd 0xca62c1d6
 }
+// clang-format on
 
 // Hashes whole 64-byte blocks. r0 -> five-word running state, r1 -> input bytes, r2 = byte count
 // (one block is always processed; further blocks follow while the count, less 64 per block,
@@ -227,6 +246,7 @@ asm void data_0200bb74(void) {
 // pool inside its own function. It also saves ip (`stmfd sp!, {r4-r11, ip, lr}`), which no compiled function in this
 // build does, and ends its block loop with `subs lr, lr, #0x40; bgt`, where `(n -= 0x40) > 0` compiles to `sub`,
 // `cmp rN, #0`, `bgt`: the compiler folds a compare with zero into a subtract only for eq, ne, mi and pl tests.
+// clang-format off
 asm void SHA1ProcessBlocks(unsigned *state, const void *data, int len) {
     stmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, ip, lr}
     ldmia r0, {r3, r9, r10, r11, ip}    // load the five state words
@@ -395,3 +415,4 @@ L_par2:                                 // stage 4: parity function, 20 steps
     add sp, sp, #0x84
     ldmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, ip, pc}
 }
+// clang-format on

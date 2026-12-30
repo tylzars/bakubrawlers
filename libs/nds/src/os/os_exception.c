@@ -43,6 +43,7 @@ extern void func_02006850(void);
 // the return are never reached.
 // Not compiled: reads the processor mode from CPSR with mrs, which C has no expression for. It also calls the hook
 // with `mov lr, pc; bx ip` and moves sp onto a fixed stack below 0x02000000.
+// clang-format off
 asm void OSi_ExceptionHandler(void) {
     ldr ip, =exceptionState
     ldr ip, [ip]
@@ -85,6 +86,7 @@ Lnop:
     mov sp, ip
     bx lr
 }
+// clang-format on
 
 // func_02006978: saves r0 and lr, runs the register capture (func_0200698c)
 // and the hook launcher (func_02006a1c), then returns.
@@ -92,6 +94,7 @@ Lnop:
 // func_0200698c reads, through unchanged, and saves r0 with lr. Compiled, `func_0200698c(); func_02006a1c();` gives
 // `push {r3, lr}` ... `pop {r3, pc}`: the compiler pads the push with r3 and returns by popping pc rather than
 // `ldmfd sp!, {r0, lr}; bx lr`.
+// clang-format off
 asm void func_02006978(void) {
     stmfd sp!, {r0, lr}
     bl func_0200698c
@@ -99,6 +102,7 @@ asm void func_02006978(void) {
     ldmfd sp!, {r0, lr}
     bx lr
 }
+// clang-format on
 
 // func_0200698c: captures the faulting context into the block at
 // data_020bdf98. r0 is the entry sp's low bit as set by the handler, ip
@@ -111,6 +115,7 @@ asm void func_02006978(void) {
 // original CPSR.
 // Not compiled: reads CPSR and SPSR with mrs and changes mode with msr, which C has no expression for. It also takes
 // the exception frame address in ip.
+// clang-format off
 asm void func_0200698c(void) {
     ldr r1, =data_020bdf98
     mrs r2, cpsr
@@ -148,6 +153,7 @@ asm void func_0200698c(void) {
     msr cpsr_fsxc, r0           // back to the handler's mode
     bx lr
 }
+// clang-format on
 
 // func_02006a1c: if the third word of exceptionState is non-zero, calls it
 // in system mode with IRQ masked (CPSR 0x9f): switches mode but keeps the
@@ -159,6 +165,7 @@ asm void func_0200698c(void) {
 // and the caller's CPSR and returns.
 // Not compiled: reads CPSR with mrs and changes mode with msr, which C has no expression for. It also calls the hook
 // with lr preset to the address of its own following `bl func_02006850`.
+// clang-format off
 asm void func_02006a1c(void) {
     stmfd sp!, {r3, lr}
     ldr r0, =exceptionState
@@ -186,3 +193,4 @@ asm void func_02006a1c(void) {
     msr cpsr_fsxc, r2
     ldmfd sp!, {r3, pc}
 }
+// clang-format on

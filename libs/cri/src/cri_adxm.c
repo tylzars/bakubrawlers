@@ -30,11 +30,14 @@ typedef struct CriGlob {           /* 0x02218fd0 */
 } CriGlob;
 
 struct CriElem;
-typedef struct CriHdl { int pad; struct CriElem *e; } CriHdl;
+typedef struct CriHdl {
+    int pad;
+    struct CriElem *e;
+} CriHdl;
 typedef struct CriElem {           /* 0x68 bytes, array at 0x02218fd8 */
     void *h;                       /* 0x00 */
     void *work;                    /* 0x04 */
-    CriHdl hdl;                    /* 0x08, handed out to callers */          /* 0x0c */
+    CriHdl hdl; /* 0x08, handed out to callers */          /* 0x0c */
     CriMemCfg mem;                 /* 0x10 */
     int f18;
     int os[3];                     /* 0x1c */
@@ -42,7 +45,11 @@ typedef struct CriElem {           /* 0x68 bytes, array at 0x02218fd8 */
     char rest[0x3c];
 } CriElem;
 /* the same array seen from 0x02218fd4: used is CriElem.h */
-typedef struct CriElemW { int pad; void *used; char rest[0x60]; } CriElemW;
+typedef struct CriElemW {
+    int pad;
+    void *used;
+    char rest[0x60];
+} CriElemW;
 
 /* thread configuration handed to func_02047414 (cri_thread.c, same layout as its CriCfg there): three thread
    priorities, three stacks, three stack sizes */
@@ -57,7 +64,10 @@ typedef struct CriCfg {
 extern CriGlob data_02218fd0;
 extern CriElemW data_02218fd4[4];
 extern CriElem data_02218fd8[4];
-typedef struct CriFreeCfg { int pad; void (*free)(void *); } CriFreeCfg;
+typedef struct CriFreeCfg {
+    int pad;
+    void (*free)(void *);
+} CriFreeCfg;
 extern CriFreeCfg data_0221917c;
 extern char data_02219190[];
 extern const char *data_020b230c[];
@@ -108,21 +118,23 @@ void func_020522a0(CriElem *e);
 void *func_02051ae4(CriOpen *p);
 void CriGlobInit(CriMemCfg *cfg, int a, const void *b, void (*c)(const char *), int flag);
 
-void CriGlobInitWithThreads(CriMemCfg *cfg, int a, const void *b, void (*c)(const char *))
-{
+void CriGlobInitWithThreads(CriMemCfg *cfg, int a, const void *b, void (*c)(const char *)) {
     CriGlobInit(cfg, a, b, c, 1);
 }
 
 /* Counted: only the first call sets up. The flag == 0 branch (no threads) does not run in this build: the only
    caller, CriGlobInitWithThreads, passes 1. */
-void CriGlobInit(CriMemCfg *cfg, int a, const void *b, void (*c)(const char *), int flag)
-{
+void CriGlobInit(CriMemCfg *cfg, int a, const void *b, void (*c)(const char *), int flag) {
     if (data_02218fd0.init != 0) {
         data_02218fd0.init++;
         return;
     }
     MI_CpuFill8(data_02218fd4, 0, 0x200);
-    if (c == 0) { data_02218fd0.err = (void (*)(const char *))func_020522e4; } else { data_02218fd0.err = c; }
+    if (c == 0) {
+        data_02218fd0.err = (void (*)(const char *)) func_020522e4;
+    } else {
+        data_02218fd0.err = c;
+    }
     if (cfg == 0) {
         CriGlobSendErr(data_020b2440, data_020b230c[3]);
         return;
@@ -158,8 +170,7 @@ void CriGlobInit(CriMemCfg *cfg, int a, const void *b, void (*c)(const char *), 
     data_02218fd0.init = 1;
 }
 
-void CriGlobExit(void)
-{
+void CriGlobExit(void) {
     if (data_02218fd0.init == 0) {
         return;
     }
@@ -178,29 +189,25 @@ void CriGlobExit(void)
 }
 
 /* The run mode is 2 in this build (func_02047414(2, ...)), so func_0204e854 runs CriFuncTableRun5 only. */
-void CriGlobUpdate(void)
-{
+void CriGlobUpdate(void) {
     if (data_02218fd0.init != 0) {
         func_02047224();
     }
 }
 
-void func_02051a5c(void)
-{
+void func_02051a5c(void) {
     if (data_02218fd0.init != 0 && data_02218fd0.sflag != 0) {
         func_02047810(0);
     }
 }
 
-void func_02051a88(void)
-{
+void func_02051a88(void) {
     if (data_02218fd0.init != 0 && data_02218fd0.sflag != 0) {
         func_020471d0();
     }
 }
 
-void *CriHdlAlloc(CriMemCfg *cfg, int a, int b)
-{
+void *CriHdlAlloc(CriMemCfg *cfg, int a, int b) {
     CriOpen o;
     o.mem = cfg;
     o.buf = 0;
@@ -210,8 +217,7 @@ void *CriHdlAlloc(CriMemCfg *cfg, int a, int b)
     return func_02051ae4(&o);
 }
 
-void *func_02051ae4(CriOpen *p)
-{
+void *func_02051ae4(CriOpen *p) {
     CriElem *e;
     CriCfg unused;              /* never read or written: only its size (0x24 bytes, CriCfg's) in the frame matters */
     struct {
@@ -234,7 +240,7 @@ void *func_02051ae4(CriOpen *p)
         CriGlobSendErr(data_020b230c[8], data_020b230c[3]);
         return 0;
     }
-    if (p->mode == 0 || (unsigned)p->mode > 2) {
+    if (p->mode == 0 || (unsigned) p->mode > 2) {
         CriGlobSendErr(data_020b230c[8], data_020b2454);
         return 0;
     }
@@ -288,8 +294,7 @@ void *func_02051ae4(CriOpen *p)
     return &e->hdl;
 }
 
-void CriHdlDealloc(CriHdl *hdl)
-{
+void CriHdlDealloc(CriHdl *hdl) {
     CriElem *e;
     if (data_02218fd0.init == 0) {
         CriGlobSendErr(data_020b230c[9], data_020b230c[1]);
@@ -316,8 +321,7 @@ void CriHdlDealloc(CriHdl *hdl)
     data_02218fd0.count--;
 }
 
-int CriHdlGetState(CriHdl *hdl)
-{
+int CriHdlGetState(CriHdl *hdl) {
     if (data_02218fd0.init == 0) {
         CriGlobSendErr(data_020b230c[11], data_020b230c[1]);
         return 0;
@@ -328,16 +332,23 @@ int CriHdlGetState(CriHdl *hdl)
     }
     {
         int r = func_0204eaf4(func_02052248(hdl)->h);
-        if (r == 0) return 0;
-        if (r == 1) return 1;
-        if (r == 2) return 2;
-        if (r == 3) return 3;
+        if (r == 0) {
+            return 0;
+        }
+        if (r == 1) {
+            return 1;
+        }
+        if (r == 2) {
+            return 2;
+        }
+        if (r == 3) {
+            return 3;
+        }
         return 0;
     }
 }
 
-void CriHdlStart(CriHdl *hdl, const char *path)
-{
+void CriHdlStart(CriHdl *hdl, const char *path) {
     CriElem *e;
     if (data_02218fd0.init == 0) {
         CriGlobSendErr(data_020b230c[10], data_020b230c[1]);
@@ -358,8 +369,7 @@ void CriHdlStart(CriHdl *hdl, const char *path)
 
 /* Through PoolObjStop and func_0205012c: when the voice reports state 2 (and the group's w68 is 0) it fades out
    first, else it stops at once. */
-void CriHdlStop(CriHdl *hdl)
-{
+void CriHdlStop(CriHdl *hdl) {
     if (data_02218fd0.init == 0) {
         CriGlobSendErr(data_020b230c[2], data_020b230c[1]);
         return;
@@ -371,8 +381,7 @@ void CriHdlStop(CriHdl *hdl)
     func_0204ea9c(func_02052248(hdl)->h);
 }
 
-void func_02051fb8(CriHdl *hdl, int a)
-{
+void func_02051fb8(CriHdl *hdl, int a) {
     if (data_02218fd0.init == 0) {
         CriGlobSendErr(data_020b230c[6], data_020b230c[1]);
         return;
@@ -385,8 +394,7 @@ void func_02051fb8(CriHdl *hdl, int a)
 }
 
 /* v < 0.01 gives -960, v >= 1 gives 0, in between 200 * log10(v) (-400..0); then the same call as CriHdlSetVolume. */
-void CriHdlSetVolumeFloat(CriHdl *hdl, float v)
-{
+void CriHdlSetVolumeFloat(CriHdl *hdl, float v) {
     CriElem *e;
     int r;
     if (data_02218fd0.init == 0) {
@@ -403,14 +411,13 @@ void CriHdlSetVolumeFloat(CriHdl *hdl, float v)
     } else if (v >= 1.0f) {
         r = 0;
     } else {
-        r = (int)(10.0f * (20.0f * (float)log10(v)));
+        r = (int) (10.0f * (20.0f * (float) log10(v)));
     }
     func_0204eb24(e->h, r);
 }
 
 /* a is the fader target level: 0 full, lower is quieter; func_0205102c raises it to at least -960 on the way. */
-void CriHdlSetVolume(CriHdl *hdl, int a)
-{
+void CriHdlSetVolume(CriHdl *hdl, int a) {
     if (data_02218fd0.init == 0) {
         CriGlobSendErr(data_020b230c[7], data_020b230c[1]);
         return;
@@ -422,8 +429,7 @@ void CriHdlSetVolume(CriHdl *hdl, int a)
     func_0204eb24(func_02052248(hdl)->h, a);
 }
 
-void func_0205214c(CriHdl *hdl, unsigned a, unsigned b)
-{
+void func_0205214c(CriHdl *hdl, unsigned a, unsigned b) {
     CriElem *e;
     if (data_02218fd0.init == 0) {
         CriGlobSendErr(data_020b230c[0], data_020b230c[1]);
@@ -434,12 +440,11 @@ void func_0205214c(CriHdl *hdl, unsigned a, unsigned b)
         return;
     }
     e = func_02052248(hdl);
-    func_0204eb54(e->h, (int)((16.6f + (float)b) / 16.7f));
-    func_0204eb84(e->h, (int)((16.6f + (float)a) / 16.7f));
+    func_0204eb54(e->h, (int) ((16.6f + (float) b) / 16.7f));
+    func_0204eb84(e->h, (int) ((16.6f + (float) a) / 16.7f));
 }
 
-void func_02052208(void)
-{
+void func_02052208(void) {
     CriFreeCfg *s;
     if (data_02218fd0.init != 0 && (s = &data_0221917c, data_02218fd0.f1a8 != 0)) {
         s->free(data_02218fd0.f1a8);
@@ -447,8 +452,7 @@ void func_02052208(void)
     }
 }
 
-CriElem *func_02052248(CriHdl *hdl)
-{
+CriElem *func_02052248(CriHdl *hdl) {
     CriElem *r = 0;
     int i;
     if (hdl == 0) {
@@ -466,8 +470,7 @@ CriElem *func_02052248(CriHdl *hdl)
 
 /* FS_CloseFile(e->os) when its stat bit 0x10 is set. The close never happens in this build: e->os is only
    FS_InitFile'd, and only the FS open functions set that bit. */
-void func_020522a0(CriElem *e)
-{
+void func_020522a0(CriElem *e) {
     int r;
     if (e->flags & 0x10) {
         r = 1;
@@ -479,15 +482,13 @@ void func_020522a0(CriElem *e)
     }
 }
 
-void CriGlobTextCallback(int unused, const char *msg)
-{
+void CriGlobTextCallback(int unused, const char *msg) {
     data_02218fd0.err(msg);
 }
 
 void func_020522e4(void) {}
 
-void CriGlobSendErr(const char *a, const char *b)
-{
+void CriGlobSendErr(const char *a, const char *b) {
     sprintf(data_02219190, data_020b24a0, a, b);
     data_02218fd0.err(data_02219190);
 }

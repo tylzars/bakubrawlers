@@ -11,7 +11,9 @@ typedef struct VT {
     int pad2c[5];
     void *(*f40)();
 } VT;
-typedef struct VObj { const VT *vt; } VObj;
+typedef struct VObj {
+    const VT *vt;
+} VObj;
 
 typedef struct Cfg {
     int w0, w4, w8, wc, w10;
@@ -65,7 +67,8 @@ typedef struct Pool {
 
 extern Pool *data_020afa5c;
 extern char data_020afa94[], data_020afaa4[], data_020afad8[], data_020afb10[], data_020afb40[], data_020afb7c[];
-extern char data_020afbb4[], data_020afbe8[], data_020afc1c[], data_020afc4c[], data_020afc84[], data_020afcbc[], data_020afcf8[];
+extern char data_020afbb4[], data_020afbe8[], data_020afc1c[], data_020afc4c[], data_020afc84[], data_020afcbc[],
+    data_020afcf8[];
 extern char data_020afd3c[], data_020afd70[], data_020afd9c[], data_020afdc8[], data_020afdfc[], data_020afe2c[];
 extern char data_020afe5c[], data_020afe8c[], data_020afebc[], data_020afeec[], data_020aff1c[], data_020aff4c[];
 
@@ -119,11 +122,12 @@ extern int func_0204f2e4(Pool *);
 extern void *PoolObjGetAdx(Obj *, int);
 extern int PoolObjGetAdxCount(Obj *);
 
-typedef struct Par { int a, b, c; } Par;
+typedef struct Par {
+    int a, b, c;
+} Par;
 
 /* The same 0xe0 object is declared CriFadeGrp in cri_fade_grp.c (w58 / w5c = i58 / i5c). */
-int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size)
-{
+int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
     unsigned long i;
     int off;
     Par par;
@@ -151,7 +155,7 @@ int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size)
         o->i64 = 0;
         o->cnt = 1;
     }
-    for (i = 0; (int)i < o->cnt; i++) {
+    for (i = 0; (int) i < o->cnt; i++) {
         if (cfg->i1c == 0) {
             VObj *v = CriMemBlkCreate(buf + off, 0xc);
             o->slot[i] = v;
@@ -162,9 +166,12 @@ int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size)
             }
             off += 0xc;
             if (cfg->i24 != 0) {
-                n = cfg->w10 * (((((cfg->w8 / 1000) * 2500) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) + 0x2900;
+                n = cfg->w10 * (((((cfg->w8 / 1000) * 2500) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) +
+                    0x2900;
             } else {
-                n = cfg->w10 * (((((cfg->w8 / 1000) * (cfg->w4 * 2500)) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) + ((cfg->w4 * 0x1460) << 1) + 0x40;
+                n = cfg->w10 * (((((cfg->w8 / 1000) * (cfg->w4 * 2500)) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 +
+                                0x24) +
+                    ((cfg->w4 * 0x1460) << 1) + 0x40;
             }
             if (v->vt->f0(v, &par, buf + off, n) == 0) {
                 SendErrWrapper(data_020afc84);
@@ -206,10 +213,11 @@ int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size)
 }
 
 /* slot[] and ent[].buf are not cleared; CriFadeGrpReset clears them on the next PoolObjInit. */
-void PoolObjReleaseParts(Obj *o)
-{
+void PoolObjReleaseParts(Obj *o) {
     int i;
-    if (o->i58 != 1 && o->i5c != 1) return;
+    if (o->i58 != 1 && o->i5c != 1) {
+        return;
+    }
     o->i58 = 0;
     o->i5c = 0;
     for (i = 0; i < o->cnt; i++) {
@@ -223,10 +231,11 @@ void PoolObjReleaseParts(Obj *o)
     }
 }
 
-int PoolObjIsInit(Obj *o) { return o->i58; }
+int PoolObjIsInit(Obj *o) {
+    return o->i58;
+}
 
-void PoolObjStart(Obj *o, int a)
-{
+void PoolObjStart(Obj *o, int a) {
     if (o->i58 == 0) {
         SendErrWrapper(data_020afd3c);
         return;
@@ -238,20 +247,20 @@ void PoolObjStart(Obj *o, int a)
 
 /* Nothing while the current voice reports state 0; else func_0205012c (mode 2): a fade-out first when the voice
    reports state 2 (and w68 is 0), else an immediate stop. */
-void PoolObjStop(Obj *o)
-{
+void PoolObjStop(Obj *o) {
     if (o->i58 == 0) {
         SendErrWrapper(data_020afd70);
         return;
     }
-    if (o->cur->vt->f28(o->cur) == 0) return;
+    if (o->cur->vt->f28(o->cur) == 0) {
+        return;
+    }
     func_0204ed2c();
     func_0205012c(o, &o->ent[o->idx], 0, 2);
     func_0204ed38();
 }
 
-void func_0204f878(Obj *o, int v)
-{
+void func_0204f878(Obj *o, int v) {
     int i;
     if (o->i58 == 0) {
         SendErrWrapper(data_020afd9c);
@@ -265,8 +274,7 @@ void func_0204f878(Obj *o, int v)
     func_0204ed38();
 }
 
-int func_0204f8ec(Obj *o)
-{
+int func_0204f8ec(Obj *o) {
     if (o->i58 == 0) {
         SendErrWrapper(data_020afdc8);
         return 4;
@@ -274,8 +282,7 @@ int func_0204f8ec(Obj *o)
     return o->cur->vt->f24(o->cur);
 }
 
-int PoolObjGetState(Obj *o)
-{
+int PoolObjGetState(Obj *o) {
     int r;
     if (o->i58 == 0) {
         SendErrWrapper(data_020afdfc);
@@ -283,16 +290,19 @@ int PoolObjGetState(Obj *o)
     }
     r = o->cur->vt->f28(o->cur);
     if (r == 3) {
-        if (CriFaderGetState(o->ent[o->idx].buf) != 0) r = 2;
+        if (CriFaderGetState(o->ent[o->idx].buf) != 0) {
+            r = 2;
+        }
     }
     return r;
 }
 
-int func_0204f98c(Obj *o) { return o->cfg.b14; }
+int func_0204f98c(Obj *o) {
+    return o->cfg.b14;
+}
 
 /* ic4 (the target of the next fade-in) is always set; while the slot's fade-out runs (s4 == 1) only that is stored. */
-void PoolObjSetVolume(Obj *o, int v)
-{
+void PoolObjSetVolume(Obj *o, int v) {
     Ent *base;
     Ent *e;
     if (o->i58 == 0) {
@@ -309,15 +319,24 @@ void PoolObjSetVolume(Obj *o, int v)
     func_0204ed38();
 }
 
-void func_0204fa04(Obj *o, int v) { o->ib0 = v; }
-void func_0204fa0c(Obj *o, int v) { o->ib4 = v; }
-void func_0204fa14(Obj *o, int v) { o->ib8 = v; }
-void func_0204fa1c(Obj *o, int v) { o->ibc = v; }
-void func_0204fa24(Obj *o, int v) { o->ic0 = v; }
+void func_0204fa04(Obj *o, int v) {
+    o->ib0 = v;
+}
+void func_0204fa0c(Obj *o, int v) {
+    o->ib4 = v;
+}
+void func_0204fa14(Obj *o, int v) {
+    o->ib8 = v;
+}
+void func_0204fa1c(Obj *o, int v) {
+    o->ibc = v;
+}
+void func_0204fa24(Obj *o, int v) {
+    o->ic0 = v;
+}
 
 /* the original passes the (unassigned) result of the fc00 branch on; x is uninitialised there */
-void func_0204fa2c(Obj *o)
-{
+void func_0204fa2c(Obj *o) {
     int i;
     void *x;
     int off;
@@ -340,8 +359,7 @@ void func_0204fa2c(Obj *o)
     }
 }
 
-void func_0204fad4(Obj *o)
-{
+void func_0204fad4(Obj *o) {
     int i;
     void *x;
     if (o->i58 == 0) {
@@ -353,7 +371,9 @@ void func_0204fad4(Obj *o)
         return;
     }
     i = 0;
-    if (o->cnt <= 0) return;
+    if (o->cnt <= 0) {
+        return;
+    }
     for (; i < o->cnt; i++) {
         if (o->cfg.i1c == 1) {
             func_0204fc00(o, i);
@@ -364,23 +384,27 @@ void func_0204fad4(Obj *o)
     }
 }
 
-void *PoolObjGetAdx(Obj *o, int i)
-{
+void *PoolObjGetAdx(Obj *o, int i) {
     if (o->i58 == 0) {
         SendErrWrapper(data_020aff1c);
         return 0;
     }
-    if (o->cfg.i1c == 1) return 0;
-    if (i < 0 || i >= o->cnt) return 0;
+    if (o->cfg.i1c == 1) {
+        return 0;
+    }
+    if (i < 0 || i >= o->cnt) {
+        return 0;
+    }
     return o->slot[i]->vt->f40(o->slot[i]);
 }
 
-int PoolObjGetAdxCount(Obj *o)
-{
+int PoolObjGetAdxCount(Obj *o) {
     if (o->i58 == 0) {
         SendErrWrapper(data_020aff4c);
         return 0;
     }
-    if (o->cfg.i1c == 1) return 0;
+    if (o->cfg.i1c == 1) {
+        return 0;
+    }
     return o->cnt;
 }

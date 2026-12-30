@@ -1,6 +1,6 @@
 /* CRI tail: empty hooks, wrappers, sample cross-fade, 0x02051528-0x02051800 */
 typedef char *va_list;
-#define va_start(ap, last) ((ap) = (va_list)((((int)&(last)) & ~3) + 4))
+#define va_start(ap, last) ((ap) = (va_list) ((((int) &(last)) & ~3) + 4))
 
 extern int data_0209e4f0;
 extern int *data_020b01f8;
@@ -20,30 +20,34 @@ void func_02051534(void) {}
 void func_02051538(void) {}
 void func_0205153c(void) {}
 
-int *func_02051540(void)
-{
+int *func_02051540(void) {
     return data_020b01f8 = &data_0209e4f0;
 }
 
-int CriCopyString(void *a, int b, int c) { return func_02015a6c(a, c); }
-int CriCopyStringN(void *a, int b, int c, int d) { return strncpy(a, c, d); }
-int CriAppendString(void *a, int b, int c) { return strcat(a, c); }
-int CriAppendStringN(void *a, int b, int c, int d) { return strncat(a, c, d); }
+int CriCopyString(void *a, int b, int c) {
+    return func_02015a6c(a, c);
+}
+int CriCopyStringN(void *a, int b, int c, int d) {
+    return strncpy(a, c, d);
+}
+int CriAppendString(void *a, int b, int c) {
+    return strcat(a, c);
+}
+int CriAppendStringN(void *a, int b, int c, int d) {
+    return strncat(a, c, d);
+}
 
-int CriFormatString(char *buf, int unused, const char *fmt, ...)
-{
+int CriFormatString(char *buf, int unused, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     return vsprintf(buf, fmt, ap);
 }
 
-int CriFormatStringV(char *buf, int unused, const char *fmt, va_list ap)
-{
+int CriFormatStringV(char *buf, int unused, const char *fmt, va_list ap) {
     return vsprintf(buf, fmt, ap);
 }
 
-void CriCrossFadeResizeSamples(short *src, int n1, short *dst, int n2)
-{
+void CriCrossFadeResizeSamples(short *src, int n1, short *dst, int n2) {
     int i;
     if (n1 < n2) {
         int d = n2 - n1;
@@ -83,14 +87,20 @@ void CriCrossFadeResizeSamples(short *src, int n1, short *dst, int n2)
     }
 }
 
-void func_020517b4(int *a, int *b)
-{
-    if (a) *a = data_020b01fc[2];
-    if (b) *b = data_020b01fc[0];
+void func_020517b4(int *a, int *b) {
+    if (a) {
+        *a = data_020b01fc[2];
+    }
+    if (b) {
+        *b = data_020b01fc[0];
+    }
 }
 
-void func_020517dc(int *a, int *b)
-{
-    if (a) *a = data_020b01fc[3];
-    if (b) *b = data_020b01fc[1];
+void func_020517dc(int *a, int *b) {
+    if (a) {
+        *a = data_020b01fc[3];
+    }
+    if (b) {
+        *b = data_020b01fc[1];
+    }
 }

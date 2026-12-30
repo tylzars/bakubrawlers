@@ -231,7 +231,9 @@ void OS_InitThread(void) {
     threadSys.ti.idleThread.state = OS_THREAD_STATE_READY;
 }
 
-static inline void OS_InitThreadQueue(OSThreadQueue *q) { q->head = q->tail = NULL; }
+static inline void OS_InitThreadQueue(OSThreadQueue *q) {
+    q->head = q->tail = NULL;
+}
 
 void OS_CreateThread(OSThread *thread, void (*func)(void *), void *arg, void *stack, u32 stackSize, u32 prio) {
     OSIntrMode e = OS_DisableInterrupts();
@@ -407,8 +409,6 @@ void OSi_SleepAlarmCallback(void *arg) {
     OS_WakeupThreadDirect(t);
 }
 
-
-
 void *OS_SetSwitchThreadCallback(void (*cb)(OSThread *, OSThread *)) {
     OSIntrMode e = OS_DisableInterrupts();
     void *old = (void *) threadSys.ti.switchCallback;
@@ -462,6 +462,7 @@ void OS_SetThreadDestructor(OSThread *thread, void (*dtor)(void *)) {
 // and is reached two ways (`b chk`, and the fall-through after `mov r1, #0x3f`). No compiled function in this build
 // has a conditional branch over a lone `b` that nothing else reaches, and none of the forms tried produced one at any
 // level from -O0 to -O4.
+// clang-format off
 asm void OS_InitContext(OSContext *context, u32 newpc, u32 newsp) {
     add r1, r1, #4
     str r1, [r0, #0x40]
@@ -503,6 +504,7 @@ store:
     str r1, [r0, #0x3c]
     bx lr
 }
+// clang-format on
 
 extern void SaveDivSqrtRegisters(void);
 extern void RestoreDivSqrtRegisters(void);
@@ -516,6 +518,7 @@ extern void RestoreDivSqrtRegisters(void);
 // 4, i.e. at the 'bx lr', with r0 = 1, so the caller sees a second return of 1.
 // Not compiled: reads CPSR with mrs and changes mode with msr, which C has no expression for. It also reads pc as
 // data (`add r0, pc, #8`) for the resume address.
+// clang-format off
 asm u32 OS_SaveContext(OSContext *ctx) {
     stmfd sp!, {r0, lr}
     add r0, r0, #0x48
@@ -536,6 +539,7 @@ asm u32 OS_SaveContext(OSContext *ctx) {
     mov r0, #0
     bx lr
 }
+// clang-format on
 
 // OS_LoadContext: r0 points at a context record produced by OS_SaveContext.
 // Calls RestoreDivSqrtRegisters with r0+0x48 (restoring those registers), enters
@@ -545,6 +549,7 @@ asm u32 OS_SaveContext(OSContext *ctx) {
 // restored from SPSR.
 // Not compiled: writes CPSR and SPSR with msr, which C has no expression for. It also loads the user-bank registers
 // with `ldmia ...^` and returns with `subs pc, lr, #4`.
+// clang-format off
 asm void OS_LoadContext(OSContext *ctx) {
     stmfd sp!, {r0, lr}
     add r0, r0, #0x48
@@ -563,3 +568,4 @@ asm void OS_LoadContext(OSContext *ctx) {
     mov r0, r0
     subs pc, lr, #4
 }
+// clang-format on

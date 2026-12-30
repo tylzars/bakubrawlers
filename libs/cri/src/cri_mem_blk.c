@@ -6,8 +6,8 @@ typedef struct CriMemSrc {
     int c;                            /* 0x08 */
 } CriMemSrc;
 
-/* vtable data_0209e4ac: CriMemBlkAllocAdx, CriMemBlkDeallocAdx, CriMemBlkRequestStartFile, CriMemBlkRequestStartFileRange here, then func_02050f68..
-   func_020510a4 (cri_adx_vol.c) */
+/* vtable data_0209e4ac: CriMemBlkAllocAdx, CriMemBlkDeallocAdx, CriMemBlkRequestStartFile,
+   CriMemBlkRequestStartFileRange here, then func_02050f68.. func_020510a4 (cri_adx_vol.c) */
 typedef struct CriMemBlk {
     void *vt;                         /* 0x00, data_0209e4ac, set by func_020510ac */
     void *adx;                        /* 0x04, the Adx object from AdxAlloc / AdxAllocNch1 */
@@ -23,8 +23,7 @@ extern void AdxDealloc(void *);
 extern void AdxRequestStartFile(void *, int);
 extern void AdxRequestStartFileRange(void *, int, int, int);
 
-CriMemBlk *CriMemBlkCreate(CriMemBlk *m, unsigned size)
-{
+CriMemBlk *CriMemBlkCreate(CriMemBlk *m, unsigned size) {
     if (m == 0) {
         SendErrWrapper(data_020b0078);
         return 0;
@@ -37,16 +36,14 @@ CriMemBlk *CriMemBlkCreate(CriMemBlk *m, unsigned size)
     return m;
 }
 
-void func_02050ea8(CriMemBlk *m)
-{
+void func_02050ea8(CriMemBlk *m) {
     if (m == 0) {
         return;
     }
     func_020510ac(m);
 }
 
-int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, int a, int b)
-{
+int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, int a, int b) {
     if (s->c != 0) {
         m->adx = AdxAllocNch1(a, b - 0xc);
     } else {
@@ -60,8 +57,7 @@ int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, int a, int b)
     return 1;
 }
 
-void CriMemBlkDeallocAdx(CriMemBlk *m)
-{
+void CriMemBlkDeallocAdx(CriMemBlk *m) {
     if (m->adx == 0) {
         return;
     }
@@ -69,12 +65,10 @@ void CriMemBlkDeallocAdx(CriMemBlk *m)
     m->adx = 0;
 }
 
-void CriMemBlkRequestStartFile(CriMemBlk *m, int a)
-{
+void CriMemBlkRequestStartFile(CriMemBlk *m, int a) {
     AdxRequestStartFile(m->adx, a);
 }
 
-void CriMemBlkRequestStartFileRange(CriMemBlk *m, int a, int b, int c)
-{
+void CriMemBlkRequestStartFileRange(CriMemBlk *m, int a, int b, int c) {
     AdxRequestStartFileRange(m->adx, a, b, c);
 }

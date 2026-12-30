@@ -1,7 +1,7 @@
-// NitroSystem sound library: wave file streaming (up to four streams read from a file or memory, decoded by a thread). 0x0203913c-0x0203a52c
-// In this build no WavStrm is ever made active (the only writes of `active` store 0) and data_022149f0.mgr is never
-// written, so UpdateWavStrms skips every stream, StopWavStrm never calls s->done (CancelWavStrmFile or
-// func_0203a40c) and the stream paths past InitWavStrms do not run.
+// NitroSystem sound library: wave file streaming (up to four streams read from a file or memory, decoded by a thread).
+// 0x0203913c-0x0203a52c In this build no WavStrm is ever made active (the only writes of `active` store 0) and
+// data_022149f0.mgr is never written, so UpdateWavStrms skips every stream, StopWavStrm never calls s->done
+// (CancelWavStrmFile or func_0203a40c) and the stream paths past InitWavStrms do not run.
 #include <nnsys/private/nns_snd_arc.h>
 #include <nnsys/private/nns_snd_wavstrm.h>
 
@@ -76,7 +76,9 @@ int StartSeqSound(void *a, void *b, int c, u32 d, u8 *e, u32 f) {
     void *r4;
     void *heap;
     r4 = AllocHandleSound(a, b, d);
-    if (r4 == 0) return 0;
+    if (r4 == 0) {
+        return 0;
+    }
     heap = TakePlayerHeap(b, r4);
     if (LoadBankAndWaveArcs(c, 6, heap, 0, &out1) != 0) {
         func_02036ea8(r4);
@@ -86,7 +88,7 @@ int StartSeqSound(void *a, void *b, int c, u32 d, u8 *e, u32 f) {
         func_02036ea8(r4);
         return 0;
     }
-    StartSndSound(r4, (u8 *)out2 + *(u32 *)(out2 + 0x18), 0, out1);
+    StartSndSound(r4, (u8 *) out2 + *(u32 *) (out2 + 0x18), 0, out1);
     SetHandleVolA(a, e[6]);
     func_02036b68(a, e[7]);
     SetHandleId(a, f);
@@ -97,14 +99,16 @@ int func_02039238(void *a, void *b, int c, u32 d, u32 *e, u8 *f, u32 g, u32 h) {
     u32 out;
     void *r5;
     r5 = AllocHandleSound(a, b, d);
-    if (r5 == 0) return 0;
+    if (r5 == 0) {
+        return 0;
+    }
     if (LoadBankAndWaveArcs(c, 6, TakePlayerHeap(b, r5), 0, &out) != 0) {
         func_02036ea8(r5);
         return 0;
     }
-    StartSndSound(r5, f + *(u32 *)(f + 0x18), e[0], out);
-    SetHandleVolA(a, ((u8 *)e)[6]);
-    func_02036b68(a, ((u8 *)e)[7]);
+    StartSndSound(r5, f + *(u32 *) (f + 0x18), e[0], out);
+    SetHandleVolA(a, ((u8 *) e)[6]);
+    func_02036b68(a, ((u8 *) e)[7]);
     SetHandleIdPair(a, g, h);
     return 1;
 }
@@ -159,7 +163,9 @@ int SetupWavStrmBuffers(void *heap) {   // reserve each stream's decode buffer f
             if (heap != 0) {
                 size = s->chCount << 11;
                 buf = AllocSndHeapBlock(heap, size, WavStrmBufferFreeCallback, s, 0);
-                if (buf == 0) return 0;
+                if (buf == 0) {
+                    return 0;
+                }
                 StopWavStrm(s);
                 s->buf = buf;
                 s->bufSize = size;
@@ -175,7 +181,9 @@ void UpdateWavStrms(void) {   // per-frame update of all streams
     s32 sum;
     WavStrm *s = data_0221508c;
     for (i = 0; i < 4; i++, s++) {
-        if (!s->active) continue;
+        if (!s->active) {
+            continue;
+        }
         if (s->delay == 0) {
             StopWavStrm(s);
             continue;
@@ -212,41 +220,57 @@ void func_020395d8(WavStrm *s) {
     s->b1 = 0;
 }
 
-void StopWavStrm(WavStrm *s) {   // stop a stream
+void StopWavStrm(WavStrm *s) { // stop a stream
     OS_LockMutex(data_02215068);
-    if (data_022149f0.mgr != 0) OS_LockMutex(data_022149f0.mgr->mutex);
-    if (s->b1) StopSndStrmIfActive(s);
-    if (s->active) s->done(s);
+    if (data_022149f0.mgr != 0) {
+        OS_LockMutex(data_022149f0.mgr->mutex);
+    }
+    if (s->b1) {
+        StopSndStrmIfActive(s);
+    }
+    if (s->active) {
+        s->done(s);
+    }
     CloseWavStrm(s);
     OS_UnlockMutex(data_02215068);
-    if (data_022149f0.mgr != 0) OS_UnlockMutex(data_022149f0.mgr->mutex);
+    if (data_022149f0.mgr != 0) {
+        OS_UnlockMutex(data_022149f0.mgr->mutex);
+    }
 }
 
 void CloseWavStrm(WavStrm *s) {
-    if (!s->active) return;
+    if (!s->active) {
+        return;
+    }
     ReleaseWavStrmChannelRef(s);
     s->close(s);
     RemoveWavStrmCmds(&data_02215080, s);
-    if (data_022149f0.mgr != 0) RemoveWavStrmCmds(&data_022149f0.mgr->cmds, s);
+    if (data_022149f0.mgr != 0) {
+        RemoveWavStrmCmds(&data_022149f0.mgr->cmds, s);
+    }
     func_020395d8(s);
 }
 
 void ReleaseWavStrmChannelRef(WavStrm *s) {
-    if (s->cnt120 == 0) return;
-    if (--s->cnt120 != 0) return;
+    if (s->cnt120 == 0) {
+        return;
+    }
+    if (--s->cnt120 != 0) {
+        return;
+    }
     UnreserveSndStrmChannels(s);
 }
 
-void CreateWavStrmThread(WavStrmMgr *m, u32 prio) {   // create the decode thread
+void CreateWavStrmThread(WavStrmMgr *m, u32 prio) { // create the decode thread
     OS_CreateThread(m, WavStrmThreadLoop, m, m->sleepQueue, 0x400, prio);
     NNS_FndInitList(&m->cmds, 0);
     OS_InitMutex(m->mutex);
-    ((u32 *)m->sleepQueue)[1] = 0;
-    ((u32 *)m->sleepQueue)[0] = 0;
+    ((u32 *) m->sleepQueue)[1] = 0;
+    ((u32 *) m->sleepQueue)[0] = 0;
     OS_WakeupThreadDirect(m);
 }
 
-void RemoveWavStrmCmds(NNSFndList *list, WavStrm *owner) {   // drop every queued command of a stream
+void RemoveWavStrmCmds(NNSFndList *list, WavStrm *owner) { // drop every queued command of a stream
     u32 irq = OS_DisableInterrupts();
     WavStrmCmd *n = NNS_FndGetNextListObject(list, 0);
     WavStrmCmd *next;
@@ -261,7 +285,7 @@ void RemoveWavStrmCmds(NNSFndList *list, WavStrm *owner) {   // drop every queue
     OS_RestoreInterrupts(irq);
 }
 
-WavStrmCmd *PopWavStrmCmd(NNSFndList *list) {   // pop the next queued command
+WavStrmCmd *PopWavStrmCmd(NNSFndList *list) { // pop the next queued command
     u32 irq = OS_DisableInterrupts();
     WavStrmCmd *n = NNS_FndGetNextListObject(list, 0);
     if (n != 0) {
@@ -272,16 +296,20 @@ WavStrmCmd *PopWavStrmCmd(NNSFndList *list) {   // pop the next queued command
     return n;
 }
 
-void FreeWavStrmCmd(WavStrmCmd *n) {   // return a command node to the free list
+void FreeWavStrmCmd(WavStrmCmd *n) { // return a command node to the free list
     u32 irq = OS_DisableInterrupts();
     NNS_FndAppendListObject(&data_022149fc, n);
     OS_RestoreInterrupts(irq);
 }
 
-void WavStrmBufferFreeCallback(void *ptr, u32 size, WavStrm *s) {   // sound-heap free callback of a stream buffer
-    if (ptr != s->buf) return;
+void WavStrmBufferFreeCallback(void *ptr, u32 size, WavStrm *s) { // sound-heap free callback of a stream buffer
+    if (ptr != s->buf) {
+        return;
+    }
     OS_LockMutex(data_02215068);
-    if (data_022149f0.mgr != 0) OS_LockMutex(data_022149f0.mgr->mutex);
+    if (data_022149f0.mgr != 0) {
+        OS_LockMutex(data_022149f0.mgr->mutex);
+    }
     StopWavStrm(s);
     s->buf = 0;
     s->bufSize = 0;
@@ -291,10 +319,12 @@ void WavStrmBufferFreeCallback(void *ptr, u32 size, WavStrm *s) {   // sound-hea
         s->cnt120 = 0;
     }
     OS_UnlockMutex(data_02215068);
-    if (data_022149f0.mgr != 0) OS_UnlockMutex(data_022149f0.mgr->mutex);
+    if (data_022149f0.mgr != 0) {
+        OS_UnlockMutex(data_022149f0.mgr->mutex);
+    }
 }
 
-void OpenNextWavStrmFile(WavStrm *s) {   // switch a stream over to its next file
+void OpenNextWavStrmFile(WavStrm *s) { // switch a stream over to its next file
     WavStrmNextIn in;
     WavStrmNextOut out;
     u32 *info;
@@ -304,23 +334,35 @@ void OpenNextWavStrmFile(WavStrm *s) {   // switch a stream over to its next fil
     in.id = s->f144;
     out.id = s->f144;
     out.extra = 0;
-    if (s->next(0, &in, &out, s->f140) == 0) return;
+    if (s->next(0, &in, &out, s->f140) == 0) {
+        return;
+    }
     info = GetWavStrmFileInfo(out.id);
-    if (info == 0) return;
+    if (info == 0) {
+        return;
+    }
     fmt = s->format;
     rate = s->sampleRate;
     s->close(s);
     SetWavStrmAccessFns(s, *info);
-    if (s->open(s, *info) == 0) return;
-    if (rate != s->sampleRate) return;
+    if (s->open(s, *info) == 0) {
+        return;
+    }
+    if (rate != s->sampleRate) {
+        return;
+    }
     if (fmt == 0) {
-        if (s->format != 0) return;
+        if (s->format != 0) {
+            return;
+        }
     }
     if (fmt != 0) {
-        if (s->format == 0) return;
+        if (s->format == 0) {
+            return;
+        }
     }
     s->f144 = out.id;
-    s->pos = (u32)(((unsigned long long)s->sampleRate * out.extra) / 1000);
+    s->pos = (u32) (((unsigned long long) s->sampleRate * out.extra) / 1000);
     if (s->pos != 0 && s->format == 2) {
         s->b4 = 1;
     } else {
@@ -333,40 +375,52 @@ void OpenNextWavStrmFile(WavStrm *s) {   // switch a stream over to its next fil
 static const s8 sAdpcmIndexAdjust[16] = {-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8};
 // ADPCM step sizes, indexed by the running index (0..88).
 static const s16 sAdpcmDiffScale[89] = {
-    7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21,
-    23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66,
-    73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209,
-    230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658,
-    724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066,
-    2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484,
-    7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350,
-    22385, 24623, 27086, 29794, 32767,
+    7,    8,     9,     10,    11,    12,    13,    14,    16,    17,    19,    21,    23,    25,    28,
+    31,   34,    37,    41,    45,    50,    55,    60,    66,    73,    80,    88,    97,    107,   118,
+    130,  143,   157,   173,   190,   209,   230,   253,   279,   307,   337,   371,   408,   449,   494,
+    544,  598,   658,   724,   796,   876,   963,   1060,  1166,  1282,  1411,  1552,  1707,  1878,  2066,
+    2272, 2499,  2749,  3024,  3327,  3660,  4026,  4428,  4871,  5358,  5894,  6484,  7132,  7845,  8630,
+    9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767,
 };
 extern void MI_CpuFill8(void *dst, u32 data, u32 size);
-extern void DC_FlushRange(void *addr, u32 size);   // DC_FlushRange
+extern void DC_FlushRange(void *addr, u32 size); // DC_FlushRange
 
-#define ADPCM_STEP(st, x, dst) { \
-    s32 step_; \
-    s32 pred_; \
-    s32 idx_; \
-    s32 diff_; \
-    u32 n_; \
-    pred_ = (st)->pred; \
-    idx_ = *(u8 *)&(st)->index; \
-    step_ = sAdpcmDiffScale[idx_]; \
-    n_ = (x) & 0xf; \
-    diff_ = step_ >> 3; \
-    if (n_ & 4) diff_ += step_; \
-    if (n_ & 2) diff_ += step_ >> 1; \
-    if (n_ & 1) diff_ += step_ >> 2; \
-    if (n_ & 8) { pred_ -= diff_; if (pred_ < -0x8000) pred_ = -0x8000; } \
-    else { pred_ += diff_; if (pred_ > 0x7fff) pred_ = 0x7fff; } \
-    idx_ += sAdpcmIndexAdjust[n_]; \
-    if (idx_ < 0) idx_ = 0; else if (idx_ > 0x58) idx_ = 0x58; \
-    (st)->pred = (s16)pred_; \
-    *(u8 *)&(st)->index = idx_; \
-    *(dst) = (s16)pred_; \
-}
+#define ADPCM_STEP(st, x, dst)                                                                                         \
+    {                                                                                                                  \
+        s32 step_;                                                                                                     \
+        s32 pred_;                                                                                                     \
+        s32 idx_;                                                                                                      \
+        s32 diff_;                                                                                                     \
+        u32 n_;                                                                                                        \
+        pred_ = (st)->pred;                                                                                            \
+        idx_ = *(u8 *) &(st)->index;                                                                                   \
+        step_ = sAdpcmDiffScale[idx_];                                                                                 \
+        n_ = (x) & 0xf;                                                                                                \
+        diff_ = step_ >> 3;                                                                                            \
+        if (n_ & 4)                                                                                                    \
+            diff_ += step_;                                                                                            \
+        if (n_ & 2)                                                                                                    \
+            diff_ += step_ >> 1;                                                                                       \
+        if (n_ & 1)                                                                                                    \
+            diff_ += step_ >> 2;                                                                                       \
+        if (n_ & 8) {                                                                                                  \
+            pred_ -= diff_;                                                                                            \
+            if (pred_ < -0x8000)                                                                                       \
+                pred_ = -0x8000;                                                                                       \
+        } else {                                                                                                       \
+            pred_ += diff_;                                                                                            \
+            if (pred_ > 0x7fff)                                                                                        \
+                pred_ = 0x7fff;                                                                                        \
+        }                                                                                                              \
+        idx_ += sAdpcmIndexAdjust[n_];                                                                                 \
+        if (idx_ < 0)                                                                                                  \
+            idx_ = 0;                                                                                                  \
+        else if (idx_ > 0x58)                                                                                          \
+            idx_ = 0x58;                                                                                               \
+        (st)->pred = (s16) pred_;                                                                                      \
+        *(u8 *) &(st)->index = idx_;                                                                                   \
+        *(dst) = (s16) pred_;                                                                                          \
+    }
 
 static inline void AdpcmStep(SndAdpcmState *st, u32 x, s16 *dst) {
     u32 n;
@@ -375,20 +429,39 @@ static inline void AdpcmStep(SndAdpcmState *st, u32 x, s16 *dst) {
     s32 pred;
     s32 step;
     pred = st->pred;
-    idx = *(u8 *)&st->index;
+    idx = *(u8 *) &st->index;
     step = sAdpcmDiffScale[idx];
     n = x & 0xf;
     diff = step >> 3;
-    if (n & 4) diff += step;
-    if (n & 2) diff += step >> 1;
-    if (n & 1) diff += step >> 2;
-    if (n & 8) { pred -= diff; if (pred < -0x8000) pred = -0x8000; }
-    else { pred += diff; if (pred > 0x7fff) pred = 0x7fff; }
+    if (n & 4) {
+        diff += step;
+    }
+    if (n & 2) {
+        diff += step >> 1;
+    }
+    if (n & 1) {
+        diff += step >> 2;
+    }
+    if (n & 8) {
+        pred -= diff;
+        if (pred < -0x8000) {
+            pred = -0x8000;
+        }
+    } else {
+        pred += diff;
+        if (pred > 0x7fff) {
+            pred = 0x7fff;
+        }
+    }
     idx += sAdpcmIndexAdjust[n];
-    if (idx < 0) idx = 0; else if (idx > 0x58) idx = 0x58;
-    st->pred = (s16)pred;
-    *(u8 *)&st->index = idx;
-    *dst = (s16)pred;
+    if (idx < 0) {
+        idx = 0;
+    } else if (idx > 0x58) {
+        idx = 0x58;
+    }
+    st->pred = (s16) pred;
+    *(u8 *) &st->index = idx;
+    *dst = (s16) pred;
 }
 
 static inline void DecodeAdpcm(u32 i, u32 n, s16 *dst, u8 *src, SndAdpcmState *st) {
@@ -413,7 +486,7 @@ static inline void DecodeAdpcm(u32 i, u32 n, s16 *dst, u8 *src, SndAdpcmState *s
 // reverse declaration order), and that numbering is what gives the pair loop's low-nibble step the original's
 // registers. The mixed form is a structural stand-in for that order; a single helper of either kind (all macro or
 // all inline) does not match. ADPCM_STEP evaluates its dst argument exactly once, so `dst++` there is safe.
-void FillWavStrmBuffers(WavStrmCmd *c) {   // fill one decode buffer of a stream
+void FillWavStrmBuffers(WavStrmCmd *c) { // fill one decode buffer of a stream
     WavStrm *s;
     int loopNow;
     unsigned long offset;
@@ -433,7 +506,9 @@ void FillWavStrmBuffers(WavStrmCmd *c) {   // fill one decode buffer of a stream
     SndAdpcmState *st;
     u32 got;
     s = c->strm;
-    if (s->b5 && s->delay > 0) s->delay--;
+    if (s->b5 && s->delay > 0) {
+        s->delay--;
+    }
     remaining = c->size;
     offset = 0;
     if (remaining != 0) {
@@ -455,7 +530,9 @@ void FillWavStrmBuffers(WavStrmCmd *c) {   // fill one decode buffer of a stream
             }
             startSample = s->pos - blk * blockSamples;
             samples = remaining;
-            if (s->format != 0) samples = remaining >> 1;
+            if (s->format != 0) {
+                samples = remaining >> 1;
+            }
             if (s->b4) {
                 if (startSample == 0) {
                     s->b4 = 0;
@@ -478,24 +555,24 @@ void FillWavStrmBuffers(WavStrmCmd *c) {   // fill one decode buffer of a stream
             i = startSample;
             outBytes = samples;
             switch (s->format) {
-            case 0:
-                readBytes = samples;
-                break;
-            case 1:
-                outBytes *= 2;
-                readBytes = outBytes;
-                i = startSample * 2;
-                break;
-            case 2:
-                readBytes = ((startSample + samples + 1) >> 1) - (startSample >> 1);
-                i = startSample >> 1;
-                if (startSample == 0) {
-                    readBytes += 4;
-                } else {
-                    i += 4;
-                }
-                outBytes *= 2;
-                break;
+                case 0:
+                    readBytes = samples;
+                    break;
+                case 1:
+                    outBytes *= 2;
+                    readBytes = outBytes;
+                    i = startSample * 2;
+                    break;
+                case 2:
+                    readBytes = ((startSample + samples + 1) >> 1) - (startSample >> 1);
+                    i = startSample >> 1;
+                    if (startSample == 0) {
+                        readBytes += 4;
+                    } else {
+                        i += 4;
+                    }
+                    outBytes *= 2;
+                    break;
             }
             readPos = s->channels * (blk * s->blockSize) + i;
             readPos += s->dataOff;
@@ -504,11 +581,11 @@ void FillWavStrmBuffers(WavStrmCmd *c) {   // fill one decode buffer of a stream
                 do {
                     st = &s->adpcm[ch];
                     src = c->buf[ch] + offset;
-                    dst = (s16 *)src;
+                    dst = (s16 *) src;
                     if (ch < s->channels) {
                         if (s->format == 2) {
                             OS_LockMutex(data_02214a08);
-                            src = (u8 *)data_022149f0.adpcmBuf;
+                            src = (u8 *) data_022149f0.adpcmBuf;
                         }
                         got = s->read(s, src, readBytes, readPos + ch * blockBytes);
                         if (got != readBytes) {
@@ -516,17 +593,19 @@ void FillWavStrmBuffers(WavStrmCmd *c) {   // fill one decode buffer of a stream
                             s->b5 = 1;
                             samples = 0;
                             loopNow = 0;
-                            if (s->format == 2) OS_UnlockMutex(data_02214a08);
+                            if (s->format == 2) {
+                                OS_UnlockMutex(data_02214a08);
+                            }
                             break;
                         }
                         if (s->format == 2) {
                             {
-                            SndAdpcmState *h = (SndAdpcmState *)data_022149f0.adpcmBuf;
-                            src = (u8 *)h;
-                            if (startSample == 0) {
-                                src = (u8 *)(h + 1);
-                                *st = *h;
-                            }
+                                SndAdpcmState *h = (SndAdpcmState *) data_022149f0.adpcmBuf;
+                                src = (u8 *) h;
+                                if (startSample == 0) {
+                                    src = (u8 *) (h + 1);
+                                    *st = *h;
+                                }
                             }
                             DecodeAdpcm(startSample, samples, dst, src, st);
                             OS_UnlockMutex(data_02214a08);
@@ -548,38 +627,47 @@ void FillWavStrmBuffers(WavStrmCmd *c) {   // fill one decode buffer of a stream
                 }
                 offset += outBytes;
                 remaining -= outBytes;
-                if (s->b5 && s->next != 0) OpenNextWavStrmFile(s);
+                if (s->b5 && s->next != 0) {
+                    OpenNextWavStrmFile(s);
+                }
             }
         } while (remaining != 0);
     }
     if (s->fillCb != 0) {
-        s->fillCb(c->phase, c->channels, c->buf, c->size, s->format == 0 ? STRM_FORMAT_PCM8 : STRM_FORMAT_PCM16, s->fillArg);
+        s->fillCb(c->phase, c->channels, c->buf, c->size, s->format == 0 ? STRM_FORMAT_PCM8 : STRM_FORMAT_PCM16,
+                  s->fillArg);
     }
     for (ch = 0; ch < c->channels; ch++) {
         DC_FlushRange(c->buf[ch], c->size);
     }
-    if (c->phase == 0) s->f118 = 1;
-}
-
-void SetWavStrmAccessFns(WavStrm *s, u32 id) {   // choose file or memory access functions
-    if (GetFatEntryCache(id) == 0) {
-        s->open = (WavStrmOpenFn)OpenWavStrmFromFile;
-        s->close = (WavStrmCloseFn)CloseWavStrmFile;
-        s->read = (WavStrmReadFn)ReadWavStrmFile;
-        s->done = (WavStrmDoneFn)CancelWavStrmFile;
-    } else {
-        s->open = (WavStrmOpenFn)OpenWavStrmFromMemory;
-        s->close = (WavStrmCloseFn)func_0203a3ec;
-        s->read = (WavStrmReadFn)ReadWavStrmMemory;
-        s->done = (WavStrmDoneFn)func_0203a40c;
+    if (c->phase == 0) {
+        s->f118 = 1;
     }
 }
 
-int OpenWavStrmFromFile(WavStrm *s, u32 id) {   // open from file
+void SetWavStrmAccessFns(WavStrm *s, u32 id) { // choose file or memory access functions
+    if (GetFatEntryCache(id) == 0) {
+        s->open = (WavStrmOpenFn) OpenWavStrmFromFile;
+        s->close = (WavStrmCloseFn) CloseWavStrmFile;
+        s->read = (WavStrmReadFn) ReadWavStrmFile;
+        s->done = (WavStrmDoneFn) CancelWavStrmFile;
+    } else {
+        s->open = (WavStrmOpenFn) OpenWavStrmFromMemory;
+        s->close = (WavStrmCloseFn) func_0203a3ec;
+        s->read = (WavStrmReadFn) ReadWavStrmMemory;
+        s->done = (WavStrmDoneFn) func_0203a40c;
+    }
+}
+
+int OpenWavStrmFromFile(WavStrm *s, u32 id) { // open from file
     SndFileId fid;
-    if (ReadFatEntryData(id, s->hdrPad, 0x40, 0) != 0x40) return 0;
+    if (ReadFatEntryData(id, s->hdrPad, 0x40, 0) != 0x40) {
+        return 0;
+    }
     fid = GetCurrentArcFileId();
-    if (FS_OpenFileById(s->file, fid) == 0) return 0;
+    if (FS_OpenFileById(s->file, fid) == 0) {
+        return 0;
+    }
     s->dataBase = GetFatEntryOffset(id);
     return 1;
 }
@@ -597,24 +685,22 @@ int CancelWavStrmFile(WavStrm *s) {
     return FS_CancelFile(s->file);
 }
 
-int OpenWavStrmFromMemory(WavStrm *s, u32 id) {   // open from memory
+int OpenWavStrmFromMemory(WavStrm *s, u32 id) { // open from memory
     s->dataBase = GetFatEntryCache(id);
-    MI_CpuCopy8((void *)s->dataBase, s->hdrPad, 0x40);
+    MI_CpuCopy8((void *) s->dataBase, s->hdrPad, 0x40);
     return 1;
 }
 
-void func_0203a3ec(WavStrm *s) {
-}
+void func_0203a3ec(WavStrm *s) {}
 
 int ReadWavStrmMemory(WavStrm *s, void *dst, u32 len, u32 off) {
-    MI_CpuCopy8((u8 *)s->dataBase + off, dst, len);
+    MI_CpuCopy8((u8 *) s->dataBase + off, dst, len);
     return len;
 }
 
-void func_0203a40c(WavStrm *s) {
-}
+void func_0203a40c(WavStrm *s) {}
 
-void WavStrmThreadLoop(WavStrmMgr *m) {   // decode thread
+void WavStrmThreadLoop(WavStrmMgr *m) { // decode thread
     WavStrmCmd *c;
     for (;;) {
         OS_SleepThread(m->sleepQueue);
@@ -635,40 +721,57 @@ void WavStrmThreadLoop(WavStrmMgr *m) {   // decode thread
 // The record table inside a loaded sequence-archive file: func_02039090 (nns_snd_player_init.c) looks up the
 // file of an INFO sequence archive record and takes record idx from it. 12 bytes each, id -1 for an empty slot;
 // bytes 4-9 are read like SndSeqRec's (nns_snd_player_init.c).
-typedef struct { s32 id; u32 a, b; } SndSeqArcEnt;
-typedef struct { u8 pad[0x1c]; u32 count; SndSeqArcEnt ent[1]; } SndSeqArcTable;
+typedef struct {
+    s32 id;
+    u32 a, b;
+} SndSeqArcEnt;
+typedef struct {
+    u8 pad[0x1c];
+    u32 count;
+    SndSeqArcEnt ent[1];
+} SndSeqArcTable;
 SndSeqArcEnt *func_0203a460(SndSeqArcTable *t, int idx) {
-    if (idx < 0) return 0;
-    if (idx >= t->count) return 0;
-    if (t->ent[idx].id == -1) return 0;
+    if (idx < 0) {
+        return 0;
+    }
+    if (idx >= t->count) {
+        return 0;
+    }
+    if (t->ent[idx].id == -1) {
+        return 0;
+    }
     return &t->ent[idx];
 }
 
-void ClearRamp(SndLerp *l) {   // reset a ramp
+void ClearRamp(SndLerp *l) { // reset a ramp
     l->target = 0;
     l->cur = 0;
     l->len = 0;
     l->pos = 0;
 }
 
-void StartRamp(SndLerp *l, s32 target, s32 len) {   // start a ramp from the current value
+void StartRamp(SndLerp *l, s32 target, s32 len) { // start a ramp from the current value
     l->cur = GetRampValue(l);
     l->target = target;
     l->len = len;
     l->pos = 0;
 }
 
-s32 GetRampValue(SndLerp *l) {   // current ramp value
+s32 GetRampValue(SndLerp *l) { // current ramp value
     s32 from;
-    if (l->pos >= l->len) return l->target;
+    if (l->pos >= l->len) {
+        return l->target;
+    }
     from = l->cur;
     return from + (l->target - from) * l->pos / l->len;
 }
 
-void AdvanceRamp(SndLerp *l) {   // advance a ramp
-    if (l->pos < l->len) l->pos++;
+void AdvanceRamp(SndLerp *l) { // advance a ramp
+    if (l->pos < l->len) {
+        l->pos++;
+    }
 }
 
-int IsRampDone(SndLerp *l) {   // has the ramp finished
+int IsRampDone(SndLerp *l) { // has the ramp finished
     return l->pos >= l->len;
 }

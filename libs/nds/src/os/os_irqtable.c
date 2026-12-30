@@ -15,7 +15,10 @@ typedef struct {
 extern IrqSlot data_020bdc60[8];   // DMA slots 0-3, timer slots 4-7
 extern IrqSlot data_020bdc90[4];   // timer slots (same storage as data_020bdc60[4..7])
 extern u16 data_020a4f28[8];       // slot number -> interrupt bit index
-extern struct { u32 a; u32 b; } data_027e0060;
+extern struct {
+    u32 a;
+    u32 b;
+} data_027e0060;
 extern OSThreadQueue data_027e0060q;
 
 #define IRQ_CHECK (*(vu32 *) (HW_DTCM + 0x3ff8))
@@ -26,6 +29,7 @@ extern OSThreadQueue data_027e0060q;
 // ldm/stm writes back a base other than sp only in struct copies and fills, which carry the data in r0-r3 (r0-r1 for
 // a fill) and never use r0 or r1 as the base. A 12-byte struct copy carries its words in r0-r2 from a base moved off
 // r0 and steps on with `add` (no writeback); word-by-word copies stay separate `ldr`/`str`.
+// clang-format off
 asm void MI_Send48B(const u32 *src, vu32 *dst) {
     ldmia r0!, {r2, r3, ip}
     stmia r1, {r2, r3, ip}
@@ -37,6 +41,7 @@ asm void MI_Send48B(const u32 *src, vu32 *dst) {
     stmia r1, {r2, r3, ip}
     bx lr
 }
+// clang-format on
 
 // MI_Send128B: copies 32 words from src, eight at a time, to the single
 // destination address dst (nothing advances dst).
@@ -44,6 +49,7 @@ asm void MI_Send48B(const u32 *src, vu32 *dst) {
 // returns with `bx lr`. Compiled struct copies move four words at a time through r0-r3 (the 32-byte form here pushed
 // {r3-r7, lr}), and every compiled ARM function in this build that saves any of r4-r11 pushes lr with them and,
 // unless it is variadic, returns by popping pc.
+// clang-format off
 asm void MI_Send128B(const u32 *src, vu32 *dst) {
     stmfd sp!, {r4, r5, r6, r7, r8}
     ldmia r0!, {r2, r3, r4, r5, r6, r7, r8, ip}
@@ -57,6 +63,7 @@ asm void MI_Send128B(const u32 *src, vu32 *dst) {
     ldmfd sp!, {r4, r5, r6, r7, r8}
     bx lr
 }
+// clang-format on
 
 // SleepUntilIrq(clear, mask): optionally clears 'mask' in the interrupt-check
 // word, then sleeps on a thread queue until any bit of mask is set there.
@@ -72,8 +79,7 @@ void SleepUntilIrq(BOOL clear, u32 mask) {
 }
 
 // func_0200489c: empty.
-void func_0200489c(void) {
-}
+void func_0200489c(void) {}
 
 // RunIrqSlot(n): common interrupt trampoline for slot n. Takes the slot's
 // callback and clears it, calls the callback with its argument, then marks the
@@ -94,14 +100,30 @@ void RunIrqSlot(int n) {
 
 // RunIrqSlot0..7: nothing in the code calls them by name; their addresses sit in the DTCM word table at 0x027e0000
 // (slots 4-7 at +0x0c..+0x18, 0-3 at +0x20..+0x2c; the other words point at func_0200489c).
-void RunIrqSlot0(void) { RunIrqSlot(0); }
-void RunIrqSlot1(void) { RunIrqSlot(1); }
-void RunIrqSlot2(void) { RunIrqSlot(2); }
-void RunIrqSlot3(void) { RunIrqSlot(3); }
-void RunIrqSlot4(void) { RunIrqSlot(4); }
-void RunIrqSlot5(void) { RunIrqSlot(5); }
-void RunIrqSlot6(void) { RunIrqSlot(6); }
-void RunIrqSlot7(void) { RunIrqSlot(7); }
+void RunIrqSlot0(void) {
+    RunIrqSlot(0);
+}
+void RunIrqSlot1(void) {
+    RunIrqSlot(1);
+}
+void RunIrqSlot2(void) {
+    RunIrqSlot(2);
+}
+void RunIrqSlot3(void) {
+    RunIrqSlot(3);
+}
+void RunIrqSlot4(void) {
+    RunIrqSlot(4);
+}
+void RunIrqSlot5(void) {
+    RunIrqSlot(5);
+}
+void RunIrqSlot6(void) {
+    RunIrqSlot(6);
+}
+void RunIrqSlot7(void) {
+    RunIrqSlot(7);
+}
 
 // ClearIrqWaitQueue: zeroes two words of the block at data_027e0060.
 void ClearIrqWaitQueue(void) {

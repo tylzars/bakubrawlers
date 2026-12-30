@@ -4,17 +4,15 @@ void CardPulloutFifoReceive(u32 tag, u32 data, int err);
 void TerminateAfterCardPullout(void);
 void CardPulloutFifoSend(u32 a, u32 b);
 
-void InitCardPullout(void)
-{
+void InitCardPullout(void) {
     PXI_Init();
     PXI_SetFifoRecvCallback(0xe, CardPulloutFifoReceive);
-    ((CardPullout *)data_020c06c0)->callback = NULL;
+    ((CardPullout *) data_020c06c0)->callback = NULL;
 }
 
-#define PO ((CardPullout *)data_020c06c0)
+#define PO ((CardPullout *) data_020c06c0)
 // Also called directly by func_0200f838 with (0xe, 0x11, 0).
-void CardPulloutFifoReceive(u32 tag, u32 data, int err)
-{
+void CardPulloutFifoReceive(u32 tag, u32 data, int err) {
     if ((data & 0x3f) == 0x11) {
         BOOL r;
         if (PO->pulledOut != 0) {
@@ -34,19 +32,17 @@ void CardPulloutFifoReceive(u32 tag, u32 data, int err)
     }
 }
 
-BOOL IsCardPulledOut(void)
-{
-    return ((CardPullout *)data_020c06c0)->pulledOut;
+BOOL IsCardPulledOut(void) {
+    return ((CardPullout *) data_020c06c0)->pulledOut;
 }
 
-void TerminateAfterCardPullout(void)
-{
+void TerminateAfterCardPullout(void) {
     int doit = 1;
     MI_StopDma(0);
     MI_StopDma(1);
     MI_StopDma(2);
     MI_StopDma(3);
-    if (((s32)(*(vu16 *)0x27fffa8 & 0x8000)) >> 15) {
+    if (((s32) (*(vu16 *) 0x27fffa8 & 0x8000)) >> 15) {
         u32 r = func_0200d2b4();   // never returns (pm.c): the tests of r below never run
         if (r == 4) {
             do {
@@ -64,15 +60,14 @@ void TerminateAfterCardPullout(void)
     OS_Terminate();
 }
 
-void func_0200f838(u32 id)
-{
+void func_0200f838(u32 id) {
     vu32 cur;
     u32 e;
     u32 *p;
-    if (*(vu16 *)0x27ffc10 == 0) {
-        p = (u32 *)0x27ff800;
+    if (*(vu16 *) 0x27ffc10 == 0) {
+        p = (u32 *) 0x27ff800;
     } else {
-        p = (u32 *)0x27ffc00;
+        p = (u32 *) 0x27ffc00;
     }
     cur = *p;
     if (id == cur) {
@@ -83,8 +78,7 @@ void func_0200f838(u32 id)
     OS_RestoreInterrupts(e);
 }
 
-void CardPulloutFifoSend(u32 a, u32 b)
-{
+void CardPulloutFifoSend(u32 a, u32 b) {
     if (PXI_SendWordByFifo(0xe, a, 0) == 0) {
         return;
     }

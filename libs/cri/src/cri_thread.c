@@ -21,7 +21,11 @@ typedef struct CriThreadCtl {
     int cnt0, cnt1, cnt2;       /* 0x268, 0x26c, 0x270 */
 } CriThreadCtl;
 
-typedef struct CriLockCtl { int pad0, pad4; volatile int cnt; int active; } CriLockCtl;
+typedef struct CriLockCtl {
+    int pad0, pad4;
+    volatile int cnt;
+    int active;
+} CriLockCtl;
 
 extern CriThreadCtl data_02217a9c;
 extern CriCfg data_02217a78;
@@ -83,65 +87,70 @@ extern void OS_SetThreadPriority(void *, unsigned);
 extern int CriGetThread0Done(void);
 extern void func_020466bc(void);
 
-void func_0204713c(void)
-{
+void func_0204713c(void) {
     int v = data_0209e388;
     int f = data_02217a3c;
     if (f == 1) {
-        SendErr((const char *)data_020adcd8, v);
+        SendErr((const char *) data_020adcd8, v);
         return;
     }
     func_020479fc();
-    CriDevSetCallback((int)func_0204712c, 0);
-    CriDevTableAddAndSetCallback(&data_020add08, (void *)CriFilGetDevice, 0);
-    CriDevTableAddAndSetCallback(&data_020add0c, (void *)func_020479f0, 0);
+    CriDevSetCallback((int) func_0204712c, 0);
+    CriDevTableAddAndSetCallback(&data_020add08, (void *) CriFilGetDevice, 0);
+    CriDevTableAddAndSetCallback(&data_020add0c, (void *) func_020479f0, 0);
     CriDevSetDefaultName(&data_020add14);
     data_02217a3c = 1;
 }
 
-void func_020471d0(void)
-{
+void func_020471d0(void) {
     unsigned m = data_02217a9c.mode;
     if (m <= 1) {
         SleepUntilVBlank();
         return;
     }
-    if (m != 2) return;
+    if (m != 2) {
+        return;
+    }
     func_02047884();
     data_02217a5c[4] = 0;
     OS_WakeupThreadDirect(data_02217c40);
     OS_SleepThread(0);
 }
 
-void func_02047224(void) { func_0204e854(); }
-void func_02047230(void) { CriLockEnter1(); }
-void func_0204723c(void) { CriLockLeave1(); }
+void func_02047224(void) {
+    func_0204e854();
+}
+void func_02047230(void) {
+    CriLockEnter1();
+}
+void func_0204723c(void) {
+    CriLockLeave1();
+}
 
-void CriDisableIrqMaskNested(void)
-{
+void CriDisableIrqMaskNested(void) {
     if (data_02217a40.cnt == 0) {
-        int ie = *(volatile int *)0x4000210;
+        int ie = *(volatile int *) 0x4000210;
         OS_DisableIrqMask(1);
         data_02217a70 = ie;
     }
     data_02217a40.cnt++;
 }
 
-void CriEnableIrqMaskNested(void)
-{
+void CriEnableIrqMaskNested(void) {
     int c = data_02217a40.cnt;
     c--;
     data_02217a40.cnt = c;
-    if (c != 0) return;
+    if (c != 0) {
+        return;
+    }
     OS_EnableIrqMask(1);
 }
 
-void CriThread0Func(void)
-{
+void CriThread0Func(void) {
     if (data_02217a9c.run0 == 1) {
         do {
             if (data_02217a9c.done1 == 1) {
-                OS_WakeupThreadDirect((void *)data_02217a9c.arg);
+                OS_WakeupThreadDirect((void *) data_02217a9c.arg);
             } else {
                 OS_WakeupThreadDirect(data_02217b80);
             }
@@ -154,11 +163,10 @@ void CriThread0Func(void)
     CriSetThread0Done();
 }
 
-void CriThread1Func(void)
-{
+void CriThread1Func(void) {
     if (data_02217a9c.run1 == 1) {
         do {
-            OS_WakeupThreadDirect((void *)data_02217a9c.arg);
+            OS_WakeupThreadDirect((void *) data_02217a9c.arg);
             CriFuncTableRun4();
             data_02217a9c.cnt1++;
             OS_SleepThread(0);
@@ -167,8 +175,7 @@ void CriThread1Func(void)
     data_02217a9c.done1 = 1;
 }
 
-void CriThread2Func(void)
-{
+void CriThread2Func(void) {
     if (data_02217a9c.run2 == 1) {
         do {
             if (CriFuncTableRun6() == 0) {
@@ -186,38 +193,44 @@ void CriThread2Func(void)
     data_02217a9c.done2 = 1;
 }
 
-void func_02047408(void *f, void *arg) { CriSetTextCallback(f, arg); }
+void func_02047408(void *f, void *arg) {
+    CriSetTextCallback(f, arg);
+}
 
-int func_02047414(unsigned mode, CriCfg *cfg)
-{
+int func_02047414(unsigned mode, CriCfg *cfg) {
     data_02217a9c.mode = mode;
     __clear(data_02217a5c, sizeof(data_02217a5c));
-    if ((unsigned)data_02217a9c.mode <= 1) {
+    if ((unsigned) data_02217a9c.mode <= 1) {
         func_0204e844(1);
         return 1;
     }
-    if (data_02217a9c.mode == 2) func_0204e844(2);
+    if (data_02217a9c.mode == 2) {
+        func_0204e844(2);
+    }
     CriStartThreads(cfg);
     return 1;
 }
 
 /* Counted: only the first start passes. Installs the lock hooks; data_020add1c is always 15 (the name lookup
    fails); the final else (mode != 2) cannot run, mode is set to 2 above. */
-void CriStartThreads(CriCfg *cfg)
-{
+void CriStartThreads(CriCfg *cfg) {
     int tmp;
-    (void)*(volatile int *)&data_0209e38c;
+    (void) *(volatile int *) &data_0209e38c;
     if (cfg == 0) {
-        CriSendFormattedText((char *)data_020add50);
+        CriSendFormattedText((char *) data_020add50);
         return;
     }
     func_020477a8();
-    if (func_02047798() != 1) return;
+    if (func_02047798() != 1) {
+        return;
+    }
     data_02217a9c.arg = OSi_ThreadInfo[1];
-    if (data_02217a9c.mode != 2) data_02217a9c.mode = 2;
+    if (data_02217a9c.mode != 2) {
+        data_02217a9c.mode = 2;
+    }
     func_0204668c();
-    CriSetLockEnterHook((void *)CriDisableIrqMaskNested, 0);
-    CriSetLockLeaveHook((void *)CriEnableIrqMaskNested, 0);
+    CriSetLockEnterHook((void *) CriDisableIrqMaskNested, 0);
+    CriSetLockLeaveHook((void *) CriEnableIrqMaskNested, 0);
     if (CriNameTableGetValue(&data_020add90, &tmp) == 0) {
         data_020add1c = tmp;
     } else {
@@ -229,28 +242,27 @@ void CriStartThreads(CriCfg *cfg)
     data_02217a9c.run0 = 1;
     CriClearThread0Done();
     {
-        int stk = (int)cfg->stk0;
+        int stk = (int) cfg->stk0;
         int sz = cfg->size0;
         stk = (stk + 3) & ~3;
-        OS_CreateThread(data_02217ac0, (void *)CriThread0Func, 0, stk + sz, sz, data_02217a78.prio0);
+        OS_CreateThread(data_02217ac0, (void *) CriThread0Func, 0, stk + sz, sz, data_02217a78.prio0);
     }
     data_02217a9c.run1 = 1;
     data_02217a9c.done1 = 0;
-    OS_CreateThread(data_02217b80, (void *)CriThread1Func, 0,
-                  (((int)cfg->stk1 + 3) & ~3) + cfg->size1, cfg->size1, data_02217a78.prio1);
+    OS_CreateThread(data_02217b80, (void *) CriThread1Func, 0, (((int) cfg->stk1 + 3) & ~3) + cfg->size1, cfg->size1,
+                    data_02217a78.prio1);
     if (data_02217a9c.mode == 2) {
         data_02217a9c.run2 = 1;
         data_02217a9c.done2 = 0;
-        OS_CreateThread(data_02217c40, (void *)CriThread2Func, 0,
-                      (((int)cfg->stk2 + 3) & ~3) + cfg->size2, cfg->size2, data_02217a78.prio2);
+        OS_CreateThread(data_02217c40, (void *) CriThread2Func, 0, (((int) cfg->stk2 + 3) & ~3) + cfg->size2,
+                        cfg->size2, data_02217a78.prio2);
     } else {
         data_02217a9c.run2 = 0;
         data_02217a9c.done2 = 1;
     }
 }
 
-int func_02047680(void)
-{
+int func_02047680(void) {
     int r;
     if (func_02047798() != 0) {
         r = 1;
@@ -260,17 +272,22 @@ int func_02047680(void)
     return r;
 }
 
-int CriStopThreads(void)
-{
-    if (func_02047680() == 0) return 0;
+int CriStopThreads(void) {
+    if (func_02047680() == 0) {
+        return 0;
+    }
     func_020477c0();
     if (func_02047798() == 0) {
         data_02217a9c.run2 = 0;
         OS_SetThreadPriority(data_02217c40, 0);
-        while (data_02217a9c.done2 == 0) OS_WakeupThreadDirect(data_02217c40);
+        while (data_02217a9c.done2 == 0) {
+            OS_WakeupThreadDirect(data_02217c40);
+        }
         data_02217a9c.run1 = 0;
         OS_SetThreadPriority(data_02217b80, 0);
-        while (data_02217a9c.done1 == 0) OS_WakeupThreadDirect(data_02217b80);
+        while (data_02217a9c.done1 == 0) {
+            OS_WakeupThreadDirect(data_02217b80);
+        }
         data_02217a9c.run0 = 0;
         OS_SetThreadPriority(data_02217ac0, 0);
         if (CriGetThread0Done() == 0) {
@@ -285,17 +302,14 @@ int CriStopThreads(void)
     return 1;
 }
 
-int func_02047798(void)
-{
+int func_02047798(void) {
     return data_02217a40.active;
 }
 
-void func_020477a8(void)
-{
+void func_020477a8(void) {
     data_02217a40.active++;
 }
 
-void func_020477c0(void)
-{
+void func_020477c0(void) {
     data_02217a40.active--;
 }

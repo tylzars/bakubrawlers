@@ -1,4 +1,5 @@
-// NitroSystem sound library: init / per-frame update / master volume and channel and capture reservation. 0x020366f8-0x02036918
+// NitroSystem sound library: init / per-frame update / master volume and channel and capture reservation.
+ // 0x020366f8-0x02036918
 #include <nnsys/private/nns_types.h>
 
 typedef struct {
@@ -47,7 +48,9 @@ void SndPmPostCallback(void);
 void ClearSndRes(void);
 
 void InitSnd(void) {
-    if (data_02211600.initialised) return;
+    if (data_02211600.initialised) {
+        return;
+    }
     data_02211600.initialised = 1;
     SND_Init();
     data_02211600.cb0 = SndPmPreCallback;
@@ -65,7 +68,8 @@ void InitSnd(void) {
 
 void UpdateSnd(void) {   // runs every frame (SoundManager::Update)
     int i = 0;
-    while (SND_RecvCommandReply(i) != 0) {}
+    while (SND_RecvCommandReply(i) != 0) {
+    }
     UpdateSounds();
     UpdateSndCapture();
     UpdateWavStrms();
@@ -90,15 +94,21 @@ void SndPmPostCallback(void) {
 }
 
 int ReserveChannels(u32 mask) {
-    if (mask == 0) return 1;
-    if (mask & data_02213a00.reservedMask) return 0;
+    if (mask == 0) {
+        return 1;
+    }
+    if (mask & data_02213a00.reservedMask) {
+        return 0;
+    }
     func_020080d8(mask, 0);
     data_02213a00.reservedMask |= mask;
     return 1;
 }
 
 void UnreserveChannels(u32 mask) {
-    if (mask == 0) return;
+    if (mask == 0) {
+        return;
+    }
     func_020080f8(mask, 0);
     data_02213a00.reservedMask &= ~mask;
 }

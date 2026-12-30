@@ -18,7 +18,11 @@ typedef struct {
     u32 flags : 8;
 } FSOverlayInfo;
 
-typedef struct { u16 mode; u8 pad[0x1fe]; u32 fnt, fnt_size, fat, fat_size; } RomHdr;
+typedef struct {
+    u16 mode;
+    u8 pad[0x1fe];
+    u32 fnt, fnt_size, fat, fat_size;
+} RomHdr;
 extern FSRomWork data_020bfc9c;
 extern FSArchive data_020bfcb4;
 extern char data_020a4f40[];
@@ -34,7 +38,8 @@ void DC_InvalidateRange(void *p, u32 n);
 void FS_InitArchive(FSArchive *a);
 BOOL FS_RegisterArchiveName(FSArchive *a, const char *name, int len);
 void FS_SetArchiveProc(FSArchive *a, void (*proc)(void *, int), u32 mask);
-BOOL FS_SetupArchive(FSArchive *arc, u32 base, u32 fat, u32 fat_size, u32 fnt, u32 fnt_size, FSReadFunc rd, FSReadFunc wr);
+BOOL FS_SetupArchive(FSArchive *arc, u32 base, u32 fat, u32 fat_size, u32 fnt, u32 fnt_size, FSReadFunc rd,
+                     FSReadFunc wr);
 u32 FS_LoadArchiveTables(FSArchive *arc, void *mem, u32 size);
 void FS_FinishArchiveCommand(FSArchive *arc, int result);
 
@@ -44,50 +49,43 @@ int func_0200ade4(FSArchive *arc, void *dst, u32 pos, u32 len);
 int func_0200adec(void *arc, int ev);
 int RomArchiveProc(void *arc, int ev);
 
-void FinishRomArchiveRead(FSArchive *arc)
-{
+void FinishRomArchiveRead(FSArchive *arc) {
     FS_FinishArchiveCommand(arc, IsCardPulledOut() ? 5 : 0);
 }
 
-int ReadRomArchive(FSArchive *arc, void *dst, u32 pos, u32 len)
-{
+int ReadRomArchive(FSArchive *arc, void *dst, u32 pos, u32 len) {
     ReadCardRom(data_020bfc9c.dma, pos, dst, len, (void (*)(void *)) FinishRomArchiveRead, arc, 1);
     return 6;
 }
 
-int func_0200ad70(FSArchive *arc, void *dst, u32 pos, u32 len)
-{
+int func_0200ad70(FSArchive *arc, void *dst, u32 pos, u32 len) {
     return 1;
 }
 
-int RomArchiveProc(void *arc, int ev)
-{
+int RomArchiveProc(void *arc, int ev) {
     switch (ev) {
-    case 9:
-        func_0200e620((u16) data_020bfc9c.w0);
-        return 0;
-    case 10:
-        func_0200e63c((u16) data_020bfc9c.w0);
-        return 0;
-    case 1:
-        return 4;
+        case 9:
+            func_0200e620((u16) data_020bfc9c.w0);
+            return 0;
+        case 10:
+            func_0200e63c((u16) data_020bfc9c.w0);
+            return 0;
+        case 1:
+            return 4;
     }
     return 8;
 }
 
-int func_0200ade4(FSArchive *arc, void *dst, u32 pos, u32 len)
-{
+int func_0200ade4(FSArchive *arc, void *dst, u32 pos, u32 len) {
     return 1;
 }
 
-int func_0200adec(void *arc, int ev)
-{
+int func_0200adec(void *arc, int ev) {
     return 4;
 }
 
 typedef enum { HDR_BASE = 0x027ffc40 } HdrBase;
-void FS_Init(u32 dma)
-{
+void FS_Init(u32 dma) {
     volatile RomHdr *hdr;
     u32 fnt, fat;
     HdrBase base;
@@ -115,26 +113,26 @@ void FS_Init(u32 dma)
         if (fnt != -1 && fnt != 0) {
             fat = hdr->fat;
             if (fat != -1 && fat != 0) {
-                FS_SetupArchive(&data_020bfcb4, 0, fat, hdr->fat_size, fnt, hdr->fnt_size, ReadRomArchive, func_0200ad70);
+                FS_SetupArchive(&data_020bfcb4, 0, fat, hdr->fat_size, fnt, hdr->fnt_size, ReadRomArchive,
+                                func_0200ad70);
             }
         }
     }
 }
 
 // FS_LoadArchiveTables of the ROM archive: loads nothing when size is too small, only returns the size needed.
-u32 FS_LoadRomTables(void *mem, u32 size)
-{
+u32 FS_LoadRomTables(void *mem, u32 size) {
     return FS_LoadArchiveTables(&data_020bfcb4, mem, size);
 }
 
-u32 GetOverlayReadSize(FSOverlayInfo *ov)
-{
-    if ((ov->flags & 1) != 0) return ov->comp_size;
+u32 GetOverlayReadSize(FSOverlayInfo *ov) {
+    if ((ov->flags & 1) != 0) {
+        return ov->comp_size;
+    }
     return ov->ram_size;
 }
 
-void FS_InvalidateOverlayAndClearBss(FSOverlayInfo *ov)
-{
+void FS_InvalidateOverlayAndClearBss(FSOverlayInfo *ov) {
     u32 base = ov->ram_addr;
     u32 size = ov->ram_size;
     u32 end = size + ov->bss_size;
@@ -143,8 +141,7 @@ void FS_InvalidateOverlayAndClearBss(FSOverlayInfo *ov)
     MI_CpuFill8((void *) (base + size), 0, end - size);
 }
 
-FSFileID FS_GetOverlayFileID(FSOverlayInfo *ov)
-{
+FSFileID FS_GetOverlayFileID(FSOverlayInfo *ov) {
     FSFileID id;
     id.arc = &data_020bfcb4;
     id.file_id = ov->file_id;

@@ -1,4 +1,5 @@
-/* CRI MPEG audio: decoder object create/destroy/poll and the synthesis dot products (hand-written asm), 0x0204bdd4-0x0204c40c */
+/* CRI MPEG audio: decoder object create/destroy/poll and the synthesis dot products (hand-written asm),
+ * 0x0204bdd4-0x0204c40c */
 #pragma dont_inline on
 typedef struct MpX {             /* decoder state, X */
     int i0;
@@ -68,8 +69,12 @@ void func_0204bfa4(int);
 void func_0204bfb0(MpX *);
 
 void func_0204bdd4(int *a, int *b) {
-    if (a != 0) *a = data_020ae4ac[0];
-    if (b != 0) *b = data_020ae4ac[1];
+    if (a != 0) {
+        *a = data_020ae4ac[0];
+    }
+    if (b != 0) {
+        *b = data_020ae4ac[1];
+    }
 }
 
 void func_0204bdfc(MpObj *o, void *buf, int size) {
@@ -98,7 +103,7 @@ void func_0204bdfc(MpObj *o, void *buf, int size) {
         return;
     }
     x->h = r;
-    data_02216808 = (void (*)(MpObj *))func_0204bf3c;
+    data_02216808 = (void (*)(MpObj *)) func_0204bf3c;
     data_0221589c = func_0204bfb0;
     data_02215890 = func_0204bfa4;
     data_02215894 = func_0204bf98;
@@ -109,7 +114,9 @@ void func_0204bdfc(MpObj *o, void *buf, int size) {
 }
 
 void func_0204bf1c(MpObj *o) {
-    if (data_02216808 != 0) data_02216808(o);
+    if (data_02216808 != 0) {
+        data_02216808(o);
+    }
 }
 
 void func_0204bf3c(MpObj *o) {
@@ -122,7 +129,9 @@ void func_0204bf3c(MpObj *o) {
     AdxStop();
     x = o->ctx->x;
     h = x->h;
-    if (h == 0) return;
+    if (h == 0) {
+        return;
+    }
     func_02047230();
     CriPlayStop(h);
     CriPlayRelease(h);
@@ -131,8 +140,12 @@ void func_0204bf3c(MpObj *o) {
     func_0204da34();
 }
 
-void func_0204bf98(int a) { func_0204dfb8(a); }
-void func_0204bfa4(int a) { func_0204dfc0(a); }
+void func_0204bf98(int a) {
+    func_0204dfb8(a);
+}
+void func_0204bfa4(int a) {
+    func_0204dfc0(a);
+}
 
 void func_0204bfb0(MpX *x) {
     int h = x->h;
@@ -148,8 +161,12 @@ void func_0204bfb0(MpX *x) {
         x->state = 2;
         return;
     }
-    if (x->state != 2) return;
-    for (i = 0; i < x->nstep; i++) CriPlayAdvance(h);
+    if (x->state != 2) {
+        return;
+    }
+    for (i = 0; i < x->nstep; i++) {
+        CriPlayAdvance(h);
+    }
     x->i90 = func_0204df74(h) - x->i88;
     x->i88 = x->i88 + x->i90;
     x->i94 = func_0204df6c(h);
@@ -170,6 +187,7 @@ void func_0204bfb0(MpX *x) {
 // contains and no C form tried produces: `(short)a * (short)b` gives smulbb/smlabb, `(short)(a >> 16)` and `a >> 16`
 // shift first and then use smlabb or mla, halfword arrays load with ldrsh, and names such as `__smlatt` compile as
 // calls to external functions.
+// clang-format off
 asm void func_0204c088(const short *coef, const short *samples, short *out) {
     stmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, lr}
     sub sp, sp, #12
@@ -408,3 +426,4 @@ L_0204c1e0:
     add sp, sp, #12
     ldmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, pc}
 }
+// clang-format on

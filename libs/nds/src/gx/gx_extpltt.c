@@ -20,21 +20,21 @@ void GX_BeginLoadBGExtPltt(void) {
     int bank = GX_DisableBankForBGExtPltt();
     data_020bdc24.bgBank = bank;
     switch (bank) {
-    case 0:
-        break;
-    case 0x10:
-        data_020bdc24.bgVram = 0x06880000;
-        data_020bdc24.bgOffset = 0;
-        break;
-    case 0x40:
-        data_020bdc24.bgVram = 0x06894000;
-        data_020bdc24.bgOffset = 0x4000;
-        break;
-    case 0x20:
-    case 0x60:
-        data_020bdc24.bgVram = 0x06890000;
-        data_020bdc24.bgOffset = 0;
-        break;
+        case 0:
+            break;
+        case 0x10:
+            data_020bdc24.bgVram = 0x06880000;
+            data_020bdc24.bgOffset = 0;
+            break;
+        case 0x40:
+            data_020bdc24.bgVram = 0x06894000;
+            data_020bdc24.bgOffset = 0x4000;
+            break;
+        case 0x20:
+        case 0x60:
+            data_020bdc24.bgVram = 0x06890000;
+            data_020bdc24.bgOffset = 0;
+            break;
     }
 }
 
@@ -61,14 +61,14 @@ void GX_BeginLoadOBJExtPltt(void) {
     int bank = GX_DisableBankForOBJExtPltt();
     data_020bdc24.objBank = bank;
     switch (bank) {
-    case 0:
-        break;
-    case 0x40:
-        data_020bdc24.objVram = 0x06894000;
-        break;
-    case 0x20:
-        data_020bdc24.objVram = 0x06890000;
-        break;
+        case 0:
+            break;
+        case 0x40:
+            data_020bdc24.objVram = 0x06894000;
+            break;
+        case 0x20:
+            data_020bdc24.objVram = 0x06890000;
+            break;
     }
 }
 

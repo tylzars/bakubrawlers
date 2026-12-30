@@ -1,21 +1,37 @@
-// NitroSystem G3d: texture SRT matrix builders (the "rotate about centre" family) and node matrix cache. 0x02034d5c-0x02035c68
+// NitroSystem G3d: texture SRT matrix builders (the "rotate about centre" family) and node matrix cache.
+ // 0x02034d5c-0x02035c68
 #include <nnsys/private/nns_g3d.h>
-#define U32(p, o) (*(u32 *)((u8 *)(p) + (o)))
-#define P32(p, o) (*(s32 *)((u8 *)(p) + (o)))
-#define PS16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define PU16(p, o) (*(u16 *)((u8 *)(p) + (o)))
+#define U32(p, o) (*(u32 *) ((u8 *) (p) + (o)))
+#define P32(p, o) (*(s32 *) ((u8 *) (p) + (o)))
+#define PS16(p, o) (*(s16 *) ((u8 *) (p) + (o)))
+#define PU16(p, o) (*(u16 *) ((u8 *) (p) + (o)))
 extern void SendFifoCommand(u32 cmd, const void *params, u32 count);   // geometry command
 extern s32 FX_DivAsync(s32 a, s32 b);
 extern s32 FX_GetDivResult();
 extern void MIi_CpuCopy32(const void *src, void *dst, u32 size);
-static inline s32 FxMul(s32 a, s32 b) { return (s32)(((long long)a * b) >> 12); }
+static inline s32 FxMul(s32 a, s32 b) {
+    return (s32) (((long long) a * b) >> 12);
+}
 
-typedef struct { u32 cmd; u32 mode; s32 m[12]; u32 mode2; } GeBuf;
-typedef struct { u32 cmd; u32 mode; s32 m[16]; u32 mode2; } GeBuf4;
+typedef struct {
+    u32 cmd;
+    u32 mode;
+    s32 m[12];
+    u32 mode2;
+} GeBuf;
+typedef struct {
+    u32 cmd;
+    u32 mode;
+    s32 m[16];
+    u32 mode2;
+} GeBuf4;
 
 // Node matrix cache owned by the G3d state (pointer at data_020baf00, bit set at +0xc4 (Rs::nodeCacheBits),
 // 6-word records).
-typedef struct { u32 pad[0x31]; u32 bits[1]; } NodeCache;
+typedef struct {
+    u32 pad[0x31];
+    u32 bits[1];
+} NodeCache;
 extern NodeCache *data_020baf00;
 extern s32 data_020bbd04[][6];
 
@@ -54,8 +70,11 @@ void func_02034d5c(u32 *m, s32 *v, u8 *idx, u32 flags) {   // combine a node tra
 void func_02034f78(u32 *mm) {   // load the texture matrix (translation form)
     GeBuf t;
 
-    if (mm[0] & 8) t.cmd = 0x101710;
-    else t.cmd = 0x101910;
+    if (mm[0] & 8) {
+        t.cmd = 0x101710;
+    } else {
+        t.cmd = 0x101910;
+    }
     t.mode = 3;
     t.m[11] = 0;
     t.m[8] = 0;
@@ -82,8 +101,8 @@ void func_02034f78(u32 *mm) {   // load the texture matrix (translation form)
         t.m[0] = 0x1000;
         t.m[4] = 0x1000;
     } else {
-        t.m[9] = -(s32)(((long long)P32(mm, 0x18) * P32(mm, 0x24)) >> 8) * PU16(mm, 0x2c);
-        t.m[10] = -(s32)(((long long)P32(mm, 0x1c) * P32(mm, 0x28)) >> 8) * PU16(mm, 0x2e);
+        t.m[9] = -(s32) (((long long) P32(mm, 0x18) * P32(mm, 0x24)) >> 8) * PU16(mm, 0x2c);
+        t.m[10] = -(s32) (((long long) P32(mm, 0x1c) * P32(mm, 0x28)) >> 8) * PU16(mm, 0x2e);
         t.m[0] = mm[6];
         t.m[4] = mm[7];
     }
@@ -95,7 +114,10 @@ void func_02034f78(u32 *mm) {   // load the texture matrix (translation form)
         t.m[4] = FxMul(mm[13], t.m[4]);
         t.m[10] = FxMul(mm[13], t.m[10]);
     }
-    { u32 *b = (u32 *)&t; SendFifoCommand(t.cmd, b + 1, 14); }
+    {
+        u32 *b = (u32 *) &t;
+        SendFifoCommand(t.cmd, b + 1, 14);
+    }
 }
 
 #define W16 PU16(p, 0x2c)
@@ -117,10 +139,10 @@ void func_02035144(s32 *out, u8 *p) {   // scale, rotate and translate about the
     out[5] = r5;
     out[1] = (r4 * FX_GetDivResult()) >> 12;
     q = FX_DivAsync(w, h);
-    b = (-(s32)W16 << 11) - P32(p, 0x24) * W16;
-    a = P32(p, 0x28) * H16 + (-(s32)H16 << 11);
-    out[12] = (s32)((((long long)r7 * b) - ((long long)r6 * a)) >> 8) + (W16 << 15);
-    out[13] = (s32)((((long long)r4 * b) + ((long long)r5 * a)) >> 8) + (H16 << 15);
+    b = (-(s32) W16 << 11) - P32(p, 0x24) * W16;
+    a = P32(p, 0x28) * H16 + (-(s32) H16 << 11);
+    out[12] = (s32) ((((long long) r7 * b) - ((long long) r6 * a)) >> 8) + (W16 << 15);
+    out[13] = (s32) ((((long long) r4 * b) + ((long long) r5 * a)) >> 8) + (H16 << 15);
     out[4] = (-r6 * FX_GetDivResult()) >> 12;
 }
 void func_0203524c(s32 *out, u8 *p) {   // rotate and translate about the texture centre
@@ -132,10 +154,10 @@ void func_0203524c(s32 *out, u8 *p) {   // rotate and translate about the textur
     out[5] = PS16(p, 0x22);
     out[1] = (PS16(p, 0x20) * FX_GetDivResult()) >> 12;
     q = FX_DivAsync(w, h);
-    b = (-(s32)W16 << 11) - P32(p, 0x24) * W16;
-    a = P32(p, 0x28) * H16 + (-(s32)H16 << 11);
-    out[12] = (s32)((((long long)PS16(p, 0x22) * b) - ((long long)PS16(p, 0x20) * a)) >> 8) + (W16 << 15);
-    out[13] = (s32)((((long long)PS16(p, 0x20) * b) + ((long long)PS16(p, 0x22) * a)) >> 8) + (H16 << 15);
+    b = (-(s32) W16 << 11) - P32(p, 0x24) * W16;
+    a = P32(p, 0x28) * H16 + (-(s32) H16 << 11);
+    out[12] = (s32) ((((long long) PS16(p, 0x22) * b) - ((long long) PS16(p, 0x20) * a)) >> 8) + (W16 << 15);
+    out[13] = (s32) ((((long long) PS16(p, 0x20) * b) + ((long long) PS16(p, 0x22) * a)) >> 8) + (H16 << 15);
     out[4] = (-PS16(p, 0x20) * FX_GetDivResult()) >> 12;
 }
 void func_02035334(s32 *out, u8 *p) {   // scale and translate about the texture centre
@@ -148,11 +170,11 @@ void func_02035334(s32 *out, u8 *p) {   // scale and translate about the texture
     ty = P32(p, 0x28);
     tx = P32(p, 0x24);
     h = H16;
-    a = ty * h + (-(s32)h << 11);
+    a = ty * h + (-(s32) h << 11);
     w = W16;
-    b = (-(s32)w << 11) - tx * w;
-    out[12] = (s32)(((long long)P32(p, 0x18) * b) >> 8) + (w << 15);
-    out[13] = (s32)(((long long)P32(p, 0x1c) * a) >> 8) + (H16 << 15);
+    b = (-(s32) w << 11) - tx * w;
+    out[12] = (s32) (((long long) P32(p, 0x18) * b) >> 8) + (w << 15);
+    out[13] = (s32) (((long long) P32(p, 0x1c) * a) >> 8) + (H16 << 15);
     out[4] = 0;
 }
 void func_020353b4(s32 *out, u8 *p) {   // translate only
@@ -180,10 +202,10 @@ void func_020353fc(s32 *out, u8 *p) {   // scale and rotate about the texture ce
     out[5] = r5;
     out[1] = (r4 * FX_GetDivResult()) >> 12;
     q = FX_DivAsync(w, h);
-    b = -(s32)W16 << 11;
-    a = -(s32)H16 << 11;
-    out[12] = (s32)((((long long)r7 * b) - ((long long)r6 * a)) >> 8) + (W16 << 15);
-    out[13] = (s32)((((long long)r4 * b) + ((long long)r5 * a)) >> 8) + (H16 << 15);
+    b = -(s32) W16 << 11;
+    a = -(s32) H16 << 11;
+    out[12] = (s32) ((((long long) r7 * b) - ((long long) r6 * a)) >> 8) + (W16 << 15);
+    out[13] = (s32) ((((long long) r4 * b) + ((long long) r5 * a)) >> 8) + (H16 << 15);
     out[4] = (-r6 * FX_GetDivResult()) >> 12;
 }
 void func_020354f4(s32 *out, u8 *p) {   // rotate about the texture centre
@@ -195,10 +217,10 @@ void func_020354f4(s32 *out, u8 *p) {   // rotate about the texture centre
     out[5] = PS16(p, 0x22);
     out[1] = (PS16(p, 0x20) * FX_GetDivResult()) >> 12;
     q = FX_DivAsync(w, h);
-    b = -(s32)W16 << 11;
-    a = -(s32)H16 << 11;
-    out[12] = (s32)((((long long)PS16(p, 0x22) * b) - ((long long)PS16(p, 0x20) * a)) >> 8) + (W16 << 15);
-    out[13] = (s32)((((long long)PS16(p, 0x20) * b) + ((long long)PS16(p, 0x22) * a)) >> 8) + (H16 << 15);
+    b = -(s32) W16 << 11;
+    a = -(s32) H16 << 11;
+    out[12] = (s32) ((((long long) PS16(p, 0x22) * b) - ((long long) PS16(p, 0x20) * a)) >> 8) + (W16 << 15);
+    out[13] = (s32) ((((long long) PS16(p, 0x20) * b) + ((long long) PS16(p, 0x22) * a)) >> 8) + (H16 << 15);
     out[4] = (-PS16(p, 0x20) * FX_GetDivResult()) >> 12;
 }
 void func_020355cc(s32 *out, u8 *p) {   // scale about the texture centre
@@ -220,8 +242,11 @@ void func_0203561c(s32 *out) {
 extern void (*data_020a5840[8])(s32 *out, u32 *m);
 void func_02035640(u32 *mm) {   // load the texture matrix built from a texture SRT (centre-rotate family)
     GeBuf4 t;
-    if (mm[0] & 8) t.cmd = 0x101610;
-    else t.cmd = 0x101810;
+    if (mm[0] & 8) {
+        t.cmd = 0x101610;
+    } else {
+        t.cmd = 0x101810;
+    }
     t.mode = 3;
     t.mode2 = 2;
     t.m[14] = 0;
@@ -245,7 +270,10 @@ void func_02035640(u32 *mm) {   // load the texture matrix built from a texture 
         t.m[5] = FxMul(mm[13], t.m[5]);
         t.m[13] = FxMul(mm[13], t.m[13]);
     }
-    { u32 *b = (u32 *)&t; SendFifoCommand(t.cmd, b + 1, 0x12); }
+    {
+        u32 *b = (u32 *) &t;
+        SendFifoCommand(t.cmd, b + 1, 0x12);
+    }
 }
 void func_02035788(s32 *out, u8 *p) {
     s32 w = W16 << 12;
@@ -257,18 +285,18 @@ void func_02035788(s32 *out, u8 *p) {
     s32 sT = P32(p, 0x1c);
     s32 r4, r5, t12, t13;
     long long x, y;
-    
+
     out[0] = FxMul(sS, c);
     r5 = FxMul(sS, s);
     r4 = FxMul(sT, c);
     out[5] = r4;
     out[1] = (FxMul(sT, s) * FX_GetDivResult()) >> 12;
     q = FX_DivAsync(w, h);
-    x = (((long long)P32(p, 0x24) * PS16(p, 0x20)) - ((long long)P32(p, 0x28) * PS16(p, 0x22))) >> 12;
-    y = (((long long)P32(p, 0x24) * PS16(p, 0x22)) + ((long long)P32(p, 0x28) * PS16(p, 0x20))) >> 12;
-    t13 = r4 + (s32)((x * P32(p, 0x1c)) >> 12) - 0x1000;
-    out[12] = ((s32)W16 * (r5 - (s32)((y * P32(p, 0x18)) >> 12))) << 4;
-    out[13] = (-(s32)H16 * t13) << 4;
+    x = (((long long) P32(p, 0x24) * PS16(p, 0x20)) - ((long long) P32(p, 0x28) * PS16(p, 0x22))) >> 12;
+    y = (((long long) P32(p, 0x24) * PS16(p, 0x22)) + ((long long) P32(p, 0x28) * PS16(p, 0x20))) >> 12;
+    t13 = r4 + (s32) ((x * P32(p, 0x1c)) >> 12) - 0x1000;
+    out[12] = ((s32) W16 * (r5 - (s32) ((y * P32(p, 0x18)) >> 12))) << 4;
+    out[13] = (-(s32) H16 * t13) << 4;
     out[4] = (-r5 * FX_GetDivResult()) >> 12;
 }
 void func_020358dc(s32 *out, u8 *p) {   // rotate and translate (translation in the rotated frame)
@@ -280,10 +308,10 @@ void func_020358dc(s32 *out, u8 *p) {   // rotate and translate (translation in 
     out[5] = PS16(p, 0x22);
     out[1] = (PS16(p, 0x20) * FX_GetDivResult()) >> 12;
     q = FX_DivAsync(w, h);
-    x = (s32)((((long long)P32(p, 0x24) * PS16(p, 0x22)) + ((long long)P32(p, 0x28) * PS16(p, 0x20))) >> 12);
-    y = (s32)((((long long)P32(p, 0x24) * PS16(p, 0x20)) - ((long long)P32(p, 0x28) * PS16(p, 0x22))) >> 12);
+    x = (s32) ((((long long) P32(p, 0x24) * PS16(p, 0x22)) + ((long long) P32(p, 0x28) * PS16(p, 0x20))) >> 12);
+    y = (s32) ((((long long) P32(p, 0x24) * PS16(p, 0x20)) - ((long long) P32(p, 0x28) * PS16(p, 0x22))) >> 12);
     out[12] = (W16 * (PS16(p, 0x20) - x)) << 4;
-    out[13] = (-(s32)H16 * (PS16(p, 0x22) + y - 0x1000)) << 4;
+    out[13] = (-(s32) H16 * (PS16(p, 0x22) + y - 0x1000)) << 4;
     out[4] = (-PS16(p, 0x20) * FX_GetDivResult()) >> 12;
 }
 void func_020359bc(s32 *out, u8 *p) {   // scale and translate
@@ -293,7 +321,7 @@ void func_020359bc(s32 *out, u8 *p) {   // scale and translate
     out[1] = 0;
     m = FxMul(-P32(p, 0x28), P32(p, 0x1c));
     out[12] = (W16 * -FxMul(P32(p, 0x24), P32(p, 0x18))) << 4;
-    out[13] = (-(s32)H16 * (P32(p, 0x1c) + m - 0x1000)) << 4;
+    out[13] = (-(s32) H16 * (P32(p, 0x1c) + m - 0x1000)) << 4;
     out[4] = 0;
 }
 void func_02035a40(s32 *out, u8 *p) {   // translate only
@@ -306,7 +334,7 @@ void func_02035a40(s32 *out, u8 *p) {   // translate only
     w = W16;
     ty = -P32(p, 0x28);
     out[12] = (w * -tx) << 4;
-    out[13] = (-(s32)H16 * ty) << 4;
+    out[13] = (-(s32) H16 * ty) << 4;
     out[4] = 0;
 }
 void func_02035a94(s32 *out, u8 *p) {   // scale and rotate
@@ -332,7 +360,7 @@ void func_02035a94(s32 *out, u8 *p) {   // scale and rotate
     out[1] = (FxMul(sT, s) * FX_GetDivResult()) >> 12;
     FX_DivAsync(w, h);
     out[12] = (W16 * r6) << 4;
-    out[13] = (-(s32)H16 * (r4 - 0x1000)) << 4;
+    out[13] = (-(s32) H16 * (r4 - 0x1000)) << 4;
     out[4] = (-r6 * FX_GetDivResult()) >> 12;
 }
 void func_02035b60(s32 *out, u8 *p) {   // rotate only
@@ -344,7 +372,7 @@ void func_02035b60(s32 *out, u8 *p) {   // rotate only
     out[1] = (PS16(p, 0x20) * FX_GetDivResult()) >> 12;
     FX_DivAsync(w, h);
     out[12] = (W16 * PS16(p, 0x20)) << 4;
-    out[13] = (-(s32)H16 * (PS16(p, 0x22) - 0x1000)) << 4;
+    out[13] = (-(s32) H16 * (PS16(p, 0x22) - 0x1000)) << 4;
     out[4] = (-PS16(p, 0x20) * FX_GetDivResult()) >> 12;
 }
 void func_02035c04(s32 *out, u8 *p) {   // scale only
@@ -352,7 +380,7 @@ void func_02035c04(s32 *out, u8 *p) {   // scale only
     out[5] = P32(p, 0x1c);
     out[1] = 0;
     out[12] = 0;
-    out[13] = (-(s32)H16 * (P32(p, 0x1c) - 0x1000)) << 4;
+    out[13] = (-(s32) H16 * (P32(p, 0x1c) - 0x1000)) << 4;
     out[4] = 0;
 }
 void func_02035c44(s32 *out) {

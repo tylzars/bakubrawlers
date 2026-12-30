@@ -1,8 +1,17 @@
 /* CRI ADX player control, 0x02043220-0x020445a8 */
 #pragma dont_inline on
 
-typedef struct Io { struct IoVt *vt; } Io;
-struct IoVt { int v[5]; int (*f14)(); int (*f18)(); int (*f1c)(); int (*f20)(); int (*f24)(); };
+typedef struct Io {
+    struct IoVt *vt;
+} Io;
+struct IoVt {
+    int v[5];
+    int (*f14)();
+    int (*f18)();
+    int (*f1c)();
+    int (*f20)();
+    int (*f24)();
+};
 
 typedef struct Pl {
     signed char used;      /* 0x00 */
@@ -31,14 +40,27 @@ typedef struct Pl {
     int iac, ib0, ib4, ib8, ibc, ic0;
 } Pl;                      /* 0xc4 */
 
-typedef struct Hdr { int w0; int w4; struct { int a, b; } e[1]; } Hdr;
-typedef struct Out { int p; int n; } Out;
+typedef struct Hdr {
+    int w0;
+    int w4;
+    struct {
+        int a, b;
+    } e[1];
+} Hdr;
+typedef struct Out {
+    int p;
+    int n;
+} Out;
 
 typedef struct Glob {
-    void (*f0)(int); int a4;
-    void (*f8)(int); int ac;
-    void (*f10)(int); int a14;
-    void (*f18)(int); int a1c;
+    void (*f0)(int);
+    int a4;
+    void (*f8)(int);
+    int ac;
+    void (*f10)(int);
+    int a14;
+    void (*f18)(int);
+    int a1c;
     int pad20;
     int st;
     int i28, i2c;
@@ -104,33 +126,36 @@ extern void func_020439e0(Pl *);
 extern void func_02043b44(Pl *);
 extern void func_0204395c(Pl *);
 
-int AdxGetVolumeInner(Pl *p)
-{
-    if (p != 0) return p->s40;
+int AdxGetVolumeInner(Pl *p) {
+    if (p != 0) {
+        return p->s40;
+    }
     SendErr(data_020acdd8);
     return 0;
 }
 
-void func_02043244(Pl *p, int v) { p->ba9 = v; }
+void func_02043244(Pl *p, int v) {
+    p->ba9 = v;
+}
 
-void func_0204324c(int v)
-{
+void func_0204324c(int v) {
     func_0203edbc();
     func_02043268(v);
     func_0203edc0();
 }
 
-void func_02043268(int v) { data_022167d8.i28 = v; data_022167d8.i2c = v; }
+void func_02043268(int v) {
+    data_022167d8.i28 = v;
+    data_022167d8.i2c = v;
+}
 
-void func_0204327c(void)
-{
+void func_0204327c(void) {
     func_0203edbc();
     func_02043290();
     func_0203edc0();
 }
 
-void func_02043290(void)
-{
+void func_02043290(void) {
     int i;
     Pl *p;
     func_0203eda4();
@@ -140,38 +165,49 @@ void func_02043290(void)
     }
     data_022167d8.st = 1;
     func_0203edb0();
-    if (data_022167d8.f18 != 0) data_022167d8.f18(data_022167d8.a14);
+    if (data_022167d8.f18 != 0) {
+        data_022167d8.f18(data_022167d8.a14);
+    }
     CriStmAdvanceAll();
     data_022167d8.st = 2;
     p = gCriDrv;
     for (i = 0; i < 4; i++) {
-        if (p->used == 1) AdxAdvance(p);
+        if (p->used == 1) {
+            AdxAdvance(p);
+        }
         p++;
     }
     data_022167d8.st = 3;
-    if (data_022167d8.f8 != 0) data_022167d8.f8(data_022167d8.a4);
+    if (data_022167d8.f8 != 0) {
+        data_022167d8.f8(data_022167d8.a4);
+    }
     func_02047950();
-    if (data_022167d8.f0 != 0) data_022167d8.f0(data_022167d8.a1c);
+    if (data_022167d8.f0 != 0) {
+        data_022167d8.f0(data_022167d8.a1c);
+    }
     data_022167d8.st = 0;
-    if (data_022167d8.f10 != 0) data_022167d8.f10(data_022167d8.ac);
+    if (data_022167d8.f10 != 0) {
+        data_022167d8.f10(data_022167d8.ac);
+    }
 }
 
-void func_02043378(Pl *p, int v)
-{
+void func_02043378(Pl *p, int v) {
     func_0203edbc();
     func_0204339c(p, v);
     func_0203edc0();
 }
 
-void func_0204339c(Pl *o, int flag)
-{
+void func_0204339c(Pl *o, int flag) {
     int a, r5, r4, r8;
     if (o == 0) {
         SendErr(data_020ace04);
         return;
     }
-    if (o->io == 0) a = 0;
-    else a = o->io->vt->f24(o->io, 1);
+    if (o->io == 0) {
+        a = 0;
+    } else {
+        a = o->io->vt->f24(o->io, 1);
+    }
     if (o->s2 != 4 && o->b6c == 1 && flag == 0) {
         r5 = a + func_020416b0(o->h);
         r4 = (func_02041774(o->h) + 0x7ff) / 2048;
@@ -185,17 +221,17 @@ void func_0204339c(Pl *o, int flag)
     o->b6c = flag;
 }
 
-void func_02043478(Pl *p, int v)
-{
+void func_02043478(Pl *p, int v) {
     func_0203edbc();
     func_0204349c(p, v);
     func_0203edc0();
 }
 
-void func_0204349c(Pl *p, int v) { func_020479b0(p->ic, v); }
+void func_0204349c(Pl *p, int v) {
+    func_020479b0(p->ic, v);
+}
 
-int func_020434ac(Pl *p)
-{
+int func_020434ac(Pl *p) {
     int r;
     func_0203edbc();
     r = func_020434d0(p);
@@ -203,8 +239,7 @@ int func_020434ac(Pl *p)
     return r;
 }
 
-int func_020434d0(Pl *p)
-{
+int func_020434d0(Pl *p) {
     if (p == 0) {
         SendErr(data_020ace30);
         return 0;
@@ -212,46 +247,42 @@ int func_020434d0(Pl *p)
     return func_020479a4(p->ic);
 }
 
-void func_020434fc(Pl *p, int a, int b)
-{
+void func_020434fc(Pl *p, int a, int b) {
     func_0203edbc();
     func_02043554(p, a, b);
     func_0203edc0();
 }
 
-void func_02043528(Pl *p, int a, int b)
-{
+void func_02043528(Pl *p, int a, int b) {
     func_0203edbc();
     func_02043558(p, a, b);
     func_0203edc0();
 }
 
-void func_02043554(Pl *p, int a, int b) { }
-void func_02043558(Pl *p, int a, int b) { }
+void func_02043554(Pl *p, int a, int b) {}
+void func_02043558(Pl *p, int a, int b) {}
 
-void func_0204355c(Pl *p, int v)
-{
+void func_0204355c(Pl *p, int v) {
     func_0203edbc();
     func_02043580(p, v);
     func_0203edc0();
 }
 
-void func_02043580(Pl *p, int v)
-{
+void func_02043580(Pl *p, int v) {
     p->b98 = v;
-    if (p->h == 0) return;
+    if (p->h == 0) {
+        return;
+    }
     func_020416c8(p->h);
 }
 
-void func_0204359c(Pl *p, int a, int b)
-{
+void func_0204359c(Pl *p, int a, int b) {
     func_0203edbc();
     func_020435c8(p, a, b);
     func_0203edc0();
 }
 
-void func_020435c8(Pl *o, int a, int b)
-{
+void func_020435c8(Pl *o, int a, int b) {
     char buf[16];
     int sc, s10, s8;
     if (o == 0) {
@@ -259,11 +290,13 @@ void func_020435c8(Pl *o, int a, int b)
         return;
     }
     AdxStop(o);
-    if (func_02051514(a, b, o->iac, &s8, &sc, &s10) != 0) return;
+    if (func_02051514(a, b, o->iac, &s8, &sc, &s10) != 0) {
+        return;
+    }
     if (o->i8 == 0) {
         func_020402f0(a, b, buf, 16);
         SendErrConcat(data_020ace8c, buf);
-        *(short *)((char *)o + 0x60) = -1;
+        *(short *) ((char *) o + 0x60) = -1;
         o->state = 6;
         return;
     }
@@ -277,15 +310,13 @@ void func_020435c8(Pl *o, int a, int b)
     func_0204355c(o, 0);
 }
 
-void AdxRequestStartFileRange(Pl *p, int a, int b, int c)
-{
+void AdxRequestStartFileRange(Pl *p, int a, int b, int c) {
     func_0203edbc();
     AdxRequestStartFileRangeInner(p, a, b, c);
     func_0203edc0();
 }
 
-void AdxRequestStartFileRangeInner(Pl *o, int a, int b, int c)
-{
+void AdxRequestStartFileRangeInner(Pl *o, int a, int b, int c) {
     if (o == 0 || a == 0) {
         SendErr(data_020aceb0);
         return;
@@ -302,24 +333,23 @@ void AdxRequestStartFileRangeInner(Pl *o, int a, int b, int c)
     func_0204355c(o, 0);
 }
 
-void AdxRequestStartFile(Pl *p, int a)
-{
+void AdxRequestStartFile(Pl *p, int a) {
     func_0203edbc();
     AdxRequestStartFileInner(p, a);
     func_0203edc0();
 }
 
-void AdxRequestStartFileInner(Pl *p, int a) { AdxRequestStartFileRangeInner(p, a, 0, 0xfffff); }
+void AdxRequestStartFileInner(Pl *p, int a) {
+    AdxRequestStartFileRangeInner(p, a, 0, 0xfffff);
+}
 
-void AdxStartBuf(Pl *p, int a, int b)
-{
+void AdxStartBuf(Pl *p, int a, int b) {
     func_0203edbc();
     AdxStartBufInner(p, a, b);
     func_0203edc0();
 }
 
-void AdxStartBufInner(Pl *o, int a, int b)
-{
+void AdxStartBufInner(Pl *o, int a, int b) {
     int r;
     if (o == 0 || a == 0 || b < 0) {
         SendErr(data_020acee0);
@@ -339,8 +369,7 @@ void AdxStartBufInner(Pl *o, int a, int b)
     func_0203edb0();
 }
 
-void AdxStartHdrEntry(Pl *p, int a, int b)
-{
+void AdxStartHdrEntry(Pl *p, int a, int b) {
     func_0203edbc();
     AdxStartHdrEntryInner(p, a, b);
     func_0203edc0();
@@ -348,8 +377,7 @@ void AdxStartHdrEntry(Pl *p, int a, int b)
 
 #define BSWAP(x) ((((x) >> 24) & 0xff) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) | ((x) << 24))
 
-void AdxStartHdrEntryInner(Pl *o, Hdr *h, int idx)
-{
+void AdxStartHdrEntryInner(Pl *o, Hdr *h, int idx) {
     int r;
     int off;
     if (o == 0 || h == 0 || idx < 0) {
@@ -357,11 +385,15 @@ void AdxStartHdrEntryInner(Pl *o, Hdr *h, int idx)
         return;
     }
     AdxStop(o);
-    if (idx >= BSWAP(h->w4)) return;
-    if (idx < 0) return;
+    if (idx >= BSWAP(h->w4)) {
+        return;
+    }
+    if (idx < 0) {
+        return;
+    }
     func_0203eda4();
     off = h->e[idx].a;
-    r = CriBufAlloc((int)h + BSWAP(off), 0x40000000);
+    r = CriBufAlloc((int) h + BSWAP(off), 0x40000000);
     if (r == 0) {
         func_0203edb0();
         SendErr(data_020acf64);
@@ -373,8 +405,7 @@ void AdxStartHdrEntryInner(Pl *o, Hdr *h, int idx)
     func_0203edb0();
 }
 
-void func_0204395c(Pl *o)
-{
+void func_0204395c(Pl *o) {
     int h = o->h;
     int a = func_02041764(h);
     int b = func_02041774(h);
@@ -390,20 +421,21 @@ void func_0204395c(Pl *o)
     CriStmSetEndCallback(h, func_020439e0, o);
 }
 
-void func_020439e0(Pl *o)
-{
+void func_020439e0(Pl *o) {
     Out out;
     int h = o->h;
     Io *io = o->io;
     int a = func_02041764(h);
     int b = func_02041774(h);
     int c = func_02041790(h);
-    if ((unsigned char)(signed char)(o->s2 - 2) <= 1 && o->b6c == 0) {
+    if ((unsigned char) (signed char) (o->s2 - 2) <= 1 && o->b6c == 0) {
         CriStmSetEnd(o->h, -1);
         return;
     }
     io->vt->f18(io, 1, o->i50, &out);
-    if (out.n < o->i50) SendErr(data_020acf94);
+    if (out.n < o->i50) {
+        SendErr(data_020acf94);
+    }
     io->vt->f20(io, 0, &out);
     func_020416e4(h, 0);
     CriStmSetEnd(h, o->i90 = c - a);
@@ -418,27 +450,29 @@ void func_020439e0(Pl *o)
     o->i4c++;
 }
 
-void func_02043b44(Pl *o)
-{
+void func_02043b44(Pl *o) {
     int h = o->h;
     int io8 = o->i8;
     int r;
-    if (io8 == 0 || h == 0) return;
+    if (io8 == 0 || h == 0) {
+        return;
+    }
     r = func_02041774(h);
     if (o->s2 == 4) {
         StmSetReadEnd(o->i8, 0x7fffffff);
         return;
     }
     if (o->b6c == 0) {
-        if (func_020416b0(o->h) >= o->ic0) CriStmSetEnd(o->h, -1);
+        if (func_020416b0(o->h) >= o->ic0) {
+            CriStmSetEnd(o->h, -1);
+        }
         StmSetReadEnd(o->i8, 0x7fffffff);
         return;
     }
     StmSetPos(io8, r / 2048);
 }
 
-void func_02043bd0(Pl *o)
-{
+void func_02043bd0(Pl *o) {
     if (func_02041714(o->h) == 1) {
         func_0204303c(o, 0, o->s42);
     } else {

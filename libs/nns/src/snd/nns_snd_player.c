@@ -2,7 +2,12 @@
 #include <nnsys/private/nns_types.h>
 
 typedef struct SndHandle SndHandle;
-typedef struct { s32 value; s32 target; s32 step; s32 frames; } SndRamp;   // volume ramp
+typedef struct {
+    s32 value;
+    s32 target;
+    s32 step;
+    s32 frames;
+} SndRamp;   // volume ramp
 
 typedef struct SndPlayer {
     NNSFndList sounds;       // 0x00 active sounds, ordered by priority (link offset 0xc)
@@ -38,9 +43,19 @@ typedef struct SndSound {
     u16 pad42;
 } SndSound;
 
-struct SndHandle { struct SndSound * volatile sound; };
-static inline int HandleIsValid(SndHandle *h) { return h->sound != 0; }
-typedef struct { u32 pad0; u32 pad4; void *heap; void *owner; u32 player; } SndPlayerHeapBlk;
+struct SndHandle {
+    struct SndSound *volatile sound;
+};
+static inline int HandleIsValid(SndHandle *h) {
+    return h->sound != 0;
+}
+typedef struct {
+    u32 pad0;
+    u32 pad4;
+    void *heap;
+    void *owner;
+    u32 player;
+} SndPlayerHeapBlk;
 
 extern SndPlayer data_02213e64[32];
 extern SndSound data_02213a24[16];
@@ -85,7 +100,7 @@ void ResetSound(SndSound *s);
 void InsertSoundIntoPlayer(SndPlayer *p, SndSound *s);
 
 void SetPlayerMaxSounds(u32 player, u32 count) {
-    data_02213e64[player].maxSounds = (u16)count;
+    data_02213e64[player].maxSounds = (u16) count;
 }
 
 void func_02036938(u32 player, u32 size) {
@@ -94,13 +109,17 @@ void func_02036938(u32 player, u32 size) {
 
 int CreatePlayerHeap(u32 player, void *heap, u32 size) {
     SndPlayerHeapBlk *b = AllocSndHeapBlock(heap, size + 0x14, PlayerHeapFreeCallback, 0, 0);
-    if (b == 0) return 0;
+    if (b == 0) {
+        return 0;
+    }
     b->owner = 0;
     b->player = player;
     b->heap = 0;
     {
-        void *h = CreateSndHeap((u8 *)b + 0x14, size);
-        if (h == 0) return 0;
+        void *h = CreateSndHeap((u8 *) b + 0x14, size);
+        if (h == 0) {
+            return 0;
+        }
         b->heap = h;
     }
     NNS_FndAppendListObject(&data_02213e64[player].heaps, b);
@@ -116,7 +135,9 @@ void StopPlayerSounds(u32 player, u32 fade) {   // stop every sound on a player
     SndSound *s = data_02213a24;
     SndPlayer *p = &data_02213e64[player];
     for (i = 0; i < 16; i++, s++) {
-        if (s->status != 0 && s->player == p) StopSndSound(s, fade);
+        if (s->status != 0 && s->player == p) {
+            StopSndSound(s, fade);
+        }
     }
 }
 
@@ -124,7 +145,9 @@ void StopSoundsWithIdPair(int a, int b, u32 fade) {   // stop every sound with t
     int i;
     for (i = 0; i < 16; i++) {
         SndSound *s = &data_02213a24[i];
-        if (s->status != 0 && s->kind == 2 && s->idA == a && s->idB == b) StopSndSound(s, fade);
+        if (s->status != 0 && s->kind == 2 && s->idA == a && s->idB == b) {
+            StopSndSound(s, fade);
+        }
     }
 }
 
@@ -133,7 +156,9 @@ void InitSndHandle(SndHandle *h) {
 }
 
 void DetachSndHandle(SndHandle *h) {
-    if (h->sound == 0) return;
+    if (h->sound == 0) {
+        return;
+    }
     h->sound->handle = 0;
     h->sound = 0;
 }
@@ -142,38 +167,52 @@ int CountSoundsWithIdPair(int a, int b) {   // number of live sounds with this i
     int n = 0;
     SndSound *s = NNS_FndGetNextListObject(&data_02213a18, 0);
     while (s != 0) {
-        if (s->kind == 2 && s->idA == a && s->idB == b) n++;
+        if (s->kind == 2 && s->idA == a && s->idB == b) {
+            n++;
+        }
         s = NNS_FndGetNextListObject(&data_02213a18, s);
     }
     return n;
 }
 
 void SetHandleVolB(SndHandle *h, u8 v) {
-    if (h->sound != 0) h->sound->volB = v;
+    if (h->sound != 0) {
+        h->sound->volB = v;
+    }
 }
 
 void SetHandleVolA(SndHandle *h, u8 v) {
-    if (h->sound != 0) h->sound->volA = v;
+    if (h->sound != 0) {
+        h->sound->volA = v;
+    }
 }
 
 void func_02036b68(SndHandle *h, u32 a) {
-    if (h->sound == 0) return;
+    if (h->sound == 0) {
+        return;
+    }
     func_02007fb0(h->sound->channel, a);
 }
 
 void func_02036b88(SndHandle *h, u32 a, int b) {
-    if (h->sound == 0) return;
+    if (h->sound == 0) {
+        return;
+    }
     func_02007fc8(h->sound->channel, a, b);
 }
 
 void SetHandleId(SndHandle *h, u16 id) {   // tag the sound with a single id
-    if (h->sound == 0) return;
+    if (h->sound == 0) {
+        return;
+    }
     h->sound->kind = 1;
     h->sound->idA = id;
 }
 
 void SetHandleIdPair(SndHandle *h, u16 a, u16 b) {   // tag the sound with an id pair
-    if (h->sound == 0) return;
+    if (h->sound == 0) {
+        return;
+    }
     h->sound->kind = 2;
     h->sound->idA = a;
     h->sound->idB = b;
@@ -202,11 +241,15 @@ extern s16 data_0208f89c[];
 void UpdateSounds(void) {   // per-frame update of every active sound
     u32 runningMask = func_02008b1c();
     SndSound *s = NNS_FndGetNextListObject(&data_02213a18, 0);
-    if (s == 0) return;
+    if (s == 0) {
+        return;
+    }
     do {
         SndSound *next = NNS_FndGetNextListObject(&data_02213a18, s);
         if (s->started == 0) {
-            if (SND_IsFinishedCommandTag(s->tick) != 0) s->started = 1;
+            if (SND_IsFinishedCommandTag(s->tick) != 0) {
+                s->started = 1;
+            }
         }
         if (s->started != 0 && !(runningMask & (1 << s->channel))) {
             ReleaseSound(s);
@@ -218,13 +261,18 @@ void UpdateSounds(void) {   // per-frame update of every active sound
             vp = data_0208f89c[s->player->volume];
             vol = data_0208f89c[GetRampValue(&s->ramp) >> 8];
             vol += vp + (vA + vB);
-            if (vol < -0x8000) vol = -0x8000;
-            else if (vol > 0x7fff) vol = 0x7fff;
+            if (vol < -0x8000) {
+                vol = -0x8000;
+            } else if (vol > 0x7fff) {
+                vol = 0x7fff;
+            }
             if (vol != s->volume) {
                 func_02007f98(s->channel, vol);
                 s->volume = vol;
             }
-            if (s->status == 2 && IsRampDone(&s->ramp) != 0) func_02037090(s);
+            if (s->status == 2 && IsRampDone(&s->ramp) != 0) {
+                func_02037090(s);
+            }
             if (s->pending != 0) {
                 func_02007f78(s->channel);
                 s->pending = 0;
@@ -236,16 +284,24 @@ void UpdateSounds(void) {   // per-frame update of every active sound
 
 SndSound *AllocHandleSound(SndHandle *h, u32 player, int prio) {   // allocate a sound slot for a handle
     SndPlayer *p = &data_02213e64[player];
-    SndSound *s = *(SndSound **)h;
-    if (s != 0) DetachSndHandle(h);
+    SndSound *s = *(SndSound **) h;
+    if (s != 0) {
+        DetachSndHandle(h);
+    }
     if (p->sounds.count >= p->maxSounds) {
         SndSound *old = NNS_FndGetNextListObject(p, 0);
-        if (old == 0) return 0;
-        if (prio < old->priority) return 0;
+        if (old == 0) {
+            return 0;
+        }
+        if (prio < old->priority) {
+            return 0;
+        }
         func_02037090(old);
     }
     s = AllocSound(prio);
-    if (s == 0) return 0;
+    if (s == 0) {
+        return 0;
+    }
     InsertSoundIntoPlayer(p, s);
     s->handle = h;
     h->sound = s;
@@ -259,7 +315,9 @@ void func_02036ea8(SndSound *s) {
 void StartSndSound(SndSound *s) {   // start the sound's channel
     SndPlayer *p = s->player;
     func_02007f50(s->channel);
-    if (p->heapSize != 0) func_02007fe4(s->channel, 0xffff, p->heapSize);
+    if (p->heapSize != 0) {
+        func_02007fe4(s->channel, 0xffff, p->heapSize);
+    }
     ResetSound(s);
     s->tick = SND_GetCurrentCommandTag();
     s->pending = 1;
@@ -267,7 +325,9 @@ void StartSndSound(SndSound *s) {   // start the sound's channel
 }
 
 void StopSndSound(SndSound *s, u32 fade) {   // stop a sound, optionally fading out
-    if (s == 0 || s->status == 0) return;
+    if (s == 0 || s->status == 0) {
+        return;
+    }
     if (fade == 0) {
         func_02037090(s);
         return;
@@ -281,10 +341,12 @@ void StopSndSound(SndSound *s, u32 fade) {   // stop a sound, optionally fading 
 void *TakePlayerHeap(u32 player, SndPlayerHeapBlk *sound) {
     SndPlayer *p = &data_02213e64[player];
     SndPlayerHeapBlk *b = NNS_FndGetNextListObject(&p->heaps, 0);
-    if (b == 0) return 0;
+    if (b == 0) {
+        return 0;
+    }
     NNS_FndRemoveListObject(&p->heaps, b);
     b->owner = sound;
-    *(void **)((u8 *)sound + 8) = b;
+    *(void **) ((u8 *) sound + 8) = b;
     ResetSndHeap(b->heap);
     return b->heap;
 }
@@ -304,7 +366,9 @@ void ResetSound(SndSound *s) {   // reset a slot to defaults
 void InsertSoundIntoPlayer(SndPlayer *p, SndSound *s) {   // insert into the player's priority-ordered list
     SndSound *o;
     for (o = NNS_FndGetNextListObject(p, 0); o != 0; o = NNS_FndGetNextListObject(p, o)) {
-        if (s->priority < o->priority) break;
+        if (s->priority < o->priority) {
+            break;
+        }
     }
     NNS_FndInsertListObject(p, o, s);
     s->player = p;
@@ -313,7 +377,9 @@ void InsertSoundIntoPlayer(SndPlayer *p, SndSound *s) {   // insert into the pla
 void InsertSoundIntoUsedList(SndSound *s) {   // insert into the global active list
     SndSound *o;
     for (o = NNS_FndGetNextListObject(&data_02213a18, 0); o != 0; o = NNS_FndGetNextListObject(&data_02213a18, o)) {
-        if (s->priority < o->priority) break;
+        if (s->priority < o->priority) {
+            break;
+        }
     }
     NNS_FndInsertListObject(&data_02213a18, o, s);
 }

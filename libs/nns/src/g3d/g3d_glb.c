@@ -1,9 +1,9 @@
 // NitroSystem G3d: global state (G3dGlb), matrix helpers, resource setup. 0x02032130-0x02033574
 #include <nnsys/private/nns_g3d.h>
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define U32(p, o) (*(u32 *)((u8 *)(p) + (o)))
-#define U8(p, o) (*((u8 *)(p) + (o)))
-#define P32(p, o) (*(s32 *)((u8 *)(p) + (o)))
+#define U16(p, o) (*(u16 *) ((u8 *) (p) + (o)))
+#define U32(p, o) (*(u32 *) ((u8 *) (p) + (o)))
+#define U8(p, o) (*((u8 *) (p) + (o)))
+#define P32(p, o) (*(s32 *) ((u8 *) (p) + (o)))
 extern void SendFifoCommand(u32 cmd, const void *params, u32 count);
 extern void MIi_CpuCopy32(const void *src, void *dst, u32 size);
 extern void MTX_Identity43_(void *m43);      // MTX_Identity43
@@ -20,15 +20,30 @@ extern s32 FX_Div(s32 a, s32 b);
 extern void MIi_CpuClearFast(u32 data, void *dst, u32 size);
 extern void VEC_CrossProduct(void *a, void *b, void *dst);   // VEC_CrossProduct
 extern void VEC_Normalize(void *src, void *dst);   // VEC_Normalize
-static inline s32 FxMul(s32 a, s32 b) { return (s32)(((long long)a * b) >> 12); }
+static inline s32 FxMul(s32 a, s32 b) {
+    return (s32) (((long long) a * b) >> 12);
+}
 
-// G3d global state (G3dGlb): one struct, which every access fits; the base translation/scale and the dirty flags sit at 0xe0/0xec/0xfc.
-typedef struct { s32 x, y, z; } VecFx32;
-typedef union { u32 w[0x99]; struct { u32 pad0[0x38]; VecFx32 trans; VecFx32 scale; u32 pad; u32 flag; } s; } G3dGlb;
+// G3d global state (G3dGlb): one struct, which every access fits; the base translation/scale and the dirty flags sit at
+// 0xe0/0xec/0xfc.
+typedef struct {
+    s32 x, y, z;
+} VecFx32;
+typedef union {
+    u32 w[0x99];
+    struct {
+        u32 pad0[0x38];
+        VecFx32 trans;
+        VecFx32 scale;
+        u32 pad;
+        u32 flag;
+    } s;
+} G3dGlb;
 extern G3dGlb data_02211374;
-extern G3dGlb data_02211374_b;   // same address as data_02211374: the second literal-pool word of func_02032284
+extern G3dGlb data_02211374_b; // same address as data_02211374: the second literal-pool word of func_02032284
 #define GU (data_02211374.w)
-extern u8 data_0221137c[], data_022113c0[], data_02211430[], data_02211474[], data_022114a4[], data_022114d4[], data_02211534[], data_02211574[];
+extern u8 data_0221137c[], data_022113c0[], data_02211430[], data_02211474[], data_022114a4[], data_022114d4[],
+    data_02211534[], data_02211574[];
 extern u32 data_022113f4[], data_0221141c[];
 
 void InitG3dGlb(void) {
@@ -74,17 +89,21 @@ void InitG3dGlb(void) {
     g[0x260 / 4] = -0x1000;
 }
 void func_02032284(void) {
-    SendFifoCommand(GU[0], (u32 *)&data_02211374_b + 1, 0x3e);
+    SendFifoCommand(GU[0], (u32 *) &data_02211374_b + 1, 0x3e);
     GU[0xfc / 4] &= ~1;
     GU[0xfc / 4] &= ~2;
 }
 void SetG3dGlbTrans(const VecFx32 *trans) {
-    if (trans == 0) return;
+    if (trans == 0) {
+        return;
+    }
     data_02211374.s.trans = *trans;
     data_02211374.s.flag &= ~0xa4;
 }
 void SetG3dGlbScale(const VecFx32 *scale) {
-    if (scale == 0) return;
+    if (scale == 0) {
+        return;
+    }
     data_02211374.s.scale = *scale;
     data_02211374.s.flag &= ~0xa4;
 }
@@ -103,16 +122,16 @@ void func_02032370(u32 diffuse, u32 ambient, BOOL setVtx) {
 void func_02032394(u32 specular, u32 emission, BOOL shininess) {
     GU[0x98 / 4] = specular | (emission << 16) | ((shininess != 0) << 15);
 }
-void *func_020323b8(void) {   // inverse of the current position matrix (cached)
+void *func_020323b8(void) { // inverse of the current position matrix (cached)
     if (!(GU[0xfc / 4] & 8)) {
         MTX_Inverse43(data_022113c0, data_02211474);
         GU[0xfc / 4] |= 8;
     }
     return data_02211474;
 }
-s32 InvertMtx44(s32 *src, s32 *dstp) {   // MTX_Inverse44 (Gauss-Jordan, fixed point)
+s32 InvertMtx44(s32 *src, s32 *dstp) { // MTX_Inverse44 (Gauss-Jordan, fixed point)
     s32 tmp[4][4];
-    s32 (*dst)[4] = (s32 (*)[4]) dstp;
+    s32(*dst)[4] = (s32(*)[4]) dstp;
     s32 piv, i, j, k, best;
     MI_Copy64B(src, (s32 *) tmp);
     MTX_Identity44_(dstp);
@@ -122,20 +141,31 @@ s32 InvertMtx44(s32 *src, s32 *dstp) {   // MTX_Inverse44 (Gauss-Jordan, fixed p
         best = 0;
         for (j = i; j < 4; j++) {
             s32 v = tmp[j][i];
-            if (v < 0) v = -v;
-            if (v > best) { piv = j; best = v; }
+            if (v < 0) {
+                v = -v;
+            }
+            if (v > best) {
+                piv = j;
+                best = v;
+            }
         }
-        if (best == 0) return -1;
+        if (best == 0) {
+            return -1;
+        }
         if (piv != i) {
             for (k = 0; k < 4; k++) {
-                s32 t = tmp[i][k]; tmp[i][k] = tmp[piv][k]; tmp[piv][k] = t;
-                t = dst[i][k]; dst[i][k] = dst[piv][k]; dst[piv][k] = t;
+                s32 t = tmp[i][k];
+                tmp[i][k] = tmp[piv][k];
+                tmp[piv][k] = t;
+                t = dst[i][k];
+                dst[i][k] = dst[piv][k];
+                dst[piv][k] = t;
             }
         }
         inv = FX_InvFx64c(tmp[i][i]);
         for (k = 0; k < 4; k++) {
-            tmp[i][k] = (s32)(((long long)tmp[i][k] * inv + 0x80000000LL) >> 32);
-            dst[i][k] = (s32)(((long long)dst[i][k] * inv + 0x80000000LL) >> 32);
+            tmp[i][k] = (s32) (((long long) tmp[i][k] * inv + 0x80000000LL) >> 32);
+            dst[i][k] = (s32) (((long long) dst[i][k] * inv + 0x80000000LL) >> 32);
         }
         for (j = 0; j < 4; j++) {
             if (j != i) {
@@ -149,14 +179,14 @@ s32 InvertMtx44(s32 *src, s32 *dstp) {   // MTX_Inverse44 (Gauss-Jordan, fixed p
     }
     return 0;
 }
-void *func_02032604(void) {   // inverse of the projection matrix (cached)
+void *func_02032604(void) { // inverse of the projection matrix (cached)
     if (!(GU[0xfc / 4] & 0x10)) {
-        InvertMtx44((s32 *)data_0221137c, (s32 *)data_02211534);
+        InvertMtx44((s32 *) data_0221137c, (s32 *) data_02211534);
         GU[0xfc / 4] |= 0x10;
     }
     return data_02211534;
 }
-void func_02032648(void) {   // base matrix = position * base scale, and its inverse
+void func_02032648(void) { // base matrix = position * base scale, and its inverse
     MTX_Concat43(data_02211430, data_022113c0, data_022114a4);
     MTX_ApplyScale43(data_022114a4, data_022114a4, GU[0xec / 4], GU[0xf0 / 4], GU[0xf4 / 4]);
     MTX_Inverse43(data_022114a4, data_022114d4);
@@ -175,7 +205,7 @@ void *func_020326d8(void) {
     }
     return data_022114d4;
 }
-void *func_02032710(void) {   // combined position and projection matrix (cached)
+void *func_02032710(void) { // combined position and projection matrix (cached)
     u8 tmp[0x40];
     if (!(GU[0xfc / 4] & 0x40)) {
         void *a = func_020323b8();
@@ -186,13 +216,15 @@ void *func_02032710(void) {   // combined position and projection matrix (cached
     }
     return data_02211574;
 }
-BOOL func_02032778(void *out, AnmObj *o, u32 idx) {   // runs an animation list's callbacks; installed at RObj+0xc,
-                                                       // which the material handler calls per material
+BOOL func_02032778(void *out, AnmObj *o, u32 idx) { // runs an animation list's callbacks; installed at RObj+0xc,
+                                                    // which the material handler calls per material
     BOOL r = 0;
-    if (o == 0) return 0;
+    if (o == 0) {
+        return 0;
+    }
     do {
         if (idx < o->mapCount && (o->map[idx] & 0x300) == 0x100) {
-            void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32))o->f0c;
+            void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) o->f0c;
             if (cb != 0) {
                 cb(out, o, o->map[idx] & 0xff);
                 r = 1;
@@ -202,7 +234,7 @@ BOOL func_02032778(void *out, AnmObj *o, u32 idx) {   // runs an animation list'
     } while (o != 0);
     return r;
 }
-void AddWeightedVec(s32 *v, s32 *w, s32 ratio, u32 flag) {   // accumulate a weighted vector
+void AddWeightedVec(s32 *v, s32 *w, s32 ratio, u32 flag) { // accumulate a weighted vector
     if (flag != 0) {
         v[0] += ratio;
         v[1] += ratio;
@@ -214,8 +246,16 @@ void AddWeightedVec(s32 *v, s32 *w, s32 ratio, u32 flag) {   // accumulate a wei
     }
 }
 
-typedef struct { u32 flags; s32 trans[3]; s32 pivot[3]; s32 pivot2[3]; s32 rot[9]; s32 rot2[3]; s32 scale[3]; } JntResult;
-BOOL func_02032854(u8 *out, AnmObj *list, u32 idx) {   // blend the joint animations of a node
+typedef struct {
+    u32 flags;
+    s32 trans[3];
+    s32 pivot[3];
+    s32 pivot2[3];
+    s32 rot[9];
+    s32 rot2[3];
+    s32 scale[3];
+} JntResult;
+BOOL func_02032854(u8 *out, AnmObj *list, u32 idx) { // blend the joint animations of a node
     u8 tmp[0x58];
     u8 keep[0x18];
     AnmObj *o;
@@ -224,12 +264,16 @@ BOOL func_02032854(u8 *out, AnmObj *list, u32 idx) {   // blend the joint animat
     AnmObj *last;
     s32 n;
     s32 w;
-    if (list == 0) return 0;
+    if (list == 0) {
+        return 0;
+    }
     if (list->next == 0) {
         if (idx < list->mapCount) {
             if ((list->map[idx] & 0x300) == 0x100) {
-                void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32))list->f0c;
-                if (cb == 0) return 0;
+                void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) list->f0c;
+                if (cb == 0) {
+                    return 0;
+                }
                 cb(out, list, list->map[idx] & 0xff);
                 return 1;
             }
@@ -243,18 +287,25 @@ BOOL func_02032854(u8 *out, AnmObj *list, u32 idx) {   // blend the joint animat
     o = list;
     do {
         if (idx < o->mapCount && (o->map[idx] & 0x300) == 0x100) {
-            if (o->weight > 0x1000) total += 0x1000;
-            else if (o->weight > 0) total += o->weight;
+            if (o->weight > 0x1000) {
+                total += 0x1000;
+            } else if (o->weight > 0) {
+                total += o->weight;
+            }
             last = o;
             count++;
         }
         o = o->next;
     } while (o != 0);
-    if (total == 0) return 0;
+    if (total == 0) {
+        return 0;
+    }
     if (count == 1) {
-        void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32))last->f0c;
+        void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) last->f0c;
         u32 mi = last->map[idx];
-        if (cb == 0) return 0;
+        if (cb == 0) {
+            return 0;
+        }
         cb(out, last, mi & 0xff);
         return 1;
     }
@@ -262,16 +313,19 @@ BOOL func_02032854(u8 *out, AnmObj *list, u32 idx) {   // blend the joint animat
     U32(out, 0) = -1;
     do {
         if (idx < list->mapCount && (list->map[idx] & 0x300) == 0x100 && list->weight > 0 && list->f0c != 0) {
-            ((void (*)(void *, AnmObj *, u32))list->f0c)(tmp, list, list->map[idx] & 0xff);
+            ((void (*)(void *, AnmObj *, u32)) list->f0c)(tmp, list, list->map[idx] & 0xff);
             if (n == 0) {
                 MIi_CpuCopy32(tmp + 0x28, keep + 0xc, 12);
                 MIi_CpuCopy32(tmp + 0x40, keep, 12);
             }
-            if (total == 0x1000) w = list->weight;
-            else w = FX_Div(list->weight, total);
-            AddWeightedVec((s32 *)(out + 4), (s32 *)(tmp + 4), w, U32(tmp, 0) & 1);
-            AddWeightedVec((s32 *)(out + 0x10), (s32 *)(tmp + 0x10), w, U32(tmp, 0) & 8);
-            AddWeightedVec((s32 *)(out + 0x1c), (s32 *)(tmp + 0x1c), w, U32(tmp, 0) & 0x10);
+            if (total == 0x1000) {
+                w = list->weight;
+            } else {
+                w = FX_Div(list->weight, total);
+            }
+            AddWeightedVec((s32 *) (out + 4), (s32 *) (tmp + 4), w, U32(tmp, 0) & 1);
+            AddWeightedVec((s32 *) (out + 0x10), (s32 *) (tmp + 0x10), w, U32(tmp, 0) & 8);
+            AddWeightedVec((s32 *) (out + 0x1c), (s32 *) (tmp + 0x1c), w, U32(tmp, 0) & 0x10);
             if (!(U32(tmp, 0) & 4)) {
                 P32(out, 0x4c) += FxMul(w, P32(tmp, 0x4c));
                 P32(out, 0x50) += FxMul(w, P32(tmp, 0x50));
@@ -294,20 +348,26 @@ BOOL func_02032854(u8 *out, AnmObj *list, u32 idx) {   // blend the joint animat
         n++;
     } while (list != 0);
     VEC_CrossProduct(out + 0x28, out + 0x34, out + 0x40);
-    if (P32(out, 0x28) == 0 && P32(out, 0x2c) == 0 && P32(out, 0x30) == 0) MIi_CpuCopy32(keep + 0xc, out + 0x28, 12);
-    else VEC_Normalize(out + 0x28, out + 0x28);
-    if (P32(out, 0x40) == 0 && P32(out, 0x44) == 0 && P32(out, 0x48) == 0) MIi_CpuCopy32(keep, out + 0x40, 12);
-    else VEC_Normalize(out + 0x40, out + 0x40);
+    if (P32(out, 0x28) == 0 && P32(out, 0x2c) == 0 && P32(out, 0x30) == 0) {
+        MIi_CpuCopy32(keep + 0xc, out + 0x28, 12);
+    } else {
+        VEC_Normalize(out + 0x28, out + 0x28);
+    }
+    if (P32(out, 0x40) == 0 && P32(out, 0x44) == 0 && P32(out, 0x48) == 0) {
+        MIi_CpuCopy32(keep, out + 0x40, 12);
+    } else {
+        VEC_Normalize(out + 0x40, out + 0x40);
+    }
     VEC_CrossProduct(out + 0x40, out + 0x28, out + 0x34);
     return 1;
 }
-BOOL func_02032c40(u32 *out, AnmObj *o, u32 idx) {   // OR together the flags of all animations driving a node
+BOOL func_02032c40(u32 *out, AnmObj *o, u32 idx) { // OR together the flags of all animations driving a node
     BOOL r = 0;
     u32 t;
     *out = 0;
     do {
         if (idx < o->mapCount && (o->map[idx] & 0x300) == 0x100 && o->f0c != 0) {
-            ((void (*)(void *, AnmObj *, u32))o->f0c)(&t, o, o->map[idx] & 0xff);
+            ((void (*)(void *, AnmObj *, u32)) o->f0c)(&t, o, o->map[idx] & 0xff);
             *out |= t;
             r = 1;
         }
@@ -324,26 +384,28 @@ extern void FlushFifoCommandBuffer(void);
 void func_02032cc8(void *a, void *b) {
     u8 buf[0x40];
     FlushFifoCommandBuffer();
-    *(volatile u32 *)0x4000440 = 0;
-    *(volatile u32 *)0x4000444 = 0;
-    *(volatile u32 *)0x4000454 = 0;
+    *(volatile u32 *) 0x4000440 = 0;
+    *(volatile u32 *) 0x4000444 = 0;
+    *(volatile u32 *) 0x4000454 = 0;
     if (a != 0) {
-        while (G3X_GetClipMtx(buf) != 0) {}
+        while (G3X_GetClipMtx(buf) != 0) {
+        }
         MTX_Copy44To43(buf, a);
     }
     if (b != 0) {
-        while (G3X_GetVectorMtx(b) != 0) {}
+        while (G3X_GetVectorMtx(b) != 0) {
+        }
     }
-    *(volatile u32 *)0x4000448 = 1;
-    *(volatile u32 *)0x4000440 = 2;
+    *(volatile u32 *) 0x4000448 = 1;
+    *(volatile u32 *) 0x4000440 = 2;
 }
 extern void G3X_Init(void);
 void InitG3d(void) {
     u32 v;
     G3X_Init();
     InitG3dGlb();
-    v = *(volatile u32 *)0x4000600;
-    *(volatile u32 *)0x4000600 = (v & ~0xc0000000) | 0x80000000;
+    v = *(volatile u32 *) 0x4000600;
+    *(volatile u32 *) 0x4000600 = (v & ~0xc0000000) | 0x80000000;
 }
 
 extern u32 GetTexSize(ResTex *t);
@@ -367,11 +429,13 @@ extern int (*data_020a588c)(u32 key);
 static inline u8 *MatByIdx2(ResMat *mat, u32 idx) {
     if (mat != 0) {
         u32 *e = DictEntry(&mat->dict, idx);
-        if (e != 0) return (u8 *)mat + *e;
+        if (e != 0) {
+            return (u8 *) mat + *e;
+        }
     }
     return 0;
 }
-BOOL SetupResFile(void *file) {   // allocate VRAM, upload textures, bind
+BOOL SetupResFile(void *file) { // allocate VRAM, upload textures, bind
     u32 magic = U32(file, 0);
     ResTex *tex;
     BOOL ok1;
@@ -384,12 +448,17 @@ BOOL SetupResFile(void *file) {   // allocate VRAM, upload textures, bind
     u32 keyP;
     u32 sz;
     switch (magic) {
-    case 0x30414342: case 0x30414d42: case 0x30415642: case 0x30415442: case 0x30505442:
-        goto yes;
-    case 0x30444d42: case 0x30585442:
-        break;
-    default:
-        goto no;
+        case 0x30414342:
+        case 0x30414d42:
+        case 0x30415642:
+        case 0x30415442:
+        case 0x30505442:
+            goto yes;
+        case 0x30444d42:
+        case 0x30585442:
+            break;
+        default:
+            goto no;
     }
     ok1 = 1;
     ok2 = 1;
@@ -401,26 +470,38 @@ BOOL SetupResFile(void *file) {   // allocate VRAM, upload textures, bind
         szP = GetPlttSize(tex);
         if (sz != 0) {
             key = data_020a5880(sz, 0, 0);
-            if (key == 0) ok1 = 0;
+            if (key == 0) {
+                ok1 = 0;
+            }
         } else {
             key = 0;
         }
         if (sz4x4 != 0) {
             key4x4 = data_020a5880(sz4x4, 1, 0);
-            if (key4x4 == 0) ok2 = 0;
+            if (key4x4 == 0) {
+                ok2 = 0;
+            }
         } else {
             key4x4 = 0;
         }
         if (szP != 0) {
             keyP = data_020a5888(szP, tex->tex4x4Loaded & 0x8000, 0);
-            if (keyP == 0) ok3 = 0;
+            if (keyP == 0) {
+                ok3 = 0;
+            }
         } else {
             keyP = 0;
         }
         if (!(ok1 && ok2 && ok3)) {
-            if (ok3) data_020a588c(keyP);
-            if (ok2) data_020a5884(key4x4);
-            if (ok1) data_020a5884(key);
+            if (ok3) {
+                data_020a588c(keyP);
+            }
+            if (ok2) {
+                data_020a5884(key4x4);
+            }
+            if (ok1) {
+                data_020a5884(key);
+            }
             return 0;
         }
         SetTexKeys(tex, key, key4x4);
@@ -430,7 +511,9 @@ BOOL SetupResFile(void *file) {   // allocate VRAM, upload textures, bind
     }
     if (U32(file, 0) == 0x30444d42) {
         ResMdlSet *set = GetResMdlSet(file);
-        if (tex != 0) ApplyResTexToMdlSet(set, tex);
+        if (tex != 0) {
+            ApplyResTexToMdlSet(set, tex);
+        }
     }
     return 1;
 yes:
@@ -438,53 +521,79 @@ yes:
 no:
     return 0;
 }
-void ReleaseResFile(void *file) {   // release what SetupResFile set up
+void ReleaseResFile(void *file) { // release what SetupResFile set up
     u32 magic = U32(file, 0);
     ResTex *tex;
     u32 keyP, key, key4x4;
     switch (magic) {
-    case 0x30414342: case 0x30414d42: case 0x30415642: case 0x30415442: case 0x30505442:
-        return;
-    case 0x30444d42:
-        {
+        case 0x30414342:
+        case 0x30414d42:
+        case 0x30415642:
+        case 0x30415442:
+        case 0x30505442:
+            return;
+        case 0x30444d42: {
             ResMdlSet *set = GetResMdlSet(file);
-            if (GetResTex(file) != 0) RemoveResTexFromMdlSet(set);
-        }
-        break;
-    case 0x30585442:
-        break;
-    default:
-        return;
+            if (GetResTex(file) != 0) {
+                RemoveResTexFromMdlSet(set);
+            }
+        } break;
+        case 0x30585442:
+            break;
+        default:
+            return;
     }
     tex = GetResTex(file);
-    if (tex == 0) return;
+    if (tex == 0) {
+        return;
+    }
     keyP = TakePlttKey(tex);
     TakeTexKeys(tex, &key, &key4x4);
-    if (keyP != 0) data_020a588c(keyP);
-    if (key4x4 != 0) data_020a5884(key4x4);
-    if (key != 0) data_020a5884(key);
-}
-void func_020330fc(u8 *mdl, BOOL set, u32 mask) {   // set or clear bits in every material's 16-bit flags
-    u32 n = U8(mdl, 0x18);
-    u32 i;
-    ResMat *mat;
-    if (mdl != 0 && U32(mdl, 8) != 0) mat = (ResMat *)(mdl + U32(mdl, 8)); else mat = 0;
-    for (i = 0; i < n; i++) {
-        u16 *m = (u16 *)MatByIdx2(mat, i);
-        if (set) m[0x1e / 2] |= mask;
-        else m[0x1e / 2] &= ~mask;
+    if (keyP != 0) {
+        data_020a588c(keyP);
+    }
+    if (key4x4 != 0) {
+        data_020a5884(key4x4);
+    }
+    if (key != 0) {
+        data_020a5884(key);
     }
 }
-void func_020331a4(u8 *mdl, BOOL set, u32 mask) {   // set or clear bits in every material's 32-bit flags
+void func_020330fc(u8 *mdl, BOOL set, u32 mask) { // set or clear bits in every material's 16-bit flags
     u32 n = U8(mdl, 0x18);
     u32 i;
     ResMat *mat;
-    if (mdl != 0 && U32(mdl, 8) != 0) mat = (ResMat *)(mdl + U32(mdl, 8)); else mat = 0;
+    if (mdl != 0 && U32(mdl, 8) != 0) {
+        mat = (ResMat *) (mdl + U32(mdl, 8));
+    } else {
+        mat = 0;
+    }
     for (i = 0; i < n; i++) {
-        u32 *m = (u32 *)MatByIdx2(mat, i);
+        u16 *m = (u16 *) MatByIdx2(mat, i);
+        if (set) {
+            m[0x1e / 2] |= mask;
+        } else {
+            m[0x1e / 2] &= ~mask;
+        }
+    }
+}
+void func_020331a4(u8 *mdl, BOOL set, u32 mask) { // set or clear bits in every material's 32-bit flags
+    u32 n = U8(mdl, 0x18);
+    u32 i;
+    ResMat *mat;
+    if (mdl != 0 && U32(mdl, 8) != 0) {
+        mat = (ResMat *) (mdl + U32(mdl, 8));
+    } else {
+        mat = 0;
+    }
+    for (i = 0; i < n; i++) {
+        u32 *m = (u32 *) MatByIdx2(mat, i);
         u32 v = m[0x10 / 4];
-        if (set) v |= mask;
-        else v &= ~mask;
+        if (set) {
+            v |= mask;
+        } else {
+            v &= ~mask;
+        }
         m[0x10 / 4] = v;
     }
 }
@@ -493,21 +602,23 @@ void func_020331a4(u8 *mdl, BOOL set, u32 mask) {   // set or clear bits in ever
 static inline BOOL NameEq(const u32 *a, const u32 *b) {
     return a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3];
 }
-void *FindDictEntryByName(Dict *dictp, const char *namep) {   // data pointer by name, or NULL
-    u8 *dict = (u8 *)dictp;
-    const u32 *name = (const u32 *)namep;
+void *FindDictEntryByName(Dict *dictp, const char *namep) { // data pointer by name, or NULL
+    u8 *dict = (u8 *) dictp;
+    const u32 *name = (const u32 *) namep;
     u8 n;
     u32 i;
-    if (name == 0) return 0;
+    if (name == 0) {
+        return 0;
+    }
     n = U8(dict, 1);
     if (n < 16) {
         u32 n0 = name[0], n1 = name[1], n2 = name[2], n3 = name[3];
         for (i = 0; i < U8(dict, 1); i++) {
-            u32 *e4 = (u32 *)DictName((Dict *)dict, i);
+            u32 *e4 = (u32 *) DictName((Dict *) dict, i);
             if (e4[0] == n0 && e4[1] == n1 && e4[2] == n2 && e4[3] == n3) {
                 if (dict != 0 && i < n) {
-                    u8 *e = dict + *(u16 *)(dict + 6);
-                    return e + 4 + *(u16 *)e * i;
+                    u8 *e = dict + *(u16 *) (dict + 6);
+                    return e + 4 + *(u16 *) e * i;
                 }
                 return 0;
             }
@@ -532,15 +643,15 @@ void *FindDictEntryByName(Dict *dictp, const char *namep) {   // data pointer by
             }
             idx = U8(node, 3);
             if (dict != 0 && idx < n) {
-                u8 *e = dict + *(u16 *)(dict + 6);
-                ent = e + *(u16 *)(e + 2) + idx * 16;
+                u8 *e = dict + *(u16 *) (dict + 6);
+                ent = e + *(u16 *) (e + 2) + idx * 16;
             } else {
                 ent = 0;
             }
-            if (NameEq((u32 *)ent, name)) {
+            if (NameEq((u32 *) ent, name)) {
                 if (dict != 0 && idx < n) {
-                    u8 *e = dict + *(u16 *)(dict + 6);
-                    return e + 4 + *(u16 *)e * idx;
+                    u8 *e = dict + *(u16 *) (dict + 6);
+                    return e + 4 + *(u16 *) e * idx;
                 }
                 return 0;
             }
@@ -548,18 +659,22 @@ void *FindDictEntryByName(Dict *dictp, const char *namep) {   // data pointer by
     }
     return 0;
 }
-s32 FindDictIndexByName(Dict *dictp, const u8 *namep) {   // index by name, or -1
-    u8 *dict = (u8 *)dictp;
-    const u32 *name = (const u32 *)namep;
+s32 FindDictIndexByName(Dict *dictp, const u8 *namep) { // index by name, or -1
+    u8 *dict = (u8 *) dictp;
+    const u32 *name = (const u32 *) namep;
     u8 n;
     u32 i;
-    if (name == 0) return -1;
+    if (name == 0) {
+        return -1;
+    }
     n = U8(dict, 1);
     if (n < 16) {
         u32 n0 = name[0], n1 = name[1], n2 = name[2], n3 = name[3];
         for (i = 0; i < U8(dict, 1); i++) {
-            u32 *e4 = (u32 *)DictName((Dict *)dict, i);
-            if (e4[0] == n0 && e4[1] == n1 && e4[2] == n2 && e4[3] == n3) return i;
+            u32 *e4 = (u32 *) DictName((Dict *) dict, i);
+            if (e4[0] == n0 && e4[1] == n1 && e4[2] == n2 && e4[3] == n3) {
+                return i;
+            }
         }
     } else {
         u8 *t = dict + 8;
@@ -580,12 +695,14 @@ s32 FindDictIndexByName(Dict *dictp, const u8 *namep) {   // index by name, or -
             }
             i = U8(node, 3);
             if (dict != 0 && i < n) {
-                u8 *e = dict + *(u16 *)(dict + 6);
-                ent = e + *(u16 *)(e + 2) + i * 16;
+                u8 *e = dict + *(u16 *) (dict + 6);
+                ent = e + *(u16 *) (e + 2) + i * 16;
             } else {
                 ent = 0;
             }
-            if (NameEq((u32 *)ent, name)) return i;
+            if (NameEq((u32 *) ent, name)) {
+                return i;
+            }
         }
     }
     return -1;

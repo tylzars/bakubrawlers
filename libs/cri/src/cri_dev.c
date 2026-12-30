@@ -18,9 +18,15 @@ typedef struct CriDev {
 } CriDev;
 
 /* open handle: 8-byte slot */
-typedef struct CriDevHandle { CriDev *dev; void *obj; } CriDevHandle;
+typedef struct CriDevHandle {
+    CriDev *dev;
+    void *obj;
+} CriDevHandle;
 
-typedef struct CriDevEntry { int f0; char name[12]; } CriDevEntry;
+typedef struct CriDevEntry {
+    int f0;
+    char name[12];
+} CriDevEntry;
 
 extern CriDevEntry data_022176b4[32];
 extern CriDevHandle data_022178b4[10];
@@ -56,8 +62,7 @@ extern void CriDevCopyDefaultName(char *);
 extern int func_02047044(char *);
 extern void func_0204707c(char *, char *);
 
-void CriDevSetDefaultName(char *path)
-{
+void CriDevSetDefaultName(char *path) {
     int len;
     if (path == 0) {
         CriDevSendText(data_020ad9b8);
@@ -76,34 +81,37 @@ void CriDevSetDefaultName(char *path)
     CriDevSendText(data_020ad9e0);
 }
 
-int CriDevTableHasName(char *path, int len)
-{
+int CriDevTableHasName(char *path, int len) {
     int i;
     CriDevEntry *e = data_022176b4;
     for (i = 0; i < 32; i++, e++) {
-        if (strncmp(path, e->name, len) == 0) return 1;
+        if (strncmp(path, e->name, len) == 0) {
+            return 1;
+        }
     }
     return 0;
 }
 
-char *CriDevGetDefaultName(void)
-{
+char *CriDevGetDefaultName(void) {
     return data_02217a30;
 }
 
-CriDev *CriDevTableFindOrDefault(char *a, char *b, char *c)
-{
+CriDev *CriDevTableFindOrDefault(char *a, char *b, char *c) {
     CriDev *d;
     if (a[0] == 0) {
         CriDevCopyDefaultName(a);
-        if (a[0] == 0) return 0;
+        if (a[0] == 0) {
+            return 0;
+        }
     }
     func_0204707c(a, b);
     d = CriDevTableFind(a);
     if (d == 0) {
         CriDevCopyDefaultName(a);
         d = CriDevTableFind(a);
-        if (d == 0) return 0;
+        if (d == 0) {
+            return 0;
+        }
         CriCopyString(b, 0x129, c);
     }
     return d;
@@ -111,8 +119,7 @@ CriDev *CriDevTableFindOrDefault(char *a, char *b, char *c)
 
 /* The device's f10 (slot 0x10) makes the object; without it, or when it returns 0, the handle is cleared and 0
    returned. */
-CriDevHandle *CriDevAllocHandle(char *path, int arg1, int arg2)
-{
+CriDevHandle *CriDevAllocHandle(char *path, int arg1, int arg2) {
     char tmp[0x12a];
     char name[0x12a];
     CriDevHandle *h;
@@ -137,7 +144,7 @@ CriDevHandle *CriDevAllocHandle(char *path, int arg1, int arg2)
         return 0;
     }
     if (h->dev->f10 != 0) {
-        h->obj = (void *)h->dev->f10(name, arg1, arg2);
+        h->obj = (void *) h->dev->f10(name, arg1, arg2);
     } else {
         CriDevClearHandle(h);
         CriDevSendText(data_020ada8c);
@@ -151,29 +158,34 @@ CriDevHandle *CriDevAllocHandle(char *path, int arg1, int arg2)
     return h;
 }
 
-CriDevHandle *CriDevFindFreeHandle(void)
-{
+CriDevHandle *CriDevFindFreeHandle(void) {
     int i;
     for (i = 0; i < 10; i++) {
-        if (data_022178b4[i].obj == 0) break;
+        if (data_022178b4[i].obj == 0) {
+            break;
+        }
     }
-    if (i == 10) return 0;
+    if (i == 10) {
+        return 0;
+    }
     return &data_022178b4[i];
 }
 
-void CriDevClearHandle(CriDevHandle *h)
-{
+void CriDevClearHandle(CriDevHandle *h) {
     h->obj = 0;
     h->dev = 0;
 }
 
-void CriDevSplitPath(char *out, char *rest, char *src)
-{
+void CriDevSplitPath(char *out, char *rest, char *src) {
     int i, j, k;
-    if (src == 0) return;
+    if (src == 0) {
+        return;
+    }
     for (i = 0; i < 0x129; i++) {
         char c = src[i];
-        if (c == ':' || c == 0) break;
+        if (c == ':' || c == 0) {
+            break;
+        }
         out[i] = c;
     }
     if (src[i] == 0) {
@@ -191,15 +203,16 @@ void CriDevSplitPath(char *out, char *rest, char *src)
     k = i;
     for (; k < 0x129; k++) {
         char c = src[k];
-        if (c == 0) break;
+        if (c == 0) {
+            break;
+        }
         rest[k - i] = c;
     }
     rest[k - i] = 0;
     CriStrToUpper(out);
 }
 
-void CriDevCopyDefaultName(char *dst)
-{
+void CriDevCopyDefaultName(char *dst) {
     int len = func_02015a50(data_02217a30);
     if (data_02217a30[0] == 0) {
         dst[0] = 0;
@@ -209,8 +222,7 @@ void CriDevCopyDefaultName(char *dst)
 }
 
 /* Without the device's f14 (slot 0x14) only a text is sent: the handle is kept. */
-void CriDevDeallocHandle(CriDevHandle *h)
-{
+void CriDevDeallocHandle(CriDevHandle *h) {
     if (h == 0) {
         CriDevSendText(data_020adac4);
         return;
@@ -223,8 +235,7 @@ void CriDevDeallocHandle(CriDevHandle *h)
     }
 }
 
-int CriDevGetPos(CriDevHandle *h)
-{
+int CriDevGetPos(CriDevHandle *h) {
     int r;
     if (h == 0) {
         CriDevSendText(data_020adaf8);
@@ -239,8 +250,7 @@ int CriDevGetPos(CriDevHandle *h)
     return r;
 }
 
-int CriDevSetPos(CriDevHandle *h, int a, int b)
-{
+int CriDevSetPos(CriDevHandle *h, int a, int b) {
     int r;
     if (h == 0) {
         CriDevSendText(data_020adb2c);
@@ -255,8 +265,7 @@ int CriDevSetPos(CriDevHandle *h, int a, int b)
     return r;
 }
 
-int CriDevRead(CriDevHandle *h, int a, int b)
-{
+int CriDevRead(CriDevHandle *h, int a, int b) {
     int r;
     if (h == 0) {
         CriDevSendText(data_020adb60);
@@ -271,17 +280,17 @@ int CriDevRead(CriDevHandle *h, int a, int b)
     return r;
 }
 
-void CriDevAdvanceAll(void)
-{
+void CriDevAdvanceAll(void) {
     int i;
     for (i = 0; i < 32; i++) {
-        CriDev *d = (CriDev *)data_022176b4[i].f0;
-        if (d != 0 && d->f0 != 0) d->f0();
+        CriDev *d = (CriDev *) data_022176b4[i].f0;
+        if (d != 0 && d->f0 != 0) {
+            d->f0();
+        }
     }
 }
 
-int CriDevGetState(CriDevHandle *h)
-{
+int CriDevGetState(CriDevHandle *h) {
     int r = 3;
     if (h == 0) {
         CriDevSendText(data_020adb94);
@@ -295,8 +304,7 @@ int CriDevGetState(CriDevHandle *h)
     return r;
 }
 
-int CriDevGetSizeByPath(char *path)
-{
+int CriDevGetSizeByPath(char *path) {
     char tmp[0x129];
     char name[0x129];
     CriDev *d;
@@ -310,14 +318,17 @@ int CriDevGetSizeByPath(char *path)
         return 0;
     }
     d = CriDevTableFindOrDefault(tmp, name, path);
-    if (d == 0) CriDevSendText(data_020adc1c);
-    if (d->f8 != 0) return d->f8(name);
+    if (d == 0) {
+        CriDevSendText(data_020adc1c);
+    }
+    if (d->f8 != 0) {
+        return d->f8(name);
+    }
     CriDevSendText(data_020adc40);
     return 0;
 }
 
-int CriDevGetSize(CriDevHandle *h)
-{
+int CriDevGetSize(CriDevHandle *h) {
     int r;
     if (h == 0) {
         CriDevSendText(data_020adc60);
@@ -330,8 +341,7 @@ int CriDevGetSize(CriDevHandle *h)
     return r;
 }
 
-void CriDevSetCallback(int a, int b)
-{
+void CriDevSetCallback(int a, int b) {
     if (a != 0) {
         data_022176a8[1] = a;
         data_022176a8[2] = b;
@@ -341,34 +351,38 @@ void CriDevSetCallback(int a, int b)
     }
 }
 
-int func_02047044(char *path)
-{
+int func_02047044(char *path) {
     CriDev *d = CriDevTableFind(path);
-    if (d == 0) return 0;
-    if (d->f60 == 0) return 0;
+    if (d == 0) {
+        return 0;
+    }
+    if (d->f60 == 0) {
+        return 0;
+    }
     return d->f60(0, 0x64, 0, 0);
 }
 
-void func_0204707c(char *path, char *b)
-{
-    if (path == 0) path = CriDevGetDefaultName();
+void func_0204707c(char *path, char *b) {
+    if (path == 0) {
+        path = CriDevGetDefaultName();
+    }
     if (func_02047044(path) == 1) {
         CriCopyString(data_02217904, 0x129, b);
         CriFormatString(b, 0x129, data_020adc90, path, data_02217904);
     }
 }
 
-int func_020470e0(CriDevHandle *h)
-{
+int func_020470e0(CriDevHandle *h) {
     if (h == 0) {
         CriDevSendText(data_020adc98);
         return 0;
     }
-    if (h->dev->f60 == 0) return 1;
+    if (h->dev->f60 == 0) {
+        return 1;
+    }
     return h->dev->f60(h->obj, 0x190, 0, 0);
 }
 
-void func_0204712c(int a, int b)
-{
-    SendErr((const char *)b);
+void func_0204712c(int a, int b) {
+    SendErr((const char *) b);
 }

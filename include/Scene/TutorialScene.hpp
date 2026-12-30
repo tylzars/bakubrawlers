@@ -43,11 +43,11 @@ public:
     /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void LoadGraphics();      // 0221eb64
-    void LoadListWindow();    // 0221f118; builds mWindow from sTutorialThreeItems (two choices), not a list
-    void ShowText(int index); // 0221f474
-    void LoadListText();      // 0221f5c4
-    u8 UpdateList();          // 0221f860
-    void UpdateScroll();      // 0221fb34
-    void DrawList();          // 0221fb78
+    void LoadGraphics();
+    void LoadListWindow(); // builds mWindow from sTutorialThreeItems (two choices), not a list
+    void ShowText(int index);
+    void LoadListText();
+    u8 UpdateList();
+    void UpdateScroll();
+    void DrawList();
 };

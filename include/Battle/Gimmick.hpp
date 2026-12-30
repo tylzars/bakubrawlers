@@ -75,7 +75,7 @@ enum {
     GIMMICK_TYPE_IKAZUCHI_START = 0x52,
 };
 
-// Base of the field gimmick objects of the battle overlay (vtable 0228729c, 0x46 bytes in the derived classes).
+// Base of the field gimmick objects of the battle overlay (0x46 bytes in the derived classes).
 // The ModelTransform sits at +0c (constructed first), the SceneBase at +00.
 class Gimmick : public ModelTransform, public SceneBase {
 public:

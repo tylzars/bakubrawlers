@@ -7,7 +7,7 @@
 
 class CellAnimation;
 
-// One entry of the card effect table at 0227c02c (stride 8): effect file name and the screen it is drawn on.
+// One entry of the card effect table: effect file name and the screen it is drawn on.
 struct BattleCardEffectInfo {
     /* 00 */ const char *mName;
     /* 04 */ u8 mScreen;
@@ -15,7 +15,7 @@ struct BattleCardEffectInfo {
     /* 08 */
 };
 
-// 0x1c byte object that plays a card effect cell animation (Game/Battle/Obj/<name>). Vtable 0228ab70.
+// 0x1c byte object that plays a card effect cell animation (Game/Battle/Obj/<name>).
 class BattleCardEffect : public SceneBase {
 public:
     /* 0c */ CellAnimation *mCellAnim;

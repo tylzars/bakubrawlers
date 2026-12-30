@@ -69,7 +69,7 @@ struct BattlePlane {
 };
 
 // The shoot minigame object (shoot, battle_shoot_b_*): the camera, the fired bakugan (a posed 3D object), its status
-// panels and the sprites. Vtable 02289810 (0x1f0 bytes, created by Setup).
+// panels and the sprites. 0x1f0 bytes, created by Setup.
 class BattleTarget : public SceneBase {
 public:
     /* 00 SceneBase */
@@ -240,7 +240,7 @@ public:
     // knocks the units on the four side cells off, then returns TRUE.
     BOOL TryRestSpKind3OnCell();
     BOOL TryRestOnCell(); // on TRUE the ball is stopped on the cell (velocity 0, y 0x899a) and the shot ends
-    void UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d);
+    void UpdateCollisions(VecFx32 *velocity, VecFx32 *collisionNormal, u32 *horizontalFactor, u32 *verticalFactor);
     // One step: ++*counter, the mPushPerFrame fold-in, ground bounce and friction (mLanded) or gravity, the stop after
     // 0x28 motionless steps (mResult 1, mResultFrames), the mMicCharge + mOtherMicCharge extra along x/z; flag forces
     // the air branch

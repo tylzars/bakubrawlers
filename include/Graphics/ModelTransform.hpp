@@ -6,7 +6,7 @@
 #include "Graphics/Model.hpp"
 
 // Position / rotation / scale of one ModelInstance, drawn with DrawInstance (0x2c bytes).
-// ctor 02052548, dtor 02052584 (frees the instance).
+// The destructor frees the instance.
 class ModelTransform {
 public:
     /* 00 */ u8 mAnimEnabled;

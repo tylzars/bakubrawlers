@@ -5,7 +5,7 @@
 
 #include "Graphics/Model.hpp"
 
-class ModelAnimData; // 0x1c bytes, ctor 02029324, dtor 02029424
+class ModelAnimData; // 0x1c bytes
 
 // Reference counted set of model files: .nsbmd, .nsbtx and an optional animation data .bin (0x1c bytes).
 class ModelResource {
@@ -20,8 +20,8 @@ public:
     /* 1a */ u8 mUseSetupResFile;
     /* 1c */
 
-    ModelResource(const char *nsbmd, const char *data, const char *nsbtx, u32 useSetupResFile); // 020305ac
-    ~ModelResource();                                                               // 02030684
+    ModelResource(const char *nsbmd, const char *data, const char *nsbtx, u32 useSetupResFile);
+    ~ModelResource();
     u16 AddRef(u8 freeTexture); // load the files (first reference) and count a reference; returns the count before
     BOOL ReleaseRef();               // drop a reference, TRUE when the files were released
 };

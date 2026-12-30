@@ -5,7 +5,7 @@
 class CellAnimation;
 class ConfrontEmblem02;
 
-// One row of the emblem drop schedule (table at 02278bf8, 5 rows).
+// One row of the emblem drop schedule (5 rows).
 struct ConfrontEmblemStep {
     /* 00 */ u16 mUntil;   // upper bound of the cumulative phase length (compared with BattleBase::mElapsedFrames)
     /* 02 */ u8 mMinDelay;
@@ -36,7 +36,7 @@ public:
     /* 34 */ virtual void UpdateEmblems();
     /* 38 */ virtual BOOL UpdateOutro();
     /* 3c */ virtual void Draw();
-    /* 40 */ virtual u8 UpdateTouch(int a);
+    /* 40 */ virtual u8 UpdateTouch(int pushBelowHalf);
     /* 44 */ virtual void OnPush(int index, u16 count);
 
     void UpdateEmblemStep();

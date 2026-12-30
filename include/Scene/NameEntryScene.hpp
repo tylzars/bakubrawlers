@@ -52,21 +52,21 @@ public:
     NameEntryScene(u8 mode);
 
     /* 00 */ virtual ~NameEntryScene() override;
-    /* 08 */ virtual void Update() override; // not decompiled yet
+    /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void InitDisplay(); // 02219844
-    void LoadGraphics(); // 02219a08
+    void InitDisplay();
+    void LoadGraphics();
     void UploadTabNsc(); // only 0x300 bytes, from + 0x1c0 + mScroll * 0xc0 of the tab's buffer to screen offset 0x1c0
     void UploadTabNcg();
     void AddTouchedChar();
-    void Backspace(); // 0221b438
-    void AddChar(s32 index); // 0221b4a8
-    void Load(); // 0221b6b4
-    void PrintName(); // 0221b9e8
+    void Backspace();
+    void AddChar(s32 index);
+    void Load();
+    void PrintName();
     void DrawMessageAndText();
-    void ClearTextBuffer(); // 0221bd54
-    void CheckSpecialName(); // 0221bd88
-    void PrintMessage(); // 0221c024
+    void ClearTextBuffer();
+    void CheckSpecialName();
+    void PrintMessage();
     void DrawConfirmText();
 };

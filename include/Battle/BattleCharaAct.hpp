@@ -13,7 +13,7 @@ class CharacterPreview;
 class ModelLightGroup;
 class ModelInstance;
 
-// A character (story / edited) shown on the battle field with its own camera path (vtable 0228a2d8, 0x40 bytes).
+// A character (story / edited) shown on the battle field with its own camera path (0x40 bytes).
 // Path strings: /Game/Character/Act, /Game/Character/Character, /Game/Character/EditedCharacter/Cam.
 class BattleCharaAct : public SceneBase {
 public:

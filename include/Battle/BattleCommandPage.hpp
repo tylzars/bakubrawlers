@@ -10,7 +10,7 @@ class CellAnimation;
 class CellAnimFile;
 class SelectWindow;
 
-// Page of the battle command screen (0x10c bytes, ctor 02054df0, vtable 020b2dc8): shows the player/character
+// Page of the battle command screen (0x10c bytes): shows the player/character
 // icons and a SelectWindow of the pages.
 class BattleCommandPage : public SceneBase {
 public:

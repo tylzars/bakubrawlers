@@ -124,7 +124,7 @@ struct SelectWindowCursor {
                                // mSelection -1
     u32 UpdateInput(u32 playSound);
     void SetupScroll(u32 top, u32 bottom, u32 shownRows, u32 rowCount);
-    void SetScroll(u32 scroll); // 020304ec, clamps to mScrollMax
+    void SetScroll(u32 scroll); // clamps to mScrollMax
     void RefreshScrollItemY();
     BOOL HasNeighbor(int index);
 };

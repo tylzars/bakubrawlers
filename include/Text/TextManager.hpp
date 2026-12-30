@@ -76,7 +76,7 @@ public:
     /* 18 */ TextString mStrings[3]; // texts for control code 0xff82
     /* 30 */ PAD(0x30, 0x36);
     union {
-        /* 36 */ u16 mPreviousLineStarts[17]; // filled as one run from 0x36 (ov002 02220830); [i] is mLineStarts[i - 1]
+        /* 36 */ u16 mPreviousLineStarts[17]; // filled as one run from 0x36; [i] is mLineStarts[i - 1]
         struct {
             /* 36 */ u16 mLineStartBefore;
             // text position where each printed line starts; other units reach it as gTextManagerLineStarts
@@ -130,7 +130,7 @@ public:
                u32 recordLineStarts, u32 useShadow, u32 flush, u32 draw);
     void PrintNumber(u32 value, u8 minDigits, u32 digitTable, void *buffer, u16 width, u16 height, s16 *outWidth,
                      s16 *outHeight, u32 eightBit, u32 textColor, u32 layout, u16 lineHeight, u32 useShadow, u32 flush,
-                     u32 draw); // 0202cb50
+                     u32 draw);
     void FillScrChars(u32 mode, u16 *map, u32 palette, u32 base, u32 width, u32 height,
                       u32 stride); // consecutive character numbers from base
     void UploadBgPalette(u32 screen, u32 useExtPalette, u32 paletteSlot, u8 extSlot);

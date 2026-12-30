@@ -54,12 +54,12 @@ public:
 
     void InitDisplay();
     void Init();
-    void Draw(); // 02220178
+    void Draw();
     void DrawSubScreen();
     s32 UpdateEntrySelection();
     s32 UpdateEntryKeySelection();
     void UpdateCursorAndProfile();
     void PrintProfile();
     void SetupProfile();
-    void ClearTextBuffer(); // 022209e4
+    void ClearTextBuffer();
 };

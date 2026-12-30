@@ -45,20 +45,20 @@ public:
     /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void Release(); // 0221f5a4
-    void Init(); // 02220124
-    void BuildMainMenu(); // 02220738
-    void BuildSettings(); // 022207d4
-    void DrawSettings(); // 022209c8
-    void UpdateSettings(); // 02220adc
-    void BuildMenu2(); // 022210f8
-    void DrawMenu2(); // 0222128c; identical body to DrawMenu4
-    void DrawMenu4(); // 02221814; identical body to DrawMenu2
-    void SlideStep(); // 02221534
-    void ResetDisplay(); // 0222163c
-    void BuildMenu3(); // 022212d4
-    void BuildMenu4(); // 02221680
+    void Release();
+    void Init();
+    void BuildMainMenu();
+    void BuildSettings();
+    void DrawSettings();
+    void UpdateSettings();
+    void BuildMenu2();
+    void DrawMenu2(); // identical body to DrawMenu4
+    void DrawMenu4(); // identical body to DrawMenu2
+    void SlideStep();
+    void ResetDisplay();
+    void BuildMenu3();
+    void BuildMenu4();
     // Clears mBuf0c, prints mFile message index into it, uploads it as BG1 characters and centres it with
     // G2_SetBG1Offset.
-    void PrintMessage(u32 index); // 0222185c
+    void PrintMessage(u32 index);
 };

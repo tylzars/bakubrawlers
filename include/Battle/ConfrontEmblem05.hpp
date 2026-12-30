@@ -8,7 +8,7 @@
 // Orbiting emblem sprite (vs_emblem_NN_nce.bin) of the confrontation screen 05 (0x18 bytes).
 class ConfrontEmblem05 {
 public:
-    /* 00 (vtable 0228627c) */
+    /* 00 (vtable) */
     /* 04 */ u8 mMirrored : 1; // set: mX = 178 - 50 cos, not 78 + 50 cos (mirrored about x 128); flips as mAngle wraps
     /* 05 */ PAD(0x05, 0x08);
     /* 08 */ u16 mAngle;

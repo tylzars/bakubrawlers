@@ -20,7 +20,7 @@
 #define MAP_MODEL_KIND_F00GAT_002 6 // "f00gat_002"
 #define MAP_MODEL_KIND_F00GAT_003 7 // "f00gat_003"
 
-class BattleMapModel : public ModelTransform { // 0x30 bytes, ctor 02248c84 (1 argument), dtor 02248cb0
+class BattleMapModel : public ModelTransform { // 0x30 bytes
 public:
     /* 2c */ u8 mKind; // MAP_MODEL_KIND_*
     /* 2d */ u8 mColorLevel; // 5-bit material colour level (0xf..0x1f), packed 5:5:5 for both colour pairs
@@ -37,16 +37,16 @@ public:
 #define MAP_PIECE_KIND_LPOINT_00_00 1 // "Lpoint_00_00" (BattleCommandMap::mLandingPiece)
 #define MAP_PIECE_KIND_SPHERE_SHADOW 2 // "sphere_shadow"
 
-// Piece of the battle map (ctor 02263xxx, destructor 022636b0), deleted by pointer.
+// Piece of the battle map, deleted by pointer.
 class BattleMapPiece : public ModelTransform {
 public:
-    BattleMapPiece(int kind); // 0226368c
+    BattleMapPiece(int kind);
     ~BattleMapPiece();
     void LoadModel(u32 type);
 };
 
 // Model of the player name plates, status icons and character markers (/Game/Battle/3d/FontObj), 0x2c bytes.
-// Ctor 02248a5c loads the model of the given type (0..14), dtor 02248a80.
+// The constructor loads the model of the given type (0..14).
 class BattleFontObj : public ModelTransform {
 public:
     BattleFontObj(u32 type);
@@ -56,7 +56,7 @@ public:
 
 class TextureFile;
 
-// One model of a BattleMapObj (0x2c bytes, no own members): dtor 02249068, loader 022490ac.
+// One model of a BattleMapObj (0x2c bytes, no own members).
 class BattleMapObjPart : public ModelTransform {
 public:
     ~BattleMapObjPart();

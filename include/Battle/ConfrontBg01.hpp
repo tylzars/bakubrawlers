@@ -22,6 +22,6 @@ public:
     /* 34 */ virtual void UpdateEmblems();
     /* 38 */ virtual BOOL UpdateOutro();
     /* 3c */ virtual void Draw();
-    /* 40 */ virtual u8 UpdateTouch(int a);
+    /* 40 */ virtual u8 UpdateTouch(int pushBelowHalf);
     /* 44 */ virtual void OnPush(int index, u16 count);
 };

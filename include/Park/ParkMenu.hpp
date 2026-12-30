@@ -49,14 +49,14 @@ public:
     ParkMenu(u8 current);
     virtual ~ParkMenu();
 
-    void LoadGraphics();         // 0221c4bc
-    u32 UpdateSelection(u32 mode); // 0221ca84
-    int HandleInput();           // 0221cd10
-    void Setup();                // 0221ce58
-    BOOL Slide();                // 0221d014
-    void DrawText();             // 0221d1fc
+    void LoadGraphics();
+    u32 UpdateSelection(u32 mode);
+    int HandleInput();
+    void Setup();
+    BOOL Slide();
+    void DrawText();
     u32 TextEntry(u8 i);         // inline, DrawText
-    void ClearBuffers();         // 0221d460
-    void Draw();                 // 0221d4a0
-    void DrawNumber();           // 0221d6d4
+    void ClearBuffers();
+    void Draw();
+    void DrawNumber();
 };

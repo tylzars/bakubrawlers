@@ -41,7 +41,7 @@ class BattleCommandPrompt;
 // gGameData.mNextScene is SCENE_ARENA_WINDOW, goes to its state 32.
 
 // Main battle command screen (battle_b_obj_00, mes_Command, union_b cockpit): the command windows, the turn
-// counter and the sub objects of the current mode. Vtable 02287ad0, at least 0x13c bytes.
+// counter and the sub objects of the current mode. At least 0x13c bytes.
 class BattleCommand : public SceneBase {
 public:
     /* 00 SceneBase */
@@ -131,7 +131,7 @@ class BattleStatusPanels;
 struct BattleUnitModels;
 class BattleMapPiece;
 
-// Battle map of the command screen (vtable 022887e0, 0x158 bytes): the map object, cameras, models of the field,
+// Battle map of the command screen (0x158 bytes): the map object, cameras, models of the field,
 // the status panels and the objects of the battle.
 class BattleCommandMap : public SceneBase {
 public:
@@ -142,7 +142,7 @@ public:
     /* 48 */ BattleMapModel *mMarkerModel;
     /* 4c */ BattleMapModel *mCursorModel;
     /* 50 */ BattleMapModel
-        *mF00gatModels[4]; // F00GAT models at cells (one or one per player); freed by 022455c0 / 0224560c
+        *mF00gatModels[4]; // F00GAT models at cells (one or one per player); freed by FreeF00gatModels
     /* 60 */ ModelLightGroup *mLights; // created and deleted only; never applied by this class
     /* 64 */ BattleMapPiece *mPredictPiece;
     /* 68 */ BattleMapPiece *mLandingPiece;

@@ -20,7 +20,7 @@ struct BattleStatBar {
     /* 2 */
 };
 
-// List page of the battle command screen (0x168 bytes, ctor 020575e0, vtable 020b3298).
+// List page of the battle command screen (0x168 bytes).
 class BattleCommandList : public SceneBase {
 public:
     /* 0c */ BattleStatBar mStatBars[5];
@@ -77,7 +77,7 @@ public:
     /* 166 */ u16 mCountUpRemaining;
     /* 168 */
 
-    BattleCommandList(u8 a, u8 b, s32 c, u8 d);
+    BattleCommandList(u8 bakuganId, u8 attribute, s32 player, u8 showPlacedForm);
     virtual ~BattleCommandList();
     virtual void Update();
     void SetCell4Visible(u32 value);

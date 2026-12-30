@@ -24,13 +24,13 @@ public:
     /* 30 */ SelectWindow *mWindow;
     /* 34 */
 
-    void Open(const char *mesPath, u32 index, u32 mode); // 0221ba3c
-    void PrintMessage(u32 index);                        // 0221bdf0
+    void Open(const char *mesPath, u32 index, u32 mode);
+    void PrintMessage(u32 index);
 };
 
 // Functions next to the popup whose object isn't known yet (`this` is only passed through).
 class ParkRules {
 public:
     BOOL UnlockProgressEntryIfMet();
-    u8 CountSlotsWith(u32 value); // 0221c184
+    u8 CountSlotsWith(u32 value);
 };

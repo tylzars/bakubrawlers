@@ -82,7 +82,7 @@ public:
     /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void Cleanup(); // 022195e0
+    void Cleanup();
     // unlike TutorialScene's: also sets up sub BG0 (sub planes 0x11, not 0x10), but no main BG0 control and main BG0
     // priority 0, not 2
     void InitScriptDisplay();

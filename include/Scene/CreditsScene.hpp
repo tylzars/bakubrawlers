@@ -25,11 +25,11 @@ public:
     virtual ~CreditsScene() override;
     virtual void Update() override;
 
-    void InitDisplay();   // 0222520c
-    void LoadGraphics();  // 022253c0
-    BOOL UpdateText();    // 02225734
-    void PrintLine(u32 message, u32 row, u32 column, u32 shadow); // 022259b8
-    void LoadText();      // 02225c04
+    void InitDisplay();
+    void LoadGraphics();
+    BOOL UpdateText();
+    void PrintLine(u32 message, u32 row, u32 column, u32 shadow);
+    void LoadText();
 };
 
 void CreditsScrollCallback(void *scene); // frame callback: BG1 scroll

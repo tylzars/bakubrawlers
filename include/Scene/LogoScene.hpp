@@ -19,14 +19,14 @@ public:
     LogoScene();
 
     /* 00 */ virtual ~LogoScene() override;
-    /* 08 */ virtual void Update() override; // 0221c71c
+    /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void InitDisplay(); // 0221cf30
+    void InitDisplay();
     void LoadNowLogo();
     void LoadMobiclipLogo();
     void LoadLegaltextLogo(); // english set when gGameData.mLanguage is 0, else french
     void LoadCriLogo();
     void LoadNelvanaLogo();
-    BOOL WaitFrames(u32 maxFrames, u32 minFrames); // 0221d034
+    BOOL WaitFrames(u32 maxFrames, u32 minFrames);
 };

@@ -33,5 +33,5 @@ public:
     /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void InitDisplay(); // 0221c524
+    void InitDisplay();
 };

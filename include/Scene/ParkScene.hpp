@@ -32,19 +32,19 @@ public:
     ParkScene();
 
     /* 00 */ virtual ~ParkScene() override;
-    /* 08 */ virtual void Update() override; // 02219580, not decompiled yet
+    /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void Init();                    // 0221b1d4
-    void InitDisplay();             // 0221b214
-    void LoadWindowGraphics();      // 0221b3f4
+    void Init();
+    void InitDisplay();
+    void LoadWindowGraphics();
     void ReloadBackground(); // sub engine: visible planes 0x11, windows off, no blend; then LoadBackground
-    void LoadBackground();          // 0221b5ec
-    void Cleanup();                 // 0221b74c
-    void Draw();                    // 0221b7f4
+    void LoadBackground();
+    void Cleanup();
+    void Draw();
     u8 GetUnlockedCharacterLevel(int index);
     // index if its gUnlockedFieldBits bit is set, else 2 if bit 2 is, else 0 untested (bit 0 is set on every new save)
     int GetUnlockedFieldId(int index);
-    void ShowWindow(); // 0221b94c
-    void HideWindow(); // 0221b9d0
+    void ShowWindow();
+    void HideWindow();
 };

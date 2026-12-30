@@ -3,7 +3,7 @@
 #include "Battle/BattleBase.hpp"
 #include "Battle/ConfrontEmblem03.hpp"
 
-// Timing row used by Confront03 (table at 02278c0c).
+// Timing row used by Confront03.
 struct ConfrontRow {
     /* 00 */ u16 mUnk_00;
     /* 02 */ u8 mMinDelay;
@@ -12,7 +12,7 @@ struct ConfrontRow {
     /* 05 */ PAD(0x05, 0x08);
 };
 
-// Confrontation screen with only emblems (no vs_b_bg file), vtables 02286078 / 022860c8.
+// Confrontation screen with only emblems (no vs_b_bg file).
 class Confront03 : public BattleBase {
 public:
     /* 68 */ u32 mPenFrames;
@@ -34,7 +34,7 @@ public:
     /* 34 */ virtual void UpdateEmblems();
     /* 38 */ virtual BOOL UpdateOutro();
     /* 3c */ virtual void Draw();
-    /* 40 */ virtual u8 UpdateTouch(int a);
+    /* 40 */ virtual u8 UpdateTouch(int pushBelowHalf);
     /* 44 */ virtual void OnPush(int index, u16 count);
 
     BOOL CountDownDelay();

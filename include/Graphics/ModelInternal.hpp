@@ -36,7 +36,7 @@ struct NNSG3dResTex {
     /* 3c */
 };
 
-// Texture VRAM allocator hooks (NNS gfd function pointers, defaults at 02035df0..02035e08).
+// Texture VRAM allocator hooks (NNS gfd function pointers).
 extern u32 (*data_020a5880)(u32 size, int is4x4, u32 opt);
 extern int (*data_020a5884)(u32 key);
 extern u32 (*NNS_GfdDefaultFuncAllocPlttVram)(u32 size, int is4pltt, u32 opt);

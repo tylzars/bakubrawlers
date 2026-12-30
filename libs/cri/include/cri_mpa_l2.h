@@ -38,7 +38,7 @@ typedef struct SbInfo {
     };
 } SbInfo;                          /* 0x3c */
 
-void SndPlayerSetKey(void *p, void *key);
+void SndPlayerSetKey(void *player, void *key);
 int CriMpaReadFrameHdr(CriBits *reader, FrameHdr *hdr);
 void CriMpaSetSbInfo(FrameHdr *hdr, SbInfo *info);
 void CriMpaReadAlloc(CriBits *reader, SbInfo *info, int (*alloc)[32]);

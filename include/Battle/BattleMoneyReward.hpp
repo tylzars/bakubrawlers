@@ -9,7 +9,7 @@ class CellAnimation;
 class SelectWindow;
 struct MessageFile;
 
-// Reward screen shown after a battle (0xe8 bytes, vtable 0228b23c, created by BattleResult): counts the amount
+// Reward screen shown after a battle (0xe8 bytes, created by BattleResult): counts the amount
 // earned into gSaveData.mMoney with coin animations and a printed number.
 class BattleMoneyReward : public SceneBase {
 public:

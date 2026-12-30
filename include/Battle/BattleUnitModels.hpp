@@ -27,7 +27,7 @@ struct BattleMoveState {
 };
 
 // Models drawn at the units: bakugans, shadow, name plates, st icons and py / pt marks (BattleCommand, BattleTarget,
-// BattleAbility) (0xa4 bytes, ctor 0226fb74, dtor 0226fc18).
+// BattleAbility) (0xa4 bytes).
 struct BattleUnitModels {
     /* 00 */ BakuganModel *mBakugans[12];
     /* 30 */ BattleMoveState *mMoveStates[12];
@@ -46,8 +46,8 @@ struct BattleUnitModels {
     /* a1 */ PAD(0xa1, 0xa4);
     /* a4 */
 
-    BattleUnitModels();  // 0226fb74
-    ~BattleUnitModels(); // 0226fc18
+    BattleUnitModels();
+    ~BattleUnitModels();
     BakuganModel *GetBakugan(u8 index);
     void ReleaseBakugan(u32 index);
     void CreateFontObjs();
@@ -57,7 +57,7 @@ struct BattleUnitModels {
     // target's bakugan, nearest first; mNearStatusUnitHandles = up to three idle units with mStatus 2 / 3 or
     // mClaimPending, placed by comparing with the first list's distances (far[]), not their own.
     void FindNearUnits(u32 flag);
-    void CreateBakugan(u32 index, VecFx32 *pos, u16 *rot, u8 a, u8 b);
+    void CreateBakugan(u32 index, VecFx32 *pos, u16 *rot, u8 bakuganId, u8 attribute);
     void Draw();
     void DrawNearPnames();
     void DrawNearPyPt();

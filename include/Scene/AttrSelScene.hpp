@@ -49,15 +49,15 @@ public:
     /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void InitDisplay(); // 0221e298
-    void LoadGraphics(); // 0221e3fc
-    void PrintName(void *buffer, u32 size, u32 vram, u16 width, u16 height, u32 layout); // 0221eae8
+    void InitDisplay();
+    void LoadGraphics();
+    void PrintName(void *buffer, u32 size, u32 vram, u16 width, u16 height, u32 layout);
     void PrintMessage(MessageFile *file, u16 index, void *buffer, u32 size, u32 vram, u16 width, u16 height,
-                      u32 layout); // 0221ecbc
-    void LoadSubBg(); // 0221ee28
-    void TransitionStep(); // 0221ef68
-    void PulseBlend(); // 0221f0e0
-    void DrawText(); // 0221f2b8
-    void Draw(); // 0221f3fc
-    int Distance(s16 x1, s16 y1, s16 x2, s16 y2); // 0221f474
+                      u32 layout);
+    void LoadSubBg();
+    void TransitionStep();
+    void PulseBlend();
+    void DrawText();
+    void Draw();
+    int Distance(s16 x1, s16 y1, s16 x2, s16 y2);
 };

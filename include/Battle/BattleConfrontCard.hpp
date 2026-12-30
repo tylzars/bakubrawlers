@@ -17,7 +17,7 @@ class BattleMapModel;
 class BakuganModel;
 class ModelLightGroup;
 
-// Camera of the card screen (vtable 02288700, 0x30 bytes): the map objects, two cameras and a model; built from
+// Camera of the card screen (0x30 bytes): the map objects, two cameras and a model; built from
 // bakugan id | attribute << 8 of each side (mSide0BakuganId / mSide0Variant, ...).
 class BattleCardCamera : public SceneBase {
 public:
@@ -40,14 +40,14 @@ public:
     /* 2f */ PAD(0x2f, 0x30);
     /* 30 */
 
-    BattleCardCamera(u16 a, u16 b);
+    BattleCardCamera(u16 side0Bakugan, u16 side1Bakugan);
     virtual ~BattleCardCamera();
     /* 08 */ virtual void Update();
     void Init();
     void UpdateCameraAndDraw();
 };
 
-// Confrontation card screen (vtable 02288378): shows the cards of both sides before a battle (battle data,
+// Confrontation card screen: shows the cards of both sides before a battle (battle data,
 // card graphics, power values, mes_confrontation text). Created with a BATTLE_MODE_ value (-1: from the marker card).
 class BattleConfrontCard : public SceneBase {
 public:

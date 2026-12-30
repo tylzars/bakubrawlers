@@ -9,7 +9,7 @@ class CellAnimation;
 class SelectWindow;
 
 // "Union ability" prompt of the battle (battle_b_obj_union_ability): a card that slides in with one or two
-// buttons (mKind 5: one button), result in mNextScene. Vtable 02287614, 0x30 bytes.
+// buttons (mKind 5: one button), result in mNextScene. 0x30 bytes.
 class BattleUnionAbility : public SceneBase {
 public:
     /* 00 SceneBase */

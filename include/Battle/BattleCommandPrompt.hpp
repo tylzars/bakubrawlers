@@ -19,7 +19,7 @@ struct BattlePromptSlot {
     u8 mUnk_03;
 };
 
-// 0x98 bytes, ctor 0225d08c: the prompt of the command screen (page/list of cells to pick from).
+// 0x98 bytes: the prompt of the command screen (page/list of cells to pick from).
 class BattleCommandPrompt : public SceneBase {
 public:
     /* 0c */ CellAnimation *mBakuganSubCellAnims[3];

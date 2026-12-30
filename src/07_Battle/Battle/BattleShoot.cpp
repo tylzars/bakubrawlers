@@ -113,7 +113,7 @@ const u16 gFieldRotZAdjust[8] = {0x38e, 0x71c, 0x71c, 0x71c, 0xe38, 0x38e, 0x71c
 const s8 gDotOffsets[12][2] = {{-2, 0}, {2, 0}, {0, 2},   {0, -2}, {-1, 0}, {1, 0},
                                {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
 
-// The shoot minigame (vtable 0228a5a8, 0x61b0 bytes).
+// The shoot minigame (0x61b0 bytes).
 class BattleShoot : public SceneBase {
 public:
     /* 000c */ u8 mBitmap[0x6000]; // 4bpp 256x192 bitmap in tile order, at +0x0c

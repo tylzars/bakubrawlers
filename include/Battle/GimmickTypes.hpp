@@ -16,7 +16,7 @@ extern "C" fx32 FX_Div(fx32 num, fx32 den); // fixed point num / den (hardware d
 void RotateVecY(VecFx32 *in, u16 angle, VecFx32 *out); // rotates `in` about Y
 
 // Bakugan statue loaded per field id gGameData.mFieldId (pyrus_dorg00, angelo/diablo, Ventus_skyr_0,
-// subterra_majin, haos_tig, hydra). Vtable 02286c84.
+// subterra_majin, haos_tig, hydra).
 class GimmickBakugan : public Gimmick {
 public:
     /* 45 */ u8 mVariant;
@@ -33,7 +33,7 @@ public:
     /* 14 */ virtual void Finish();
 };
 
-// Breakable block, model block_%02d (indexed by gGameData.mFieldId). Vtable 02286e30.
+// Breakable block, model block_%02d (indexed by gGameData.mFieldId).
 class GimmickBlock : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
@@ -47,7 +47,7 @@ public:
     /* 14 */ virtual void Finish();
 };
 
-// Falling field pieces (fielddestroy_n/b/e models), vtable 02286e90. mKind selects UpdateKindSequence's effect.
+// Falling field pieces (fielddestroy_n/b/e models). mKind selects UpdateKindSequence's effect.
 class GimmickFieldDestroy : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
@@ -59,7 +59,7 @@ public:
     /* 54 */ u32 mSequenceFrames;
     /* 58 */
 
-    GimmickFieldDestroy(u8 a);
+    GimmickFieldDestroy(u8 gimmickId);
     virtual ~GimmickFieldDestroy();
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Load();
@@ -76,7 +76,7 @@ public:
     int UpdateModelBAndE();
 };
 
-// Wall that is thrown away (sutewall_n / sutewall_b), vtable 02286f94.
+// Wall that is thrown away (sutewall_n / sutewall_b).
 class GimmickSuteWall : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
@@ -85,7 +85,7 @@ public:
     /* 4d */ PAD(0x4d, 0x50);
     /* 50 */
 
-    GimmickSuteWall(u8 a);
+    GimmickSuteWall(u8 gimmickId);
     virtual ~GimmickSuteWall();
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Load();
@@ -95,7 +95,7 @@ public:
     int UpdateModelBThenRemove();
 };
 
-// Boost pad (dashbase_00), vtable 02287044. mDir is the push direction, rotated by the model angles.
+// Boost pad (dashbase_00). mDir is the push direction, rotated by the model angles.
 class GimmickDashBase : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
@@ -105,7 +105,7 @@ public:
     /* 56 */ PAD(0x56, 0x58);
     /* 58 */
 
-    GimmickDashBase(u8 a);
+    GimmickDashBase(u8 gimmickId);
     virtual ~GimmickDashBase();
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Load();
@@ -118,17 +118,17 @@ public:
 };
 
 // Helpers of the effect manager (gGameData.mEffects).
-u16 StartEffect(EffectManager *manager, u32 a, u32 b, u32 c, u32 d);
+u16 StartEffect(EffectManager *manager, u32 group, u32 script, u32 position, u32 tag);
 void SetEffectMatrix(EffectManager *manager, u16 handle, MtxFx43 *mtx);
 void SetEffectScale(EffectManager *manager, u16 handle, VecFx32 *vec);
 
-// Exit marker (exepoint_00), vtable 022870bc.
+// Exit marker (exepoint_00).
 class GimmickExePoint : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */
 
-    GimmickExePoint(u8 a);
+    GimmickExePoint(u8 gimmickId);
     virtual ~GimmickExePoint();
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Load();
@@ -141,13 +141,13 @@ extern "C" void MTX_ApplyRotX43(MtxFx43 *m, u16 angle); // rotate about X
 extern "C" void MTX_Concat43(MtxFx43 *a, MtxFx43 *b, MtxFx43 *out); // a * b
 extern MtxFx43 gIdentityMtx43;
 
-// Power field (fieldpower_g_0), vtable 0228711c.
+// Power field (fieldpower_g_0).
 class GimmickFieldPowerG : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */
 
-    GimmickFieldPowerG(u8 a);
+    GimmickFieldPowerG(u8 gimmickId);
     virtual ~GimmickFieldPowerG();
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Load();
@@ -158,7 +158,7 @@ public:
 void SetTargetVelocity(BattleTarget *target, VecFx32 *dir, int clearPushPerFrame);
 void SetTargetVelocityXyz(BattleTarget *target, int a, int b, int c, int d);
 
-// Haos ball (Haosball), vtable 02287184. Pulls the camera towards itself for mTimer frames.
+// Haos ball (Haosball). Pulls the camera towards itself for mTimer frames.
 class GimmickHaosBall : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
@@ -181,7 +181,7 @@ extern "C" void MTX_ApplyRotY33(MtxFx33 *m, u16 angle);
 extern "C" u16 FX_Atan2Idx(fx32 x, fx32 y); // atan2 (16-bit angle)
 extern MtxFx33 gIdentityMtx33;
 
-// Jump pad (jumpobj_00), vtable 022871f0. mDir is the launch direction (0, 0x3000, 0) turned by a random angle.
+// Jump pad (jumpobj_00). mDir is the launch direction (0, 0x3000, 0) turned by a random angle.
 class GimmickJumpObj : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
@@ -189,7 +189,7 @@ public:
     /* 54 */ s32 mTimer;
     /* 58 */
 
-    GimmickJumpObj(u8 a);
+    GimmickJumpObj(u8 gimmickId);
     virtual ~GimmickJumpObj();
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Load();
@@ -251,7 +251,7 @@ public:
 
 // Gimmick classes of later rows of the overlay, declared with the right size and constructor so that
 // GimmickManager::CreateFromFile can create them.
-class GimmickFieldPowerS : public Gimmick { // 0222eb1c, vtable 022872c0, model fieldpower_s_<mVariant>
+class GimmickFieldPowerS : public Gimmick { // model fieldpower_s_<mVariant>
 public:
     /* 45 */ u8 mVariant;
     /* 46 */ PAD(0x46, 0x48);
@@ -266,7 +266,7 @@ public:
 
     void LoadVariantCollision();
 };
-class GimmickTornado : public Gimmick { // 0222f1e8, vtable 02287358, model vne_tornado
+class GimmickTornado : public Gimmick { // model vne_tornado
 public:
     /* 45 */ PAD(0x45, 0x46);
     /* 46 */ u16 mAngle;
@@ -279,7 +279,7 @@ public:
     /* 10 */ virtual void Unload();
     /* 14 */ virtual void Finish();
 };
-class GimmickVentKaze : public Gimmick { // 0222f480, vtable 022873d0, model ventkaze0
+class GimmickVentKaze : public Gimmick { // model ventkaze0
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */
@@ -291,7 +291,7 @@ public:
     /* 10 */ virtual void Unload();
     /* 14 */ virtual void Finish();
 };
-class GimmickPyrusEruption : public Gimmick { // 0222f8fc, vtable 0228743c, models Pyruseruption_n / Pyruseruption_b
+class GimmickPyrusEruption : public Gimmick { // models Pyruseruption_n / Pyruseruption_b
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */ ModelInstance *mModelB;
@@ -314,7 +314,7 @@ public:
     // Steps mTimer only while bit 3 of gGameData.mFlags is clear; its `&= 8` first clears the other bits.
     int CountDownToState(int frames, int state);
 };
-// One row of the ability pick table at 02279568: `mCount` entries, picked by weight, mapped through `mIds`.
+// One row of the ability pick table: `mCount` entries, picked by weight, mapped through `mIds`.
 struct GimmickAbilityRow {
     /* 00 */ u8 mCount;
     /* 01 */ PAD(0x01, 0x04);
@@ -326,7 +326,7 @@ extern const GimmickAbilityRow gAbilityRows[];
 extern "C" void func_020331a4(void *nsbmd, u32 value,
                               u32 mask); // sets the bits of `mask` of every material's polygon attribute
 
-class GimmickAbilityField : public Gimmick { // 022300dc, vtable 0228750c, models ability_filed0 / ability_filed1
+class GimmickAbilityField : public Gimmick { // models ability_filed0 / ability_filed1
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */ ModelInstance *mModelB;
@@ -346,7 +346,7 @@ public:
 };
 // Model-less pull field (no Load/Unload work): while the target is inside, adds mPullPerFrame to its mBaseVelocity,
 // towards a point 0x8000 nearer mPosition turned by 0x71c.
-class GimmickPull : public Gimmick { // vtable 022875bc
+class GimmickPull : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */ VecFx32 mPullPerFrame; // recomputed every step; the 0x71c turn gives it a sideways part
@@ -362,7 +362,7 @@ public:
     /* 14 */ virtual void Finish();
 };
 // Model-less trigger (id 0x3d): hands the target's velocity, y zeroed, to SetTargetVelocity.
-class GimmickFlattenVelocity : public Gimmick { // vtable 022875e0
+class GimmickFlattenVelocity : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */
@@ -375,7 +375,7 @@ public:
     /* 14 */ virtual void Finish();
 };
 // Model-less hit field (id 0x1f): knocks the target up, drains 10 GP from the current record and waits mTimer frames.
-class GimmickGpDrainKnockUp : public Gimmick { // vtable 0228af78
+class GimmickGpDrainKnockUp : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x46);
     /* 46 */ u16 mTimer;
@@ -390,8 +390,8 @@ public:
 };
 // Wall pair of the Haos field (haos_wall): mOtherWallEntryIndex is the set-file entry index of the partner wall (its
 // manager node is the index + 1), the target is pulled from the partner's side and the partner gets a mTimer frame
-// cooldown. Vtable 0228af9c.
-class GimmickHaosWall : public Gimmick { // 02274d78
+// cooldown.
+class GimmickHaosWall : public Gimmick {
 public:
     /* 45 */ u8 mTimer; // counts down only on frames without a hit
     /* 46 */ u8 mOtherWallEntryIndex;
@@ -408,8 +408,8 @@ public:
     void StartTimer(u8 cooldown); // starts the cooldown (state 2)
 };
 // Speech bubble of the Aquos field (aqousfukidasi_n / _b): pushes the target up while it is near and counts the
-// near bubbles in a static counter for the looping sound 0x63. Vtable 0228b16c.
-class GimmickAquosFukidashi : public Gimmick { // 02275de8
+// near bubbles in a static counter for the looping sound 0x63.
+class GimmickAquosFukidashi : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */ ModelInstance *mModelB;
@@ -437,8 +437,8 @@ public:
     int IsTargetNear(); // TRUE when the target's bakugan is visible and within 0x96000 of the bubble
 };
 // Lightning strikes (ikazuchistart / ikaz00): at most two strike at a time (static counter), each waits one of
-// the random mDelays between strikes and hits the target when it is in range. Vtable 0228b528.
-class GimmickIkazuchiStart : public Gimmick { // 02278270
+// the random mDelays between strikes and hits the target when it is in range.
+class GimmickIkazuchiStart : public Gimmick {
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */ ModelInstance *mModelB;

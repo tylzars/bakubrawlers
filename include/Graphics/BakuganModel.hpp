@@ -33,7 +33,7 @@ struct UnkStruct_0203d374_38 {
 #define BAKUGAN_MODEL_MODE_H_NO_LOOP 5
 #define BAKUGAN_MODEL_MODE_H_SPIN 6
 
-// A posed Bakugan sphere model (0x54 bytes, ctor 0203d374, destructor 0203d3e8): a ModelTransform plus the loading
+// A posed Bakugan sphere model (0x54 bytes): a ModelTransform plus the loading
 // state of the sphere model (kind, value, BAKUGAN_MODEL_MODE_*). Set up with Setup, moved with
 // SetPositionOutOfLine/SetRotationOutOfLine, updated with Update and drawn with DrawModel.
 class BakuganModel : public ModelTransform {
@@ -54,7 +54,7 @@ public:
     /* 4c */ u8 mMode; // BAKUGAN_MODEL_MODE_*
     /* 4d */ u8 mVariant; // value (palette variant)
     /* 4e */ u8 mSpinStep; // step of the BAKUGAN_MODEL_MODE_H_SPIN effect
-    /* 4f */ u8 mKind; // kind (index into the sphere table at 020a1074)
+    /* 4f */ u8 mKind; // kind (index into the sphere table)
     /* 50 */ u8 mStoredKind; // kind/value/mode saved for RunStoredSetup
     /* 51 */ u8 mStoredVariant;
     /* 52 */ u8 mStoredMode;

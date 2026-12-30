@@ -11,7 +11,7 @@ class Camera;
 class ModelInstance;
 
 // Window showing the real bakugan model of a card (realbase_00 / realnormal_99): Update loads the models and
-// then draws them with the camera of the current battle. Vtable 02289de0 (the symbol starts at 02289dd8).
+// then draws them with the camera of the current battle.
 
 class BattleCardSpec : public SceneBase {
 public:
@@ -28,7 +28,7 @@ public:
     /* 1f */ PAD(0x1f, 0x20);
     /* 20 */
 
-    BattleCardSpec(u32 a, u32 b, u32 c, u8 d);
+    BattleCardSpec(u32 type, u32 bakuganId, u32 variant, u8 useRealb20);
     virtual ~BattleCardSpec();
     virtual void Update();
     void LoadModels();

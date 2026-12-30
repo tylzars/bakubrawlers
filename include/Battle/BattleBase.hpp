@@ -77,8 +77,8 @@ public:
     ~BattleSlot();
     int Update(u16 *a, u16 *b, u16 *c, s8 (*sidePlayers)[2], u8 n, u8 *d); // 1 when mHelper->RollForCard fired, else -1
     BOOL UpdateInterval(); // TRUE every call in BG01 / BG04-BG06; in BG02 / CONFRONT_03 when the interval ends
-    int ComputeValue(u8 n, u16 *a, u16 *b); // 0 between recomputes
-    u32 UpdateExtraValue(u16 value, u8 n);
+    int ComputeValue(u8 pushPercent, u16 *side0Push, u16 *side1Push); // 0 between recomputes
+    u32 UpdateExtraValue(u16 value, u8 pushPercent);
     // Sets mCardDelayTimer on the slot across from `sel`; at 0 Update calls SetBlocksOpponentCard(mData, other, 0)
     // (in wireless mode it writes other + 1 to *d instead).
     void StartCardDelay(int sel);
@@ -103,10 +103,10 @@ public:
 
     BattleSideHelper(u8 index, u8 characterId, BattleEntry *entries);
     virtual ~BattleSideHelper();
-    BOOL RollForCard(int side, u8 n);
+    BOOL RollForCard(int side, u8 pushPercent);
 };
 
-// Interface base with vtable 02286c5c (slot 0: empty, slot 1: delete this).
+// Interface base class (slot 0: empty, slot 1: delete this).
 class IBattle {
 public:
     IBattle();
@@ -147,7 +147,7 @@ struct BattleEntry {
     /* 14 */
 };
 
-// Data of a pairing of two bakugan about to battle (vtable 022881e8): per-side entries, the animations of both
+// Data of a pairing of two bakugan about to battle: per-side entries, the animations of both
 // sides and the windows that show them.
 struct BattleData {
     /* 00 (vtable) */
@@ -175,7 +175,7 @@ struct BattleData {
     void DrawBakuganAndNumber(u8 side, s16 x, s16 y, u8 flag, u16 value); // value 0xffff: the entry's mGp
     // kind 0 / 1 / 2: the entry's mMarkerGpBonus / mMarkerEffectGpBonus / mCardGpChange (nothing drawn for 0); mode 0
     // offsets by timer - frameCount * 2 / 3.
-    void DrawEntryNumber(u8 side, u8 kind, s32 x, s16 y, u8 flag, u32 mode, u16 a, u16 b);
+    void DrawEntryNumber(u8 side, u8 kind, s32 x, s16 y, u8 flag, u32 mode, u16 timer, u16 frameCount);
     void AverageGp();
     void SetNextBattleRequest(u32 request, u8 side);
     void RemoveCard(u8 side, u8 kind);
@@ -348,7 +348,7 @@ public:
 
     BattleField3D(BattleData *data, int skipMode);
     virtual ~BattleField3D();
-    void MoveModels(float a, float b); // subtracts a from model 0's x and b from model 1's x
+    void MoveModels(float side0Distance, float side1Distance); // subtracts a from model 0's x and b from model 1's x
     void CreateAuras();
     void FollowPushPercent(u32 percent); // percent clamped to 0x14..0x50: the models and auras track only that range
     void Draw(u32 percent); // FollowPushPercent first when mFollowEnabled, then the two models and mMapObj
@@ -482,7 +482,7 @@ public:
     SlideSidesOut(); // mLocalSide 2 moves neither side, 3 only side 1, 4 only side 0; the caller ignores the result
     void ShowLeadSide(int side);
     void Push(int mode, s32 value, s32 count, u8 boost, bool useLevel);
-    u8 ComputeObjectCount(u32 value, u8 a, u8 b);
+    u8 ComputeObjectCount(u32 value, u8 defaultCount, u8 percent);
     BOOL StartObject(u8 side, s16 x, s16 y, u8 flag); // flag: BattleBase::mMode, or 6 from BattleHud itself
     void Draw();
     void StartPushBoostAnim(u8 index);

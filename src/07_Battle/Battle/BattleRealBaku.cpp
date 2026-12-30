@@ -8,7 +8,7 @@
 
 extern const u8 gBakuganNumbers[];
 
-struct BattleRealBakuTexEntry { // 0xc bytes, table at 022858b8
+struct BattleRealBakuTexEntry { // 0xc bytes
     /* 00 */ u8 mCount;
     /* 01 */ u8 mIds[11];
 };

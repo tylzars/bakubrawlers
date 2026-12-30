@@ -5,7 +5,7 @@
 
 #include "Graphics/CellAnimation.hpp"
 
-// Emblem sprite shown by Confront03 (vs_emblem_%02d_nce.bin). Vtable 02286068.
+// Emblem sprite shown by Confront03 (vs_emblem_%02d_nce.bin).
 class ConfrontEmblem03 {
 public:
     /* 04 */ u8 mState;

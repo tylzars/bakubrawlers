@@ -58,8 +58,8 @@ struct BattleUnitView {
 // the record's mGpBonus to itself); 0xd2 (sets BattlePlayer::mSpGauge to 0xbe); 0xd3 / 0xd4 ("gp_down" /
 // "gp_pickup2": clear / add to itself the record mGpBonus of the caster's unit, then of every other placed unit).
 
-// Battle class with vtable 0228a08c (ctor 022637ac, dtor 02263944/022639a8, Update 02263a14, 0x74 bytes). Update
-// switches on mState; state 13 runs sAbilityHandlers[mAbilityIndex] (table at 0228a098, 8-byte entries: function,
+// Runs the ability of a battle card (0x74 bytes). Update
+// switches on mState; state 13 runs sAbilityHandlers[mAbilityIndex] (8-byte entries: function,
 // zero).
 class BattleAbility : public SceneBase {
 public:

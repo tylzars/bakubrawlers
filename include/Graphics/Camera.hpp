@@ -64,7 +64,7 @@ public:
     }
 };
 
-// Singleton at 020c1afc (ctor 020264dc, dtor 02020a40): two camera slots and a snapshot of the
+// Singleton: two camera slots and a snapshot of the
 // 3D engine's matrices for each (mActive selects the slot that is current).
 // CameraManager::mMode values.
 enum CameraMode {
@@ -106,7 +106,7 @@ public:
     }
 };
 
-// Global 3D state at 02211374.
+// Global 3D state.
 struct G3dGlbView {
     /* 000 */ PAD(0x000, 0x008);
     /* 008 */ MtxFx44 mProjection;

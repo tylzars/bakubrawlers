@@ -5,7 +5,7 @@
 
 struct Player;
 
-// Movie player object (0x114 bytes, ctor 0203c18c, dtor 0203c1b8): wraps the Mobiclip decoder. Update writes blocks
+// Movie player object (0x114 bytes): wraps the Mobiclip decoder. Update writes blocks
 // from MobiclipReadAudioBlock into the ring mBuffer (and mBuffer2), which StartSound hands to SND_SetupChannelPcm, with
 // CountTick as SND_SetupAlarm's callback; DrawFrame passes GetVideoTarget() to MobiclipConvertFrame.
 class MoviePlayer {

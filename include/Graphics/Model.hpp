@@ -5,7 +5,7 @@
 
 #include <nitro/fx.h>
 
-// One of the four lights of a ModelLightGroup (0x14 bytes, ctor 02029b5c; vtable 020a569c).
+// One of the four lights of a ModelLightGroup (0x14 bytes).
 class ModelLight {
 public:
     /* 00 (vtable) */
@@ -29,7 +29,7 @@ struct ModelLightEntry {
     /* 0a */
 };
 
-// Four lights read from a 10 byte per light table (ctor 02029ca8, dtor 02029d18).
+// Four lights read from a 10 byte per light table.
 class ModelLightGroup {
 public:
     /* 00 */ ModelLight *mLights[4];
@@ -55,7 +55,7 @@ struct CharacterModelView {
     /* 76 */
 };
 
-// A model of a scene (ctor 0205401c, destroyed with 02054034).
+// A model of a scene.
 class CharacterPreview {
 public:
     /* 00 */ ModelInstance *mShadow; // shadow
@@ -96,7 +96,7 @@ class ModelFile;
 struct NNSG3dRS;
 struct NNSG3dAnmObj;
 
-// One animation file (8 bytes, ctor 02029248): the file data and whether it was allocated by us.
+// One animation file (8 bytes): the file data and whether it was allocated by us.
 class ModelAnimFile {
 public:
     /* 00 */ void *mFile;
@@ -110,8 +110,8 @@ public:
     void Release();
 };
 
-// The set of animation files of a model (one per channel; 0x1c bytes). Ctor 02029324 loads the files by name,
-// ctor 020293b8 takes a file in memory.
+// The set of animation files of a model (one per channel; 0x1c bytes). One constructor loads the files by name,
+// the other takes a file in memory.
 struct ModelAnimEntry {
     /* 00 */ u32 mFile; // offset in the data, relocated to a pointer when loaded
     /* 04 */ u32 mTable; // likewise
@@ -131,7 +131,7 @@ public:
     void CreateAnimFiles(); // creates the ModelAnimFile of every file entry
 };
 
-// Animation controller of a ModelInstance (0x60 bytes, ctor 020294e8).
+// Animation controller of a ModelInstance (0x60 bytes).
 class ModelAnim {
 public:
     /* 00 (vtable) */
@@ -222,7 +222,7 @@ public:
 
 struct NNSG3dResTex;
 
-// Base of the texture file object (ctor 02028308), 0x1c bytes.
+// Base of the texture file object, 0x1c bytes.
 class TextureFile {
 public:
     /* 00 */ void *mFile;
@@ -258,7 +258,7 @@ public:
     void Load(const char *name);
 };
 
-// Base of the model file object (ctor 020289c8), 0x10 bytes.
+// Base of the model file object, 0x10 bytes.
 class ModelFile {
 public:
     /* 00 */ void *mFile;     // NSBMD file data

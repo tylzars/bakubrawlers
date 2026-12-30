@@ -19,8 +19,8 @@ struct EffectAnim {
     /* 08 */
 };
 
-// A running effect: a small script of byte codes that creates models, moves them and animates them (0x61c bytes,
-// ctor 0202ab24, destroyed with 0202ac6c). Update runs the script until it waits or ends and then updates
+// A running effect: a small script of byte codes that creates models, moves them and animates them (0x61c bytes).
+// Update runs the script until it waits or ends and then updates
 // the models; it returns FALSE when the effect is over.
 class Effect {
 public:
@@ -99,9 +99,9 @@ public:
     /* 83 */ PAD(0x83, 0x84);
     /* 84 */
 
-    EffectManager();                       // 0202b938
-    virtual ~EffectManager();              // 0202b9cc, deleting 0202ba14
-    virtual void Update();                 // 0202bf84
+    EffectManager();
+    virtual ~EffectManager();
+    virtual void Update();
     ModelInstance *CreateModelInstance(u32 group, u32 index);
     void FreeAllEffects();
     void UpdateTagged(u32 tag);

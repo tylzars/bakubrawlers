@@ -91,7 +91,7 @@ struct BattleRecord {
 };
 
 class BattleCpu; // created by BattlePlayer's ctor for an index at or past the limit (1, or GetRecvBlockCount() in
-                 // wireless mode); ctor 02230f58
+                 // wireless mode)
 
 struct BattlePlayer : public SceneBase {
     /* 00 SceneBase */
@@ -139,9 +139,9 @@ struct BattlePlayer : public SceneBase {
     /* 11a */ u8 mUnk_11a[0x26];
     /* 140 */
 
-    BattlePlayer(u32 index); // 022696b4
+    BattlePlayer(u32 index);
     virtual ~BattlePlayer();
-    /* 08 */ virtual void Update(); // 02269c98
+    /* 08 */ virtual void Update();
 
     // Name text at +b0 and the 8-byte character look at +a8 (read as CharacterParams by Create) (both overlap mRecords,
     // which is probably only 4 long).
@@ -220,7 +220,7 @@ struct BattleMarker {
     /* 6 */ PAD(6, 8);
 };
 
-// The battle scene itself (0x2b4 bytes, vtable 02289e78, constructor 0225fd5c); gGameData.mBattlePlayers points to it.
+// The battle scene itself (0x2b4 bytes); gGameData.mBattlePlayers points to it.
 struct BattlePlayerList : public SceneBase {
     /* 000 SceneBase */
     /* 00c */ BattlePlayer *mPlayers[4];
@@ -262,9 +262,9 @@ struct BattlePlayerList : public SceneBase {
     /* 2b1 */ u8 mRandomValue;
     /* 2b2 */ PAD(0x2b2, 0x2b4);
 
-    BattlePlayerList(); // 0225fd5c
+    BattlePlayerList();
     virtual ~BattlePlayerList();
-    /* 08 */ virtual void Update(); // 0226026c
+    /* 08 */ virtual void Update();
 
     BattlePlayer *Current() {
         return mPlayers[mTurnPlayer];
@@ -302,14 +302,14 @@ void SetTurnOrder(BattlePlayerList *list, u8 slot, u8 player);
 // mStatus = value, mGp = mBaseGpTens * 10, mGpBonus = 0 (and mAttribute 1 for mBakuganId 4).
 void RemoveUnit(BattlePlayerList *list, u8 index, u8 value);
 
-class EffectManager; // particle effect list (ctor 0202ab24 creates the 0x61c byte effects)
+class EffectManager; // particle effect list (creates the 0x61c byte effects)
 
 class GimmickManager;
 
 struct GimmickSetData;
 struct BattleObstacle;
 
-// Collision manager (0x214 bytes, vtable 0228abfc, ctor 02271bb4): a list of up to 0x7f sets (slot 0 is the list head)
+// Collision manager (0x214 bytes): a list of up to 0x7f sets (slot 0 is the list head)
 // handed out through a ring of slot pointers; Update tests the sets against each other. Besides the gimmicks' sets,
 // BattleTarget adds the units', the field's (mMapCollision) and its mBakugan's (mCollision).
 struct GimmickCollision : public SceneBase {
@@ -322,9 +322,9 @@ struct GimmickCollision : public SceneBase {
                            // hit counts are cleared either way
     /* 213 */ PAD(0x213, 0x214);
 
-    GimmickCollision(); // 02271bb4
+    GimmickCollision();
     virtual ~GimmickCollision();
-    /* 08 */ virtual void Update(); // 02271db0
+    /* 08 */ virtual void Update();
 
     // Records each overlap in both sets (mHitSlots, mHitObstacleIndices = j for both, mHitCount, at most 8). j is not
     // reset per obstacle of a, so after a's first obstacle each further one is tested once, against b's entry

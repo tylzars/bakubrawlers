@@ -64,20 +64,20 @@ public:
     // display setup before each new SaveWindow; unlike InitDisplay: no main BG control, sub BG0 / BG1 only, planes
     // 0x11 / 0x13
     void InitSaveWindowDisplay();
-    void LoadGraphics(); // 02223e3c
+    void LoadGraphics();
     void DrawObj03Cell();
     void DrawMenuCells();
     void RefreshMenuAnimations();
-    void LoadSystemText(); // 022246c0
-    void PrintText(MessageFile *file, u32 index); // 02224908
-    void DrawText(); // 02224a68
-    void ClearText(); // 02224b14
-    void SetMessage(u32 index); // 02224b34
-    void SetPlaneBlend(u8 enabled); // 02224b78
-    void UpdateFade(); // 02224be0
-    BOOL IsFadeDone(BOOL tick); // 02224ca4
-    void UploadSubBg(u32 index); // 02224ce0
-    BOOL UpdateCursorCell(); // 02224d64
-    static void ApplyScroll(void *arg); // 02224edc, the vblank callback
-    void DrawLogo(); // 02224f08
+    void LoadSystemText();
+    void PrintText(MessageFile *file, u32 index);
+    void DrawText();
+    void ClearText();
+    void SetMessage(u32 index);
+    void SetPlaneBlend(u8 enabled);
+    void UpdateFade();
+    BOOL IsFadeDone(BOOL tick);
+    void UploadSubBg(u32 index);
+    BOOL UpdateCursorCell();
+    static void ApplyScroll(void *arg); // the vblank callback
+    void DrawLogo();
 };

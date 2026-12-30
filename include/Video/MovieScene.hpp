@@ -6,7 +6,7 @@
 #include "Scene/SceneBase.hpp"
 #include "Video/MoviePlayer.hpp"
 
-// Scene that plays one movie (Mobiclip) on the main screen over a wallpaper background; vtable 020ac790, 0x14 bytes.
+// Scene that plays one movie (Mobiclip) on the main screen over a wallpaper background; 0x14 bytes.
 class MovieScene : public SceneBase {
 public:
     /* 00 SceneBase */

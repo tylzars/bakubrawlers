@@ -18,7 +18,7 @@ class ModelLightGroup;
 #define CARD_MODEL_PART_KIND_ROT 2 // matrix from mRot and mPos
 #define CARD_MODEL_PART_KIND_BONE_TARGET 3 // as BONE, then rotated toward mTarget
 
-// One effect or bone attachment of a card model (0x28 bytes, tables at 0227f050 and following).
+// One effect or bone attachment of a card model (0x28 bytes).
 struct BattleCardModelPart {
     /* 00 */ s32 mFrame; // animation frame that starts the effect (0 = frame 0x1000)
     /* 04 */ VecFx32 mPos;
@@ -48,7 +48,7 @@ struct BattleCardModelEntry {
     /* 10 */
 };
 
-// Window showing the real bakugan model of a card (realb%02d + effects): vtable 0228acb4, 0x98 bytes.
+// Window showing the real bakugan model of a card (realb%02d + effects), 0x98 bytes.
 class BattleCardModel : public SceneBase {
 public:
     /* 0c */ EffectManager *mEffects;
@@ -82,10 +82,10 @@ public:
     /* 97 */ PAD(0x97, 0x98);
     /* 98 */
 
-    BattleCardModel(EffectManager *effects, Camera *camera, u32 a, u32 b, u32 c, u32 d);
+    BattleCardModel(EffectManager *effects, Camera *camera, u32 type, u32 bakuganId, u32 variant, u32 useRealb20);
     virtual ~BattleCardModel();
     virtual void Update();
-    void Init(u32 type, u32 id, u32 c);
+    void Init(u32 type, u32 id, u32 variant);
     BOOL UpdateState();
     void LoadGraphics(); // effect groups realb%02d and union, the .cam path, mBaku, mLastFrame, mBones, mLights
     void StartEffectsAtFrame(); // nothing once mAnimRestarted is set

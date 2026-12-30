@@ -82,40 +82,40 @@ public:
     /* 08 */ virtual void Update() override;
     /* 0c */
 
-    void Init(); // 0221a4e0
+    void Init();
     void SetupMap();
-    void InitDisplay(); // 0221a63c
-    void LoadWindowGraphics(); // 0221a824
+    void InitDisplay();
+    void LoadWindowGraphics();
     void ReloadMap();
-    void LoadMapBackground(); // 0221aaa4
+    void LoadMapBackground();
     void LoadObjGraphicsAndText();
     // TRUE when mEvent->GetResult() is non-zero. Also writes gGameData: mMyroomNextScene = SCENE_MAP (MYROOM), mRules
     // and mMicEnabled (BATTLE), mTutorialNumber / mTutorialPart / mTutorialFromGame (TUTORIAL).
     BOOL SetNextSceneFromEvent();
     BOOL PrepareStoryScript();
-    u8 UpdateMenu(); // 0221b2dc
+    u8 UpdateMenu();
     void UpdateTabSelection(u8 index, BOOL changed);
-    void CreateMenu(); // 0221b3c0
-    void UpdateDrag(); // 0221b4c8
+    void CreateMenu();
+    void UpdateDrag();
     BOOL SetNextSceneFromTab();
     s16 SetTabPage(u32 index);
     void DrawPanelWindow();
-    void DrawPopup(); // 0221b824
-    void DrawMoney(); // 0221bc28
+    void DrawPopup();
+    void DrawMoney();
     void DrawPage();
     // Clears mPopupBits; when the tab's condition holds, prints its info and sets the mPopupBits bit DrawPopup tests.
     // MYROOM only when gSaveRankData.mRank differs from mPrevRank (then copies it); PARK calls
     // RefreshParkSlotProgressEntryFlag first.
     void ShowTabInfo(u32 index);
-    void ShowNumbers(); // 0221bf60
-    void ShowText(u16 index, s32 marginX); // 0221c390
-    BOOL ShowCurrent(); // 0221c650
-    void CreatePanelWindow(); // 0221c780
-    void LoadPanelText(); // 0221c80c
-    void DrawPanelText(); // 0221caf8
-    void LoadPanelText2(int index); // 0221cba4
-    void DrawPanelText2(s16 x); // 0221cdbc
-    u32 UpdatePanelWindow(); // 0221cec4
+    void ShowNumbers();
+    void ShowText(u16 index, s32 marginX);
+    BOOL ShowCurrent();
+    void CreatePanelWindow();
+    void LoadPanelText();
+    void DrawPanelText();
+    void LoadPanelText2(int index);
+    void DrawPanelText2(s16 x);
+    u32 UpdatePanelWindow();
 };
 
 void MapScrollCallback(MapScene *scene); // scroll callback for QueueFrameCallback

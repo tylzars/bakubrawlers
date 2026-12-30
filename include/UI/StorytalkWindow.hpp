@@ -6,7 +6,7 @@
 
 class CellAnimation;
 
-// Window that shows one message of a .mes file at a time (0x4c bytes, ctor 02087898, vtable 020baa50): loaded with
+// Window that shows one message of a .mes file at a time (0x4c bytes): loaded with
 // LoadMessageFile, given a message with SetMessage (-1 clears it) and polled with IsOpen. The battle scene
 // keeps one at BattlePlayerList::mStorytalkWindow, the script player one at ScriptPlayer::mStorytalkWindow.
 class StorytalkWindow : public SceneBase {

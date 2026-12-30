@@ -278,10 +278,19 @@ libs/msl/src/msl_printf.c:
 libs/msl/src/msl_scan_spec.c:
     complete
     .text       start:0x02014704 end:0x02014bfc
+    .rodata     start:0x020904a8 end:0x020904d0
 
 libs/msl/src/msl_scan_core.c:
     complete
     .text       start:0x02014bfc end:0x02015950
+
+libs/nds/src/dgt/dgt_hash.c:
+    complete
+    .rodata     start:0x020902f0 end:0x02090328
+
+libs/msl/src/msl_char_tables.c:
+    complete
+    .rodata     start:0x02090328 end:0x020904a8
 
 libs/msl/src/msl_strtod.c:
     complete
@@ -413,6 +422,7 @@ libs/nns/src/fnd/fnd.c:
 libs/nns/src/fnd/fnd_heap.c:
     complete
     .text       start:0x02030b7c end:0x02031418
+    .rodata     start:0x02090a58 end:0x02090a60
 
 libs/nns/src/g3d/g3d_obj.c:
     complete
@@ -786,6 +796,7 @@ libs/nds/src/pxi/pxi.c:
 libs/nds/src/fs/fs_tail.c:
     complete
     .text       start:0x0200936c end:0x02009558
+    .rodata     start:0x02090270 end:0x02090294
 
 libs/nds/src/fs/fs_archive.c:
     complete

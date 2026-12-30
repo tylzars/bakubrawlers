@@ -1,11 +1,11 @@
 /* MSL strtoul/strtoull, main 0x02016ec0-0x020177ac: the 32-bit reader (16ec0), the 64-bit reader (172a8), strtoul (17714). */
-extern const unsigned short data_020903a8[];
-extern const unsigned char data_02090328[];
+extern const unsigned short gCharTypeMap[];
+extern const unsigned char gUpperCaseMap[];
 extern int data_020c1790;
-#define ISSPACE(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 0x100))
-#define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 8))
-#define ISALPHA(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 1))
-#define TOUPPER(c) (((c) < 0 || (c) >= 128) ? (c) : data_02090328[c])
+#define ISSPACE(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x100))
+#define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 8))
+#define ISALPHA(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 1))
+#define TOUPPER(c) (((c) < 0 || (c) >= 128) ? (c) : gUpperCaseMap[c])
 
 extern int StringReader(void *, int, int);
 

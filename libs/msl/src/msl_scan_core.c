@@ -16,12 +16,12 @@ typedef struct ScanSpec {
 
 typedef int (*ReadFn)(void *, int, int);
 
-extern const unsigned short data_020903a8[];
+extern const unsigned short gCharTypeMap[];
 extern float data_020a5078;
-#define ISSPACEM(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 0x100))
+#define ISSPACEM(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x100))
 static inline int ISSPACE(int c)
 {
-    return (c < 0 || c >= 128) ? 0 : (data_020903a8[c] & 0x100);
+    return (c < 0 || c >= 128) ? 0 : (gCharTypeMap[c] & 0x100);
 }
 
 extern const char *ParseScanfSpec(const char *, ScanSpec *);

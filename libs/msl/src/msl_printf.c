@@ -24,8 +24,8 @@ typedef struct DecForm {
     short ndigits;
 } DecForm;
 
-extern const unsigned short data_020903a8[];   /* character class table */
-#define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 8))
+extern const unsigned short gCharTypeMap[];   /* character class table */
+#define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 8))
 
 /* 0x020125b4: parse one conversion spec after '%'; returns the char after it */
 const char *ParsePrintfSpec(const char *fmt, char **ap, FmtSpec *out) {
@@ -591,7 +591,7 @@ void RoundDecimalDigits(DecDigits *d, int n) {
     d->len = n;
 }
 
-#define ISUPPER(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 0x200))
+#define ISUPPER(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x200))
 
 char *func_0201368c(double x, char *end, FmtSpec spec) {
     int sign;

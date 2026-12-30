@@ -23,7 +23,21 @@ struct FSFileLike {
     OSThreadQueue queue;     // 0x18
 };
 
-extern int (*const fsCommandTable[])(FSFileLike *);   // 0x02090270
+extern int ReadCommand(FSFileLike *file);
+extern int WriteCommand(FSFileLike *file);
+extern int SeekDirCommand(FSFileLike *file);
+extern int ReadDirEntryCommand(FSFileLike *file);
+extern int FindPathCommand(FSFileLike *file);
+extern int GetPathCommand(FSFileLike *file);
+extern int OpenFileByIdCommand(FSFileLike *file);
+extern int OpenFileRangeCommand(FSFileLike *file);
+extern int CloseFileCommand(FSFileLike *file);
+
+// built-in handler of each command number
+extern int (*const fsCommandTable[])(FSFileLike *) = {
+    ReadCommand,     WriteCommand,   SeekDirCommand,      ReadDirEntryCommand,  FindPathCommand,
+    GetPathCommand,  OpenFileByIdCommand, OpenFileRangeCommand, CloseFileCommand,
+};
 extern void FinishFileCommand(FSFileLike *file, int result);
 
 void FinishFileCommand(FSFileLike *file, int result) {

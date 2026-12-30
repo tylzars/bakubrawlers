@@ -17,19 +17,19 @@ typedef struct Dec {
     unsigned char text[32];
 } Dec;
 
-extern const unsigned short data_020903a8[];
-extern const unsigned char data_02090328[];
+extern const unsigned short gCharTypeMap[];
+extern const unsigned char gUpperCaseMap[];
 extern float data_020a5074;
 extern double data_020a507c;
 
-#define ISSPACE(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 0x100))
-#define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 8))
-#define ISXDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 0x400))
-#define ISALPHA(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 1))
+#define ISSPACE(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x100))
+#define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 8))
+#define ISXDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x400))
+#define ISALPHA(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 1))
 static inline int TOUPPERF(int x) {
-    return (x < 0 || x >= 128) ? x : data_02090328[x];
+    return (x < 0 || x >= 128) ? x : gUpperCaseMap[x];
 }
-#define TOUPPER(c) (((c) < 0 || (c) >= 128) ? (c) : data_02090328[c])
+#define TOUPPER(c) (((c) < 0 || (c) >= 128) ? (c) : gUpperCaseMap[c])
 
 extern double func_02012350(const char *);
 extern double DecToDouble(Dec *);

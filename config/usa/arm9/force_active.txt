@@ -22,3 +22,4 @@ data_020aca40         # cri_adx_err.c: a word holding 1 after its strings; nothi
 data_02210fdc         # 0x364 bss bytes that no code or data refers to
 gVolumeDecibelSquareTable  # snd_tables.c: no code refers to it
 gPitchTable                # snd_tables.c: no code refers to it
+gHmacHashFuncsTemplates    # dgt_hash.c: no code refers to it

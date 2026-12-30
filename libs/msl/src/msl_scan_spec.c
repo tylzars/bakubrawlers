@@ -9,14 +9,13 @@ typedef struct ScanSpec {
     unsigned char set[32];    /* character set for %[ and %s */
 } ScanSpec;
 
-extern const unsigned short data_020903a8[];   /* character class table */
-#define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (data_020903a8[c] & 8))
-extern const ScanSpec data_020904a8;           /* default spec */
+extern const unsigned short gCharTypeMap[];   /* character class table */
+#define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 8))
 
 /* 0x02014704: parse one conversion spec after '%'; returns the char after it */
 const char *ParseScanfSpec(const char *fmt, ScanSpec *out)
 {
-    ScanSpec s = data_020904a8;
+    ScanSpec s = {0, 0, 0, 0, 0x7fffffff};
     const char *p = fmt + 1;
     int c = fmt[1];
     int more;

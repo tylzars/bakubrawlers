@@ -264,7 +264,8 @@ void UnitHeapFree(UnitHeap *h, void *blk) {
     h->freeList = blk;
 }
 
-typedef struct { const void *func; void *heap; s32 param1; s32 param2; } NNSFndAllocator;
+typedef struct NNSFndAllocatorFunc NNSFndAllocatorFunc;
+typedef struct { const NNSFndAllocatorFunc *func; void *heap; s32 param1; s32 param2; } NNSFndAllocator;
 // The table at 0x02090a40-0x02090a54 holds the next six (Unit Alloc / Free, FrmAllocatorAlloc, func_0203138c,
 // Exp Alloc / Free); no word in the ROM holds that table's address, so they do not run in this build.
 void *ExpAllocatorAlloc(NNSFndAllocator *a, u32 size) { return ExpHeapAlloc(a->heap, size, a->param1); }
@@ -279,9 +280,13 @@ void *UnitAllocatorAlloc(NNSFndAllocator *a, u32 size) {
 void UnitAllocatorFree(NNSFndAllocator *a, void *p) { UnitHeapFree(a->heap, p); }
 void *OSHeapAllocatorAlloc(NNSFndAllocator *a, u32 size) { return OS_AllocFromHeap(a->param1, (int)a->heap, size); }
 void OSHeapAllocatorFree(NNSFndAllocator *a, void *p) { OS_FreeToHeap(a->param1, (int)a->heap, p); }
-extern const u8 data_02090a58[];
+struct NNSFndAllocatorFunc {
+    void *(*alloc)(NNSFndAllocator *a, u32 size);
+    void (*free)(NNSFndAllocator *a, void *p);
+};
+extern const NNSFndAllocatorFunc gOSHeapAllocatorFuncs = {OSHeapAllocatorAlloc, OSHeapAllocatorFree};
 void InitOSHeapAllocator(NNSFndAllocator *a, s32 arena, void *heap) {   // allocator over an OS heap
-    a->func = data_02090a58;
+    a->func = &gOSHeapAllocatorFuncs;
     a->heap = heap;
     a->param1 = arena;
     a->param2 = 0;

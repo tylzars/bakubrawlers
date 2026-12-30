@@ -4957,7 +4957,8 @@ gScriptPlayer kind:bss addr:0x02219288
 FX_AtanIdxTable_ kind:data(any) addr:0x0208f628
 FX_AtanTable_ kind:data(any) addr:0x0208f524
 sndVolumeTable kind:data(any) addr:0x0208ff9c
-data_020903a8 kind:data(any) addr:0x020903a8
+gCharTypeMap kind:data(any) addr:0x020903a8
+@7 kind:data(any) addr:0x020904a8 local
 @70 kind:data(any) addr:0x020904d0 local
 dp_h kind:data(any) addr:0x020904e0 local
 bp kind:data(any) addr:0x020904f0 local
@@ -4968,18 +4969,17 @@ data_02090698 kind:data(any) addr:0x02090698
 data_020906a8 kind:data(any) addr:0x020906a8
 gVolumeDecibelTable kind:data(any) addr:0x0208f89c
 gPitchTable kind:data(any) addr:0x0208f99c
-data_020904a8 kind:data(any) addr:0x020904a8
 gDefaultBaseScale kind:data(any) addr:0x0209094c
 gDefaultBaseTrans kind:data(any) addr:0x02090958
 gEdgeColorTable kind:data(any) addr:0x02090968
 gToonTable kind:data(any) addr:0x02090978
 gShininessTable kind:data(any) addr:0x020909c0
 @119 kind:data(any) addr:0x020902d4 local
-data_020902f0 kind:data(any) addr:0x020902f0
-data_02090328 kind:data(any) addr:0x02090328
+gHmacHashFuncsTemplates kind:data(any) addr:0x020902f0
+gUpperCaseMap kind:data(any) addr:0x02090328
 gTexturePaletteBaseTable kind:data(any) addr:0x0208f72c
 gTextureBlockTable kind:data(any) addr:0x0208f73c
 gVolumeDecibelSquareTable kind:data(any) addr:0x0208f79c
-data_02090a58 kind:data(any) addr:0x02090a58
+gOSHeapAllocatorFuncs kind:data(any) addr:0x02090a58
 fsCommandTable kind:data(any) addr:0x02090270
 data_02090294 kind:data(any) addr:0x02090294

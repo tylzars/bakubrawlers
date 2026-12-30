@@ -24,19 +24,31 @@ libs/cri/src/cri_slot.c:
     .text       start:0x02044614 end:0x02044a20
 
 libs/cri/src/cri_ring.c:
+    complete
     .text       start:0x02044a20 end:0x020450a4
+    .rodata     start:0x0209e368 end:0x0209e378
+    .data       start:0x020ad02c end:0x020ad284
+    .bss        start:0x02216940 end:0x02217004
 
 libs/cri/src/cri_stm_ctl.c:
+    complete
     .text       start:0x02041f50 end:0x02042760
+    .data       start:0x020acb98 end:0x020acbf0
+    .bss        start:0x022163d8 end:0x022167d8
 
 libs/cri/src/cri_adx_obj.c:
+    complete
     .text       start:0x02042760 end:0x02043220
+    .data       start:0x020acbf0 end:0x020acdd8
 
 libs/cri/src/cri_ring2.c:
     .text       start:0x020450a4 end:0x02045f90
 
 libs/cri/src/cri_adx_ctrl.c:
+    complete
     .text       start:0x02043220 end:0x02043c14
+    .data       start:0x020acdd8 end:0x020acfc0
+    .bss        start:0x022167d8 end:0x02216808
 
 libs/cri/src/cri_adx_ctrl2.c:
     .text       start:0x02043c14 end:0x02044614
@@ -78,13 +90,17 @@ libs/cri/src/cri_adx_vol.c:
     .text       start:0x02050f68 end:0x02051528
 
 libs/cri/src/cri_file_obj.c:
+    complete
     .text       start:0x02047d80 end:0x02048304
+    .data       start:0x020ade54 end:0x020ae04c
 
 libs/cri/src/cri_wave_ch.c:
     .text       start:0x02048304 end:0x02049150
 
 libs/cri/src/cri_fade_grp.c:
+    complete
     .text       start:0x0204fc00 end:0x02050e60
+    .data       start:0x020aff80 end:0x020b0078
 
 libs/cri/src/cri_mem_blk.c:
     complete
@@ -105,7 +121,9 @@ libs/cri/src/cri_adx_pool.c:
     .text       start:0x0204ecf0 end:0x0204f3c8
 
 libs/cri/src/cri_adx_vobj.c:
+    complete
     .text       start:0x0204f3c8 end:0x0204fc00
+    .data       start:0x020afc1c end:0x020aff80
 
 libs/cri/src/cri_misc_tail.c:
     .text       start:0x02051528 end:0x02051804
@@ -351,7 +369,9 @@ libs/nns/src/snd/nns_snd_main.c:
     .text       start:0x020366f8 end:0x02036918
 
 libs/nns/src/snd/nns_snd_player.c:
+    complete
     .text       start:0x02036918 end:0x02037090
+    .bss        start:0x02213a00 end:0x022142e4
 
 libs/nns/src/snd/nns_snd_arc_cache.c:
     complete
@@ -920,8 +940,10 @@ src/Main/Graphics/BakuganModel.cpp:
     .data       start:0x020ac814 end:0x020ac914
 
 src/Main/System/FrameTask.cpp:
+    complete
     .text       start:0x0203dbb0 end:0x0203de40
-    .data       start:0x020ac94c end:0x020ac960
+    .rodata     start:0x0209dabc end:0x0209dae4
+    .data       start:0x020ac914 end:0x020ac978
 
 src/Main/System/TaskBase.cpp:
     complete

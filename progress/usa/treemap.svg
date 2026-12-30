@@ -102,8 +102,8 @@
 <rect class="todo gap" x="225.0" y="340.7" width="65.1" height="61.3" stroke-width="2"/>
 <rect class="linked" x="225.0" y="341.7" width="65.10" height="59.3"/>
 <rect class="todo gap" x="290.1" y="340.7" width="40.8" height="61.3" stroke-width="2"/>
-<rect class="linked" x="290.1" y="341.7" width="31.73" height="59.3"/>
-<text class="lbl" x="20.0" y="71.0">main 99.5%</text>
+<rect class="linked" x="290.1" y="341.7" width="40.83" height="59.3"/>
+<text class="lbl" x="20.0" y="71.0">main 100.0%</text>
 <rect class="todo gap" x="334.9" y="76.0" width="65.4" height="56.4" stroke-width="2"/>
 <rect class="linked" x="334.9" y="77.0" width="65.36" height="54.4"/>
 <rect class="todo gap" x="400.2" y="76.0" width="32.0" height="56.4" stroke-width="2"/>

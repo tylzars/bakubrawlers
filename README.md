@@ -26,8 +26,8 @@ The section below is recorded from a build (`python3 tools/configure.py`):
 | Linked code (complete units) | 100.00% (1,240,024 bytes) |
 | Overall accuracy (fuzzy) | 100.00% |
 | Matched functions | 4,501 / 4,501 |
-| Matched data | 11.80% (206,884 / 1,753,532 bytes) |
-| Linked data (complete units) | 11.80% (206,884 bytes) |
+| Matched data | 100.00% (1,753,504 / 1,753,504 bytes) |
+| Linked data (complete units) | 100.00% (1,753,504 bytes) |
 
 All code is linked from this repository's source and the ROM matches byte for byte.
 

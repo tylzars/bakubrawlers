@@ -1,4 +1,3 @@
-#include "System/InputManager.hpp"
 #include "System/SoundManager.hpp"
 #include "Battle/BattleCommandPrompt.hpp"
 #include "Battle/BattleCommandList.hpp"
@@ -26,7 +25,7 @@ struct PromptRect {
     u8 h;
 };
 // Items and cells of BattleCommandPrompt::mWindow; the cells repeat BattleCommand.cpp's sCockpitCells.
-static const WindowItemRecord sPromptWindowItems[2] = {
+static const WindowItemRecord sPromptWindowItems[22] = {
     {0, 5, 0xa1, 0x85, 0x36, 0x14, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
     {1, 2, 0xd9, 0x85, 0x1e, 0x14, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
 };

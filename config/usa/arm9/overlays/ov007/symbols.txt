@@ -1156,8 +1156,7 @@ sEntryRects kind:data(any) addr:0x0227a764 local
 sCardOam kind:data(any) addr:0x0227a770 local
 sPromptWindowCells kind:data(any) addr:0x0227a77c local
 sPromptWindowItems kind:data(any) addr:0x0227a7b4 local
-data_ov007_0227a7ec kind:data(any) addr:0x0227a7ec
-gCardSpecModelScale kind:data(any) addr:0x0227aa1c
+@1002 kind:data(any) addr:0x0227aa1c local
 @1818 kind:data(any) addr:0x0227aa28 local
 sNeighbors kind:data(any) addr:0x0227aa2e local
 @2322 kind:data(any) addr:0x0227aa38 local

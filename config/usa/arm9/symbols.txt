@@ -3371,8 +3371,8 @@ data_020a52e0 kind:data(any) addr:0x020a52e0
 _ZTV9NullScene kind:data(any) addr:0x020a5438
 gLanguageSuffixes kind:data(any) addr:0x020a544c
 _ZTV9SceneBase kind:data(any) addr:0x020a546c weak
-@340 kind:data(any) addr:0x020a5480 local
-@438 kind:data(any) addr:0x020a5484 local
+@369 kind:data(any) addr:0x020a5480 local
+@467 kind:data(any) addr:0x020a5484 local
 _ZTV10SaveReader kind:data(any) addr:0x020a548c
 _ZTV10SaveWriter kind:data(any) addr:0x020a54a0
 @175 kind:data(any) addr:0x020a54b4 local
@@ -4686,12 +4686,10 @@ gTutorialBits kind:bss addr:0x020d49ae
 data_020d49b0 kind:bss addr:0x020d49b0
 data_020d49b2 kind:bss addr:0x020d49b2
 data_020d49b3 kind:bss addr:0x020d49b3
-gFileLoad kind:bss addr:0x020d53e4
-data_020d53e4_h kind:bss addr:0x020d53e4
+gLoadHeader kind:bss addr:0x020d53e4
 @36 kind:bss addr:0x020d53e8 local
 gLoadFileUncompContext kind:bss addr:0x020d53f4
-gAsyncLoadHeader kind:bss addr:0x020d5408
-gAsyncUncompContext kind:bss addr:0x020d540c
+gAsyncLoad kind:bss addr:0x020d5408
 gFsFile kind:bss addr:0x020d5440
 gCurrentDir kind:bss addr:0x020d5488
 @100 kind:bss(size=0xc) addr:0x020d5508 local

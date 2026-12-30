@@ -940,9 +940,14 @@ src/Main/Game/GameData.cpp:
     .bss        start:0x020d4318 end:0x020d53e4
 
 src/Main/System/FileSystem.cpp:
+    complete
     .text       start:0x020234c8 end:0x02023b80
     .data       start:0x020a5480 end:0x020a548c
-    .bss        start:0x020d53e8 end:0x020d53f4
+    .bss        start:0x020d53e4 end:0x020d5440
+
+src/Main/System/FileSystemData.cpp:
+    complete
+    .bss        start:0x020d5440 end:0x020d5508
 
 src/Main/System/FileLoader.cpp:
     complete

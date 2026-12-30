@@ -4,51 +4,39 @@
 
 #include <nitro/mi.h>
 #include <nitro/os.h>
+#include <nitro/private/fs_dev.h>
 
-// State of the file load in progress (instance 0x020d53e4, 0x5c bytes).
-struct FileLoadState {
-    /* 00 */ PAD(0x00, 0x24); // 0x00: compression header of the blocking loader (data_020d53e4_h)
-    /* 24 */ u32 mAsyncHeader; // header read by the asynchronous loader
-    /* 28 */ PAD(0x28, 0x3c);
-    /* 3c */ u32 *mOutSize;
-    /* 40 */ u32 mSize;
-    /* 44 */ u32 mRequestedSize;
-    /* 48 */ u32 mChunk;
-    /* 4c */ u32 mRemaining;
-    /* 50 */ void *mBuffer;
-    /* 54 */ void *mTemp;
-    /* 58 */ u8 mOwnsBuffer;
-    /* 59 */ u8 mMode;
-    /* 5a */ u8 mActive;
-    /* 5b */
+struct UncompContextLZ {
+    u32 mWords[5];
 };
 
-struct FSFileLike { // gFsFile
-    /* 00 */ PAD(0x00, 0x0c);
-    /* 0c */ u32 mFlags;
-    /* 10 */ PAD(0x10, 0x24);
-    /* 24 */ u32 mStart;
-    /* 28 */ u32 mEnd;
+// The asynchronous load in progress
+struct AsyncLoadState {
+    /* 00 */ u32 mHeader; // compression header
+    /* 04 */ UncompContextLZ mContext;
+    /* 18 */ u32 *mOutSize;
+    /* 1c */ u32 mSize;
+    /* 20 */ u32 mRequestedSize;
+    /* 24 */ u32 mChunk;
+    /* 28 */ u32 mRemaining;
+    /* 2c */ void *mBuffer;
+    /* 30 */ void *mTemp;
+    /* 34 */ u8 mOwnsBuffer;
+    /* 35 */ u8 mMode;
+    /* 36 */ u8 mActive;
 };
 
-extern FileLoadState gFileLoad;
 
-u8 gLoadFileUncompContext[20];
-u32 gAsyncLoadHeader;
-u8 gAsyncUncompContext[52];
-
-static inline BOOL IsBusy(const FSFileLike *file) {
-    if (file->mFlags & 1) {
+u32 gLoadHeader; // compression header read by the blocking loader
+UncompContextLZ gLoadFileUncompContext;
+AsyncLoadState gAsyncLoad;
+extern FSFile gFsFile; // FileSystemData.cpp
+static inline BOOL IsBusy(const FSFile *file) {
+    if (file->stat & 1) {
         return TRUE;
     }
     return FALSE;
 }
-
-extern u32 data_020d53e4_h; // same address as gFileLoad: the compression header read by the blocking loader
-extern u8 gLoadFileUncompContext[];
-extern u32 gAsyncLoadHeader; // same address as gFileLoad.mAsyncHeader (0x020d53e4 + 0x24)
-extern u8 gAsyncUncompContext[];
-extern FSFileLike gFsFile;
 
 extern "C" int FS_SeekFile(void *file, s32 offset, u32 origin);
 extern "C" int FS_ReadFile(void *file, void *dst, u32 len);
@@ -63,16 +51,16 @@ extern "C" int MI_UncompLZChunk(void *ctx, void *src, u32 len);
 extern "C" void DC_FlushRange(void *buf, u32 size);
 
 static inline void NextChunk() {
-    if (gFileLoad.mRemaining > 0x2000) {
-        gFileLoad.mChunk = 0x2000;
+    if (gAsyncLoad.mRemaining > 0x2000) {
+        gAsyncLoad.mChunk = 0x2000;
     } else {
-        gFileLoad.mChunk = gFileLoad.mRemaining;
+        gAsyncLoad.mChunk = gAsyncLoad.mRemaining;
     }
 }
 
 static inline void ReadChunk() {
-    gFileLoad.mRemaining -= gFileLoad.mChunk;
-    FS_ReadFileAsync(&gFsFile, gFileLoad.mTemp, gFileLoad.mChunk);
+    gAsyncLoad.mRemaining -= gAsyncLoad.mChunk;
+    FS_ReadFileAsync(&gFsFile, gAsyncLoad.mTemp, gAsyncLoad.mChunk);
 }
 
 BOOL OpenFileWithLanguageSuffix(const char *path);
@@ -80,7 +68,7 @@ BOOL OpenFileWithLanguageSuffix(const char *path);
 void InitFileSystem() {
     sprintf(gCurrentDir, "/");
     FS_InitFile(&gFsFile);
-    MI_CpuFill8(&gAsyncLoadHeader, 0, 0x38);
+    MI_CpuFill8(&gAsyncLoad, 0, sizeof(gAsyncLoad));
 }
 
 void *LoadFile(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32 unk6) {
@@ -95,7 +83,7 @@ void *LoadFile(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32
     if (mode == 1) {
         OpenFileWithLanguageSuffix(path);
         if (size == 0) {
-            size = gFsFile.mEnd - gFsFile.mStart - offset;
+            size = gFsFile.f28 - gFsFile.f24 - offset;
         }
         if (outSize) {
             *outSize = size;
@@ -119,22 +107,22 @@ void *LoadFile(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32
     } else {
         OpenFileWithLanguageSuffix(path);
         if (size == 0) {
-            size = gFsFile.mEnd - gFsFile.mStart - offset;
+            size = gFsFile.f28 - gFsFile.f24 - offset;
         }
         FS_SeekFile(&gFsFile, offset, 0);
-        FS_ReadFile(&gFsFile, &gFileLoad, 4);
-        u32 unpacked = data_020d53e4_h >> 8;
+        FS_ReadFile(&gFsFile, &gLoadHeader, 4);
+        u32 unpacked = gLoadHeader >> 8;
         if (buffer == NULL) {
             buffer = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, unpacked);
         }
         p = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, 0x2000);
-        MI_InitUncompContextLZ(gLoadFileUncompContext, buffer, &gFileLoad);
+        MI_InitUncompContextLZ(&gLoadFileUncompContext, buffer, &gLoadHeader);
         u32 chunk;
         do {
             chunk = size > 0x2000 ? 0x2000 : size;
             FS_ReadFile(&gFsFile, p, chunk);
             size -= chunk;
-        } while (MI_UncompLZChunk(gLoadFileUncompContext, p, chunk) != 0);
+        } while (MI_UncompLZChunk(&gLoadFileUncompContext, p, chunk) != 0);
         FS_CloseFile(&gFsFile);
         OS_FreeToHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, p);
         size = unpacked;
@@ -169,109 +157,109 @@ void *LoadFileAsync(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize
             }
             break;
     }
-    gFileLoad.mRequestedSize = size;
+    gAsyncLoad.mRequestedSize = size;
     if (compressed == 0) {
         OpenFileWithLanguageSuffix(path);
         if (size == 0) {
-            size = gFsFile.mEnd - gFsFile.mStart - offset;
+            size = gFsFile.f28 - gFsFile.f24 - offset;
         }
         if (outSize) {
             *outSize = size;
         }
         if (buffer == NULL) {
             buffer = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, size);
-            gFileLoad.mOwnsBuffer = 1;
+            gAsyncLoad.mOwnsBuffer = 1;
         } else {
-            gFileLoad.mOwnsBuffer = 0;
+            gAsyncLoad.mOwnsBuffer = 0;
         }
         FS_SeekFile(&gFsFile, offset, 0);
         FS_ReadFileAsync(&gFsFile, buffer, size);
     } else {
         OpenFileWithLanguageSuffix(path);
         if (size == 0) {
-            size = gFsFile.mEnd - gFsFile.mStart - offset;
+            size = gFsFile.f28 - gFsFile.f24 - offset;
         }
         FS_SeekFile(&gFsFile, offset, 0);
-        FS_ReadFileAsync(&gFsFile, &gAsyncLoadHeader, 4);
-        gFileLoad.mOwnsBuffer = 0;
+        FS_ReadFileAsync(&gFsFile, &gAsyncLoad.mHeader, 4);
+        gAsyncLoad.mOwnsBuffer = 0;
     }
-    gFileLoad.mMode = compressed;
-    gFileLoad.mBuffer = buffer;
-    gFileLoad.mOutSize = outSize;
-    gFileLoad.mSize = size;
-    gFileLoad.mActive = 1;
-    gFileLoad.mTemp = NULL;
+    gAsyncLoad.mMode = compressed;
+    gAsyncLoad.mBuffer = buffer;
+    gAsyncLoad.mOutSize = outSize;
+    gAsyncLoad.mSize = size;
+    gAsyncLoad.mActive = 1;
+    gAsyncLoad.mTemp = NULL;
     return buffer;
 }
 
 void *GetAsyncLoadBuffer() {
-    return gFileLoad.mBuffer;
+    return gAsyncLoad.mBuffer;
 }
 
 u8 IsAsyncLoadActive() {
-    return gFileLoad.mActive;
+    return gAsyncLoad.mActive;
 }
 
 void UpdateAsyncLoad() {
-    if (!gFileLoad.mActive) {
+    if (!gAsyncLoad.mActive) {
         return;
     }
     if (IsBusy(&gFsFile)) {
         return;
     }
-    if (gFileLoad.mMode == 0) {
+    if (gAsyncLoad.mMode == 0) {
         FS_CloseFile(&gFsFile);
-        gFileLoad.mActive = 0;
-        DC_FlushRange(gFileLoad.mBuffer, gFileLoad.mSize);
+        gAsyncLoad.mActive = 0;
+        DC_FlushRange(gAsyncLoad.mBuffer, gAsyncLoad.mSize);
         return;
     }
-    if (gFileLoad.mMode == 1) {
-        u32 unpacked = gFileLoad.mAsyncHeader >> 8;
-        if (gFileLoad.mBuffer == NULL) {
-            gFileLoad.mBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, unpacked);
-            gFileLoad.mOwnsBuffer = 1;
+    if (gAsyncLoad.mMode == 1) {
+        u32 unpacked = gAsyncLoad.mHeader >> 8;
+        if (gAsyncLoad.mBuffer == NULL) {
+            gAsyncLoad.mBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, unpacked);
+            gAsyncLoad.mOwnsBuffer = 1;
         }
-        gFileLoad.mTemp = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, 0x2000);
-        MI_InitUncompContextLZ(gAsyncUncompContext, gFileLoad.mBuffer, &gAsyncLoadHeader);
-        gFileLoad.mRemaining = gFileLoad.mSize;
-        if (gFileLoad.mRequestedSize == 0) {
-            gFileLoad.mSize = unpacked;
+        gAsyncLoad.mTemp = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, 0x2000);
+        MI_InitUncompContextLZ(&gAsyncLoad.mContext, gAsyncLoad.mBuffer, &gAsyncLoad.mHeader);
+        gAsyncLoad.mRemaining = gAsyncLoad.mSize;
+        if (gAsyncLoad.mRequestedSize == 0) {
+            gAsyncLoad.mSize = unpacked;
         } else {
-            gFileLoad.mSize = gFileLoad.mRequestedSize;
+            gAsyncLoad.mSize = gAsyncLoad.mRequestedSize;
         }
-        if (gFileLoad.mOutSize) {
-            *gFileLoad.mOutSize = gFileLoad.mSize;
+        if (gAsyncLoad.mOutSize) {
+            *gAsyncLoad.mOutSize = gAsyncLoad.mSize;
         }
         NextChunk();
         ReadChunk();
-        gFileLoad.mMode = 2;
+        gAsyncLoad.mMode = 2;
         return;
     }
-    if (MI_UncompLZChunk(gAsyncUncompContext, gFileLoad.mTemp, gFileLoad.mChunk) != 0) {
+    if (MI_UncompLZChunk(&gAsyncLoad.mContext, gAsyncLoad.mTemp, gAsyncLoad.mChunk) != 0) {
         NextChunk();
         ReadChunk();
         return;
     }
     FS_CloseFile(&gFsFile);
-    gFileLoad.mActive = 0;
-    OS_FreeToHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, gFileLoad.mTemp);
-    DC_FlushRange(gFileLoad.mBuffer, gFileLoad.mSize);
+    gAsyncLoad.mActive = 0;
+    OS_FreeToHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, gAsyncLoad.mTemp);
+    DC_FlushRange(gAsyncLoad.mBuffer, gAsyncLoad.mSize);
 }
 
 void StopAsyncLoad() {
-    if (!gFileLoad.mActive) {
+    if (!gAsyncLoad.mActive) {
         return;
     }
     FS_CancelFile(&gFsFile);
     FS_WaitFile(&gFsFile);
     FS_CloseFile(&gFsFile);
-    if (gFileLoad.mOwnsBuffer) {
-        OS_FreeToHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, gFileLoad.mBuffer);
+    if (gAsyncLoad.mOwnsBuffer) {
+        OS_FreeToHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, gAsyncLoad.mBuffer);
     }
-    if (gFileLoad.mTemp) {
-        OS_FreeToHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, gFileLoad.mTemp);
+    if (gAsyncLoad.mTemp) {
+        OS_FreeToHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, gAsyncLoad.mTemp);
     }
-    gFileLoad.mActive = 0;
+    gAsyncLoad.mActive = 0;
 }
 
 // Opens gFsFile on "<path>_<GetLanguageSuffix()>"; when the suffix is NULL or that open fails, on <path>.

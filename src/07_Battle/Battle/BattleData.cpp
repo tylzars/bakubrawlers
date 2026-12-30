@@ -381,3 +381,8 @@ void BattleData::RemoveCard(u8 side, u8 kind) {
 void func_ov007_0223e214(BattleData *data, int side, u8 bit) {
     data->mEntries[side].mUnk_0f_3 = bit;
 }
+
+// read by BattleBase.cpp, BattleConfrontCard.cpp and BattleHud.cpp
+extern const s8 gIconPaletteBase = 1;
+extern const s8 gEntryNumberPaletteBase[1] = {0};
+extern const u32 gIconCharBase = 0x5000;

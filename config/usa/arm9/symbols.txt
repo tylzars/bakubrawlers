@@ -3239,8 +3239,8 @@ _ZZ16StoreItemLists16vE17sStoreItemLists16 kind:data(any) addr:0x020a3fe8 weak
 _ZZ15StoreItemLists8vE16sStoreItemLists8 kind:data(any) addr:0x020a4040 weak
 _ZZ21CharacterUnlockTablesvE22sCharacterUnlockTables kind:data(any) addr:0x020a4098 weak
 _ZZ15ProgressEntriesvE16sProgressEntries kind:data(any) addr:0x020a40f0 weak
-gStorytalkTextYOffsets kind:data(any) addr:0x020a41c8
-gStorytalkTextOam kind:data(any) addr:0x020a41cc
+gStorytalkTextYOffsets kind:data(any) addr:0x020a41c8 local
+gStorytalkTextOam kind:data(any) addr:0x020a41cc local
 @679 kind:data(any) addr:0x020a41d8 local
 @624 kind:data(any) addr:0x020a41dc local
 data_020a41ec kind:data(any) addr:0x020a41ec
@@ -4234,21 +4234,21 @@ _ZTV18UnkStruct_02071d24 kind:data(any) addr:0x020b9030
 @2628 kind:data(any) addr:0x020b9368 local
 @2629 kind:data(any) addr:0x020b9378 local
 _ZTV20RankingCharacterView kind:data(any) addr:0x020b9384
-@1837 kind:data(any) addr:0x020b9398 local
-@1838 kind:data(any) addr:0x020b93a8 local
-@1839 kind:data(any) addr:0x020b93d0 local
-@1840 kind:data(any) addr:0x020b93f0 local
-@1841 kind:data(any) addr:0x020b9410 local
-@1842 kind:data(any) addr:0x020b9424 local
-@1843 kind:data(any) addr:0x020b944c local
-@1844 kind:data(any) addr:0x020b946c local
-@1845 kind:data(any) addr:0x020b948c local
-@1846 kind:data(any) addr:0x020b9490 local
-@1847 kind:data(any) addr:0x020b94b0 local
-@1848 kind:data(any) addr:0x020b94c4 local
-@1849 kind:data(any) addr:0x020b94d4 local
-@1850 kind:data(any) addr:0x020b94e4 local
-@1851 kind:data(any) addr:0x020b94e8 local
+@1839 kind:data(any) addr:0x020b9398 local
+@1840 kind:data(any) addr:0x020b93a8 local
+@1841 kind:data(any) addr:0x020b93d0 local
+@1842 kind:data(any) addr:0x020b93f0 local
+@1843 kind:data(any) addr:0x020b9410 local
+@1844 kind:data(any) addr:0x020b9424 local
+@1845 kind:data(any) addr:0x020b944c local
+@1846 kind:data(any) addr:0x020b946c local
+@1847 kind:data(any) addr:0x020b948c local
+@1848 kind:data(any) addr:0x020b9490 local
+@1849 kind:data(any) addr:0x020b94b0 local
+@1850 kind:data(any) addr:0x020b94c4 local
+@1851 kind:data(any) addr:0x020b94d4 local
+@1852 kind:data(any) addr:0x020b94e4 local
+@1853 kind:data(any) addr:0x020b94e8 local
 _ZTV7Ranking kind:data(any) addr:0x020b94ec
 gRankingScorePercents kind:data(any) addr:0x020b94fc
 gRankingSineScales kind:data(any) addr:0x020b952c
@@ -4733,8 +4733,8 @@ sBuffer_0220e900 kind:bss addr:0x0220e900 local
 @180 kind:bss addr:0x0220f100 local
 sCache kind:bss addr:0x0220f10c local
 sManager kind:bss addr:0x0220f110 local
-@27 kind:bss addr:0x0220f114 local
-@14 kind:bss addr:0x0220f120 local
+@4 kind:bss addr:0x0220f114 local
+@20 kind:bss addr:0x0220f120 local
 data_0220f12c kind:bss addr:0x0220f12c
 gMicBuffer kind:bss addr:0x0220f140
 gSendMessage kind:bss addr:0x0220f540
@@ -4937,22 +4937,22 @@ gScriptPlayer kind:bss addr:0x02219288
 @774 kind:bss addr:0x02219320 local
 @799 kind:bss addr:0x0221932c local
 @815 kind:bss addr:0x02219338 local
-@408 kind:bss addr:0x02219344 local
+@533 kind:bss addr:0x02219344 local
 @694 kind:bss addr:0x02219350 local
 @218 kind:bss addr:0x0221935c local
 @29 kind:bss addr:0x02219368 local
 @247 kind:bss addr:0x02219374 local
 @821 kind:bss addr:0x02219380 local
-@282 kind:bss addr:0x0221938c local
-@443 kind:bss addr:0x02219398 local
-@173 kind:bss addr:0x022193a4 local
+@211 kind:bss addr:0x0221938c local
+@372 kind:bss addr:0x02219398 local
+@102 kind:bss addr:0x022193a4 local
 @1189 kind:bss addr:0x022193b0 local
 @1318 kind:bss addr:0x022193bc local
 @1150 kind:bss addr:0x022193c8 local
 @1098 kind:bss addr:0x022193d4 local
 @1347 kind:bss addr:0x022193e0 local
-@120 kind:bss addr:0x022193ec local
-@686 kind:bss addr:0x022193f8 local
+@689 kind:bss addr:0x022193ec local
+@560 kind:bss addr:0x022193f8 local
 @17 kind:bss addr:0x02219404 local
 @301 kind:bss addr:0x02219410 local
 @198 kind:bss addr:0x0221941c local

@@ -1,5 +1,5 @@
-#include "System/SoundManager.hpp"
 #include "System/GameSystem.hpp"
+#include "System/SoundManager.hpp"
 
 // Parameters of the microphone's automatic sampling (same layout as the microphone library's MICAutoParam).
 struct MicAutoParam {
@@ -13,7 +13,7 @@ struct MicAutoParam {
     /* 1c */
 };
 
-u8 gMicBuffer[1024];
+u8 gMicBuffer[1024] __attribute__((aligned(32)));
 
 // Microphone input: starts sampling and turns the level into a blow flag with edge events.
 class MicManager {
@@ -40,7 +40,6 @@ extern "C" void func_0200d338(u32 gain);
 extern "C" void MIC_StartAutoSampling(MicAutoParam *param);
 extern "C" void MIC_StopAutoSampling(void);
 extern "C" s8 *func_0200c9ac(void);
-extern u8 gMicBuffer[];
 
 void MicManager::Init() {
     MIC_Init();

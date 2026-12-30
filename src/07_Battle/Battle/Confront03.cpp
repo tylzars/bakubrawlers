@@ -1,5 +1,5 @@
-#include "System/TouchManager.hpp"
 #include "System/SoundManager.hpp"
+#include "System/TouchManager.hpp"
 #include "Battle/Confront03.hpp"
 #include "Battle/BattleUtil.hpp"
 #include "Graphics/Display.hpp"

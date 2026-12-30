@@ -1,4 +1,3 @@
-#include "Text/TextManager.hpp"
 #include "UI/StorytalkWindow.hpp"
 #include "Game/GameData.hpp"
 #include "Game/SaveData.hpp"
@@ -6,6 +5,7 @@
 #include "Graphics/SpriteManager.hpp"
 #include "System/FileSystem.hpp"
 #include "System/SoundManager.hpp"
+#include "Text/TextManager.hpp"
 #include "Text/TextManager.hpp"
 #include <nitro/mi.h>
 #include <nitro/os.h>

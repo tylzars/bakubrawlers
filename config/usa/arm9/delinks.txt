@@ -1017,8 +1017,9 @@ src/Main/Text/TextManager.cpp:
     .text       start:0x0202c02c end:0x0202d794
 
 src/Main/System/MicManager.cpp:
+    complete
     .text       start:0x0202d794 end:0x0202db04
-    .bss        start:0x0220f114 end:0x0220f12c
+    .bss        start:0x0220f114 end:0x0220f540
 
 src/Main/System/WirelessManager.cpp:
     complete
@@ -1184,7 +1185,9 @@ src/Main/Unknown/UnkStruct_02076058.cpp:
     .bss        start:0x0221935c end:0x0221938c
 
 src/Main/Graphics/AntennaIndicator.cpp:
+    complete
     .text       start:0x02078290 end:0x02078e14
+    .rodata     start:0x020a30dc end:0x020a3168
     .data       start:0x020b9848 end:0x020b9a04
     .bss        start:0x0221938c end:0x022193b0
 
@@ -1202,7 +1205,9 @@ src/Main/Game/Unlocks.cpp:
     .data       start:0x020ba9c4 end:0x020baa50
 
 src/Main/UI/StorytalkWindow.cpp:
+    complete
     .text       start:0x02087898 end:0x02088f38
+    .rodata     start:0x020a41c8 end:0x020a41d8
     .data       start:0x020baa50 end:0x020baae4
     .bss        start:0x022193ec end:0x02219404
 

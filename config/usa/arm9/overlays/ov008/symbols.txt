@@ -189,16 +189,16 @@ sMyroomTipsWindowBCells kind:data(any) addr:0x022297b0 local
 __sinit_MyroomScene.cpp kind:function(arm,size=0x54) addr:0x0222983c local
 .p__sinit_MyroomScene.cpp kind:data(word) addr:0x02229890 local
 OV008_DATA_START kind:data(any) addr:0x022298a0
-@1419 kind:data(any) addr:0x022298b4 local
-@1420 kind:data(any) addr:0x022298c8 local
-@1421 kind:data(any) addr:0x022298d8 local
-@1422 kind:data(any) addr:0x022298e8 local
-@1423 kind:data(any) addr:0x022298f8 local
-@1424 kind:data(any) addr:0x02229920 local
-@1425 kind:data(any) addr:0x02229940 local
-@1426 kind:data(any) addr:0x02229960 local
-@1454 kind:data(any) addr:0x02229964 local
-@1455 kind:data(any) addr:0x0222996c local
+@1421 kind:data(any) addr:0x022298b4 local
+@1422 kind:data(any) addr:0x022298c8 local
+@1423 kind:data(any) addr:0x022298d8 local
+@1424 kind:data(any) addr:0x022298e8 local
+@1425 kind:data(any) addr:0x022298f8 local
+@1426 kind:data(any) addr:0x02229920 local
+@1427 kind:data(any) addr:0x02229940 local
+@1428 kind:data(any) addr:0x02229960 local
+@1456 kind:data(any) addr:0x02229964 local
+@1457 kind:data(any) addr:0x0222996c local
 _ZTV11MyroomScene kind:data(any) addr:0x02229984
 @1157 kind:data(any) addr:0x02229998 local
 @1158 kind:data(any) addr:0x022299c0 local

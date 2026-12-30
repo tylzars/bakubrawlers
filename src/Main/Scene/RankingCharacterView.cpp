@@ -1,10 +1,10 @@
 #include "Scene/RankingCharacterView.hpp"
 
 #include "Game/GameData.hpp"
-#include "Graphics/Camera.hpp"
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/Model.hpp"
 #include "Graphics/SpriteManager.hpp"
+#include "Graphics/Camera.hpp"
 #include "System/FileSystem.hpp"
 #include "Text/TextManager.hpp"
 

@@ -1,10 +1,10 @@
 #include "Graphics/AntennaIndicator.hpp"
 #include "Graphics/CellAnimation.hpp"
-#include "Graphics/SpriteManager.hpp"
 #include "System/WirelessManager.hpp"
 #include "Graphics/Camera.hpp"
 #include "System/FileSystem.hpp"
 #include "Text/TextManager.hpp"
+#include "Graphics/SpriteManager.hpp"
 #include <nitro/os.h>
 #include "Unknown/UnkFunctions.hpp"
 

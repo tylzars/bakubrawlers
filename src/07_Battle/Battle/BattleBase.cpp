@@ -8,10 +8,10 @@
 #include "Graphics/CellAnimation.hpp"
 #include "Graphics/Display.hpp"
 #include "System/SoundManager.hpp"
+#include "System/InputManager.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include "System/TouchManager.hpp"
 #include "Unknown/UnkFunctions.hpp"
-#include "System/InputManager.hpp"
 #include "Graphics/AntennaIndicator.hpp"
 #include <nitro/fx.h>
 #include <nitro/gx.h>

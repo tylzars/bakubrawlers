@@ -170,18 +170,23 @@ libs/cri/src/cri_adx_hooks.c:
 
 // MSL C runtime (2.0/sp1p5, C); code only so far.
 libs/msl/src/msl_string.c:
+    complete
     .text       start:0x020122b0 end:0x020125b4
 
 libs/msl/src/float_constants.c:
+    complete
     .data       start:0x020a5074 end:0x020a5084
 
 libs/msl/src/locale.c:
+    complete
     .data       start:0x020a5084 end:0x020a51e0
 
 libs/msl/src/char_tables.c:
+    complete
     .data       start:0x020a51e0 end:0x020a52a0
 
 libs/msl/src/msl_printf.c:
+    complete
     .text       start:0x020125b4 end:0x02014704
     .data       start:0x020a52a0 end:0x020a52e0
 
@@ -194,6 +199,7 @@ libs/msl/src/msl_scan_core.c:
     .text       start:0x02014bfc end:0x02015950
 
 libs/msl/src/msl_strtod.c:
+    complete
     .text       start:0x02015c74 end:0x02016ec0
     .rodata     start:0x020904d0 end:0x020904e0
 
@@ -277,8 +283,9 @@ libs/msl/src/msl_math_wrappers.c:
     .text       start:0x0201c19c end:0x0201c1cc
 
 libs/msl/src/msl_dec.c:
+    complete
     .text       start:0x0201c1cc end:0x0201d5e8
-    .data       start:0x020a52e0 end:0x020a53f8
+    .data       start:0x020a52e0 end:0x020a541c
 
 libs/msl/src/msl_popcount64.c:
     complete

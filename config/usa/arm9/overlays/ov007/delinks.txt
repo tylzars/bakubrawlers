@@ -255,7 +255,9 @@ src/07_Battle/Battle/BattleConfrontCard.cpp:
     .bss        start:0x0228b88c end:0x0228b8d4
 
 src/07_Battle/Battle/BattleCardCamera.cpp:
+    complete
     .text       start:0x022447d4 end:0x022450f4
+    .rodata     start:0x02279e80 end:0x02279eb0
     .data       start:0x022886f8 end:0x02288738
     .bss        start:0x0228b8d4 end:0x0228b8e0
 

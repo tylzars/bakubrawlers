@@ -9,6 +9,12 @@
 #include "System/FileSystem.hpp"
 #include <nitro/os.h>
 
+struct CardModelPlacesX {
+    fx32 left;
+    fx32 right;
+};
+extern const CardModelPlacesX gCardCameraModelX = {-0xe000, 0xe000};
+
 const ModelLightEntry gCardCameraLights[4] = {
     {1, {0}, 0x7fff, {-0x99a, -0xa14, -0x7d7}},
     {0, {0}, 0, {0, 0, 0}},
@@ -104,7 +110,7 @@ void BattleCardCamera::Init() {
     mBakugans[1]->mAnimUpdateEnabled = 1;
     BakuganModel *p0 = mBakugans[0];
     fx32 height = 0x6000;
-    p0->mPosition.x = -0xe000;
+    p0->mPosition.x = gCardCameraModelX.left;
     p0->mPosition.y = height;
     p0->mPosition.z = 0;
     p0 = mBakugans[0];
@@ -112,7 +118,7 @@ void BattleCardCamera::Init() {
     p0->mRotY = 0x4000;
     p0->mRotZ = 0;
     BakuganModel *p1 = mBakugans[1];
-    p1->mPosition.x = 0xe000;
+    p1->mPosition.x = gCardCameraModelX.right;
     p1->mPosition.y = height;
     p1->mPosition.z = 0;
     p1 = mBakugans[1];

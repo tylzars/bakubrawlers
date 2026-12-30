@@ -1093,8 +1093,8 @@ gIconCharBase kind:data(any) addr:0x02279d44
 sWindowItems kind:data(any) addr:0x02279d48 local
 sWindowCells kind:data(any) addr:0x02279d9c local
 sAttributeRates kind:data(any) addr:0x02279df0 local
-data_ov007_02279e80 kind:data(any) addr:0x02279e80
-gCardCameraLights kind:data(any) addr:0x02279e88
+gCardCameraModelX kind:data(any) addr:0x02279e80
+gCardCameraLights kind:data(any) addr:0x02279e88 local
 data_ov007_02279eb0 kind:data(any) addr:0x02279eb0 local
 @1994 kind:data(any) addr:0x02279eba local
 sPyPtFontObjOffset kind:data(any) addr:0x02279ec4 local

@@ -40,7 +40,7 @@ typedef struct CardCommon {
     OSThreadQueue queue;     // 0x10c
     vu32 f114;         // flags
     u32 f118, f11c;
-    u8 buf[0x200];    // 0x120
+    u8 buf[0x100];    // 0x120
 } CardCommon;
 #define CF_READY 1
 #define CF_PXI 2
@@ -59,18 +59,46 @@ typedef struct CardRomReq {
     u8 cache[0x200]; // 0x20
 } CardRomReq;
 
-typedef struct { u32 base; u8 pad[0x1c]; void (*romfn)(CardRomReq *); } CardRomInfo; /* data_020c0480 */
-
 typedef struct { u8 pad[0x60]; u32 romctrl; } CardCfg;      /* *data_020a506c */
 
 /* data_020c06c0 */
 typedef struct { BOOL pulledOut; BOOL (*callback)(void); } CardPullout;
 
 extern CardArg data_020bfe00;
-extern CardRomInfo data_020c0480;
 extern CardCfg *data_020a506c;
 extern u32 data_020bfde0;
-extern u8 data_020c0480_end[];
+
+/* card_common.c, card_rom.c, card_request.c */
+extern u8 data_020bfe60[];
+int WaitCardNotBusy(void);
+int IsCardNotBusy(void);
+u32 func_0200e56c(void);
+void func_0200e57c(void);
+void LockCardCommon(u32 id, u32 type);
+void UnlockCardCommon(u32 id, u32 type);
+void StartCardTask(void *task);
+void func_0200e690(s32 id);
+void func_0200ea14(CardCommon *c);
+u32 func_0200ecec(void);
+int func_0200ee44(void);
+int func_0200ee38(void);
+int CopyFromPageCache(CardRomReq *r);
+void func_0200eedc(u32 a, u32 b);
+void func_0200ef3c(void);
+void func_0200ef90(void);
+int func_0200f060(CardRomReq *r);
+void func_0200f1ec(CardRomReq *r);
+u32 func_0200f2dc(void);
+void func_0200f338(CardCommon *c);
+int func_0200f52c(void);
+void *func_0200f538(void);
+void CardFifoReceive(u32 tag, u32 data, int err);
+void CardTaskThread(void);
+int SendCardCommand(CardCommon *c, u32 cmd, int tries);
+void InitCardPullout(void);
+void func_0200f838(u32 id);
+void InitCardCommon(void);
+void func_0200e594(u32);
 
 /* OS / MI externs */
 void OS_WakeupThreadDirect(void *thread);

@@ -177,6 +177,9 @@ libs/msl/src/float_constants.c:
     complete
     .data       start:0x020a5074 end:0x020a5084
 
+libs/msl/src/errno.c:
+    .bss        start:0x020c1790 end:0x020c1794
+
 libs/msl/src/locale.c:
     complete
     .data       start:0x020a5084 end:0x020a51e0
@@ -731,7 +734,13 @@ libs/nds/src/rtc/rtc.c:
     .bss        start:0x020bfd98 end:0x020bfdc8
 
 libs/nds/src/card/card_common.c:
-    .text       start:0x0200e310 end:0x0200f71c
+    .text       start:0x0200e310 end:0x0200ee50
+
+libs/nds/src/card/card_rom.c:
+    .text       start:0x0200ee50 end:0x0200f544
+
+libs/nds/src/card/card_request.c:
+    .text       start:0x0200f544 end:0x0200f71c
 
 libs/nds/src/card/card_pullout.c:
     complete
@@ -745,11 +754,17 @@ libs/nds/src/wm/wm_base.c:
 
 libs/nds/src/wm/wm_0200fdfc.c:
     complete
-    .text       start:0x0200fdfc end:0x02011c34
+    .text       start:0x0200fdfc end:0x02011ab0
     .data       start:0x020a5070 end:0x020a5074
 
+libs/nds/src/ctrdg/ctrdg_init.c:
+    .text       start:0x02011ab0 end:0x02011dc8
+
 libs/nds/src/ctrdg/ctrdg.c:
-    .text       start:0x02011c34 end:0x020122b0
+    .text       start:0x02011dc8 end:0x02012120
+
+libs/nds/src/ctrdg/ctrdg_task.c:
+    .text       start:0x02012120 end:0x020122b0
 
 src/Main/System/Game.cpp:
     complete

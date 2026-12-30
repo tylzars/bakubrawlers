@@ -36,10 +36,6 @@ extern int func_0200fc84(void *p, u32 n);
 extern u32 CountSetBits(u32 a);
 extern int RTC_Init(void);
 extern int RTC_GetDate(u32 *p);
-extern void func_02011c34(void *p);
-extern void LockCtrdg(u16 a, void *p);
-extern void func_02011c7c(void *p);
-extern void UnlockCtrdg(u16 a, void *p);
 
 extern void func_020101a8(void);
 extern u16 func_020101c4(void);
@@ -61,5 +57,4 @@ extern int func_02010c84(WMCb cb, void *p);
 extern int func_02010aac(WMCb cb, u32 a, int b, u32 c, u16 e, void *f);
 extern int func_02010888(WMCb cb, int x);
 extern int func_02010684(WMCb cb, int b, int c, int d);
-extern u8 data_020c1184[];
 #endif

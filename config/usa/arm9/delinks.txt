@@ -98,7 +98,10 @@ libs/cri/src/cri_fs.c:
     .bss        start:0x02217d14 end:0x0221844c
 
 libs/cri/src/cri_err.c:
+    complete
     .text       start:0x02045f90 end:0x02046924
+    .data       start:0x020ad7d0 end:0x020ad9b8
+    .bss        start:0x022170ec end:0x022176b4
 
 libs/cri/src/cri_dev.c:
     complete

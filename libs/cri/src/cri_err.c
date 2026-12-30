@@ -37,17 +37,20 @@ typedef struct CriVA {
     void *arg;
 } CriVA;
 
-extern int gPool3Count;           /* 0x022170ec */
-extern int gPool3[0x90];        /* 0x022170f0 */
-extern CriLockSt gLockSt;         /* 0x02217330 */
-extern int data_0221733c[2], data_02217344[2];
-extern int (*data_0221734c)(int *);
-extern CriCbPair2 data_02217350;
-extern CriErrTab data_02217398[8];
-extern int data_022175d8[8], data_022175f8[8];
-extern CriCbPair data_02217618, data_02217620;
-extern char data_02217628[0x80];
-extern CriVA data_022176a8;
+CriVA data_022176a8;
+struct { char text[0x80]; } data_02217628;
+CriCbPair data_02217620;
+CriCbPair data_02217618;
+int data_022175f8[8];
+int data_022175d8[8];
+CriErrTab data_02217398[8];
+CriCbPair2 data_02217350[9];    /* only the first is used */
+int (*data_0221734c)(int *);
+int data_02217344[2];
+int data_0221733c[2];
+CriLockSt gLockSt;              /* 0x02217330 */
+int gPool3[0x90];               /* 0x022170f0 */
+int gPool3Count;                /* 0x022170ec */
 extern char data_022176b0[];
 extern CriNameEnt data_022176b4[32];
 
@@ -79,10 +82,6 @@ void CriDevSendText(char *a);
 void CriLockEnter(void *);
 void CriLockLeave(void *);
 void func_020465fc(void);
-
-int gPool3Count;
-char data_02217628[0x80];
-char data_022176b0[4];
 
 void func_02045f90(void) {
     if (gPool3Count == 0) {
@@ -165,22 +164,22 @@ void CriLockLeave3(void) {
 /* The 0x80 size is not enforced: CriFormatStringV ignores it and calls vsprintf. */
 void CriSendFormattedText(const char *fmt, ...) {
     char *ap = (char *) (((unsigned) &fmt & ~3u) + 4);
-    memset(data_02217628, 0, 0x80);
-    CriFormatStringV(data_02217628, 0x80, fmt, ap);
-    if (data_02217350.fn) {
-        data_02217350.fn(data_02217350.arg, data_02217628);
+    memset(data_02217628.text, 0, 0x80);
+    CriFormatStringV(data_02217628.text, 0x80, fmt, ap);
+    if (data_02217350[0].fn) {
+        data_02217350[0].fn(data_02217350[0].arg, data_02217628.text);
     }
 }
 
-/* A null msg calls data_02217350.fn without the null check the other path makes. */
+/* A null msg calls data_02217350[0].fn without the null check the other path makes. */
 void CriSendText(const char *msg) {
     if (msg == 0) {
-        data_02217350.fn(data_02217350.arg, 0);
+        data_02217350[0].fn(data_02217350[0].arg, 0);
         return;
     }
-    CriCopyStringN(data_02217628, 0x80, msg, 0x7f);
-    if (data_02217350.fn) {
-        data_02217350.fn(data_02217350.arg, data_02217628);
+    CriCopyStringN(data_02217628.text, 0x80, msg, 0x7f);
+    if (data_02217350[0].fn) {
+        data_02217350[0].fn(data_02217350[0].arg, data_02217628.text);
     }
 }
 
@@ -273,8 +272,8 @@ void CriFuncTableSetNoLock(int a, int b, void *c, void *d, void *e) {
 
 void CriSetTextCallback(CriCb2 f, void *arg) {
     CriLockEnter1();
-    data_02217350.fn = f;
-    data_02217350.arg = arg;
+    data_02217350[0].fn = f;
+    data_02217350[0].arg = arg;
     CriLockLeave1();
 }
 
@@ -356,7 +355,7 @@ void func_020466bc(void) {
         return;
     }
     func_020465fc();
-    __clear(&data_02217350, sizeof(data_02217350));
+    __clear(&data_02217350[0], sizeof(data_02217350[0]));
 }
 
 /* 1 when this call set *p to 1 (it was not 1 before), else 0. The hook data_0221734c is only ever zeroed. */
@@ -456,10 +455,3 @@ void CriStrToUpper(char *s) {
         i++;
     } while (i < n);
 }
-
-int data_0221733c[2], data_02217344[2];
-CriErrTab data_02217398[8];
-int data_022175d8[8], data_022175f8[8];
-int gPool3[0x90];
-
-CriLock gLock;

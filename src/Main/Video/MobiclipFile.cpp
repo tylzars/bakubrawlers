@@ -1,79 +1,8 @@
 #include "Video/MobiclipDecoder.hpp"
-typedef struct {
-    u8 pad[0x24];
-    u32 o24, o28, o2c;
-} FSFile;
 extern "C" {
 void MIi_CpuCopyFast(const void *src, void *dst, u32 n);
-void FS_WaitFile(FSFile *);
-int FS_SeekFile(FSFile *, u32, u32);
-int FS_ReadFile(FSFile *, void *, u32);
-int FS_ReadFileAsync(FSFile *, void *, u32);
 void *OS_AllocFromHeap(int, int, u32);
 void OS_FreeToHeap(int, int, void *);
-struct F {
-    u32 o0;
-    u32 o4;
-    u32 o8;
-    FSFile *file;
-    u8 flag;
-};
-int ReaderInit(F *f, FSFile *file) {
-    f->file = file;
-    f->o4 = file->o28 - file->o24;
-    f->o8 = f->file->o2c - f->file->o24;
-    f->flag = 0;
-    return 1;
-}
-int ReaderSeek(F *f, u32 pos) {
-    if (f->flag == 1) {
-        FS_WaitFile(f->file);
-        f->flag = 0;
-    }
-    if (FS_SeekFile(f->file, pos, 0) == 0) {
-        return 0;
-    }
-    f->o8 = pos;
-    return 1;
-}
-int ReaderRead(F *f, void *buf, u32 n) {
-    if (f->flag == 1) {
-        FS_WaitFile(f->file);
-        FS_SeekFile(f->file, f->o8, 0);
-        f->flag = 0;
-    }
-    if (FS_ReadFile(f->file, buf, n) == -1) {
-        return 0;
-    }
-    f->o8 += n;
-    return 1;
-}
-// Returns the offset of the wanted bytes inside buf (0 when the read does not start).
-int ReaderStartAlignedRead(F *f, void *buf, u32 n) {
-    u32 aligned = f->o8 & -0x200;
-    u32 off = f->o8 - aligned;
-    u32 len = n + off;
-    if (len & 0x1ff) {
-        len = (len & -0x200) + 0x200;
-    }
-    FS_SeekFile(f->file, aligned, 0);
-    if (FS_ReadFileAsync(f->file, buf, len) == -1) {
-        return 0;
-    }
-    f->o8 += n;
-    f->flag = 1;
-    return off;
-}
-void ReaderWait(F *f) {
-    if (f->flag == 1) {
-        FS_WaitFile(f->file);
-    }
-    f->flag = 0;
-}
-void ReaderClose(Src *s) {
-    s->adv();
-} // Reader's Close slot (PlayerRelease calls Close before deleting the reader)
-void ReaderDtor() {}
 // YUV-to-RGB555 conversion (hand-written assembly): args points at {Y, UV, dst, stride, width, height, table}.
 // Y rows are 0x100 bytes apart; each U/V row (0x100 bytes, U in the first 0x80, V in the second) serves two Y
 // rows, one U/V pair per 2x2 pixels. Output pixels are 16-bit with bit 15 set. The loops take 16 pixels and two

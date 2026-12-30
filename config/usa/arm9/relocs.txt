@@ -5514,7 +5514,7 @@ from:0x0203a60c kind:arm_call to:0x0203a544 module:main
 from:0x0203a624 kind:arm_call to:0x0203a844 module:main
 from:0x0203a62c kind:arm_call to:0x0203a808 module:main
 from:0x0203a640 kind:load to:0x020a5924 add:0x8 module:main
-from:0x0203a644 kind:load to:0x020a5950 module:main
+from:0x0203a644 kind:load to:0x020a5948 add:0x8 module:main
 from:0x0203a650 kind:arm_call to:0x0203b64c module:main
 from:0x0203a66c kind:arm_call to:0x0203a844 module:main
 from:0x0203a674 kind:arm_call to:0x0203a808 module:main

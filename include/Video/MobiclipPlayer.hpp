@@ -17,8 +17,8 @@ struct ReaderBase {
     virtual ~ReaderBase() {}
     virtual int Seek(void *addr) = 0;
     virtual int Read(void *dst, u32 size) = 0;
-    virtual int v4() = 0;
-    virtual int v5() = 0;
+    virtual int StartAlignedRead(void *dst, u32 size) = 0;
+    virtual void Wait() = 0;
     virtual void Close() = 0;
     s32 mSize;
     s32 mPos;   // 08
@@ -31,11 +31,11 @@ struct Reader : ReaderBase {
     virtual ~Reader() {}
     virtual int Seek(void *addr);
     virtual int Read(void *dst, u32 size);
-    virtual int v4();
-    virtual int v5();
+    virtual int StartAlignedRead(void *dst, u32 size);
+    virtual void Wait();
     virtual void Close();
-    s32 mFile;   // 0c: the FSFile (MobiclipFile.cpp ReaderInit 'f->file = file')
-    s32 mAsyncReadPending; // 10: set by ReaderStartAlignedRead
+    struct FSFile *mFile;  // 0c
+    u8 mAsyncReadPending;  // 10: set by StartAlignedRead
 };
 
 struct Ctx {

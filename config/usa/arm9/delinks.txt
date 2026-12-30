@@ -1097,9 +1097,14 @@ src/Main/Video/MobiclipDecoder.cpp:
     .text       start:0x0203afb0 end:0x0203b658
     .rodata     start:0x0209d568 end:0x0209d578
 
+src/Main/Video/MobiclipReader.cpp:
+    complete
+    .text       start:0x0203b658 end:0x0203b808
+    .data       start:0x020a5948 end:0x020a596c
+
 src/Main/Video/MobiclipFile.cpp:
     complete
-    .text       start:0x0203b658 end:0x0203c18c
+    .text       start:0x0203b808 end:0x0203c18c
     .rodata     start:0x0209d578 end:0x0209dabc
     .bss        start:0x02215860 end:0x02215884
 

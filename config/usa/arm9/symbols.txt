@@ -1545,12 +1545,12 @@ PlayerSkipAudioBlock kind:function(arm,size=0xf0) addr:0x0203b550
 _ZN6ReadernwEm kind:function(arm,size=0xc) addr:0x0203b640
 func_0203b64c kind:function(arm,size=0xc) addr:0x0203b64c
 ReaderInit kind:function(arm,size=0x38) addr:0x0203b658
-ReaderSeek kind:function(arm,size=0x4c) addr:0x0203b690
-ReaderRead kind:function(arm,size=0x70) addr:0x0203b6dc
-ReaderStartAlignedRead kind:function(arm,size=0x7c) addr:0x0203b74c
-ReaderWait kind:function(arm,size=0x28) addr:0x0203b7c8
-ReaderClose kind:function(arm,size=0x14) addr:0x0203b7f0
-ReaderDtor kind:function(arm,size=0x4) addr:0x0203b804
+_ZN6Reader4SeekEPv kind:function(arm,size=0x4c) addr:0x0203b690
+_ZN6Reader4ReadEPvj kind:function(arm,size=0x70) addr:0x0203b6dc
+_ZN6Reader16StartAlignedReadEPvj kind:function(arm,size=0x7c) addr:0x0203b74c
+_ZN6Reader4WaitEv kind:function(arm,size=0x28) addr:0x0203b7c8
+_ZN6Reader5CloseEv kind:function(arm,size=0x14) addr:0x0203b7f0
+_ZN6ReaderD1Ev kind:function(arm,size=0x4) addr:0x0203b804 weak
 ConvertPlanes kind:function(arm,size=0x5c0) addr:0x0203b808
 GetDecodeFuncSize kind:function(arm,size=0xc) addr:0x0203bdc8
 func_0203bdd4 kind:function(arm,size=0x8) addr:0x0203bdd4
@@ -3404,7 +3404,6 @@ data_020a58c4 kind:data(any) addr:0x020a58c4
 data_020a58dc kind:data(any) addr:0x020a58dc
 _ZTV10ReaderBase kind:data(any) addr:0x020a5924 weak
 _ZTV6Reader kind:data(any) addr:0x020a5948
-data_020a5950 kind:data(any) addr:0x020a5950
 gTextPalette kind:data(any) addr:0x020a596c
 gFontHeader kind:data(any) addr:0x020a598c
 gFontData kind:data(any) addr:0x020ab150

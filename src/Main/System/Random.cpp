@@ -4,6 +4,8 @@ extern "C" u32 OS_GetTick();
 
 void SeedRandom(u32 seed);
 
+MATHRandContext32 gRandom;
+
 void SeedRandomFromTick() {
     SeedRandom(OS_GetTick());
 }

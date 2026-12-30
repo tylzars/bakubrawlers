@@ -24,3 +24,5 @@ gVolumeDecibelSquareTable  # snd_tables.c: no code refers to it
 gPitchTable                # snd_tables.c: no code refers to it
 gHmacHashFuncsTemplates    # dgt_hash.c: no code refers to it
 OS_IRQTable                # os_irq_dtcm.c: code reaches it as SDK_AUTOLOAD_DTCM_START
+data_0209fd34         # zero words before gBakuganNumbers that no file defines and nothing reads
+data_020a0001

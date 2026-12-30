@@ -7,7 +7,17 @@
 #include <stdio.h>
 
 extern u8 gCharacterLook[];
+extern const u8 gBakuganNumbers[];
 void LoadEditedIcon(u8 screen, u32 offset, u32 palette, const void *lookData, u32 unk5);
+
+/* a Bakugan kind to the number in its file names */
+const u8 gBakuganNumbers[] = {
+    0, 1, 4, 5, 6, 7, 8, 9, 10, 11,
+    12, 13, 14, 25, 26, 27, 28, 29, 30, 39,
+    40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
+    50, 52, 56, 58, 60, 61, 62, 63, 64, 65,
+    83,
+};
 
 CharacterIcons::CharacterIcons(u32 unk1, u32 unk2, s32 unk3) {
     mUnk_30 = 0;

@@ -3014,9 +3014,6 @@ gMobiclipAdpcmIndexAdjust kind:data(any) addr:0x0209d9f8
 gMobiclipAdpcmDiffScale kind:data(any) addr:0x0209da08
 gVolumeScales kind:data(any) addr:0x0209dabc
 data_0209dae4 kind:data(any) addr:0x0209dae4
-data_0209dce4 kind:data(any) addr:0x0209dce4
-data_0209dee4 kind:data(any) addr:0x0209dee4
-data_0209e0e4 kind:data(any) addr:0x0209e0e4
 data_0209e2e4 kind:data(any) addr:0x0209e2e4
 data_0209e324 kind:data(any) addr:0x0209e324
 data_0209e368 kind:data(any) addr:0x0209e368

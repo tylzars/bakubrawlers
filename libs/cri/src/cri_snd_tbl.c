@@ -12,9 +12,8 @@ typedef struct SndGlob {
     int users;      /* 0x10: init refcount */
 } SndGlob;
 extern int data_02218d08;
-extern SndGlob data_02218d0c;
-extern s16 data_0209dae4[];
-extern s16 data_0209dce4, data_0209dee4, data_0209e0e4;
+SndGlob data_02218d0c;
+extern const s16 data_0209dae4[];
 extern signed char data_020ae2c8[];
 
 extern void func_0204d814(void);
@@ -53,15 +52,15 @@ int func_0204ab54(signed char *p, int n, s16 *o1, s16 *o2, s16 *o3) {
     if (p == 0 && n <= 0) {
         return 0;
     }
-    v1 = data_0209dce4;
+    v1 = data_0209dae4[256];
     for (i = 0; i < n; i++) {
         v1 = data_0209dae4[(v1 * data_0209dae4[128 + p[i]]) % 1024];
     }
-    v2 = data_0209dee4;
+    v2 = data_0209dae4[512];
     for (i = 0; i < n; i++) {
         v2 = data_0209dae4[(v2 * data_0209dae4[128 + p[i]]) % 1024];
     }
-    v3 = data_0209e0e4;
+    v3 = data_0209dae4[768];
     for (i = 0; i < n; i++) {
         v3 = data_0209dae4[(v3 * data_0209dae4[128 + p[i]]) % 1024];
     }

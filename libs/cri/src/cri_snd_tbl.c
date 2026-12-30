@@ -3,19 +3,19 @@
 #include "cri_mpa_synth.h"
 #include "cri_types.h"
 
-extern int data_02218d08;
+extern QEnt (*data_02218d08)[16];
 SndGlob data_02218d0c;
 extern const s16 data_0209dae4[];
 extern signed char data_020ae2c8[];
 
 signed char data_020ae2c8[] = "CRI-MW";
-int data_02218d08;
+QEnt (*data_02218d08)[16];
 
-void func_0204ab10(int v) {
+void func_0204ab10(QEnt (*v)[16]) {
     data_02218d08 = v;
 }
 
-int func_0204ab20(int unused, int *out) {
+int func_0204ab20(int unused, QEnt (**out)[16]) {
     *out = data_02218d08;
     return 30;
 }
@@ -65,19 +65,19 @@ int func_0204acac(s16 *a, s16 *b, s16 *c) {
     return 0;
 }
 
-void func_0204ad00(int v) {
+void func_0204ad00(QEnt (*v)[16]) {
     func_0204ab10(v);
 }
 
-void func_0204ad0c(int v) {
+void func_0204ad0c(int *v, int size) {
     data_02218d0c.i0c = v;
 }
 
-void func_0204ad1c(char *p) {
+void func_0204ad1c(char *p, int size) {
     func_0204d814(p);
 }
 
-void func_0204ad28(char *p) {
+void func_0204ad28(char *p, int size) {
     func_0204d824(p);
 }
 

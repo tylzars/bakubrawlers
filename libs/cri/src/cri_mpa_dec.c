@@ -1,5 +1,7 @@
 /* CRI MPEG audio: decoder object create/destroy/poll and the synthesis dot products (hand-written asm) */
 #include "cri_mpa_dec.h"
+#include "cri_adx_hooks.h"
+#include "cri_adx_obj.h"
 #include "cri_adx_err.h"
 #include "cri_ahx_play.h"
 #include "cri_thread.h"
@@ -141,32 +143,26 @@ struct {
     short *table;
     int size;
 } data_020ae4ac = {data_020ae4b4, 0x1040};
-extern void (*data_02216808)(MpObj *);
-extern void (*data_0221589c)(MpX *);
-extern void (*data_02215890)(CriPlay *);
-extern void (*data_02215894)(CriPlay *, int);
-extern void (*data_02215898)(CriPlay *, CriVObj *);
-extern int (*data_022158ac)(CriPlay *);
+extern void (*data_02216808)(Adx *);
+extern void (*data_022158ac)(CriPlay *, short *);
 
-extern void AdxStop(void);
-
-void func_0204bf3c(MpObj *);
+void func_0204bf3c(Adx *);
 void func_0204bf98(CriPlay *, int);
 void func_0204bfa4(CriPlay *);
-void func_0204bfb0(MpX *);
+void func_0204bfb0(CriObj *);
 
-void func_0204bdd4(int *a, int *b) {
+void func_0204bdd4(void **a, int *b) {
     if (a != 0) {
-        *a = (int) data_020ae4ac.table;
+        *a = data_020ae4ac.table;
     }
     if (b != 0) {
         *b = data_020ae4ac.size;
     }
 }
 
-void func_0204bdfc(MpObj *o, void *buf, int size) {
-    MpCtx *ctx;
-    MpX *x;
+void func_0204bdfc(Adx *o, void *buf, int size) {
+    CriStm *ctx;
+    CriObj *x;
     CriVObj *h;
     CriPlay *r;
     if (o == 0 || buf == 0) {
@@ -177,52 +173,52 @@ void func_0204bdfc(MpObj *o, void *buf, int size) {
         SendErr("E2005092204 : Work area size is too short.");
         return;
     }
-    AdxStop();
+    AdxStop(o);
     func_0204bf1c(o);
     func_0204d98c();
-    ctx = o->ctx;
-    h = o->h10;
-    x = ctx->x;
+    ctx = o->h;
+    h = o->io10;
+    x = ctx->obj;
     func_02047230();
-    r = CriPlayCreate(h, 1, o->area, buf, size);
+    r = CriPlayCreate(h, 1, o->ch, buf, size);
     if (r == 0) {
         SendErr("E2005092202 : AHXSJD_Create function failed.");
         return;
     }
-    x->h = r;
-    data_02216808 = (void (*)(MpObj *)) func_0204bf3c;
+    x->ib4 = r;
+    data_02216808 = func_0204bf3c;
     data_0221589c = func_0204bfb0;
     data_02215890 = func_0204bfa4;
     data_02215894 = func_0204bf98;
     data_02215898 = CriPlaySetSrc;
     data_022158ac = func_0204dfa8;
-    func_0204df7c(r, ctx->i5c58[0], ctx->i5c58[1]);
+    func_0204df7c(r, ctx->cb58, ctx->arg5c);
     func_0204723c();
 }
 
-void func_0204bf1c(MpObj *o) {
+void func_0204bf1c(Adx *o) {
     if (data_02216808 != 0) {
         data_02216808(o);
     }
 }
 
-void func_0204bf3c(MpObj *o) {
-    MpX *x;
+void func_0204bf3c(Adx *o) {
+    CriObj *x;
     CriPlay *h;
     if (o == 0) {
         SendErr("E2005092205 : NULL pointer is passed.");
         return;
     }
-    AdxStop();
-    x = o->ctx->x;
-    h = x->h;
+    AdxStop(o);
+    x = o->h->obj;
+    h = x->ib4;
     if (h == 0) {
         return;
     }
     func_02047230();
     CriPlayStop(h);
     CriPlayRelease(h);
-    x->h = 0;
+    x->ib4 = 0;
     func_0204723c();
     func_0204da34();
 }
@@ -234,8 +230,8 @@ void func_0204bfa4(CriPlay *o) {
     func_0204dfc0(o);
 }
 
-void func_0204bfb0(MpX *x) {
-    CriPlay *h = x->h;
+void func_0204bfb0(CriObj *x) {
+    CriPlay *h = x->ib4;
     int i;
     if (CriPlayGetState(h) == 0) {
         x->i90 = 0;

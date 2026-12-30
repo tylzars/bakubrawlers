@@ -12,9 +12,9 @@ extern void *memset(void *, int, int);
 
 u8 data_02218d24[508];
 u8 data_02218d20[4];
-extern int CriHdrParse(u8 *, int, int *, SndHdr *);
 
-CriSndPlayer *SndPlayerCreate(CriSndPlayer *p, u32 size) {
+CriSndPlayer *SndPlayerCreate(void *work, u32 size) {
+    CriSndPlayer *p = work;
     u8 *a = (u8 *) (((u32) p + 7) & ~7);
     u8 *e;
     memset(a, 0, 0xa2c);
@@ -28,7 +28,7 @@ CriSndPlayer *SndPlayerCreate(CriSndPlayer *p, u32 size) {
     if (p->h == 0) {
         return 0;
     }
-    p->buf0 = (u8 *) (((u32) p + 0x23) & ~0x1f);
+    p->buf0 = (short (*)[3][32]) (((u32) p + 0x23) & ~0x1f);
     p->info.b[0] = 0;
     p->info.b[1] = 0;
     p->info.b[2] = 0;
@@ -74,7 +74,7 @@ void SndPlayerReset(CriSndPlayer *p) {
     p->h = func_0204d8fc(h, 0x81c);
 }
 
-void SndPlayerResetAndSetSrc(CriSndPlayer *p, int src) {
+void SndPlayerResetAndSetSrc(CriSndPlayer *p, CriBits *src) {
     SndPlayerReset(p);
     p->src = src;
 }
@@ -82,14 +82,14 @@ void SndPlayerResetAndSetSrc(CriSndPlayer *p, int src) {
 /* the tail copy is the __memcpy intrinsic: a struct copy swaps the source and destination registers */
 void SndPlayerReadHdr(CriSndPlayer *p) {
     u8 *end;
-    SndInfo *info = &p->info;
+    SbInfo *info = &p->info;
     u8 *q;
     CriBits *h = p->src;
     if (h == 0) {
         return;
     }
     {
-        SndHdr hdr = {0};
+        CriHdr hdr = {0};
         int len = 0;
         q = data_02218d20;
         end = data_02218d24;
@@ -106,19 +106,19 @@ void SndPlayerReadHdr(CriSndPlayer *p) {
         if (CriHdrParse(data_02218d20, 0x200, &len, &hdr) < 0) {
             return;
         }
-        info->i04 = hdr.b3;
-        info->i08 = hdr.i4;
-        info->i0c = hdr.i8;
-        info->p1c = hdr.p24;
-        info->p20 = hdr.p28;
-        info->p24 = hdr.p2c;
-        info->p28 = hdr.p30;
-        info->p2c = hdr.p34;
-        info->p30 = hdr.p38;
-        info->flag = 1;
+        info->nch = hdr.nb;
+        info->i8 = hdr.i4;
+        info->ic = hdr.i8;
+        info->p1c = hdr.u.pairs[0];
+        info->p20 = hdr.u.pairs[1];
+        info->p24 = hdr.u.pairs[2];
+        info->p28 = hdr.u.pairs[3];
+        info->p2c = hdr.u.pairs[4];
+        info->p30 = hdr.u.pairs[5];
+        info->i0 = 1;
         if (hdr.b3d >= 0x10) {
-            info->w34 = 0;
-            func_0204acac((s16 *) &info->w36, (s16 *) &info->w38, (s16 *) &info->w3a);
+            info->sel[0] = 0;
+            func_0204acac(&info->sel[1], &info->sel[2], &info->sel[3]);
             return;
         }
         if (hdr.b3d >= 8) {
@@ -167,16 +167,15 @@ int func_0204b224(CriSndPlayer *p) {
     return p->i1ac == 12;
 }
 
-int func_0204b238(CriSndPlayer *p, u8 *dst) {
-    int i, off;
+int func_0204b238(CriSndPlayer *p, short *dst, int ch, int nblk) {
+    int i;
     if (p->i1ac == 12) {
         return 0;
     }
     func_0204b880(p->src, &p->info, p->a224, p->a424, p->i1ac >> 2, p->buf0, p->i1a4);
-    for (i = 0, off = 0; i < 3; i++) {
-        func_0204d78c(p->h, p->buf0 + off, 0, dst);
-        dst += 0x40;
-        off += 0x40;
+    for (i = 0; i < 3; i++) {
+        func_0204d78c(p->h, p->buf0[0][i], 0, dst);
+        dst += 0x20;
     }
     p->i1ac++;
     return 0x60;
@@ -195,7 +194,7 @@ int func_0204b2f4(CriSndPlayer *p) {
     if (p->b1a9 == 0) {
         return 0;
     }
-    return p->info.i0c;
+    return p->info.ic;
 }
 
 int func_0204b30c(CriSndPlayer *p) {

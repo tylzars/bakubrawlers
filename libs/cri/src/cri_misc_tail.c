@@ -1,27 +1,24 @@
 /* CRI tail: empty hooks, wrappers, sample cross-fade */
 #include "cri_misc_tail.h"
+#include "cri_mpa_l2.h"
 #define va_start(ap, last) ((ap) = (va_list) ((((int) &(last)) & ~3) + 4))
 
 const char data_0209e4f0[] = "\nCRI CRW:STD/NITRO Ver.0.83 Build:Apr 28 2008 14:12:49\n\0Append: MW4020\n";
 #pragma explicit_zero_data on
 int *data_020b01f8 = 0;
 #pragma explicit_zero_data reset
-typedef struct {
-    unsigned short unk00, unk02, unk04, unk06;
-    int unk08, unk0c;
-} UnkCri020b030c;
 struct CriSizes {
     int size0, size1;
     void *table0, *table1;
 };
 extern unsigned int data_020b020c[64];
-extern UnkCri020b030c data_020b030c[0x200];
+extern QEnt data_020b030c[0x200];
 extern struct CriSizes data_020b01fc;
 
-extern int func_02015a6c(void *, int);
-extern int strncpy(void *, int, int);
-extern int strcat(void *, int);
-extern int strncat(void *, int, int);
+extern char *func_02015a6c(char *, const char *);
+extern char *strncpy(char *, const char *, unsigned long);
+extern char *strcat(char *, const char *);
+extern char *strncat(char *, const char *, unsigned long);
 extern int vsprintf(char *, const char *, va_list);
 extern void CopyBytes(void *, const void *, int);
 
@@ -36,16 +33,16 @@ int *func_02051540(void) {
     return data_020b01f8 = (int *) data_0209e4f0;
 }
 
-int CriCopyString(char *a, int b, const char *c) {
+char *CriCopyString(char *a, int b, const char *c) {
     return func_02015a6c(a, c);
 }
-int CriCopyStringN(char *a, int b, const char *c, int d) {
+char *CriCopyStringN(char *a, int b, const char *c, int d) {
     return strncpy(a, c, d);
 }
-int CriAppendString(char *a, int b, const char *c) {
+char *CriAppendString(char *a, int b, const char *c) {
     return strcat(a, c);
 }
-int CriAppendStringN(char *a, int b, const char *c, int d) {
+char *CriAppendStringN(char *a, int b, const char *c, int d) {
     return strncat(a, c, d);
 }
 
@@ -99,18 +96,18 @@ void CriCrossFadeResizeSamples(short *src, int n1, short *dst, int n2) {
     }
 }
 
-void func_020517b4(int *a, int *b) {
+void func_020517b4(void **a, int *b) {
     if (a) {
-        *a = (int) data_020b01fc.table0;
+        *a = data_020b01fc.table0;
     }
     if (b) {
         *b = data_020b01fc.size0;
     }
 }
 
-void func_020517dc(int *a, int *b) {
+void func_020517dc(void **a, int *b) {
     if (a) {
-        *a = (int) data_020b01fc.table1;
+        *a = data_020b01fc.table1;
     }
     if (b) {
         *b = data_020b01fc.size1;
@@ -125,7 +122,7 @@ unsigned int data_020b020c[64] = {
     0x10,    0xc,     0xa,     0x8,     0x6,    0x5,    0x4,    0x3,    0x2,    0x2,    0x1,    0x1,    0x1,
     0x0,     0x0,     0x0,     0x0,     0x0,    0x0,    0x0,    0x0,    0x0,    0x0,    0x0,    0x0,
 };
-UnkCri020b030c data_020b030c[0x200] = {
+QEnt data_020b030c[0x200] = {
     {0, 4, 0, 0, 0, 0},
     {3, 5, 1, 0, 43690, -43690},
     {5, 7, 1, 1, 26214, -52428},

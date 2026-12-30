@@ -2,6 +2,7 @@
 #define CRI_SND_OUT_H
 
 #include "cri_types.h"
+#include <nnsys/private/nns_snd_types.h>
 
 typedef struct SndOut SndOut;
 
@@ -27,7 +28,7 @@ struct SndOut {
     s16 prev;       /* 0x2a */
     s16 s2c;
     void (*cb)(int, u8 *, int);  /* 0x30 */
-    u8 timer[0x5c];    /* 0x34 */
+    SndStrm strm;      /* 0x34 */
 };
 
 int SndOutSetup(SndOut *o);

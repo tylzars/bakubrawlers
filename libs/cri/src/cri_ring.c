@@ -38,7 +38,7 @@ const CriUuid data_0209e368 = {0x3b9a9e81, 0x0dbb, 0x11d2, {0xa6, 0xbf, 0x44, 0x
 
 extern void CriRingPoolAddRefNoLock(void);
 extern void CriRingPoolReleaseRefNoLock(void);
-extern CriRing *CriRingAllocNoLock(int, int, int);
+extern CriRing *CriRingAllocNoLock(char *, int, int);
 extern void CriRingDeallocNoLock(CriRing *);
 extern int func_02044cb8(CriRing *);
 extern void CriRingSetCallbackNoLock(CriRing *, void (*)(void *, int), void *);
@@ -84,7 +84,7 @@ void CriRingPoolReleaseRefNoLock(void) {
     }
 }
 
-void *CriRingAlloc(int a, int b, int c) {
+void *CriRingAlloc(char *a, int b, int c) {
     CriRing *r;
     func_02045f60();
     r = CriRingAllocNoLock(a, b, c);
@@ -92,7 +92,7 @@ void *CriRingAlloc(int a, int b, int c) {
     return r;
 }
 
-CriRing *CriRingAllocNoLock(int a, int b, int c) {
+CriRing *CriRingAllocNoLock(char *a, int b, int c) {
     int i;
     CriRing *r;
     for (i = 0; i < 24; i++) {
@@ -106,7 +106,7 @@ CriRing *CriRingAllocNoLock(int a, int b, int c) {
         r = &gRings[i];
         r->used = 1;
         r->vt = &data_020ad02c;
-        r->buf = (char *) a;
+        r->buf = a;
         r->size = b;
         r->extra = c;
         r->p8 = (void *) &data_0209e368;

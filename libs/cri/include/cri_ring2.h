@@ -8,13 +8,13 @@
 void CriRingCommitSpan(CriRing *r, int mode, CriSpan *s);
 void CriRingPutBackSpan(CriRing *r, int mode, CriSpan *s);
 int CriRingCanGet(CriRing *r, int mode, int max, int *out);
-void *CriRingGetBuf(CriRing *r);
-int CriRingGetSize(CriRing *r);
-int CriRingGetExtra(CriRing *r);
+void *CriRingGetBuf(void *sj);
+int CriRingGetSize(void *sj);
+int CriRingGetExtra(void *sj);
 void func_0204568c(const char *s);
 void CriBufPoolAddRef(void);
 void CriBufPoolReleaseRef(void);
-CriBuf *CriBufAlloc(char *buf, int size);
+void *CriBufAlloc(char *buf, int size);
 void func_02045f10(void);
 void func_02045f38(void);
 void func_02045f60(void);

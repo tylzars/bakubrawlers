@@ -26,22 +26,19 @@ extern int data_020acbf0[2];
 int data_020acbf0[2] = {25, 1};
 
 extern void *memset(void *, int, int);
-extern void *func_02051524(void *);
-extern void func_02043580(Adx *);
-extern void func_02043378(Adx *);
-extern Adx *AdxAllocInner(int, int, int);
+extern Adx *AdxAllocInner(int, char *, int);
 extern void AdxDeallocInner(Adx *);
 extern void func_02042b04(Adx *);
 extern void AdxStopInner(Adx *);
 extern void AdxDeallocAllInner(void);
 extern void func_02042e94(Adx *);
-extern Adx *AdxAllocNch1Inner(int, int);
+extern Adx *AdxAllocNch1Inner(char *, int);
 extern int AdxGetStateInner(Adx *);
 extern int func_02043000(Adx *);
 extern void func_02043068(Adx *, int, int);
 extern void func_020431ac(Adx *, int);
 
-Adx *AdxAlloc(int a, int b, int c) {
+Adx *AdxAlloc(int a, char *b, int c) {
     Adx *r;
     func_0203edbc();
     r = AdxAllocInner(a, b, c);
@@ -49,11 +46,12 @@ Adx *AdxAlloc(int a, int b, int c) {
     return r;
 }
 
-Adx *AdxAllocInner(int nch, int buf, int size) {
+Adx *AdxAllocInner(int nch, char *buf, int size) {
     Adx *o;
-    int rem, base;
+    int rem;
+    char *base;
     int i, k;
-    base = (buf + 0x3f) & ~0x3f;
+    base = (char *) (((int) buf + 0x3f) & ~0x3f);
     rem = size - (base - buf);
     if (nch < 0 || buf == 0 || size < 0) {
         SendErr("E02080804 adxt_Create: parameter error");
@@ -141,14 +139,14 @@ Adx *AdxAllocInner(int nch, int buf, int size) {
     o->b6d = 1;
     o->b72 = 0;
     o->i88 = 0;
-    func_02043580(o);
+    func_02043580(o, 0);
     func_02043244(o, 1);
     o->used = 1;
     func_0203edb0();
     return o;
 }
 
-Adx *AdxAllocNch1(int a, int b) {
+Adx *AdxAllocNch1(char *a, int b) {
     Adx *r;
     func_0203edbc();
     r = AdxAllocNch1Inner(a, b);
@@ -156,7 +154,7 @@ Adx *AdxAllocNch1(int a, int b) {
     return r;
 }
 
-Adx *AdxAllocNch1Inner(int a, int b) {
+Adx *AdxAllocNch1Inner(char *a, int b) {
     Adx *r = AdxAllocInner(1, a, b);
     if (r == 0) {
         return 0;
@@ -260,13 +258,13 @@ void AdxDeallocAllInner(void) {
 
 /* Also reached from AdxAdvanceState1 (cri_adx_ctrl2.c, the type-1 step of AdxAdvanceInner) through AdxStartFile while
    ba8 == 1: the cri_adx_ctrl.c set-ups that only store state 1 and ba8 = 1 start there. */
-void AdxStart(Adx *o, int v) {
+void AdxStart(Adx *o, CriVObj *v) {
     int i;
     for (i = 0; i < o->nch; i++) {
         o->ch[i]->vt->reset(o->ch[i]);
     }
     CriStmSetSrc(o->h, v);
-    o->io = (CriVObj *) v;
+    o->io = v;
     CriStmStart(o->h);
     o->state = 1;
     o->i4c = 0;
@@ -278,14 +276,14 @@ void AdxStart(Adx *o, int v) {
     o->ia0 = data_02215dc0;
     o->ic0 = 0;
     if (o->mode == 4) {
-        func_02043378(o);
+        func_02043378(o, 0);
     }
     if (o->p74) {
         func_020514f8(o->p74);
     }
 }
 
-void AdxStartFile(Adx *o, int a, int b, int c, int d) {
+void AdxStartFile(Adx *o, char *a, int b, int c, int d) {
     func_020426e0(o->stm, o->s3e << 11, o->s3c << 11);
     StmSetReadEnd(o->stm, data_020acbf0[0]);
     StmSetReadEndCallback(o->stm, 0, 0);
@@ -294,7 +292,7 @@ void AdxStartFile(Adx *o, int a, int b, int c, int d) {
     StmCloseFile(o->stm);
     StmRequestOpenFile(o->stm, a, b, c, (long long) d << 11);
     StmStart(o->stm);
-    AdxStart(o, (int) o->io10);
+    AdxStart(o, o->io10);
 }
 
 void func_02042e94(Adx *o) {

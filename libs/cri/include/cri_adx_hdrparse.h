@@ -1,6 +1,8 @@
 #ifndef CRI_ADX_HDRPARSE_H
 #define CRI_ADX_HDRPARSE_H
 
+#include "cri_types.h"
+
 typedef struct CriHdrA {           /* 0x14 bytes */
     short w0, w2;
     int i4, i8, ic, i10;
@@ -18,7 +20,10 @@ typedef struct CriHdr {
     unsigned short wc;
     short na;                      /* 0x0e */
     CriHdrA a[1];                  /* 0x10 */
-    CriHdrB b[2];                  /* 0x24 */
+    union {
+        CriHdrB b[2];              /* 0x24 */
+        Pair16 pairs[6];           /* the same bytes, copied by pairs into the player */
+    } u;
     signed char b3c, b3d;
     short pad3e;
 } CriHdr;

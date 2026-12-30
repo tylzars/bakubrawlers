@@ -10,7 +10,8 @@ typedef struct CriSlot {
     int state; /* 0x0c */
     int result; /* 0x10 */
     int mode; /* 0x14 */
-    int a18, a1c;
+    unsigned char *a18;
+    int a1c;
     short *a20, *a24;
     union {
         short s[4];
@@ -30,8 +31,8 @@ void func_020447f4(CriSlot *p, int a, int b, int c);
 void func_02044804(CriSlot *p, short *a, short *b, short *c);
 void CriSlotDealloc(CriSlot *p);
 int CriSlotGetState(CriSlot *p);
-int CriSlotSetupMode1(CriSlot *p, int a, int b, short *c, short *d);
-int CriSlotSetupMode2(CriSlot *p, int a, int b, short *c, short *d);
+int CriSlotSetupMode1(CriSlot *p, unsigned char *a, int b, short *c, short *d);
+int CriSlotSetupMode2(CriSlot *p, unsigned char *a, int b, short *c, short *d);
 void CriSlotStart(CriSlot *p);
 void CriSlotStop(CriSlot *p);
 void func_020448fc(CriSlot *p);

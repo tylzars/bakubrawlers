@@ -7,9 +7,9 @@
 void func_02048304(void);
 void func_02048398(void);
 void ChSetChannelIds(void *p, int n);
-Ch *ChAlloc(CriVObj **srcs, int n, int a2);
+Ch *ChAlloc(CriVObj **srcs, int n, char *a2);
 void ChDealloc(Ch *c);
-void func_02048718(int a);
+void func_02048718(Ch *a);
 void func_0204871c(Ch *c, int m);
 void ChSetSndOutStarted(Ch *c, int m);
 int ChGetFilledSamples(Ch *c);

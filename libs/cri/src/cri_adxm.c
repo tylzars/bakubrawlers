@@ -7,6 +7,7 @@
 #include "cri_adx_pool.h"
 #include "cri_fs.h"
 #include "cri_init.h"
+#include <nitro/private/fs_dev.h>
 
 typedef struct CriMemCfg {
     void *(*alloc)(unsigned);
@@ -32,9 +33,8 @@ typedef struct CriElem {           /* 0x68 bytes */
     CriHdl hdl; /* 0x08, handed out to callers */          /* 0x0c */
     CriMemCfg mem;                 /* 0x10 */
     int f18;
-    int os[3];                     /* 0x1c */
-    unsigned flags;                /* 0x28 */
-    char rest[0x3c];
+    FSFile file;                   /* 0x1c */
+    int pad64;
 } CriElem;
 /* 0x200 bytes */
 typedef struct CriGlob {
@@ -69,14 +69,11 @@ static const char *sMsgHandleNull = "handle is null.";
 static const char *sFnGetStatus = "criSsPly_GetStatus";
 CriGlob data_02218fd4;
 
-extern void MI_CpuFill8(void *, int, unsigned);
 extern int sprintf(char *, const char *, ...);
 extern void func_020522e4(void);
 extern void CriGlobTextCallback(int, const char *);
 extern void CriGlobSendErr(const char *, const char *);
 extern void func_02052208(void);
-extern void FS_InitFile(void *);
-extern void FS_CloseFile(void *);
 extern double log10(double);
 CriElem *func_02052248(CriHdl *hdl);
 void func_020522a0(CriElem *e);
@@ -250,7 +247,7 @@ void *func_02051ae4(CriOpen *p) {
     for (i = 0; i < func_0204eccc(e->h); i++) {
         func_020491c4(func_0204ec94(e->h, i), 1);
     }
-    FS_InitFile(e->os);
+    FS_InitFile(&e->file);
     data_02218fd4.count++;
     return &e->hdl;
 }
@@ -328,7 +325,7 @@ void CriHdlStart(CriHdl *hdl, const char *path) {
     func_0204ea6c(e->h, path);
 }
 
-/* Through PoolObjStop and func_0205012c: when the voice reports state 2 (and the group's w68 is 0) it fades out
+/* Through PoolObjStop and func_0205012c: when the voice reports state 2 (and the object's i68 (paused) is 0) it fades out
    first, else it stops at once. */
 void CriHdlStop(CriHdl *hdl) {
     if (data_02218fd0 == 0) {
@@ -429,17 +426,17 @@ CriElem *func_02052248(CriHdl *hdl) {
     return r;
 }
 
-/* FS_CloseFile(e->os) when its stat bit 0x10 is set. The close never happens in this build: e->os is only
+/* FS_CloseFile(&e->file) when its stat bit 0x10 is set. The close never happens in this build: e->file is only
    FS_InitFile'd, and only the FS open functions set that bit. */
 void func_020522a0(CriElem *e) {
     int r;
-    if (e->flags & 0x10) {
+    if (e->file.stat & 0x10) {
         r = 1;
     } else {
         r = 0;
     }
     if (r != 0) {
-        FS_CloseFile(e->os);
+        FS_CloseFile(&e->file);
     }
 }
 

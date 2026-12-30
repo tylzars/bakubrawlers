@@ -15,7 +15,8 @@ char data_020b00e4[] = "E2003052802 ACSSBADX_CreateHndl : Failed to create handl
 
 extern char data_020b0078[], data_020b00ac[], data_020b00e4[];
 
-CriMemBlk *CriMemBlkCreate(CriMemBlk *m, unsigned size) {
+CriMemBlk *CriMemBlkCreate(void *work, unsigned size) {
+    CriMemBlk *m = work;
     if (m == 0) {
         SendErrWrapper(data_020b0078);
         return 0;
@@ -35,11 +36,11 @@ void func_02050ea8(CriMemBlk *m) {
     func_020510ac(m);
 }
 
-int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, int a, int b) {
+int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, void *work, int size) {
     if (s->c != 0) {
-        m->adx = AdxAllocNch1(a, b - 0xc);
+        m->adx = AdxAllocNch1(work, size - 0xc);
     } else {
-        m->adx = AdxAlloc(s->a, a, b - 0xc);
+        m->adx = AdxAlloc(s->a, work, size - 0xc);
     }
     if (m->adx == 0) {
         SendErrWrapper(data_020b00e4);
@@ -57,10 +58,10 @@ void CriMemBlkDeallocAdx(CriMemBlk *m) {
     m->adx = 0;
 }
 
-void CriMemBlkRequestStartFile(CriMemBlk *m, int a) {
-    AdxRequestStartFile(m->adx, a);
+void CriMemBlkRequestStartFile(CriMemBlk *m, const char *name) {
+    AdxRequestStartFile(m->adx, name);
 }
 
-void CriMemBlkRequestStartFileRange(CriMemBlk *m, int a, int b, int c) {
-    AdxRequestStartFileRange(m->adx, a, b, c);
+void CriMemBlkRequestStartFileRange(CriMemBlk *m, const char *name, int off, int len) {
+    AdxRequestStartFileRange(m->adx, name, off, len);
 }

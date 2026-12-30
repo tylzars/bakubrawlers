@@ -13,7 +13,7 @@ void func_020478a8(void);
 void func_020478cc(void);
 void func_020478d8(void);
 void func_020478e4(void (*fn)(int, char *), int arg);
-Ch *func_020478f0(CriVObj **srcs, int n, int a2);
+Ch *func_020478f0(CriVObj **srcs, int n, char *a2);
 void func_020478fc(Ch *a);
 void func_02047914(Ch *c, int m);
 void func_02047920(Ch *c, int v);
@@ -35,6 +35,6 @@ void FObjCallCallback(int code, const char *msg);
 const char *func_020479f0(void);
 void func_020479fc(void);
 void FObjBuildPath(char *dst, char *src);
-int func_02047d00(char *path, int *a, int *b, int *c);
+int func_02047d00(char *path, FSFile **a, int *b, int *c);
 
 #endif

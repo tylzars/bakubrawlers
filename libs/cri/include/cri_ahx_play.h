@@ -4,8 +4,8 @@
 #include "cri_sj.h"
 
 typedef struct CriPlay {
-    void *dec;                 /* 0x00 */
-    void *bits;                /* 0x04 */
+    struct CriSndPlayer *dec;  /* 0x00 */
+    struct CriBits *bits;      /* 0x04 */
     signed char used;          /* 0x08 */
     signed char state;         /* 0x09 */
     signed char nch;           /* 0x0a */
@@ -17,7 +17,7 @@ typedef struct CriPlay {
     int i30, i34, i38, i3c, i40;
     void (*cb44)(int);
     int arg48;
-    void (*cb4c)(int, int, int, int);
+    void (*cb4c)(int, int, void *, int);
     int arg50;
 } CriPlay;
 
@@ -32,8 +32,8 @@ void CriPlayStop(CriPlay *o);
 void CriPlayAdvance(CriPlay *o);
 int func_0204df6c(CriPlay *o);
 int func_0204df74(CriPlay *o);
-void func_0204df7c(CriPlay *o, void (*cb)(int, int, int, int), int arg);
-int func_0204dfa8(CriPlay *o);
+void func_0204df7c(CriPlay *o, void (*cb)(int, int, void *, int), int arg);
+void func_0204dfa8(CriPlay *o, short *key);
 void func_0204dfb8(CriPlay *o, int v);
 void func_0204dfc0(CriPlay *o);
 

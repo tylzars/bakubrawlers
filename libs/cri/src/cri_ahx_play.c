@@ -10,11 +10,6 @@
 #include "cri_snd_tbl.h"
 
 extern void *memset(void *, int, int);
-extern void func_0204ad0c(int, int);
-extern void func_0204ad1c(int, int);
-extern void func_0204ad28(int, int);
-extern void *SndPlayerCreate(void *, int);
-extern int func_0204b238(void *, int, int, int);
 extern int data_02218f38;
 extern const char *volatile const data_0209e420;
 extern short data_020af618[0x220];
@@ -24,29 +19,30 @@ struct CriTblRef {
 };
 extern struct CriTblRef data_020af610;
 
-extern void func_0204dfcc(int *, int *);
 extern void CriPlayReset(CriPlay *);
 extern void func_0204df00(CriSpan *, int, CriSpan *, CriSpan *);
 extern void CriPlayAdvanceState2(CriPlay *);
 extern void CriPlayAdvanceState1(CriPlay *);
 extern int func_0204df88(CriPlay *);
 extern int func_0204df98(CriPlay *);
+void func_0204dfcc(void **a, int *b);
 
 int data_02218f3c; /* decoder variant, read by cri_adx_dec.c */
 int data_02218f38;
 
-void func_0204d968(int a, int b) {
+void func_0204d968(int *a, int b) {
     func_0204ad0c(a, b);
 }
-void func_0204d974(int a, int b) {
+void func_0204d974(char *a, int b) {
     func_0204ad1c(a, b);
 }
-void func_0204d980(int a, int b) {
+void func_0204d980(char *a, int b) {
     func_0204ad28(a, b);
 }
 
 void func_0204d98c(void) {
-    int a, b;
+    void *a;
+    int b;
     data_0209e420;
     data_0209e420;
     if (data_02218f38 == 0) {
@@ -136,7 +132,7 @@ void CriPlayRelease(CriPlay *o) {
         CriBitsClear(b);
     }
     if (o->dec) {
-        void *d = o->dec;
+        CriSndPlayer *d = o->dec;
         o->dec = 0;
         SndPlayerRelease(d);
     }
@@ -176,7 +172,7 @@ void CriPlayAdvanceState2(CriPlay *o) {
     CriSpan in;
     CriSpan out;
     int c = o->f0b;
-    void *dec = o->dec;
+    CriSndPlayer *dec = o->dec;
     CriVObj *src = o->src;
     int unit, blk, n, take, lim;
     void (*cb)(int, int, void *, int);
@@ -205,7 +201,7 @@ void CriPlayAdvanceState2(CriPlay *o) {
         o->ch[0]->vt->put(o->ch[0], 0, &in);
         return;
     }
-    n = func_0204b238(dec, (int) in.ptr, 0, blk);
+    n = func_0204b238(dec, in.ptr, 0, blk);
     if (o->i20 < 0x1e0) {
         take = 0;
     } else {
@@ -216,7 +212,7 @@ void CriPlayAdvanceState2(CriPlay *o) {
         take = lim - o->i28;
     }
     func_0204df00(&in, take * unit, &in, &out);
-    cb = (void (*)(int, int, void *, int)) o->cb4c;
+    cb = o->cb4c;
     if (cb && take > 0) {
         cb(o->arg50, 0, in.ptr, in.len);
     }
@@ -269,7 +265,7 @@ int func_0204df6c(CriPlay *o) {
 int func_0204df74(CriPlay *o) {
     return o->i28;
 }
-void func_0204df7c(CriPlay *o, void (*cb)(int, int, int, int), int arg) {
+void func_0204df7c(CriPlay *o, void (*cb)(int, int, void *, int), int arg) {
     o->cb4c = cb;
     o->arg50 = arg;
 }
@@ -279,8 +275,8 @@ int func_0204df88(CriPlay *o) {
 int func_0204df98(CriPlay *o) {
     return func_0204b2e8(o->dec);
 }
-int func_0204dfa8(CriPlay *o) {
-    return func_0204b314(o->dec);
+void func_0204dfa8(CriPlay *o, short *key) {
+    func_0204b314(o->dec, key);
 }
 void func_0204dfb8(CriPlay *o, int v) {
     o->i30 = v;
@@ -288,9 +284,9 @@ void func_0204dfb8(CriPlay *o, int v) {
 void func_0204dfc0(CriPlay *o) {
     o->i0c = 1;
 }
-void func_0204dfcc(int *a, int *b) {
+void func_0204dfcc(void **a, int *b) {
     if (a) {
-        *a = (int) data_020af610.table;
+        *a = data_020af610.table;
     }
     if (b) {
         *b = data_020af610.size;

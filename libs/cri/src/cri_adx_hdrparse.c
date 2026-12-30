@@ -78,7 +78,7 @@ int CriHdrParse(unsigned char *src, int size, int *outsize, CriHdr *dst)
     n -= dst->na * 0x14;
     for (i = 0; i < dst->nb; i++) {
         if (n < 0xc) return 0;
-        CriHdrBRead(src, &dst->b[i]);
+        CriHdrBRead(src, &dst->u.b[i]);
         src += 0xc;
         n -= 0xc;
     }

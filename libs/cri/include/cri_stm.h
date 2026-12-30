@@ -25,7 +25,9 @@ typedef struct Stm {
     int i44;
     signed char b48, b49, b4a, b4b, b4c, b4d;
     short pad4e;
-    int i50, i54, i58, i5c;
+    int i50;
+    char *i54;             /* file name */
+    int i58, i5c;
     unsigned i60;
 } Stm;
 
@@ -52,9 +54,9 @@ void func_02041860(CriStm *s);
 int func_02041870(CriStm *s);
 int StmPoolAddRef(void);
 void StmPoolReleaseRef(void);
-Stm *StmAlloc(int a, int n);
+Stm *StmAlloc(CriVObj *a, int n);
 void StmDealloc(Stm *s);
-void StmRequestOpenFile(Stm *s, int a, int b, int c, long long x);
+void StmRequestOpenFile(Stm *s, char *a, int b, int c, long long x);
 void StmCloseFile(Stm *s);
 int StmGetState(Stm *s);
 int StmSetPos(Stm *s, int v);

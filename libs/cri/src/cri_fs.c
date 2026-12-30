@@ -7,6 +7,7 @@
 #include "cri_file.h"
 #include "cri_thread.h"
 #include "cri_wave_ch.h"
+#include <nitro/private/os_types.h>
 typedef struct CriUsrA {
     int p0;
     int p4;
@@ -20,42 +21,16 @@ typedef struct CriUsrB {
     int p10[4];
     int mode;
 } CriUsrB;
-struct CriH {
-    int a, b, c, flags;
-};
-typedef struct CriFile {
-    char used;           /* 0x00 */
-    char b1;
-    char pad2[0x4a];
-    struct CriH *p4c;
-    int st;              /* 0x50 */
-    int p54;
-    int sz;              /* 0x58 */
-    int p5c;
-    int pad60;
-    int p64, p68, p6c;
-    int pad70;
-    int p74;
-    int pad78[3];
-} CriFile;
-typedef struct CriFiles {
-    CriFile ent[10];     /* 0x000 */
-    char drive[2];       /* 0x528 -- accessed as ent+0x500+0x28 */
-    char pad[0x1fe];
-    void (*cb)(void *, const char *, int);  /* 0x728 */
-    void *cbarg;         /* 0x72c */
-    int f730, f734;
-} CriFiles;
 typedef struct FObjVt {
     void (*unk00)(void);
     void (*unk04)(void (*)(void *, const char *, int), void *);
     int (*unk08)(char *);
     void *unk0c;
-    FObj *(*unk10)(int, int, int);
+    FObj *(*unk10)(char *, int, int);
     void (*unk14)(FObj *);
     int (*unk18)(FObj *, int, int);
     int (*unk1c)(FObj *);
-    int (*unk20)(FObj *, int, int);
+    int (*unk20)(FObj *, int, void *);
     void *unk24;
     void (*unk28)(FObj *);
     int (*unk2c)(FObj *);
@@ -63,32 +38,30 @@ typedef struct FObjVt {
     void (*unk34)(FObj *, int);
     int (*unk38)(FObj *);
     void *unk3c[9];
-    int (*unk60)(int, int);
+    int (*unk60)(void *, int);
     void *unk64;
 } FObjVt;
 
 extern CriUsrA data_02217a5c;
 extern CriUsrB data_02217a9c;
 CriFiles data_02217d14;
-extern char data_02217ac0[];
+extern OSThread data_02217ac0;
 
 extern char data_020add20[];
 const char *const data_0209e38c = data_020add20;
 const char data_0209e390[] = "\nNITROCI/NITRO Ver.1.04 Build:Apr 28 2008 14:12:41\n\0Append: MW4020\n";
 
-extern void OS_WakeupThreadDirect(void *);
 extern char *func_02015a6c(char *, const char *);
 extern char *strcat(char *, const char *);
-extern int FS_ReadFile(int, int, int); /* declared with int parameters; fs_file.c takes (FSFile *, void *, int) */
-extern int FS_ReadFileAsync(int, int, int); /* the same for FS_ReadFileAsync */
-extern int func_02047cf8(CriFile *);
+extern int FS_ReadFileAsync(FSFile *f, void *buf, int len);
+extern int func_02047cf8(FObj *);
 extern int memcmp(const void *, const char *, int);
 extern int sscanf(const char *, const char *, ...);
 
 void func_02047bf8(void);
 void FObjSetCallback(void (*cb)(void *, const char *, int), void *arg);
 int func_02047c44(char *path);
-int func_02047c94(int a, int code);
+int func_02047c94(void *a, int code);
 FObjVt data_020add9c = {
     func_02047bf8,    FObjSetCallback,  func_02047c44,       0,   FObjAlloc,     FObjDealloc,
     FObjSetPos,       FObjGetPos,       FObjStartRead,       0,   FObjStopRead,  FObjGetState,
@@ -120,7 +93,7 @@ int func_02047810(int unused) {
         func_020478a8();
     }
     func_0204e8ac();
-    OS_WakeupThreadDirect(data_02217ac0);
+    OS_WakeupThreadDirect(&data_02217ac0);
     return 0;
 }
 
@@ -147,7 +120,7 @@ void func_020478d8(void) {
 void func_020478e4(void (*fn)(int, char *), int arg) {
     func_020482f8(fn, arg);
 }
-Ch *func_020478f0(CriVObj **srcs, int n, int a2) {
+Ch *func_020478f0(CriVObj **srcs, int n, char *a2) {
     return ChAlloc(srcs, n, a2);
 }
 
@@ -244,27 +217,27 @@ void FObjBuildPath(char *dst, char *src) {
     strcat(dst, src);
 }
 
-int func_02047ae8(CriFile *o) {
+int func_02047ae8(FObj *o) {
     int r = 0;
     if (data_02217d14.f734 == 0) {
         if (data_02217d14.f730 != 0) {
-            r = FS_ReadFile((int) o->p4c, o->p54, o->p74);
+            r = FS_ReadFile(o->hp, o->i54, o->i74);
         } else {
-            r = FS_ReadFileAsync((int) o->p4c, o->p54, o->p74);
+            r = FS_ReadFileAsync(o->hp, o->i54, o->i74);
         }
-        if (o->p74 < 0 || r < 0) {
+        if (o->i74 < 0 || r < 0) {
             r = 0;
         } else {
-            o->p74 = r;
-            o->st = 2;
+            o->i74 = r;
+            o->mode = 2;
         }
     }
-    return (r + o->sz - 1) / o->sz;
+    return (r + o->secsize - 1) / o->secsize;
 }
 
-static inline int criIsFlag(struct CriH *h) {
+static inline int criIsFlag(FSFile *h) {
     int r;
-    if (h->flags & 1) {
+    if (h->stat & 1) {
         r = 1;
     } else {
         r = 0;
@@ -272,25 +245,25 @@ static inline int criIsFlag(struct CriH *h) {
     return r;
 }
 
-void func_02047b60(CriFile *o) {
-    int t = criIsFlag(o->p4c);
+void func_02047b60(FObj *o) {
+    int t = criIsFlag(o->hp);
     if (t != 0) {
         return;
     }
     CriLockEnter1();
-    o->st = 0;
-    o->b1 = 1;
-    o->p64 = o->p64 + o->p74 / o->sz;
-    o->p68 = o->p74;
-    o->p6c = 0;
+    o->mode = 0;
+    o->state = 1;
+    o->pos = o->pos + o->i74 / o->secsize;
+    o->i68 = o->i74;
+    o->i6c = 0;
     CriLockLeave1();
 }
 
-void func_02047bc8(CriFile *o) {
-    if (o->st == 1) {
+void func_02047bc8(FObj *o) {
+    if (o->mode == 1) {
         func_02047ae8(o);
     }
-    if (o->st != 2) {
+    if (o->mode != 2) {
         return;
     }
     func_02047b60(o);
@@ -298,7 +271,7 @@ void func_02047bc8(CriFile *o) {
 
 void func_02047bf8(void) {
     int i;
-    CriFile *f = data_02217d14.ent;
+    FObj *f = data_02217d14.ent;
     for (i = 0; i < 10; i++, f++) {
         if (f->used == 1) {
             func_02047bc8(f);
@@ -326,7 +299,7 @@ int func_02047c44(char *path) {
     return r;
 }
 
-int func_02047c94(int a, int code) {
+int func_02047c94(void *a, int code) {
     switch (code) {
         case 0x12c:
             return func_02047cf8(a);
@@ -340,11 +313,11 @@ int func_02047c94(int a, int code) {
     return -1;
 }
 
-int func_02047cf8(CriFile *o) {
-    return o->p5c;
+int func_02047cf8(FObj *o) {
+    return o->size;
 }
 
-int func_02047d00(char *path, int *a, int *b, int *c) {
+int func_02047d00(char *path, FSFile **a, int *b, int *c) {
     if (memcmp("NitroFs", path, 7) == 0) {
         if (sscanf(path, "NitroFs%08x.%08x.%08x", a, b, c) == 3) {
             if (*c == 0) {

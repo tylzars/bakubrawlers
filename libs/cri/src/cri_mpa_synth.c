@@ -11,6 +11,8 @@ extern void (*data_020af5a0[16])(short *, short *, short *);
 
 extern void memset(void *, int, int);
 
+asm void func_0204c088(const short *coef, const short *samples, short *out);
+
 void func_0204d864(void);
 
 void func_0204d78c(MpSyn *s, short *in, int ch, short *out) {
@@ -84,7 +86,7 @@ void func_0204d944(MpSyn *o) {
     memset(o, 0, 0x814);
 }
 
-void func_0204d95c(int v) {
+void func_0204d95c(QEnt (*v)[16], int size) {
     func_0204ad00(v);
 }
 

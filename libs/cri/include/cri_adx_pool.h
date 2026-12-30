@@ -14,7 +14,7 @@ int PoolAddRef(Pool *p, const void *ver);
 void PoolReleaseRef(Pool *p);
 PoolObj *PoolAllocObj(Pool *p, PoolCfg *cfg, char *buf, int size);
 void PoolDeallocObj(Pool *p, PoolObj *o);
-int PoolComputeWorkSize(int unused, PoolCfg *c);
+int PoolComputeWorkSize(Pool *unused, PoolCfg *c);
 void PoolAdvance(Pool *p);
 void PoolAdvanceObj(Pool *p, PoolObj *o);
 CriX *func_0204f2e4(Pool *p);

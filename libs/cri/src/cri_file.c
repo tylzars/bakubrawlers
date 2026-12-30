@@ -15,9 +15,6 @@ extern void strncpy(char *, const char *, int);
 extern int strncmp(const char *, const char *, int);
 extern unsigned func_02015a50(const char *);
 extern unsigned strtoul(char *, char **, int);
-extern void InitSndStrm(void *);
-extern int ReserveSndStrmChannels(void *, int, void *);
-extern void UnreserveSndStrmChannels(void *);
 extern void CopyBytes(void *, int, int);
 
 SndOut data_02218888[8];
@@ -511,10 +508,10 @@ int func_02049b18(SndOut *p) {
     return p->resample;
 }
 
-SndOut *func_02049b20(int a, int b, unsigned char c, ...) {
+SndOut *func_02049b20(int a, char *b, unsigned char c, ...) {
     int i;
     int o;
-    int r5;
+    unsigned char *r5;
     for (i = 0; i < 8; i++) {
         if (data_02218888[i].flags == 0) {
             break;
@@ -524,11 +521,11 @@ SndOut *func_02049b20(int a, int b, unsigned char c, ...) {
         return 0;
     }
     o = i * 0x90;
-    InitSndStrm(data_02218888[i].timer);
-    if (ReserveSndStrmChannels(data_02218888[i].timer, 1, &c) == 0) {
+    InitSndStrm(&data_02218888[i].strm);
+    if (ReserveSndStrmChannels(&data_02218888[i].strm, 1, &c) == 0) {
         return 0;
     }
-    r5 = a * 0x1800 + b;
+    r5 = (unsigned char *) (a * 0x1800 + b);
     data_02218888[i].buf = r5;
     data_02218888[i].i08 = 16;
     data_02218888[i].size = 0x1800;
@@ -542,7 +539,7 @@ void func_02049c04(SndOut *p) {
         return;
     }
     SndOutStop(p);
-    UnreserveSndStrmChannels(p->timer);
+    UnreserveSndStrmChannels(&p->strm);
     p->cb = 0;
     p->flags = 0;
 }

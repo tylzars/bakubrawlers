@@ -1,6 +1,8 @@
 #ifndef CRI_MEM_BLK_H
 #define CRI_MEM_BLK_H
 
+#include "cri_adx.h"
+
 /* CRI audio: CriMemBlk, a 0xc-byte object with a vtable around one Adx object (its other functions are in
    cri_adx_vol.c) */
 typedef struct CriMemSrc {
@@ -11,20 +13,22 @@ typedef struct CriMemSrc {
 
 /* vtable data_0209e4ac: CriMemBlkAllocAdx, CriMemBlkDeallocAdx, CriMemBlkRequestStartFile,
    CriMemBlkRequestStartFileRange here, then func_02050f68.. func_020510a4 (cri_adx_vol.c) */
+typedef struct CriMemBlkVt CriMemBlkVt;
+
 typedef struct CriMemBlk {
-    void *vt;                         /* 0x00, data_0209e4ac, set by func_020510ac */
-    void *adx;                        /* 0x04, the Adx object from AdxAlloc / AdxAllocNch1 */
+    const CriMemBlkVt *vt;            /* 0x00, data_0209e4ac, set by func_020510ac */
+    Adx *adx;                         /* 0x04, the Adx object from AdxAlloc / AdxAllocNch1 */
     int src;                          /* 0x08 */
 } CriMemBlk;
 
-typedef struct CriMemBlkVt {
-    int (*unk00)(CriMemBlk *, CriMemSrc *, int, int);
+struct CriMemBlkVt {
+    int (*unk00)(CriMemBlk *, CriMemSrc *, void *, int);
     void (*unk04)(CriMemBlk *);
-    void (*unk08)(CriMemBlk *, int);
-    void (*unk0c)(CriMemBlk *, int, int, int);
+    void (*unk08)(CriMemBlk *, const char *);
+    void (*unk0c)(CriMemBlk *, const char *, int, int);
     void (*unk10)(CriMemBlk *, int, int);
-    void (*unk14)(CriMemBlk *, int, int);
-    void (*unk18)(CriMemBlk *, int, int);
+    void (*unk14)(CriMemBlk *, void *, int);
+    void (*unk18)(CriMemBlk *, Hdr *, int);
     void (*unk1c)(CriMemBlk *);
     void (*unk20)(CriMemBlk *, int);
     int (*unk24)(CriMemBlk *);
@@ -34,12 +38,14 @@ typedef struct CriMemBlkVt {
     void (*unk34)(CriMemBlk *, int, int);
     int (*unk38)(CriMemBlk *, int);
     void (*unk3c)(CriMemBlk *, int);
-    void *(*unk40)(CriMemBlk *);
-} CriMemBlkVt;
+    Adx *(*unk40)(CriMemBlk *);
+};
 
-int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, int a, int b);
+CriMemBlk *CriMemBlkCreate(void *work, unsigned size);
+void func_02050ea8(CriMemBlk *m);
+int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, void *work, int size);
 void CriMemBlkDeallocAdx(CriMemBlk *m);
-void CriMemBlkRequestStartFile(CriMemBlk *m, int a);
-void CriMemBlkRequestStartFileRange(CriMemBlk *m, int a, int b, int c);
+void CriMemBlkRequestStartFile(CriMemBlk *m, const char *name);
+void CriMemBlkRequestStartFileRange(CriMemBlk *m, const char *name, int off, int len);
 
 #endif

@@ -373,7 +373,7 @@ void CriDevSendText(char *a) {
     CriDevCallCallback(data_022176b0, a, 0);
 }
 
-void CriDevTableAddAndSetCallback(const char *a, void *(*f)(void) ) {
+void CriDevTableAddAndSetCallback(const char *a, void *(*f)(void), int unused) {
     void **r;
     if (a == 0) {
         CriDevSendText("cvFsAddDev #1:illegal device name");

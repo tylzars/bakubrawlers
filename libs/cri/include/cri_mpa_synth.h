@@ -1,6 +1,8 @@
 #ifndef CRI_MPA_SYNTH_H
 #define CRI_MPA_SYNTH_H
 
+#include "cri_mpa_l2.h"
+
 typedef struct MpSyn {
     signed char used;            /* 0x00 */
     char pad1[3];
@@ -18,6 +20,7 @@ typedef struct MpTab {
 } MpTab;
 
 void func_0204d78c(MpSyn *s, short *in, int ch, short *out);
+void func_0204d95c(QEnt (*v)[16], int size);
 void func_0204d814(char *p);
 void func_0204d824(char *p);
 void func_0204d834(void);

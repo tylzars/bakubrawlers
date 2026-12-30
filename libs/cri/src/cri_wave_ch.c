@@ -64,7 +64,7 @@ void ChSetChannelIds(void *p, int n) {
     CopyBytes(data_02218450.ids, p, n);
 }
 
-Ch *ChAlloc(CriVObj **srcs, int n, int a2) {
+Ch *ChAlloc(CriVObj **srcs, int n, char *a2) {
     Ch *c;
     int i, j;
     unsigned char id;
@@ -158,7 +158,7 @@ void ChDealloc(Ch *c) {
     c->used = 0;
 }
 
-void func_02048718(int a) {}
+void func_02048718(Ch *a) {}
 
 static inline int nplay(Ch *c) {
     int n;

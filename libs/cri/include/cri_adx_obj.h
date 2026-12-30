@@ -3,12 +3,12 @@
 
 #include "cri_adx.h"
 
-Adx *AdxAlloc(int a, int b, int c);
-Adx *AdxAllocNch1(int a, int b);
+Adx *AdxAlloc(int a, char *b, int c);
+Adx *AdxAllocNch1(char *a, int b);
 void AdxDealloc(Adx *o);
 void AdxDeallocAll(void);
-void AdxStart(Adx *o, int v);
-void AdxStartFile(Adx *o, int a, int b, int c, int d);
+void AdxStart(Adx *o, CriVObj *v);
+void AdxStartFile(Adx *o, char *a, int b, int c, int d);
 void AdxStop(Adx *o);
 int AdxGetState(Adx *o);
 int func_02042fdc(Adx *o);

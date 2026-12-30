@@ -215,10 +215,10 @@ int CriRingCanGetNoLock(CriRing *r, int mode, int max, int *out) {
     return n == max;
 }
 
-void *CriRingGetBuf(CriRing *r) {
+void *CriRingGetBuf(void *sj) {
     void *v;
     func_02045f60();
-    v = CriRingGetBufNoLock(r);
+    v = CriRingGetBufNoLock(sj);
     func_02045f6c();
     return v;
 }
@@ -235,10 +235,10 @@ void *CriRingGetBufNoLock(CriRing *r) {
     return 0;
 }
 
-int CriRingGetSize(CriRing *r) {
+int CriRingGetSize(void *sj) {
     int v;
     func_02045f60();
-    v = CriRingGetSizeNoLock(r);
+    v = CriRingGetSizeNoLock(sj);
     func_02045f6c();
     return v;
 }
@@ -255,10 +255,10 @@ int CriRingGetSizeNoLock(CriRing *r) {
     return 0;
 }
 
-int CriRingGetExtra(CriRing *r) {
+int CriRingGetExtra(void *sj) {
     int v;
     func_02045f60();
-    v = CriRingGetExtraNoLock(r);
+    v = CriRingGetExtraNoLock(sj);
     func_02045f6c();
     return v;
 }
@@ -331,7 +331,7 @@ void CriBufPoolReleaseRefNoLock(void) {
     }
 }
 
-CriBuf *CriBufAlloc(char *buf, int size) {
+void *CriBufAlloc(char *buf, int size) {
     CriBuf *b;
     func_02045f60();
     b = CriBufAllocNoLock(buf, size);

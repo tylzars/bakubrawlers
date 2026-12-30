@@ -40,6 +40,6 @@ typedef struct CriUuid {
 void CriRingSendJoinedText(const char *a, const char *b);
 void CriRingPoolAddRef(void);
 void CriRingPoolReleaseRef(void);
-void *CriRingAlloc(int a, int b, int c);
+void *CriRingAlloc(char *a, int b, int c);
 
 #endif

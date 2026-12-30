@@ -17,11 +17,7 @@ Pool data_02218f40;
 Pool *data_020afa5c = &data_02218f40;
 char data_020afa60[] = "\nADXCS/NITRO Ver.1.24 Build:Apr 28 2008 14:12:48\n";
 
-extern int func_02051124(void);
-extern void func_020511c8(void);
 extern void *memset(void *, int, int);
-extern void func_0204fc7c(PoolObj *), CriFadeGrpAdvance(PoolObj *), func_0204fc64(PoolObj *, int);
-extern void CriFadeGrpReset();
 
 int func_0204ecf0(PoolObj *a) {
     return PoolObjGetAdxCount(a);
@@ -34,8 +30,7 @@ void func_0204ecfc(void) {
 }
 
 void func_0204ed10(void) {
-    func_0204f2e4(data_020afa5c);
-    func_020511c8();
+    func_020511c8(func_0204f2e4(data_020afa5c));
 }
 
 void func_0204ed2c(void) {
@@ -54,7 +49,7 @@ int PoolAddRef(Pool *p, const void *ver) {
         CriInit();
         CriFuncTableSet(2, 4, func_0204f338, p, "adxcs_exec_svr");
         p->h = CriXCreate(&p->buf, 0x60);
-        if (func_02051124() == 0) {
+        if (func_02051124(p->h) == 0) {
             SendErrWrapper("E2003053001 ACSSVR_Init : Failed to initialize VHL.");
             PoolReleaseRef(p);
             return 0;
@@ -135,7 +130,7 @@ void PoolDeallocObj(Pool *p, PoolObj *o) {
     }
 }
 
-int PoolComputeWorkSize(int unused, PoolCfg *c) {
+int PoolComputeWorkSize(Pool *unused, PoolCfg *c) {
     int base = 0;
     int r0 = 0;
     int has = c->i1c;
@@ -259,7 +254,7 @@ PoolObj *PoolObjCreate(char *buf, unsigned size) {
         SendErrWrapper("E2003091206 ACSSND_Create : Work size is too small.");
         return 0;
     }
-    CriFadeGrpReset(o, size);
+    CriFadeGrpReset(o);
     return o;
 }
 

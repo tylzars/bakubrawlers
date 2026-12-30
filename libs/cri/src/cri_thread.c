@@ -7,7 +7,10 @@
 #include "cri_fs.h"
 #include "cri_adx_api.h"
 #include "cri_err.h"
+#include "cri_adx_err.h"
 #include "cri_file.h"
+#include <nitro/private/os_types.h>
+#include <nitro/private/sdk.h>
 
 /* thread control block, data_02217a9c */
 typedef struct CriThreadCtl {
@@ -16,10 +19,10 @@ typedef struct CriThreadCtl {
     int run1, done1;            /* 0x10, 0x14 */
     int f18, f1c;
     int mode;                   /* 0x20 */
-    char thread0[0xc0];         /* 0x24, OSThread */
-    char thread1[0xc0];         /* 0xe4, OSThread */
-    char thread2[0xc0];         /* 0x1a4, OSThread */
-    int arg;                    /* 0x264 */
+    OSThread thread0;            /* 0x24 */
+    OSThread thread1;            /* 0xe4 */
+    OSThread thread2;            /* 0x1a4 */
+    OSThread *arg;              /* 0x264, the thread that started them */
     int cnt0, cnt1, cnt2;       /* 0x268, 0x26c, 0x270 */
     int unused274;
 } CriThreadCtl;
@@ -32,37 +35,28 @@ CriLockCtl data_02217a40;
 volatile int data_02217a3c;
 extern const char *const data_0209e38c;
 const char *volatile const data_0209e388 = "\nADXNITROSDK Ver.";
-extern int OSi_ThreadInfo[2];
 
-extern void SendErr(const char *, ...);
-extern void CriDevTableAddAndSetCallback(int *, void *, int);
 extern void SleepUntilVBlank(void);
-extern void OS_WakeupThreadDirect(void *);
-extern void OS_SleepThread(int);
-extern void OS_DisableIrqMask(int);
-extern void OS_EnableIrqMask(int);
 extern void func_020477a8(void);
-extern void OS_CreateThread(void *, void *, int, int, int, int);
 extern void CriDisableIrqMaskNested(void);
 extern void CriEnableIrqMaskNested(void);
-extern void CriThread0Func(void);
-extern void CriThread1Func(void);
-extern void CriThread2Func(void);
+extern void CriThread0Func(void *);
+extern void CriThread1Func(void *);
+extern void CriThread2Func(void *);
 extern void CriStartThreads(CriCfg *);
 extern void func_020477c0(void);
-extern void OS_SetThreadPriority(void *, unsigned);
 
 void func_0204713c(void) {
-    int v = data_0209e388;
+    const char *v = data_0209e388;
     int f = data_02217a3c;
     if (f == 1) {
-        SendErr("E2008011801: already ADXNITRO_SetupFs() called.", v);
+        SendErr("E2008011801: already ADXNITRO_SetupFs() called.");
         return;
     }
     func_020479fc();
     CriDevSetCallback((int) func_0204712c, 0);
-    CriDevTableAddAndSetCallback("MFS", (void *) CriFilGetDevice, 0);
-    CriDevTableAddAndSetCallback("NITRO", (void *) func_020479f0, 0);
+    CriDevTableAddAndSetCallback("MFS", (void *(*)(void)) CriFilGetDevice, 0);
+    CriDevTableAddAndSetCallback("NITRO", (void *(*)(void)) func_020479f0, 0);
     CriDevSetDefaultName("NITRO");
     data_02217a3c = 1;
 }
@@ -78,7 +72,7 @@ void func_020471d0(void) {
     }
     func_02047884();
     data_02217a5c[4] = 0;
-    OS_WakeupThreadDirect(data_02217a9c.thread2);
+    OS_WakeupThreadDirect(&data_02217a9c.thread2);
     OS_SleepThread(0);
 }
 
@@ -111,13 +105,13 @@ void CriEnableIrqMaskNested(void) {
     OS_EnableIrqMask(1);
 }
 
-void CriThread0Func(void) {
+void CriThread0Func(void *unused) {
     if (data_02217a9c.run0 == 1) {
         do {
             if (data_02217a9c.done1 == 1) {
-                OS_WakeupThreadDirect((void *) data_02217a9c.arg);
+                OS_WakeupThreadDirect(data_02217a9c.arg);
             } else {
-                OS_WakeupThreadDirect(data_02217a9c.thread1);
+                OS_WakeupThreadDirect(&data_02217a9c.thread1);
             }
             CriFuncTableRun1();
             CriFuncTableRun2();
@@ -128,10 +122,10 @@ void CriThread0Func(void) {
     CriSetThread0Done();
 }
 
-void CriThread1Func(void) {
+void CriThread1Func(void *unused) {
     if (data_02217a9c.run1 == 1) {
         do {
-            OS_WakeupThreadDirect((void *) data_02217a9c.arg);
+            OS_WakeupThreadDirect(data_02217a9c.arg);
             CriFuncTableRun4();
             data_02217a9c.cnt1++;
             OS_SleepThread(0);
@@ -140,7 +134,7 @@ void CriThread1Func(void) {
     data_02217a9c.done1 = 1;
 }
 
-void CriThread2Func(void) {
+void CriThread2Func(void *unused) {
     if (data_02217a9c.run2 == 1) {
         do {
             if (CriFuncTableRun6() == 0) {
@@ -192,7 +186,7 @@ void CriStartThreads(CriCfg *cfg) {
     if (func_02047798() != 1) {
         return;
     }
-    data_02217a9c.arg = OSi_ThreadInfo[1];
+    data_02217a9c.arg = OSi_ThreadInfo.current;
     if (data_02217a9c.mode != 2) {
         data_02217a9c.mode = 2;
     }
@@ -213,16 +207,16 @@ void CriStartThreads(CriCfg *cfg) {
         int stk = (int) cfg->stk0;
         int sz = cfg->size0;
         stk = (stk + 3) & ~3;
-        OS_CreateThread(data_02217a9c.thread0, (void *) CriThread0Func, 0, stk + sz, sz, data_02217a78.prio0);
+        OS_CreateThread(&data_02217a9c.thread0, CriThread0Func, 0, (void *) (stk + sz), sz, data_02217a78.prio0);
     }
     data_02217a9c.run1 = 1;
     data_02217a9c.done1 = 0;
-    OS_CreateThread(data_02217a9c.thread1, (void *) CriThread1Func, 0, (((int) cfg->stk1 + 3) & ~3) + cfg->size1,
+    OS_CreateThread(&data_02217a9c.thread1, CriThread1Func, 0, (void *) ((((int) cfg->stk1 + 3) & ~3) + cfg->size1),
                     cfg->size1, data_02217a78.prio1);
     if (data_02217a9c.mode == 2) {
         data_02217a9c.run2 = 1;
         data_02217a9c.done2 = 0;
-        OS_CreateThread(data_02217a9c.thread2, (void *) CriThread2Func, 0, (((int) cfg->stk2 + 3) & ~3) + cfg->size2,
+        OS_CreateThread(&data_02217a9c.thread2, CriThread2Func, 0, (void *) ((((int) cfg->stk2 + 3) & ~3) + cfg->size2),
                         cfg->size2, data_02217a78.prio2);
     } else {
         data_02217a9c.run2 = 0;
@@ -247,20 +241,20 @@ int CriStopThreads(void) {
     func_020477c0();
     if (func_02047798() == 0) {
         data_02217a9c.run2 = 0;
-        OS_SetThreadPriority(data_02217a9c.thread2, 0);
+        OS_SetThreadPriority(&data_02217a9c.thread2, 0);
         while (data_02217a9c.done2 == 0) {
-            OS_WakeupThreadDirect(data_02217a9c.thread2);
+            OS_WakeupThreadDirect(&data_02217a9c.thread2);
         }
         data_02217a9c.run1 = 0;
-        OS_SetThreadPriority(data_02217a9c.thread1, 0);
+        OS_SetThreadPriority(&data_02217a9c.thread1, 0);
         while (data_02217a9c.done1 == 0) {
-            OS_WakeupThreadDirect(data_02217a9c.thread1);
+            OS_WakeupThreadDirect(&data_02217a9c.thread1);
         }
         data_02217a9c.run0 = 0;
-        OS_SetThreadPriority(data_02217a9c.thread0, 0);
+        OS_SetThreadPriority(&data_02217a9c.thread0, 0);
         if (CriGetThread0Done() == 0) {
             do {
-                OS_WakeupThreadDirect(data_02217a9c.thread0);
+                OS_WakeupThreadDirect(&data_02217a9c.thread0);
             } while (CriGetThread0Done() == 0);
         }
         func_020466bc();

@@ -77,7 +77,7 @@ char *CriFilGetDevice(void);
 void func_02049a58(void);
 void func_02049aac(void);
 int func_02049b18(SndOut *p);
-SndOut *func_02049b20(int a, int b, unsigned char c, ...);
+SndOut *func_02049b20(int a, char *b, unsigned char c, ...);
 void func_02049c04(SndOut *p);
 
 #endif

@@ -3,6 +3,7 @@
 #include "cri_sj.h"
 #include "cri_obj_b.h"
 #include "cri_stm_c.h"
+#include "cri_ring2.h"
 #include "cri_adx_player.h"
 #include "cri_err.h"
 #include "cri_adx_hooks.h"
@@ -22,10 +23,6 @@ extern char str_cri_a[], str_cri_b[];
 
 extern void *memset(void *, int, int);
 extern void *CopyBytes(void *, void *, int);
-extern int CriRingGetBuf(void *);
-extern int CriRingGetSize(void *);
-extern int CriRingGetExtra(void *);
-extern int func_02040c40(struct CriStm *, int *, int *, int *);
 extern void CriStmAdvanceState1(CriStm *);
 extern void func_02040d10(CriStm *);
 extern void func_02041110(CriStm *);
@@ -55,9 +52,12 @@ void CriStmReset(CriStm *s) {
     s->iac = 0;
 }
 
-CriStm *CriStmAlloc(int owner, int nch, CriVObj **srcs) {
+int func_02040c40(void *arg, int *o0, int *o1, int *o2);
+
+CriStm *CriStmAlloc(CriVObj *owner, int nch, CriVObj **srcs) {
     CriStm *s;
-    int i, a, b, c;
+    int i, b, c;
+    short *a;
     CriStm *p = gCriStm;
     CriVObj *first = srcs[0];
     for (i = 0; i < 4; i++) {
@@ -77,8 +77,8 @@ CriStm *CriStmAlloc(int owner, int nch, CriVObj **srcs) {
     if (s->obj == 0) {
         return 0;
     }
-    func_0203e67c(s->obj, (void *) func_02040c40, s);
-    s->src = (CriVObj *) owner;
+    func_0203e67c(s->obj, func_02040c40, s);
+    s->src = owner;
     s->nch = nch;
     for (i = 0; i < nch; i++) {
         s->ch[i] = srcs[i];
@@ -111,8 +111,8 @@ int CriStmGetState(CriStm *s) {
     return s->state;
 }
 
-void CriStmSetSrc(CriStm *s, int v) {
-    s->src = (CriVObj *) v;
+void CriStmSetSrc(CriStm *s, CriVObj *v) {
+    s->src = v;
     func_0203de40(s->obj, v);
 }
 
@@ -207,7 +207,8 @@ void CriStmAdvanceState1(CriStm *s) {
     s->state = 2;
 }
 
-int func_02040c40(CriStm *s, int *o0, int *o1, int *o2) {
+int func_02040c40(void *arg, int *o0, int *o1, int *o2) {
+    CriStm *s = arg;
     CriVObj *first = s->ch[0];
     int i = 0;
     int h;
@@ -219,7 +220,7 @@ int func_02040c40(CriStm *s, int *o0, int *o1, int *o2) {
             q++;
         } while (i < func_0203e6a0(s->obj));
     }
-    *o0 = ((int) s->chb[0].ptr - CriRingGetBuf(first)) / 2;
+    *o0 = ((int) s->chb[0].ptr - (int) CriRingGetBuf(first)) / 2;
     h = s->chb[0].len / 2;
     if (s->i38 <= h) {
         h = s->i38;

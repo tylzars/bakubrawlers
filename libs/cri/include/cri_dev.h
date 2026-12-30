@@ -11,7 +11,7 @@ typedef struct CriDev {
     int (*f14)();       /* 0x14 */
     int (*f18)(void *, int, int);       /* 0x18 */
     int (*f1c)();       /* 0x1c */
-    int (*f20)(void *, int, int);       /* 0x20 */
+    int (*f20)(void *, int, void *);    /* 0x20 */
     int pad24, pad28;
     int (*f2c)();       /* 0x2c */
     int pad30[12];

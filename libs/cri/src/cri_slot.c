@@ -1,5 +1,5 @@
-/* CRI middleware: 4-slot object pool (0x3c bytes), plus AdxAdvance / AdxAdvanceInner: those take
- * a gCriDrv Adx entry (declared CriSlot *; byte +1, CriSlotHdr.type, is the Adx state) */
+/* CRI middleware: 4-slot object pool (0x3c bytes), plus AdxAdvance /
+ * AdxAdvanceInner: the per-poll step of one gCriDrv Adx entry */
 #include "cri_slot.h"
 #include "cri_adx_err.h"
 #include "cri_adx_hdr.h"
@@ -119,7 +119,7 @@ int CriSlotGetState(CriSlot *p) {
     return p->state;
 }
 
-int CriSlotSetupMode1(CriSlot *p, int a, int b, short *c, short *d) {
+int CriSlotSetupMode1(CriSlot *p, unsigned char *a, int b, short *c, short *d) {
     if (p->state != 0) {
         return 0;
     }
@@ -131,7 +131,7 @@ int CriSlotSetupMode1(CriSlot *p, int a, int b, short *c, short *d) {
     return 1;
 }
 
-int CriSlotSetupMode2(CriSlot *p, int a, int b, short *c, short *d) {
+int CriSlotSetupMode2(CriSlot *p, unsigned char *a, int b, short *c, short *d) {
     if (p->state != 0) {
         return 0;
     }
@@ -185,7 +185,7 @@ void CriSlotRun(CriSlot *p) {
         return;
     }
     if (p->mode == 1) {
-        p->result = func_0203f714(p->a18, p->a1c, p->a20, &p->u28.s[0], p->s30, p->s32, (int) &p->s34, p->s36, p->s38);
+        p->result = func_0203f714(p->a18, p->a1c, p->a20, &p->u28.s[0], p->s30, p->s32, &p->s34, p->s36, p->s38);
     } else {
         int r = func_0204006c(p->a18, p->a1c, p->a20, &p->u28.s[0], p->a24, &p->u28.s[2], p->s30, p->s32, &p->s34,
                               p->s36, p->s38);

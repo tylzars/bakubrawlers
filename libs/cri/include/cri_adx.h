@@ -18,7 +18,10 @@ typedef struct Adx {
     CriVObj *io10;         /* 0x10 */
     CriVObj *io;           /* 0x14 */
     CriVObj *ch[2];        /* 0x18 */
-    int i20, i24, i28, i2c, i30, i34, i38;
+    char *i20;             /* 0x20, the stream buffer */
+    int i24, i28;
+    char *i2c;             /* 0x2c, the decode buffers */
+    int i30, i34, i38;
     short s3c, s3e, s40, s42[2], s46;
     int i48, i4c, i50;
     int i54, i58, i5c;
@@ -35,7 +38,9 @@ typedef struct Adx {
     signed char b98, b99, b9a, b9b;
     int i9c, ia0, ia4;
     signed char ba8, ba9, baa, bab;
-    int iac, ib0, ib4, ib8, ibc, ic0;
+    char *iac;             /* 0xac, the file name buffer */
+    char *ib0;             /* 0xb0, the file name to open */
+    int ib4, ib8, ibc, ic0;
 } Adx;                     /* 0xc4 */
 
 typedef struct Hdr {

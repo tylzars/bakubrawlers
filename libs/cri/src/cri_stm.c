@@ -19,7 +19,7 @@ StmCfg data_020acb8c = {4, 6, 6};
 extern int data_02215db4;
 
 extern void *memset(void *, int, int);
-extern void OS_Sleep(int);
+extern void OS_Sleep(u32 ms);
 
 int func_02041744(CriStm *s) {
     return func_0203e6dc(s->obj);
@@ -155,14 +155,14 @@ extern void StmCloseFileAndWaitInner(Stm *);
 extern void func_02041dc0(Stm *);
 extern void StmStopInner(Stm *);
 extern void StmStopAndWaitInner(Stm *);
-extern Stm *StmAllocInner(int, int);
+extern Stm *StmAllocInner(CriVObj *, int);
 extern void StmDeallocInner(Stm *);
-extern void StmRequestOpenFileInner(Stm *, int, int, int, long long);
+extern void StmRequestOpenFileInner(Stm *, char *, int, int, long long);
 extern int StmGetStateInner(Stm *);
 extern int StmSetPosInner(Stm *, int);
 extern void StmSetReadEndCallbackInner(Stm *, void (*)(void *), void *);
 
-Stm *StmAlloc(int a, int n) {
+Stm *StmAlloc(CriVObj *a, int n) {
     Stm *r;
     func_02042748();
     r = StmAllocInner(a, n);
@@ -170,11 +170,11 @@ Stm *StmAlloc(int a, int n) {
     return r;
 }
 
-Stm *StmAllocInner(int a, int n) {
+Stm *StmAllocInner(CriVObj *a, int n) {
     if (n < 256) {
-        return StmAllocFromA(0, 0, 0, (CriVObj *) a);
+        return StmAllocFromA(0, 0, 0, a);
     }
-    return StmAllocFromB(0, 0, 0, (CriVObj *) a);
+    return StmAllocFromB(0, 0, 0, a);
 }
 
 void StmDealloc(Stm *s) {
@@ -194,13 +194,13 @@ void StmDeallocInner(Stm *s) {
     memset(s, 0, 100);
 }
 
-void StmRequestOpenFile(Stm *s, int a, int b, int c, long long x) {
+void StmRequestOpenFile(Stm *s, char *a, int b, int c, long long x) {
     func_02042748();
     StmRequestOpenFileInner(s, a, b, c, x);
     func_02042754();
 }
 
-void StmRequestOpenFileInner(Stm *s, int a, int b, int c, long long x) {
+void StmRequestOpenFileInner(Stm *s, char *a, int b, int c, long long x) {
     StmLockEnter();
     s->c = c;
     s->size = x;

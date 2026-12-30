@@ -4,49 +4,18 @@
 #include "cri_slot.h"
 #include "cri_adx_err.h"
 #include "cri_adx_hdr.h"
+#include "cri_obj_b.h"
+#include "cri_adx_dec.h"
 typedef struct CriGlobals {
     int f0, f4;
     int init; /* 0x08 */
 } CriGlobals;
 typedef struct CriDecGlobals {
-    void (*cb)(int, short *);         /* 0x00 */
+    void (*cb)(CriPlay *, short *);   /* 0x00 */
     short dflt[3];                    /* 0x04 */
     short pad16;
     int mode;                         /* 0x0c */
 } CriDecGlobals;
-
-struct CriObj {
-    short used;                       /* 0x00 */
-    short s2;
-    int state;                        /* 0x04 */
-    struct CriSlot *h;                /* 0x08 */
-    signed char c;                    /* 0x0c */
-    signed char d, e, f;              /* 0x0d.. */
-    int i10, i14, i18;
-    short s1c;
-    short pad1e;
-    int i20;
-    short s24, s26;
-    int i28, i2c, i30, i34;
-    int i38, i3c, i40, i44, i48, i4c;
-    int i50, i54, i58, i5c, i60, i64;
-    int pad68[3];
-    int i74;
-    int i78, i7c, i80, i84, i88, i8c, i90, i94;
-    short s98, s9a;
-    short pad9c[2];
-    short sa0, sa2, sa4, sa6, sa8, saa;
-    int iac;
-    int ib0;
-    int ib4;
-    int pad_b8[2];
-    int ic0;
-    signed char bc4[16];
-    short sd4, sd6, sd8;
-    short padda;
-    int idc, ie0, ie4;
-    int pade8;
-};                             /* 0xe8 + */
 
 extern CriObj gCriObjs[4];
 /* also read by cri_snd_tbl.c */
@@ -181,6 +150,7 @@ int func_0203df04(signed char *s, int n, short *o0, short *o1, short *o2) {
 }
 
 void func_0203e05c(int v);
+int func_0203e790(CriObj *o, unsigned a, unsigned b, int c, short *p0, short *p1, short *p2);
 
 void func_0203e05c(int v) {
     data_022158ac.mode = v;
@@ -197,14 +167,16 @@ void func_0203e07c(void) {
     func_0203e05c(0);
 }
 
-int func_0203e0c4(CriObj *o, int *a, int *b, int *c) {
+int func_0203e0c4(void *arg, int *a, int *b, int *c) {
+    CriObj *o = arg;
     *a = o->i8c;
     *b = o->i40 - o->i8c;
     *c = o->i18 - o->i88;
-    return o->i3c;
+    return (int) o->i3c;
 }
 
-void func_0203e0f4(CriObj *o, int unused, int n) {
+void func_0203e0f4(void *arg, int unused, int n) {
+    CriObj *o = arg;
     o->i8c += n;
     o->i88 += n;
 }
@@ -228,7 +200,7 @@ void func_0203e110(CriObj *o) {
     } while (--i);
 }
 
-CriObj *CriObjAlloc(int a, int b, int c, int d) {
+CriObj *CriObjAlloc(int a, short *buf, int c, int d) {
     CriObj *p = gCriObjs;
     int i;
     CriObj *o;
@@ -250,13 +222,13 @@ CriObj *CriObjAlloc(int a, int b, int c, int d) {
         return 0;
     }
     o->i38 = a;
-    o->i3c = b;
+    o->i3c = buf;
     o->i40 = c;
     o->i44 = d;
-    o->i78 = (int) func_0203e0c4;
-    o->i7c = (int) o;
-    o->i80 = (int) func_0203e0f4;
-    o->i84 = (int) o;
+    o->cb78 = func_0203e0c4;
+    o->i7c = o;
+    o->cb80 = func_0203e0f4;
+    o->i84 = o;
     func_0203e110(o);
     return o;
 }
@@ -273,7 +245,7 @@ void CriObjDealloc(CriObj *o) {
     o->used = 0;
 }
 
-int func_0203e254(CriObj *o, int flag, int len) {
+int func_0203e254(CriObj *o, unsigned char *p, int len) {
     int s30;
     short s2[4];
     short s28, s26, s24;
@@ -281,12 +253,12 @@ int func_0203e254(CriObj *o, int flag, int len) {
     short r20;
     short s1e, s1c, s1a;
     unsigned char c19, c18;
-    if ((flag & 1) && func_0203e06c() == 0) {
+    if (((int) p & 1) && func_0203e06c() == 0) {
         SendErrConcat("E04102501 adxsjd_decode_prep: ", "The data alignment is illegal.");
         return -1;
     }
     o->s2 = 1;
-    if (func_0203ef70(flag, len, &r20, &o->c, &o->d, &o->f, &o->e, &o->i14, &o->i18, &o->i10) < 0) {
+    if (func_0203ef70(p, len, &r20, &o->c, &o->d, &o->f, &o->e, &o->i14, &o->i18, &o->i10) < 0) {
         return 0;
     }
     if (o->c > 4) {
@@ -307,7 +279,7 @@ int func_0203e254(CriObj *o, int flag, int len) {
         o->i30 = 0;
         o->i34 = 0;
         o->i88 = 0;
-        if (func_0203f0f0(flag, len, &c19, &c18) < 0) {
+        if (func_0203f0f0(p, len, &c19, &c18) < 0) {
             return 0;
         }
         s22 = 0;
@@ -318,23 +290,23 @@ int func_0203e254(CriObj *o, int flag, int len) {
             data_022158ac.cb(o->ib4, &s22);
         }
     } else {
-        if (func_0203f0f0(flag, len, &c19, &c18) < 0) {
+        if (func_0203f0f0(p, len, &c19, &c18) < 0) {
             return 0;
         }
         if (func_0203e790(o, c19, c18, o->i18, &s1e, &s1c, &s1a) < 0) {
             return -1;
         }
         func_020447f4(o->h, s1e, s1c, s1a);
-        if (func_0203f060(flag, len, &o->s1c) < 0) {
+        if (func_0203f060(p, len, &o->s1c) < 0) {
             return 0;
         }
-        if (func_0203f174(flag, len, &s2[2], &s2[0]) < 0) {
+        if (func_0203f174(p, len, &s2[2], &s2[0]) < 0) {
             return 0;
         }
         func_02044790(o->h, o->i14, o->s1c);
-        func_020447ac(o->h, (int *) &s2[2], (int *) &s2[0]);
-        func_0203f2a8(flag, len, &o->i20, &o->s24, &o->s26, &o->i28, &o->i2c, &o->i30, &o->i34);
-        func_0203f4a0(flag, len, &o->ic0, o->bc4, &o->sd4, &o->sd6);
+        func_020447ac(o->h, &s2[2], &s2[0]);
+        func_0203f2a8(p, len, &o->i20, &o->s24, &o->s26, &o->i28, &o->i2c, &o->i30, &o->i34);
+        func_0203f4a0(p, len, &o->ic0, o->bc4, &o->sd4, &o->sd6);
         o->s98 = 0;
     }
     o->i50 = o->e;
@@ -379,15 +351,15 @@ int func_0203e634(CriObj *o, unsigned char *p, int n) {
     if ((unsigned short) ((p[0] << 8) | p[1]) != 0x8000) {
         return -1;
     }
-    return func_0203e254(o, (int) p, n);
+    return func_0203e254(o, p, n);
 }
 
-void func_0203e67c(CriObj *o, int a, int b) {
-    o->i78 = a;
-    o->i7c = b;
+void func_0203e67c(CriObj *o, CriObjPrepareCb cb, void *arg) {
+    o->cb78 = cb;
+    o->i7c = arg;
 }
 int func_0203e688(CriObj *o) {
-    return o->i3c;
+    return (int) o->i3c;
 }
 int func_0203e690(CriObj *o) {
     return o->s98;
@@ -444,17 +416,17 @@ int func_0203e724(CriObj *o, int i) {
 
 /* u28.s[0..3] and s34 / s36 / s38 only (not s30 / s32). */
 void CriObjSaveSlotValues(CriObj *o) {
-    func_020447d0(o->h, &o->iac, &o->ib0);
+    func_020447d0(o->h, o->iac, o->ib0);
     func_02044804(o->h, &o->sa6, &o->sa8, &o->saa);
 }
 
 void CriObjRestoreSlotValues(CriObj *o) {
-    func_020447ac(o->h, &o->iac, &o->ib0);
+    func_020447ac(o->h, o->iac, o->ib0);
     func_020447f4(o->h, o->sa6, o->sa8, o->saa);
 }
 
 int func_0203e790(CriObj *o, unsigned a, unsigned b, int c, short *p0, short *p1, short *p2) {
-    short buf[8];
+    char buf[16];
     if (a < 4) {
         *p0 = 0;
         *p1 = 0;
@@ -483,14 +455,14 @@ int CriObjGetState(CriObj *o) {
     return o->state;
 }
 
-void CriObjSetInput(CriObj *o, int a, int b) {
+void CriObjSetInput(CriObj *o, void *data, int len) {
     if (o->s98 == 0) {
-        o->i48 = a;
-        o->i4c = b / o->f;
+        o->i48 = data;
+        o->i4c = len / o->f;
         o->i74 = 0;
     } else {
-        o->i48 = a;
-        o->i4c = b / ((o->d / 8) * o->e);
+        o->i48 = data;
+        o->i4c = len / ((o->d / 8) * o->e);
         o->i74 = 0;
     }
     o->i90 = 0;

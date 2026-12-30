@@ -13,13 +13,9 @@
 #include "cri_adx_vobj.h"
 #include "cri_adx_obj.h"
 #include "cri_adx_pool.h"
+#include "cri_fade_grp.h"
 extern const CriMemBlkVt data_0209e4ac;
 
-extern int CriFaderCreate(void *, int);
-extern void func_020506e0(int);
-extern int CriFaderGetState(int), CriFaderGetValue(int);
-extern void CriFaderStart(int, int, int, int, int);
-extern void CriFaderAdvance(int);
 extern void memset(void *, int, int);
 extern int memcmp(void *, void *, int);
 void func_02051414(CriX *o, int m);
@@ -30,11 +26,11 @@ void CriXReset(CriX *o);
 void func_02050f68(CriMemBlk *o, int a, int b) {
     func_0204359c(o->adx, a, b);
 }
-void func_02050f78(CriMemBlk *o, int a, int b) {
-    AdxStartBuf(o->adx, a, b);
+void func_02050f78(CriMemBlk *o, void *buf, int size) {
+    AdxStartBuf(o->adx, buf, size);
 }
-void func_02050f88(CriMemBlk *o, int a, int b) {
-    AdxStartHdrEntry(o->adx, a, b);
+void func_02050f88(CriMemBlk *o, Hdr *h, int idx) {
+    AdxStartHdrEntry(o->adx, h, idx);
 }
 void func_02050f98(CriMemBlk *o) {
     AdxStop(o->adx);
@@ -93,12 +89,12 @@ int func_02051078(CriMemBlk *o, int a) {
 void func_02051094(CriMemBlk *o, int v) {
     func_02043378(o->adx, v);
 }
-void *func_020510a4(CriMemBlk *o) {
+Adx *func_020510a4(CriMemBlk *o) {
     return o->adx;
 }
 
 void func_020510ac(CriMemBlk *o) {
-    o->vt = (void *) &data_0209e4ac;
+    o->vt = &data_0209e4ac;
     o->adx = 0;
     o->src = 0;
 }
@@ -128,7 +124,7 @@ int func_02051124(CriX *o) {
         SendErrWrapper("E2003091600 ACSVHL_Init : Already initialized.");
         return 0;
     }
-    o->h = CriFaderCreate(o->sub, 0x44);
+    o->h = CriFaderCreate(&o->sub, 0x44);
     if (o->h == 0) {
         SendErrWrapper("E2003091601 ACSVHL_Init : Failed to initialize ACSFDR.");
         return 0;
@@ -217,7 +213,7 @@ void func_020511fc(CriX *o) {
 void CriXReset(CriX *o) {
     o->pool = 0;
     o->h = 0;
-    memset(o->sub, 0, 0x44);
+    memset(&o->sub, 0, 0x44);
     o->f4c = 0;
     o->mode = 0;
     o->t54 = 30;
@@ -272,12 +268,14 @@ void func_02051504(void *o) {}
 void func_02051508(void) {}
 void func_0205150c(void) {}
 void func_02051510(void) {}
-int func_02051514(void) {
+int func_02051514(int a, int b, char *name, int *s8, int *sc, int *s10) {
     return 0;
 }
 void func_0205151c(void) {}
 void func_02051520(void) {}
-void func_02051524(void) {}
+void *func_02051524(void *o) {
+    return o;
+}
 
 const CriMemBlkVt data_0209e4ac = {
     CriMemBlkAllocAdx,

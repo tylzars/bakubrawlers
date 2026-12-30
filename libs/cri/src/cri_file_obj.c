@@ -4,20 +4,17 @@
 #include "cri_fs.h"
 #include "cri_err.h"
 
-extern FObj data_02217d14[10];
 
-extern void FS_InitFile(void *);
-extern int FS_OpenFile(void *, char *);
-extern void FS_CloseFile(void *);
-extern void FS_SeekFile(int *, int, int);
-extern void FS_CancelFile(int *);
+extern BOOL FS_OpenFile(FSFile *f, const char *path);
+extern void FS_CancelFile(FSFile *f);
 extern void memset(void *, int, int);
 
 /* Takes a free entry. When func_02047d00 knows the name it gives the handle, base and size; otherwise the file is
    opened by its path on the embedded handle. secsize starts at 0x800. */
-FObj *FObjAlloc(int name, int unused, int flag) {
+FObj *FObjAlloc(char *name, int unused, int flag) {
     char buf[0x200];
-    int a, b, c;
+    FSFile *a;
+    int b, c;
     FObj *o;
     int i, size, ss;
     if (name == 0) {
@@ -29,7 +26,7 @@ FObj *FObjAlloc(int name, int unused, int flag) {
         return 0;
     }
     for (i = 0; i < 10; i++) {
-        o = &data_02217d14[i];
+        o = &data_02217d14.ent[i];
         if (o->used == 0) {
             break;
         }
@@ -41,18 +38,18 @@ FObj *FObjAlloc(int name, int unused, int flag) {
     o->idx = i;
     FObjBuildPath(buf, name);
     if (func_02047d00(name, &a, &b, &c) == 1) {
-        o->hp = (int *) a;
+        o->hp = a;
         o->base = b;
         size = c;
     } else {
-        FS_InitFile(o->h4);
-        o->hp = o->h4;
-        if (FS_OpenFile(o->h4, buf) == 0) {
+        FS_InitFile(&o->h4);
+        o->hp = &o->h4;
+        if (FS_OpenFile(&o->h4, buf) == 0) {
             FObjCallCallback(0, "E0092920:can't open (nitroCiOpen)");
             return 0;
         }
         o->base = 0;
-        size = o->hp[10] - o->hp[9];
+        size = o->hp->f28 - o->hp->f24;
     }
     o->size = size;
     o->secsize = 0x800;
@@ -72,7 +69,7 @@ void FObjDealloc(FObj *o) {
     if (o == 0) {
         return;
     }
-    if (o->hp == o->h4) {
+    if (o->hp == &o->h4) {
         FS_CloseFile(o->hp);
     }
     o->used = 0;
@@ -115,7 +112,7 @@ int FObjGetPos(FObj *o) {
 }
 
 /* Only queues the read (mode 1, state 2) and returns n; returns 0 while mode is 2; n == 0 completes at once. */
-int FObjStartRead(FObj *o, int n, int arg) {
+int FObjStartRead(FObj *o, int n, void *buf) {
     if (o == 0) {
         FObjCallCallback(0, "E0092912:handl is null.");
         return 0;
@@ -124,7 +121,7 @@ int FObjStartRead(FObj *o, int n, int arg) {
         FObjCallCallback((int) o, "E0092913:nsct < 0.(nitroCiReqRd)");
         return 0;
     }
-    if (arg == 0) {
+    if (buf == 0) {
         FObjCallCallback((int) o, "E0092914:buf is null.(nitroCiReqRd)");
         return 0;
     }
@@ -143,7 +140,7 @@ int FObjStartRead(FObj *o, int n, int arg) {
     o->i6c = n;
     o->i74 = o->i6c * o->secsize;
     o->mode = 1;
-    o->i54 = arg;
+    o->i54 = buf;
     o->state = 2;
     CriLockLeave1();
     return o->i6c;
@@ -208,26 +205,27 @@ int FObjGetLastReadSize(FObj *o) {
     return 0;
 }
 
-int func_02048264(int a) {
+int func_02048264(void *a) {
     return 0;
 }
 int func_0204826c(FObj *o) {
     return o->i68;
 }
 
-int func_02048274(int name) {
-    int a, b, c;
-    int tmp[18];
+int func_02048274(char *name) {
+    FSFile *a;
+    int b, c;
+    FSFile tmp;
     int len;
     if (func_02047d00(name, &a, &b, &c) == 1) {
         len = c;
     } else {
-        FS_InitFile(tmp);
-        if (FS_OpenFile(tmp, (char *) name) == 0) {
+        FS_InitFile(&tmp);
+        if (FS_OpenFile(&tmp, name) == 0) {
             return 0;
         }
-        len = tmp[10] - tmp[9];
-        FS_CloseFile(tmp);
+        len = tmp.f28 - tmp.f24;
+        FS_CloseFile(&tmp);
     }
     return len;
 }

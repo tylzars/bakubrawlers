@@ -1,9 +1,10 @@
 /* CRI MPEG audio: frame header, layer II allocation/scalefactors/requantisation */
 #include "cri_ahx_bitrd.h"
 #include "cri_mpa_l2.h"
+#include "cri_snd_tbl.h"
 #pragma dont_inline on
 
-void func_0204b314(char *o, char *s) {
+void func_0204b314(void *o, void *s) {
     unsigned i;
     unsigned char *q = (unsigned char *) s;
     unsigned char *d = (unsigned char *) o + 0xa24;
@@ -16,7 +17,6 @@ void func_0204b314(char *o, char *s) {
     }
 }
 
-extern int func_0204ab20(int, QEnt (**)[16]);
 int data_020ae2d0[2][4] = {
     {
         22050,

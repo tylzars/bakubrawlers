@@ -34,6 +34,7 @@ void func_0204668c(void);
 void func_020466bc(void);
 int CriTrySetFlag(int *p);
 void CriDevSendText(char *a);
+void CriDevTableAddAndSetCallback(const char *a, void *(*f)(void), int unused);
 void *CriDevTableFind(const char *s);
 void CriStrToUpper(char *s);
 

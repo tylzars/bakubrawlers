@@ -2,27 +2,17 @@
 #include "cri_snd_out.h"
 #include "cri_types.h"
 
-typedef volatile u16 vu16;
-#define REG_IME (reg_OS_IME)
 
 #define AVG(a, b) ((s16) (((a) + (b)) / 2))
 #define PACK(lo, hi) (((u32) (u16) (lo)) | ((u32) (u16) (hi) << 16))
 #define PACK2(lo, hi) (((u32) (u16) (hi) << 16) | ((u32) (u16) (lo)))
 
 extern void MIi_CpuClearFast(u32, void *, u32);
-extern int SetupSndStrm(void *, int, void *, int, int, int, void *, void *);
-extern void func_02037634(void *, int, int);
-extern void SetSndStrmVolume(void *, int);
-extern void SetSndStrmChannelVolume(void *, int, int);
-extern void StartSndStrm(void *);
-extern void StopSndStrmIfActive(void *);
-extern void MI_CpuCopy8(void *, void *, int);
-extern void MI_CpuFill8(void *, int, int);
 extern void (*data_02218884)(SndOut *, void *);
 extern char data_020ae2bc[];
 
 extern void SndOutResetCounters(SndOut *);
-extern void SndOutStrmCallback(int, int, int, u32, int, SndOut *);
+extern void SndOutStrmCallback(int, int, void **, u32, int, void *);
 extern void SndOutGetSpaceAndFilled(SndOut *, u16 *, u16 *);
 extern void SndOutMoveSpaceToFilled(SndOut *, int);
 extern u16 SndOutSplitSpace(SndOut *, u16 *, u16 *);
@@ -37,16 +27,17 @@ int SndOutSetup(SndOut *o) {
     }
     MIi_CpuClearFast(0, o->buf, o->size);
     SndOutResetCounters(o);
-    r = SetupSndStrm(o->timer, 1, o->buf, o->size, o->i08, o->s2c, SndOutStrmCallback, o);
-    func_02037634(o->timer, 0, o->u20);
-    SetSndStrmVolume(o->timer, o->pan);
-    SetSndStrmChannelVolume(o->timer, 0, 0);
+    r = SetupSndStrm(&o->strm, 1, o->buf, o->size, o->i08, o->s2c, SndOutStrmCallback, o);
+    func_02037634(&o->strm, 0, o->u20);
+    SetSndStrmVolume(&o->strm, o->pan);
+    SetSndStrmChannelVolume(&o->strm, 0, 0);
     o->prev = 0;
     o->flags |= 8;
     return r;
 }
 
-void SndOutStrmCallback(int type, int b, int c, u32 n, int d, SndOut *o) {
+void SndOutStrmCallback(int type, int b, void **c, u32 n, int d, void *arg) {
+    SndOut *o = arg;
     int hit = 0;
     if (type == 1) {
         o->played += n;
@@ -124,7 +115,7 @@ int func_02049e08(SndOut *o, int rate) {
 
 void SndOutStart(SndOut *o) {
     SndOutSetup(o);
-    StartSndStrm(o->timer);
+    StartSndStrm(&o->strm);
 }
 
 void SndOutStop(SndOut *o) {
@@ -132,7 +123,7 @@ void SndOutStop(SndOut *o) {
     if (!(o->flags & 8)) {
         return;
     }
-    StopSndStrmIfActive(o->timer);
+    StopSndStrmIfActive(&o->strm);
     o->flags &= ~8;
     SndOutGetSpaceAndFilled(o, &a, &b);
     if (b != 0) {
@@ -460,8 +451,8 @@ u32 SndOutGetSpaceSamples(SndOut *o) {
 
 int SndOutSetVolume(SndOut *o, int pan) {
     o->pan = pan;
-    SetSndStrmVolume(o->timer, pan);
-    SetSndStrmChannelVolume(o->timer, 0, 0);
+    SetSndStrmVolume(&o->strm, pan);
+    SetSndStrmChannelVolume(&o->strm, 0, 0);
     return pan;
 }
 
@@ -477,5 +468,5 @@ void func_0204aab0(SndOut *o, int v) {
         r = ((v + 15) << 7) / 30;
     }
     o->u20 = r;
-    func_02037634(o->timer, 0, r);
+    func_02037634(&o->strm, 0, r);
 }

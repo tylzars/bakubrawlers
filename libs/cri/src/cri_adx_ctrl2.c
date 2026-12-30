@@ -17,17 +17,16 @@
 
 extern Adx gCriDrv[4];
 extern int data_02215dc0;
-struct MpObj;
 int data_02216848;
 int data_02216844;
 int data_02216840;
 void (*data_0221683c)(Adx *, int, int, int);
 int data_0221680c[12];
-void (*data_02216808)(struct MpObj *);
+void (*data_02216808)(Adx *);
 
 extern void *memset(void *, int, int);
 extern void func_02043c14(void *);
-extern int func_02051530(int);
+extern int func_02051530(void *);
 
 void func_02043c14(void *p) {
     Adx *o = p;

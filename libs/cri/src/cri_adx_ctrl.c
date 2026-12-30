@@ -2,6 +2,7 @@
 #include "cri_sj.h"
 #include "cri_adx.h"
 #include "cri_adx_ctrl.h"
+#include "cri_adx_vol.h"
 #include "cri_ring2.h"
 #include "cri_misc_tail.h"
 #include "cri_stm_c.h"
@@ -17,15 +18,13 @@
 extern Adx gCriDrv[4];
 extern int data_0221683c_unused;
 
-void func_02043580(Adx *p, int v);
-extern int func_02051514(int, int, int, int *, int *, int *);
 extern void func_02043554(Adx *, int, int);
 extern void func_02043558(Adx *, int *, int *);
 extern void func_020435c8(Adx *, int, int);
-extern void AdxRequestStartFileRangeInner(Adx *, int, int, int);
-extern void AdxStartBufInner(Adx *, int, int);
+extern void AdxRequestStartFileRangeInner(Adx *, const char *, int, int);
+extern void AdxStartBufInner(Adx *, char *, int);
 extern void AdxStartHdrEntryInner(Adx *, Hdr *, int);
-extern void AdxRequestStartFileInner(Adx *, int);
+extern void AdxRequestStartFileInner(Adx *, const char *);
 extern void func_0204349c(Adx *, int);
 extern int func_020434d0(Adx *);
 extern void func_02043290(void);
@@ -181,7 +180,7 @@ void func_02043580(Adx *p, int v) {
     if (p->h == 0) {
         return;
     }
-    func_020416c8(p->h);
+    func_020416c8(p->h, v);
 }
 
 void func_0204359c(Adx *p, int a, int b) {
@@ -218,13 +217,13 @@ void func_020435c8(Adx *o, int a, int b) {
     func_0204355c(o, 0);
 }
 
-void AdxRequestStartFileRange(Adx *p, int a, int b, int c) {
+void AdxRequestStartFileRange(Adx *p, const char *a, int b, int c) {
     func_0203edbc();
     AdxRequestStartFileRangeInner(p, a, b, c);
     func_0203edc0();
 }
 
-void AdxRequestStartFileRangeInner(Adx *o, int a, int b, int c) {
+void AdxRequestStartFileRangeInner(Adx *o, const char *a, int b, int c) {
     if (o == 0 || a == 0) {
         SendErr("E02080807 adxt_StartFnameRange: parameter error");
         return;
@@ -241,24 +240,24 @@ void AdxRequestStartFileRangeInner(Adx *o, int a, int b, int c) {
     func_0204355c(o, 0);
 }
 
-void AdxRequestStartFile(Adx *p, int a) {
+void AdxRequestStartFile(Adx *p, const char *a) {
     func_0203edbc();
     AdxRequestStartFileInner(p, a);
     func_0203edc0();
 }
 
-void AdxRequestStartFileInner(Adx *p, int a) {
+void AdxRequestStartFileInner(Adx *p, const char *a) {
     AdxRequestStartFileRangeInner(p, a, 0, 0xfffff);
 }
 
-void AdxStartBuf(Adx *p, int a, int b) {
+void AdxStartBuf(Adx *p, char *a, int b) {
     func_0203edbc();
     AdxStartBufInner(p, a, b);
     func_0203edc0();
 }
 
-void AdxStartBufInner(Adx *o, int a, int b) {
-    int r;
+void AdxStartBufInner(Adx *o, char *a, int b) {
+    CriVObj *r;
     if (o == 0 || a == 0 || b < 0) {
         SendErr("E02080809 adxt_StartMem2: parameter error");
         return;
@@ -277,7 +276,7 @@ void AdxStartBufInner(Adx *o, int a, int b) {
     func_0203edb0();
 }
 
-void AdxStartHdrEntry(Adx *p, int a, int b) {
+void AdxStartHdrEntry(Adx *p, Hdr *a, int b) {
     func_0203edbc();
     AdxStartHdrEntryInner(p, a, b);
     func_0203edc0();
@@ -286,7 +285,7 @@ void AdxStartHdrEntry(Adx *p, int a, int b) {
 #define BSWAP(x) ((((x) >> 24) & 0xff) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) | ((x) << 24))
 
 void AdxStartHdrEntryInner(Adx *o, Hdr *h, int idx) {
-    int r;
+    CriVObj *r;
     int off;
     if (o == 0 || h == 0 || idx < 0) {
         SendErr("E02080810 adxt_StartMemIdx: parameter error");
@@ -301,7 +300,7 @@ void AdxStartHdrEntryInner(Adx *o, Hdr *h, int idx) {
     }
     func_0203eda4();
     off = h->e[idx].a;
-    r = CriBufAlloc((int) h + BSWAP(off), 0x40000000);
+    r = CriBufAlloc((char *) h + BSWAP(off), 0x40000000);
     if (r == 0) {
         func_0203edb0();
         SendErr("E8101207: can't create sj (adxt_StartMemIdx)");

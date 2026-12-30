@@ -34,10 +34,10 @@ typedef struct CriStmSys {
     int postArg;
 } CriStmSys;
 
-CriStm *CriStmAlloc(int owner, int nch, CriVObj **srcs);
+CriStm *CriStmAlloc(CriVObj *owner, int nch, CriVObj **srcs);
 void CriStmDealloc(CriStm *s);
 int CriStmGetState(CriStm *s);
-void CriStmSetSrc(CriStm *s, int v);
+void CriStmSetSrc(CriStm *s, CriVObj *v);
 void func_02040964(CriStm *s, int v);
 void func_02040978(CriStm *s);
 void CriStmStart(CriStm *s);
@@ -45,6 +45,7 @@ void CriStmStop(CriStm *s);
 void CriStmAdvance(CriStm *s);
 void CriStmAdvanceAll(void);
 int func_020416b0(CriStm *s);
+void func_020416c8(CriStm *s, int v);
 int func_020416b8(CriStm *s);
 void func_020416c0(CriStm *s, int v);
 void CriStmSetEndCallback(CriStm *s, void (*cb)(void *), void *arg);

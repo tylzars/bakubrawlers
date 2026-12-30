@@ -34,12 +34,12 @@ typedef struct FrmState { u32 tag; void *head; void *tail; struct FrmState *next
 typedef struct { void *head; void *tail; FrmState *state; } FrmBody;
 typedef struct { NNSFndHeapHead head; FrmBody body; } FrmHeap;
 
-extern FrmHeap *CreateFrmHeapInRange(void *where, u32 size, u16 opt);
-extern void UnlinkFrmHeap(FrmHeap *h);
-extern void *FrmHeapAlloc(FrmHeap *h, u32 size, s32 align);
-extern void ResetFrmHeapByMask(FrmHeap *h, u32 mode);
-extern BOOL PushFrmState(FrmHeap *h, u32 tag);
-extern BOOL RestoreFrmState(FrmHeap *h, u32 tag);
+extern FrmHeap *NNS_FndCreateFrmHeapEx(void *where, u32 size, u16 opt);
+extern void NNS_FndDestroyFrmHeap(FrmHeap *h);
+extern void *NNS_FndAllocFromFrmHeapEx(FrmHeap *h, u32 size, s32 align);
+extern void NNS_FndFreeToFrmHeap(FrmHeap *h, u32 mode);
+extern BOOL NNS_FndRecordStateForFrmHeap(FrmHeap *h, u32 tag);
+extern BOOL NNS_FndFreeByStateToFrmHeap(FrmHeap *h, u32 tag);
 
 typedef struct {
     u32 lockedMask;          // 0x00
@@ -52,10 +52,10 @@ typedef struct {
 typedef struct GfdRegion { u32 start; u32 size; struct GfdRegion *prev; struct GfdRegion *next; } GfdRegion;
 typedef struct { GfdRegion *head; } GfdRegionList;
 extern int MergeAdjacentFreeRegions(GfdRegionList *man, GfdRegionList *pool, u32 *range);
-extern void ClearFreeRegions(GfdRegionList *man);
-extern GfdRegion *ChainNodes(GfdRegion *mem, u32 n);
-extern int AddFreeRegion(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size);
-extern int AllocFromFreeRegions(GfdRegionList *man, GfdRegionList *pool, u32 *out, u32 size, u32 align);
+extern void NNSi_GfdInitLnkVramMan(GfdRegionList *man);
+extern GfdRegion *NNSi_GfdInitLnkVramBlockPool(GfdRegion *mem, u32 n);
+extern int NNSi_GfdAddNewFreeBlock(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size);
+extern int NNSi_GfdAllocLnkVramAligned(GfdRegionList *man, GfdRegionList *pool, u32 *out, u32 size, u32 align);
 extern void MergeAllFreeRegions(GfdRegionList *man, GfdRegionList *pool);
-extern int MergeAndAddFreeRegion(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size);
+extern int NNSi_GfdFreeLnkVram(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size);
 #endif

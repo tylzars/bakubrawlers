@@ -28,7 +28,7 @@ void ModelLight::Apply() {
     if (mEnabled == 0) {
         return;
     }
-    func_0203235c(mIndex, mColor);
+    NNS_G3dGlbLightColor(mIndex, mColor);
     func_02032320(mIndex, mDirection[0], mDirection[1], mDirection[2]);
 }
 

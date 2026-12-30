@@ -3,14 +3,14 @@
 
 extern u32 data_022142e4;             // list initialised flag
 extern NNSFndList data_022142e8;      // active streams
-extern SndStrmChan data_02214334[16]; // per hardware channel buffer address
+extern SndStrmChan sStrmChannel[16]; // per hardware channel buffer address
 extern void *data_022142f4[16];       // callback buffer pointers
 
 
 u32 data_022142e4;
 NNSFndList data_022142e8;
 void *data_022142f4[16];
-SndStrmChan data_02214334[16];
+SndStrmChan sStrmChannel[16];
 
 void InitSndStrm(SndStrm *s) { // stream init; also run by cri_file.c's func_02049b20 on each free pool slot it finds
     if (data_022142e4 == 0) {
@@ -34,7 +34,7 @@ int ReserveSndStrmChannels(SndStrm *s, int count, u8 *chans) { // reserve channe
         s->chan[i] = chans[i];
         mask |= 1 << chans[i];
     }
-    if (ReserveChannels(mask) == 0) {
+    if (NNS_SndLockChannel(mask) == 0) {
         return 0;
     }
     s->chCount = count;
@@ -42,11 +42,11 @@ int ReserveSndStrmChannels(SndStrm *s, int count, u8 *chans) { // reserve channe
     return 1;
 }
 
-void UnreserveSndStrmChannels(SndStrm *s) { // release channels
+void NNS_SndStrmFreeChannel(SndStrm *s) { // release channels
     if (s->chMask == 0) {
         return;
     }
-    UnreserveChannels(s->chMask);
+    NNS_SndUnlockChannel(s->chMask);
     s->chMask = 0;
     s->chCount = 0;
 }
@@ -58,7 +58,7 @@ int SetupSndStrm(SndStrm *s, int fmt, void *buf, u32 size, u32 timer, s32 frames
     u32 q;
     u32 n;
     if (s->active) {
-        StopSndStrmIfActive(s);
+        NNS_SndStrmStop(s);
     }
     q = size / (s->chCount * (frames << 5));
     n = q * frames;
@@ -70,17 +70,17 @@ int SetupSndStrm(SndStrm *s, int fmt, void *buf, u32 size, u32 timer, s32 frames
         }
         alarmPeriod = timer * half / frames;
     }
-    s->slot = AllocSndResBitIndex();
+    s->slot = NNS_SndAllocAlarm();
     if (s->slot < 0) {
         return 0;
     }
     for (i = 0; i < s->chCount; i++) {
         u32 ch = s->chan[i];
-        data_02214334[ch].addr = (u8 *) buf + s->bufSize * i;
-        data_02214334[ch].off = 0;
-        SND_SetupChannelPcm(ch, fmt, data_02214334[ch].addr, 1, 0, s->bufSize >> 2, 127, 0, timer << 5, 64);
+        sStrmChannel[ch].addr = (u8 *) buf + s->bufSize * i;
+        sStrmChannel[ch].off = 0;
+        SND_SetupChannelPcm(ch, fmt, sStrmChannel[ch].addr, 1, 0, s->bufSize >> 2, 127, 0, timer << 5, 64);
     }
-    SND_SetupAlarm(s->slot, alarmPeriod, alarmPeriod, (void (*)(void *)) func_02037708, s);
+    SND_SetupAlarm(s->slot, alarmPeriod, alarmPeriod, (void (*)(void *)) StrmAlarmCallback, s);
     NNS_FndAppendListObject(&data_022142e8, s);
     s->fmt = fmt;
     s->frames = frames;
@@ -99,7 +99,7 @@ int SetupSndStrm(SndStrm *s, int fmt, void *buf, u32 size, u32 timer, s32 frames
     return 1;
 }
 
-void StartSndStrm(SndStrm *s) { // start
+void NNS_SndStrmStart(SndStrm *s) { // start
     SND_StartTimer(s->chMask, 0, 1 << s->slot, 0);
     if (s->registered) {
         return;
@@ -109,21 +109,21 @@ void StartSndStrm(SndStrm *s) { // start
     s->registered = 1;
 }
 
-void StopSndStrmIfActive(SndStrm *s) { // stop if running
+void NNS_SndStrmStop(SndStrm *s) { // stop if running
     if (!s->active) {
         return;
     }
     StopSndStrm(s);
 }
 
-void SetSndStrmVolume(SndStrm *s, int pos) { // volume of every channel
+void NNS_SndStrmSetVolume(SndStrm *s, int pos) { // volume of every channel
     u32 ch;
     int i;
     s->offset = pos;
     for (i = 0; i < s->chCount; i++) {
         s32 v;
         ch = s->chan[i];
-        v = SND_CalcChannelVolume(s->offset + data_02214334[ch].off);
+        v = SND_CalcChannelVolume(s->offset + sStrmChannel[ch].off);
         SND_SetChannelVolume(1 << ch, v & 0xff, v >> 8);
     }
 }
@@ -134,12 +134,12 @@ void SetSndStrmChannelVolume(SndStrm *s, int idx, u32 off) { // volume of one ch
         return;
     }
     idx = s->chan[idx];
-    data_02214334[idx].off = off;
-    v = SND_CalcChannelVolume(s->offset + data_02214334[idx].off);
+    sStrmChannel[idx].off = off;
+    v = SND_CalcChannelVolume(s->offset + sStrmChannel[idx].off);
     SND_SetChannelVolume(1 << idx, v & 0xff, v >> 8);
 }
 
-void func_02037634(SndStrm *s, int idx, u32 v) {
+void SetStrmChannelPan(SndStrm *s, int idx, u32 v) {
     if (idx > s->chCount - 1) {
         return;
     }
@@ -161,12 +161,12 @@ void StopSndStrm(SndStrm *s) { // stop
 }
 
 void DeactivateSndStrm(SndStrm *s) { // release slot and unlink
-    FreeSndResBitIndex(s->slot);
+    NNS_SndFreeAlarm(s->slot);
     NNS_FndRemoveListObject(&data_022142e8, s);
     s->active = 0;
 }
 
-void func_02037708(SndStrm *s) {
+void StrmAlarmCallback(SndStrm *s) {
     RunSndStrmCallback(s, 1);
 }
 
@@ -176,7 +176,7 @@ void RunSndStrmCallback(SndStrm *s, int phase) { // fill callback
     u32 base;
     int i;
     for (i = 0; i < s->chCount; i++) {
-        base = (u32) data_02214334[s->chan[i]].addr;
+        base = (u32) sStrmChannel[s->chan[i]].addr;
         data_022142f4[i] = (void *) (base + off);
     }
     s->cb(phase, s->chCount, data_022142f4, size, s->fmt, s->cbArg);

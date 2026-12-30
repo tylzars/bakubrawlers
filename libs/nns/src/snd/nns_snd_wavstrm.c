@@ -1,6 +1,6 @@
 // NitroSystem sound library: wave file streaming (up to four streams read from a file or memory, decoded by a thread).
 // In this build no WavStrm is ever made active (the only writes of `active` store 0) and
-// data_022149f0.mgr is never written, so UpdateWavStrms skips every stream, StopWavStrm never calls s->done
+// data_022149f0.mgr is never written, so NNSi_SndArcStrmMain skips every stream, StopWavStrm never calls s->done
 // (CancelWavStrmFile or func_0203a40c) and the stream paths past InitWavStrms do not run.
 #include <nnsys/private/nns_snd_arc.h>
 #include <nnsys/private/nns_snd_wavstrm.h>
@@ -26,41 +26,41 @@ int StartSeqSound(SndHandle *a, u32 b, int c, u32 d, SndSeqInfo *e, u32 f) {
     void *out1;
     SndSound *r4;
     SndHeap *heap;
-    r4 = AllocHandleSound(a, b, d);
+    r4 = NNSi_SndPlayerAllocSeqPlayer(a, b, d);
     if (r4 == 0) {
         return 0;
     }
-    heap = TakePlayerHeap(b, r4);
-    if (LoadBankAndWaveArcs(c, 6, heap, 0, &out1) != 0) {
-        func_02036ea8(r4);
+    heap = NNSi_SndPlayerAllocHeap(b, r4);
+    if (NNSi_SndArcLoadBank(c, 6, heap, 0, &out1) != 0) {
+        NNSi_SndPlayerFreeSeqPlayer(r4);
         return 0;
     }
-    if (LoadSeqAndBank(f, 1, heap, 0, &out2) != 0) {
-        func_02036ea8(r4);
+    if (NNSi_SndArcLoadSeq(f, 1, heap, 0, &out2) != 0) {
+        NNSi_SndPlayerFreeSeqPlayer(r4);
         return 0;
     }
-    StartSndSound(r4, SeqData(out2), 0, out1);
-    SetHandleVolA(a, e->volA);
-    func_02036b68(a, e->b7);
-    SetHandleId(a, f);
+    NNSi_SndPlayerStartSeq(r4, SeqData(out2), 0, out1);
+    NNS_SndPlayerSetInitialVolume(a, e->volA);
+    NNS_SndPlayerSetChannelPriority(a, e->b7);
+    NNS_SndPlayerSetSeqNo(a, f);
     return 1;
 }
 
-int func_02039238(SndHandle *a, u32 b, int c, u32 d, SndSeqInfo *e, SndSeqFile *f, u32 g, u32 h) {
+int StartSeqArc(SndHandle *a, u32 b, int c, u32 d, SndSeqInfo *e, SndSeqFile *f, u32 g, u32 h) {
     void *out;
     SndSound *r5;
-    r5 = AllocHandleSound(a, b, d);
+    r5 = NNSi_SndPlayerAllocSeqPlayer(a, b, d);
     if (r5 == 0) {
         return 0;
     }
-    if (LoadBankAndWaveArcs(c, 6, TakePlayerHeap(b, r5), 0, &out) != 0) {
-        func_02036ea8(r5);
+    if (NNSi_SndArcLoadBank(c, 6, NNSi_SndPlayerAllocHeap(b, r5), 0, &out) != 0) {
+        NNSi_SndPlayerFreeSeqPlayer(r5);
         return 0;
     }
-    StartSndSound(r5, SeqData(f), e->file, out);
-    SetHandleVolA(a, e->volA);
-    func_02036b68(a, e->b7);
-    SetHandleIdPair(a, g, h);
+    NNSi_SndPlayerStartSeq(r5, SeqData(f), e->file, out);
+    NNS_SndPlayerSetInitialVolume(a, e->volA);
+    NNS_SndPlayerSetChannelPriority(a, e->b7);
+    NNS_SndPlayerSetSeqArcNo(a, g, h);
     return 1;
 }
 
@@ -112,7 +112,7 @@ int SetupWavStrmBuffers(SndHeap *heap) {   // reserve each stream's decode buffe
             }
             if (heap != 0) {
                 size = s->chCount << 11;
-                buf = AllocSndHeapBlock(heap, size, WavStrmBufferFreeCallback, s, 0);
+                buf = NNS_SndHeapAlloc(heap, size, WavStrmBufferFreeCallback, s, 0);
                 if (buf == 0) {
                     return 0;
                 }
@@ -125,7 +125,7 @@ int SetupWavStrmBuffers(SndHeap *heap) {   // reserve each stream's decode buffe
     return 1;
 }
 
-void UpdateWavStrms(void) {   // per-frame update of all streams
+void NNSi_SndArcStrmMain(void) {   // per-frame update of all streams
     int i;
     s16 v;
     s32 sum;
@@ -139,26 +139,26 @@ void UpdateWavStrms(void) {   // per-frame update of all streams
             continue;
         }
         if (s->b2 && s->f118 != 0) {
-            StartSndStrm(&s->strm);
+            NNS_SndStrmStart(&s->strm);
             s->b1 = 1;
             s->b2 = 0;
         }
         if (s->b1) {
-            AdvanceRamp(&s->pan);
+            NNSi_SndFaderUpdate(&s->pan);
             v = gVolumeDecibelTable[s->f154];
-            sum = gVolumeDecibelTable[GetRampValue(&s->pan) >> 8] - -v + gVolumeDecibelTable[s->f158];
+            sum = gVolumeDecibelTable[NNSi_SndFaderGet(&s->pan) >> 8] - -v + gVolumeDecibelTable[s->f158];
             if (sum != s->f15c) {
-                SetSndStrmVolume(&s->strm, sum);
+                NNS_SndStrmSetVolume(&s->strm, sum);
                 s->f15c = sum;
             }
-            if (s->b3 && IsRampDone(&s->pan)) {
+            if (s->b3 && NNSi_SndFaderIsFinished(&s->pan)) {
                 StopWavStrm(s);
             }
         }
     }
 }
 
-void func_020395d8(WavStrm *s) {
+void FreePlayer(WavStrm *s) {
     if (s->ptr14c != 0) {
         *s->ptr14c = 0;
         s->ptr14c = 0;
@@ -174,7 +174,7 @@ void StopWavStrm(WavStrm *s) { // stop a stream
         OS_LockMutex(&data_022149f0.mgr->mutex);
     }
     if (s->b1) {
-        StopSndStrmIfActive(&s->strm);
+        NNS_SndStrmStop(&s->strm);
     }
     if (s->active) {
         s->done(s);
@@ -196,7 +196,7 @@ void CloseWavStrm(WavStrm *s) {
     if (data_022149f0.mgr != 0) {
         RemoveWavStrmCmds(&data_022149f0.mgr->cmds, s);
     }
-    func_020395d8(s);
+    FreePlayer(s);
 }
 
 void ReleaseWavStrmChannelRef(WavStrm *s) {
@@ -206,7 +206,7 @@ void ReleaseWavStrmChannelRef(WavStrm *s) {
     if (--s->cnt120 != 0) {
         return;
     }
-    UnreserveSndStrmChannels(&s->strm);
+    NNS_SndStrmFreeChannel(&s->strm);
 }
 
 void CreateWavStrmThread(WavStrmMgr *m, u32 prio) { // create the decode thread
@@ -263,7 +263,7 @@ void WavStrmBufferFreeCallback(void *ptr, u32 size, WavStrm *s) { // sound-heap 
     s->bufSize = 0;
     s->chCount = 0;
     if (s->cnt120 > 0) {
-        UnreserveSndStrmChannels(&s->strm);
+        NNS_SndStrmFreeChannel(&s->strm);
         s->cnt120 = 0;
     }
     OS_UnlockMutex(&data_02214ba0.mutex);
@@ -588,7 +588,7 @@ void FillWavStrmBuffers(WavStrmCmd *c) { // fill one decode buffer of a stream
 }
 
 void SetWavStrmAccessFns(WavStrm *s, u32 id) { // choose file or memory access functions
-    if (GetFatEntryCache(id) == 0) {
+    if (NNS_SndArcGetFileAddress(id) == 0) {
         s->open = (WavStrmOpenFn) OpenWavStrmFromFile;
         s->close = (WavStrmCloseFn) CloseWavStrmFile;
         s->read = (WavStrmReadFn) ReadWavStrmFile;
@@ -603,7 +603,7 @@ void SetWavStrmAccessFns(WavStrm *s, u32 id) { // choose file or memory access f
 
 int OpenWavStrmFromFile(WavStrm *s, u32 id) { // open from file
     FSFileID fid;
-    if (ReadFatEntryData(id, s->hdrPad, 0x40, 0) != 0x40) {
+    if (NNS_SndArcReadFile(id, s->hdrPad, 0x40, 0) != 0x40) {
         return 0;
     }
     GetCurrentArcFileId(&fid);
@@ -628,7 +628,7 @@ int CancelWavStrmFile(WavStrm *s) {
 }
 
 int OpenWavStrmFromMemory(WavStrm *s, u32 id) { // open from memory
-    s->dataBase = (u32) GetFatEntryCache(id);
+    s->dataBase = (u32) NNS_SndArcGetFileAddress(id);
     MI_CpuCopy8((void *) s->dataBase, s->hdrPad, 0x40);
     return 1;
 }
@@ -663,7 +663,7 @@ void WavStrmThreadLoop(void *arg) { // decode thread
 
 // The record table inside a loaded sequence-archive file: func_02039090 (nns_snd_player_init.c) looks up the
 // file of an INFO sequence archive record and takes record idx from it.
-SndSeqInfo *func_0203a460(SndSeqFile *t, int idx) {
+SndSeqInfo *NNSi_SndSeqArcGetSeqInfo(SndSeqFile *t, int idx) {
     if (idx < 0) {
         return 0;
     }
@@ -676,21 +676,21 @@ SndSeqInfo *func_0203a460(SndSeqFile *t, int idx) {
     return &t->ent[idx];
 }
 
-void ClearRamp(SndRamp *l) { // reset a ramp
+void NNSi_SndFaderInit(SndRamp *l) { // reset a ramp
     l->target = 0;
     l->cur = 0;
     l->len = 0;
     l->pos = 0;
 }
 
-void StartRamp(SndRamp *l, s32 target, s32 len) { // start a ramp from the current value
-    l->cur = GetRampValue(l);
+void NNSi_SndFaderSet(SndRamp *l, s32 target, s32 len) { // start a ramp from the current value
+    l->cur = NNSi_SndFaderGet(l);
     l->target = target;
     l->len = len;
     l->pos = 0;
 }
 
-s32 GetRampValue(SndRamp *l) { // current ramp value
+s32 NNSi_SndFaderGet(SndRamp *l) { // current ramp value
     s32 from;
     if (l->pos >= l->len) {
         return l->target;
@@ -699,13 +699,13 @@ s32 GetRampValue(SndRamp *l) { // current ramp value
     return from + (l->target - from) * l->pos / l->len;
 }
 
-void AdvanceRamp(SndRamp *l) { // advance a ramp
+void NNSi_SndFaderUpdate(SndRamp *l) { // advance a ramp
     if (l->pos < l->len) {
         l->pos++;
     }
 }
 
-int IsRampDone(SndRamp *l) { // has the ramp finished
+int NNSi_SndFaderIsFinished(SndRamp *l) { // has the ramp finished
     return l->pos >= l->len;
 }
 

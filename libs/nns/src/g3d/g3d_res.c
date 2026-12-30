@@ -8,8 +8,8 @@ void *GetFileBlock(u8 *file, u32 idx) {   // data block by index
     if (idx >= U16(file, 0xe)) return 0;
     return file + ((u32 *)(file + U16(file, 0xc)))[idx];
 }
-void *GetResMdlSet(u8 *file) { return file + U32(file, U16(file, 0xc)); }   // model set block
-void *GetResTex(u8 *file) {   // texture block
+void *NNS_G3dGetMdlSet(u8 *file) { return file + U32(file, U16(file, 0xc)); }   // model set block
+void *NNS_G3dGetTex(u8 *file) {   // texture block
     u8 *blocks = file + U16(file, 0xc);
     if (U16(file, 0xe) == 1) {
         if (U32(file, 0) == 0x30585442) return file + U32(blocks, 0);

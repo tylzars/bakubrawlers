@@ -30,65 +30,65 @@ typedef struct {
 } SndSeqFile;
 
 // sound archive
-extern void OpenSndArc(SndArc *arc, const char *path, SndHeap *heap, u32 flag);
-extern int LoadSndArcBlocks(SndArc *arc, SndHeap *heap, u32 flag);
-extern SndArc *SetCurrentSndArc(SndArc *arc);
-extern SndArc *GetCurrentSndArc(void);
-extern void *GetSeqInfo(int idx);
-extern void *func_02037ddc(int idx);
-extern void *GetBankInfo(int idx);
-extern void *GetWaveArcInfo(int idx);
+extern void NNS_SndArcInit(SndArc *arc, const char *path, SndHeap *heap, u32 flag);
+extern int NNS_SndArcSetup(SndArc *arc, SndHeap *heap, u32 flag);
+extern SndArc *NNS_SndArcSetCurrent(SndArc *arc);
+extern SndArc *NNS_SndArcGetCurrent(void);
+extern void *NNS_SndArcGetSeqInfo(int idx);
+extern void *NNS_SndArcGetSeqArcInfo(int idx);
+extern void *NNS_SndArcGetBankInfo(int idx);
+extern void *NNS_SndArcGetWaveArcInfo(int idx);
 extern void *GetWavStrmFileInfo(int idx);
-extern void *GetPlayerInfo(int idx);
+extern void *NNS_SndArcGetPlayerInfo(int idx);
 extern void *GetWavStrmChannelInfo(int idx);
-extern void *GetGroupInfo(int idx);
+extern void *NNS_SndArcGetGroupInfo(int idx);
 extern u32 GetFatEntryOffset(u32 idx);
-extern u32 GetFatEntrySize(u32 idx);
-extern int ReadFatEntryData(u32 idx, void *dst, int len, u32 off);
+extern u32 NNS_SndArcGetFileSize(u32 idx);
+extern int NNS_SndArcReadFile(u32 idx, void *dst, int len, u32 off);
 extern void GetCurrentArcFileId(FSFileID *out);
-extern void *GetFatEntryCache(u32 idx);
-extern void SetFatEntryCache(u32 idx, void *v);
+extern void *NNS_SndArcGetFileAddress(u32 idx);
+extern void NNS_SndArcSetFileAddress(u32 idx, void *v);
 extern void SetArcReadChunk(u32 chunk);
 extern void ArcInfoFreeCallback(void *p, u32 size, SndArc *arc);
 extern void ArcFatFreeCallback(void *p, u32 size, SndArc *arc);
 extern void ArcSymbFreeCallback(void *p, u32 size, SndArc *arc);
 
 // sound heap
-extern SndHeap *CreateSndHeap(void *where, u32 size);
-extern void ReleaseSndHeap(SndHeap *h);
-extern void ResetSndHeap(SndHeap *h);
-extern void *AllocSndHeapBlock(SndHeap *h, u32 size, void *cb, void *a, u32 b);
-extern s32 RecordSndHeapState(SndHeap *h);
-extern void RestoreSndHeapState(SndHeap *h, u32 level);
+extern SndHeap *NNS_SndHeapCreate(void *where, u32 size);
+extern void NNS_SndHeapDestroy(SndHeap *h);
+extern void NNS_SndHeapClear(SndHeap *h);
+extern void *NNS_SndHeapAlloc(SndHeap *h, u32 size, void *cb, void *a, u32 b);
+extern s32 NNS_SndHeapSaveState(SndHeap *h);
+extern void NNS_SndHeapLoadState(SndHeap *h, u32 level);
 extern void InitSndHeapBlockList(NNSFndList *list);
 extern int InitSndHeap(SndHeap *h, FrmHeap *frm);
 extern int AppendSndHeapState(SndHeap *h);
 extern void FlushSndCommandsAndWait(void);
 
 // loading
-extern void *LoadFatEntryToHeap(u32 a, void *cb, void *c, u32 d, SndHeap *heap);
-extern void *func_02038a24(u32 id, SndHeap *heap, int flag);
-extern void *func_02038a90(u32 id, SndHeap *heap, int flag);
+extern void *NNSi_SndArcLoadFile(u32 a, void *cb, void *c, u32 d, SndHeap *heap);
+extern void *LoadSeq(u32 id, SndHeap *heap, int flag);
+extern void *LoadSeqArc(u32 id, SndHeap *heap, int flag);
 extern void *LoadBankFile(u32 id, SndHeap *heap, int flag);
 extern void *LoadWaveArcFile(u32 id, SndHeap *heap, int flag);
 extern void *LoadSplitWaveArcHeaderAndTable(u32 id, SndHeap *heap, int flag);
 extern void ClearMatchingFatEntryCache(void *p, SndArc *arc, u32 id);
-extern void func_02038d34(void *p, u32 size, SndArc *arc, u32 id);
+extern void SeqDisposeCallback(void *p, u32 size, SndArc *arc, u32 id);
 extern void BankFileFreeCallback(void *p, u32 size, SndArc *arc, u32 id);
 extern void WaveArcFileFreeCallback(void *p, u32 size, SndArc *arc, u32 id);
 extern void SplitWaveArcFreeCallback(void *p, u32 size, SndArc *arc, u32 id);
 extern void WaveArcEntryFreeCallback(void *p, u32 size, SNDWaveArc *wave, u32 idx);
 extern int LoadWaveArcEntry(SNDWaveArc *wave, u32 idx, u32 file, SndHeap *heap);
 extern int LoadBankWaveArcEntries(SNDWaveArc *wave, SNDBank *bank, int idx, u32 file, SndHeap *heap);
-extern int LoadGroup(int group, SndHeap *heap);
-extern int LoadGroupEntries(int group, SndHeap *heap);
-extern int LoadSeqAndBank(int id, u32 flags, SndHeap *heap, int flag, void **out);
-extern int func_02038758(int id, u32 flags, SndHeap *heap, int flag, void **out);
-extern int LoadBankAndWaveArcs(int id, u32 flags, SndHeap *heap, int flag, void **out);
-extern int LoadWaveArc(int id, u32 flags, SndHeap *heap, int flag, void **out);
+extern int NNS_SndArcLoadGroup(int group, SndHeap *heap);
+extern int NNSi_SndArcLoadGroup(int group, SndHeap *heap);
+extern int NNSi_SndArcLoadSeq(int id, u32 flags, SndHeap *heap, int flag, void **out);
+extern int NNSi_SndArcLoadSeqArc(int id, u32 flags, SndHeap *heap, int flag, void **out);
+extern int NNSi_SndArcLoadBank(int id, u32 flags, SndHeap *heap, int flag, void **out);
+extern int NNSi_SndArcLoadWaveArc(int id, u32 flags, SndHeap *heap, int flag, void **out);
 
 // player setup and sound start
-extern int InitPlayersFromArc(SndHeap *heap);
-extern int StartSeqFromInfo(SndHandle *h, int id);
+extern int NNS_SndArcPlayerSetup(SndHeap *heap);
+extern int NNS_SndArcPlayerStartSeq(SndHandle *h, int id);
 extern int func_02039090(SndHandle *h, int player, int bank, int prio, int seqArc, int index);
 #endif

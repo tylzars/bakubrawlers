@@ -1,12 +1,12 @@
 // NitroSystem sound library: sound slot allocation and player heap blocks.
 #include <nnsys/private/nns_snd_arc.h>
 
-extern SndPlayer data_02213e64[32];
-extern NNSFndList data_02213a18;
-extern NNSFndList data_02213a0c;
+extern SndPlayer sPlayer[32];
+extern NNSFndList sPrioList;
+extern NNSFndList sFreeList;
 
 
-void func_02037090(SndSound *s) {   // stop a sound and release its slot
+void ForceStopSeq(SndSound *s) {   // stop a sound and release its slot
     if (s->status == 2) {
         SND_SetPlayerVolume(s->channel, -723);
     }
@@ -15,13 +15,13 @@ void func_02037090(SndSound *s) {   // stop a sound and release its slot
 }
 
 SndSound *AllocSound(int prio) {   // allocate a sound slot, stealing a lower priority one if none is free
-    SndSound *s = NNS_FndGetNextListObject(&data_02213a0c, 0);
+    SndSound *s = NNS_FndGetNextListObject(&sFreeList, 0);
     if (s == 0) {
-        s = NNS_FndGetNextListObject(&data_02213a18, 0);
+        s = NNS_FndGetNextListObject(&sPrioList, 0);
         if (prio < s->priority) return 0;
-        func_02037090(s);
+        ForceStopSeq(s);
     }
-    NNS_FndRemoveListObject(&data_02213a0c, s);
+    NNS_FndRemoveListObject(&sFreeList, s);
     s->priority = prio;
     InsertSoundIntoUsedList(s);
     return s;
@@ -41,19 +41,19 @@ void ReleaseSound(SndSound *s) {   // free a sound slot
         s->heapBlk->owner = 0;
         s->heapBlk = 0;
     }
-    NNS_FndRemoveListObject(&data_02213a18, s);
-    NNS_FndAppendListObject(&data_02213a0c, s);
+    NNS_FndRemoveListObject(&sPrioList, s);
+    NNS_FndAppendListObject(&sFreeList, s);
     s->status = 0;
 }
 
 void PlayerHeapFreeCallback(SndPlayerHeapBlk *b) {   // player heap block free callback
     if (b->heap == 0) return;
-    ReleaseSndHeap(b->heap);
+    NNS_SndHeapDestroy(b->heap);
     if (b->owner != 0) {
         b->owner->heapBlk = 0;
         return;
     }
-    NNS_FndRemoveListObject(&data_02213e64[b->player].heaps, b);
+    NNS_FndRemoveListObject(&sPlayer[b->player].heaps, b);
 }
 
 void SetSoundPriority(SndSound *s, u32 prio) {   // change a sound's priority and reinsert it
@@ -62,7 +62,7 @@ void SetSoundPriority(SndSound *s, u32 prio) {   // change a sound's priority an
         NNS_FndRemoveListObject(&p->sounds, s);
         s->player = 0;
     }
-    NNS_FndRemoveListObject(&data_02213a18, s);
+    NNS_FndRemoveListObject(&sPrioList, s);
     s->priority = prio;
     if (p != 0) InsertSoundIntoPlayer(p, s);
     InsertSoundIntoUsedList(s);

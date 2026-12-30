@@ -87,8 +87,8 @@ alias data_02211574 data_02211374 512
 alias data_02214338 data_022142e4 84
 alias data_022149b4_h data_022149b4 0
 alias data_022163dc data_022163d8 4
-alias data_02213e7c data_02213a0c 1136
-alias data_02213e80 data_02213a0c 1140
+alias data_02213e7c sFreeList 1136
+alias data_02213e80 sFreeList 1140
 alias data_020a58c4 data_020a5890 52
 alias data_020a58dc data_020a5890 76
 alias data_020a57ac data_020a57a8 4

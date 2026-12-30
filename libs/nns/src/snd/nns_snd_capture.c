@@ -15,29 +15,29 @@ typedef struct {
 
 s32 data_022143b4[2];
 SndCaptureMsgQueue data_022143bc;
-SndCaptureWork data_022143fc;
+SndCaptureWork gCaptureWork;
 
 
-void InitSndCapture(void) {   // init
+void NNSi_SndCaptureInit(void) {   // init
     data_022143b4[0] = 0;
-    data_022143fc.cap.active = 0;
+    gCaptureWork.cap.active = 0;
 }
 
-void UpdateSndCapture(void) {   // per-frame volume update
-    SndCapture *c = &data_022143fc.cap;
+void NNSi_SndCaptureMain(void) {   // per-frame volume update
+    SndCapture *c = &gCaptureWork.cap;
     s32 v;
-    if (data_022143fc.cap.active == 0) {
+    if (gCaptureWork.cap.active == 0) {
         return;
     }
     if (c->mode != 0) {
         return;
     }
-    AdvanceRamp(&c->ramp);
-    if (c->rampOn != 0 && IsRampDone(&c->ramp) != 0) {
-        StopSndCapture();
+    NNSi_SndFaderUpdate(&c->ramp);
+    if (c->rampOn != 0 && NNSi_SndFaderIsFinished(&c->ramp) != 0) {
+        NNSi_SndCaptureStop();
         return;
     }
-    v = GetRampValue(&c->ramp) >> 8;
+    v = NNSi_SndFaderGet(&c->ramp) >> 8;
     if (v == c->lastVol) {
         return;
     }
@@ -45,11 +45,11 @@ void UpdateSndCapture(void) {   // per-frame volume update
     c->lastVol = v;
 }
 
-void StopSndCapture(void) {   // stop
-    SndCapture *c = &data_022143fc.cap;
+void NNSi_SndCaptureStop(void) {   // stop
+    SndCapture *c = &gCaptureWork.cap;
     int use;
     u32 mask;
-    if (data_022143fc.cap.active == 0) {
+    if (gCaptureWork.cap.active == 0) {
         return;
     }
     use = c->alarm >= 0;
@@ -63,13 +63,13 @@ void StopSndCapture(void) {   // stop
         }
     }
     if (c->capSlots != 0) {
-        func_02036878(c->capSlots);
+        NNS_SndUnlockCapture(c->capSlots);
     }
     if (c->capMask != 0) {
-        UnreserveChannels(c->capMask);
+        NNS_SndUnlockChannel(c->capMask);
     }
     if (use) {
-        FreeSndResBitIndex(c->alarm);
+        NNS_SndFreeAlarm(c->alarm);
     }
     if (c->mode == 1) {
         SND_SetOutputSelector(0, 0, 0, 0);
@@ -77,11 +77,11 @@ void StopSndCapture(void) {   // stop
     c->active = 0;
 }
 
-void func_02037a14(void) {   // pause
-    SndCapture *c = &data_022143fc.cap;
+void NNSi_SndCaptureBeginSleep(void) {   // pause
+    SndCapture *c = &gCaptureWork.cap;
     u32 tag;
     u32 mask;
-    if (data_022143fc.cap.active == 0) {
+    if (gCaptureWork.cap.active == 0) {
         return;
     }
     mask = c->alarm >= 0 ? 1 << c->alarm : 0;
@@ -91,10 +91,10 @@ void func_02037a14(void) {   // pause
     SND_WaitForCommandProc(tag);
 }
 
-void func_02037a74(void) {   // clear buffers and restart
-    SndCapture *c = &data_022143fc.cap;
+void NNSi_SndCaptureEndSleep(void) {   // clear buffers and restart
+    SndCapture *c = &gCaptureWork.cap;
     u32 mask;
-    if (data_022143fc.cap.active == 0) {
+    if (gCaptureWork.cap.active == 0) {
         return;
     }
     c->pos = 0;

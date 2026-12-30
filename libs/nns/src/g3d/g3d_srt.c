@@ -122,7 +122,7 @@ void func_02034f78(u32 *mm) {   // load the texture matrix (translation form)
 
 #define W16 PU16(p, 0x2c)
 #define H16 PU16(p, 0x2e)
-void func_02035144(s32 *out, u8 *p) {   // scale, rotate and translate about the texture centre
+void FillTexMtxNoResetScaleRotateTranslate(s32 *out, u8 *p) {   // scale, rotate and translate about the texture centre
     s32 w = W16 << 12;
     s32 h = H16 << 12;
     s32 q = FX_DivAsync(h, w);
@@ -177,7 +177,7 @@ void func_02035334(s32 *out, u8 *p) {   // scale and translate about the texture
     out[13] = (s32) (((long long) P32(p, 0x1c) * a) >> 8) + (H16 << 15);
     out[4] = 0;
 }
-void func_020353b4(s32 *out, u8 *p) {   // translate only
+void FillTexMtxNoResetTranslate(s32 *out, u8 *p) {   // translate only
     out[0] = 0x1000;
     out[5] = 0x1000;
     out[1] = 0;
@@ -185,7 +185,7 @@ void func_020353b4(s32 *out, u8 *p) {   // translate only
     out[13] = (P32(p, 0x28) * H16) << 4;
     out[4] = 0;
 }
-void func_020353fc(s32 *out, u8 *p) {   // scale and rotate about the texture centre
+void FillTexMtxNoResetScaleRotate(s32 *out, u8 *p) {   // scale and rotate about the texture centre
     s32 w = W16 << 12;
     s32 h = H16 << 12;
     s32 q = FX_DivAsync(h, w);
@@ -208,7 +208,7 @@ void func_020353fc(s32 *out, u8 *p) {   // scale and rotate about the texture ce
     out[13] = (s32) ((((long long) r4 * b) + ((long long) r5 * a)) >> 8) + (H16 << 15);
     out[4] = (-r6 * FX_GetDivResult()) >> 12;
 }
-void func_020354f4(s32 *out, u8 *p) {   // rotate about the texture centre
+void FillTexMtxNoResetRotate(s32 *out, u8 *p) {   // rotate about the texture centre
     s32 w = W16 << 12;
     s32 h = H16 << 12;
     s32 q = FX_DivAsync(h, w);
@@ -223,7 +223,7 @@ void func_020354f4(s32 *out, u8 *p) {   // rotate about the texture centre
     out[13] = (s32) ((((long long) PS16(p, 0x20) * b) + ((long long) PS16(p, 0x22) * a)) >> 8) + (H16 << 15);
     out[4] = (-PS16(p, 0x20) * FX_GetDivResult()) >> 12;
 }
-void func_020355cc(s32 *out, u8 *p) {   // scale about the texture centre
+void FillTexMtxNoResetScale(s32 *out, u8 *p) {   // scale about the texture centre
     out[0] = P32(p, 0x18);
     out[5] = P32(p, 0x1c);
     out[1] = 0;
@@ -276,7 +276,7 @@ void func_02035640(u32 *mm) {   // load the texture matrix built from a texture 
         NNS_G3dGeBufferOP_N(t.cmd, b + 1, 0x12);
     }
 }
-void func_02035788(s32 *out, u8 *p) {
+void FillTexMtxAfterResetScaleRotateTranslate(s32 *out, u8 *p) {
     s32 w = W16 << 12;
     s32 h = H16 << 12;
     s32 q = FX_DivAsync(h, w);
@@ -300,7 +300,7 @@ void func_02035788(s32 *out, u8 *p) {
     out[13] = (-(s32) H16 * t13) << 4;
     out[4] = (-r5 * FX_GetDivResult()) >> 12;
 }
-void func_020358dc(s32 *out, u8 *p) {   // rotate and translate (translation in the rotated frame)
+void FillTexMtxAfterResetRotateTranslate(s32 *out, u8 *p) {   // rotate and translate (translation in the rotated frame)
     s32 w = W16 << 12;
     s32 h = H16 << 12;
     s32 q = FX_DivAsync(h, w);
@@ -315,7 +315,7 @@ void func_020358dc(s32 *out, u8 *p) {   // rotate and translate (translation in 
     out[13] = (-(s32) H16 * (PS16(p, 0x22) + y - 0x1000)) << 4;
     out[4] = (-PS16(p, 0x20) * FX_GetDivResult()) >> 12;
 }
-void func_020359bc(s32 *out, u8 *p) {   // scale and translate
+void FillTexMtxAfterResetScaleTranslate(s32 *out, u8 *p) {   // scale and translate
     s32 m;
     out[0] = P32(p, 0x18);
     out[5] = P32(p, 0x1c);
@@ -338,7 +338,7 @@ void func_02035a40(s32 *out, u8 *p) {   // translate only
     out[13] = (-(s32) H16 * ty) << 4;
     out[4] = 0;
 }
-void func_02035a94(s32 *out, u8 *p) {   // scale and rotate
+void FillTexMtxAfterResetScaleRotate(s32 *out, u8 *p) {   // scale and rotate
     u32 c;
     s32 w;
     s32 sS;
@@ -376,7 +376,7 @@ void func_02035b60(s32 *out, u8 *p) {   // rotate only
     out[13] = (-(s32) H16 * (PS16(p, 0x22) - 0x1000)) << 4;
     out[4] = (-PS16(p, 0x20) * FX_GetDivResult()) >> 12;
 }
-void func_02035c04(s32 *out, u8 *p) {   // scale only
+void FillTexMtxAfterResetScale(s32 *out, u8 *p) {   // scale only
     out[0] = P32(p, 0x18);
     out[5] = P32(p, 0x1c);
     out[1] = 0;
@@ -394,8 +394,8 @@ void func_02035c44(s32 *out, u8 *p) {
 }
 
 MtxSampleFn5840 data_020a5840[8] = {
-    func_02035144, func_0203524c, func_02035334, func_020353b4,
-    func_020353fc, func_020354f4, func_020355cc, func_0203561c,
+    FillTexMtxNoResetScaleRotateTranslate, func_0203524c, func_02035334, FillTexMtxNoResetTranslate,
+    FillTexMtxNoResetScaleRotate, FillTexMtxNoResetRotate, FillTexMtxNoResetScale, func_0203561c,
 };
 
 extern MtxSampleFn5840 data_020a5860[8];
@@ -451,6 +451,6 @@ void func_02035c68(u32 *m) {   // load the texture matrix, forcing identity part
 }
 
 MtxSampleFn5840 data_020a5860[8] = {
-    func_02035788, func_020358dc, func_020359bc, func_02035a40,
-    func_02035a94, func_02035b60, func_02035c04, func_02035c44,
+    FillTexMtxAfterResetScaleRotateTranslate, FillTexMtxAfterResetRotateTranslate, FillTexMtxAfterResetScaleTranslate, func_02035a40,
+    FillTexMtxAfterResetScaleRotate, func_02035b60, FillTexMtxAfterResetScale, func_02035c44,
 };

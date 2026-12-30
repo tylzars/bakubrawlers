@@ -10,8 +10,8 @@ extern SndWaveHdr data_022149b4;
 extern SndWaveHdr data_022149b4_h; // same address as data_022149b4 (second literal-pool word)
 
 // read file `a` into a new heap block, with `cb` run when the block is freed
-void *LoadFatEntryToHeap(u32 a, void *cb, void *c, u32 d, SndHeap *heap) {
-    u32 size = GetFatEntrySize(a);
+void *NNSi_SndArcLoadFile(u32 a, void *cb, void *c, u32 d, SndHeap *heap) {
+    u32 size = NNS_SndArcGetFileSize(a);
     void *blk;
     if (size == 0) {
         return 0;
@@ -19,60 +19,60 @@ void *LoadFatEntryToHeap(u32 a, void *cb, void *c, u32 d, SndHeap *heap) {
     if (heap == 0) {
         return 0;
     }
-    blk = AllocSndHeapBlock(heap, size + 0x20, cb, c, d);
+    blk = NNS_SndHeapAlloc(heap, size + 0x20, cb, c, d);
     if (blk == 0) {
         return 0;
     }
-    if (ReadFatEntryData(a, blk, size, 0) != size) {
+    if (NNS_SndArcReadFile(a, blk, size, 0) != size) {
         return 0;
     }
     DC_StoreRange(blk, size);
     return blk;
 }
 
-void *func_02038a24(u32 id, SndHeap *heap, int flag) {
-    void *p = GetFatEntryCache(id);
+void *LoadSeq(u32 id, SndHeap *heap, int flag) {
+    void *p = NNS_SndArcGetFileAddress(id);
     if (p == 0) {
-        SndArc *x = flag != 0 ? GetCurrentSndArc() : 0;
-        p = LoadFatEntryToHeap(id, func_02038d34, x, id, heap);
+        SndArc *x = flag != 0 ? NNS_SndArcGetCurrent() : 0;
+        p = NNSi_SndArcLoadFile(id, SeqDisposeCallback, x, id, heap);
         if (flag != 0 && p != 0) {
-            SetFatEntryCache(id, p);
+            NNS_SndArcSetFileAddress(id, p);
         }
     }
     return p;
 }
 
-void *func_02038a90(u32 id, SndHeap *heap, int flag) {
-    void *p = GetFatEntryCache(id);
+void *LoadSeqArc(u32 id, SndHeap *heap, int flag) {
+    void *p = NNS_SndArcGetFileAddress(id);
     if (p == 0) {
-        SndArc *x = flag != 0 ? GetCurrentSndArc() : 0;
-        p = LoadFatEntryToHeap(id, func_02038d34, x, id, heap);
+        SndArc *x = flag != 0 ? NNS_SndArcGetCurrent() : 0;
+        p = NNSi_SndArcLoadFile(id, SeqDisposeCallback, x, id, heap);
         if (flag != 0 && p != 0) {
-            SetFatEntryCache(id, p);
+            NNS_SndArcSetFileAddress(id, p);
         }
     }
     return p;
 }
 
 void *LoadBankFile(u32 id, SndHeap *heap, int flag) {
-    void *p = GetFatEntryCache(id);
+    void *p = NNS_SndArcGetFileAddress(id);
     if (p == 0) {
-        SndArc *x = flag != 0 ? GetCurrentSndArc() : 0;
-        p = LoadFatEntryToHeap(id, BankFileFreeCallback, x, id, heap);
+        SndArc *x = flag != 0 ? NNS_SndArcGetCurrent() : 0;
+        p = NNSi_SndArcLoadFile(id, BankFileFreeCallback, x, id, heap);
         if (flag != 0 && p != 0) {
-            SetFatEntryCache(id, p);
+            NNS_SndArcSetFileAddress(id, p);
         }
     }
     return p;
 }
 
 void *LoadWaveArcFile(u32 id, SndHeap *heap, int flag) {
-    void *p = GetFatEntryCache(id);
+    void *p = NNS_SndArcGetFileAddress(id);
     if (p == 0) {
-        SndArc *x = flag != 0 ? GetCurrentSndArc() : 0;
-        p = LoadFatEntryToHeap(id, WaveArcFileFreeCallback, x, id, heap);
+        SndArc *x = flag != 0 ? NNS_SndArcGetCurrent() : 0;
+        p = NNSi_SndArcLoadFile(id, WaveArcFileFreeCallback, x, id, heap);
         if (flag != 0 && p != 0) {
-            SetFatEntryCache(id, p);
+            NNS_SndArcSetFileAddress(id, p);
         }
     }
     return p;
@@ -81,12 +81,12 @@ void *LoadWaveArcFile(u32 id, SndHeap *heap, int flag) {
 // wave archive stored as separate waves: load the header, keep the offset table
 void *LoadSplitWaveArcHeaderAndTable(u32 id, SndHeap *heap, int flag) {
     u32 total;
-    void *p = GetFatEntryCache(id);
+    void *p = NNS_SndArcGetFileAddress(id);
     u32 tblBytes;
     if (p == 0) {
         SndArc *x;
         int n;
-        if (ReadFatEntryData(id, &data_022149b4, 0x3c, 0) != 0x3c) {
+        if (NNS_SndArcReadFile(id, &data_022149b4, 0x3c, 0) != 0x3c) {
             return 0;
         }
         tblBytes = data_022149b4_h.count * 4;
@@ -94,12 +94,12 @@ void *LoadSplitWaveArcHeaderAndTable(u32 id, SndHeap *heap, int flag) {
         if (heap == 0) {
             return 0;
         }
-        x = flag != 0 ? GetCurrentSndArc() : 0;
-        p = AllocSndHeapBlock(heap, total + 0x5c, SplitWaveArcFreeCallback, x, id);
+        x = flag != 0 ? NNS_SndArcGetCurrent() : 0;
+        p = NNS_SndHeapAlloc(heap, total + 0x5c, SplitWaveArcFreeCallback, x, id);
         if (p == 0) {
             return 0;
         }
-        n = ReadFatEntryData(id, p, tblBytes + 0x3c, 0);
+        n = NNS_SndArcReadFile(id, p, tblBytes + 0x3c, 0);
         if (n != tblBytes + 0x3c) {
             return 0;
         }
@@ -107,7 +107,7 @@ void *LoadSplitWaveArcHeaderAndTable(u32 id, SndHeap *heap, int flag) {
         MI_CpuFill8((u8 *) p + 0x3c, 0, tblBytes);
         DC_StoreRange(p, total + 0x3c);
         if (flag != 0) {
-            SetFatEntryCache(id, p);
+            NNS_SndArcSetFileAddress(id, p);
         }
     }
     return p;
@@ -121,15 +121,15 @@ void ClearMatchingFatEntryCache(void *p, SndArc *x, u32 id) {
         return;
     }
     irq = OS_DisableInterrupts();
-    old = SetCurrentSndArc(x);
-    if (p == GetFatEntryCache(id)) {
-        SetFatEntryCache(id, 0);
+    old = NNS_SndArcSetCurrent(x);
+    if (p == NNS_SndArcGetFileAddress(id)) {
+        NNS_SndArcSetFileAddress(id, 0);
     }
-    SetCurrentSndArc(old);
+    NNS_SndArcSetCurrent(old);
     OS_RestoreInterrupts(irq);
 }
 
-void func_02038d34(void *p, u32 size, SndArc *x, u32 id) {
+void SeqDisposeCallback(void *p, u32 size, SndArc *x, u32 id) {
     ClearMatchingFatEntryCache(p, x, id);
     SND_InvalidateSeqData(p, (u8 *) p + size);
 }
@@ -174,11 +174,11 @@ int LoadWaveArcEntry(SNDWaveArc *wave, u32 idx, u32 file, SndHeap *heap) {   // 
     if (heap == 0) {
         return 0;
     }
-    blk = AllocSndHeapBlock(heap, size + 0x20, WaveArcEntryFreeCallback, wave, idx);
+    blk = NNS_SndHeapAlloc(heap, size + 0x20, WaveArcEntryFreeCallback, wave, idx);
     if (blk == 0) {
         return 0;
     }
-    if (size != ReadFatEntryData(file, blk, size, start)) {
+    if (size != NNS_SndArcReadFile(file, blk, size, start)) {
         return 0;
     }
     DC_StoreRange(blk, size);

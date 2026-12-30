@@ -17,7 +17,7 @@ int func_02035e08(u32 key) {
     return -1;
 }   // default palette VRAM free
 
-GfdAllocFn data_020a5888 = func_02035e00;
+GfdAllocFn NNS_GfdDefaultFuncAllocPlttVram = func_02035e00;
 GfdFreeFn data_020a5884 = func_02035df8;
 GfdAllocFn data_020a5880 = func_02035df0;
-GfdFreeFn data_020a588c = func_02035e08;
+GfdFreeFn NNS_GfdDefaultFuncFreePlttVram = func_02035e08;

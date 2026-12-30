@@ -28,8 +28,8 @@ int SndOutSetup(SndOut *o) {
     MIi_CpuClearFast(0, o->buf, o->size);
     SndOutResetCounters(o);
     r = SetupSndStrm(&o->strm, 1, o->buf, o->size, o->i08, o->s2c, SndOutStrmCallback, o);
-    func_02037634(&o->strm, 0, o->u20);
-    SetSndStrmVolume(&o->strm, o->pan);
+    SetStrmChannelPan(&o->strm, 0, o->u20);
+    NNS_SndStrmSetVolume(&o->strm, o->pan);
     SetSndStrmChannelVolume(&o->strm, 0, 0);
     o->prev = 0;
     o->flags |= 8;
@@ -115,7 +115,7 @@ int func_02049e08(SndOut *o, int rate) {
 
 void SndOutStart(SndOut *o) {
     SndOutSetup(o);
-    StartSndStrm(&o->strm);
+    NNS_SndStrmStart(&o->strm);
 }
 
 void SndOutStop(SndOut *o) {
@@ -123,7 +123,7 @@ void SndOutStop(SndOut *o) {
     if (!(o->flags & 8)) {
         return;
     }
-    StopSndStrmIfActive(&o->strm);
+    NNS_SndStrmStop(&o->strm);
     o->flags &= ~8;
     SndOutGetSpaceAndFilled(o, &a, &b);
     if (b != 0) {
@@ -451,7 +451,7 @@ u32 SndOutGetSpaceSamples(SndOut *o) {
 
 int SndOutSetVolume(SndOut *o, int pan) {
     o->pan = pan;
-    SetSndStrmVolume(&o->strm, pan);
+    NNS_SndStrmSetVolume(&o->strm, pan);
     SetSndStrmChannelVolume(&o->strm, 0, 0);
     return pan;
 }
@@ -468,5 +468,5 @@ void func_0204aab0(SndOut *o, int v) {
         r = ((v + 15) << 7) / 30;
     }
     o->u20 = r;
-    func_02037634(&o->strm, 0, r);
+    SetStrmChannelPan(&o->strm, 0, r);
 }

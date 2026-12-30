@@ -8,28 +8,28 @@ typedef struct {
     GfdRegion *mem;
     u32 memSize;
 } GfdLnkMan;
-GfdLnkMan data_022115dc;
-extern u32 (*data_020a5888)(u32 size, int is4pltt, u32 opt);
-extern int (*data_020a588c)(u32 key);
+GfdLnkMan gPlttVramManager;
+extern u32 (*NNS_GfdDefaultFuncAllocPlttVram)(u32 size, int is4pltt, u32 opt);
+extern int (*NNS_GfdDefaultFuncFreePlttVram)(u32 key);
 
 
-u32 AllocPlttLnkKey(u32 size, int is4x4, u32 opt);
-int FreePlttLnkKey(u32 key);
-void ResetPlttLnkMan(void);
+u32 NNS_GfdAllocLnkPlttVram(u32 size, int is4x4, u32 opt);
+int NNS_GfdFreeLnkPlttVram(u32 key);
+void NNS_GfdResetLnkPlttVramState(void);
 
 void NNS_GfdInitLnkPlttVramManager(u32 vramSize, void *mem, u32 memSize,
                      u32 install) { // initialise the link-list VRAM manager, optionally hook it as the allocator
-    data_022115dc.vramSize = vramSize;
-    data_022115dc.mem = mem;
-    data_022115dc.memSize = memSize;
-    ResetPlttLnkMan();
+    gPlttVramManager.vramSize = vramSize;
+    gPlttVramManager.mem = mem;
+    gPlttVramManager.memSize = memSize;
+    NNS_GfdResetLnkPlttVramState();
     if (install) {
-        data_020a5888 = AllocPlttLnkKey;
-        data_020a588c = FreePlttLnkKey;
+        NNS_GfdDefaultFuncAllocPlttVram = NNS_GfdAllocLnkPlttVram;
+        NNS_GfdDefaultFuncFreePlttVram = NNS_GfdFreeLnkPlttVram;
     }
 }
 
-u32 AllocPlttLnkKey(u32 size, int is4x4, u32 opt) { // allocate a texture / palette block, returns packed key
+u32 NNS_GfdAllocLnkPlttVram(u32 size, int is4x4, u32 opt) { // allocate a texture / palette block, returns packed key
     u32 pos;
     u32 sz;
     int ok;
@@ -42,13 +42,13 @@ u32 AllocPlttLnkKey(u32 size, int is4x4, u32 opt) { // allocate a texture / pale
         return 0;
     }
     if (is4x4) {
-        ok = AllocFromFreeRegions(&data_022115dc.freeList, &data_022115dc.nodePool, &pos, sz, 8);
+        ok = NNSi_GfdAllocLnkVramAligned(&gPlttVramManager.freeList, &gPlttVramManager.nodePool, &pos, sz, 8);
         if (pos + sz > 0x10000) {
-            MergeAndAddFreeRegion(&data_022115dc.freeList, &data_022115dc.nodePool, pos, sz);
+            NNSi_GfdFreeLnkVram(&gPlttVramManager.freeList, &gPlttVramManager.nodePool, pos, sz);
             return 0;
         }
     } else {
-        ok = AllocFromFreeRegions(&data_022115dc.freeList, &data_022115dc.nodePool, &pos, sz, 16);
+        ok = NNSi_GfdAllocLnkVramAligned(&gPlttVramManager.freeList, &gPlttVramManager.nodePool, &pos, sz, 16);
     }
     if (ok == 0) {
         return 0;
@@ -56,15 +56,15 @@ u32 AllocPlttLnkKey(u32 size, int is4x4, u32 opt) { // allocate a texture / pale
     return ((sz >> 3) << 16) | ((pos << 13) >> 16);
 }
 
-int FreePlttLnkKey(u32 key) { // free by key
+int NNS_GfdFreeLnkPlttVram(u32 key) { // free by key
     u32 sz = (key & 0xffff0000) >> 16;
     u32 pos = key << 16;
-    return MergeAndAddFreeRegion(&data_022115dc.freeList, &data_022115dc.nodePool, pos >> 13, sz << 3) == 0;
+    return NNSi_GfdFreeLnkVram(&gPlttVramManager.freeList, &gPlttVramManager.nodePool, pos >> 13, sz << 3) == 0;
 }
 
-void ResetPlttLnkMan(void) { // reset
-    data_022115dc.nodePool.head = ChainNodes(data_022115dc.mem, data_022115dc.memSize >> 4);
-    ClearFreeRegions(&data_022115dc.freeList);
-    AddFreeRegion(&data_022115dc.freeList, &data_022115dc.nodePool, 0, data_022115dc.vramSize);
-    MergeAllFreeRegions(&data_022115dc.freeList, &data_022115dc.nodePool);
+void NNS_GfdResetLnkPlttVramState(void) { // reset
+    gPlttVramManager.nodePool.head = NNSi_GfdInitLnkVramBlockPool(gPlttVramManager.mem, gPlttVramManager.memSize >> 4);
+    NNSi_GfdInitLnkVramMan(&gPlttVramManager.freeList);
+    NNSi_GfdAddNewFreeBlock(&gPlttVramManager.freeList, &gPlttVramManager.nodePool, 0, gPlttVramManager.vramSize);
+    MergeAllFreeRegions(&gPlttVramManager.freeList, &gPlttVramManager.nodePool);
 }

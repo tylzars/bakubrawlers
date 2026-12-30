@@ -181,7 +181,7 @@ void RemoveAnmObjFromRenderObj(u8 *r, AnmObj *a) {
     }
     *(u32 *) r |= 0x10;
 }
-void SetRenderObjCallback(u8 *r, void *cb, u32 unused, u32 slot, u32 stage) {
+void NNS_G3dRenderObjSetCallBack(u8 *r, void *cb, u32 unused, u32 slot, u32 stage) {
     *(void **) (r + 0x20) = cb;
     r[0x24] = slot;
     r[0x25] = stage;
@@ -200,7 +200,7 @@ u32 GetTexSize(ResTex *t) {
 u32 GetTex4x4Size(ResTex *t) {
     return t ? t->tex4x4Size << 3 : 0;
 }
-void SetTexKeys(ResTex *t, u32 key, u32 key4x4) {
+void NNS_G3dTexSetTexKey(ResTex *t, u32 key, u32 key4x4) {
     if (key != 0) {
         t->texKey = key;
     }

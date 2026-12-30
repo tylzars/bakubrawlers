@@ -14,7 +14,7 @@ typedef struct SndPlayer {
     NNSFndList sounds;       // 0x00 active sounds, ordered by priority (link offset 0xc)
     NNSFndList heaps;        // 0x0c player heaps (link offset 0)
     u32 maxSounds;           // 0x18
-    u32 heapSize;            // 0x1c set from SndPlayerInfo.channels (func_02036938), not the heap size
+    u32 heapSize;            // 0x1c set from SndPlayerInfo.channels (NNS_SndPlayerSetAllocatableChannel), not the heap size
     u8 volume;               // 0x20
     u8 pad[3];
 } SndPlayer;                 // stride 0x24
@@ -62,15 +62,15 @@ typedef struct SndStrm {
     SndStrmCallback cb;      // 0x30
     void *cbArg;             // 0x34
     s32 pos;                 // 0x38 division being filled
-    u32 offset;              // 0x3c volume part SetSndStrmVolume adds to each channel's off for SND_CalcChannelVolume
+    u32 offset;              // 0x3c volume part NNS_SndStrmSetVolume adds to each channel's off for SND_CalcChannelVolume
     s32 slot;                // 0x40 timer slot
     u32 chMask;              // 0x44
     s32 chCount;             // 0x48
     u8 chan[16];             // 0x4c
 } SndStrm;
-typedef struct { void *addr; u32 off; } SndStrmChan;   // data_02214334, per hardware channel; off: its volume part
+typedef struct { void *addr; u32 off; } SndStrmChan;   // sStrmChannel, per hardware channel; off: its volume part
 
-// Reverb/capture state (data_022143fc)
+// Reverb/capture state (gCaptureWork)
 typedef struct {
     s32 active;              // 0x00
     s32 mode;                // 0x04
@@ -110,82 +110,82 @@ typedef struct SndArc {
 } SndArc;
 
 // players and sound slots
-extern void SetPlayerMaxSounds(int player, int count);
-extern void func_02036938(int player, int size);
-extern int CreatePlayerHeap(int player, SndHeap *heap, u32 size);
+extern void NNS_SndPlayerSetPlayableSeqCount(int player, int count);
+extern void NNS_SndPlayerSetAllocatableChannel(int player, int size);
+extern int NNS_SndPlayerCreateHeap(int player, SndHeap *heap, u32 size);
 extern void StopHandleSound(SndHandle *h, u32 fade);
 extern void StopPlayerSounds(u32 player, u32 fade);
 extern void StopSoundsWithIdPair(int a, int b, u32 fade);
-extern void InitSndHandle(SndHandle *h);
-extern void DetachSndHandle(SndHandle *h);
+extern void NNS_SndHandleInit(SndHandle *h);
+extern void NNS_SndHandleReleaseSeq(SndHandle *h);
 extern int CountSoundsWithIdPair(int a, int b);
-extern void SetHandleVolB(SndHandle *h, u8 v);
-extern void SetHandleVolA(SndHandle *h, u8 v);
-extern void func_02036b68(SndHandle *h, u32 a);
-extern void func_02036b88(SndHandle *h, u32 a, int b);
-extern void SetHandleId(SndHandle *h, u32 id);
-extern void SetHandleIdPair(SndHandle *h, u32 a, u32 b);
-extern void InitSoundsAndPlayers(void);
-extern void UpdateSounds(void);
-extern SndSound *AllocHandleSound(SndHandle *h, u32 player, int prio);
-extern void func_02036ea8(SndSound *s);
-extern void StartSndSound(SndSound *s, u32 data, u32 offset, u32 bank);
-extern void StopSndSound(SndSound *s, u32 fade);
-extern SndHeap *TakePlayerHeap(u32 player, SndSound *sound);
+extern void NNS_SndPlayerSetVolume(SndHandle *h, u8 v);
+extern void NNS_SndPlayerSetInitialVolume(SndHandle *h, u8 v);
+extern void NNS_SndPlayerSetChannelPriority(SndHandle *h, u32 a);
+extern void NNS_SndPlayerSetTrackPitch(SndHandle *h, u32 a, int b);
+extern void NNS_SndPlayerSetSeqNo(SndHandle *h, u32 id);
+extern void NNS_SndPlayerSetSeqArcNo(SndHandle *h, u32 a, u32 b);
+extern void NNSi_SndPlayerInit(void);
+extern void NNSi_SndPlayerMain(void);
+extern SndSound *NNSi_SndPlayerAllocSeqPlayer(SndHandle *h, u32 player, int prio);
+extern void NNSi_SndPlayerFreeSeqPlayer(SndSound *s);
+extern void NNSi_SndPlayerStartSeq(SndSound *s, u32 data, u32 offset, u32 bank);
+extern void NNSi_SndPlayerStopSeq(SndSound *s, u32 fade);
+extern SndHeap *NNSi_SndPlayerAllocHeap(u32 player, SndSound *sound);
 extern void ResetSound(SndSound *s);
 extern void InsertSoundIntoPlayer(SndPlayer *p, SndSound *s);
 extern void InsertSoundIntoUsedList(SndSound *s);
-extern void func_02037090(SndSound *s);
+extern void ForceStopSeq(SndSound *s);
 extern SndSound *AllocSound(int prio);
 extern void ReleaseSound(SndSound *s);
 extern void PlayerHeapFreeCallback(SndPlayerHeapBlk *b);
 extern void SetSoundPriority(SndSound *s, u32 prio);
 
 // volume ramps
-extern void ClearRamp(SndRamp *r);
-extern void StartRamp(SndRamp *r, s32 target, s32 len);
-extern s32 GetRampValue(SndRamp *r);
-extern void AdvanceRamp(SndRamp *r);
-extern int IsRampDone(SndRamp *r);
+extern void NNSi_SndFaderInit(SndRamp *r);
+extern void NNSi_SndFaderSet(SndRamp *r, s32 target, s32 len);
+extern s32 NNSi_SndFaderGet(SndRamp *r);
+extern void NNSi_SndFaderUpdate(SndRamp *r);
+extern int NNSi_SndFaderIsFinished(SndRamp *r);
 
 // init and per-frame update
-extern void InitSnd(void);
-extern void UpdateSnd(void);
+extern void NNS_SndInit(void);
+extern void NNS_SndMain(void);
 extern void func_020367b0(u32 volume);
 extern void SndPmPreCallback(void *arg);
 extern void SndPmPostCallback(void *arg);
 
 // capture
-extern void InitSndCapture(void);
-extern void UpdateSndCapture(void);
-extern void StopSndCapture(void);
-extern void func_02037a14(void);
-extern void func_02037a74(void);
+extern void NNSi_SndCaptureInit(void);
+extern void NNSi_SndCaptureMain(void);
+extern void NNSi_SndCaptureStop(void);
+extern void NNSi_SndCaptureBeginSleep(void);
+extern void NNSi_SndCaptureEndSleep(void);
 
 // channel, capture slot and alarm reservation
-extern int ReserveChannels(u32 mask);
-extern void UnreserveChannels(u32 mask);
-extern void func_02036878(u32 mask);
-extern int AllocSndResBitIndex(void);
-extern void FreeSndResBitIndex(int slot);
-extern void ClearSndRes(void);
+extern int NNS_SndLockChannel(u32 mask);
+extern void NNS_SndUnlockChannel(u32 mask);
+extern void NNS_SndUnlockCapture(u32 mask);
+extern int NNS_SndAllocAlarm(void);
+extern void NNS_SndFreeAlarm(int slot);
+extern void NNSi_SndInitResourceMgr(void);
 
 // PCM stream
 extern void InitSndStrm(SndStrm *s);
 extern int ReserveSndStrmChannels(SndStrm *s, int count, u8 *chans);
-extern void UnreserveSndStrmChannels(SndStrm *s);
+extern void NNS_SndStrmFreeChannel(SndStrm *s);
 extern int SetupSndStrm(SndStrm *s, int fmt, void *buf, u32 size, u32 timer, s32 frames, SndStrmCallback cb,
                         void *cbArg);
-extern void StartSndStrm(SndStrm *s);
-extern void StopSndStrmIfActive(SndStrm *s);
-extern void SetSndStrmVolume(SndStrm *s, int pos);
+extern void NNS_SndStrmStart(SndStrm *s);
+extern void NNS_SndStrmStop(SndStrm *s);
+extern void NNS_SndStrmSetVolume(SndStrm *s, int pos);
 extern void SetSndStrmChannelVolume(SndStrm *s, int idx, u32 off);
-extern void func_02037634(SndStrm *s, int idx, u32 v);
+extern void SetStrmChannelPan(SndStrm *s, int idx, u32 v);
 extern void StopSndStrm(SndStrm *s);
 extern void DeactivateSndStrm(SndStrm *s);
-extern void func_02037708(SndStrm *s);
+extern void StrmAlarmCallback(SndStrm *s);
 extern void RunSndStrmCallback(SndStrm *s, int phase);
 extern void SndStrmPmPreCallback(SndStrm *s);
 extern void SndStrmPmPostCallback(SndStrm *s);
-extern void UpdateWavStrms(void);
+extern void NNSi_SndArcStrmMain(void);
 #endif

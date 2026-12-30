@@ -21,7 +21,7 @@ static inline void SetGroup(MBlock *b, u8 g) { b->attr &= ~0xff; b->attr |= g & 
 
 static inline u16 GetAllocMode(ExpHeap *h) { return h->body.flags & 1; }
 static inline u16 GetOpt(NNSFndHeapHead *h) { return h->opts & 0xff; }
-// Not run in this build: the expanded heap (GetMBlockRegion .. ExpHeapFree) and the unit heap (PopFreeNode ..
+// Not run in this build: the expanded heap (GetMBlockRegion .. NNS_FndFreeToExpHeap) and the unit heap (PopFreeNode ..
 // UnitHeapFree) are reached only through the allocator table, which nothing references.
 void GetMBlockRegion(MBRegion *r, MBlock *b) {   // block's region incl. alignment padding
     r->start = (u32)b - GetAlign(b);
@@ -149,13 +149,13 @@ BOOL MergeRegionIntoFreeList(ExpBody *h, MBRegion *r) {   // give a region back 
     LinkMBlockAfter(&h->freeList, InitMBlockAtRegionStart(&reg, 0x4652), prev);
     return 1;
 }
-void *ExpHeapAlloc(ExpHeap *h, u32 size, s32 align) {
+void *NNS_FndAllocFromExpHeapEx(ExpHeap *h, u32 size, s32 align) {
     if (size == 0) size = 1;
     size = (size + 3) & ~3;
     if (align >= 0) return AllocFromExpFreeListHead(h, size, align);
     return AllocFromExpFreeListTail(h, size, -align);
 }
-void ExpHeapFree(ExpHeap *h, void *p) {
+void NNS_FndFreeToExpHeap(ExpHeap *h, void *p) {
     MBlock *b = (MBlock *)((u8 *)p - 0x10);
     MBRegion reg;
     GetMBlockRegion(&reg, b);
@@ -164,7 +164,7 @@ void ExpHeapFree(ExpHeap *h, void *p) {
 }
 
 FrmHeap *InitFrmHeapAt(FrmHeap *h, void *end, u16 opt) {   // create a frame heap over [h, end)
-    InitAndLinkHeapHead(&h->head, 0x46524d48, (u8 *)h + 0x30, end, opt);
+    NNSi_FndInitHeapHead(&h->head, 0x46524d48, (u8 *)h + 0x30, end, opt);
     h->body.head = h->head.start;
     h->body.tail = h->head.end;
     h->body.state = 0;
@@ -200,24 +200,24 @@ void ResetFrmTailAndStateTails(FrmHeap *h) {   // free the tail end
     for (s = h->body.state; s; s = s->next) s->tail = h->head.end;
     h->body.tail = h->head.end;
 }
-FrmHeap *CreateFrmHeapInRange(void *where, u32 size, u16 opt) {
+FrmHeap *NNS_FndCreateFrmHeapEx(void *where, u32 size, u16 opt) {
     u32 end = (size + (u32) where) & ~3;
     u32 start = ((u32) where + 3) & ~3;
     if (start > end || end - start < 0x30) return 0;
     return InitFrmHeapAt((FrmHeap *)start, (void *)end, opt);
 }
-void UnlinkFrmHeap(FrmHeap *h) { UnlinkHeapHead(&h->head); }   // destroy
-void *FrmHeapAlloc(FrmHeap *h, u32 size, s32 align) {
+void NNS_FndDestroyFrmHeap(FrmHeap *h) { NNSi_FndFinalizeHeap(&h->head); }   // destroy
+void *NNS_FndAllocFromFrmHeapEx(FrmHeap *h, u32 size, s32 align) {
     if (size == 0) size = 1;
     size = (size + 3) & ~3;
     if (align >= 0) return AllocAtFrmHead(&h->body, size, align);
     return AllocAtFrmTail(&h->body, size, -align);
 }
-void ResetFrmHeapByMask(FrmHeap *h, u32 mode) {
+void NNS_FndFreeToFrmHeap(FrmHeap *h, u32 mode) {
     if (mode & 1) ResetFrmHeadAndStates(h);
     if (mode & 2) ResetFrmTailAndStateTails(h);
 }
-BOOL PushFrmState(FrmHeap *h, u32 tag) {
+BOOL NNS_FndRecordStateForFrmHeap(FrmHeap *h, u32 tag) {
     void *oldHead = h->body.head;
     FrmState *s = AllocAtFrmHead(&h->body, 0x10, 4);
     if (!s) return 0;
@@ -228,7 +228,7 @@ BOOL PushFrmState(FrmHeap *h, u32 tag) {
     h->body.state = s;
     return 1;
 }
-BOOL RestoreFrmState(FrmHeap *h, u32 tag) {
+BOOL NNS_FndFreeByStateToFrmHeap(FrmHeap *h, u32 tag) {
     FrmState *s = h->body.state;
     if (tag != 0 && s != 0) {
         do {
@@ -263,9 +263,9 @@ void UnitHeapFree(UnitHeap *h, void *blk) {
 typedef struct NNSFndAllocatorFunc NNSFndAllocatorFunc;
 typedef struct { const NNSFndAllocatorFunc *func; void *heap; s32 param1; s32 param2; } NNSFndAllocator;
 // Nothing uses the Exp, Frm and Unit tables, so their functions never run.
-void *ExpAllocatorAlloc(NNSFndAllocator *a, u32 size) { return ExpHeapAlloc(a->heap, size, a->param1); }
-void ExpAllocatorFree(NNSFndAllocator *a, void *p) { ExpHeapFree(a->heap, p); }
-void *FrmAllocatorAlloc(NNSFndAllocator *a, u32 size) { return FrmHeapAlloc(a->heap, size, a->param1); }
+void *ExpAllocatorAlloc(NNSFndAllocator *a, u32 size) { return NNS_FndAllocFromExpHeapEx(a->heap, size, a->param1); }
+void ExpAllocatorFree(NNSFndAllocator *a, void *p) { NNS_FndFreeToExpHeap(a->heap, p); }
+void *FrmAllocatorAlloc(NNSFndAllocator *a, u32 size) { return NNS_FndAllocFromFrmHeapEx(a->heap, size, a->param1); }
 void func_0203138c(void) {}
 void *UnitAllocatorAlloc(NNSFndAllocator *a, u32 size) {
     UnitHeap *h = a->heap;

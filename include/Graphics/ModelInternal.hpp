@@ -39,8 +39,8 @@ struct NNSG3dResTex {
 // Texture VRAM allocator hooks (NNS gfd function pointers, defaults at 02035df0..02035e08).
 extern u32 (*data_020a5880)(u32 size, int is4x4, u32 opt);
 extern int (*data_020a5884)(u32 key);
-extern u32 (*data_020a5888)(u32 size, int is4pltt, u32 opt);
-extern int (*data_020a588c)(u32 key);
+extern u32 (*NNS_GfdDefaultFuncAllocPlttVram)(u32 size, int is4pltt, u32 opt);
+extern int (*NNS_GfdDefaultFuncFreePlttVram)(u32 key);
 
 extern "C" void DC_FlushRange(void *buffer, u32 size);
 extern "C" void MIi_CpuCopy32(const void *src, void *dst, u32 size);
@@ -61,7 +61,7 @@ struct NNSG3dResMdlSet {
     /* 08 */ NNSG3dResDict mDict;
 };
 
-extern "C" NNSG3dResMdlSet *GetResMdlSet(void *file);
+extern "C" NNSG3dResMdlSet *NNS_G3dGetMdlSet(void *file);
 extern "C" void RemoveResTexFromMdlSet(NNSG3dResMdlSet *set);
 extern "C" void ReleaseResFile(void *file);
 extern "C" void SetupResFile(void *file);
@@ -115,7 +115,7 @@ struct NNSG3dRS {
 extern "C" void InitRenderObj(void *renderObj, void *model);
 extern "C" void AddAnmObjToRenderObj(void *renderObj, NNSG3dAnmObj *obj);
 extern "C" void RemoveAnmObjFromRenderObj(void *renderObj, NNSG3dAnmObj *obj);
-extern "C" void SetRenderObjCallback(void *renderObj, void (*callback)(NNSG3dRS *), u32 unused, u32 slot, u32 stage);
+extern "C" void NNS_G3dRenderObjSetCallBack(void *renderObj, void (*callback)(NNSG3dRS *), u32 unused, u32 slot, u32 stage);
 extern "C" void ClearRenderObjCallback(void *renderObj);
 extern "C" void func_02032cc8(MtxFx43 *mtx, void *unk2);
 extern "C" void FlushFifoCommandBuffer();
@@ -126,7 +126,7 @@ extern "C" void func_02032284();
 extern "C" void func_01ffb0ec(void *renderObj);
 
 extern "C" void VEC_NormalizeS16(s16 *in, s16 *out);
-extern "C" void func_0203235c(u32 index, u32 color);
+extern "C" void NNS_G3dGlbLightColor(u32 index, u32 color);
 extern "C" void func_02032320(u32 index, s32 x, s32 y, s32 z);
 
 extern "C" void MTX_ApplyRotY43(MtxFx43 *mtx, u16 angle);

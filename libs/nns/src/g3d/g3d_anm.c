@@ -12,7 +12,7 @@ extern AnmNodeFn data_020a5790;
 extern s32 FindDictIndexByName(Dict *dict, const u8 *name);
 extern AnmNodeFn data_020a5794;
 typedef void (*AnmVisFn)(u32 *out, u8 *obj, u32 idx);
-extern AnmVisFn data_020a5788;
+extern AnmVisFn NNS_G3dFuncAnmVisNsBvaDefault;
 static inline s32 FxMul(s32 a, s32 b) {
     return (s32) (((long long) a * b) >> 12);
 }
@@ -464,10 +464,10 @@ void func_02034284(u8 *out, u8 *obj, u32 idx) {   // evaluate a texture pattern 
     }
     func_0203421c((ResTex *) U32(obj, 0x14), func_020336e8(res, U8(e, 3)), out);
 }
-void func_020342f8(AnmObj *o, u8 *anm, u8 *mdl) {   // visibility animation object: every node is driven
+void NNSi_G3dAnmObjInitNsBva(AnmObj *o, u8 *anm, u8 *mdl) {   // visibility animation object: every node is driven
     u8 *obj = (u8 *) o;
     u32 i;
-    U32(obj, 0xc) = (u32) data_020a5788;
+    U32(obj, 0xc) = (u32) NNS_G3dFuncAnmVisNsBvaDefault;
     U8(obj, 0x19) = U8(mdl, 0x17);
     U32(obj, 8) = (u32) anm;
     for (i = 0; i < U8(obj, 0x19); i++) {
@@ -625,7 +625,7 @@ void func_02034754(s32 *out, u8 *p) {   // texture matrix: rotation with scale 1
     out[13] = (PU16(p, 0x2e) * (PS16(p, 0x20) - PS16(p, 0x22) + 0x1000u) << 3) + ((P32(p, 0x28) * PU16(p, 0x2e)) << 4);
     out[4] = (PS16(p, 0x20) * FX_GetDivResult()) >> 12;
 }
-void func_02034824(s32 *out, u8 *p) {   // texture matrix: scale and translate
+void texmtxCalc_flagR_(s32 *out, u8 *p) {   // texture matrix: scale and translate
     out[0] = P32(p, 0x18);
     out[5] = P32(p, 0x1c);
     out[1] = 0;
@@ -634,7 +634,7 @@ void func_02034824(s32 *out, u8 *p) {   // texture matrix: scale and translate
               ((PU16(p, 0x2e) * (P32(p, 0x1c) * -2 + 0x2000)) << 3);
     out[4] = 0;
 }
-void func_020348a0(s32 *out, u8 *p) {   // texture matrix: translate only
+void texmtxCalc_flagRS_(s32 *out, u8 *p) {   // texture matrix: translate only
     out[0] = 0x1000;
     out[5] = 0x1000;
     out[1] = 0;
@@ -642,7 +642,7 @@ void func_020348a0(s32 *out, u8 *p) {   // texture matrix: translate only
     out[13] = (P32(p, 0x28) * PU16(p, 0x2e)) << 4;
     out[4] = 0;
 }
-void func_020348e8(s32 *out, u8 *p) {
+void texmtxCalc_flagT_(s32 *out, u8 *p) {
     s32 w = PU16(p, 0x2c) << 12;
     s32 h = PU16(p, 0x2e) << 12;
     s32 r4, r5, r6, r7, c, sS, s, sT;
@@ -663,7 +663,7 @@ void func_020348e8(s32 *out, u8 *p) {
     out[13] = (PU16(p, 0x2e) * (r5 - r4 - P32(p, 0x1c) + 0x2000u)) << 3;
     out[4] = (r7 * FX_GetDivResult()) >> 12;
 }
-void func_020349c8(s32 *out, u8 *p) {   // texture matrix: rotation only
+void texmtxCalc_flagTS_(s32 *out, u8 *p) {   // texture matrix: rotation only
     s32 w = PU16(p, 0x2c) << 12;
     s32 h = PU16(p, 0x2e) << 12;
     FX_DivAsync(h, w);
@@ -675,7 +675,7 @@ void func_020349c8(s32 *out, u8 *p) {   // texture matrix: rotation only
     out[13] = (PU16(p, 0x2e) * (PS16(p, 0x20) - PS16(p, 0x22) + 0x1000u)) << 3;
     out[4] = (PS16(p, 0x20) * FX_GetDivResult()) >> 12;
 }
-void func_02034a80(s32 *out, u8 *p) {   // texture matrix: scale only
+void texmtxCalc_flagTR_(s32 *out, u8 *p) {   // texture matrix: scale only
     s32 t;
     out[0] = P32(p, 0x18);
     out[5] = P32(p, 0x1c);
@@ -766,6 +766,6 @@ void func_02034c30(u32 *m) {   // send the pending matrix commands (rotation / s
 }
 
 MtxSampleFn5820 data_020a5820[8] = {
-    func_0203464c, func_02034754, func_02034824, func_020348a0,
-    func_020348e8, func_020349c8, func_02034a80, func_02034ac4,
+    func_0203464c, func_02034754, texmtxCalc_flagR_, texmtxCalc_flagRS_,
+    texmtxCalc_flagT_, texmtxCalc_flagTS_, texmtxCalc_flagTR_, func_02034ac4,
 };

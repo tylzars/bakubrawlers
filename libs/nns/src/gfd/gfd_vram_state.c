@@ -53,9 +53,9 @@ int MergeAdjacentFreeRegions(GfdRegionList *man, GfdRegionList *pool, u32 *range
     return ret;
 }
 
-void ClearFreeRegions(GfdRegionList *man) { man->head = 0; }
+void NNSi_GfdInitLnkVramMan(GfdRegionList *man) { man->head = 0; }
 
-GfdRegion *ChainNodes(GfdRegion *mem, u32 n) {
+GfdRegion *NNSi_GfdInitLnkVramBlockPool(GfdRegion *mem, u32 n) {
     u32 i;
     GfdRegion *prev;
     for (i = 0; i < n - 1; i++) {
@@ -67,7 +67,7 @@ GfdRegion *ChainNodes(GfdRegion *mem, u32 n) {
     return mem;
 }
 
-int AddFreeRegion(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size) {
+int NNSi_GfdAddNewFreeBlock(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size) {
     GfdRegion *n = pool->head;
     if (n) pool->head = n->next;
     if (n != 0) {
@@ -81,7 +81,7 @@ int AddFreeRegion(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size) 
     return 0;
 }
 
-int AllocFromFreeRegions(GfdRegionList *man, GfdRegionList *pool, u32 *out, u32 size, u32 align) {
+int NNSi_GfdAllocLnkVramAligned(GfdRegionList *man, GfdRegionList *pool, u32 *out, u32 size, u32 align) {
     u32 start;
     u32 need;
     u32 pad;
@@ -143,7 +143,7 @@ void MergeAllFreeRegions(GfdRegionList *man, GfdRegionList *pool) {
     } while (n);
 }
 
-int MergeAndAddFreeRegion(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size) {
+int NNSi_GfdFreeLnkVram(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size) {
     u32 r[2];
     GfdRegion *n;
     r[0] = start;

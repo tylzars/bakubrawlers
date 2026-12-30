@@ -160,7 +160,7 @@ void ModelInstance::EnableCallbackMtx() {
         return;
     }
     mCallbackMtx = new MtxFx43[((u8 *) mModelFile->mResModel)[0x17]];
-    SetRenderObjCallback(mRenderObj, StoreCallbackMtx, 0, 6, 3);
+    NNS_G3dRenderObjSetCallBack(mRenderObj, StoreCallbackMtx, 0, 6, 3);
     mCallbackMtxStored = 0;
 }
 

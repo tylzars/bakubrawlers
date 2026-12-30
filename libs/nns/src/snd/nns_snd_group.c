@@ -7,13 +7,13 @@ typedef struct { u32 file; u16 wave[4]; } SndBankInfo;  // INFO bank record
 typedef struct { u32 file:24; u32 split:8; } SndFileInfo;   // file id; split bit 0 = wave data is stored per entry
 
 
-// 1 when every item loaded (LoadGroupEntries returns 0 then): the opposite polarity of LoadGroupEntries.
-int LoadGroup(int group, SndHeap *heap) {
-    return LoadGroupEntries(group, heap) == 0 ? 1 : 0;
+// 1 when every item loaded (NNSi_SndArcLoadGroup returns 0 then): the opposite polarity of NNSi_SndArcLoadGroup.
+int NNS_SndArcLoadGroup(int group, SndHeap *heap) {
+    return NNSi_SndArcLoadGroup(group, heap) == 0 ? 1 : 0;
 }
 
-int LoadGroupEntries(int group, SndHeap *heap) {   // load every item of a group: 0 when all loaded, else the error
-    SndGroup *g = GetGroupInfo(group);
+int NNSi_SndArcLoadGroup(int group, SndHeap *heap) {   // load every item of a group: 0 when all loaded, else the error
+    SndGroup *g = NNS_SndArcGetGroupInfo(group);
     u32 i;
     SndGroupEnt *e;
     int r;
@@ -22,19 +22,19 @@ int LoadGroupEntries(int group, SndHeap *heap) {   // load every item of a group
         e = &g->ent[i];
         switch (e->type) {
         case 0:
-            r = LoadSeqAndBank(e->id, e->flags, heap, 1, 0);
+            r = NNSi_SndArcLoadSeq(e->id, e->flags, heap, 1, 0);
             if (r != 0) return r;
             break;
         case 3:
-            r = func_02038758(e->id, e->flags, heap, 1, 0);
+            r = NNSi_SndArcLoadSeqArc(e->id, e->flags, heap, 1, 0);
             if (r != 0) return r;
             break;
         case 1:
-            r = LoadBankAndWaveArcs(e->id, e->flags, heap, 1, 0);
+            r = NNSi_SndArcLoadBank(e->id, e->flags, heap, 1, 0);
             if (r != 0) return r;
             break;
         case 2:
-            r = LoadWaveArc(e->id, e->flags, heap, 1, 0);
+            r = NNSi_SndArcLoadWaveArc(e->id, e->flags, heap, 1, 0);
             if (r != 0) return r;
             break;
         }
@@ -42,39 +42,39 @@ int LoadGroupEntries(int group, SndHeap *heap) {   // load every item of a group
     return 0;
 }
 
-int LoadSeqAndBank(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a sequence and its bank
-    SndSeqInfo *info = GetSeqInfo(id);
+int NNSi_SndArcLoadSeq(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a sequence and its bank
+    SndSeqInfo *info = NNS_SndArcGetSeqInfo(id);
     void *seq;
     int r;
     if (info == 0) return 2;
-    r = LoadBankAndWaveArcs(info->bank, flags, heap, flag, 0);
+    r = NNSi_SndArcLoadBank(info->bank, flags, heap, flag, 0);
     if (r != 0) return r;
     if ((flags & 1) != 0) {
-        seq = func_02038a24(info->file, heap, flag);
+        seq = LoadSeq(info->file, heap, flag);
         if (seq == 0) return 6;
     } else {
-        seq = GetFatEntryCache(info->file);
+        seq = NNS_SndArcGetFileAddress(info->file);
     }
     if (out != 0) *out = seq;
     return 0;
 }
 
-int func_02038758(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a sequence archive
-    SndSeqInfo *info = func_02037ddc(id);
+int NNSi_SndArcLoadSeqArc(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a sequence archive
+    SndSeqInfo *info = NNS_SndArcGetSeqArcInfo(id);
     void *seq;
     if (info == 0) return 3;
     if ((flags & 8) != 0) {
-        seq = func_02038a90(info->file, heap, flag);
+        seq = LoadSeqArc(info->file, heap, flag);
         if (seq == 0) return 7;
     } else {
-        seq = GetFatEntryCache(info->file);
+        seq = NNS_SndArcGetFileAddress(info->file);
     }
     if (out != 0) *out = seq;
     return 0;
 }
 
-int LoadBankAndWaveArcs(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a bank and its wave archives
-    SndBankInfo *bank = GetBankInfo(id);
+int NNSi_SndArcLoadBank(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a bank and its wave archives
+    SndBankInfo *bank = NNS_SndArcGetBankInfo(id);
     SndFileInfo *wave;
     void *file, *tmp;
     int i, r;
@@ -84,14 +84,14 @@ int LoadBankAndWaveArcs(int id, u32 flags, SndHeap *heap, int flag, void **out) 
         file = LoadBankFile(bank->file, heap, flag);
         if (file == 0) return 8;
     } else {
-        file = GetFatEntryCache(bank->file);
+        file = NNS_SndArcGetFileAddress(bank->file);
     }
     loadWave = flags & 4;
     for (i = 0; i < 4; i++) {
         if (bank->wave[i] == 0xffff) continue;
-        wave = GetWaveArcInfo(bank->wave[i]);
+        wave = NNS_SndArcGetWaveArcInfo(bank->wave[i]);
         if (wave == 0) return 5;
-        r = LoadWaveArc(bank->wave[i], flags, heap, flag, &tmp);
+        r = NNSi_SndArcLoadWaveArc(bank->wave[i], flags, heap, flag, &tmp);
         if (r != 0) return r;
         if (((wave->split & 1)) != 0 && loadWave != 0) {
             if (LoadBankWaveArcEntries(tmp, file, i, wave->file, heap) == 0) return 9;
@@ -102,8 +102,8 @@ int LoadBankAndWaveArcs(int id, u32 flags, SndHeap *heap, int flag, void **out) 
     return 0;
 }
 
-int LoadWaveArc(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a wave archive
-    SndFileInfo *wave = GetWaveArcInfo(id);
+int NNSi_SndArcLoadWaveArc(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a wave archive
+    SndFileInfo *wave = NNS_SndArcGetWaveArcInfo(id);
     void *w;
     if (wave == 0) return 5;
     if ((flags & 4) != 0) {
@@ -114,7 +114,7 @@ int LoadWaveArc(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // l
         }
         if (w == 0) return 9;
     } else {
-        w = GetFatEntryCache(wave->file);
+        w = NNS_SndArcGetFileAddress(wave->file);
     }
     if (out != 0) *out = w;
     return 0;

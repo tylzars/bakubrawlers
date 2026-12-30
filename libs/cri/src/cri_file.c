@@ -539,7 +539,7 @@ void func_02049c04(SndOut *p) {
         return;
     }
     SndOutStop(p);
-    UnreserveSndStrmChannels(&p->strm);
+    NNS_SndStrmFreeChannel(&p->strm);
     p->cb = 0;
     p->flags = 0;
 }

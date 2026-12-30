@@ -73,7 +73,7 @@ public:
 };
 
 extern "C" void StartFrameTaskChannel0(BattlePlayerList *list);
-extern "C" void RestoreSndHeapState(u32 heap, u32 a);
+extern "C" void NNS_SndHeapLoadState(u32 heap, u32 a);
 void SetupTutorialPlayer(BattlePlayer *player);
 void SetSlot54Flag(BattlePlayer *player, u32 index, u32 flag);
 BOOL func_0202326c(SaveData *d);
@@ -87,7 +87,7 @@ extern "C" BOOL func_ov007_02263150(BattlePlayerList *list);
 void func_ov007_02269ee4(BattlePlayer *player, u32 reset);
 u32 GetTexVariant(u32 a, u32 b);
 extern u8 data_020d4444[];
-extern "C" void RecordSndHeapState(u32 heap);
+extern "C" void NNS_SndHeapSaveState(u32 heap);
 
 BattlePlayerList::BattlePlayerList() : SceneBase(0x3e8, 0) {
     mCamera = 0;
@@ -99,7 +99,7 @@ BattlePlayerList::BattlePlayerList() : SceneBase(0x3e8, 0) {
     mStorytalkMessageIndex = 0;
     mUnk_2b0 = 0;
     if (gGameData.mTutorialPart) {
-        RestoreSndHeapState(SoundManager::Get().mHeap, 2);
+        NNS_SndHeapLoadState(SoundManager::Get().mHeap, 2);
     } else {
         SoundManager::Get().RestoreHeapState();
     }
@@ -657,7 +657,7 @@ void BattlePlayerList::Update() {
             if (gGameData.mTutorialNumber == 2 || gGameData.mTutorialNumber == 4) {
                 SoundManager::Get().RestoreHeapState();
                 SoundManager::Get().LoadAndStartSeq(1);
-                RecordSndHeapState(SoundManager::Get().mHeap);
+                NNS_SndHeapSaveState(SoundManager::Get().mHeap);
                 mState = 0x22;
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 if (mUnk_2b0 != 0) {
@@ -756,7 +756,7 @@ void BattlePlayerList::Update() {
             }
             SoundManager::Get().RestoreHeapState();
             SoundManager::Get().LoadAndStartSeq(1);
-            RecordSndHeapState(SoundManager::Get().mHeap);
+            NNS_SndHeapSaveState(SoundManager::Get().mHeap);
             break;
         case 31:
             gGameData.mUnk_87 = 1;

@@ -890,7 +890,7 @@ extern "C" void DC_FlushRange(void *buffer, u32 size);
 void SetNoStorytalkMessage(StorytalkWindow *object);
 extern "C" void MIi_CpuCopy32(const void *src, void *dest, u32 size);
 extern "C" void SaveTexSlotRanges(TexSlotRanges *slot);
-extern "C" void RestoreSndHeapState(u32 a, u32 b);
+extern "C" void NNS_SndHeapLoadState(u32 a, u32 b);
 
 void FillParkSlots();
 
@@ -993,7 +993,7 @@ ScriptPlayer::ScriptPlayer(u32 unk1, u32 unk2, u32 unk3) : SceneBase(0x3e8, 0) {
     gGameData.mMicEnabled = gSaveData[0].mMicEnabled;
     gGameData.mScriptMode = 1;
     if (gGameData.mTutorialPart != 0) {
-        RestoreSndHeapState(SoundManager::Get().mHeap, 2);
+        NNS_SndHeapLoadState(SoundManager::Get().mHeap, 2);
     } else {
         SoundManager::Get().RestoreHeapState();
     }

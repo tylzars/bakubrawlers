@@ -21,7 +21,7 @@ struct SndOut {
     u16 filled;     /* 0x1c */
     u16 space;      /* 0x1e */
     u16 u20;
-    s16 pan;        /* 0x22: the value SetSndStrmVolume gets (SndOutSetVolume), a volume, not a pan */
+    s16 pan;        /* 0x22: the value NNS_SndStrmSetVolume gets (SndOutSetVolume), a volume, not a pan */
     u16 level;      /* 0x24 */
     s16 resample;   /* 0x26 */
     u16 mode;       /* 0x28: 1..6 = upsampling ratio, 8 = copy */

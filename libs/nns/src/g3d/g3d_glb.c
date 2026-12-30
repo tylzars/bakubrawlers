@@ -101,7 +101,7 @@ void func_02032320(u32 idx, s32 x, s32 y, s32 z) {
     s32 vz = z >> 3;
     data_022113f4[idx] = (vx & 0x3ff) | ((vy & 0x3ff) << 10) | ((vz & 0x3ff) << 20) | (idx << 30);
 }
-void func_0203235c(u32 idx, u32 color) {
+void NNS_G3dGlbLightColor(u32 idx, u32 color) {
     data_0221141c[idx] = color | (idx << 30);
 }
 void func_02032370(u32 diffuse, u32 ambient, BOOL setVtx) {
@@ -222,7 +222,7 @@ BOOL func_02032778(void *out, AnmObj *o, u32 idx) { // runs an animation list's 
     } while (o != 0);
     return r;
 }
-void AddWeightedVec(s32 *v, s32 *w, s32 ratio, u32 flag) { // accumulate a weighted vector
+void blendScaleVec_(s32 *v, s32 *w, s32 ratio, u32 flag) { // accumulate a weighted vector
     if (flag != 0) {
         v[0] += ratio;
         v[1] += ratio;
@@ -311,9 +311,9 @@ BOOL func_02032854(u8 *out, AnmObj *list, u32 idx) { // blend the joint animatio
             } else {
                 w = FX_Div(list->weight, total);
             }
-            AddWeightedVec((s32 *) (out + 4), (s32 *) (tmp + 4), w, U32(tmp, 0) & 1);
-            AddWeightedVec((s32 *) (out + 0x10), (s32 *) (tmp + 0x10), w, U32(tmp, 0) & 8);
-            AddWeightedVec((s32 *) (out + 0x1c), (s32 *) (tmp + 0x1c), w, U32(tmp, 0) & 0x10);
+            blendScaleVec_((s32 *) (out + 4), (s32 *) (tmp + 4), w, U32(tmp, 0) & 1);
+            blendScaleVec_((s32 *) (out + 0x10), (s32 *) (tmp + 0x10), w, U32(tmp, 0) & 8);
+            blendScaleVec_((s32 *) (out + 0x1c), (s32 *) (tmp + 0x1c), w, U32(tmp, 0) & 0x10);
             if (!(U32(tmp, 0) & 4)) {
                 P32(out, 0x4c) += FxMul(w, P32(tmp, 0x4c));
                 P32(out, 0x50) += FxMul(w, P32(tmp, 0x50));
@@ -395,7 +395,7 @@ void InitG3d(void) {
 extern u32 GetTexSize(ResTex *t);
 extern u32 GetTex4x4Size(ResTex *t);
 extern u32 GetPlttSize(ResTex *t);
-extern void SetTexKeys(ResTex *t, u32 key, u32 key4x4);
+extern void NNS_G3dTexSetTexKey(ResTex *t, u32 key, u32 key4x4);
 extern void SetPlttKey(ResTex *t, u32 key);
 extern void LoadResTex(ResTex *t, BOOL begin);
 extern void LoadResPltt(ResTex *t, BOOL begin);
@@ -405,8 +405,8 @@ extern BOOL ApplyResTexToMdlSet(ResMdlSet *set, ResTex *t);
 extern void RemoveResTexFromMdlSet(ResMdlSet *set);
 extern u32 (*data_020a5880)(u32 size, int is4x4, u32 opt);
 extern int (*data_020a5884)(u32 key);
-extern u32 (*data_020a5888)(u32 size, int is4pltt, u32 opt);
-extern int (*data_020a588c)(u32 key);
+extern u32 (*NNS_GfdDefaultFuncAllocPlttVram)(u32 size, int is4pltt, u32 opt);
+extern int (*NNS_GfdDefaultFuncFreePlttVram)(u32 key);
 
 static inline u8 *MatByIdx2(ResMat *mat, u32 idx) {
     if (mat != 0) {
@@ -445,7 +445,7 @@ BOOL SetupResFile(void *file) { // allocate VRAM, upload textures, bind
     ok1 = 1;
     ok2 = 1;
     ok3 = 1;
-    tex = GetResTex(file);
+    tex = NNS_G3dGetTex(file);
     if (tex != 0) {
         sz = GetTexSize(tex);
         sz4x4 = GetTex4x4Size(tex);
@@ -467,7 +467,7 @@ BOOL SetupResFile(void *file) { // allocate VRAM, upload textures, bind
             key4x4 = 0;
         }
         if (szP != 0) {
-            keyP = data_020a5888(szP, tex->tex4x4Loaded & 0x8000, 0);
+            keyP = NNS_GfdDefaultFuncAllocPlttVram(szP, tex->tex4x4Loaded & 0x8000, 0);
             if (keyP == 0) {
                 ok3 = 0;
             }
@@ -476,7 +476,7 @@ BOOL SetupResFile(void *file) { // allocate VRAM, upload textures, bind
         }
         if (!(ok1 && ok2 && ok3)) {
             if (ok3) {
-                data_020a588c(keyP);
+                NNS_GfdDefaultFuncFreePlttVram(keyP);
             }
             if (ok2) {
                 data_020a5884(key4x4);
@@ -486,13 +486,13 @@ BOOL SetupResFile(void *file) { // allocate VRAM, upload textures, bind
             }
             return 0;
         }
-        SetTexKeys(tex, key, key4x4);
+        NNS_G3dTexSetTexKey(tex, key, key4x4);
         SetPlttKey(tex, keyP);
         LoadResTex(tex, 1);
         LoadResPltt(tex, 1);
     }
     if (U32(file, 0) == 0x30444d42) {
-        ResMdlSet *set = GetResMdlSet(file);
+        ResMdlSet *set = NNS_G3dGetMdlSet(file);
         if (tex != 0) {
             ApplyResTexToMdlSet(set, tex);
         }
@@ -515,8 +515,8 @@ void ReleaseResFile(void *file) { // release what SetupResFile set up
         case 0x30505442:
             return;
         case 0x30444d42: {
-            ResMdlSet *set = GetResMdlSet(file);
-            if (GetResTex(file) != 0) {
+            ResMdlSet *set = NNS_G3dGetMdlSet(file);
+            if (NNS_G3dGetTex(file) != 0) {
                 RemoveResTexFromMdlSet(set);
             }
         } break;
@@ -525,14 +525,14 @@ void ReleaseResFile(void *file) { // release what SetupResFile set up
         default:
             return;
     }
-    tex = GetResTex(file);
+    tex = NNS_G3dGetTex(file);
     if (tex == 0) {
         return;
     }
     keyP = TakePlttKey(tex);
     TakeTexKeys(tex, &key, &key4x4);
     if (keyP != 0) {
-        data_020a588c(keyP);
+        NNS_GfdDefaultFuncFreePlttVram(keyP);
     }
     if (key4x4 != 0) {
         data_020a5884(key4x4);

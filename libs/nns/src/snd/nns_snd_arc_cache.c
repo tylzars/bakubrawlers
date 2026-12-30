@@ -7,13 +7,13 @@ void GetCurrentArcFileId(FSFileID *out) {   // copy the current archive's FSFile
     *out = id;
 }
 
-void *GetFatEntryCache(u32 idx) {   // cached copy of a FAT entry, or 0
+void *NNS_SndArcGetFileAddress(u32 idx) {   // cached copy of a FAT entry, or 0
     SndArcFat *fat = sCurrent->fat;
     if (idx >= fat->count) return 0;
     return fat->ent[idx].cache;
 }
 
-void SetFatEntryCache(u32 idx, void *v) {   // set the cached copy of a FAT entry
+void NNS_SndArcSetFileAddress(u32 idx, void *v) {   // set the cached copy of a FAT entry
     sCurrent->fat->ent[idx].cache = v;
 }
 

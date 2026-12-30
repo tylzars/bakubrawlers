@@ -3,14 +3,14 @@
 
 #define LNK(l, o) ((NNSFndLink *) ((u8 *) (o) + (l)->offset))
 
-u32 data_02211364;
-NNSFndList data_02211368;
+u32 gHeapListInitialized;
+NNSFndList sRootList;
 
 static inline u32 SetOpt(u32 attr, u16 opt) {
     return (attr & ~0xff) | (opt & 0xff);
 }
-extern u32 data_02211364;
-extern NNSFndList data_02211368;
+extern u32 gHeapListInitialized;
+extern NNSFndList sRootList;
 
 void NNS_FndInitList(NNSFndList *list, u16 offset) {
     list->head = 0;
@@ -115,14 +115,14 @@ NNSFndHeapHead *FindInnermostHeapContaining(NNSFndList *list, void *ptr) {   // 
     return 0;
 }
 NNSFndList *FindParentList(void *ptr) {   // children list of the innermost heap holding ptr, else the root list
-    NNSFndList *list = &data_02211368;
+    NNSFndList *list = &sRootList;
     NNSFndHeapHead *h = FindInnermostHeapContaining(list, ptr);
     if (h) {
         list = &h->children;
     }
     return list;
 }
-void InitAndLinkHeapHead(NNSFndHeapHead *h, u32 sig, void *start, void *end, u16 opt) {
+void NNSi_FndInitHeapHead(NNSFndHeapHead *h, u32 sig, void *start, void *end, u16 opt) {
     u32 attr = 0;
     h->magic = sig;
     h->start = start;
@@ -130,12 +130,12 @@ void InitAndLinkHeapHead(NNSFndHeapHead *h, u32 sig, void *start, void *end, u16
     h->opts = attr;
     h->opts = (h->opts & ~0xff) | (opt & 0xff);
     NNS_FndInitList(&h->children, 4);
-    if (data_02211364 == 0) {
-        NNS_FndInitList(&data_02211368, 4);
-        data_02211364 = 1;
+    if (gHeapListInitialized == 0) {
+        NNS_FndInitList(&sRootList, 4);
+        gHeapListInitialized = 1;
     }
     NNS_FndAppendListObject(FindParentList(h), h);
 }
-void UnlinkHeapHead(NNSFndHeapHead *h) {   // heap finalize: unlink from parent list
+void NNSi_FndFinalizeHeap(NNSFndHeapHead *h) {   // heap finalize: unlink from parent list
     NNS_FndRemoveListObject(FindParentList(h), h);
 }

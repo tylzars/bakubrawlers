@@ -57,8 +57,8 @@ extern void GX_EndLoadTexPltt(void);      // GX_EndLoadTexPltt
 extern void *FindDictEntryByName(Dict *dict, const char *name);
 
 // resource file access (g3d_res)
-extern void *GetResMdlSet(u8 *file);
-extern void *GetResTex(u8 *file);
+extern void *NNS_G3dGetMdlSet(u8 *file);
+extern void *NNS_G3dGetTex(u8 *file);
 extern void *func_020336bc(u8 *p, u32 idx);
 extern void *func_020336e8(u8 *p, u32 idx);
 extern u16 *func_02033714(u8 *p, u32 unused, u32 frame);

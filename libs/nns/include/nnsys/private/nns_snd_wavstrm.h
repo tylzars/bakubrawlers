@@ -34,7 +34,7 @@ struct WavStrm {                 // stride 0x174, 4 of them at data_0221508c
     u32 blockSamples;            // 0xdc
     u32 lastBlockSize;           // 0xe0
     u32 lastBlockSamples;        // 0xe4
-    SndRamp pan;                 // 0xe8 ramp in the SetSndStrmVolume sum (via gVolumeDecibelTable), not a pan
+    SndRamp pan;                 // 0xe8 ramp in the NNS_SndStrmSetVolume sum (via gVolumeDecibelTable), not a pan
     SndAdpcmState adpcm[2];      // 0xf8
     u8 pad100[0x10];
     s32 active:1, b1:1, b2:1, b3:1, b4:1, b5:1, b6:1;   // 0x110 flags
@@ -95,11 +95,11 @@ extern WavStrmMgr data_02214ba0;
 extern u8 data_02215660[];
 
 extern int StartSeqSound(SndHandle *h, u32 player, int bank, u32 prio, SndSeqInfo *info, u32 id);
-extern int func_02039238(SndHandle *h, u32 player, int bank, u32 prio, SndSeqInfo *info, SndSeqFile *file, u32 idA,
+extern int StartSeqArc(SndHandle *h, u32 player, int bank, u32 prio, SndSeqInfo *info, SndSeqFile *file, u32 idA,
                          u32 idB);
 extern void InitWavStrms(u32 prio, SndHeap *heap);
 extern int SetupWavStrmBuffers(SndHeap *heap);
-extern void func_020395d8(WavStrm *s);
+extern void FreePlayer(WavStrm *s);
 extern void StopWavStrm(WavStrm *s);
 extern void CloseWavStrm(WavStrm *s);
 extern void ReleaseWavStrmChannelRef(WavStrm *s);
@@ -120,5 +120,5 @@ extern void func_0203a3ec(WavStrm *s);
 extern int ReadWavStrmMemory(WavStrm *s, void *dst, u32 len, u32 off);
 extern void func_0203a40c(WavStrm *s);
 extern void WavStrmThreadLoop(void *arg);
-extern SndSeqInfo *func_0203a460(SndSeqFile *t, int idx);
+extern SndSeqInfo *NNSi_SndSeqArcGetSeqInfo(SndSeqFile *t, int idx);
 #endif

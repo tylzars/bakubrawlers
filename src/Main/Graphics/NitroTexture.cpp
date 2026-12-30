@@ -4,11 +4,11 @@
 #include <nitro/mi.h>
 #include <stdio.h>
 
-extern "C" NNSG3dResTex *GetResTex(void *file);
+extern "C" NNSG3dResTex *NNS_G3dGetTex(void *file);
 extern "C" u32 GetTexSize(NNSG3dResTex *tex);
 extern "C" u32 GetTex4x4Size(NNSG3dResTex *tex);
 extern "C" u32 GetPlttSize(NNSG3dResTex *tex);
-extern "C" void SetTexKeys(NNSG3dResTex *tex, u32 texKey, u32 tex4x4Key);
+extern "C" void NNS_G3dTexSetTexKey(NNSG3dResTex *tex, u32 texKey, u32 tex4x4Key);
 extern "C" void SetPlttKey(NNSG3dResTex *tex, u32 plttKey);
 
 extern "C" void *FindDictEntryByName(void *dict, const char *name);
@@ -27,7 +27,7 @@ BOOL TextureFile::LoadData(void *file) {
         Release();
     }
     mFile = file;
-    mTex = GetResTex(file);
+    mTex = NNS_G3dGetTex(file);
     AllocVramAndUpload();
     return TRUE;
 }
@@ -64,7 +64,7 @@ void TextureFile::FreeVram() {
         return;
     }
     if (mPlttHandle != 0) {
-        data_020a588c(mPlttHandle);
+        NNS_GfdDefaultFuncFreePlttVram(mPlttHandle);
     }
     if (m4x4Handle != 0) {
         data_020a5884(m4x4Handle);
@@ -89,9 +89,9 @@ void TextureFile::AllocVramAndUpload() {
     }
     u32 plttKey = 0;
     if (plttSize != 0) {
-        plttKey = data_020a5888(plttSize, 0, 1);
+        plttKey = NNS_GfdDefaultFuncAllocPlttVram(plttSize, 0, 1);
     }
-    SetTexKeys(mTex, texKey, tex4x4Key);
+    NNS_G3dTexSetTexKey(mTex, texKey, tex4x4Key);
     SetPlttKey(mTex, plttKey);
     UploadTextures();
     UploadPalettes();

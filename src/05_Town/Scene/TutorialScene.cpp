@@ -47,7 +47,7 @@ static const WindowCellRecord sTutorialThreeItemCells[3] = {
 #include "Text/TextManager.hpp"
 #include "System/InputManager.hpp"
 
-extern "C" void RecordSndHeapState(u32 a);
+extern "C" void NNS_SndHeapSaveState(u32 a);
 void FillParkSlots();
 void SetupFourPlayerBattle();
 class TutorialScene;
@@ -132,7 +132,7 @@ void TutorialScene::Update() {
             if (a) {
                 SoundManager::Get().RestoreHeapState();
                 SoundManager::Get().LoadAndStartSeq(1);
-                RecordSndHeapState(SoundManager::Get().mHeap);
+                NNS_SndHeapSaveState(SoundManager::Get().mHeap);
             }
             if (b) {
                 mState = 1;

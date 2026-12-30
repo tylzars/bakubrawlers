@@ -43,7 +43,7 @@ BOOL ModelFile::LoadData(void *file, TextureFile *texture) {
         Release();
     }
     mFile = file;
-    mResModel = GetModelByIdx(GetResMdlSet(file), 0);
+    mResModel = GetModelByIdx(NNS_G3dGetMdlSet(file), 0);
     if (texture != NULL) {
         BindTexture(texture);
     }
@@ -62,7 +62,7 @@ void ModelFile::Release() {
     if (mFile == NULL) {
         return;
     }
-    RemoveResTexFromMdlSet(GetResMdlSet(mFile));
+    RemoveResTexFromMdlSet(NNS_G3dGetMdlSet(mFile));
     ReleaseResFile(mFile);
     if (mOwnsFile) {
         OS_Free(mFile);
@@ -78,7 +78,7 @@ void ModelFile::BindTexture(TextureFile *texture) {
         return;
     }
     mTexture = texture;
-    ApplyResTexToMdlSet(GetResMdlSet(mFile), texture->mTex);
+    ApplyResTexToMdlSet(NNS_G3dGetMdlSet(mFile), texture->mTex);
 }
 
 ModelInstance *ModelFile::CreateInstance(ModelAnim *anim) {

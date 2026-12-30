@@ -5,11 +5,6 @@
 #include "Graphics/Display.hpp"
 #include "Graphics/Effect.hpp"
 #include "Graphics/AntennaIndicator.hpp"
-#include "System/FrameTask.hpp"
-#include "System/WirelessManager.hpp"
-#include "Graphics/Camera.hpp"
-#include "Graphics/SpriteManager.hpp"
-#include "System/SoundManager.hpp"
 #include <nitro/gx.h>
 #include <nitro/mi.h>
 #include <nitro/math.h>
@@ -19,39 +14,17 @@
 #include "Battle/BattleCpu.hpp"
 #include "Unknown/UnkFunctions.hpp"
 #include "Scene/ListScene.hpp"
-// Placeholder for an unidentified object. The original's data layout needs one more participant in this file's
-// size sort: a small weak object that no instruction addresses. This accessor's static joins the sort here, its
-// call leaves no code, and the link strips it.
-inline u32 *DataLayoutSlot() {
-    static u32 sSlot[4];
-    return sSlot;
-}
 
-// Microphone singleton (instance 0x020c189c).
-class MicManager {
-public:
-    /* 00 */ PAD(0x00, 0x20);
-    /* 20 */ u8 mActive;
-    /* 21 */ PAD(0x21, 0x28);
+static const u8 sFrameTaskIds[8] = {6, 0, 8, 9, 4, 2, 10, 1};
 
-    MicManager() {
-        mActive = 0;
-    }
-    ~MicManager();
+#include "System/SoundManager.hpp"
+#include "System/FrameTask.hpp"
+#include "Graphics/Camera.hpp"
+#include "System/WirelessManager.hpp"
+#include "System/MicManager.hpp"
+#include "Graphics/SpriteManager.hpp"
 
-    static MicManager &Get() {
-        static MicManager instance;
-        return instance;
-    }
-
-    u8 StartSampling();
-    void StopSampling();
-    void Update();
-};
-
-// Placeholder for an unidentified object. The original's data layout needs one more participant in this file's
-// size sort: a small weak object that no instruction addresses. This accessor's static joins the sort here, its
-// call leaves no code, and the link strips it.
+static const s8 sNeighbors[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
 struct BattleHistory {
     u16 mValue;
@@ -116,9 +89,7 @@ u32 GetTexVariant(u32 a, u32 b);
 extern u8 data_020d4444[];
 extern "C" void RecordSndHeapState(u32 heap);
 
-static const u8 sFrameTaskIds[8] = {6, 0, 8, 9, 4, 2, 10, 1};
-BattlePlayerList::BattlePlayerList()
-    : SceneBase(0x3e8, 0) {
+BattlePlayerList::BattlePlayerList() : SceneBase(0x3e8, 0) {
     mCamera = 0;
     mStorytalkWindow = 0;
     mState = 0;
@@ -134,11 +105,11 @@ BattlePlayerList::BattlePlayerList()
     }
     SoundManager::Get().LoadSoundGroup(6);
     gGameData.mGimmicks = 0;
-    gGameData.mEffects  = 0;
-    gGameData.mGimmickCollision   = 0;
-    gGameData.mAntenna   = 0;
-    mTexVariant                = 0;
-    mSecondTexVariant                = 0;
+    gGameData.mEffects = 0;
+    gGameData.mGimmickCollision = 0;
+    gGameData.mAntenna = 0;
+    mTexVariant = 0;
+    mSecondTexVariant = 0;
     MI_CpuClearFast(&mPlayers[0], 0x28c);
     mTurnOrder[0] = 0;
     mTurnOrder[1] = 1;
@@ -155,7 +126,7 @@ BattlePlayerList::BattlePlayerList()
     switch (gGameData.mTutorialNumber) {
         case 5:
         case 6:
-            mSavedTutorialNumber              = gGameData.mTutorialNumber;
+            mSavedTutorialNumber = gGameData.mTutorialNumber;
             gGameData.mTutorialNumber = 0;
             gGameData.mTutorialId = 0;
     }
@@ -164,7 +135,6 @@ BattlePlayerList::BattlePlayerList()
     mUnitModels = 0;
     MicManager::Get().StartSampling();
 }
-
 
 BattlePlayerList::~BattlePlayerList() {
     MicManager::Get().StopSampling();
@@ -358,16 +328,17 @@ void BattlePlayerList::Update() {
                     break;
                 case COMMAND_RESULT_SHOOT_FROM_MSG: {
                     u8 *msg = (u8 *) mPlayers[mTurnPlayer] + 0x100;
-                    new BattleShoot(mCamera, (u16 *) (msg + 4), *(u16 *) (msg + 0xa), *(u16 *) (msg + 0xc), *(msg + 0xf), *(msg + 0x10), mSavedTutorialNumber);
+                    new BattleShoot(mCamera, (u16 *) (msg + 4), *(u16 *) (msg + 0xa), *(u16 *) (msg + 0xc),
+                                    *(msg + 0xf), *(msg + 0x10), mSavedTutorialNumber);
                     mContext->mRequest = 0;
                     mState = 0x11;
                     break;
                 }
                 case COMMAND_RESULT_CPU_SHOOT: {
                     BattleCpuRot rot = {0x71c, 0x6000, 0x71c};
-                    u16 outA         = 0;
-                    u16 outB         = 0;
-                    u8 outC          = 0;
+                    u16 outA = 0;
+                    u16 outB = 0;
+                    u8 outC = 0;
                     mPlayers[mTurnPlayer]->mCpu->PickShot(&rot, &outA, &outB, &outC);
                     u8 extra = *((u8 *) mPlayers[mTurnPlayer]->mCpu + 0x7e);
                     new BattleShoot(mCamera, &rot.mX, outA, outB, outC, extra, mSavedTutorialNumber);
@@ -447,7 +418,7 @@ void BattlePlayerList::Update() {
                     }
                     mAbilityRequest = 0;
                     if (result == 3) {
-                        u8 a  = mUnits[mUnitA].mMarker;
+                        u8 a = mUnits[mUnitA].mMarker;
                         u8 m3 = mMarkers[a].mCellX;
                         u8 m4 = mMarkers[a].mCellY;
                         RemoveUnit(this, mUnitB, 0);
@@ -463,14 +434,14 @@ void BattlePlayerList::Update() {
                         slot = mUnits[mUnitA].mRecord;
                     } else {
                         owner = mUnits[mUnitB].mPlayer;
-                        slot  = mUnits[mUnitB].mRecord;
+                        slot = mUnits[mUnitB].mRecord;
                     }
                     BattlePlayer *p = mPlayers[owner];
                     p->mUnk_fe = 1;
                     p->mUnk_ee++;
                     RemoveMarker(this, mUnits[mUnitA].mMarker);
                     BattleRecord *used = &mPlayers[owner]->mRecords[slot];
-                    mTexVariant           = GetTexVariant(used->mBakuganId, used->mAttribute);
+                    mTexVariant = GetTexVariant(used->mBakuganId, used->mAttribute);
                     RemoveUnit(this, mUnitA, 2);
                     if (result == 3) {
                         RemoveUnit(this, mUnitB, 2);
@@ -552,11 +523,12 @@ void BattlePlayerList::Update() {
                         p->mUnk_fe = 1;
                         p->mUnk_ee++;
                         mState = 0x14;
-                        // Each record index goes through the reused `slot`: a reassigned local keeps its own late register.
+                        // Each record index goes through the reused `slot`: a reassigned local keeps its own late
+                        // register.
                         slot = mUnits[mUnitA].mRecord;
                         BattleRecord *recs = mPlayers[ownerA]->mRecords;
-                        mTexVariant           = GetTexVariant(recs[slot].mBakuganId, recs[slot].mAttribute);
-                        recs    = mPlayers[ownerA]->mRecords;
+                        mTexVariant = GetTexVariant(recs[slot].mBakuganId, recs[slot].mAttribute);
+                        recs = mPlayers[ownerA]->mRecords;
                         slot = mUnits[mUnitB].mRecord;
                         mSecondTexVariant = GetTexVariant(recs[slot].mBakuganId, recs[slot].mAttribute);
                         RemoveMarker(this, mUnits[mUnitA].mMarker);
@@ -595,7 +567,7 @@ void BattlePlayerList::Update() {
                     break;
                 }
                 case 4: {
-                    u8 tp  = mUnits[mUnitB].mPlayer;
+                    u8 tp = mUnits[mUnitB].mPlayer;
                     u8 sp = mUnits[mUnitA].mPlayer;
                     BattlePlayer *p = mPlayers[tp];
                     p->mUnk_fe = 1;
@@ -606,9 +578,9 @@ void BattlePlayerList::Update() {
                     BattleRecord *source = &mPlayers[sp]->mRecords[slot];
                     mPlayers[tp]->PushHistory(source->mUnk_04, source->mAttribute);
                     BattlePlayer *holder = *(BattlePlayer *volatile *) &mPlayers[tp];
-                    slot                 = *(volatile u8 *) &mUnits[mUnitB].mRecord;
+                    slot = *(volatile u8 *) &mUnits[mUnitB].mRecord;
                     BattleRecord *target = &holder->mRecords[slot];
-                    mTexVariant             = GetTexVariant(target->mBakuganId, target->mAttribute);
+                    mTexVariant = GetTexVariant(target->mBakuganId, target->mAttribute);
                     RemoveUnit(this, mUnitA, 2);
                     RemoveUnit(this, mUnitB, 2);
                     if (gGameData.mTutorialNumber != 0) {
@@ -712,10 +684,10 @@ void BattlePlayerList::Update() {
             mAddMarkerEnabled = 1;
             mUnk_291 = 1;
             mUnk_293 = 0;
-            u8 flag  = 0;
+            u8 flag = 0;
             if (mRepeatTurn != 0) {
                 mRepeatTurn = 0;
-                flag     = 1;
+                flag = 1;
             } else {
                 mTurnCount++;
                 if (gGameData.mGimmicks) {
@@ -747,7 +719,7 @@ void BattlePlayerList::Update() {
                 mState = 0x1b;
             }
             u8 current = mTurnPlayer;
-            u8 j       = 0;
+            u8 j = 0;
             do {
                 if (current == mUnits[j].mPlayer && mUnits[j].mUnk_12 != 0) {
                     gGameData.mBattlePlayers->mUnk_292 = 2;
@@ -795,7 +767,7 @@ void BattlePlayerList::Update() {
             RecordSndHeapState(SoundManager::Get().mHeap);
             break;
         case 31:
-            gGameData.mUnk_87   = 1;
+            gGameData.mUnk_87 = 1;
             gGameData.mUnk_88_4 = 0;
             gGameData.mUnk_88_0 = 0;
             if (mSavedTutorialNumber != 0) {
@@ -878,11 +850,11 @@ void BattlePlayerList::Update() {
             SoundManager::Get().StopSeq(1);
             WirelessManager::Get();
             if (IsWirelessMode(&data_020c4030.mUnk_228) || gGameData.mNextScene == SCENE_ARENA_WINDOW) {
-                mContext->mRequest       = 1;
+                mContext->mRequest = 1;
                 gGameData.mUnk_88_4 = 0;
                 gGameData.mUnk_88_0 = 1;
-                gGameData.mUnk_87   = 1;
-                mState                = 0x20;
+                gGameData.mUnk_87 = 1;
+                mState = 0x20;
             } else {
                 RequestScene(SCENE_MAP);
                 mFinished = 1;
@@ -921,7 +893,7 @@ void CreateObjects(BattlePlayerList *list) {
     list->mCamera->SetFov(0x2aaa);
     list->mCamera->SetPosition(0, 0, list->mCamera->mUnk_34);
     gGameData.mEffects = new EffectManager();
-    gGameData.mGimmickCollision  = new GimmickCollision();
+    gGameData.mGimmickCollision = new GimmickCollision();
     gGameData.mGimmicks = new GimmickManager();
     list->mUnitModels = new BattleUnitModels();
     if (gGameData.mWireless) {
@@ -945,8 +917,6 @@ BattleRecord *GetUnitRecordAt(BattlePlayerList *list, u8 x, u8 y) {
     return &list->mPlayers[list->mUnits[index].mPlayer]->mRecords[list->mUnits[index].mRecord];
 }
 
-static const s8 sNeighbors[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-
 // TRUE for cells 3-4 x 2-3 while there is no marker; otherwise for an empty cell next to a marker (4 neighbours).
 BOOL IsMarkerPlaceable(BattlePlayerList *list, u8 x, u8 y) {
     if (list->mMarkerCount == 0 && x >= 3 && x <= 4 && y >= 2 && y <= 3) {
@@ -964,7 +934,6 @@ BOOL IsMarkerPlaceable(BattlePlayerList *list, u8 x, u8 y) {
     }
     return FALSE;
 }
-
 
 void AddMarker(BattlePlayerList *list, u8 x, u8 y, u8 player, u8 slot) {
     for (u8 i = 0; i < 12; i++) {
@@ -984,7 +953,7 @@ void AddMarker(BattlePlayerList *list, u8 x, u8 y, u8 player, u8 slot) {
 
 void RemoveMarker(BattlePlayerList *list, u8 index) {
     SetSlot54Flag(list->mPlayers[list->mMarkers[index].mPlayer], list->mMarkers[index].mSlot, 2);
-    list->mMarkers[index].mStatus                                      = 0;
+    list->mMarkers[index].mStatus = 0;
     list->mMarkerHandles[list->mMarkers[index].mCellX][list->mMarkers[index].mCellY] = 0;
     list->mMarkerCount--;
 }
@@ -1016,9 +985,9 @@ u8 AddUnit(BattlePlayerList *list, const VecFx32 *pos, u16 value, u8 player, u8 
 }
 
 void RemoveUnit(BattlePlayerList *list, u8 index, u8 value) {
-    u8 player         = list->mUnits[index].mPlayer;
-    u8 record         = list->mUnits[index].mRecord;
-    BattlePlayer *p   = list->mPlayers[player];
+    u8 player = list->mUnits[index].mPlayer;
+    u8 record = list->mUnits[index].mRecord;
+    BattlePlayer *p = list->mPlayers[player];
     BattleRecord *rec = &p->mRecords[record];
     p->mRecords[record].mStatus = value;
     BattlePlayer *p2 = list->mPlayers[player];
@@ -1042,17 +1011,17 @@ void RemoveUnit(BattlePlayerList *list, u8 index, u8 value) {
 enum MarkerRow { MARKER_ROW_0 };
 
 void MoveUnit(BattlePlayerList *list, u8 index, const VecFx32 *pos, u8 marker) {
-    u8 old      = list->mUnits[index].mMarker;
+    u8 old = list->mUnits[index].mMarker;
     MarkerRow r = (MarkerRow) list->mMarkers[old].mCellX;
-    u8 col      = list->mMarkers[old].mCellY;
-    s8 *row     = list->mUnitHandles[r];
-    u8 i        = 0;
-    BOOL found  = FALSE;
-    u8 saved    = row[col];
+    u8 col = list->mMarkers[old].mCellY;
+    s8 *row = list->mUnitHandles[r];
+    u8 i = 0;
+    BOOL found = FALSE;
+    u8 saved = row[col];
     do {
         if (i != index && list->mUnits[i].mStatus != 0 && list->mUnits[i].mMarker == old) {
             row[col] = i + 1;
-            found    = TRUE;
+            found = TRUE;
             break;
         }
         i++;
@@ -1060,15 +1029,15 @@ void MoveUnit(BattlePlayerList *list, u8 index, const VecFx32 *pos, u8 marker) {
     if (!found) {
         list->mUnitHandles[list->mMarkers[old].mCellX][list->mMarkers[old].mCellY] = 0;
     }
-    list->mUnits[index].mPos    = *pos;
+    list->mUnits[index].mPos = *pos;
     list->mUnits[index].mMarker = marker;
     list->mUnitHandles[list->mMarkers[marker].mCellX][list->mMarkers[marker].mCellY] = saved;
 }
 
 void ReplaceUnitRecord(BattlePlayerList *list, u8 index, u8 value) {
-    u8 player         = list->mUnits[index].mPlayer;
-    u8 record         = list->mUnits[index].mRecord;
-    BattlePlayer *p   = list->mPlayers[player];
+    u8 player = list->mUnits[index].mPlayer;
+    u8 record = list->mUnits[index].mRecord;
+    BattlePlayer *p = list->mPlayers[player];
     p->mRecords[record].mStatus = 0;
     BattlePlayer *p2 = list->mPlayers[player];
     p2->mRecords[record].mUnk_04 = p2->mRecords[record].mUnk_0b * 10;
@@ -1165,11 +1134,11 @@ void SetupTutorial(BattlePlayerList *list) {
             u8 i = 0;
             do {
                 BattlePlayer *a = list->mPlayers[0];
-                a->mUnk_fe      = 1;
+                a->mUnk_fe = 1;
                 a->mUnk_ee++;
                 i++;
                 BattlePlayer *b = list->mPlayers[1];
-                b->mUnk_fe      = 1;
+                b->mUnk_fe = 1;
                 b->mUnk_ee++;
             } while (i < 2);
             break;
@@ -1185,7 +1154,7 @@ void SetupTutorial(BattlePlayerList *list) {
             list->mTurnCount = 11;
             list->mTurnPlayer = 0;
             list->mState = 12;
-            VecFx32 pos    = {-0x11800, 0x899a, -0x17800};
+            VecFx32 pos = {-0x11800, 0x899a, -0x17800};
             AddMarker(list, 6, 4, 1, 0);
             AddUnit(list, &pos, 0, 1, 0, 0, 1);
             SetupTutorialPlayer(list->mPlayers[0]);
@@ -1193,11 +1162,11 @@ void SetupTutorial(BattlePlayerList *list) {
             u8 i = 0;
             do {
                 BattlePlayer *a = list->mPlayers[0];
-                a->mUnk_fe      = 1;
+                a->mUnk_fe = 1;
                 a->mUnk_ee++;
                 i++;
                 BattlePlayer *b = list->mPlayers[1];
-                b->mUnk_fe      = 1;
+                b->mUnk_fe = 1;
                 b->mUnk_ee++;
             } while (i < 2);
             break;
@@ -1213,7 +1182,7 @@ void SetupTutorial(BattlePlayerList *list) {
             list->mTurnCount = 11;
             list->mTurnPlayer = 0;
             list->mState = 24;
-            VecFx32 pos    = {-0x11800, 0x899a, -0x17800};
+            VecFx32 pos = {-0x11800, 0x899a, -0x17800};
             AddMarker(list, 6, 4, 1, 0);
             AddUnit(list, &pos, 0, 1, 0, 0, 1);
             AddUnit(list, &pos, 0, 0, 0, 0, 1);
@@ -1224,11 +1193,11 @@ void SetupTutorial(BattlePlayerList *list) {
             u8 i = 0;
             do {
                 BattlePlayer *a = list->mPlayers[0];
-                a->mUnk_fe      = 1;
+                a->mUnk_fe = 1;
                 a->mUnk_ee++;
                 i++;
                 BattlePlayer *b = list->mPlayers[1];
-                b->mUnk_fe      = 1;
+                b->mUnk_fe = 1;
                 b->mUnk_ee++;
             } while (i < 2);
             break;
@@ -1255,7 +1224,7 @@ void SetupTutorial(BattlePlayerList *list) {
             list->mState = 24;
             list->mTurnPlayer = 0;
             list->mTurnCount = 1;
-            VecFx32 pos    = {-0x11800, 0x899a, -0x17800};
+            VecFx32 pos = {-0x11800, 0x899a, -0x17800};
             AddMarker(list, 6, 4, 1, 0);
             AddUnit(list, &pos, 0, 1, 0, 0, 1);
             AddUnit(list, &pos, 0, 0, 0, 0, 1);
@@ -1266,11 +1235,11 @@ void SetupTutorial(BattlePlayerList *list) {
             u8 i = 0;
             do {
                 BattlePlayer *a = list->mPlayers[0];
-                a->mUnk_fe      = 1;
+                a->mUnk_fe = 1;
                 a->mUnk_ee++;
                 i++;
                 BattlePlayer *b = list->mPlayers[1];
-                b->mUnk_fe      = 1;
+                b->mUnk_fe = 1;
                 b->mUnk_ee++;
             } while (i < 2);
             break;
@@ -1279,13 +1248,13 @@ void SetupTutorial(BattlePlayerList *list) {
 }
 extern "C" BOOL func_ov007_02263150(BattlePlayerList *list) {
     BOOL result = FALSE;
-    u8 i        = 0;
+    u8 i = 0;
     u8 value;
-    u8 mode  = gGameData.mHasPartners;
+    u8 mode = gGameData.mHasPartners;
     u8 count = gGameData.mPlayerCount;
     BattlePlayer *p;
     do {
-        p     = list->mPlayers[i];
+        p = list->mPlayers[i];
         value = p->mUnk_ee;
         if (mode) {
             value = value + list->mPlayers[p->mPartner]->mUnk_ee;
@@ -1309,7 +1278,7 @@ BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id) {
     u32 n = WirelessManager::Get().GetRecvBlockCount();
     gSendMessage.mType = id;
     u8 count = 0;
-    u8 i     = 0;
+    u8 i = 0;
     do {
         if (id == list->mPlayers[i]->mMsg.mType) {
             count++;
@@ -1334,7 +1303,7 @@ BOOL SetMessageType0x19AndCheckAny(BattlePlayerList *list, u32 flag) {
         }
     }
     BOOL result = FALSE;
-    u8 i        = 0;
+    u8 i = 0;
     do {
         if (list->mPlayers[i]->mMsg.mType == 0x19) {
             result = TRUE;
@@ -1345,7 +1314,6 @@ BOOL SetMessageType0x19AndCheckAny(BattlePlayerList *list, u32 flag) {
 }
 
 extern "C" void StartFrameTaskChannel0(BattlePlayerList *list) {
-    (void) DataLayoutSlot();
     if (gGameData.mTutorialPart) {
         return;
     }
@@ -1371,4 +1339,3 @@ extern "C" void StartFrameTaskChannel0(BattlePlayerList *list) {
     }
     FrameTask::Get().StartChannel(0, sFrameTaskIds[gGameData.mFieldId]);
 }
-

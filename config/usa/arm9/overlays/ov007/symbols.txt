@@ -2292,15 +2292,15 @@ data_ov007_02288d18 kind:data(any) addr:0x02288d18
 @1039 kind:data(any) addr:0x02288e28 local
 @1040 kind:data(any) addr:0x02288e40 local
 _ZTV11BattleObj00 kind:data(any) addr:0x02288e44
-@2779 kind:data(any) addr:0x02288e58 local
-@2780 kind:data(any) addr:0x02288e6c local
-@2781 kind:data(any) addr:0x02288e84 local
-@2782 kind:data(any) addr:0x02288e98 local
-@2783 kind:data(any) addr:0x02288e9c local
-@2784 kind:data(any) addr:0x02288eb0 local
-@2785 kind:data(any) addr:0x02288ec8 local
-@2786 kind:data(any) addr:0x02288ee0 local
-@2787 kind:data(any) addr:0x02288ef8 local
+@2783 kind:data(any) addr:0x02288e58 local
+@2784 kind:data(any) addr:0x02288e6c local
+@2785 kind:data(any) addr:0x02288e84 local
+@2786 kind:data(any) addr:0x02288e98 local
+@2787 kind:data(any) addr:0x02288e9c local
+@2788 kind:data(any) addr:0x02288eb0 local
+@2789 kind:data(any) addr:0x02288ec8 local
+@2790 kind:data(any) addr:0x02288ee0 local
+@2791 kind:data(any) addr:0x02288ef8 local
 _ZTV17BattleOrderSelect kind:data(any) addr:0x02288f0c
 @2362 kind:data(any) addr:0x02288f20 local
 @2363 kind:data(any) addr:0x02288f34 local
@@ -2446,13 +2446,13 @@ _ZTV19BattleCommandPrompt kind:data(any) addr:0x0228998c
 @3045 kind:data(any) addr:0x02289dd0 local
 @3046 kind:data(any) addr:0x02289dd4 local
 _ZTV14BattleCardSpec kind:data(any) addr:0x02289dd8
-@1435 kind:data(any) addr:0x02289dec local
-@1436 kind:data(any) addr:0x02289e04 local
-@1437 kind:data(any) addr:0x02289e18 local
-@1438 kind:data(any) addr:0x02289e2c local
-@1439 kind:data(any) addr:0x02289e40 local
-@1440 kind:data(any) addr:0x02289e54 local
-@1441 kind:data(any) addr:0x02289e6c local
+@1436 kind:data(any) addr:0x02289dec local
+@1437 kind:data(any) addr:0x02289e04 local
+@1438 kind:data(any) addr:0x02289e18 local
+@1439 kind:data(any) addr:0x02289e2c local
+@1440 kind:data(any) addr:0x02289e40 local
+@1441 kind:data(any) addr:0x02289e54 local
+@1442 kind:data(any) addr:0x02289e6c local
 _ZTV16BattlePlayerList kind:data(any) addr:0x02289e70
 @4464 kind:data(any) addr:0x02289e84 local
 @4465 kind:data(any) addr:0x02289e9c local
@@ -2721,14 +2721,14 @@ _ZTV20GimmickIkazuchiStart kind:data(any) addr:0x0228b520
 @978 kind:data(any) addr:0x0228b5c4 local
 OV007_BSS_START kind:bss addr:0x0228b5e0
 @1285 kind:bss addr:0x0228b5ec local
-@909 kind:bss addr:0x0228b5f8 local
+@934 kind:bss addr:0x0228b5f8 local
 @800 kind:bss addr:0x0228b604 local
 @388 kind:bss addr:0x0228b610 local
 @404 kind:bss addr:0x0228b61c local
-@45 kind:bss addr:0x0228b628 local
-@29 kind:bss addr:0x0228b634 local
-@45 kind:bss addr:0x0228b640 local
-@29 kind:bss addr:0x0228b64c local
+@14 kind:bss addr:0x0228b628 local
+@52 kind:bss addr:0x0228b634 local
+@14 kind:bss addr:0x0228b640 local
+@52 kind:bss addr:0x0228b64c local
 @377 kind:bss addr:0x0228b658 local
 @415 kind:bss addr:0x0228b664 local
 @29 kind:bss addr:0x0228b670 local
@@ -2792,10 +2792,10 @@ sResources kind:bss addr:0x0228b800 local
 @727 kind:bss addr:0x0228b8d4 local
 @914 kind:bss addr:0x0228b8e0 local
 @173 kind:bss addr:0x0228b8ec local
-@170 kind:bss addr:0x0228b8f8 local
-@23 kind:bss addr:0x0228b904 local
-@186 kind:bss addr:0x0228b910 local
-@47 kind:bss addr:0x0228b91c local
+@29 kind:bss addr:0x0228b8f8 local
+@54 kind:bss addr:0x0228b904 local
+@70 kind:bss addr:0x0228b910 local
+@172 kind:bss addr:0x0228b91c local
 @29 kind:bss addr:0x0228b928 local
 @576 kind:bss addr:0x0228b934 local
 @607 kind:bss addr:0x0228b940 local

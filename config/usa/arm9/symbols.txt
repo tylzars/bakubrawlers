@@ -3683,8 +3683,8 @@ data_020ade3c kind:data(any) addr:0x020ade3c
 @278 kind:data(any) addr:0x020ae000 local
 @279 kind:data(any) addr:0x020ae018 local
 @286 kind:data(any) addr:0x020ae034 local
-data_020ae04c kind:data(any) addr:0x020ae04c
-data_020ae070 kind:data(any) addr:0x020ae070
+@165 kind:data(any) addr:0x020ae04c local
+@638 kind:data(any) addr:0x020ae070 local
 data_020ae094 kind:data(any) addr:0x020ae094
 data_020ae098 kind:data(any) addr:0x020ae098
 data_020ae0cc kind:data(any) addr:0x020ae0cc

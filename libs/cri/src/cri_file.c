@@ -625,7 +625,3 @@ CriFilVt data_020ae0cc = {
 CriMsgCb data_0221853c;
 CriFil data_02218654[10];
 CriPool data_02218888[8];
-
-int data_0221844c;
-
-ChGlob data_02218450;

@@ -2,7 +2,123 @@
 typedef char *va_list;
 #define va_start(ap, last) ((ap) = (va_list) ((((int) &(last)) & ~3) + 4))
 
-extern int *data_020b01f8;
+const char data_0209e4f0[] = "\nCRI CRW:STD/NITRO Ver.0.83 Build:Apr 28 2008 14:12:49\n\0Append: MW4020\n";
+#pragma explicit_zero_data on
+int *data_020b01f8 = 0;
+#pragma explicit_zero_data reset
+typedef struct {
+    unsigned short unk00, unk02, unk04, unk06;
+    int unk08, unk0c;
+} UnkCri020b030c;
+struct CriSizes {
+    int size0, size1;
+    void *table0, *table1;
+};
+extern unsigned int data_020b020c[64];
+extern UnkCri020b030c data_020b030c[0x200];
+extern struct CriSizes data_020b01fc;
+
+
+extern int func_02015a6c(void *, int);
+extern int strncpy(void *, int, int);
+extern int strcat(void *, int);
+extern int strncat(void *, int, int);
+extern int vsprintf(char *, const char *, va_list);
+extern void CopyBytes(void *, const void *, int);
+
+void func_02051528(void) {}
+void func_0205152c(void) {}
+void func_02051530(void) {}
+void func_02051534(void) {}
+void func_02051538(void) {}
+void func_0205153c(void) {}
+
+int *func_02051540(void) {
+    return data_020b01f8 = (int *) data_0209e4f0;
+}
+
+int CriCopyString(void *a, int b, int c) {
+    return func_02015a6c(a, c);
+}
+int CriCopyStringN(void *a, int b, int c, int d) {
+    return strncpy(a, c, d);
+}
+int CriAppendString(void *a, int b, int c) {
+    return strcat(a, c);
+}
+int CriAppendStringN(void *a, int b, int c, int d) {
+    return strncat(a, c, d);
+}
+
+int CriFormatString(char *buf, int unused, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    return vsprintf(buf, fmt, ap);
+}
+
+int CriFormatStringV(char *buf, int unused, const char *fmt, va_list ap) {
+    return vsprintf(buf, fmt, ap);
+}
+
+void CriCrossFadeResizeSamples(short *src, int n1, short *dst, int n2) {
+    int i;
+    if (n1 < n2) {
+        int d = n2 - n1;
+        int m = n1 - d;
+        for (i = 0; i < d; i++) {
+            dst[i] = src[i];
+        }
+        for (i = 0; i < m; i++) {
+            short a = (src[d + i] * (m - i)) / m;
+            short b = (src[i] * i) / m;
+            int v = a + b;
+            if (v > 0x7fff) {
+                v = 0x7fff;
+            } else if (v < -0x8000) {
+                v = -0x8000;
+            }
+            dst[d + i] = v;
+        }
+        for (i = 0; i < d; i++) {
+            dst[n1 + i] = src[m + i];
+        }
+    } else if (n1 == n2) {
+        CopyBytes(dst, src, n2 * 2);
+    } else if (n1 > n2) {
+        int off = n1 - n2;
+        for (i = 0; i < n2; i++) {
+            short a = (src[i] * (n2 - i)) / n2;
+            short b = (src[off + i] * i) / n2;
+            int v = a + b;
+            if (v > 0x7fff) {
+                v = 0x7fff;
+            } else if (v < -0x8000) {
+                v = -0x8000;
+            }
+            dst[i] = v;
+        }
+    }
+}
+
+void func_020517b4(int *a, int *b) {
+    if (a) {
+        *a = (int) data_020b01fc.table0;
+    }
+    if (b) {
+        *b = data_020b01fc.size0;
+    }
+}
+
+void func_020517dc(int *a, int *b) {
+    if (a) {
+        *a = (int) data_020b01fc.table1;
+    }
+    if (b) {
+        *b = data_020b01fc.size1;
+    }
+}
+
+struct CriSizes data_020b01fc = {0x2000, 0x100, data_020b030c, data_020b020c};
 unsigned int data_020b020c[64] = {
     0x20000, 0x1965f, 0x1428a, 0x10000, 0xcb2f, 0xa145, 0x8000, 0x6597, 0x50a2, 0x4000, 0x32cb, 0x2851, 0x2000,
     0x1965,  0x1428,  0x1000,  0xcb2,   0xa14,  0x800,  0x659,  0x50a,  0x400,  0x32c,  0x285,  0x200,  0x196,
@@ -10,11 +126,6 @@ unsigned int data_020b020c[64] = {
     0x10,    0xc,     0xa,     0x8,     0x6,    0x5,    0x4,    0x3,    0x2,    0x2,    0x1,    0x1,    0x1,
     0x0,     0x0,     0x0,     0x0,     0x0,    0x0,    0x0,    0x0,    0x0,    0x0,    0x0,    0x0,
 };
-typedef struct {
-    unsigned short unk00, unk02, unk04, unk06;
-    int unk08, unk0c;
-} UnkCri020b030c;
-
 UnkCri020b030c data_020b030c[0x200] = {
     {0, 4, 0, 0, 0, 0},
     {3, 5, 1, 0, 43690, -43690},
@@ -529,106 +640,3 @@ UnkCri020b030c data_020b030c[0x200] = {
     {0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 0},
 };
-struct {
-    int size0, size1;
-    void *table0, *table1;
-} data_020b01fc = {0x2000, 0x100, data_020b030c, data_020b020c};
-
-extern int func_02015a6c(void *, int);
-extern int strncpy(void *, int, int);
-extern int strcat(void *, int);
-extern int strncat(void *, int, int);
-extern int vsprintf(char *, const char *, va_list);
-extern void CopyBytes(void *, const void *, int);
-
-void func_02051528(void) {}
-void func_0205152c(void) {}
-void func_02051530(void) {}
-void func_02051534(void) {}
-void func_02051538(void) {}
-void func_0205153c(void) {}
-
-int *func_02051540(void) {
-    return data_020b01f8 = (int *) "\nCRI CRW:STD/NITRO Ver.0.83 Build:Apr 28 2008 14:12:49\n\0Append: MW4020\n";
-}
-
-int CriCopyString(void *a, int b, int c) {
-    return func_02015a6c(a, c);
-}
-int CriCopyStringN(void *a, int b, int c, int d) {
-    return strncpy(a, c, d);
-}
-int CriAppendString(void *a, int b, int c) {
-    return strcat(a, c);
-}
-int CriAppendStringN(void *a, int b, int c, int d) {
-    return strncat(a, c, d);
-}
-
-int CriFormatString(char *buf, int unused, const char *fmt, ...) {
-    va_list ap;
-    va_start(ap, fmt);
-    return vsprintf(buf, fmt, ap);
-}
-
-int CriFormatStringV(char *buf, int unused, const char *fmt, va_list ap) {
-    return vsprintf(buf, fmt, ap);
-}
-
-void CriCrossFadeResizeSamples(short *src, int n1, short *dst, int n2) {
-    int i;
-    if (n1 < n2) {
-        int d = n2 - n1;
-        int m = n1 - d;
-        for (i = 0; i < d; i++) {
-            dst[i] = src[i];
-        }
-        for (i = 0; i < m; i++) {
-            short a = (src[d + i] * (m - i)) / m;
-            short b = (src[i] * i) / m;
-            int v = a + b;
-            if (v > 0x7fff) {
-                v = 0x7fff;
-            } else if (v < -0x8000) {
-                v = -0x8000;
-            }
-            dst[d + i] = v;
-        }
-        for (i = 0; i < d; i++) {
-            dst[n1 + i] = src[m + i];
-        }
-    } else if (n1 == n2) {
-        CopyBytes(dst, src, n2 * 2);
-    } else if (n1 > n2) {
-        int off = n1 - n2;
-        for (i = 0; i < n2; i++) {
-            short a = (src[i] * (n2 - i)) / n2;
-            short b = (src[off + i] * i) / n2;
-            int v = a + b;
-            if (v > 0x7fff) {
-                v = 0x7fff;
-            } else if (v < -0x8000) {
-                v = -0x8000;
-            }
-            dst[i] = v;
-        }
-    }
-}
-
-void func_020517b4(int *a, int *b) {
-    if (a) {
-        *a = (int) data_020b01fc.table0;
-    }
-    if (b) {
-        *b = data_020b01fc.size0;
-    }
-}
-
-void func_020517dc(int *a, int *b) {
-    if (a) {
-        *a = (int) data_020b01fc.table1;
-    }
-    if (b) {
-        *b = data_020b01fc.size1;
-    }
-}

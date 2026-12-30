@@ -1,14 +1,10 @@
 /* CRI sound channel objects, 0x02048304-0x02048e30 and 0x02048e30-0x02049150 */
 #include "cri_state.h"
 
-extern ChGlob data_02218450;
-extern int data_0221844c;
-
-#pragma explicit_zero_data on
+ChGlob data_02218450;
 int data_0221844c;
-
-void *data_020ae094 = 0;
-#pragma explicit_zero_data reset
+extern void *data_020ae094;
+const char data_0209e3d4[] = "\nNITRORNA/NITRO Ver.1.03 Build:Apr 28 2008 14:12:44\n\0Append: MW4020\n";
 
 extern void func_020491d0(void);
 extern void func_02049a58(void);
@@ -85,7 +81,7 @@ void ChSetVolume(Ch *c, int v);
 void func_02049088(Ch *c, int idx, int v);
 
 void func_02048304(void) {
-    data_020ae094 = "\nNITRORNA/NITRO Ver.1.03 Build:Apr 28 2008 14:12:44\n\0Append: MW4020\n";
+    data_020ae094 = (void *) data_0209e3d4;
     if (data_0221844c == 0) {
         func_020491d0();
         __clear(&data_02218450, sizeof(ChGlob));
@@ -596,4 +592,6 @@ int func_02049138(Ch *c) {
     return (c->flags & 8) == 8 ? 1 : 0;
 }
 
-char data_0221823c[0x210];
+#pragma explicit_zero_data on
+void *data_020ae094 = 0;
+#pragma explicit_zero_data reset

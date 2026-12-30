@@ -90,8 +90,9 @@ alias data_02213e80 data_02213a0c 1140
 alias data_020a58c4 data_020a5890 52
 alias data_020a58dc data_020a5890 76
 alias data_020a57ac data_020a57a8 4
-
 # The autoload list that BuildInfo points at: in the image it follows the autoload blocks, which start where .bss does.
 alias data_020c0100 0x020c0100 0
 alias data_020c0118 0x020c0118 0
 alias data_020bffff data_020bfe60 415
+alias data_02218528 data_0221844c 220
+alias data_020b0215 data_020b01f8 29

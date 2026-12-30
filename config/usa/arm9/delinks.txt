@@ -123,7 +123,11 @@ libs/cri/src/cri_file_obj.c:
     .data       start:0x020ade54 end:0x020ae04c
 
 libs/cri/src/cri_wave_ch.c:
+    complete
     .text       start:0x02048304 end:0x02049150
+    .rodata     start:0x0209e3d4 end:0x0209e41c
+    .data       start:0x020ae04c end:0x020ae098
+    .bss        start:0x0221844c end:0x0221853c
 
 libs/cri/src/cri_fade_grp.c:
     complete
@@ -163,7 +167,10 @@ libs/cri/src/cri_adx_vobj.c:
     .data       start:0x020afc1c end:0x020aff80
 
 libs/cri/src/cri_misc_tail.c:
+    complete
     .text       start:0x02051528 end:0x02051804
+    .rodata     start:0x0209e4f0 end:0x0209e538
+    .data       start:0x020b01f8 end:0x020b230c
 
 libs/cri/src/cri_adxm.c:
     .text       start:0x02051804 end:0x02052320

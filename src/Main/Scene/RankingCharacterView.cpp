@@ -168,7 +168,7 @@ void RankingCharacterView::Update() {
     }
 }
 
-// News an UnkStruct_0205401c for the id: a CharacterModel for 0x15, a StoryCharacterModel otherwise (Model.hpp:54-55);
+// News an UnkStruct_0205401c for the id: a CharacterModel for 0x15, a StoryCharacterModel otherwise;
 // not itself a CharacterModel.
 void RankingCharacterView::CreateCharacterModel(u32 kind) {
     mCharacterModel = new UnkStruct_0205401c();
@@ -198,7 +198,7 @@ BOOL RankingCharacterView::ChangeCharacter(u8 unk1, u16 unk2, u32 unk3) {
     return TRUE;
 }
 
-// Also creates the camera and sets CameraManager's active camera and matrices (:191-210), and creates mUnk_4c.
+// Also creates the camera and sets CameraManager's active camera and matrices, and creates mUnk_4c.
 void RankingCharacterView::Load() {
     mCamera = new Camera();
     mCamera->SetUp(0, 0x1000, 0);

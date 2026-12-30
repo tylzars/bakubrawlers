@@ -77,7 +77,7 @@ RankingEntry *Ranking::GetEntry(u32 index) {
     return &mEntries[index];
 }
 
-// Does not reset mPlayerRank to 0x3e7, so a second call (ParkMenu.cpp:69, after the constructor's own call) starts from
+// Does not reset mPlayerRank to 0x3e7, so a second call (ParkMenu.cpp, after the constructor's own call) starts from
 // the first call's value.
 void Ranking::Build() {
     s8 i;
@@ -227,8 +227,8 @@ u32 Ranking::ComputeScore(u8 index) {
     return (base + gRankingScoreOffsets[mode][index] + adj - sub / 100) / 10 * 10;
 }
 
-// (0x30bb0 - score) is unsigned, so a score above 0x30bb0 wraps; Build guards the mPlayerScore call (:120) but not the
-// mUnk_6c call (:143).
+// (0x30bb0 - score) is unsigned, so a score above 0x30bb0 wraps; Build guards the mPlayerScore call but not the
+// mUnk_6c call.
 u16 Ranking::GetRankForScore(u32 score) {
     u32 t = (0x30bb0 - score) / 1000;
     u32 cube = t * t * t;

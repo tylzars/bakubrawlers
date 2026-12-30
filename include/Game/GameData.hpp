@@ -369,7 +369,7 @@ struct GameData {
     /* 80 */ u8 mSkipTitleMovie;
     /* 81 */ u8 mUnk_81;
     /* 82 */ u8 mUnk_82;
-    // 0 outside tutorials; BattlePlayerList clears it (and mTutorialId) for 5 / 6 and puts it back (:802) before
+    // 0 outside tutorials; BattlePlayerList clears it (and mTutorialId) for 5 / 6 and puts it back before
     // SCENE_TUTORIAL
     /* 83 */ u8 mTutorialNumber;
     /* 84 */ u8 mTutorialPart;

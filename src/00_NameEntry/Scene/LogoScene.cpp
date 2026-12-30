@@ -143,8 +143,6 @@ void LogoScene::InitDisplay() {
     G2S_SetBG1Offset(0, 0);
 }
 
-// Singleton at data_020c17a8 (guard data_020c17d8); the destructor is func_02020a44.
-
 BOOL LogoScene::WaitFrames(u32 maxFrames, u32 minFrames) {
     BOOL done = FALSE;
     mWaitFrames++;

@@ -4,7 +4,7 @@
 #include "types.h"
 
 // Constructor argument: the message shown. Kinds 0 and 1 behave the same (mes_system, then GameSystem::Run loops
-// forever without running scenes, Game.cpp:289-295); they differ only in the entry printed.
+// forever without running scenes); they differ only in the entry printed.
 #define MESSAGE_SCREEN_SYSTEM_5_HALT 0 // mes_system entry 5, then halt
 #define MESSAGE_SCREEN_SYSTEM_4_HALT 1 // mes_system entry 4, then halt
 #define MESSAGE_SCREEN_TITLE_8 2       // mes_title entry 8, no halt

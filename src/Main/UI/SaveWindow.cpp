@@ -164,7 +164,7 @@ void SaveWindow::Update() {
 }
 
 // Loads the window files, creates the SelectWindow, and sets the BG offsets/priorities, visible planes, blend
-// brightness and SpriteManager::sFade/sBrightness (:259-266, :321-328).
+// brightness and SpriteManager::sFade/sBrightness.
 void SaveWindow::Load() {
     ChangeDir("/Game/2D/union_b/");
     LoadAndQueueUpload(mScreen, UPLOAD_KIND_BG_EXT_PLTT, mWindowPaletteOffset, "union_b_bg_window_ncl.bin", 0, 0, 0);

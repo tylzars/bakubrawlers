@@ -38,9 +38,9 @@ public:
     /* 54 */ s32 mPendingPlanes;
     /* 58 */ u8 mBakuganIds[6];
     /* 5e */ u8 mAttributes[6];
-    // per entry: the gain passed to SetBakugan (UnkStruct_02076058.cpp:230-232), capped at 9; loop bound of the
-    // func_02072b60 sum (:303-306) and tested in func_02072d20 (:354); decremented once per confirmed press in
-    // func_020733d4 (:571)
+    // per entry: the gain passed to SetBakugan, capped at 9; loop bound of the
+    // func_02072b60 sum and tested in func_02072d20; decremented once per confirmed press in
+    // func_020733d4
     /* 64 */ u8 mUnk_64[6];
     /* 6a */ PAD(0x6a, 0x6c);
     /* 6c */

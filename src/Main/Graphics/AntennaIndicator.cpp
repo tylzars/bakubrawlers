@@ -96,8 +96,8 @@ void AntennaIndicator::SetupLayout(u32 unk1) {
     mSecondCellAnim->mPaletteBase = gAntennaLayouts[mLayoutIndex].mPalette;
 }
 
-// The 8-byte character look (gCharacterLook, CharacterIcons.cpp:63) as LoadEditedIcon / LoadEditedIconPalette read it:
-// same bits as CharacterLook (CharacterEditScene.hpp:22); some fields pick image blocks, the others palette rows.
+// The 8-byte character look (gCharacterLook, CharacterIcons.cpp) as LoadEditedIcon / LoadEditedIconPalette read it:
+// same bits as CharacterLook; some fields pick image blocks, the others palette rows.
 struct EditedIconLook {
     /* 00 */ u16 mUnk_00_0 : 1;
     /* 00 */ u16 mFaceKind : 3;

@@ -24,8 +24,8 @@ public:
     /* 34 */ s16 mMessageIndex;
     /* 36 */ u8 mUnk_36;
     /* 37 */ u8 mTextPage;
-    // last page found so far: printing a page sets it to mTextPage + 1 when the text runs past that page
-    // (StorytalkWindow.cpp:272-279); equal to mTextPage on the final page
+    // last page found so far: printing a page sets it to mTextPage + 1 when the text runs past that page;
+    // equal to mTextPage on the final page
     /* 38 */ u8 mLastTextPage;
     // set when two line starts are recorded past this page (the text runs onto another page); cleared by Reset and
     // NextPage, not when SetMessage restarts the same index, so a reprint raises mLastTextPage again
@@ -38,7 +38,7 @@ public:
     /* 3f */ u8 mCell2Frame; // set only by SetCell2FrameAndX (not the ctor); 3 or more: cell 2 not drawn
     /* 40 */ u16 mCell2X;
     /* 42 */ s16 mCharacterId;
-    // set when a message index >= 0 is set (:235), cleared for -1 (:232) and when its last page is done (:121)
+    // set when a message index >= 0 is set, cleared for -1 and when its last page is done
     /* 44 */ u8 mHasMessage;
     /* 45 */ u8 mLastPageDone; // set by NextPage on the last page; Update then (with mKeepLastPage == 0) clears
                                // mHasMessage, state 2

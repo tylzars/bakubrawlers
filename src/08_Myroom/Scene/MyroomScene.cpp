@@ -66,10 +66,10 @@ static const Vec2s sMyroomMenuEntryPos[3] = {
     {176, 72},
 };
 static const u8 sMyroomMenu2StatusTextIndices[3] = {0x3b, 0x3a, 0x39};
-extern const s16 data_ov008_02228740[2][3] = {{58, 16, -667}, {-28, 4, -717}};
-extern const s16 data_ov008_0222871c[2][3] = {{224, 8, -595}, {146, -39, -657}};
-extern const s16 data_ov008_02228734[2][3] = {{182, 8, -665}, {96, -4, -715}};
-extern const s16 data_ov008_0222874c[2][3] = {{60, 8, -606}, {-26, -4, -656}};
+extern const s16 gMyroomUnusedVectors3[2][3] = {{58, 16, -667}, {-28, 4, -717}};
+extern const s16 gMyroomUnusedVectors0[2][3] = {{224, 8, -595}, {146, -39, -657}};
+extern const s16 gMyroomUnusedVectors2[2][3] = {{182, 8, -665}, {96, -4, -715}};
+extern const s16 gMyroomUnusedVectors4[2][3] = {{60, 8, -606}, {-26, -4, -656}};
 static const u8 sMyroomMenu0StatusTextIndices[5] = {0x32, 0x35, 0x31, 0x38, 0x33};
 static const WindowItemRecord sMyroomMenu0Items[8] = {
     {0, WINDOW_ITEM_CURSOR_SKIP, 88, 56, 80, 80, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
@@ -82,7 +82,7 @@ static const WindowItemRecord sMyroomMenu0Items[8] = {
     {7, WINDOW_ITEM_NO_SLIDE_OUT, 176, 72, 80, 48, 0x0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
 };
 static const u8 sMyroomMenu1StatusTextIndices[3] = {0x34, 0x36, 0x37};
-extern const s16 data_ov008_02228728[2][3] = {{118, -52, -619}, {31, -64, -669}};
+extern const s16 gMyroomUnusedVectors1[2][3] = {{118, -52, -619}, {31, -64, -669}};
 static const u8 sMyroomMenu0SelectedAnimIndices[5] = {0x2, 0x5, 0x8, 0xb, 0xe};
 static const u8 sMyroomMenu0MapExtraAnimIndices[5] = {0x4, 0x5, 0x2, 0x1, 0x3};
 static const u8 sMyroomMenu0AnimIndices[5] = {0x1, 0x4, 0x7, 0xa, 0xd};

@@ -13,7 +13,7 @@ GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, Vec
 static const u8 sDestroyTurnLimits[4] = {3, 4, 5, 0};
 static const u16 data_ov007_022793d4[3] = {30, 50, 50};
 static const u8 sKindStepCounts[4] = {1, 3, 5, 0};
-static const u16 data_ov007_022793da[3] = {0, 0x1555, 0};
+static const u16 sCameraTiltAngles[3] = {0, 0x1555, 0};
 static const u16 data_ov007_022793e6[3] = {30, 50, 0};
 static ModelResource *sResources[3];
 static const u16 sKindStepIntervals[3] = {10, 10, 6};
@@ -308,7 +308,7 @@ void GimmickFieldDestroy::func_ov007_0222b8b4() {
             mtx2._[9] = 0;
             MTX_MultVec43(&v2, &mtx2, &v2);
             VEC_Add(&camPos, &v2, &camPos);
-            MTX_ApplyRotX43(&mtx, data_ov007_022793da[1]);
+            MTX_ApplyRotX43(&mtx, sCameraTiltAngles[1]);
             MTX_Concat43(&mtx, &mtx2, &mtx2);
             MTX_SetTranslation43(&mtx2, &camPos);
             SetEffectMatrix(gGameData.mEffects, handle, &mtx2);

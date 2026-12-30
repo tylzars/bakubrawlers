@@ -1,11 +1,11 @@
 # Data objects the original link kept although nothing references them (mwld -dead would strip them once their
 # unit is linked from source).
 data_ov007_0227945c   # GimmickVentKaze: an unreferenced VecFx32
-data_ov008_0222871c   # MyroomScene: five unreferenced s16[2][3] tables
-data_ov008_02228728
-data_ov008_02228734
-data_ov008_02228740
-data_ov008_0222874c
+gMyroomUnusedVectors0   # MyroomScene: five unreferenced s16[2][3] tables
+gMyroomUnusedVectors1
+gMyroomUnusedVectors2
+gMyroomUnusedVectors3
+gMyroomUnusedVectors4
 Sha1Constants         # the five-word constant block read pc-relative by the SHA-1 block transform (math_sha1.c)
 func_0201e1f4         # rt_soft_float_a.s, _b.s: reverse-operand entries (swap, fall through into the next routine);
 func_0201edb8         # nothing calls them, the original link kept them

@@ -251,7 +251,7 @@ void InitDisplay() {
     G2S_BlendNone();
 }
 
-// Also creates the BattleCommandList for the current entry (:286) and passes it the entry's save value
+// Also creates the BattleCommandList for the current entry and passes it the entry's save value
 // (RefreshCommandListValues) when it has a record.
 void UnkStruct_02071d24::LoadGraphics() {
     ChangeDir("/Game/Battle/Bg/");

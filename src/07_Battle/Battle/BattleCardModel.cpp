@@ -721,7 +721,7 @@ extern const BattleCardModelKey data_ov007_02281ff0[101] = {
     {0, 0},      {-1, -1},
 };
 
-extern const BattleCardModelEntry data_ov007_02282318[66] = {
+extern const BattleCardModelEntry gCardModelEntries00[66] = {
     {0, 2, {0}, (BattleCardModelPart *) gCardModelParts00, 0x91, 0xf5, (u32) data_ov007_02281ff0},
     {0, 2, {0}, (BattleCardModelPart *) gCardModelParts01, 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -790,7 +790,7 @@ extern const BattleCardModelEntry data_ov007_02282318[66] = {
     {0, 2, {0}, (BattleCardModelPart *) gCardModelParts65, 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02282738[66] = {
+extern const BattleCardModelEntry gCardModelEntries01[66] = {
     {0, 2, {0}, (BattleCardModelPart *) &gCardModelParts00[2], 0x5f, 0x72, (u32) data_ov007_0227c590},
     {0, 2, {0}, (BattleCardModelPart *) &gCardModelParts01[10], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -859,7 +859,7 @@ extern const BattleCardModelEntry data_ov007_02282738[66] = {
     {0, 2, {0}, (BattleCardModelPart *) &gCardModelParts65[10], 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02282b58[66] = {
+extern const BattleCardModelEntry gCardModelEntries02[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts00[4], 0, 0x28, (u32) data_ov007_0227c448},
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts01[2], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -928,7 +928,7 @@ extern const BattleCardModelEntry data_ov007_02282b58[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts65[2], 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02282f78[66] = {
+extern const BattleCardModelEntry gCardModelEntries03[66] = {
     {0, 0, {0}, 0, 0x3e7, 0x28, 0}, {0, 0, {0}, 0, 0x3e7, 0x28, 0}, {0, 0, {0}, 0, 0, 0, 0},
     {0, 0, {0}, 0, 0, 0, 0},        {0, 0, {0}, 0, 0x3e7, 0x28, 0}, {0, 0, {0}, 0, 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0x3e7, 0x28, 0}, {0, 0, {0}, 0, 0x3e7, 0x28, 0}, {0, 0, {0}, 0, 0x3e7, 0x28, 0},
@@ -953,7 +953,7 @@ extern const BattleCardModelEntry data_ov007_02282f78[66] = {
     {0, 0, {0}, 0, 0x3e7, 0x28, 0}, {0, 0, {0}, 0, 0x3e7, 0x28, 0}, {0, 0, {0}, 0, 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02283398[66] = {
+extern const BattleCardModelEntry gCardModelEntries04[66] = {
     {0, 2, {0}, (BattleCardModelPart *) &gCardModelParts00[6], 0xdc, 0xf1, (u32) data_ov007_0227c590},
     {0, 2, {0}, (BattleCardModelPart *) &gCardModelParts01[12], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -1022,7 +1022,7 @@ extern const BattleCardModelEntry data_ov007_02283398[66] = {
     {0, 2, {0}, (BattleCardModelPart *) &gCardModelParts65[12], 0x3e7, 0x30, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_022837b8[66] = {
+extern const BattleCardModelEntry gCardModelEntries05[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts00[5], 0x3e7, 0x28, 0},
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts01[3], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -1091,7 +1091,7 @@ extern const BattleCardModelEntry data_ov007_022837b8[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts65[3], 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02283bd8[66] = {
+extern const BattleCardModelEntry gCardModelEntries06[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts00[8], 0x3e7, 0x28, 0},
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts01[4], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -1160,7 +1160,7 @@ extern const BattleCardModelEntry data_ov007_02283bd8[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts65[4], 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02283ff8[66] = {
+extern const BattleCardModelEntry gCardModelEntries07[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts00[9], 0x3e7, 0x28, 0},
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts01[5], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -1229,7 +1229,7 @@ extern const BattleCardModelEntry data_ov007_02283ff8[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts65[5], 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02284418[66] = {
+extern const BattleCardModelEntry gCardModelEntries08[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts00[5], 0x3e7, 0x28, 0},
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts01[3], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -1298,7 +1298,7 @@ extern const BattleCardModelEntry data_ov007_02284418[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts65[3], 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02284838[66] = {
+extern const BattleCardModelEntry gCardModelEntries09[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts00[11], 0x3e7, 0x28, 0},
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts01[6], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -1367,7 +1367,7 @@ extern const BattleCardModelEntry data_ov007_02284838[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts65[6], 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02284c58[66] = {
+extern const BattleCardModelEntry gCardModelEntries10[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts00[10], 0x3e7, 0x28, 0},
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts01[7], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -1436,7 +1436,7 @@ extern const BattleCardModelEntry data_ov007_02284c58[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts65[7], 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02285078[66] = {
+extern const BattleCardModelEntry gCardModelEntries11[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts00[12], 0x3e7, 0x28, 0},
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts01[8], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -1505,7 +1505,7 @@ extern const BattleCardModelEntry data_ov007_02285078[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts65[8], 0x3e7, 0x28, 0},
 };
 
-extern const BattleCardModelEntry data_ov007_02285498[66] = {
+extern const BattleCardModelEntry gCardModelEntries12[66] = {
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts00[13], 0x3e7, 0x28, 0},
     {0, 1, {0}, (BattleCardModelPart *) &gCardModelParts01[9], 0x3e7, 0x28, 0},
     {0, 0, {0}, 0, 0, 0, 0},
@@ -1575,127 +1575,111 @@ extern const BattleCardModelEntry data_ov007_02285498[66] = {
 };
 
 BattleCardModelEntry *gCardModelEntryTables[13] = {
-    (BattleCardModelEntry *) data_ov007_02282318, (BattleCardModelEntry *) data_ov007_02282738,
-    (BattleCardModelEntry *) data_ov007_02282b58, (BattleCardModelEntry *) data_ov007_02282f78,
-    (BattleCardModelEntry *) data_ov007_02283398, (BattleCardModelEntry *) data_ov007_022837b8,
-    (BattleCardModelEntry *) data_ov007_02283bd8, (BattleCardModelEntry *) data_ov007_02283ff8,
-    (BattleCardModelEntry *) data_ov007_02284418, (BattleCardModelEntry *) data_ov007_02284838,
-    (BattleCardModelEntry *) data_ov007_02284c58, (BattleCardModelEntry *) data_ov007_02285078,
-    (BattleCardModelEntry *) data_ov007_02285498,
+    (BattleCardModelEntry *) gCardModelEntries00, (BattleCardModelEntry *) gCardModelEntries01,
+    (BattleCardModelEntry *) gCardModelEntries02, (BattleCardModelEntry *) gCardModelEntries03,
+    (BattleCardModelEntry *) gCardModelEntries04, (BattleCardModelEntry *) gCardModelEntries05,
+    (BattleCardModelEntry *) gCardModelEntries06, (BattleCardModelEntry *) gCardModelEntries07,
+    (BattleCardModelEntry *) gCardModelEntries08, (BattleCardModelEntry *) gCardModelEntries09,
+    (BattleCardModelEntry *) gCardModelEntries10, (BattleCardModelEntry *) gCardModelEntries11,
+    (BattleCardModelEntry *) gCardModelEntries12,
 };
 
-extern const u32 data_ov007_0227c15c[5] = {0x77, 0x78, 0x79, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds45[5] = {0x77, 0x78, 0x79, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c2ec[5] = {0x4d, 0x4e, 0x50, 0x1ee, 0x4f};
+extern const u32 gCardModelFrameTaskIds25[5] = {0x4d, 0x4e, 0x50, 0x1ee, 0x4f};
 
-extern const u32 data_ov007_0227c148[5] = {0x71, 0x72, 0x73, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds43[5] = {0x71, 0x72, 0x73, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c288[5] = {0xa4, 0xa5, 0xa7, 0x1ee, 0xa6};
+extern const u32 gCardModelFrameTaskIds65[5] = {0xa4, 0xa5, 0xa7, 0x1ee, 0xa6};
 
-extern const u32 data_ov007_0227c2b0[5] = {0xa0, 0xa1, 0xa3, 0x1ee, 0xa2};
+extern const u32 gCardModelFrameTaskIds64[5] = {0xa0, 0xa1, 0xa3, 0x1ee, 0xa2};
 
-extern const u32 data_ov007_0227c2d8[5] = {0x8c, 0x8d, 0x8e, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds56[5] = {0x8c, 0x8d, 0x8e, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c0d0[5] = {0x1b, 0x1c, 0x1e, 0x1ee, 0x1d};
+extern const u32 gCardModelFrameTaskIds00[5] = {0x1b, 0x1c, 0x1e, 0x1ee, 0x1d};
 
-extern const u32 data_ov007_0227c328[5] = {0x55, 0x56, 0x58, 0x1ee, 0x57};
+extern const u32 gCardModelFrameTaskIds27[5] = {0x55, 0x56, 0x58, 0x1ee, 0x57};
 
-extern const u32 data_ov007_0227c3dc[5] = {0x95, 0x96, 0x97, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds61[5] = {0x95, 0x96, 0x97, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c364[5] = {0x92, 0x93, 0x94, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds60[5] = {0x92, 0x93, 0x94, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c24c[5] = {0x86, 0x87, 0x88, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds50[5] = {0x86, 0x87, 0x88, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c184[5] = {0x27, 0x28, 0x2a, 0x1ee, 0x29};
+extern const u32 gCardModelFrameTaskIds05[5] = {0x27, 0x28, 0x2a, 0x1ee, 0x29};
 
-extern const u32 data_ov007_0227c3c8[5] = {0x65, 0x66, 0x67, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds39[5] = {0x65, 0x66, 0x67, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c0f8[5] = {0x1f, 0x20, 0x22, 0x1ee, 0x21};
+extern const u32 gCardModelFrameTaskIds01[5] = {0x1f, 0x20, 0x22, 0x1ee, 0x21};
 
-extern const u32 data_ov007_0227c378[5] = {0x5d, 0x5e, 0x60, 0x1ee, 0x5f};
+extern const u32 gCardModelFrameTaskIds29[5] = {0x5d, 0x5e, 0x60, 0x1ee, 0x5f};
 
-extern const u32 data_ov007_0227c10c[5] = {0x6e, 0x6f, 0x70, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds42[5] = {0x6e, 0x6f, 0x70, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c29c[5] = {0x49, 0x4a, 0x4c, 0x1ee, 0x4b};
+extern const u32 gCardModelFrameTaskIds14[5] = {0x49, 0x4a, 0x4c, 0x1ee, 0x4b};
 
-extern const u32 data_ov007_0227c170[5] = {0x23, 0x24, 0x26, 0x1ee, 0x25};
+extern const u32 gCardModelFrameTaskIds04[5] = {0x23, 0x24, 0x26, 0x1ee, 0x25};
 
-extern const u32 data_ov007_0227c198[5] = {0x7d, 0x7e, 0x7f, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds47[5] = {0x7d, 0x7e, 0x7f, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c1c0[5] = {0x32, 0x33, 0x34, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds08[5] = {0x32, 0x33, 0x34, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c1d4[5] = {0x83, 0x84, 0x85, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds49[5] = {0x83, 0x84, 0x85, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c1fc[5] = {0x39, 0x3a, 0x3c, 0x1ee, 0x3b};
+extern const u32 gCardModelFrameTaskIds10[5] = {0x39, 0x3a, 0x3c, 0x1ee, 0x3b};
 
-extern const u32 data_ov007_0227c224[5] = {0x80, 0x81, 0x82, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds48[5] = {0x80, 0x81, 0x82, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c274[5] = {0x89, 0x8a, 0x8b, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds52[5] = {0x89, 0x8a, 0x8b, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c2c4[5] = {0x74, 0x75, 0x76, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds44[5] = {0x74, 0x75, 0x76, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c33c[5] = {0x7a, 0x7b, 0x7c, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds46[5] = {0x7a, 0x7b, 0x7c, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c350[5] = {0x59, 0x5a, 0x5c, 0x1ee, 0x5b};
+extern const u32 gCardModelFrameTaskIds28[5] = {0x59, 0x5a, 0x5c, 0x1ee, 0x5b};
 
-extern const u32 data_ov007_0227c3a0[5] = {0x68, 0x69, 0x6a, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds40[5] = {0x68, 0x69, 0x6a, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c120[5] = {0x9c, 0x9d, 0x9f, 0x1ee, 0x9e};
+extern const u32 gCardModelFrameTaskIds63[5] = {0x9c, 0x9d, 0x9f, 0x1ee, 0x9e};
 
-extern const u32 data_ov007_0227c314[5] = {0x8f, 0x90, 0x91, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds58[5] = {0x8f, 0x90, 0x91, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c210[5] = {0x2b, 0x2c, 0x2e, 0x1ee, 0x2d};
+extern const u32 gCardModelFrameTaskIds06[5] = {0x2b, 0x2c, 0x2e, 0x1ee, 0x2d};
 
-extern const u32 data_ov007_0227c1ac[5] = {0x2f, 0x30, 0x31, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds07[5] = {0x2f, 0x30, 0x31, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c1e8[5] = {0x35, 0x36, 0x38, 0x1ee, 0x37};
+extern const u32 gCardModelFrameTaskIds09[5] = {0x35, 0x36, 0x38, 0x1ee, 0x37};
 
-extern const u32 data_ov007_0227c300[5] = {0x51, 0x52, 0x54, 0x1ee, 0x53};
+extern const u32 gCardModelFrameTaskIds26[5] = {0x51, 0x52, 0x54, 0x1ee, 0x53};
 
-extern const u32 data_ov007_0227c0e4[5] = {0x98, 0x99, 0x9b, 0x1ee, 0x9a};
+extern const u32 gCardModelFrameTaskIds62[5] = {0x98, 0x99, 0x9b, 0x1ee, 0x9a};
 
-extern const u32 data_ov007_0227c3b4[5] = {0x6b, 0x6c, 0x6d, 0x1ee, 0x1ee};
+extern const u32 gCardModelFrameTaskIds41[5] = {0x6b, 0x6c, 0x6d, 0x1ee, 0x1ee};
 
-extern const u32 data_ov007_0227c134[5] = {0x45, 0x46, 0x48, 0x1ee, 0x47};
+extern const u32 gCardModelFrameTaskIds13[5] = {0x45, 0x46, 0x48, 0x1ee, 0x47};
 
-extern const u32 data_ov007_0227c238[5] = {0x3d, 0x3e, 0x40, 0x1ee, 0x3f};
+extern const u32 gCardModelFrameTaskIds11[5] = {0x3d, 0x3e, 0x40, 0x1ee, 0x3f};
 
-extern const u32 data_ov007_0227c260[5] = {0x41, 0x42, 0x44, 0x1ee, 0x43};
+extern const u32 gCardModelFrameTaskIds12[5] = {0x41, 0x42, 0x44, 0x1ee, 0x43};
 
-extern const u32 data_ov007_0227c38c[5] = {0x61, 0x62, 0x64, 0x1ee, 0x63};
+extern const u32 gCardModelFrameTaskIds30[5] = {0x61, 0x62, 0x64, 0x1ee, 0x63};
 
 u32 *gCardModelFrameTaskIds[66] = {
-    (u32 *) data_ov007_0227c0d0,
-    (u32 *) data_ov007_0227c0f8,
+    (u32 *) gCardModelFrameTaskIds00,
+    (u32 *) gCardModelFrameTaskIds01,
     0,
     0,
-    (u32 *) data_ov007_0227c170,
-    (u32 *) data_ov007_0227c184,
-    (u32 *) data_ov007_0227c210,
-    (u32 *) data_ov007_0227c1ac,
-    (u32 *) data_ov007_0227c1c0,
-    (u32 *) data_ov007_0227c1e8,
-    (u32 *) data_ov007_0227c1fc,
-    (u32 *) data_ov007_0227c238,
-    (u32 *) data_ov007_0227c260,
-    (u32 *) data_ov007_0227c134,
-    (u32 *) data_ov007_0227c29c,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    (u32 *) data_ov007_0227c2ec,
-    (u32 *) data_ov007_0227c300,
-    (u32 *) data_ov007_0227c328,
-    (u32 *) data_ov007_0227c350,
-    (u32 *) data_ov007_0227c378,
-    (u32 *) data_ov007_0227c38c,
+    (u32 *) gCardModelFrameTaskIds04,
+    (u32 *) gCardModelFrameTaskIds05,
+    (u32 *) gCardModelFrameTaskIds06,
+    (u32 *) gCardModelFrameTaskIds07,
+    (u32 *) gCardModelFrameTaskIds08,
+    (u32 *) gCardModelFrameTaskIds09,
+    (u32 *) gCardModelFrameTaskIds10,
+    (u32 *) gCardModelFrameTaskIds11,
+    (u32 *) gCardModelFrameTaskIds12,
+    (u32 *) gCardModelFrameTaskIds13,
+    (u32 *) gCardModelFrameTaskIds14,
     0,
     0,
     0,
@@ -1704,33 +1688,49 @@ u32 *gCardModelFrameTaskIds[66] = {
     0,
     0,
     0,
-    (u32 *) data_ov007_0227c3c8,
-    (u32 *) data_ov007_0227c3a0,
-    (u32 *) data_ov007_0227c3b4,
-    (u32 *) data_ov007_0227c10c,
-    (u32 *) data_ov007_0227c148,
-    (u32 *) data_ov007_0227c2c4,
-    (u32 *) data_ov007_0227c15c,
-    (u32 *) data_ov007_0227c33c,
-    (u32 *) data_ov007_0227c198,
-    (u32 *) data_ov007_0227c224,
-    (u32 *) data_ov007_0227c1d4,
-    (u32 *) data_ov007_0227c24c,
     0,
-    (u32 *) data_ov007_0227c274,
+    0,
+    (u32 *) gCardModelFrameTaskIds25,
+    (u32 *) gCardModelFrameTaskIds26,
+    (u32 *) gCardModelFrameTaskIds27,
+    (u32 *) gCardModelFrameTaskIds28,
+    (u32 *) gCardModelFrameTaskIds29,
+    (u32 *) gCardModelFrameTaskIds30,
     0,
     0,
     0,
-    (u32 *) data_ov007_0227c2d8,
     0,
-    (u32 *) data_ov007_0227c314,
     0,
-    (u32 *) data_ov007_0227c364,
-    (u32 *) data_ov007_0227c3dc,
-    (u32 *) data_ov007_0227c0e4,
-    (u32 *) data_ov007_0227c120,
-    (u32 *) data_ov007_0227c2b0,
-    (u32 *) data_ov007_0227c288,
+    0,
+    0,
+    0,
+    (u32 *) gCardModelFrameTaskIds39,
+    (u32 *) gCardModelFrameTaskIds40,
+    (u32 *) gCardModelFrameTaskIds41,
+    (u32 *) gCardModelFrameTaskIds42,
+    (u32 *) gCardModelFrameTaskIds43,
+    (u32 *) gCardModelFrameTaskIds44,
+    (u32 *) gCardModelFrameTaskIds45,
+    (u32 *) gCardModelFrameTaskIds46,
+    (u32 *) gCardModelFrameTaskIds47,
+    (u32 *) gCardModelFrameTaskIds48,
+    (u32 *) gCardModelFrameTaskIds49,
+    (u32 *) gCardModelFrameTaskIds50,
+    0,
+    (u32 *) gCardModelFrameTaskIds52,
+    0,
+    0,
+    0,
+    (u32 *) gCardModelFrameTaskIds56,
+    0,
+    (u32 *) gCardModelFrameTaskIds58,
+    0,
+    (u32 *) gCardModelFrameTaskIds60,
+    (u32 *) gCardModelFrameTaskIds61,
+    (u32 *) gCardModelFrameTaskIds62,
+    (u32 *) gCardModelFrameTaskIds63,
+    (u32 *) gCardModelFrameTaskIds64,
+    (u32 *) gCardModelFrameTaskIds65,
 };
 
 extern MtxFx43 gIdentityMtx43;
@@ -1748,37 +1748,39 @@ extern "C" s32 FX_AsinIdx(s32 value);
 extern "C" s32 FX_AcosIdx(s32 value);
 extern "C" void CopyString(char *dst, const char *name);
 
-BattleCardModel::BattleCardModel(EffectManager *effects, Camera *camera, u32 a, u32 b, u32 c, u32 d) : SceneBase(2, 0) {
+BattleCardModel::BattleCardModel(EffectManager *effects, Camera *camera, u32 type, u32 bakuganId, u32 variant,
+                                 u32 useRealb20)
+    : SceneBase(2, 0) {
     mEffects = effects;
     mCamera = camera;
-    mUseRealb20 = d;
+    mUseRealb20 = useRealb20;
     mTextBuffer = 0;
     mTextBuffer2 = 0;
     mTextBufferSize = 0;
     mGlyphCount = 0;
     mTextWidth = 0;
-    if (a == 4) {
-        switch (b) {
+    if (type == 4) {
+        switch (bakuganId) {
             case 4:
             case 5:
             case 6:
-                a = 1;
+                type = 1;
                 break;
             default:
-                if ((b >= 0x13) & (b <= 0x23)) {
-                    a = 1;
+                if ((bakuganId >= 0x13) & (bakuganId <= 0x23)) {
+                    type = 1;
                 }
                 break;
         }
     }
-    Init(a, b, *(u8 *) &c);
+    Init(type, bakuganId, *(u8 *) &variant);
 }
 
-void BattleCardModel::Init(u32 type, u32 id, u32 c) {
+void BattleCardModel::Init(u32 type, u32 id, u32 variant) {
     mAnimRestarted = 0;
     mBakuganId = id;
     u8 charId = gBakuganNumbers[id];
-    mVariant = c;
+    mVariant = variant;
     mType = type;
     mId = charId;
     BattleCardModelEntry *entry = gCardModelEntryTables[mType] + charId;
@@ -1791,7 +1793,7 @@ void BattleCardModel::Init(u32 type, u32 id, u32 c) {
     mLights = 0;
     mState = 0;
     MI_CpuClear8(mHandles, 5);
-    mUnk_96 = 0;
+    mNameDrawn = 0;
     mLastFrame = 0;
 }
 
@@ -1819,7 +1821,7 @@ BattleCardModel::~BattleCardModel() {
 void BattleCardModel::Update() {
     mPasses = GameSystem::Get().mWirelessWaitFrames + 1;
     mEffects->SetPasses(mPasses);
-    mUnk_96 = 0;
+    mNameDrawn = 0;
     u8 state;
     u8 i = 0;
     do {
@@ -2152,12 +2154,12 @@ void BattleCardModel::LoadNameText() {
 }
 
 void BattleCardModel::DrawName() {
-    if (mUnk_96) {
+    if (mNameDrawn) {
         return;
     }
     if (mType == 0) {
         SpriteManager::Get().mScreens[0].AddOam(mTextBuffer2, 8, (s16) (0x80 - ((u32) mTextWidth >> 1)), 0xb0, 0, 0,
                                                 0xf, 0);
     }
-    mUnk_96 = 1;
+    mNameDrawn = 1;
 }

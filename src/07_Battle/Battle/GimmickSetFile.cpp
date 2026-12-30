@@ -4,13 +4,13 @@
 #include <nitro/mi.h>
 #include <stdio.h>
 
-const char *data_ov007_0228abc0 = "/Game/Collision/atari_%02d.bin"; // "/Game/Collision/atari_%02d.bin"
+const char *gCollisionFilePathFormat = "/Game/Collision/atari_%02d.bin"; // "/Game/Collision/atari_%02d.bin"
 
 int LoadGimmickSetFile(GimmickSetFile *file, const char *path);
 
 void LoadCollisionFile(void *buf, u8 id) {
     char path[0x40];
-    sprintf(path, data_ov007_0228abc0, id);
+    sprintf(path, gCollisionFilePathFormat, id);
     LoadGimmickSetFile((GimmickSetFile *) buf, path);
 }
 

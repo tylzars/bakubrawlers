@@ -26,7 +26,7 @@ public:
     /* 2d */ u8 mColorLevel; // 5-bit material colour level (0xf..0x1f), packed 5:5:5 for both colour pairs
     /* 2e */ PAD(0x2e, 0x30);
 
-    BattleMapModel(u32 unk1);
+    BattleMapModel(u32 kind);
     ~BattleMapModel();
     void LoadModel(); // loads the model of kind mKind from /Game/Battle/3d/MapObj
     void DrawPulsing(); // steps mColorLevel down / up by GameSystem::mFrame bit 0x20, then draws
@@ -40,7 +40,7 @@ public:
 // Piece of the battle map (ctor 02263xxx, destructor 022636b0), deleted by pointer.
 class BattleMapPiece : public ModelTransform {
 public:
-    BattleMapPiece(int unk); // 0226368c
+    BattleMapPiece(int kind); // 0226368c
     ~BattleMapPiece();
     void LoadModel(u32 type);
 };
@@ -60,7 +60,7 @@ class TextureFile;
 class BattleMapObjPart : public ModelTransform {
 public:
     ~BattleMapObjPart();
-    void LoadModel(TextureFile *texture, const char *nsbmd, const char *data, u32 unk0);
+    void LoadModel(TextureFile *texture, const char *nsbmd, const char *data, u32 animEnabled);
 };
 
 // A model file entry of the tables of BattleMapObj (8 bytes).

@@ -106,23 +106,23 @@ public:
     /* 44 */ void *mGlyphBuffers[3];
     /* 50 */ u32 mTextBufferSizes[3];
     /* 5c */ u32 mGlyphCounts[3];
-    /* 68 */ void *mUnk_68;
+    /* 68 */ void *mLevelGaugeScene;
     /* 6c */ CharacterIcons *mIcons;
     /* 70 */ CellAnimation *mCellAnimsB[5];
     /* 84 */ u32 mHistoryValues[6];
-    // if mUnk_b3: SCENE_TOURNAMENT sPrizeTable * 100, else sRankTable * 100 per opponent (+ 0x708 with mCreditsDone)
+    // if mWon: SCENE_TOURNAMENT sPrizeTable * 100, else sRankTable * 100 per opponent (+ 0x708 with mCreditsDone)
     /* 9c */ s32 mPrizeMoney;
     /* a0 */ s32 mRewardMoney;
     /* a4 */ s32 mMoneyRemaining; // counted down by 10s: into mMoneyTotal (steps 1-13), shown as added from step 17
-    /* a8 */ s32 mMoneyTotal; // running sum of the counted amounts; doubled at step 15 when mUnk_ac
-    /* ac */ u8 mUnk_ac;
-    /* ad */ u8 mUnk_ad;
-    /* ae */ u8 mUnk_ae;
+    /* a8 */ s32 mMoneyTotal; // running sum of the counted amounts; doubled at step 15 when mMoneyDoubled
+    /* ac */ u8 mMoneyDoubled;
+    /* ad */ u8 mFieldPowerGHitCount;
+    /* ae */ u8 mFieldPowerSHitCount;
     /* af */ u8 mDelayTimer;
     /* b0 */ u8 mSoundTimer;
     /* b1 */ u8 mState;
     /* b2 */ u8 mMoneyStep; // UpdateMoneyCount's step; also decides which result lines are drawn and printed
-    /* b3 */ u8 mUnk_b3;
+    /* b3 */ u8 mWon;
     /* b4 */ u8 mSelectedId; // also written to gSendMessage + 4
     /* b5 */
 
@@ -135,13 +135,13 @@ public:
     void SetupRetryScreen();
     void DrawRetryText();
     void DrawRetryScreen();
-    void DrawResultScreen(); // draws nothing while IsGaugeScreenDone(mUnk_68) is non-zero
+    void DrawResultScreen(); // draws nothing while IsGaugeScreenDone(mLevelGaugeScene) is non-zero
     void LoadResultTextAndAmounts();
     void ComputeAmounts();
     void PrintResultText();
     void PrintMoney(); // does not clear mTextBuffers[1] itself (UpdateMoneyCount does)
     // Step 16 adds mMoneyTotal (capped 9999990) to gSaveData[0].mMoney and mBattleMoneyTotal; step 17 ends with mState
-    // + 1 and *((u8 *) mUnk_68 + 0x78) = 1.
+    // + 1 and *((u8 *) mLevelGaugeScene + 0x78) = 1.
     void UpdateMoneyCount();
     void DrawResultText();
     void ClearTextBuffers();
@@ -150,19 +150,19 @@ public:
 BattleResult::BattleResult() : SceneBase(0x3e8, 0) {
     mWindow = 0;
     mMessageWindow = 0;
-    mUnk_68 = 0;
+    mLevelGaugeScene = 0;
     mPrizeMoney = 0;
     mRewardMoney = 0;
     mMoneyRemaining = 0;
     mMoneyTotal = 0;
-    mUnk_ac = 0;
-    mUnk_ad = 0;
-    mUnk_ae = 0;
+    mMoneyDoubled = 0;
+    mFieldPowerGHitCount = 0;
+    mFieldPowerSHitCount = 0;
     mDelayTimer = 0;
     mSoundTimer = 0;
     mState = 0;
     mMoneyStep = 0;
-    mUnk_b3 = 0;
+    mWon = 0;
     SpriteManager::Get();
     SpriteManager::sFade[0] = FADE_MODE_HOLD;
     SpriteManager::sBrightness[0] = -16;
@@ -321,13 +321,13 @@ void BattleResult::Update() {
             u8 own = player->mWinCount;
             u8 partner = player->mPartner;
             if (own >= gGameData.mSlotsPerPlayer) {
-                mUnk_b3 = 1;
+                mWon = 1;
             } else if (gGameData.mHasPartners != 0) {
                 if ((u8) (own + list->mPlayers[partner]->mWinCount) >= gGameData.mSlotsPerPlayer) {
-                    mUnk_b3 = 1;
+                    mWon = 1;
                 }
             }
-            if (mUnk_b3 != 0) {
+            if (mWon != 0) {
                 if (gSaveData[0].mWinCount < 9999) {
                     gSaveData[0].mWinCount++;
                 }
@@ -382,7 +382,7 @@ void BattleResult::Update() {
             SpriteManager::Get();
             SpriteManager::sFade[0] = FADE_MODE_TO_ZERO;
             FrameTask::Get().StartChannel(0, 0x11);
-            mUnk_68 = new LevelGaugeScene(0);
+            mLevelGaugeScene = new LevelGaugeScene(0);
             mContext->mRequest = 0;
             mState++;
             break;
@@ -400,7 +400,7 @@ void BattleResult::Update() {
             break;
         case 7:
             if (mContext->mRequest != 0) {
-                if (IsGaugeScreenDone(mUnk_68) != 0) {
+                if (IsGaugeScreenDone(mLevelGaugeScene) != 0) {
                     mState++;
                 } else {
                     mState = 10;
@@ -872,7 +872,7 @@ void BattleResult::DrawRetryScreen() {
 }
 
 void BattleResult::DrawResultScreen() {
-    if (IsGaugeScreenDone(mUnk_68)) {
+    if (IsGaugeScreenDone(mLevelGaugeScene)) {
         return;
     }
     u8 i = 0;
@@ -938,7 +938,7 @@ void BattleResult::LoadResultTextAndAmounts() {
 }
 
 void BattleResult::ComputeAmounts() {
-    if (mUnk_b3 != 0) {
+    if (mWon != 0) {
         if (gGameData.mNextScene == SCENE_TOURNAMENT) {
             switch (gSaveData[0].mStoryStage) {
                 case 1:
@@ -990,8 +990,8 @@ void BattleResult::ComputeAmounts() {
         mHistoryValues[j] = *(u16 *) ((u8 *) gGameData.mBattlePlayers->mPlayers[me2] + 0x84 + j * 6);
         j++;
     } while (j < gGameData.mSlotsPerPlayer);
-    mUnk_ad = gGameData.mBattlePlayers->mPlayers[me2]->mFieldPowerGHitCount;
-    mUnk_ae = gGameData.mBattlePlayers->mPlayers[me2]->mFieldPowerSHitCount;
+    mFieldPowerGHitCount = gGameData.mBattlePlayers->mPlayers[me2]->mFieldPowerGHitCount;
+    mFieldPowerSHitCount = gGameData.mBattlePlayers->mPlayers[me2]->mFieldPowerSHitCount;
     u32 n2 = gGameData.mPlayerCount;
     u16 v = gGameData.mBattlePlayers->mTurnCount;
     if (v != 0) {
@@ -1000,7 +1000,7 @@ void BattleResult::ComputeAmounts() {
     if (n2 != 0) {
         v = v / n2;
     }
-    if (mUnk_b3 != 0) {
+    if (mWon != 0) {
         int k = 0;
         if (v >= 3) {
             k = (u16) (v - 3);
@@ -1015,7 +1015,7 @@ void BattleResult::ComputeAmounts() {
             }
         }
     }
-    mUnk_ac = 1;
+    mMoneyDoubled = 1;
     BattlePlayerList *list2 = gGameData.mBattlePlayers;
     u32 count2 = gGameData.mPlayerCount;
     u8 m = 1;
@@ -1026,7 +1026,7 @@ void BattleResult::ComputeAmounts() {
         u8 rem2 = idx2 % count2;
         if (flag98 == 0 || rem2 != list2->mPlayers[me3]->mPartner) {
             if (list2->mPlayers[rem2]->mWinCount != 0) {
-                mUnk_ac = 0;
+                mMoneyDoubled = 0;
                 return;
             }
         }
@@ -1131,7 +1131,8 @@ void BattleResult::PrintResultText() {
                      0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
         }
         x += 0x10;
-        TextManager::Get().PrintNumber(mUnk_ad, 0, 0, mTextBuffers[0], 0x20, 0x16, &x, &y, 0, 2, 0x21, 0, 1, 1, 1);
+        TextManager::Get().PrintNumber(mFieldPowerGHitCount, 0, 0, mTextBuffers[0], 0x20, 0x16, &x, &y, 0, 2, 0x21, 0,
+                                       1, 1, 1);
         {
             TextManager &t9 = TextManager::Get();
             s16 x3;
@@ -1156,7 +1157,8 @@ void BattleResult::PrintResultText() {
                       0, 0, 2, 0x21, 0, 0, 0, 1, 1, 1);
         }
         x += 0x10;
-        TextManager::Get().PrintNumber(mUnk_ae, 0, 0, mTextBuffers[0], 0x20, 0x16, &x, &y, 0, 2, 0x21, 0, 1, 1, 1);
+        TextManager::Get().PrintNumber(mFieldPowerSHitCount, 0, 0, mTextBuffers[0], 0x20, 0x16, &x, &y, 0, 2, 0x21, 0,
+                                       1, 1, 1);
     }
     if (mMoneyStep >= 0xc) {
         x = 0x94;
@@ -1184,7 +1186,7 @@ void BattleResult::PrintResultText() {
         }
     }
     if (mMoneyStep >= 0xe) {
-        if (mUnk_ac) {
+        if (mMoneyDoubled) {
             x = 0xc4;
             y = 0x70;
             TextManager &t13 = TextManager::Get();
@@ -1344,7 +1346,7 @@ void BattleResult::UpdateMoneyCount() {
             }
             break;
         case 9:
-            mMoneyRemaining = mUnk_ad * 100;
+            mMoneyRemaining = mFieldPowerGHitCount * 100;
             mDelayTimer = 30;
             mMoneyStep++;
             PrintResultText();
@@ -1353,7 +1355,7 @@ void BattleResult::UpdateMoneyCount() {
             if (mMoneyRemaining != 0) {
                 COUNT_STEP(0)
             } else {
-                mMoneyRemaining = mUnk_ae * 100;
+                mMoneyRemaining = mFieldPowerSHitCount * 100;
                 mDelayTimer = 30;
                 mMoneyStep++;
                 mSoundTimer = 0;
@@ -1392,7 +1394,7 @@ void BattleResult::UpdateMoneyCount() {
             break;
         case 15:
             gGameData.mParkMoneyDoubled = 0;
-            if (mUnk_ac != 0) {
+            if (mMoneyDoubled != 0) {
                 mMoneyTotal *= 2;
                 if (gGameData.mNextScene == SCENE_PARK) {
                     gGameData.mParkMoneyDoubled = 1;
@@ -1430,7 +1432,7 @@ void BattleResult::UpdateMoneyCount() {
             } else {
                 mState++;
                 mSoundTimer = 0;
-                *((u8 *) mUnk_68 + 0x78) = 1;
+                *((u8 *) mLevelGaugeScene + 0x78) = 1;
             }
             break;
     }

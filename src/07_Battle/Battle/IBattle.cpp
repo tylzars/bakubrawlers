@@ -9,41 +9,41 @@
 struct BattleNetMessage {
     /* 00 */ u8 mType;
     /* 01 */ PAD(0x01, 0x04);
-    /* 04 */ u16 mUnk_04[4];
-    /* 0c */ u16 mUnk_0c[4];
-    /* 14 */ u16 mUnk_14[2];
-    /* 18 */ u8 mUnk_18;
+    /* 04 */ u16 mSide0Push[4];
+    /* 0c */ u16 mSide1Push[4];
+    /* 14 */ u16 mCardTriggers[2];
+    /* 18 */ u8 mCardBlockEndHandle;
 };
 
 IBattle::IBattle() {}
 
 IBattle::~IBattle() {}
 
-void WriteNetMessage(BattleBase *scene, u16 *a, u16 *b, u16 *c, u8 flag) {
+void WriteNetMessage(BattleBase *scene, u16 *side0Push, u16 *side1Push, u16 *cardTriggers, u8 cardBlockEndHandle) {
     BattleNetMessage *msg = (BattleNetMessage *) &gSendMessage;
     msg->mType = 0xe;
-    msg->mUnk_04[0] = a[0];
-    msg->mUnk_04[1] = a[1];
-    msg->mUnk_04[2] = a[2];
-    msg->mUnk_04[3] = a[3];
-    msg->mUnk_0c[0] = b[0];
-    msg->mUnk_0c[1] = b[1];
-    msg->mUnk_0c[2] = b[2];
-    msg->mUnk_0c[3] = b[3];
-    msg->mUnk_14[0] = c[0];
-    msg->mUnk_14[1] = c[1];
-    msg->mUnk_14[0] = c[0];
-    msg->mUnk_14[1] = c[1];
-    msg->mUnk_18 = flag;
+    msg->mSide0Push[0] = side0Push[0];
+    msg->mSide0Push[1] = side0Push[1];
+    msg->mSide0Push[2] = side0Push[2];
+    msg->mSide0Push[3] = side0Push[3];
+    msg->mSide1Push[0] = side1Push[0];
+    msg->mSide1Push[1] = side1Push[1];
+    msg->mSide1Push[2] = side1Push[2];
+    msg->mSide1Push[3] = side1Push[3];
+    msg->mCardTriggers[0] = cardTriggers[0];
+    msg->mCardTriggers[1] = cardTriggers[1];
+    msg->mCardTriggers[0] = cardTriggers[0];
+    msg->mCardTriggers[1] = cardTriggers[1];
+    msg->mCardBlockEndHandle = cardBlockEndHandle;
 }
 
 void ApplyNetMessages(BattleBase *scene) {
     u8 i = 0;
     u32 count = WirelessManager::Get().GetRecvBlockCount();
-    u16 first[4] = {0, 0, 0, 0};
-    u16 second[4] = {0, 0, 0, 0};
-    u16 third[2] = {0, 0};
-    u8 flag = 0;
+    u16 side0Push[4] = {0, 0, 0, 0};
+    u16 side1Push[4] = {0, 0, 0, 0};
+    u16 cardTriggers[2] = {0, 0};
+    u8 cardBlockEndHandle = 0;
     BattlePlayerList *list = gGameData.mBattlePlayers;
     do {
         BattlePlayer *player = list->mPlayers[i];
@@ -51,25 +51,25 @@ void ApplyNetMessages(BattleBase *scene) {
             break;
         }
         BattlePlayerMessage *msg = &player->mMsg;
-        first[i] = msg->mSide0PushOrPick[i];
-        second[i] = msg->mSide1Push[i];
+        side0Push[i] = msg->mSide0PushOrPick[i];
+        side1Push[i] = msg->mSide1Push[i];
         if (msg->mSide0CardTrigger != 0) {
-            third[0] = msg->mSide0CardTrigger;
+            cardTriggers[0] = msg->mSide0CardTrigger;
         } else if (msg->mSide1CardTrigger != 0) {
-            third[1] = msg->mSide1CardTrigger;
+            cardTriggers[1] = msg->mSide1CardTrigger;
         }
-        if (msg->mUnk_18 != 0) {
-            flag = msg->mUnk_18;
+        if (msg->mCardBlockEndHandle != 0) {
+            cardBlockEndHandle = msg->mCardBlockEndHandle;
         }
         i++;
     } while (i < count);
-    scene->RollHelpersForCard(first, second, third);
-    scene->ApplySidePlayersFromMessages(first, second);
-    scene->UpdateSlotsFromMessages(first, second, third, &flag);
-    if (flag != 0) {
-        scene->func_ov007_0221cebc((u8) (flag - 1));
+    scene->RollHelpersForCard(side0Push, side1Push, cardTriggers);
+    scene->ApplySidePlayersFromMessages(side0Push, side1Push);
+    scene->UpdateSlotsFromMessages(side0Push, side1Push, cardTriggers, &cardBlockEndHandle);
+    if (cardBlockEndHandle != 0) {
+        scene->EndCardBlock((u8) (cardBlockEndHandle - 1));
     }
-    scene->TryStartCardSequenceFromMessages(third);
-    scene->PushSideFromMessages(0, first);
-    scene->PushSideFromMessages(1, second);
+    scene->TryStartCardSequenceFromMessages(cardTriggers);
+    scene->PushSideFromMessages(0, side0Push);
+    scene->PushSideFromMessages(1, side1Push);
 }

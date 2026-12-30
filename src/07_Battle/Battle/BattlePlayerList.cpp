@@ -39,11 +39,11 @@ struct BattleCpuRot {
     u16 mZ;
 };
 
-class BattleObj00 : public SceneBase {
+class BattleMarkerSetupScene : public SceneBase {
 public:
     u8 mPad[0x34];
-    BattleObj00(u8 flag);
-    virtual ~BattleObj00();
+    BattleMarkerSetupScene(u8 flag);
+    virtual ~BattleMarkerSetupScene();
     virtual void Update();
 };
 
@@ -84,7 +84,7 @@ void SetupTutorial(BattlePlayerList *list);
 void InitPlayerListDisplay();
 void RemoveMarker(BattlePlayerList *list, u8 index);
 extern "C" BOOL HasThreeWins(BattlePlayerList *list);
-void func_ov007_02269ee4(BattlePlayer *player, u32 reset);
+void StartPlayerTurn(BattlePlayer *player, u32 reset);
 u32 GetTexVariant(u32 a, u32 b);
 extern u8 data_020d4444[];
 extern "C" void NNS_SndHeapSaveState(u32 heap);
@@ -281,11 +281,11 @@ void BattlePlayerList::Update() {
         }
         case 10: {
             u8 flag = 0;
-            func_ov007_02269ee4(mPlayers[mTurnPlayer], flag);
+            StartPlayerTurn(mPlayers[mTurnPlayer], flag);
             if (gGameData.mTutorialId == 1) {
                 flag = 1;
             }
-            new BattleObj00(flag);
+            new BattleMarkerSetupScene(flag);
             mContext->mRequest = 0;
             mState++;
             break;
@@ -303,7 +303,7 @@ void BattlePlayerList::Update() {
             mAddMarkerEnabled = 1;
             mUnk_291 = 1;
             if (gGameData.mLastBattle != 0) {
-                func_ov007_02269ee4(mPlayers[mTurnPlayer], 1);
+                StartPlayerTurn(mPlayers[mTurnPlayer], 1);
             }
             break;
         case 12:
@@ -696,7 +696,7 @@ void BattlePlayerList::Update() {
             }
             mTurnPlayer = mTurnOrder[idx];
             mState = 0xc;
-            func_ov007_02269ee4(mPlayers[mTurnPlayer], flag);
+            StartPlayerTurn(mPlayers[mTurnPlayer], flag);
             u8 found;
             u8 i = 0;
             found = 0;
@@ -722,7 +722,7 @@ void BattlePlayerList::Update() {
             break;
         }
         case 27:
-            new BattleObj00(1);
+            new BattleMarkerSetupScene(1);
             mContext->mRequest = 0;
             mState++;
             break;

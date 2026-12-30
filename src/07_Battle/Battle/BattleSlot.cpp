@@ -32,7 +32,7 @@ u8 *gModeRowTables[6] = {
 
 u8 GetCardInfo(u32 id, u32 kind);
 
-int func_ov007_02222764(int side, BattleEntry *entry) {
+int GetCounteredCardKind(int side, BattleEntry *entry) {
     int result = -1;
     u16 *ids = &entry->mCardId;
     int off = side * sizeof(BattleEntry);
@@ -70,7 +70,7 @@ extern const u8 gExtraRows[8][8] = {
 };
 
 // Per-character slot settings. modeBases[mode] plus BattlePlayer::mCharacterLevel gives the ctor's mModeRow row (after
-// its +1 / +2 cases, at most 9) and func_ov007_022234f0's result (at most 7), which BattleConfrontCard multiplies a
+// its +1 / +2 cases, at most 9) and GetCharacterBattleLevel's result (at most 7), which BattleConfrontCard multiplies a
 // power by.
 struct SlotCharacterRecord {
     /* 00 */ u8 modeBases[6];
@@ -94,10 +94,10 @@ extern const SlotCharacterRecord gSlotCharacterRecords[17] = {
     {{2, 1, 1, 2, 3, 1}, 2, 2, 1, 120, 10},
 };
 
-BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8 unk6, BattleParam *param,
-                       u8 sidePlayerValue) {
+BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 characterId, u8 side0Player, u8 side1Player,
+                       BattleParam *param, u8 sidePlayerValue) {
     mMode = mode;
-    mCharacterId = unk4;
+    mCharacterId = characterId;
     mStartTimer = 0;
     mSidePlayerValue = sidePlayerValue;
     mIntervalFrames = 0;
@@ -119,7 +119,7 @@ BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8
     mData = data;
     BattleEntry *entries = mData->mEntries;
     mModeRow = gModeRowTables[mode];
-    int row = unk4;
+    int row = characterId;
     BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[index];
     u8 base = player->mCharacterLevel;
     const u8 *rowp = gSlotCharacterRecords[row].modeBases;
@@ -163,14 +163,14 @@ BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8
         mExtraEnabled = 1;
     }
     BattlePlayerList *list = gGameData.mBattlePlayers;
-    u8 la = list->mPlayers[unk5]->mWinCount;
-    u8 lb = list->mPlayers[unk6]->mWinCount;
-    if (index == unk5) {
+    u8 la = list->mPlayers[side0Player]->mWinCount;
+    u8 lb = list->mPlayers[side1Player]->mWinCount;
+    if (index == side0Player) {
         mRole = 2;
-    } else if (index == unk6) {
+    } else if (index == side1Player) {
         mRole = 3;
     } else if (gGameData.mHasPartners) {
-        if (unk5 == list->mPlayers[index]->mPartner) {
+        if (side0Player == list->mPlayers[index]->mPartner) {
             mRole = 0;
         } else {
             mRole = 1;
@@ -202,7 +202,7 @@ BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8
             break;
     }
     u8 side = mRole - 2;
-    mHelper = new BattleSideHelper(side, unk4, entries);
+    mHelper = new BattleSideHelper(side, characterId, entries);
 }
 
 BattleSlot::~BattleSlot() {
@@ -235,7 +235,7 @@ BOOL BattleSlot::UpdateInterval() {
     return ret;
 }
 
-int BattleSlot::ComputeValue(u8 n, u16 *a, u16 *b) {
+int BattleSlot::ComputeValue(u8 pushPercent, u16 *side0Push, u16 *side1Push) {
     u32 ret = 0;
     if (mRole == 2 || mRole == 3) {
         mValueFrames++;
@@ -278,12 +278,12 @@ int BattleSlot::ComputeValue(u8 n, u16 *a, u16 *b) {
                             s16 sum = 0;
                             if (mRole == 3) {
                                 do {
-                                    sum += a[i];
+                                    sum += side0Push[i];
                                     i++;
                                 } while (i < gGameData.mPlayerCount);
                             } else {
                                 do {
-                                    sum += b[i];
+                                    sum += side1Push[i];
                                     i++;
                                 } while (i < gGameData.mPlayerCount);
                             }
@@ -342,16 +342,16 @@ int BattleSlot::ComputeValue(u8 n, u16 *a, u16 *b) {
     return ret;
 }
 
-u32 BattleSlot::UpdateExtraValue(u16 value, u8 n) {
+u32 BattleSlot::UpdateExtraValue(u16 value, u8 pushPercent) {
     if (mExtraEnabled) {
         if (!mExtraRunning) {
             if (mRole == 3) {
-                n = 100 - n;
+                pushPercent = 100 - pushPercent;
             }
             if (mBothEntriesCpu) {
-                n = 0;
+                pushPercent = 0;
             }
-            if (n < 50) {
+            if (pushPercent < 50) {
                 mBelowHalfFrames++;
                 if (mBelowHalfFrames >= mExtraRow[0]) {
                     mBelowHalfFrames = 0;
@@ -381,7 +381,8 @@ u32 BattleSlot::UpdateExtraValue(u16 value, u8 n) {
     return value;
 }
 
-int BattleSlot::Update(u16 *a, u16 *b, u16 *c, s8 (*sidePlayers)[2], u8 n, u8 *d) {
+int BattleSlot::Update(u16 *side0Push, u16 *side1Push, u16 *cardTriggers, s8 (*sidePlayers)[2], u8 pushPercent,
+                       u8 *cardBlockEndHandle) {
     int role = mRole;
     if (role == 4) {
         return -1;
@@ -395,37 +396,37 @@ int BattleSlot::Update(u16 *a, u16 *b, u16 *c, s8 (*sidePlayers)[2], u8 n, u8 *d
                 u8 other = (u8) (mRole - 2) ^ 1;
                 WirelessManager::Get();
                 if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
-                    func_ov007_0223e214(mData, other, 0);
+                    SetBlocksOpponentCard(mData, other, 0);
                 } else {
-                    *d = other + 1;
+                    *cardBlockEndHandle = other + 1;
                 }
             }
         } else if (mStartTimer) {
             mStartTimer--;
         } else {
             u8 side = role - 2;
-            if (mHelper->RollForCard(side, n)) {
-                c[side] = 1;
+            if (mHelper->RollForCard(side, pushPercent)) {
+                cardTriggers[side] = 1;
                 ret = 1;
             }
-            if (c[side] == 0) {
+            if (cardTriggers[side] == 0) {
                 if (UpdateInterval()) {
-                    u16 v = ComputeValue(n, a, b);
-                    u32 w = UpdateExtraValue(v, n);
+                    u16 v = ComputeValue(pushPercent, side0Push, side1Push);
+                    u32 w = UpdateExtraValue(v, pushPercent);
                     if (mIndex == data->mEntries[0].mPlayer) {
-                        a[mIndex] = w;
+                        side0Push[mIndex] = w;
                     } else {
-                        b[mIndex] = w;
+                        side1Push[mIndex] = w;
                     }
                 }
             }
         }
     } else {
-        u16 v = ComputeValue(n, a, b);
+        u16 v = ComputeValue(pushPercent, side0Push, side1Push);
         if (mRole == 0) {
-            a[mIndex] = v;
+            side0Push[mIndex] = v;
         } else {
-            b[mIndex] = v;
+            side1Push[mIndex] = v;
         }
     }
     if (mRole <= 1) {
@@ -445,8 +446,8 @@ void BattleSlot::StartCardDelay(int sel) {
     }
 }
 
-u32 func_ov007_022234f0(int player, u8 mode, u8 ch) {
-    const u8 *rowp = gSlotCharacterRecords[ch].modeBases;
+u32 GetCharacterBattleLevel(int player, u8 mode, u8 characterId) {
+    const u8 *rowp = gSlotCharacterRecords[characterId].modeBases;
     u32 v = (u8) (gGameData.mBattlePlayers->mPlayers[player]->mCharacterLevel + rowp[mode]);
     if (v >= 8) {
         v = 7;

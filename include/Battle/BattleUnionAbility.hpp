@@ -33,7 +33,7 @@ public:
     /* 08 */ virtual void Update();
     void Close(u8 nextScene); // asks the object to end (mCancel); it then requests nextScene (0xff = none)
     void SetupSubWndAndAntenna();
-    void func_ov007_022344a4();
+    void LoadButtonCells();
     void LoadGraphics();
     void Draw();
 };

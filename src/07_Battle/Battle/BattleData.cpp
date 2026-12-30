@@ -14,7 +14,7 @@ BattleData::BattleData() {
     mMarkerCardId = 0;
     mMarkerPlayer = 0;
     mNextBattleRequest = 0;
-    mUnk_0b = 0;
+    mGpSoundFrames = 0;
     mMessageWindow = 0;
     mCharacterIcons = 0;
     u8 index0 = gGameData.mBattlePlayers->mUnitA;
@@ -31,18 +31,18 @@ BattleData::BattleData() {
     mEntries[1].mBakuganId = rec1->mBakuganId;
     mEntries[0].mAttribute = rec0->mAttribute;
     mEntries[1].mAttribute = rec1->mAttribute;
-    mEntries[0].mUnk_00 = rec0->mGp + rec0->mGpBonus;
-    mEntries[1].mUnk_00 = rec1->mGp + rec1->mGpBonus;
-    mEntries[0].mUnk_04 = mEntries[0].mUnk_00;
-    mEntries[1].mUnk_04 = mEntries[1].mUnk_00;
-    mEntries[0].mUnk_06 = 0;
-    mEntries[1].mUnk_06 = 0;
-    mEntries[0].mUnk_0a = 0;
-    mEntries[1].mUnk_0a = 0;
+    mEntries[0].mGp = rec0->mGp + rec0->mGpBonus;
+    mEntries[1].mGp = rec1->mGp + rec1->mGpBonus;
+    mEntries[0].mBaseGp = mEntries[0].mGp;
+    mEntries[1].mBaseGp = mEntries[1].mGp;
+    mEntries[0].mMarkerGpBonus = 0;
+    mEntries[1].mMarkerGpBonus = 0;
+    mEntries[0].mCardGpChange = 0;
+    mEntries[1].mCardGpChange = 0;
     mEntries[0].mCharacterId = gGameData.mBattlePlayers->mPlayers[mEntries[0].mPlayer]->mCharacterId;
     mEntries[1].mCharacterId = gGameData.mBattlePlayers->mPlayers[mEntries[1].mPlayer]->mCharacterId;
-    mEntries[0].mUnk_10 = 0;
-    mEntries[1].mUnk_10 = 0;
+    mEntries[0].mWon = 0;
+    mEntries[1].mWon = 0;
     mEntries[0].mSlot6cIndex = 0;
     mEntries[1].mSlot6cIndex = 0;
     mEntries[0].mCardId = 0;
@@ -55,49 +55,49 @@ BattleData::BattleData() {
     u8 i = 0;
     do {
         if (mEntries[i].mBakuganId == 5) {
-            u32 a = GetCardAttributeValue(mMarkerCardId, 1);
-            u32 b = GetCardAttributeValue(mMarkerCardId, 3);
-            if (a > b) {
-                mEntries[i].mUnk_06 = a * 10;
+            u32 firstValue = GetCardAttributeValue(mMarkerCardId, 1);
+            u32 secondValue = GetCardAttributeValue(mMarkerCardId, 3);
+            if (firstValue > secondValue) {
+                mEntries[i].mMarkerGpBonus = firstValue * 10;
             } else {
-                mEntries[i].mUnk_06 = b * 10;
+                mEntries[i].mMarkerGpBonus = secondValue * 10;
             }
         } else if (mEntries[i].mBakuganId == 6) {
-            u32 a = GetCardAttributeValue(mMarkerCardId, 1);
-            u32 b = GetCardAttributeValue(mMarkerCardId, 0);
-            if (a > b) {
-                mEntries[i].mUnk_06 = a * 10;
+            u32 firstValue = GetCardAttributeValue(mMarkerCardId, 1);
+            u32 secondValue = GetCardAttributeValue(mMarkerCardId, 0);
+            if (firstValue > secondValue) {
+                mEntries[i].mMarkerGpBonus = firstValue * 10;
             } else {
-                mEntries[i].mUnk_06 = b * 10;
+                mEntries[i].mMarkerGpBonus = secondValue * 10;
             }
         } else {
-            mEntries[i].mUnk_06 = GetCardAttributeValue(mMarkerCardId, mEntries[i].mAttribute) * 10;
+            mEntries[i].mMarkerGpBonus = GetCardAttributeValue(mMarkerCardId, mEntries[i].mAttribute) * 10;
         }
-        mEntries[i].mUnk_02 = mEntries[i].mUnk_00 + mEntries[i].mUnk_06;
+        mEntries[i].mTargetGp = mEntries[i].mGp + mEntries[i].mMarkerGpBonus;
         i++;
     } while (i < 2);
     u8 j = 0;
     do {
-        mEntries[j].mUnk_08 = 0;
+        mEntries[j].mMarkerEffectGpBonus = 0;
         mEntries[j].mSkipCardPick = 0;
         mEntries[j].mCardRemoved = 0;
         mEntries[j].mKind3CardRemoved = 0;
-        mEntries[j].mUnk_0f_3 = 0;
+        mEntries[j].mBlocksOpponentCard = 0;
         mEntries[j].mUnk_0f_4 = 0;
         mEntries[j].mNextBattleRequested = 0;
         mEntries[j].mPushedToEnd = 0;
         j++;
     } while (j < 2);
-    mUnk_08[0] = gGameData.mBattlePlayers->mPlayers[mEntries[0].mPlayer]->mWinCount;
-    mUnk_08[1] = gGameData.mBattlePlayers->mPlayers[mEntries[1].mPlayer]->mWinCount;
+    mWinCounts[0] = gGameData.mBattlePlayers->mPlayers[mEntries[0].mPlayer]->mWinCount;
+    mWinCounts[1] = gGameData.mBattlePlayers->mPlayers[mEntries[1].mPlayer]->mWinCount;
     if (gGameData.mHasPartners == 0) {
-        mUnk_0a = 3;
+        mWinsNeeded = 3;
     } else {
-        mUnk_0a = 3;
-        mUnk_08[0] +=
+        mWinsNeeded = 3;
+        mWinCounts[0] +=
             gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mPlayers[mEntries[0].mPlayer]->mPartner]
                 ->mWinCount;
-        mUnk_08[1] +=
+        mWinCounts[1] +=
             gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mPlayers[mEntries[1].mPlayer]->mPartner]
                 ->mWinCount;
     }
@@ -230,20 +230,20 @@ void BattleData::DrawCharacterIcons(u8 side, s16 x, s16 y) {
     iy += 0x10;
     do {
         u8 frame = 0;
-        if (k >= mUnk_08[side]) {
+        if (k >= mWinCounts[side]) {
             frame = 1;
         }
         mCellAnims[10]->DrawFrame(1, frame, px, iy, 3);
         px = px + (side == 0 ? 6 : -6);
         k++;
-    } while (k < mUnk_0a);
+    } while (k < mWinsNeeded);
 }
 
-BOOL BattleData::func_ov007_0223dd6c() {
+BOOL BattleData::UpdateBothGp() {
     BOOL result = TRUE;
     u8 i = 0;
     do {
-        if (!func_ov007_0223ddac(i)) {
+        if (!UpdateSideGp(i)) {
             result = FALSE;
         }
         i++;
@@ -251,36 +251,36 @@ BOOL BattleData::func_ov007_0223dd6c() {
     return result;
 }
 
-BOOL BattleData::func_ov007_0223ddac(u8 side) {
+BOOL BattleData::UpdateSideGp(u8 side) {
     BOOL done = TRUE;
-    if (mEntries[side].mUnk_00 < mEntries[side].mUnk_02) {
-        mEntries[side].mUnk_00 += 3;
-        if (mEntries[side].mUnk_00 >= mEntries[side].mUnk_02) {
-            mEntries[side].mUnk_00 = mEntries[side].mUnk_02;
+    if (mEntries[side].mGp < mEntries[side].mTargetGp) {
+        mEntries[side].mGp += 3;
+        if (mEntries[side].mGp >= mEntries[side].mTargetGp) {
+            mEntries[side].mGp = mEntries[side].mTargetGp;
         } else {
             done = FALSE;
         }
-    } else if (mEntries[side].mUnk_00 > mEntries[side].mUnk_02) {
-        if ((s32) mEntries[side].mUnk_00 <= 3) {
-            mEntries[side].mUnk_00 = mEntries[side].mUnk_02;
+    } else if (mEntries[side].mGp > mEntries[side].mTargetGp) {
+        if ((s32) mEntries[side].mGp <= 3) {
+            mEntries[side].mGp = mEntries[side].mTargetGp;
         } else {
-            mEntries[side].mUnk_00 -= 3;
+            mEntries[side].mGp -= 3;
             done = FALSE;
         }
     }
     if (!done) {
-        mUnk_0b++;
-        if (mUnk_0b >= 10) {
-            mUnk_0b = 0;
+        mGpSoundFrames++;
+        if (mGpSoundFrames >= 10) {
+            mGpSoundFrames = 0;
             SoundManager::Get().StartSeqArc(8);
         }
     }
     return done;
 }
 
-void BattleData::DrawBakuganAndNumber(u8 side, s16 x, s16 y, u8 flag, u16 value) {
+void BattleData::DrawBakuganAndNumber(u8 side, s16 x, s16 y, u8 priority, u16 value) {
     if (value == 0xffff) {
-        value = mEntries[side].mUnk_00;
+        value = mEntries[side].mGp;
     }
     u8 count = 4;
     if (value < 1000) {
@@ -295,28 +295,28 @@ void BattleData::DrawBakuganAndNumber(u8 side, s16 x, s16 y, u8 flag, u16 value)
     u32 n = value;
     u8 i = 0;
     do {
-        mCellAnims[2]->DrawFrame(1, (s32) n % 10, x + 0x2f - i * 12, y + 0x4d, flag);
+        mCellAnims[2]->DrawFrame(1, (s32) n % 10, x + 0x2f - i * 12, y + 0x4d, priority);
         n /= 10;
         i++;
     } while (i < count);
-    mCellAnims[side + 5]->Draw(1, x, y, flag);
-    mCellAnims[side]->Draw(1, x, y, flag);
+    mCellAnims[side + 5]->Draw(1, x, y, priority);
+    mCellAnims[side]->Draw(1, x, y, priority);
 }
 
-void BattleData::DrawEntryNumber(u8 side, u8 kind, s32 x, s16 y, u8 flag, u32 mode, u16 a, u16 b) {
+void BattleData::DrawEntryNumber(u8 side, u8 kind, s32 x, s16 y, u8 priority, u32 mode, u16 timer, u16 frameCount) {
     int delta;
     s16 sdelta;
     int shift;
     u32 value = 0;
     switch (kind) {
         case 0:
-            value = mEntries[side].mUnk_06;
+            value = mEntries[side].mMarkerGpBonus;
             break;
         case 1:
-            value = mEntries[side].mUnk_08;
+            value = mEntries[side].mMarkerEffectGpBonus;
             break;
         case 2:
-            value = mEntries[side].mUnk_0a;
+            value = mEntries[side].mCardGpChange;
             break;
     }
     if (value == 0) {
@@ -329,7 +329,7 @@ void BattleData::DrawEntryNumber(u8 side, u8 kind, s32 x, s16 y, u8 flag, u32 mo
             count--;
         }
     }
-    delta = a - (b * 2) / 3;
+    delta = timer - (frameCount * 2) / 3;
     int base = x + 0x30;
     u8 offset = 0x20;
     u8 i = 0;
@@ -348,21 +348,21 @@ void BattleData::DrawEntryNumber(u8 side, u8 kind, s32 x, s16 y, u8 flag, u32 mo
         s16 px = base - i * 12;
         s16 py = y + offset;
         if (i == count) {
-            mCellAnims[4]->Draw(1, px, py, flag);
+            mCellAnims[4]->Draw(1, px, py, priority);
         } else {
             u8 digit = (s32) value % 10;
             value /= 10;
-            mCellAnims[3]->DrawFrame(1, digit, px, py, flag);
+            mCellAnims[3]->DrawFrame(1, digit, px, py, priority);
         }
     next:
         i++;
     } while (i <= count);
 }
 
-void BattleData::func_ov007_0223e180() {
-    u16 average = (mEntries[0].mUnk_00 + mEntries[1].mUnk_00) / 2;
-    mEntries[0].mUnk_00 = average;
-    mEntries[1].mUnk_00 = average;
+void BattleData::AverageGp() {
+    u16 average = (mEntries[0].mGp + mEntries[1].mGp) / 2;
+    mEntries[0].mGp = average;
+    mEntries[1].mGp = average;
 }
 
 void BattleData::SetNextBattleRequest(u32 request, u8 side) {
@@ -381,8 +381,8 @@ void BattleData::RemoveCard(u8 side, u8 kind) {
     mEntries[side].mCardId = 0;
 }
 
-void func_ov007_0223e214(BattleData *data, int side, u8 bit) {
-    data->mEntries[side].mUnk_0f_3 = bit;
+void SetBlocksOpponentCard(BattleData *data, int side, u8 blocks) {
+    data->mEntries[side].mBlocksOpponentCard = blocks;
 }
 
 // read by BattleBase.cpp, BattleConfrontCard.cpp and BattleHud.cpp

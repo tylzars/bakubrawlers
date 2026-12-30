@@ -51,7 +51,7 @@ public:
     /* 10 */ u16 mRollFrames; // +1 per CONFRONT_BG06 step of ComputeValue (not per frame); rolls at mRollFrameCount
     /* 12 */ u16 mRollFrameCount;
     union {
-        /* 14 */ u8 mUnk_14;
+        /* 14 */ u8 mFlags;
         struct {
             /* 14 */ u8 mExtraEnabled : 1;
             /* 14 */ u8 mExtraRunning : 1;
@@ -72,18 +72,19 @@ public:
     /* 34 */ BattleSideHelper *mHelper;
     /* 38 */
 
-    BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8 unk6, BattleParam *param, u8 sidePlayerValue);
+    BattleSlot(BattleData *data, u8 index, u8 mode, u8 characterId, u8 side0Player, u8 side1Player, BattleParam *param,
+               u8 sidePlayerValue);
     ~BattleSlot();
     int Update(u16 *a, u16 *b, u16 *c, s8 (*sidePlayers)[2], u8 n, u8 *d); // 1 when mHelper->RollForCard fired, else -1
     BOOL UpdateInterval(); // TRUE every call in BG01 / BG04-BG06; in BG02 / CONFRONT_03 when the interval ends
     int ComputeValue(u8 n, u16 *a, u16 *b); // 0 between recomputes
     u32 UpdateExtraValue(u16 value, u8 n);
-    // Sets mCardDelayTimer on the slot across from `sel`; at 0 Update calls func_ov007_0223e214(mData, other, 0)
+    // Sets mCardDelayTimer on the slot across from `sel`; at 0 Update calls SetBlocksOpponentCard(mData, other, 0)
     // (in wireless mode it writes other + 1 to *d instead).
     void StartCardDelay(int sel);
 };
 
-u32 func_ov007_022234f0(int player, u8 mode, u8 ch);
+u32 GetCharacterBattleLevel(int player, u8 mode, u8 characterId);
 
 // Per-side helper object (0x14 bytes).
 class BattleSideHelper : public BattleObject {
@@ -100,7 +101,7 @@ public:
     /* 10 */ u8 mQuarterChances[4]; // base chance per quarter (0: no roll), + mQuarterPeriodCount * mPeriodChance
     /* 14 */
 
-    BattleSideHelper(u8 index, u8 unk2, BattleEntry *entries);
+    BattleSideHelper(u8 index, u8 characterId, BattleEntry *entries);
     virtual ~BattleSideHelper();
     BOOL RollForCard(int side, u8 n);
 };
@@ -110,7 +111,7 @@ class IBattle {
 public:
     IBattle();
     virtual ~IBattle();
-    /* 08 */ virtual void func_ov007_0221cebc(int a) = 0;
+    /* 08 */ virtual void EndCardBlock(int a) = 0;
     /* 0c */ virtual void RollHelpersForCard(u16 *a, u16 *b, u16 *c) = 0;
     /* 10 */ virtual void ApplySidePlayersFromMessages(u16 *a, u16 *b) = 0;
     /* 14 */ virtual int UpdateSlotsFromMessages(u16 *a, u16 *b, u16 *c, u8 *d) = 0;
@@ -122,12 +123,12 @@ public:
 
 // One 0x14-byte player/slot record inside BattleData (array starts at +0x0c).
 struct BattleEntry {
-    /* 00 */ u16 mUnk_00; // power value compared by the gauge
-    /* 02 */ u16 mUnk_02;
-    /* 04 */ u16 mUnk_04;
-    /* 06 */ u16 mUnk_06;
-    /* 08 */ u16 mUnk_08;
-    /* 0a */ u16 mUnk_0a;
+    /* 00 */ u16 mGp; // power value compared by the gauge
+    /* 02 */ u16 mTargetGp;
+    /* 04 */ u16 mBaseGp;
+    /* 06 */ u16 mMarkerGpBonus;
+    /* 08 */ u16 mMarkerEffectGpBonus;
+    /* 0a */ u16 mCardGpChange;
     /* 0c */ u8 mBakuganId;
     /* 0d */ u8 mAttribute : 4; // the record's mAttribute (BattleData ctor)
     /* 0d */ u8 mPlayer : 4; // the unit's mPlayer: index into BattlePlayerList::mPlayers
@@ -135,12 +136,12 @@ struct BattleEntry {
     /* 0f */ u8 mSkipCardPick : 1;
     /* 0f */ u8 mCardRemoved : 1;
     /* 0f */ u8 mKind3CardRemoved : 1;
-    /* 0f */ u8 mUnk_0f_3 : 1;
+    /* 0f */ u8 mBlocksOpponentCard : 1;
     /* 0f */ u8 mUnk_0f_4 : 1;
     /* 0f */ u8 mNextBattleRequested : 1;
     /* 0f */ u8 mPushedToEnd : 1;
     /* 0f */ u8 mUnk_0f_7 : 1;
-    /* 10 */ u8 mUnk_10;
+    /* 10 */ u8 mWon;
     /* 11 */ u8 mSlot6cIndex; // kept when the pick returns 0xff (no pick)
     /* 12 */ u16 mCardId; // 0 = no card
     /* 14 */
@@ -153,9 +154,9 @@ struct BattleData {
     /* 04 */ u16 mMarkerCardId;
     /* 06 */ u8 mMarkerPlayer;
     /* 07 */ u8 mNextBattleRequest;
-    /* 08 */ u8 mUnk_08[2];
-    /* 0a */ u8 mUnk_0a;
-    /* 0b */ u8 mUnk_0b;
+    /* 08 */ u8 mWinCounts[2];
+    /* 0a */ u8 mWinsNeeded;
+    /* 0b */ u8 mGpSoundFrames;
     /* 0c */ BattleEntry mEntries[2];
     /* 34 */ CellAnimation *mCellAnims[14];
     /* 6c */ MessageWindow *mMessageWindow;
@@ -169,12 +170,13 @@ struct BattleData {
     }
     void Load();
     void DrawCharacterIcons(u8 side, s16 x, s16 y); // icon_ch_base cells; mCharacterIcons only gets the position here
-    BOOL func_ov007_0223dd6c();
-    BOOL func_ov007_0223ddac(u8 side);
-    void DrawBakuganAndNumber(u8 side, s16 x, s16 y, u8 flag, u16 value); // value 0xffff: the entry's mUnk_00
-    // kind 0 / 1 / 2: the entry's mUnk_06 / mUnk_08 / mUnk_0a (nothing drawn for 0); mode 0 offsets by a - b * 2 / 3.
+    BOOL UpdateBothGp();
+    BOOL UpdateSideGp(u8 side);
+    void DrawBakuganAndNumber(u8 side, s16 x, s16 y, u8 flag, u16 value); // value 0xffff: the entry's mGp
+    // kind 0 / 1 / 2: the entry's mMarkerGpBonus / mMarkerEffectGpBonus / mCardGpChange (nothing drawn for 0); mode 0
+    // offsets by timer - frameCount * 2 / 3.
     void DrawEntryNumber(u8 side, u8 kind, s32 x, s16 y, u8 flag, u32 mode, u16 a, u16 b);
-    void func_ov007_0223e180();
+    void AverageGp();
     void SetNextBattleRequest(u32 request, u8 side);
     void RemoveCard(u8 side, u8 kind);
 };
@@ -194,19 +196,19 @@ struct BattleParam {
 extern const BattleParam gBattleParams[];
 
 class CellAnimation;
-class BattleObj01;
+class BattleFlyingSprite;
 
 // Confrontation screen overlay (0x80 bytes): the two players' emblems and gauges on the main screen.
-class BattleSub48 : public SceneBase {
+class BattleConfrontOverlay : public SceneBase {
 public:
     /* 00 SceneBase */
     /* 0c */ u8 mState; // 0 nothing drawn, 1 DrawCircleAndSides, 2 the abilities slide up (0xc0 to 0x8c), 3
                         // DrawAbilitiesAndSides, 4 finished
     /* 0d */ u8 mMoveStep; // step of UpdateCircleAndSidesMove; never reset
     union {
-        /* 0e */ u8 mUnk_0e;
+        /* 0e */ u8 mFlags;
         struct {
-            /* 0e */ u8 mUnk_0e_0 : 1;
+            /* 0e */ u8 mAltCardFrame : 1;
             /* 0e */ u8 mCircleUpDownVisible : 1;
             /* 0e */ u8 mSideUpDownVisible : 1;
             /* 0e */ u8 mNoEmblem : 1; // set by the ctor for mFieldId 0 or 7 (no vs_emblem file is loaded for them)
@@ -216,7 +218,7 @@ public:
     /* 0f */ u8 mFieldIndex;
     /* 10 */ PAD(0x10, 0x12);
     /* 12 */ u8 mSideAttributes[2];
-    /* 14 */ u16 mStepFrames; // frames in mUnk_0d steps 1 (to 0x78) and 3 (to 0x3c); not counted in step 2
+    /* 14 */ u16 mStepFrames; // frames in mMoveStep steps 1 (to 0x78) and 3 (to 0x3c); not counted in step 2
     // 90, set only when gGameData.mFieldId is 1-6 (otherwise mState never becomes 1, the state DrawCircleAndSides
     // runs in); step 2 raises it by 3 to 250
     /* 16 */ u16 mCircleY;
@@ -230,8 +232,8 @@ public:
     /* 44 */ CellAnimation *mCellAnims[15];
     /* 80 */
 
-    BattleSub48(BattleData *data, u8 mode);
-    virtual ~BattleSub48();
+    BattleConfrontOverlay(BattleData *data, u8 mode);
+    virtual ~BattleConfrontOverlay();
     virtual void Update();
     void LoadCharactersAndPalettes();
     void LoadGraphics();
@@ -270,7 +272,7 @@ public:
     /* 22 */ PAD(0x22, 0x24);
     /* 24 */
 
-    BattleMapObj(int unk1);
+    BattleMapObj(int kind);
     ~BattleMapObj();
     void AddPart(const char *nsbtx, const char *nsbmd, const char *data, u32 flag);
     void AddPartWithTexture(TextureFile *texture, const char *nsbmd, const char *data, u32 flag); // on a shared texture
@@ -299,7 +301,8 @@ public:
     /* 0c */ ModelAnim *mAnim;
     /* 10 */
 
-    BattleRealBaku(u8 id, int unk2, u8 unk3, int unk4, int unk5, int unk6, int unk7);
+    BattleRealBaku(u8 id, int animDataIndex, u8 variant, int animLoop, int useBoxTest, int useCallbackMtx,
+                   int useRealb20);
     virtual ~BattleRealBaku();
     void LoadModel();
 };
@@ -343,7 +346,7 @@ public:
     /* 50 */ BattleData *mData;
     /* 54 */
 
-    BattleField3D(BattleData *data, int unk2);
+    BattleField3D(BattleData *data, int skipMode);
     virtual ~BattleField3D();
     void MoveModels(float a, float b); // subtracts a from model 0's x and b from model 1's x
     void CreateAuras();
@@ -370,7 +373,7 @@ public:
     /* 0c */ int mLocalSide; // 0/1: this console plays entry 0/1; 2: spectator with no side; 3/4: partner on side 0/1
                              // (>= 2: spectator)
     /* 10 */ u16 mSlideSidesOutDistance;
-    /* 12 */ u8 mUnk_12;
+    /* 12 */ u8 mTieDrawSide;
     /* 13 */ u8 mPushPercent; // gauge position in percent
     /* 14 */ s32 mPushPercentFixed; // same, 20.12 fixed point
     /* 18 */ s16 mSide0X;
@@ -378,7 +381,7 @@ public:
     /* 1c */ u16 mPushAnimTimer[2];
     /* 20 */ u16 mCutinDelayTimer;
     union {
-        /* 22 */ u8 mUnk_22;
+        /* 22 */ u8 mFlags;
         struct {
             /* 22 */ u8 mFrame5SoundPlayed : 1;
             /* 22 */ u8 mFrame15SoundPlayed : 1;
@@ -391,7 +394,7 @@ public:
         };
     };
     union {
-        /* 23 */ u8 mUnk_23;
+        /* 23 */ u8 mStateFlags;
         struct {
             /* 23 */ u8 mSwapSide : 1;
             /* 23 */ u8 mClosed : 1;
@@ -417,10 +420,10 @@ public:
     /* a8 */ float mBarFill[2];
     /* b0 */ float mDrawnValues[2];
     /* b8 */ float mDrawnValuesPerFrame[2];
-    /* c0 */ u16 mUnk_c0;
+    /* c0 */ u16 mBarEndFrameCount;
     /* c2 */ PAD(0xc2, 0xc3);
     /* c3 */ u8 mUnk_c3;
-    /* c4 */ BattleObj01 *mObjs[15];
+    /* c4 */ BattleFlyingSprite *mObjs[15];
     /* 100 */ u8 mObjectsRemaining[2];
     /* 102 */ u8 mObjectIntervalFrameCount[2];
     /* 104 */ u8 mObjectIntervalFrames[2];
@@ -432,20 +435,20 @@ public:
     /* 115 */ u8 mShakeFrames;
     /* 116 */ u8 mShakesRemaining;
     union {
-        /* 117 */ u8 mUnk_117;
+        /* 117 */ u8 mCardFlags;
         struct {
-            /* 117 */ u8 mUnk_117_0 : 1;
-            /* 117 */ u8 mUnk_117_1 : 1;
+            /* 117 */ u8 mLargeCardOverlayVisible : 1;
+            /* 117 */ u8 mCardMarkHidden : 1;
             /* 117 */ u8 mCardSequenceRunning : 1; // stays set when the sequence ends the battle through state 12
             /* 117 */ u8 mPushAnimPaused : 1;
         };
     };
-    /* 118 */ u8 mUnk_118[2];
+    /* 118 */ u8 mSmallCardStatus[2];
     /* 11a */ u8 mAbility0SlideState; // with mAbility1SlideState: 0 idle, 1 in, 2 out, 3 across
     /* 11b */ u8 mAbility1SlideState;
     /* 11c */ s16 mAbilityX[2];
     /* 120 */ s16 mAbilityXPerFrame; // one speed for both cells: 20 at a start, - 1 per frame down to 4
-    /* 122 */ u8 mUnk_122[2];
+    /* 122 */ u8 mPushBoostShown[2];
     /* 124 */ s16 mLargeCardYPerFrame;
     /* 126 */ s16 mLargeCardY;
     /* 128 */ u8 mLargeCardOpen; // stays 1 while closing (mLargeCardClosing) until the close slide ends
@@ -462,25 +465,27 @@ public:
     void Init();
     void LoadSmallCard(u8 side, int card); // card_s_000 instead unless the side's player is the list's mLocalPlayer
     void LoadCountdown();
-    // Computes mStartPushPercent from the two entries' mUnk_00, the per-frame rates over mCountdownFrameCount (the
-    // countdown cell's length) and mUnk_20 = mCutinDelayFrameCount; StartCountdown, not this, restarts the cell.
+    // Computes mStartPushPercent from the two entries' mGp, the per-frame rates over mCountdownFrameCount (the
+    // countdown cell's length) and mCutinDelayTimer = mCutinDelayFrameCount; StartCountdown, not this, restarts the
+    // cell.
     void SetupCountdown();
     BOOL UpdateBarFillCountdown();
-    void StartSwap(); // swaps the two entries' mUnk_00 at once and calls StartCountdown
+    void StartSwap(); // swaps the two entries' mGp at once and calls StartCountdown
     BOOL UpdateSwap(); // pushes for 20 calls; returns UpdateCountdown's done flag
     void StartBarSlide(); // also CloseLargeCard when mLargeCardOpen
-    // side 0's bar grows to 1.0 when mEntries[0].mUnk_10 is set, else side 1's; TRUE when mSide0BarEndHidden and
+    // side 0's bar grows to 1.0 when mEntries[0].mWon is set, else side 1's; TRUE when mSide0BarEndHidden and
     // mSide1BarEndHidden are 1 (both bar-end cells hidden)
     BOOL UpdateBarSlide();
     void StartCountdown();
-    BOOL UpdateCountdown(); // TRUE once the cell finished; then sets mUnk_117_0 when mLargeCardOpen
-    BOOL SlideSidesOut(); // mUnk_0c 2 moves neither side, 3 only side 1, 4 only side 0; the caller ignores the result
-    void func_ov007_02227460(int side);
+    BOOL UpdateCountdown(); // TRUE once the cell finished; then sets mLargeCardOverlayVisible when mLargeCardOpen
+    BOOL
+    SlideSidesOut(); // mLocalSide 2 moves neither side, 3 only side 1, 4 only side 0; the caller ignores the result
+    void ShowLeadSide(int side);
     void Push(int mode, s32 value, s32 count, u8 boost, bool useLevel);
     u8 ComputeObjectCount(u32 value, u8 a, u8 b);
     BOOL StartObject(u8 side, s16 x, s16 y, u8 flag); // flag: BattleBase::mMode, or 6 from BattleHud itself
     void Draw();
-    void func_ov007_02227bbc(u8 index);
+    void StartPushBoostAnim(u8 index);
     void DrawBarsAndObjects();
     void StartAbilitySlideIn(int side);
     void StartAbilitySlideOut(int side);
@@ -525,7 +530,7 @@ public:
     /* 30 */ BattleSlot *mSlots[4];
     /* 40 */ BattleField3D *mField3D;
     /* 44 */ BattleHud *mHud;
-    /* 48 */ BattleSub48 *mSub48;
+    /* 48 */ BattleConfrontOverlay *mConfrontOverlay;
     /* 4c */ u8 mReturnState; // only ever 5 in this build (states 3 and 4)
     /* 4d */ u8 mCardStep;
     /* 4e */ u8 mCardSide;
@@ -561,7 +566,7 @@ public:
 
     BattleBase();
     virtual ~BattleBase();
-    /* 08 */ virtual void func_ov007_0221cebc(int a);
+    /* 08 */ virtual void EndCardBlock(int a);
     /* 0c */ virtual void RollHelpersForCard(u16 *a, u16 *b, u16 *c);
     /* 10 */ virtual void ApplySidePlayersFromMessages(u16 *a, u16 *b);
     /* 14 */ virtual int UpdateSlotsFromMessages(u16 *a, u16 *b, u16 *c, u8 *d);
@@ -578,7 +583,7 @@ public:
     // The side's amount (0 = none); called for the local player's side (mLocalSide, from
     // BattlePlayerList::mLocalPlayer) while its c[] is 0; low: that side's push percent is below 0x32.
     /* 40 */ virtual u8 UpdateTouch(int low) = 0;
-    /* 44 */ virtual void vfunc_44(int index, u16 count) = 0;
+    /* 44 */ virtual void OnPush(int index, u16 count) = 0;
 
     BOOL RaiseBlendAlpha(); // sub engine: G2S_SetBlendAlpha(4, 0x1b, 0, ++mBlendAlpha); TRUE at 0x1f
     void SetPenPosition(s16 a, s16 b); // mHud->mPenX / Y; a negative x hides the pen
@@ -591,12 +596,12 @@ public:
     void UpdatePush();
     int UpdateLocalPlayer(u16 *a, u16 *b, u16 *c, u8 *flag);
     // Master brightness of both screens up by 3 to 15, then down to 0; at the peak with mBattleEnded also FreeAuras,
-    // seq 0x25 and ClearSub48State.
+    // seq 0x25 and ClearConfrontOverlayState.
     BOOL UpdateFlash();
     void SetupCardSequence();
     void UpdateCardSequenceReturn();
-    // Also counts mElapsedFrames; on an end writes the BattleData entries' mUnk_10 / mPushedToEnd (and mHud->mUnk_22 |=
-    // 0x20 at either end of the push), then func_ov007_0222847c, mBattleEnded = 1 and StopSeqArc 0x24; otherwise
+    // Also counts mElapsedFrames; on an end writes the BattleData entries' mWon / mPushedToEnd (and mHud->mFlags |=
+    // 0x20 at either end of the push), then ShowHudBattleEnd, mBattleEnded = 1 and StopSeqArc 0x24; otherwise
     // MovePlayerAnimX while mBattleEnded is clear.
     BOOL CheckBattleEnd();
     BOOL UpdateCardSequence();
@@ -607,6 +612,6 @@ BOOL IsSide0Kind5CounterNext(int unk1, int mode, BattleEntry *entry);
 BOOL IsSide0JudgeCardNext(int unk1, int mode, BattleEntry *entry);
 BOOL DoesOtherCardCounter(int unk1, u8 side, int value, BattleEntry *entries);
 int GetNextBattleRequest(int unk1, int index, BattleEntry *entries);
-void func_ov007_0223e214(BattleData *data, int side, u8 bit); // sets mEntries[side].mUnk_0f_3
+void SetBlocksOpponentCard(BattleData *data, int side, u8 blocks); // sets mEntries[side].mBlocksOpponentCard
 u32 BattleRand32(u32 max);
-int func_ov007_02222764(int side, BattleEntry *entry);
+int GetCounteredCardKind(int side, BattleEntry *entry);

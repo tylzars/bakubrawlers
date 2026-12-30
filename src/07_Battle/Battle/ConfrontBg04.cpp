@@ -86,7 +86,7 @@ void ConfrontBg04::Draw() {
     }
 }
 
-u8 ConfrontBg04::UpdateTouch(int a) {
+u8 ConfrontBg04::UpdateTouch(int pushBelowHalf) {
     u8 touching = 1;
     s32 value;
     u16 result = 0;
@@ -95,7 +95,7 @@ u8 ConfrontBg04::UpdateTouch(int a) {
     } else {
         value = TouchTurnAngle(0x80, 0x88, 0xf4);
         s32 limit;
-        if (a) {
+        if (pushBelowHalf) {
             limit = 0x1000;
         } else {
             limit = 0x1300;
@@ -144,7 +144,7 @@ u8 ConfrontBg04::UpdateTouch(int a) {
     return result;
 }
 
-void ConfrontBg04::vfunc_44(int index, u16 count) {}
+void ConfrontBg04::OnPush(int index, u16 count) {}
 
 void ConfrontBg04Rotate(ConfrontBg04 *scene) {
     MtxFx22 mtx;

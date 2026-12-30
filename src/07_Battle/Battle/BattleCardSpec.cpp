@@ -31,25 +31,25 @@ static inline void SnapshotCamera() {
     manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
 }
 
-BattleCardSpec::BattleCardSpec(u32 a, u32 b, u32 c, u8 d) : SceneBase(0x3e8, 0) {
+BattleCardSpec::BattleCardSpec(u32 type, u32 bakuganId, u32 variant, u8 useRealb20) : SceneBase(0x3e8, 0) {
     mCardModel = 0;
     mRealbaseModel = 0;
     mRealnormalModel = 0;
     mState = 0;
     mCloseEnabled = 0;
-    mUnk_1e = 0;
-    mUseRealb20 = d;
-    mCardModelType = a;
-    mBakuganId = b;
-    mVariant = c;
+    mSyncOnClose = 0;
+    mUseRealb20 = useRealb20;
+    mCardModelType = type;
+    mBakuganId = bakuganId;
+    mVariant = variant;
     SpriteManager::Get().ResetSlots();
-    switch (a) {
+    switch (type) {
         case 0:
         case 1:
         case 2:
         case 4:
             mCloseEnabled = 1;
-            mUnk_1e = 1;
+            mSyncOnClose = 1;
             break;
     }
 }
@@ -117,7 +117,7 @@ void BattleCardSpec::Update() {
             }
             break;
         case 6:
-            if (mUnk_1e) {
+            if (mSyncOnClose) {
                 if (!SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 0x11)) {
                     return;
                 }

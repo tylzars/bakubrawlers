@@ -67,7 +67,7 @@ static inline void SnapshotCamera() {
     manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
 }
 
-BattleField3D::BattleField3D(BattleData *data, int unk2) {
+BattleField3D::BattleField3D(BattleData *data, int skipMode) {
     mFollowEnabled = 0;
     mSide0ModelHidden = 1;
     mSide1ModelHidden = 1;
@@ -120,7 +120,7 @@ BattleField3D::BattleField3D(BattleData *data, int unk2) {
     sprintf(name, "aura%02d", entries[1].mAttribute);
     LoadEffectGroup(mEffects, 1, name);
     mAuraX = -1556;
-    switch (unk2) {
+    switch (skipMode) {
         case 1:
             mPos[0].x = mSide0EndX;
             mPos[1].x = mSide1EndX;
@@ -197,7 +197,7 @@ BOOL MoveToEndThenCreateAuras(BattleField3D *obj) {
 
 BOOL MoveModelsThenHideOne(BattleField3D *obj) {
     BattleData *data = obj->mData;
-    if (data->mEntries[0].mUnk_10) {
+    if (data->mEntries[0].mWon) {
         float a = 0.0f - obj->mMovePerFrame / 3.0f;
         obj->MoveModels(a, 0.0f - obj->mMovePerFrame);
     } else {
@@ -208,7 +208,7 @@ BOOL MoveModelsThenHideOne(BattleField3D *obj) {
         obj->mMovePerFrame = 0;
     }
     if (obj->mMovePerFrame == 0.0f) {
-        if (data->mEntries[0].mUnk_10) {
+        if (data->mEntries[0].mWon) {
             obj->mSide1ModelHidden = 1;
         } else {
             obj->mSide0ModelHidden = 1;
@@ -218,9 +218,9 @@ BOOL MoveModelsThenHideOne(BattleField3D *obj) {
     return 0;
 }
 
-void BattleField3D::MoveModels(float a, float b) {
-    mPos[0].x = (s32) ((float) mPos[0].x - a);
-    mPos[1].x = (s32) ((float) mPos[1].x - b);
+void BattleField3D::MoveModels(float side0Distance, float side1Distance) {
+    mPos[0].x = (s32) ((float) mPos[0].x - side0Distance);
+    mPos[1].x = (s32) ((float) mPos[1].x - side1Distance);
 }
 
 void BattleField3D::CreateAuras() {

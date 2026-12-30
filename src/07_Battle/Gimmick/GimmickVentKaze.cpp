@@ -7,7 +7,7 @@ extern MtxFx33 gIdentityMtx33;
 
 // No code reads it; its last two values are the ones Update divides by the height.
 extern const VecFx32 data_ov007_0227945c = {0, 0x8000, 0x2800};
-static const VecFx32 data_ov007_02279450 = {0, 0, -0x14000};
+static const VecFx32 sSourceOffset = {0, 0, -0x14000};
 
 static ModelResource *sResource;
 
@@ -79,7 +79,7 @@ void GimmickVentKaze::Update() {
                 return;
             }
             BakuganModel *h = gGameData.mBattlePlayers->mBattleTarget->mBakugan;
-            VecFx32 a = data_ov007_02279450;
+            VecFx32 a = sSourceOffset;
             m = gIdentityMtx33;
             if (mRotY) {
                 MTX_ApplyRotY33(&m, mRotY);

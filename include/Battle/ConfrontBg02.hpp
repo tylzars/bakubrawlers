@@ -37,7 +37,7 @@ public:
     /* 38 */ virtual BOOL UpdateOutro();
     /* 3c */ virtual void Draw();
     /* 40 */ virtual u8 UpdateTouch(int a);
-    /* 44 */ virtual void vfunc_44(int index, u16 count);
+    /* 44 */ virtual void OnPush(int index, u16 count);
 
     void UpdateEmblemStep();
     BOOL CountDownDelay(); // only while at least 10 frames of mBattleFrameCount remain; TRUE when mDelay re-rolls

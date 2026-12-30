@@ -33,5 +33,5 @@ public:
     void StartShrink();
     void Draw();
     u8 IsIdle();
-    int func_ov007_0221e268(u8 flag);
+    int ScoreAtCenter(u8 flag);
 };

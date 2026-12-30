@@ -53,7 +53,7 @@ struct BattleShootCell { // 0xc bytes
     /* 00 */ CellAnimation *mCellAnim;
     /* 04 */ s16 mX;
     /* 06 */ s16 mY;
-    /* 08 */ u8 mUnk_08;
+    /* 08 */ u8 mPriority;
     /* 09 */ PAD(0x09, 0x0c);
 };
 
@@ -143,8 +143,8 @@ public:
     /* 6178 */ u16 mCameraRotY; // never reset after Init; copied to BattleTarget::mCameraRotY
     /* 617a */ u16 mCameraRotYPerFrame;
     /* 617c */ u16 mCameraRotYFrames; // + 2 in a frame when KEY_LEFT and KEY_RIGHT are both held
-    /* 617e */ u16 mUnk_617e;
-    /* 6180 */ u16 mUnk_6180;
+    /* 617e */ u16 mCameraRotLevel;
+    /* 6180 */ u16 mCameraOffsetLevel;
     /* 6182 */ u16 mSpCellTargetX;
     /* 6184 */ u16 mMessageId;
     /* 6186 */ u8 mState;
@@ -232,31 +232,32 @@ public:
 
 void ApplySubPlanes(void *arg);
 
-BattleShoot::BattleShoot(Camera *unk1, u8 unk2) : SceneBase(0x3e8, 0) {
-    Init(unk1);
+BattleShoot::BattleShoot(Camera *camera, u8 savedTutorialNumber) : SceneBase(0x3e8, 0) {
+    Init(camera);
     mShotRotX = 0;
     mShotRotY = 0x6000;
     mShotRotZ = 0x38e;
     mCpuPushInterval = 0;
-    mSavedTutorialNumber = unk2;
+    mSavedTutorialNumber = savedTutorialNumber;
     mState = 0;
 }
 
-BattleShoot::BattleShoot(Camera *unk1, const u16 *pos, u16 unk3, u16 unk4, u8 unk5, u8 unk6, u8 unk7)
+BattleShoot::BattleShoot(Camera *camera, const u16 *shotRot, u16 rotYAdjust, u16 rotZAdjust, u8 shotSpeed, u8 spKind,
+                         u8 savedTutorialNumber)
     : SceneBase(0x3e8, 0) {
-    Init(unk1);
-    mShotRotX = pos[0];
-    mShotRotY = pos[1];
-    mShotRotZ = pos[2];
-    mShotSpeed = unk5;
-    mRotYAdjust = unk3;
-    mRotZAdjust = unk4;
-    mSpKind = unk6;
-    mSavedTutorialNumber = unk7;
+    Init(camera);
+    mShotRotX = shotRot[0];
+    mShotRotY = shotRot[1];
+    mShotRotZ = shotRot[2];
+    mShotSpeed = shotSpeed;
+    mRotYAdjust = rotYAdjust;
+    mRotZAdjust = rotZAdjust;
+    mSpKind = spKind;
+    mSavedTutorialNumber = savedTutorialNumber;
     mState = 7;
 }
 
-void BattleShoot::Init(Camera *unk1) {
+void BattleShoot::Init(Camera *camera) {
     mKeyTimer = 0;
     mBlendAlpha = 0;
     mShotSpeed = 0;
@@ -282,7 +283,7 @@ void BattleShoot::Init(Camera *unk1) {
     mSpKind = 0;
     mStartTouchInCorner = 0;
     mSpCellTargetX = 0x122;
-    mCamera = unk1;
+    mCamera = camera;
     mWindow = 0;
     mBattleTarget = 0;
     mMessageWindow = 0;
@@ -293,8 +294,8 @@ void BattleShoot::Init(Camera *unk1) {
     mCameraRotY = 0;
     mCameraRotYPerFrame = 0;
     mCameraRotYFrames = 0;
-    mUnk_617e = 0;
-    mUnk_6180 = 0;
+    mCameraRotLevel = 0;
+    mCameraOffsetLevel = 0;
     mPenAndIconsVisible = 1;
     mPlotEnabled = 1;
     mMicCellEventAnim = 0;
@@ -746,13 +747,13 @@ void BattleShoot::LoadGraphics() {
     mCells[0].mCellAnim->mPaletteBase = 0;
     mCells[0].mX = 0x80;
     mCells[0].mY = -0x40;
-    mCells[0].mUnk_08 = 1;
+    mCells[0].mPriority = 1;
     mCells[1].mCellAnim = new CellAnimation("battle_shoot_b_ball_sp_nce.bin", 0, 1, 1);
     mCells[1].mCellAnim->mCharBase = screen.GetCharBase(0x2000);
     mCells[1].mCellAnim->mPaletteBase = 0;
     mCells[1].mX = 0x80;
     mCells[1].mY = -0x40;
-    mCells[1].mUnk_08 = 1;
+    mCells[1].mPriority = 1;
     ChangeDir("/Game/2D/union_b/");
     screen.LoadCharacters("union_b_obj_cockpit.nce_ncg1D.bin", 0x6000, 0);
     screen.LoadPalette("union_b_obj_cockpit_ncl.bin", 0xa0, 0);
@@ -763,7 +764,7 @@ void BattleShoot::LoadGraphics() {
     mCells[4].mCellAnim->mPaletteBase = 6;
     mCells[4].mX = 0x80;
     mCells[4].mY = 0x30;
-    mCells[4].mUnk_08 = 2;
+    mCells[4].mPriority = 2;
     if (gGameData.mMicEnabled && gGameData.mTutorialNumber == 0) {
         mCells[4].mCellAnim->SetAnimation(0);
     }
@@ -795,7 +796,7 @@ void BattleShoot::LoadGraphics() {
     mCells[2].mCellAnim->mPaletteBase = 1;
     mCells[2].mX = 0x122;
     mCells[2].mY = 0x18;
-    mCells[2].mUnk_08 = 1;
+    mCells[2].mPriority = 1;
     bool flag = false;
     if (gGameData.mBattlePlayers->Current()->mSpGauge >= 0xbe) {
         u8 kind = gGameData.mBattlePlayers->Current()->CurrentRecord()->mBakuganId;
@@ -823,7 +824,7 @@ void BattleShoot::LoadGraphics() {
     mCells[3].mCellAnim->mPaletteBase = 9;
     mCells[3].mX = 0x80;
     mCells[3].mY = 0x60;
-    mCells[3].mUnk_08 = 1;
+    mCells[3].mPriority = 1;
     ChangeDir("/");
     mWindow = new SelectWindow(1, sShootItems, 0);
     mWindow->SetCells(1, sShootCells);
@@ -870,7 +871,7 @@ static inline u16 KeysReleased(InputManager &input, u16 keys) {
     return input.mReleased & keys;
 }
 
-void BattleShoot::DrawShootText() { // this + 0x6038 below is mCells[3].mUnk_08
+void BattleShoot::DrawShootText() { // this + 0x6038 below is mCells[3].mPriority
     SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) (0x80 - ((u32) mTextWidth >> 1)), 0x50,
                                           *(u8 *) ((u8 *) this + 0x6038), 0x280, 0xf, 0);
 }
@@ -1068,19 +1069,19 @@ BOOL BattleShoot::UpdateShotInput() {
 
 void BattleShoot::UpdateCameraOffset() {
     if (mBattleTarget->mResetCameraOffset != 0) {
-        mUnk_6180 = 0;
+        mCameraOffsetLevel = 0;
         mBattleTarget->mResetCameraOffset = 0;
     }
     if (InputManager::Get().IsDown(0x200) | InputManager::Get().IsDown(0x100)) {
-        if (mUnk_6180 < 0x1e) {
-            mUnk_6180++;
+        if (mCameraOffsetLevel < 0x1e) {
+            mCameraOffsetLevel++;
         }
     } else {
-        if (mUnk_6180 != 0) {
-            mUnk_6180--;
+        if (mCameraOffsetLevel != 0) {
+            mCameraOffsetLevel--;
         }
     }
-    u16 value = mUnk_6180;
+    u16 value = mCameraOffsetLevel;
     s32 spread = value * 0x1800;
     BattleTarget *target = mBattleTarget;
     target->mCameraOffset.x = spread;
@@ -1092,15 +1093,15 @@ extern "C" void MTX_ApplyRotZ43(MtxFx43 *mtx, s32 angle);
 
 BOOL BattleShoot::UpdateCameraRotKeys() {
     if (InputManager::Get().IsDown(0x200) | InputManager::Get().IsDown(0x100)) {
-        if (mUnk_617e < 0x14) {
-            mUnk_617e++;
+        if (mCameraRotLevel < 0x14) {
+            mCameraRotLevel++;
         }
     } else {
-        if (mUnk_617e != 0) {
-            mUnk_617e--;
+        if (mCameraRotLevel != 0) {
+            mCameraRotLevel--;
         }
     }
-    if (mUnk_617e != 0) {
+    if (mCameraRotLevel != 0) {
         mRotZAdjustFrames = 0;
         mRotYAdjustFrames = 0;
         mBattleTarget->mCameraMode = 1;
@@ -1130,7 +1131,7 @@ BOOL BattleShoot::UpdateCameraRotKeys() {
             mCameraRotYPerFrame = 0x5b;
         }
         mBattleTarget->mCameraRotY = mCameraRotY;
-        mBattleTarget->mCameraBlendTimer = mUnk_617e - 1;
+        mBattleTarget->mCameraBlendTimer = mCameraRotLevel - 1;
         ClearBitmap();
         return 1;
     }
@@ -1705,21 +1706,21 @@ void BattleShoot::UpdateMessageAndBall() {
     }
     if (mCells[0].mCellAnim) {
         mCells[0].mCellAnim->Update();
-        mCells[0].mCellAnim->Draw(1, (s16) (mCells[0].mX + 0x10), (s16) (mCells[0].mY + 0x10), mCells[0].mUnk_08);
+        mCells[0].mCellAnim->Draw(1, (s16) (mCells[0].mX + 0x10), (s16) (mCells[0].mY + 0x10), mCells[0].mPriority);
         if (mTurnPlayerIsLocal != 0 && mSpEnabled != 0) {
             mCells[2].mX = (mSpCellTargetX + mCells[2].mX) / 2;
             mCells[2].mCellAnim->Update();
-            mCells[2].mCellAnim->Draw(1, mCells[2].mX, mCells[2].mY, mCells[2].mUnk_08);
+            mCells[2].mCellAnim->Draw(1, mCells[2].mX, mCells[2].mY, mCells[2].mPriority);
             if (mSpKind != 0) {
                 mCells[1].mCellAnim->Update();
-                mCells[1].mCellAnim->Draw(1, mCells[0].mX, mCells[0].mY, mCells[0].mUnk_08);
+                mCells[1].mCellAnim->Draw(1, mCells[0].mX, mCells[0].mY, mCells[0].mPriority);
             }
         }
     }
 }
 void BattleShoot::DrawMic() {
     mCells[4].mCellAnim->Update();
-    mCells[4].mCellAnim->Draw(1, mCells[4].mX, mCells[4].mY, mCells[4].mUnk_08);
+    mCells[4].mCellAnim->Draw(1, mCells[4].mX, mCells[4].mY, mCells[4].mPriority);
     mCells[4].mY = (mCells[4].mY * 3 + mMicTargetY) / 4;
 }
 
@@ -1793,7 +1794,7 @@ void BattleShoot::DrawPenAndIcons() {
     }
     if (mPenStrokesRemaining != 0) {
         mCells[3].mCellAnim->Update();
-        mCells[3].mCellAnim->Draw(1, mCells[3].mX, mCells[3].mY, mCells[3].mUnk_08);
+        mCells[3].mCellAnim->Draw(1, mCells[3].mX, mCells[3].mY, mCells[3].mPriority);
         if (mShootTextVisible != 0) {
             DrawShootText();
         }

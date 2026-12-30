@@ -1,23 +1,23 @@
 #include "Battle/GimmickTypes.hpp"
 
-GimmickUnk_02230cec::GimmickUnk_02230cec(u8 id) : Gimmick(id, 0) {
+GimmickFlattenVelocity::GimmickFlattenVelocity(u8 id) : Gimmick(id, 0) {
     mState = 0;
     mType = 0x3d;
 }
 
-GimmickUnk_02230cec::~GimmickUnk_02230cec() {
+GimmickFlattenVelocity::~GimmickFlattenVelocity() {
     Unload();
 }
 
-void GimmickUnk_02230cec::Load() {}
+void GimmickFlattenVelocity::Load() {}
 
-void GimmickUnk_02230cec::Unload() {}
+void GimmickFlattenVelocity::Unload() {}
 
-void GimmickUnk_02230cec::Finish() {
+void GimmickFlattenVelocity::Finish() {
     mState = 2;
 }
 
-void GimmickUnk_02230cec::Update() {
+void GimmickFlattenVelocity::Update() {
     switch (mState) {
         case 0:
             LoadCollision(0x3d, COLLISION_GROUP_GIMMICK);

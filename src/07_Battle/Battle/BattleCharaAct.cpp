@@ -170,7 +170,8 @@ inline const LightSetup *LightSetups() {
 BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
 BOOL SetMessageType0x19AndCheckAny(BattlePlayerList *list, u32 flag);
 
-BattleCharaAct::BattleCharaAct(Camera *camera, u8 player, u32 kind, u8 unk4, u8 unk5) : SceneBase(0x3e8, 0) {
+BattleCharaAct::BattleCharaAct(Camera *camera, u8 player, u32 kind, u8 texVariant, u8 secondTexVariant)
+    : SceneBase(0x3e8, 0) {
     mCamera = camera;
     mSecondCamera = 0;
     mCamFile = 0;
@@ -182,8 +183,8 @@ BattleCharaAct::BattleCharaAct(Camera *camera, u8 player, u32 kind, u8 unk4, u8 
     mUnclampedKind = k;
     mPlayer = player;
     mActDrawFrames = 0;
-    mTexVariant = unk4;
-    mSecondTexVariant = unk5;
+    mTexVariant = texVariant;
+    mSecondTexVariant = secondTexVariant;
     Init();
 }
 
@@ -393,7 +394,7 @@ void BattleCharaAct::Update() {
         case 1:
             mNextScene = run;
             run = 0;
-            func_ov007_02269380();
+            LoadMapObj();
             mState++;
             break;
         case 2:
@@ -547,7 +548,7 @@ void BattleCharaAct::Update() {
     }
 }
 
-void BattleCharaAct::func_ov007_02269380() {
+void BattleCharaAct::LoadMapObj() {
     u8 type = MAP_OBJ_KIND_FIELD_TABLE;
     if (mKind != 0) {
         if (mKind == 0xf) {
@@ -620,9 +621,9 @@ void BattleCharaAct::DrawFieldopModel() {
     mFieldopModel->Draw(&mtx, &scale);
 }
 
-u32 GetTexVariant(u32 a, u32 b) {
-    if (a == 0x22 && b == 0) {
-        b = 2;
+u32 GetTexVariant(u32 bakuganId, u32 attribute) {
+    if (bakuganId == 0x22 && attribute == 0) {
+        attribute = 2;
     }
-    return b;
+    return attribute;
 }

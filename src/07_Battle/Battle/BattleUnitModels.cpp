@@ -20,10 +20,10 @@ BattleUnitModels::BattleUnitModels() {
         mNearUnitHandles[i] = 0;
     }
     for (i = 0; i < 3; i++) {
-        mUnk_98[i] = 0;
+        mNearStatusUnitHandles[i] = 0;
     }
     mShadow = 0;
-    mUnk_9e = 0;
+    mNearInfoVisible = 0;
     mUnk_9f = 0;
     mStIconPosition.x = 0;
     mStIconPosition.y = 0;
@@ -129,14 +129,14 @@ void BattleUnitModels::Update() {
         i++;
     } while (i < 12);
     if (mDrawMode == 0) {
-        func_ov007_0226ff08(1);
+        FindNearUnits(1);
     } else {
-        func_ov007_0226ff08(0);
+        FindNearUnits(0);
     }
 }
 
-void BattleUnitModels::func_ov007_0226ff08(u32 flag) {
-    if (flag == 0 && mUnk_9e == 0) {
+void BattleUnitModels::FindNearUnits(u32 always) {
+    if (always == 0 && mNearInfoVisible == 0) {
         return;
     }
     s32 far[3] = {0, 0, 0};
@@ -150,7 +150,7 @@ void BattleUnitModels::func_ov007_0226ff08(u32 flag) {
         mNearUnitHandles[i] = 0;
     }
     for (i = 0; i < 3; i++) {
-        mUnk_98[i] = 0;
+        mNearStatusUnitHandles[i] = 0;
     }
     BattleTarget *target = gGameData.mBattlePlayers->mBattleTarget;
     BakuganModel *tp = target->mBakugan;
@@ -166,10 +166,10 @@ void BattleUnitModels::func_ov007_0226ff08(u32 flag) {
                     if (near[j] == -1 || far[j] > dist) {
                         if (j + 1 < 3) {
                             near[j + 1] = near[j];
-                            mUnk_98[j + 1] = mUnk_98[j];
+                            mNearStatusUnitHandles[j + 1] = mNearStatusUnitHandles[j];
                         }
                         near[j] = dist;
-                        mUnk_98[j] = n + 1;
+                        mNearStatusUnitHandles[j] = n + 1;
                         break;
                     }
                     j++;
@@ -195,13 +195,13 @@ void BattleUnitModels::func_ov007_0226ff08(u32 flag) {
     } while (n < 12);
 }
 
-void BattleUnitModels::CreateBakugan(u32 index, VecFx32 *pos, u16 *rot, u8 a, u8 b) {
+void BattleUnitModels::CreateBakugan(u32 index, VecFx32 *pos, u16 *rot, u8 bakuganId, u8 attribute) {
     if (mBakugans[index] == 0 && mMoveStates[index] == 0) {
         mBakugans[index] = new BakuganModel();
         if (gGameData.mBattlePlayers->mUnitCount < 8) {
-            mBakugans[index]->Setup(a, b, BAKUGAN_MODEL_MODE_M);
+            mBakugans[index]->Setup(bakuganId, attribute, BAKUGAN_MODEL_MODE_M);
         } else {
-            mBakugans[index]->Setup(a, b, BAKUGAN_MODEL_MODE_L);
+            mBakugans[index]->Setup(bakuganId, attribute, BAKUGAN_MODEL_MODE_L);
         }
         mBakugans[index]->SetPosition(pos);
         mBakugans[index]->SetRotation(rot);
@@ -251,7 +251,7 @@ void BattleUnitModels::Draw() {
 }
 
 void BattleUnitModels::DrawNearPnames() {
-    if (mUnk_9e == 0) {
+    if (mNearInfoVisible == 0) {
         return;
     }
     u8 i = 0;
@@ -281,7 +281,7 @@ void BattleUnitModels::DrawNearPyPt() {
     if (mDrawMode != 1) {
         return;
     }
-    if (mUnk_9e == 0) {
+    if (mNearInfoVisible == 0) {
         return;
     }
     u8 i = 0;
@@ -325,10 +325,10 @@ void BattleUnitModels::DrawStIcons() {
             DrawUnitStIcons(i + 1);
             i++;
         } while (i < 12);
-    } else if (mUnk_9e) {
+    } else if (mNearInfoVisible) {
         do {
-            if (mUnk_98[i]) {
-                DrawUnitStIcons(mUnk_98[i]);
+            if (mNearStatusUnitHandles[i]) {
+                DrawUnitStIcons(mNearStatusUnitHandles[i]);
             }
             i++;
         } while (i < 3);

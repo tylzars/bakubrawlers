@@ -37,7 +37,7 @@ struct GimmickSetHead {
     u16 mData[2];
 };
 
-GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 unk) {
+GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 tag) {
     GimmickSetData *set = data->mSetRing[data->mRingReadIndex];
     data->mRingReadIndex = (data->mRingReadIndex + 1) & 0x7f;
     set->mNext = data->mSets->mNext;
@@ -47,14 +47,14 @@ GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, Vec
         set->mNext->mPrev = set;
     }
     SetCollisionMode((GimmickSetDataHead *) set, mode);
-    *(GimmickSetHead *) &set->mUnk_0c = *(GimmickSetHead *) buf;
+    *(GimmickSetHead *) &set->mFileHead = *(GimmickSetHead *) buf;
     set->mObstacles = *(GimmickSetBlock *) ((u8 *) buf + 4);
     set->mPosition = *pos;
     set->mRotX = rot[0];
     set->mRotY = rot[1];
     set->mRotZ = rot[2];
     set->mHitCount = 0;
-    set->mTag = unk;
+    set->mTag = tag;
     return set;
 }
 
@@ -118,8 +118,8 @@ void GimmickCollision::TestSets(GimmickSetData *a, GimmickSetData *b) {
         return;
     }
     u8 *eA;
-    GimmickSetFile *fileA = (GimmickSetFile *) &a->mUnk_0c;
-    GimmickSetFile *fileB = (GimmickSetFile *) &b->mUnk_0c;
+    GimmickSetFile *fileA = (GimmickSetFile *) &a->mFileHead;
+    GimmickSetFile *fileB = (GimmickSetFile *) &b->mFileHead;
     u8 i = 0;
     u8 j = 0;
     do {

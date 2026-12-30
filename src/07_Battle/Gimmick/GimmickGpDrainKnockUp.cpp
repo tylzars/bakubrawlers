@@ -5,25 +5,25 @@
 
 static const VecFx32 sEffectOffset = {0, 0xf000, 0xa000};
 
-GimmickUnk_02274830::GimmickUnk_02274830(u8 id) : Gimmick(id, 0) {
+GimmickGpDrainKnockUp::GimmickGpDrainKnockUp(u8 id) : Gimmick(id, 0) {
     mTimer = 0;
     mState = 0;
     mType = 0x1f;
 }
 
-GimmickUnk_02274830::~GimmickUnk_02274830() {
+GimmickGpDrainKnockUp::~GimmickGpDrainKnockUp() {
     Unload();
 }
 
-void GimmickUnk_02274830::Load() {}
+void GimmickGpDrainKnockUp::Load() {}
 
-void GimmickUnk_02274830::Unload() {}
+void GimmickGpDrainKnockUp::Unload() {}
 
-void GimmickUnk_02274830::Finish() {
+void GimmickGpDrainKnockUp::Finish() {
     mState = 3;
 }
 
-void GimmickUnk_02274830::Update() {
+void GimmickGpDrainKnockUp::Update() {
     switch (mState) {
         case 0:
             LoadCollision(0x1f, COLLISION_GROUP_GIMMICK);
@@ -56,14 +56,14 @@ void GimmickUnk_02274830::Update() {
             }
             VecFx32 v = {0, 0, 0};
             p = list->mPlayers[idx];
-            int gauge = p->mRecords[rec].mGp;
-            if (gauge > 10) {
-                p->mRecords[rec].mGp = gauge - 10;
+            int recordGp = p->mRecords[rec].mGp;
+            if (recordGp > 10) {
+                p->mRecords[rec].mGp = recordGp - 10;
             } else {
-                int d = (u8) (10 - gauge) + 10;
+                int d = (u8) (10 - recordGp) + 10;
                 BattleRecord *r2 = &p->mRecords[rec];
                 r2->mGp = 10;
-                func_ov007_0226a380(p, rec, (s16) -d);
+                AddRecordGpBonus(p, rec, (s16) -d);
             }
             SoundManager::Get().StartSeqArc(0x60);
             v = gGameData.mBattlePlayers->mBattleTarget->mVelocity;

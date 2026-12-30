@@ -110,7 +110,7 @@ void GimmickIkazuchiStart::Update() {
                 mState = 6;
                 return;
             }
-            func_ov007_022789e0(0);
+            DrawAndCountDown(0);
             gGameData.mFlags &= 8;
             if (gGameData.mFlags) {
                 return;
@@ -130,7 +130,7 @@ void GimmickIkazuchiStart::Update() {
                 mState = 6;
                 return;
             }
-            if (func_ov007_022789e0(1)) {
+            if (DrawAndCountDown(1)) {
                 return;
             }
             if (!(mCollision && mCollision->mHitCount)) {
@@ -164,7 +164,7 @@ void GimmickIkazuchiStart::Update() {
                 mState = 6;
                 return;
             }
-            func_ov007_022789e0(1);
+            DrawAndCountDown(1);
             break;
         case 6:
             sCount--;
@@ -186,7 +186,7 @@ void GimmickIkazuchiStart::Update() {
     }
 }
 
-int GimmickIkazuchiStart::func_ov007_022789e0(int count) {
+int GimmickIkazuchiStart::DrawAndCountDown(int count) {
     int result = 0;
     if (mModel && (int) gGameData.mGimmicks->mState >= 1) {
         DrawInstance();

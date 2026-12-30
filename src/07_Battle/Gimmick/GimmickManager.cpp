@@ -104,7 +104,7 @@ void GimmickManager::CreateFromFile(GimmickSetFile *file) {
                 g = new GimmickPyrusEruption(mIds[mTop]);
                 break;
             case 0x1f:
-                g = new GimmickUnk_02274830(mIds[mTop]);
+                g = new GimmickGpDrainKnockUp(mIds[mTop]);
                 break;
             case GIMMICK_TYPE_ABILITY_FIELD:
                 g = new GimmickAbilityField(mIds[mTop], file->mEntries[i].mParam);
@@ -116,7 +116,7 @@ void GimmickManager::CreateFromFile(GimmickSetFile *file) {
                 g = new GimmickAquosFukidashi(mIds[mTop]);
                 break;
             case 0x3d:
-                g = new GimmickUnk_02230cec(mIds[mTop]);
+                g = new GimmickFlattenVelocity(mIds[mTop]);
                 break;
         }
         Add(g);

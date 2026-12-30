@@ -19,7 +19,7 @@
 #include "UI/StorytalkWindow.hpp"
 #include <nitro/gx.h>
 
-struct BattleObjPair {
+struct CornerCell {
     u8 mCellX;
     u8 mCellY;
 };
@@ -34,10 +34,10 @@ extern "C" void StartStartCamPath(BattleCommandMap *map);
 extern "C" void SetupF00gatModelsAndCamera(BattleCommandMap *map);
 extern "C" void SetCursorAndMarkerModelsVisible(BattleCommandMap *map, u32 a);
 
-extern const BattleObjPair gCornerCells[10] = {{6, 0x4},  {7, 0x4}, {7, 0x5}, {6, 0x5}, {0, 0xa0},
-                                               {0, 0x80}, {0, 0x0}, {0, 0x0}, {0, 0x0}, {0, 0x0}};
+extern const CornerCell gCornerCells[10] = {{6, 0x4},  {7, 0x4}, {7, 0x5}, {6, 0x5}, {0, 0xa0},
+                                            {0, 0x80}, {0, 0x0}, {0, 0x0}, {0, 0x0}, {0, 0x0}};
 
-class BattleObj00 : public SceneBase {
+class BattleMarkerSetupScene : public SceneBase {
 public:
     /* 0c */ CellAnimation *mCellAnims[3];
     /* 18 */ BattleCommandPage *mPage;
@@ -63,18 +63,18 @@ public:
     // mCorner of player BattlePlayerList::mLocalPlayer > 1; here it only picks the BG variant (LoadCommandGraphics)
     /* 3c */ u8 mFlipped;
     /* 3d */ PAD(0x3d, 0x3e);
-    /* 3e */ u8 mUnk_3e;
+    /* 3e */ u8 mSkipMarkerPick;
     /* 3f */ u8
         mOffsetX; // 0 or 4 by gSaveData mCommandItemXIndex; mUnk_2a is always 0, so the sub screen gets x -mOffsetX
     /* 40 */
 
-    BattleObj00(u8 flag);
-    virtual ~BattleObj00();
+    BattleMarkerSetupScene(u8 flag);
+    virtual ~BattleMarkerSetupScene();
     virtual void Update();
     void LoadGraphics(); // leaves the current directory at /Game/2D/union_b
 };
 
-BattleObj00::BattleObj00(u8 flag) : SceneBase(0x3e8, 0) {
+BattleMarkerSetupScene::BattleMarkerSetupScene(u8 skipIntro) : SceneBase(0x3e8, 0) {
     mAddMarkerFrames = 0;
     mScrollX = 0;
     mScrollY = 0;
@@ -82,7 +82,7 @@ BattleObj00::BattleObj00(u8 flag) : SceneBase(0x3e8, 0) {
     mCornerCellX = 0;
     mCornerCellY = 0;
     mUnk_36 = 0;
-    mUnk_3e = 0;
+    mSkipMarkerPick = 0;
     if (gSaveData[0].mCommandItemXIndex != 0) {
         mOffsetX = 0;
     } else {
@@ -96,7 +96,7 @@ BattleObj00::BattleObj00(u8 flag) : SceneBase(0x3e8, 0) {
     mUnk_2e = 0;
     mUnk_30 = 0;
     mUnk_3a = gGameData.mBattlePlayers->mTurnPlayer;
-    if (flag == 0) {
+    if (skipIntro == 0) {
         mState = 0;
     } else {
         mState = 11;
@@ -115,7 +115,7 @@ BattleObj00::BattleObj00(u8 flag) : SceneBase(0x3e8, 0) {
     l->mCursorY = b;
 }
 
-BattleObj00::~BattleObj00() {
+BattleMarkerSetupScene::~BattleMarkerSetupScene() {
     CellAnimation *anim = mCellAnims[2];
     if (anim) {
         delete anim;
@@ -134,7 +134,7 @@ BattleObj00::~BattleObj00() {
     SpriteManager::Get().ResetSlots();
 }
 
-void BattleObj00::Update() {
+void BattleMarkerSetupScene::Update() {
     switch (mState) {
         case 0: {
             if (!SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 0x10)) {
@@ -235,7 +235,7 @@ void BattleObj00::Update() {
                 mState = 0x10;
                 BattlePlayerList *list = gGameData.mBattlePlayers;
                 if (list->mPlayers[list->mLocalPlayer]->mSlots54Remaining == 0) {
-                    mUnk_3e = 1;
+                    mSkipMarkerPick = 1;
                 }
                 return;
             }
@@ -251,7 +251,7 @@ void BattleObj00::Update() {
                 mState = 0x10;
                 BattlePlayerList *list = gGameData.mBattlePlayers;
                 if (list->mPlayers[list->mLocalPlayer]->mSlots54Remaining == 0) {
-                    mUnk_3e = 1;
+                    mSkipMarkerPick = 1;
                 }
                 return;
             }
@@ -271,7 +271,7 @@ void BattleObj00::Update() {
                     mPage = new BattleCommandPage(0, -1);
                     SetCommandPageCardHidden(mPage, 1);
                     CreateCommandPageWindowDefault(mPage, 0x18000, 0xe, 0);
-                    mUnk_3e = 1;
+                    mSkipMarkerPick = 1;
                     mContext->mRequest = 1;
                 }
                 mState++;
@@ -282,7 +282,7 @@ void BattleObj00::Update() {
                     mPage = new BattleCommandPage(0, -1);
                     SetCommandPageCardHidden(mPage, 1);
                     CreateCommandPageWindowDefault(mPage, 0x18000, 0xe, 0);
-                    mUnk_3e = 1;
+                    mSkipMarkerPick = 1;
                     mContext->mRequest = 1;
                 } else {
                     mPage = new BattleCommandPage(0, -1);
@@ -334,7 +334,7 @@ void BattleObj00::Update() {
             if (mContext->mRequest == 0) {
                 return;
             }
-            if (mUnk_3e != 0) {
+            if (mSkipMarkerPick != 0) {
                 u8 idx = 0;
                 if (gGameData.mLastBattle != 0) {
                     idx = 1;
@@ -408,7 +408,7 @@ void BattleObj00::Update() {
             G2S_SetBlendBrightness(0x11, 0);
             GXS_SetVisibleWnd(0);
             if (gGameData.mLastBattle != 0) {
-                if (mUnk_3e != 0) {
+                if (mSkipMarkerPick != 0) {
                     AddMarker(gGameData.mBattlePlayers, 6, 4, 1,
                               PickUnflaggedSlot54(gGameData.mBattlePlayers->mPlayers[1]));
                 } else {
@@ -495,7 +495,7 @@ void BattleObj00::Update() {
     }
 }
 
-void BattleObj00::LoadGraphics() {
+void BattleMarkerSetupScene::LoadGraphics() {
     ChangeDir("/Game/Battle/Obj");
     LoadAndQueueUpload(0, UPLOAD_KIND_OBJ, 0, "battle_u.nce_ncg1D.bin", 0, 0, 0);
     LoadAndQueueUpload(0, UPLOAD_KIND_OBJ_PLTT, 0, "battle_u_ncl.bin", 0, 0, 0);

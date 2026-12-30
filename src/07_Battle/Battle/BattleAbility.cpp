@@ -1235,7 +1235,7 @@ u8 BattleAbility::UpdateChangeAllGpBonus() {
     return done;
 }
 
-void func_ov007_0226a380(BattlePlayer *player, u8 record, int unk);
+void AddRecordGpBonus(BattlePlayer *player, u8 record, int unk);
 
 // Camera position on a circle (65 times the sine table) around the target in x/z, y set to 0xc000; mUnk_3a += 100.
 void OrbitCamera(BattleAbility *self) {
@@ -1424,9 +1424,9 @@ BOOL UpdateRecordAmount(BattleAbility *self, u8 player, u8 slot) {
                     }
                     BattlePlayer *p = gGameData.mBattlePlayers->mPlayers[player];
                     if (!self->mSubtract) {
-                        func_ov007_0226a380(p, slot, amount);
+                        AddRecordGpBonus(p, slot, amount);
                     } else {
-                        func_ov007_0226a380(p, slot, (s16) -amount);
+                        AddRecordGpBonus(p, slot, (s16) -amount);
                     }
                 }
                 SoundManager::Get().StartSeqArc(8);

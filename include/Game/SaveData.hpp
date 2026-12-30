@@ -68,24 +68,24 @@ struct SaveData {
         mStoryStage; // indexes gStoryStages (ScriptPlayer::ProcessStoryStep) and the unlock tables; 10 = past the last
     /* 043 */ u8 mStoryStep; // entry position inside gStoryStages[mStoryStage], reset with each mStoryStage step
     /* 044 */ u32 mPlayFrames; // play time in frames (60 per second)
-    // Counters BattleResult raises (capped): its mUnk_b3 is set when BattlePlayer::mWinCount of player
+    // Counters BattleResult raises (capped): its mWon is set when BattlePlayer::mUnk_ee of player
     // BattlePlayerList::mLocalPlayer (plus the partner's) reaches gGameData.mSlotsPerPlayer.
-    /* 048 */ u16 mWinCount; // +1 when mUnk_b3 is set
-    /* 04a */ u16 mLossCount; // +1 when mUnk_b3 is clear
+    /* 048 */ u16 mWinCount; // +1 when mWon is set
+    /* 04a */ u16 mLossCount; // +1 when mWon is clear
     /* 04c */ PAD(0x04c, 0x04e);
     /* 04e */ u16 mUnk_4e;
     /* 050 */ u16 mUnk_50;
     /* 052 */ u16 mUnk_52;
     /* 054 */ PAD(0x054, 0x05a);
-    // Smallest / largest (mTurnCount - 1) / players + 1 (at most 99) of a battle with mUnk_b3 set; 0 = none yet.
+    // Smallest / largest (mTurnCount - 1) / players + 1 (at most 99) of a battle with mWon set; 0 = none yet.
     /* 05a */ u8 mFewestRounds;
     /* 05b */ u8 mMostRounds;
     /* 05c */ u16 mUnk_5c;
-    /* 05e */ u16 mWinsAgainstCharacter[17]; // [character id] +1 for each opponent that is not a partner, with mUnk_b3
-                                             // set; also gWinsAgainstCharacter
-    /* 080 */ u16 mBattleWinCount; // +1 with mUnk_b3 set, no partners, fewer than 4 players
-    /* 082 */ u16 mTeamBattleWinCount; // +1 with mUnk_b3 set and partners (gGameData.mHasPartners)
-    /* 084 */ u16 mBattleRoyaleWinCount; // +1 with mUnk_b3 set, no partners, 4 players
+    // [character id] +1 for each opponent that is not a partner, with mWon set; also read as data_020d444e
+    /* 05e */ u16 mWinsAgainstCharacter[17];
+    /* 080 */ u16 mBattleWinCount; // +1 with mWon set, no partners, fewer than 4 players
+    /* 082 */ u16 mTeamBattleWinCount; // +1 with mWon set and partners (gGameData.mHasPartners)
+    /* 084 */ u16 mBattleRoyaleWinCount; // +1 with mWon set, no partners, 4 players
     /* 086 */ PAD(0x086, 0x088);
     /* 088 */ u16 mBakuganEntries[0xf6][2]; // also reached as gBakuganEntries (gSaveData + 0x88)
     /* 460 */ u8 mBakuganPowerTens[0xf6];

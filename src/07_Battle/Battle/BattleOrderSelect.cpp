@@ -22,7 +22,7 @@ struct OrderItem {
     /* 00 */ CellAnimation *mCellAnim;
     /* 04 */ s16 mX;
     /* 06 */ s16 mY;
-    /* 08 */ u8 mUnk_08;
+    /* 08 */ u8 mPriority;
     /* 09 */ u8 mUnk_09;
     /* 0a */ PAD(0x0a, 0x0c);
     /* 0c */
@@ -32,16 +32,16 @@ struct OrderItem {
 class BattleOrderSelect : public SceneBase {
 public:
     /* 0c */ PAD(0x0c, 0x10);
-    /* 10 */ OrderItem mA[2];
-    /* 28 */ OrderItem mB[3];
-    /* 4c */ OrderItem mC[8];
+    /* 10 */ OrderItem mIconBaseItems[2];
+    /* 28 */ OrderItem mPlayerMarkItems[3];
+    /* 4c */ OrderItem mOrderItems[8];
     /* ac */ CharacterIcons *mIcons;
     /* b0 */ MessageWindow *mMessageWindow;
     /* b4 */ s8 mCharacterIds[4];
     /* b8 */ u8 mItemTaken[4];
     /* bc */ u8 mItemOrder[4]; // index = item, value = the turn-order slot SetTurnOrder gets
     /* c0 */ s8 mPlayerItemIndex[4];
-    /* c4 */ u8 mUnk_c4[4];
+    /* c4 */ u8 mItemSlideY[4];
     /* c8 */ u8 mIconTimers[4];
     /* cc */ u8 mState;
     /* cd */ u8 mTimer;
@@ -90,15 +90,15 @@ BattleOrderSelect::BattleOrderSelect() : SceneBase(0x3e8, 0) {
             i++;
         } while (i < 4);
     }
-    MI_CpuClear32(mA, sizeof(mA));
-    MI_CpuClear32(mB, sizeof(mB));
-    MI_CpuClear32(mC, sizeof(mC));
+    MI_CpuClear32(mIconBaseItems, sizeof(mIconBaseItems));
+    MI_CpuClear32(mPlayerMarkItems, sizeof(mPlayerMarkItems));
+    MI_CpuClear32(mOrderItems, sizeof(mOrderItems));
     i = 0;
     do {
         mItemTaken[i] = 0;
         mItemOrder[i] = 0;
         mPlayerItemIndex[i] = -1;
-        mUnk_c4[i] = 0;
+        mItemSlideY[i] = 0;
         mIconTimers[i] = 8;
         i++;
     } while (i < mCount);
@@ -114,7 +114,7 @@ BattleOrderSelect::BattleOrderSelect() : SceneBase(0x3e8, 0) {
 BattleOrderSelect::~BattleOrderSelect() {
     u8 i = 0;
     do {
-        CellAnimation *anim = mA[i].mCellAnim;
+        CellAnimation *anim = mIconBaseItems[i].mCellAnim;
         if (anim) {
             delete anim;
         }
@@ -122,7 +122,7 @@ BattleOrderSelect::~BattleOrderSelect() {
     } while (i < 2);
     i = 0;
     do {
-        CellAnimation *anim = mB[i].mCellAnim;
+        CellAnimation *anim = mPlayerMarkItems[i].mCellAnim;
         if (anim) {
             delete anim;
         }
@@ -130,7 +130,7 @@ BattleOrderSelect::~BattleOrderSelect() {
     } while (i < 3);
     i = 0;
     do {
-        CellAnimation *anim = mC[i].mCellAnim;
+        CellAnimation *anim = mOrderItems[i].mCellAnim;
         if (anim) {
             delete anim;
         }
@@ -321,16 +321,16 @@ void BattleOrderSelect::LoadGraphics() {
     u8 i = 0;
     do {
         CellAnimation *anim = new CellAnimation("icon_ch_base_nce.bin", 0, 1, 1);
-        mA[i].mCellAnim = anim;
-        mA[i].mCellAnim->mCharBase = screen0.GetCharBase(0xb000);
-        mA[i].mCellAnim->mPaletteBase = 11;
-        mA[i].mX = 0;
-        mA[i].mY = 0;
-        mA[i].mUnk_08 = 0;
+        mIconBaseItems[i].mCellAnim = anim;
+        mIconBaseItems[i].mCellAnim->mCharBase = screen0.GetCharBase(0xb000);
+        mIconBaseItems[i].mCellAnim->mPaletteBase = 11;
+        mIconBaseItems[i].mX = 0;
+        mIconBaseItems[i].mY = 0;
+        mIconBaseItems[i].mPriority = 0;
         i++;
     } while (i < 2);
-    mA[0].mCellAnim->SetAnimation(7);
-    mA[1].mCellAnim->SetAnimation(0);
+    mIconBaseItems[0].mCellAnim->SetAnimation(7);
+    mIconBaseItems[1].mCellAnim->SetAnimation(0);
     ChangeDir("/Game/Battle/Obj/");
     SpriteScreen &screen1 = SpriteManager::Get().Screen(1);
     screen0.LoadCharacters("select_order_b_obj_00.nce_ncg1D.bin", 0, 0);
@@ -341,39 +341,39 @@ void BattleOrderSelect::LoadGraphics() {
     i = 0;
     do {
         u32 a = i & 0xff;
-        mC[a].mCellAnim = new CellAnimation("select_order_b_obj_00_nce.bin", 0, 1, 1);
-        mC[a].mCellAnim->mCharBase = screen1.GetCharBase(0);
-        mC[a].mCellAnim->mPaletteBase = 0;
-        mC[a].mX = 0x84 - mCount * 0x20 + i * 0x40;
-        mC[a].mY = 0x60;
-        mC[a].mUnk_08 = 0;
-        mC[a].mCellAnim->SetAnimation(i + 4);
+        mOrderItems[a].mCellAnim = new CellAnimation("select_order_b_obj_00_nce.bin", 0, 1, 1);
+        mOrderItems[a].mCellAnim->mCharBase = screen1.GetCharBase(0);
+        mOrderItems[a].mCellAnim->mPaletteBase = 0;
+        mOrderItems[a].mX = 0x84 - mCount * 0x20 + i * 0x40;
+        mOrderItems[a].mY = 0x60;
+        mOrderItems[a].mPriority = 0;
+        mOrderItems[a].mCellAnim->SetAnimation(i + 4);
         u8 b = i + 4;
-        mC[b].mCellAnim = new CellAnimation("select_order_b_obj_00_nce.bin", 0, 1, 1);
-        mC[b].mCellAnim->mCharBase = screen1.GetCharBase(0);
-        mC[b].mCellAnim->mPaletteBase = 0;
-        mC[b].mX = 0x84 - mCount * 0x20 + i * 0x40;
-        mC[b].mY = 0x40;
-        mC[b].mUnk_08 = 2;
-        mC[b].mCellAnim->SetAnimation(mItemOrder[i]);
+        mOrderItems[b].mCellAnim = new CellAnimation("select_order_b_obj_00_nce.bin", 0, 1, 1);
+        mOrderItems[b].mCellAnim->mCharBase = screen1.GetCharBase(0);
+        mOrderItems[b].mCellAnim->mPaletteBase = 0;
+        mOrderItems[b].mX = 0x84 - mCount * 0x20 + i * 0x40;
+        mOrderItems[b].mY = 0x40;
+        mOrderItems[b].mPriority = 2;
+        mOrderItems[b].mCellAnim->SetAnimation(mItemOrder[i]);
         i++;
     } while (i < mCount);
     ChangeDir("/Game/2D/union_b/");
     screen0.LoadCharacters("union_b_obj_you.nce_ncg1D.bin", 0x10000, 0);
     screen0.LoadPalette("union_b_obj_you_ncl.bin", 0x140, 0);
-    mB[0].mCellAnim = new CellAnimation("union_b_obj_you_nce.bin", 3, 1, 1);
-    mB[0].mCellAnim->mCharBase = screen0.GetCharBase(0x10000);
-    mB[0].mCellAnim->mPaletteBase = 10;
-    mB[0].mUnk_09 = 0;
-    mB[0].mCellAnim->mFrameIndex = gGameData.mBattlePlayers->mLocalPlayer;
-    mB[1].mCellAnim = new CellAnimation("union_b_obj_you_nce.bin", 2, 1, 1);
-    mB[1].mCellAnim->mCharBase = screen0.GetCharBase(0x10000);
-    mB[1].mCellAnim->mPaletteBase = 10;
-    mB[1].mUnk_09 = 0;
-    mB[2].mCellAnim = new CellAnimation("union_b_obj_you_nce.bin", 4, 1, 1);
-    mB[2].mCellAnim->mCharBase = screen0.GetCharBase(0x10000);
-    mB[2].mCellAnim->mPaletteBase = 10;
-    mB[2].mUnk_09 = 0;
+    mPlayerMarkItems[0].mCellAnim = new CellAnimation("union_b_obj_you_nce.bin", 3, 1, 1);
+    mPlayerMarkItems[0].mCellAnim->mCharBase = screen0.GetCharBase(0x10000);
+    mPlayerMarkItems[0].mCellAnim->mPaletteBase = 10;
+    mPlayerMarkItems[0].mUnk_09 = 0;
+    mPlayerMarkItems[0].mCellAnim->mFrameIndex = gGameData.mBattlePlayers->mLocalPlayer;
+    mPlayerMarkItems[1].mCellAnim = new CellAnimation("union_b_obj_you_nce.bin", 2, 1, 1);
+    mPlayerMarkItems[1].mCellAnim->mCharBase = screen0.GetCharBase(0x10000);
+    mPlayerMarkItems[1].mCellAnim->mPaletteBase = 10;
+    mPlayerMarkItems[1].mUnk_09 = 0;
+    mPlayerMarkItems[2].mCellAnim = new CellAnimation("union_b_obj_you_nce.bin", 4, 1, 1);
+    mPlayerMarkItems[2].mCellAnim->mCharBase = screen0.GetCharBase(0x10000);
+    mPlayerMarkItems[2].mCellAnim->mPaletteBase = 10;
+    mPlayerMarkItems[2].mUnk_09 = 0;
     ChangeDir("/");
     mIcons = new CharacterIcons(0xa000, 6, 0);
     i = 0;
@@ -385,9 +385,9 @@ void BattleOrderSelect::LoadGraphics() {
     mMessageWindow = new MessageWindow("mes_Command", 1, 0x10000);
     mMessageWindow->SetPositionAndPriority(0x14, 4, 1);
     mMessageWindow->SetWidth(0xd8);
-    AntennaIndicator *unk = gGameData.mAntenna;
-    if (unk) {
-        unk->SetupLayout(6);
+    AntennaIndicator *antenna = gGameData.mAntenna;
+    if (antenna) {
+        antenna->SetupLayout(6);
     }
 }
 
@@ -428,13 +428,13 @@ BOOL BattleOrderSelect::UpdateTouchSelection() {
             if (down) {
                 u8 j = 0;
                 do {
-                    if (IsInRect(x, y, mC[(u8) (j + 4)].mX, mC[(u8) (j + 4)].mY, 0x38, 0x48)) {
+                    if (IsInRect(x, y, mOrderItems[(u8) (j + 4)].mX, mOrderItems[(u8) (j + 4)].mY, 0x38, 0x48)) {
                         if (mItemTaken[j] != 0) {
                             SoundManager::Get().StartSeqArc(2);
                         } else {
                             mItemTaken[j] = 1;
                             mPlayerItemIndex[i] = j;
-                            mC[(u8) (j + 4)].mCellAnim->SetAnimation(mItemOrder[mPlayerItemIndex[i]] + 8);
+                            mOrderItems[(u8) (j + 4)].mCellAnim->SetAnimation(mItemOrder[mPlayerItemIndex[i]] + 8);
                             if (i == gGameData.mBattlePlayers->mLocalPlayer) {
                                 hit = 1;
                             }
@@ -467,7 +467,7 @@ BOOL BattleOrderSelect::AssignUntakenItem() {
                 if (mItemTaken[j] == 0) {
                     mItemTaken[j] = 1;
                     mPlayerItemIndex[i] = j;
-                    mC[(u8) (j + 4)].mCellAnim->SetAnimation(mItemOrder[mPlayerItemIndex[i]] + 8);
+                    mOrderItems[(u8) (j + 4)].mCellAnim->SetAnimation(mItemOrder[mPlayerItemIndex[i]] + 8);
                     SoundManager::Get().StartSeqArc(0);
                     return 0;
                 }
@@ -482,40 +482,48 @@ BOOL BattleOrderSelect::AssignUntakenItem() {
 void BattleOrderSelect::Draw() {
     u8 i = 0;
     do {
-        mC[(u8) (i + 4)].mCellAnim->Update();
-        mC[(u8) (i + 4)].mCellAnim->Draw(1, mC[(u8) (i + 4)].mX, mC[(u8) (i + 4)].mY, mC[(u8) (i + 4)].mUnk_08);
-        mC[i & 0xff].mCellAnim->Update();
-        mC[i & 0xff].mCellAnim->Draw(0, mC[i & 0xff].mX, (s16) (mC[i & 0xff].mY + mUnk_c4[i]), mC[i & 0xff].mUnk_08);
+        mOrderItems[(u8) (i + 4)].mCellAnim->Update();
+        mOrderItems[(u8) (i + 4)].mCellAnim->Draw(1, mOrderItems[(u8) (i + 4)].mX, mOrderItems[(u8) (i + 4)].mY,
+                                                  mOrderItems[(u8) (i + 4)].mPriority);
+        mOrderItems[i & 0xff].mCellAnim->Update();
+        mOrderItems[i & 0xff].mCellAnim->Draw(0, mOrderItems[i & 0xff].mX,
+                                              (s16) (mOrderItems[i & 0xff].mY + mItemSlideY[i]),
+                                              mOrderItems[i & 0xff].mPriority);
         if (mPlayerItemIndex[i] >= 0) {
             u32 slot = mItemOrder[mPlayerItemIndex[i]];
             if (mIconTimers[i] != 0) {
                 mIconTimers[i]--;
             } else {
-                if (mUnk_c4[slot] < 0x10) {
-                    mUnk_c4[slot]++;
+                if (mItemSlideY[slot] < 0x10) {
+                    mItemSlideY[slot]++;
                 }
-                s16 v = mUnk_c4[slot];
+                s16 v = mItemSlideY[slot];
                 s8 off = v * v / 8 - 0x2c;
                 u8 p = gGameData.mBattlePlayers->mLocalPlayer;
                 if (i == p) {
-                    mB[0].mCellAnim->Draw(0, (s16) (mC[slot].mX + 0xc), (s16) (mC[slot].mY - 0xe - off), 2);
+                    mPlayerMarkItems[0].mCellAnim->Draw(0, (s16) (mOrderItems[slot].mX + 0xc),
+                                                        (s16) (mOrderItems[slot].mY - 0xe - off), 2);
                 } else {
                     bool flag = false;
                     if (gGameData.mBattlePlayers->mPlayers[i]->mCpu) {
                         flag = true;
                     }
                     if (flag == 1) {
-                        mB[1].mCellAnim->DrawFrame(0, i, mC[slot].mX + 0x1b, mC[slot].mY - 0x31 - off, 2);
+                        mPlayerMarkItems[1].mCellAnim->DrawFrame(0, i, mOrderItems[slot].mX + 0x1b,
+                                                                 mOrderItems[slot].mY - 0x31 - off, 2);
                     }
                     if ((gGameData.mHasPartners == 1) & (i == gGameData.mPartners[p])) {
-                        mB[2].mCellAnim->DrawFrame(0, i, mC[slot].mX + 0x10, mC[slot].mY - 0x38 - off, 2);
+                        mPlayerMarkItems[2].mCellAnim->DrawFrame(0, i, mOrderItems[slot].mX + 0x10,
+                                                                 mOrderItems[slot].mY - 0x38 - off, 2);
                     }
                 }
                 mIcons->SetVisible(i, 1);
-                mIcons->SetDrawArgs(i, mC[slot].mX + 0x10, mC[slot].mY - 0x28 - off, 2);
-                mA[0].mCellAnim->SetAnimation(i + 7);
-                mA[0].mCellAnim->Draw(0, (s16) (mC[slot].mX + 0xc), (s16) (mC[slot].mY - 0x2c - off), 2);
-                mA[1].mCellAnim->Draw(0, (s16) (mC[slot].mX + 0xe), (s16) (mC[slot].mY - 0x2a - off), 3);
+                mIcons->SetDrawArgs(i, mOrderItems[slot].mX + 0x10, mOrderItems[slot].mY - 0x28 - off, 2);
+                mIconBaseItems[0].mCellAnim->SetAnimation(i + 7);
+                mIconBaseItems[0].mCellAnim->Draw(0, (s16) (mOrderItems[slot].mX + 0xc),
+                                                  (s16) (mOrderItems[slot].mY - 0x2c - off), 2);
+                mIconBaseItems[1].mCellAnim->Draw(0, (s16) (mOrderItems[slot].mX + 0xe),
+                                                  (s16) (mOrderItems[slot].mY - 0x2a - off), 3);
             }
         }
         i++;

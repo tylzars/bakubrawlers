@@ -9,7 +9,7 @@ class ConfrontBg05 : public BattleBase {
 public:
     /* 68 */ u8 mSoundTimer;
     /* 69 */ PAD(0x69, 0x6a);
-    /* 6a */ u16 mUnk_6a;
+    /* 6a */ u16 mSoundPitch;
     /* 6c */ BattleData *mData;
     /* 70 */ ConfrontEmblem05 *mEmblem;
     /* 74 */ BattleBlend *mBlend;
@@ -25,5 +25,5 @@ public:
     /* 38 */ virtual BOOL UpdateOutro();
     /* 3c */ virtual void Draw();
     /* 40 */ virtual u8 UpdateTouch(int a);
-    /* 44 */ virtual void vfunc_44(int index, u16 count);
+    /* 44 */ virtual void OnPush(int index, u16 count);
 };

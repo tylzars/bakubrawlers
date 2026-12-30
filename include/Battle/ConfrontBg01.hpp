@@ -6,8 +6,8 @@
 class ConfrontBg01 : public BattleBase {
 public:
     /* 68 */ u8 mSoundTimer;
-    /* 69 */ u8 mUnk_69;
-    /* 6a */ u16 mUnk_6a;
+    /* 69 */ u8 mTouchHoldTimer;
+    /* 6a */ u16 mSoundPitch;
     /* 6c */ u32 mDistanceSum; // stylus distance summed over hit frames; zeroed at the limit and on frames with no hit
     /* 70 */ BattleData *mData;
     /* 74 */ BattleBlend *mBlend;
@@ -23,5 +23,5 @@ public:
     /* 38 */ virtual BOOL UpdateOutro();
     /* 3c */ virtual void Draw();
     /* 40 */ virtual u8 UpdateTouch(int a);
-    /* 44 */ virtual void vfunc_44(int index, u16 count);
+    /* 44 */ virtual void OnPush(int index, u16 count);
 };

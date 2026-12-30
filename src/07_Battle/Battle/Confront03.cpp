@@ -38,7 +38,7 @@ ConfrontEmblem03::~ConfrontEmblem03() {
     delete mCellAnim;
 }
 
-void ConfrontEmblem03::Start(u8 slot, int flag) {
+void ConfrontEmblem03::Start(u8 slot, int longHold) {
     mX = (float) ((slot % 4) * 64 + 0x10 + BattleRand32(0x20));
     mY = (float) ((slot / 4) * 32 + 0x68 + BattleRand32(2));
     mState = 0;
@@ -46,7 +46,7 @@ void ConfrontEmblem03::Start(u8 slot, int flag) {
     mDrawLate = 0;
     mSlot = slot;
     mHoldFrames = 0;
-    if (flag == 0) {
+    if (longHold == 0) {
         mHoldFrameCount = 0x14;
     } else {
         mHoldFrameCount = 0x50;
@@ -149,7 +149,7 @@ u8 ConfrontEmblem03::IsIdle() {
     return mState == 2 ? 1 : 0;
 }
 
-int ConfrontEmblem03::func_ov007_0221f594() {
+int ConfrontEmblem03::ScoreTouch() {
     if (mState != 0 || mTouched == 1) {
         return -1;
     }
@@ -257,7 +257,7 @@ void Confront03::LoadGraphics() {
 
 void Confront03::UpdateEmblems() {
     if (CountDownDelay()) {
-        u8 count = BattleRand32(mConfrontRow->mUnk_04);
+        u8 count = BattleRand32(mConfrontRow->mStartCountRange);
         u8 i = 0;
         do {
             BOOL spectator = IsSpectator();
@@ -317,7 +317,7 @@ void Confront03::Draw() {
     } while (i < 4);
 }
 
-u8 Confront03::UpdateTouch(int a) {
+u8 Confront03::UpdateTouch(int pushBelowHalf) {
     ConfrontEmblem03 *emblem = mEmblems[mPenEmblemIndex];
     if (emblem->mState == 0 && emblem->mStep == 1) {
         mPenFrames++;
@@ -335,7 +335,7 @@ u8 Confront03::UpdateTouch(int a) {
             SetPenPosition(x, y);
         }
     }
-    mLongHold = a;
+    mLongHold = pushBelowHalf;
     if (TouchManager::Get().mPressed == 0) {
         return 0;
     }
@@ -343,7 +343,7 @@ u8 Confront03::UpdateTouch(int a) {
     int result;
     u8 i = 0;
     do {
-        result = mEmblems[i]->func_ov007_0221f594();
+        result = mEmblems[i]->ScoreTouch();
         if (result != -1) {
             SetTouched();
             sound = result == 100 ? 0x28 : 0x29;
@@ -360,7 +360,7 @@ u8 Confront03::UpdateTouch(int a) {
     return result;
 }
 
-void Confront03::vfunc_44(int index, u16 count) {}
+void Confront03::OnPush(int index, u16 count) {}
 
 BOOL Confront03::CountDownDelay() {
     BOOL result = FALSE;

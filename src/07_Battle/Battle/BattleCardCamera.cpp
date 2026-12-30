@@ -22,17 +22,17 @@ const ModelLightEntry gCardCameraLights[4] = {
     {0, {0}, 0, {0, 0, 0}},
 };
 
-BattleCardCamera::BattleCardCamera(u16 a, u16 b) : SceneBase(0x3e8, 0) {
+BattleCardCamera::BattleCardCamera(u16 side0Bakugan, u16 side1Bakugan) : SceneBase(0x3e8, 0) {
     mLights = 0;
     mUnk_24 = 0;
     mState = 0;
     mMapModelVisible = 1;
     mUnk_29 = 0;
     mUnk_2a = 0;
-    mSide0BakuganId = a;
-    mSide1BakuganId = b;
-    mSide0Variant = a >> 8;
-    mSide1Variant = b >> 8;
+    mSide0BakuganId = side0Bakugan;
+    mSide1BakuganId = side1Bakugan;
+    mSide0Variant = side0Bakugan >> 8;
+    mSide1Variant = side1Bakugan >> 8;
     u8 i = 0;
     do {
         mBakugans[i] = 0;

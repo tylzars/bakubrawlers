@@ -78,7 +78,7 @@ public:
     /* 93 */ u8 mAnimRestarted;
     /* 94 */ u8 mUseRealb20;
     /* 95 */ u8 mPasses;
-    /* 96 */ u8 mUnk_96;
+    /* 96 */ u8 mNameDrawn;
     /* 97 */ PAD(0x97, 0x98);
     /* 98 */
 

@@ -13,7 +13,7 @@ extern MtxFx43 data_020c1cf4;
 
 static ModelResource *sResources[2];
 
-GimmickSuteWall::GimmickSuteWall(u8 a) : Gimmick(a, 0) {
+GimmickSuteWall::GimmickSuteWall(u8 gimmickId) : Gimmick(gimmickId, 0) {
     mModelB = 0;
     mMarkerNear = 0;
     mState = 0;

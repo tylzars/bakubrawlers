@@ -12,7 +12,7 @@
 // scales the given velocity; each frame BattleUnitModels::Update adds it to the model's position (all but IDLE). The
 // LAUNCH modes normalise it, scale it to the speed below, set an upward y velocity and a spin, then subtract 0x800
 // from the y velocity each frame and hide the model below y 0x899a. No code stores LAUNCH_SPIN_X in this build.
-#define MOVE_MODE_IDLE 1 // no motion step; the only mode func_ov007_0226ff08 measures distances for
+#define MOVE_MODE_IDLE 1 // no motion step; the only mode FindNearUnits measures distances for
 #define MOVE_MODE_DAMPED 2 // velocity * 0xccd at the start, * 0xf0a each frame, no gravity
 #define MOVE_MODE_LAUNCH_SPIN_Y 3 // speed 0xa000, up 0x8000, spins about y
 #define MOVE_MODE_SLOW_LAUNCH_SPIN_X 4 // speed 0x5000, up 0x5800, spins about x
@@ -38,9 +38,9 @@ struct BattleUnitModels {
     /* 95 */ u8 mStIconKind;
     /* 96 */ u8 mStIconFontObjIndex;
     /* 97 */ PAD(0x97, 0x98);
-    /* 98 */ u8 mUnk_98[3];
+    /* 98 */ u8 mNearStatusUnitHandles[3];
     /* 9b */ u8 mNearUnitHandles[3];
-    /* 9e */ u8 mUnk_9e;
+    /* 9e */ u8 mNearInfoVisible;
     /* 9f */ u8 mUnk_9f;
     /* a0 */ u8 mDrawMode;
     /* a1 */ PAD(0xa1, 0xa4);
@@ -53,10 +53,10 @@ struct BattleUnitModels {
     void CreateFontObjs();
     void Release();
     void Update();
-    // Unless flag and mUnk_9e are both 0: mNearUnitHandles = up to three idle units within 0x64000 of the target's
-    // bakugan, nearest first; mUnk_98 = up to three idle units with mStatus 2 / 3 or mUnk_12, placed by comparing with
-    // the first list's distances (far[]), not their own.
-    void func_ov007_0226ff08(u32 flag);
+    // Unless always and mNearInfoVisible are both 0: mNearUnitHandles = up to three idle units within 0x64000 of the
+    // target's bakugan, nearest first; mNearStatusUnitHandles = up to three idle units with mStatus 2 / 3 or
+    // mClaimPending, placed by comparing with the first list's distances (far[]), not their own.
+    void FindNearUnits(u32 flag);
     void CreateBakugan(u32 index, VecFx32 *pos, u16 *rot, u8 a, u8 b);
     void Draw();
     void DrawNearPnames();

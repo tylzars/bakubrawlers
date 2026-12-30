@@ -9,7 +9,7 @@ static const u8 sPowerGTurnLimits[12] = {3, 4, 5, 0, 0, 0, 0x55, 0x15, 0, 0, 0, 
 
 static ModelResource *sResource;
 
-GimmickFieldPowerG::GimmickFieldPowerG(u8 a) : Gimmick(a, 0) {
+GimmickFieldPowerG::GimmickFieldPowerG(u8 gimmickId) : Gimmick(gimmickId, 0) {
     mState = 0;
     mType = GIMMICK_TYPE_FIELD_POWER_G;
 }
@@ -68,7 +68,7 @@ void GimmickFieldPowerG::Update() {
             }
             RemoveCollisionSet(gGameData.mGimmickCollision, mCollision);
             BattlePlayer *p = gGameData.mBattlePlayers->Current();
-            func_ov007_0226a380(p, p->mRecord, 0x1e);
+            AddRecordGpBonus(p, p->mRecord, 0x1e);
             p->mFieldPowerGHitCount++;
             if (p->mFieldPowerGHitCount > 0x63) {
                 p->mFieldPowerGHitCount = 0x63;

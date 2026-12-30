@@ -11,17 +11,17 @@ void LoadCollisionFile(void *buf, u8 id);
 GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 unk);
 
 static const u8 sDestroyTurnLimits[4] = {3, 4, 5, 0};
-static const u16 data_ov007_022793d4[3] = {30, 50, 50};
+static const u16 sScriptModeKindWeights[3] = {30, 50, 50};
 static const u8 sKindStepCounts[4] = {1, 3, 5, 0};
 static const u16 sCameraTiltAngles[3] = {0, 0x1555, 0};
-static const u16 data_ov007_022793e6[3] = {30, 50, 0};
+static const u16 sKindWeights[3] = {30, 50, 0};
 static ModelResource *sResources[3];
 static const u16 sKindStepIntervals[3] = {10, 10, 6};
 
 extern MtxFx43 data_020c1cf4;
 extern MtxFx43 gIdentityMtx43;
 
-GimmickFieldDestroy::GimmickFieldDestroy(u8 a) : Gimmick(a, 0) {
+GimmickFieldDestroy::GimmickFieldDestroy(u8 gimmickId) : Gimmick(gimmickId, 0) {
     mModelB = 0;
     mModelE = 0;
     mState = 0;
@@ -37,7 +37,7 @@ GimmickFieldDestroy::~GimmickFieldDestroy() {
     Unload();
 }
 
-void GimmickFieldDestroy::func_ov007_0222accc() {
+void GimmickFieldDestroy::AddCollision() {
     char buf[0x804];
     LoadCollisionFile(buf, 0x32);
     mCollision = AddCollisionSet(gGameData.mGimmickCollision, COLLISION_GROUP_GIMMICK_HIT_BY_SP5, buf, &mPosition,
@@ -124,7 +124,7 @@ void GimmickFieldDestroy::Finish() {
 void GimmickFieldDestroy::Update() {
     switch (mState) {
         case 0:
-            func_ov007_0222accc();
+            AddCollision();
             mState++;
             break;
         case 1: {
@@ -135,7 +135,7 @@ void GimmickFieldDestroy::Update() {
             if (set && set->mHitCount) {
                 RemoveCollisionSet(gGameData.mGimmickCollision, set);
                 mCollision = 0;
-                func_ov007_0222b8b4();
+                PickKindAndStartEffect();
                 mSequenceFrames++;
                 SoundManager::Get().StartSeqArc(4);
                 mState++;
@@ -165,7 +165,7 @@ void GimmickFieldDestroy::Update() {
             if (mTurnCount < limit) {
                 break;
             }
-            func_ov007_0222accc();
+            AddCollision();
             mCountingTurns = 0;
             mState = 1;
             mTurnCount = 0;
@@ -184,9 +184,9 @@ u8 GimmickFieldDestroy::PickKind() {
     u8 i;
     for (i = 0; i < 3; i++) {
         if (flag) {
-            total += data_ov007_022793d4[i];
+            total += sScriptModeKindWeights[i];
         } else {
-            total += data_ov007_022793e6[i];
+            total += sKindWeights[i];
         }
     }
     u32 r = MATH_Rand32(&gRandom, total + 1);
@@ -194,12 +194,12 @@ u8 GimmickFieldDestroy::PickKind() {
     u32 acc = i;
     for (; i < 3; i++) {
         if (flag) {
-            acc += data_ov007_022793d4[i];
+            acc += sScriptModeKindWeights[i];
             if (r <= acc) {
                 goto found;
             }
         } else {
-            acc += data_ov007_022793e6[i];
+            acc += sKindWeights[i];
             if (r <= acc) {
                 goto found;
             }
@@ -223,7 +223,7 @@ void GimmickFieldDestroy::UpdateKindSequence() {
                     break;
                 case 1: {
                     SoundManager::Get().StartSeqArc(0x35);
-                    func_ov007_0226a380(p, p->mRecord, 0x1e);
+                    AddRecordGpBonus(p, p->mRecord, 0x1e);
                     CameraManager::Get();
                     MtxFx43 mtx = data_020c1cf4;
                     VecFx32 camPos = gGameData.mBattlePlayers->mBattleTarget->mBakugan->mPosition;
@@ -282,7 +282,7 @@ void GimmickFieldDestroy::UpdateKindSequence() {
     }
 }
 
-void GimmickFieldDestroy::func_ov007_0222b8b4() {
+void GimmickFieldDestroy::PickKindAndStartEffect() {
     BattlePlayerList *plist = gGameData.mBattlePlayers;
     BattlePlayer *p = plist->mPlayers[plist->mTurnPlayer];
     mKind = PickKind();

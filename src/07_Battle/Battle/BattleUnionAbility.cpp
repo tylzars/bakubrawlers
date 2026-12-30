@@ -166,7 +166,7 @@ void BattleUnionAbility::SetupSubWndAndAntenna() {
     }
 }
 
-void BattleUnionAbility::func_ov007_022344a4() {
+void BattleUnionAbility::LoadButtonCells() {
     SpriteScreen &screen = SpriteManager::Get().Screen(1);
     screen.SetObjVramMode(3);
     ChangeDir("/Game/Battle/Obj");
@@ -197,7 +197,7 @@ void BattleUnionAbility::func_ov007_022344a4() {
 void BattleUnionAbility::LoadGraphics() {
     SpriteScreen &screen = SpriteManager::Get().Screen(1);
     screen.SetObjVramMode(3);
-    func_ov007_022344a4();
+    LoadButtonCells();
     ChangeDir("/Game/Battle/Obj");
     switch (mKind) {
         case 0:

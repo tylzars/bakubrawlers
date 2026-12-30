@@ -9,8 +9,8 @@ extern "C" void func_020330fc(void *model, u32 a, u32 b);
 extern "C" void func_02032370(u16 a, u16 b, BOOL c);
 extern "C" void func_02032394(u16 a, u16 b, BOOL c);
 
-BattleMapModel::BattleMapModel(u32 unk1) {
-    mKind = unk1;
+BattleMapModel::BattleMapModel(u32 kind) {
+    mKind = kind;
     LoadModel();
     mColorLevel = 0x1f;
 }

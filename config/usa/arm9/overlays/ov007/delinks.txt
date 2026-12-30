@@ -63,7 +63,7 @@ src/07_Battle/Battle/BattleSideHelper.cpp:
     .rodata     start:0x02278e40 end:0x02279080
     .data       start:0x02286588 end:0x02286598
 
-src/07_Battle/Battle/BattleObj01.cpp:
+src/07_Battle/Battle/BattleFlyingSprite.cpp:
     complete
     .text       start:0x02223750 end:0x02223cf0
     .rodata     start:0x02279080 end:0x022790bc
@@ -74,7 +74,7 @@ src/07_Battle/Battle/BattleBlend.cpp:
     .text       start:0x02223cf0 end:0x02223f28
     .data       start:0x022865ec end:0x022865fc
 
-src/07_Battle/Battle/BattleSub48.cpp:
+src/07_Battle/Battle/BattleConfrontOverlay.cpp:
     complete
     .text       start:0x02223f28 end:0x0222545c
     .rodata     start:0x022790bc end:0x02279158
@@ -211,7 +211,7 @@ src/07_Battle/Gimmick/GimmickPull.cpp:
     .data       start:0x022875b4 end:0x022875d8
     .bss        start:0x0228b820 end:0x0228b82c
 
-src/07_Battle/Gimmick/GimmickUnk_02230cec.cpp:
+src/07_Battle/Gimmick/GimmickFlattenVelocity.cpp:
     complete
     .text       start:0x02230cec end:0x02230f58
     .data       start:0x022875d8 end:0x022875fc
@@ -286,7 +286,7 @@ src/07_Battle/Battle/BattleMapObj.cpp:
     .rodata     start:0x0227a114 end:0x0227a33c
     .data       start:0x02288ac0 end:0x02288e44
 
-src/07_Battle/Battle/BattleObj00.cpp:
+src/07_Battle/Battle/BattleMarkerSetupScene.cpp:
     complete
     .text       start:0x02249658 end:0x0224af4c
     .rodata     start:0x0227a33c end:0x0227a350
@@ -409,7 +409,7 @@ src/07_Battle/Battle/BattleRealBaku.cpp:
     .rodata     start:0x022858b8 end:0x02285a98
     .data       start:0x0228ae5c end:0x0228af70
 
-src/07_Battle/Gimmick/GimmickUnk_02274830.cpp:
+src/07_Battle/Gimmick/GimmickGpDrainKnockUp.cpp:
     complete
     .text       start:0x02274830 end:0x02274d78
     .rodata     start:0x02285a98 end:0x02285aa4

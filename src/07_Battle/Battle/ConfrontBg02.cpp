@@ -144,7 +144,7 @@ u8 ConfrontEmblem02::IsIdle() {
     return (mState == 2) ? 1 : 0;
 }
 
-int ConfrontEmblem02::func_ov007_0221e268(u8 flag) {
+int ConfrontEmblem02::ScoreAtCenter(u8 checkOnly) {
     if (mState != 0 || mTouched == 1) {
         return -1;
     }
@@ -158,7 +158,7 @@ int ConfrontEmblem02::func_ov007_0221e268(u8 flag) {
             diff = 0x80 - (int) mX;
         }
         if (diff < 0x1c) {
-            if (flag == 0) {
+            if (checkOnly == 0) {
                 mDrawLate = 1;
             }
             result = 0x1e;
@@ -169,12 +169,12 @@ int ConfrontEmblem02::func_ov007_0221e268(u8 flag) {
             anim = 1;
         } else {
             result = result / 2;
-            if (flag == 0) {
+            if (checkOnly == 0) {
                 mDrawLate = 1;
             }
         }
     }
-    if (flag == 0) {
+    if (checkOnly == 0) {
         if (result != -1) {
             mTouched = 1;
             mState = 1;
@@ -353,11 +353,11 @@ void ConfrontBg02::Draw() {
     }
 }
 
-u8 ConfrontBg02::UpdateTouch(int a) {
-    mPushBelowHalf = a;
+u8 ConfrontBg02::UpdateTouch(int pushBelowHalf) {
+    mPushBelowHalf = pushBelowHalf;
     s32 result = -1;
     for (u8 i = 0; i < 4; i++) {
-        if (mEmblems[i]->func_ov007_0221e268(1) == 100) {
+        if (mEmblems[i]->ScoreAtCenter(1) == 100) {
             mCellAnims[1]->ResetAnimation();
             mCellAnims[1]->SetAnimation(1);
             break;
@@ -369,7 +369,7 @@ u8 ConfrontBg02::UpdateTouch(int a) {
     if (PointDistance((s16) TouchManager::Get().mX, (s16) TouchManager::Get().mY, 0x80, 0x7b) < 0x10) {
         SetTouched();
         for (u8 i = 0; i < 4; i++) {
-            result = mEmblems[i]->func_ov007_0221e268(0);
+            result = mEmblems[i]->ScoreAtCenter(0);
             if (result != -1) {
                 break;
             }
@@ -387,13 +387,13 @@ u8 ConfrontBg02::UpdateTouch(int a) {
     if (result == -1) {
         return 0;
     }
-    if (a) {
+    if (pushBelowHalf) {
         result = (s16) (result + 0x14);
     }
     return result;
 }
 
-void ConfrontBg02::vfunc_44(int index, u16 count) {}
+void ConfrontBg02::OnPush(int index, u16 count) {}
 
 void ConfrontBg02::UpdateEmblemStep() {
     u8 i = 0;

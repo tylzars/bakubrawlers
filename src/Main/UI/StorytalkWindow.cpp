@@ -190,7 +190,7 @@ void LoadStorytalkText(StorytalkWindow *self) {
 }
 
 // Re-entrant: deletes and recreates the cells; also called by the scenes that reload it (ScriptPlayer.cpp,
-// BattleConfrontCard, BattleCommand, BattleObj00, BattleHud, BattleShoot).
+// BattleConfrontCard, BattleCommand, BattleMarkerSetupScene, BattleHud, BattleShoot).
 void StorytalkWindow::LoadGraphics() {
     char path[0x80];
     ChangeDir("/story/");

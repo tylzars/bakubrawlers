@@ -189,7 +189,7 @@ void ConfrontEmblem06::Bounce() {
     SoundManager::Get().StartSeqArc(0x2c);
 }
 
-int ConfrontEmblem06::func_ov007_02221f2c(int a) {
+int ConfrontEmblem06::BrakeByTouch(int pushBelowHalf) {
     if (!TouchManager::Get().mDown || mState != 1) {
         return -1;
     }
@@ -198,7 +198,7 @@ int ConfrontEmblem06::func_ov007_02221f2c(int a) {
     }
     mTouchHeld = 1;
     float limit;
-    if (a == 0) {
+    if (pushBelowHalf == 0) {
         limit = 0.4f;
     } else {
         limit = 1.0f;
@@ -217,7 +217,7 @@ int ConfrontEmblem06::func_ov007_02221f2c(int a) {
     return 10;
 }
 
-int ConfrontEmblem06::func_ov007_0222210c() {
+int ConfrontEmblem06::ReleaseTouch() {
     int result = -1;
     if (mTouchHeld) {
         mTouchHeld = 0;
@@ -342,7 +342,7 @@ void ConfrontBg06::Draw() {
     mEmblem->Draw();
 }
 
-u8 ConfrontBg06::UpdateTouch(int a) {
+u8 ConfrontBg06::UpdateTouch(int pushBelowHalf) {
     ConfrontEmblem06 *emblem = mEmblem;
     s32 hit = -1;
     s16 y = (s32) emblem->mY;
@@ -354,12 +354,12 @@ u8 ConfrontBg06::UpdateTouch(int a) {
             SetTouchFramesToLimits();
         }
     } else {
-        hit = mEmblem->func_ov007_02221f2c(a);
+        hit = mEmblem->BrakeByTouch(pushBelowHalf);
         if (hit != -1) {
             SetTouched();
         }
         if (hit == -1) {
-            hit = mEmblem->func_ov007_0222210c();
+            hit = mEmblem->ReleaseTouch();
             if (hit != -1) {
                 SetTouchFramesToLimits();
                 SoundManager::Get().StartSeqArc(0x2f);
@@ -375,7 +375,7 @@ u8 ConfrontBg06::UpdateTouch(int a) {
     return hit;
 }
 
-void ConfrontBg06::vfunc_44(int index, u16 count) {
+void ConfrontBg06::OnPush(int index, u16 count) {
     BattleData *data = mData;
     BattlePlayerList *list = gGameData.mBattlePlayers;
     u8 current = list->mLocalPlayer;

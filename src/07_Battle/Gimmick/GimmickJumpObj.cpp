@@ -9,7 +9,7 @@ extern "C" void MTX_ApplyRotZ33(MtxFx33 *m, u16 angle);
 
 static ModelResource *sResource;
 
-GimmickJumpObj::GimmickJumpObj(u8 a) : Gimmick(a, 0) {
+GimmickJumpObj::GimmickJumpObj(u8 gimmickId) : Gimmick(gimmickId, 0) {
     mTimer = 0;
     mState = 0;
     mType = GIMMICK_TYPE_JUMP_OBJ;

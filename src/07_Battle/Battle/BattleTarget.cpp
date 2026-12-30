@@ -79,7 +79,7 @@ static inline void ReleaseSlot(BattlePlayerList *list, u8 index) {
 void ReflectVelocities(VecFx32 *A, VecFx32 *B, VecFx32 *C, VecFx32 *D, VecFx32 *E, fx32 F, fx32 G, int flag);
 extern "C" fx32 FX_Atan2(fx32 x, fx32 z);
 void NormalizeDiff(const VecFx32 *a, const VecFx32 *b, int unused, VecFx32 *out);
-void func_ov007_0226a380(BattlePlayer *player, u8 record, int unk);
+void AddRecordGpBonus(BattlePlayer *player, u8 record, int unk);
 void GetVelocityTowardXZ(VecFx32 *a, VecFx32 *b, VecFx32 *speed, VecFx32 *out);
 extern "C" u32 FX_AcosIdx(s32 value);
 
@@ -326,7 +326,7 @@ BattleTarget::BattleTarget(Camera *camera, u8 player, u8 record) : SceneBase(0x3
     mBakugan = 0;
     if (gGameData.mBattlePlayers->mUnitModels) {
         gGameData.mBattlePlayers->mUnitModels->mDrawMode = 1;
-        gGameData.mBattlePlayers->mUnitModels->mUnk_9e = 1;
+        gGameData.mBattlePlayers->mUnitModels->mNearInfoVisible = 1;
     }
     if (gGameData.mFieldId == 7) {
         mFloorOutsideField = 1;
@@ -409,7 +409,7 @@ void BattleTarget::Update() {
                     UpdateMove();
                 } else {
                     mPushScaleTimer = 0;
-                    gGameData.mBattlePlayers->mUnitModels->mUnk_9e = 0;
+                    gGameData.mBattlePlayers->mUnitModels->mNearInfoVisible = 0;
                     mState++;
                     mPopupEnabled = 0;
                     if (mResult >= 2) {
@@ -2342,7 +2342,7 @@ void BattleTarget::UpdateIkazuchi() {
             }
             int amount = (s16) - ((u8) (0x32 - player->mRecords[record].mGp) + 10);
             player->mRecords[record].mGp = 10;
-            func_ov007_0226a380(player, record, amount);
+            AddRecordGpBonus(player, record, amount);
             break;
         }
     }

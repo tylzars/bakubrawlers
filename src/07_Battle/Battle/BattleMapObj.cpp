@@ -17,22 +17,22 @@ BattleMapObjPart::~BattleMapObjPart() {
     }
 }
 
-void BattleMapObjPart::LoadModel(TextureFile *texture, const char *nsbmd, const char *data, u32 unk0) {
+void BattleMapObjPart::LoadModel(TextureFile *texture, const char *nsbmd, const char *data, u32 animEnabled) {
     NitroModel *model = new NitroModel(nsbmd, texture);
     if (data != 0) {
         ModelAnimData *animData = new ModelAnimData(data);
         ModelAnim *anim = new ModelAnim(animData, model);
         mModel = model->CreateInstance(anim);
         mModel->StartAnimWithIncrement(0, 1, 0x1000);
-        mAnimEnabled = unk0;
+        mAnimEnabled = animEnabled;
     } else {
         mModel = model->CreateInstance(0);
         mAnimEnabled = 0;
     }
 }
 
-BattleMapObj::BattleMapObj(int unk1) {
-    mKind = unk1;
+BattleMapObj::BattleMapObj(int kind) {
+    mKind = kind;
     MI_CpuClear32(this, 0x20);
     mCount = 0;
 }
@@ -53,17 +53,17 @@ BattleMapObj::~BattleMapObj() {
     }
 }
 
-void BattleMapObj::AddPart(const char *nsbtx, const char *nsbmd, const char *data, u32 flag) {
+void BattleMapObj::AddPart(const char *nsbtx, const char *nsbmd, const char *data, u32 useBoxTest) {
     mParts[mCount] = new BattleMapObjPart();
     mParts[mCount]->LoadFiles(nsbtx, nsbmd, data, 1);
-    mParts[mCount]->mModel->mUseBoxTest = flag;
+    mParts[mCount]->mModel->mUseBoxTest = useBoxTest;
     mCount++;
 }
 
-void BattleMapObj::AddPartWithTexture(TextureFile *texture, const char *nsbmd, const char *data, u32 flag) {
+void BattleMapObj::AddPartWithTexture(TextureFile *texture, const char *nsbmd, const char *data, u32 useBoxTest) {
     mParts[mCount] = new BattleMapObjPart();
     mParts[mCount]->LoadModel(texture, nsbmd, data, 1);
-    mParts[mCount]->mModel->mUseBoxTest = flag;
+    mParts[mCount]->mModel->mUseBoxTest = useBoxTest;
     mCount++;
 }
 

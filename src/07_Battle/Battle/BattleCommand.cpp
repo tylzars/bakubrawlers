@@ -1725,8 +1725,8 @@ void BattleCommand::InitObjects() {
     SetCommandMessage();
 }
 
-// Loads the battle background; `variant` is the screen variant (BattleObj00 passes its mUnk_3c), overridden for some
-// field types.
+// Loads the battle background; `variant` is the screen variant (BattleMarkerSetupScene passes its mFlipped), overridden
+// for some field types.
 void LoadCommandGraphics(u32 variant) {
     char path[0x100];
     MI_CpuClearFast((void *) 0x6609000, 0x1000);

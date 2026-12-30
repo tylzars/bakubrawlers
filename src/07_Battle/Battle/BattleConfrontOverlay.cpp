@@ -10,7 +10,7 @@
 
 // Fixed-point conversion of a float value, rounded to nearest.
 
-extern const s32 data_ov007_022790c8[][6];
+extern const s32 gAttributeUpDownRates[][6];
 extern const u8 gCircleSlots[];
 
 int PointDistance(int x1, int y1, int x2, int y2);
@@ -20,15 +20,15 @@ enum EntryIndex { ENTRY_INDEX_0 };
 
 const u8 gSideTargetX[4] = {8, 0xdc, 0, 0};
 const u8 gCircleSlots[8] = {0, 4, 1, 2, 3, 5, 0, 0};
-const s32 data_ov007_022790c8[6][6] = {
+const s32 gAttributeUpDownRates[6][6] = {
     {0x1333, 0xccd, 0x1000, 0x1000, 0x1000, 0x1000}, {0xccd, 0x1333, 0x1000, 0x1000, 0x1000, 0x1000},
     {0x1000, 0x1000, 0xccd, 0x1000, 0x1000, 0x1333}, {0x1000, 0x1000, 0x1333, 0x1000, 0x1000, 0xccd},
     {0x1000, 0x1000, 0x1000, 0x1333, 0xccd, 0x1000}, {0x1000, 0x1000, 0x1000, 0xccd, 0x1333, 0x1000}};
 
-BattleSub48::BattleSub48(BattleData *data, u8 mode) : SceneBase(2, 0) {
+BattleConfrontOverlay::BattleConfrontOverlay(BattleData *data, u8 mode) : SceneBase(2, 0) {
     mState = 0;
     mMoveStep = 0;
-    mUnk_0e_0 = 0;
+    mAltCardFrame = 0;
     mCircleUpDownVisible = 0;
     mSideUpDownVisible = 0;
     mNoEmblem = 0;
@@ -51,14 +51,14 @@ BattleSub48::BattleSub48(BattleData *data, u8 mode) : SceneBase(2, 0) {
         do {
             EntryIndex kk = (EntryIndex) k;
             u8 nib = entries[kk].mAttribute;
-            s32 value = data_ov007_022790c8[mFieldIndex][nib];
+            s32 value = gAttributeUpDownRates[mFieldIndex][nib];
             mSideAttributes[k] = nib;
             if (entries[k].mBakuganId == 5) {
-                if (value < data_ov007_022790c8[mFieldIndex][3]) {
+                if (value < gAttributeUpDownRates[mFieldIndex][3]) {
                     mSideAttributes[k] = 3;
                 }
             } else if (entries[k].mBakuganId == 6) {
-                if (value < data_ov007_022790c8[mFieldIndex][0]) {
+                if (value < gAttributeUpDownRates[mFieldIndex][0]) {
                     mSideAttributes[k] = 0;
                 }
             }
@@ -78,15 +78,15 @@ BattleSub48::BattleSub48(BattleData *data, u8 mode) : SceneBase(2, 0) {
             mPos[0][1] = 5.0f;
             mPos[1][0] = right;
             mPos[1][1] = 5.0f;
-            mUnk_0e |= 0x14;
+            mFlags |= 0x14;
         }
     } else {
-        mUnk_0e |= 8;
+        mFlags |= 8;
     }
     LoadGraphics();
 }
 
-BattleSub48::~BattleSub48() {
+BattleConfrontOverlay::~BattleConfrontOverlay() {
     u8 i = 0;
     do {
         CellAnimation *anim = mCellAnims[i];
@@ -97,7 +97,7 @@ BattleSub48::~BattleSub48() {
     } while (i < 15);
 }
 
-void BattleSub48::LoadCharactersAndPalettes() {
+void BattleConfrontOverlay::LoadCharactersAndPalettes() {
     SpriteScreen &screen = SpriteManager::Get().Screen(0);
     screen.SetObjVramMode(1);
     ChangeDir("/Game/Confrontation/Obj/");
@@ -136,7 +136,7 @@ void BattleSub48::LoadCharactersAndPalettes() {
     ChangeDir("/");
 }
 
-void BattleSub48::LoadGraphics() {
+void BattleConfrontOverlay::LoadGraphics() {
     LoadCharactersAndPalettes();
     BattleEntry *entries = mData->Entries();
     int kind;
@@ -149,7 +149,7 @@ void BattleSub48::LoadGraphics() {
     if (mLocalSide < 2) {
         if (entries[mLocalSide].mCardId != 0) {
             kind = GetCardInfo(entries[(u8) mLocalSide].mCardId, 3);
-            other = func_ov007_02222764((u8) mLocalSide, entries);
+            other = GetCounteredCardKind((u8) mLocalSide, entries);
             if (kind != 5 && other != 5) {
                 i = 0;
                 do {
@@ -160,7 +160,7 @@ void BattleSub48::LoadGraphics() {
                 } while (i < 4);
                 mCellAnims[0]->SetAnimation(9);
                 mCellAnims[1]->SetAnimation(8);
-                mUnk_0e_0 = 0;
+                mAltCardFrame = 0;
                 switch (kind) {
                     case 0:
                         mCellAnims[3]->SetAnimation(0);
@@ -175,7 +175,7 @@ void BattleSub48::LoadGraphics() {
                         mCellAnims[3]->SetAnimation(3);
                         break;
                     case 4:
-                        mUnk_0e_0 = 1;
+                        mAltCardFrame = 1;
                         mCellAnims[2]->SetAnimation(10);
                         switch (other) {
                             case 0:
@@ -195,7 +195,7 @@ void BattleSub48::LoadGraphics() {
                 }
                 if (gGameData.mAutoCardPick) {
                     mCellAnims[2]->SetAnimation(10);
-                    mUnk_0e_0 = 1;
+                    mAltCardFrame = 1;
                 }
             }
         }
@@ -228,7 +228,7 @@ void BattleSub48::LoadGraphics() {
         i = 0;
         j = 7;
         do {
-            s32 value = data_ov007_022790c8[mFieldIndex][i];
+            s32 value = gAttributeUpDownRates[mFieldIndex][i];
             mCellAnims[j] = new CellAnimation("vs_u_obj_updown_32k_nce.bin", 0, 1, 1);
             mCellAnims[j]->mCharBase = screen.GetCharBase(0x3400);
             mCellAnims[j]->mPaletteBase = 3;
@@ -254,7 +254,7 @@ void BattleSub48::LoadGraphics() {
     ChangeDir("/");
 }
 
-void BattleSub48::Update() {
+void BattleConfrontOverlay::Update() {
     switch (mState) {
         case 1:
             DrawCircleAndSides();
@@ -282,7 +282,7 @@ void BattleSub48::Update() {
 
 extern const u8 gSideTargetX[];
 
-u8 BattleSub48::UpdateCircleAndSidesMove() {
+u8 BattleConfrontOverlay::UpdateCircleAndSidesMove() {
     if (mState == 0) {
         return 1;
     }
@@ -296,7 +296,7 @@ u8 BattleSub48::UpdateCircleAndSidesMove() {
                 mVel[i][1] = (5.0f - mPos[i][1]) / 60.0f;
                 i++;
             } while (i < 2);
-            mUnk_0e |= 2;
+            mFlags |= 2;
             mStepFrames = 0;
             mMoveStep++;
             break;
@@ -305,7 +305,7 @@ u8 BattleSub48::UpdateCircleAndSidesMove() {
             mStepFrames++;
             if (mStepFrames > 0x78) {
                 mStepFrames = 0;
-                mUnk_0e &= ~2;
+                mFlags &= ~2;
                 mMoveStep++;
             }
             break;
@@ -325,7 +325,7 @@ u8 BattleSub48::UpdateCircleAndSidesMove() {
                 mStepFrames = 0;
                 i = 0;
                 do {
-                    s32 value = data_ov007_022790c8[mFieldIndex][mSideAttributes[i]];
+                    s32 value = gAttributeUpDownRates[mFieldIndex][mSideAttributes[i]];
                     u8 slot = mSideAttributes[i] + 7;
                     if (value > 0x1000) {
                         mCellAnims[slot]->SetAnimation(0);
@@ -336,7 +336,7 @@ u8 BattleSub48::UpdateCircleAndSidesMove() {
                     }
                     i++;
                 } while (i < 2);
-                mUnk_0e |= 4;
+                mFlags |= 4;
                 ret = 1;
             }
             break;
@@ -344,7 +344,7 @@ u8 BattleSub48::UpdateCircleAndSidesMove() {
     return ret;
 }
 
-void BattleSub48::DrawCircleAndSides() {
+void BattleConfrontOverlay::DrawCircleAndSides() {
     mCellAnims[13]->Draw(0, 0x6e, (s16) mCircleY, 1);
     u16 x;
     u16 y;
@@ -374,7 +374,7 @@ void BattleSub48::DrawCircleAndSides() {
     DrawSides();
 }
 
-void BattleSub48::DrawSides() {
+void BattleConfrontOverlay::DrawSides() {
     u8 i = 0;
     do {
         u16 x = mPos[i][0];
@@ -389,7 +389,7 @@ void BattleSub48::DrawSides() {
     } while (i < 2);
 }
 
-void BattleSub48::DrawAbilitiesAndSides() {
+void BattleConfrontOverlay::DrawAbilitiesAndSides() {
     s16 y;
     s16 xs[2];
     BattleEntry *entries;
@@ -410,8 +410,8 @@ void BattleSub48::DrawAbilitiesAndSides() {
             }
             if ((i == 0 && mLocalSide == 0) || (i == 1 && mLocalSide == 1)) {
                 u8 other = i ^ 1;
-                if (!entries[other].mUnk_0f_3) {
-                    if (!mUnk_0e_0) {
+                if (!entries[other].mBlocksOpponentCard) {
+                    if (!mAltCardFrame) {
                         mCellAnims[1]->Update();
                         mCellAnims[1]->Draw(0, xs[i], y, 1);
                     } else {
@@ -445,7 +445,7 @@ void BattleSub48::DrawAbilitiesAndSides() {
                 } else {
                     xs[1] -= 0x41;
                 }
-            } else if (entries[i].mUnk_0f_3) {
+            } else if (entries[i].mBlocksOpponentCard) {
                 u8 j = i ^ 1;
                 s16 x = xs[j];
                 u8 slot = i + 5;
@@ -467,13 +467,13 @@ void BattleSub48::DrawAbilitiesAndSides() {
     DrawSides();
 }
 
-void StartAbilitiesSlide(BattleSub48 *obj) {
+void StartAbilitiesSlide(BattleConfrontOverlay *obj) {
     obj->mAbilitiesY = 0xc0;
     obj->mAbilitiesYPerFrame = 10;
     obj->mState = 2;
 }
 
-void ClearSub48State(BattleSub48 *obj) {
+void ClearConfrontOverlayState(BattleConfrontOverlay *obj) {
     obj->mState = 0;
 }
 

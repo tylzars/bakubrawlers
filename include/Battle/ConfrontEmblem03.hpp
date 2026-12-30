@@ -32,6 +32,6 @@ public:
     void StartShrink();
     void Draw();
     u8 IsIdle();
-    int func_ov007_0221f594();
+    int ScoreTouch();
     int GetSlotIfIdle();
 };

@@ -9,7 +9,7 @@
 
 // Functions of other battle files / ITCM used by the gimmicks.
 void LoadCollisionFile(void *buf, u8 id);
-GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 unk);
+GimmickSetData *AddCollisionSet(GimmickCollision *data, int mode, void *buf, VecFx32 *pos, u16 *rot, u8 tag);
 void RemoveCollisionSet(GimmickCollision *data, GimmickSetData *set);
 extern MtxFx43 data_020c1cf4;
 extern "C" fx32 FX_Div(fx32 num, fx32 den); // fixed point num / den (hardware divider)
@@ -66,13 +66,13 @@ public:
     /* 10 */ virtual void Unload();
     /* 14 */ virtual void Finish();
 
-    void func_ov007_0222accc();
+    void AddCollision();
     u8 PickKind();
     // While mSequenceFrames runs, one step every sKindStepIntervals[mKind] frames, sKindStepCounts[mKind] steps: seq
-    // 0x34 / 0x35 / 0x36 by kind; kind 1 also func_ov007_0226a380(p, p->mRecord, 0x1e) and effect 3, kind 2 effect 0xe
+    // 0x34 / 0x35 / 0x36 by kind; kind 1 also AddRecordGpBonus(p, p->mRecord, 0x1e) and effect 3, kind 2 effect 0xe
     // and + 0x28 to the turn player's record mGauge (below 0xfd7).
     void UpdateKindSequence();
-    void func_ov007_0222b8b4();
+    void PickKindAndStartEffect();
     int UpdateModelBAndE();
 };
 
@@ -136,7 +136,7 @@ public:
     /* 14 */ virtual void Finish();
 };
 
-void func_ov007_0226a380(BattlePlayer *player, u8 record, int unk);
+void AddRecordGpBonus(BattlePlayer *player, u8 record, int amount);
 extern "C" void MTX_ApplyRotX43(MtxFx43 *m, u16 angle); // rotate about X
 extern "C" void MTX_Concat43(MtxFx43 *a, MtxFx43 *b, MtxFx43 *out); // a * b
 extern MtxFx43 gIdentityMtx43;
@@ -361,28 +361,28 @@ public:
     /* 10 */ virtual void Unload();
     /* 14 */ virtual void Finish();
 };
-// Model-less trigger (id 0x3d): hands the target's velocity vector to SetTargetVelocity.
-class GimmickUnk_02230cec : public Gimmick { // vtable 022875e0
+// Model-less trigger (id 0x3d): hands the target's velocity, y zeroed, to SetTargetVelocity.
+class GimmickFlattenVelocity : public Gimmick { // vtable 022875e0
 public:
     /* 45 */ PAD(0x45, 0x48);
     /* 48 */
 
-    GimmickUnk_02230cec(u8 id);
-    virtual ~GimmickUnk_02230cec();
+    GimmickFlattenVelocity(u8 id);
+    virtual ~GimmickFlattenVelocity();
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Load();
     /* 10 */ virtual void Unload();
     /* 14 */ virtual void Finish();
 };
-// Model-less hit field (id 0x1f): knocks the target up, drains the current record's gauge and waits mTimer frames.
-class GimmickUnk_02274830 : public Gimmick { // vtable 0228af78
+// Model-less hit field (id 0x1f): knocks the target up, drains 10 GP from the current record and waits mTimer frames.
+class GimmickGpDrainKnockUp : public Gimmick { // vtable 0228af78
 public:
     /* 45 */ PAD(0x45, 0x46);
     /* 46 */ u16 mTimer;
     /* 48 */
 
-    GimmickUnk_02274830(u8 id);
-    virtual ~GimmickUnk_02274830();
+    GimmickGpDrainKnockUp(u8 id);
+    virtual ~GimmickGpDrainKnockUp();
     /* 08 */ virtual void Update();
     /* 0c */ virtual void Load();
     /* 10 */ virtual void Unload();
@@ -455,5 +455,5 @@ public:
     /* 10 */ virtual void Unload();
     /* 14 */ virtual void Finish();
 
-    int func_ov007_022789e0(int count); // draws; with `count` also counts mTimer down, TRUE when it hits 0
+    int DrawAndCountDown(int count); // draws; with `count` also counts mTimer down, TRUE when it hits 0
 };

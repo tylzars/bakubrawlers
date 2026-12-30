@@ -7,7 +7,7 @@
 
 class CellAnimation;
 
-struct BattleObj01Motion {
+struct BattleFlyingSpriteMotion {
     /* 00 */ float mStartSpeed;
     /* 04 */ float mLimit;
     /* 08 */ float mDecel;
@@ -16,7 +16,7 @@ struct BattleObj01Motion {
 };
 
 // A sprite pair (vs_b_obj_01) that flies from a start point towards a target.
-class BattleObj01 : public BattleObject {
+class BattleFlyingSprite : public BattleObject {
 public:
     /* 04 */ u8 mMoving : 1; // set by Start, cleared on arrival; Update moves and draws only while set
     /* 05 */ u8 mUnk_05;
@@ -34,11 +34,11 @@ public:
     /* 2c */ float mSideX;
     /* 30 */ float mSideY;
     /* 34 */ CellAnimation *mCellAnims[2];
-    /* 3c */ BattleObj01Motion *mMotion;
+    /* 3c */ BattleFlyingSpriteMotion *mMotion;
     /* 40 */
 
-    BattleObj01(u8 layer, u32 charBase);
-    ~BattleObj01();
+    BattleFlyingSprite(u8 layer, u32 charBase);
+    ~BattleFlyingSprite();
     BOOL Start(u8 fast, int x, int y, s16 targetX, s16 targetY, u16 angle, int motion);
     BOOL Update();
 };

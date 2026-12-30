@@ -45,7 +45,7 @@ struct BattlePlayerMessage {
     /* 10 */ PAD(0x10, 0x14);
     /* 14 */ u16 mSide0CardTrigger;
     /* 16 */ u16 mSide1CardTrigger;
-    /* 18 */ u8 mUnk_18;
+    /* 18 */ u8 mCardBlockEndHandle;
     /* 19 */
 };
 

@@ -5,7 +5,7 @@
 #include "Graphics/Camera.hpp"
 #include "System/SoundManager.hpp"
 static const u8 sAbilityTurnLimits[3] = {5, 7, 9};
-static const u8 data_ov007_02279554[4] = {0x24, 0x25, 0x26, 0x27};
+static const u8 sPolygonIds[4] = {0x24, 0x25, 0x26, 0x27};
 static ModelResource *sResources[2];
 static const u8 sAbilityWeights01[1] = {255};
 static const u8 sAbilityWeights03[2] = {32, 20};
@@ -159,7 +159,7 @@ void GimmickAbilityField::DrawModelB() {
     v.z = FX_Mul(v.z, 0xa000);
     VEC_Add(&v, &mPosition, &v);
     MTX_SetTranslation43(&mtx, &v);
-    data_02211374.mUnk_9c = 0x1f00c0 | (data_ov007_02279554[mInstanceIndex] << 24);
+    data_02211374.mUnk_9c = 0x1f00c0 | (sPolygonIds[mInstanceIndex] << 24);
     mModelB->Draw(&mtx, &mScale);
 }
 

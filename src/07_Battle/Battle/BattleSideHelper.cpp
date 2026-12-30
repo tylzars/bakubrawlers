@@ -49,7 +49,7 @@ extern const BattleSideRow gCharacterRollRows[18] = {
       0x64, 0xa,  0xe6, 0, 0x64, 0x1e, 0, 0, 0x1e, 0xa,  0x3c, 0, 0x32, 0x32, 0x32, 0}},
 };
 
-BattleSideHelper::BattleSideHelper(u8 index, u8 unk2, BattleEntry *entries) {
+BattleSideHelper::BattleSideHelper(u8 index, u8 characterId, BattleEntry *entries) {
     mRollEnabled = 0;
     mPeriodFrames = 0;
     mQuarter = 0;
@@ -58,10 +58,10 @@ BattleSideHelper::BattleSideHelper(u8 index, u8 unk2, BattleEntry *entries) {
     u16 *id = (u16 *) ((u8 *) &entries->mCardId + index * 0x14);
     if (*id != 0) {
         const BattleSideRow *row;
-        if (unk2 == 0x15) {
+        if (characterId == 0x15) {
             row = &gCharacterRollRows[17];
         } else {
-            row = &gCharacterRollRows[unk2];
+            row = &gCharacterRollRows[characterId];
         }
         mRollEnabled = 1;
         switch (GetCardInfo(*id, 3)) {
@@ -86,17 +86,17 @@ BattleSideHelper::BattleSideHelper(u8 index, u8 unk2, BattleEntry *entries) {
 
 BattleSideHelper::~BattleSideHelper() {}
 
-BOOL BattleSideHelper::RollForCard(int side, u8 n) {
+BOOL BattleSideHelper::RollForCard(int side, u8 pushPercent) {
     if (mRollEnabled == 0) {
         return 0;
     }
     u8 q;
     BOOL ret = 0;
     if (side == 1) {
-        n = 100 - n;
+        pushPercent = 100 - pushPercent;
     }
-    q = n / 25;
-    if (n == 1 || n == 99) {
+    q = pushPercent / 25;
+    if (pushPercent == 1 || pushPercent == 99) {
         return 0;
     }
     if (mQuarter == q) {

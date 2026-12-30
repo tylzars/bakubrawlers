@@ -9,7 +9,7 @@ extern "C" void MTX_ApplyRotZ33(MtxFx33 *m, u16 angle);
 
 static ModelResource *sResource;
 
-GimmickDashBase::GimmickDashBase(u8 a) : Gimmick(a, 0) {
+GimmickDashBase::GimmickDashBase(u8 gimmickId) : Gimmick(gimmickId, 0) {
     mUnk_54 = 0;
     mMarkerNear = 0;
     mState = 0;

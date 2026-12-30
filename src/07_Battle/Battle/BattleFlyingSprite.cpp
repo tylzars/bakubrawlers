@@ -1,4 +1,4 @@
-#include "Battle/BattleObj01.hpp"
+#include "Battle/BattleFlyingSprite.hpp"
 
 #include "Battle/BattleBase.hpp"
 
@@ -9,7 +9,7 @@
 #include "System/FileSystem.hpp"
 
 // One 0x14-byte motion record of the table.
-extern const BattleObj01Motion gBattleObj01Motions[3] = {
+extern const BattleFlyingSpriteMotion gBattleFlyingSpriteMotions[3] = {
     {5.0f, 2.0f, 1.0f, 5.0f, 0.5f},
     {5.0f, 2.0f, 1.0f, 8.0f, 0.2f},
     {5.0f, 1.0f, 1.0f, 5.0f, 0.5f},
@@ -18,7 +18,7 @@ extern const BattleObj01Motion gBattleObj01Motions[3] = {
 void NormalizeXY(float x, float y, float *out);
 int PointDistance(int x1, int y1, int x2, int y2);
 
-BattleObj01::BattleObj01(u8 layer, u32 charBase) {
+BattleFlyingSprite::BattleFlyingSprite(u8 paletteBase, u32 charBase) {
     mMoving = 0;
     mUnk_05 = 0;
     mMotion = 0;
@@ -27,14 +27,14 @@ BattleObj01::BattleObj01(u8 layer, u32 charBase) {
     ChangeDir("/Game/Confrontation/Obj");
     mCellAnims[0] = new CellAnimation("vs_b_obj_01_nce.bin", 0, 1, 1);
     mCellAnims[0]->mCharBase = screen.GetCharBase(charBase);
-    mCellAnims[0]->mPaletteBase = layer;
+    mCellAnims[0]->mPaletteBase = paletteBase;
     mCellAnims[1] = new CellAnimation("vs_b_obj_01_nce.bin", 0, 1, 1);
     mCellAnims[1]->mCharBase = screen.GetCharBase(charBase);
-    mCellAnims[1]->mPaletteBase = layer;
+    mCellAnims[1]->mPaletteBase = paletteBase;
     ChangeDir("/");
 }
 
-BattleObj01::~BattleObj01() {
+BattleFlyingSprite::~BattleFlyingSprite() {
     u8 i = 0;
     do {
         CellAnimation *anim = mCellAnims[i];
@@ -45,13 +45,13 @@ BattleObj01::~BattleObj01() {
     } while (i < 2);
 }
 
-BOOL BattleObj01::Start(u8 fast, int x, int y, s16 targetX, s16 targetY, u16 angle, int motion) {
+BOOL BattleFlyingSprite::Start(u8 side, int x, int y, s16 targetX, s16 targetY, u16 angle, int motion) {
     if (mMoving) {
         return 0;
     }
-    mMotion = (BattleObj01Motion *) &gBattleObj01Motions[motion];
+    mMotion = (BattleFlyingSpriteMotion *) &gBattleFlyingSpriteMotions[motion];
     u8 anim;
-    if (fast != 0) {
+    if (side != 0) {
         anim = 15;
     } else {
         anim = 13;
@@ -59,7 +59,7 @@ BOOL BattleObj01::Start(u8 fast, int x, int y, s16 targetX, s16 targetY, u16 ang
     mCellAnims[0]->SetAnimation(anim);
     mCellAnims[1]->SetAnimation(anim + 1);
     mMoving = 1;
-    mUnk_05 = fast;
+    mUnk_05 = side;
     mSpeed = mMotion->mStartSpeed;
     mX = x;
     mY = y;
@@ -77,11 +77,11 @@ BOOL BattleObj01::Start(u8 fast, int x, int y, s16 targetX, s16 targetY, u16 ang
     return 1;
 }
 
-BOOL BattleObj01::Update() {
+BOOL BattleFlyingSprite::Update() {
     if (!mMoving) {
         return 0;
     }
-    BattleObj01Motion *motion = mMotion;
+    BattleFlyingSpriteMotion *motion = mMotion;
     if (mSpeed - motion->mDecel > motion->mLimit) {
         mSpeed = mSpeed - motion->mDecel;
     }

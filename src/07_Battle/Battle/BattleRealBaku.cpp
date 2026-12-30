@@ -35,14 +35,15 @@ extern const BattleRealBakuTexEntry gRealBakuTexEntries[40] = {
     {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
 };
 
-BattleRealBaku::BattleRealBaku(u8 id, int unk2, u8 unk3, int unk4, int unk5, int unk6, int unk7) {
+BattleRealBaku::BattleRealBaku(u8 id, int animDataIndex, u8 variant, int animLoop, int useBoxTest, int useCallbackMtx,
+                               int useRealb20) {
     mId = id;
-    mAnimDataIndex = unk2;
-    mVariant = unk3;
-    mAnimLoop = unk4;
-    mUseBoxTest = unk5;
-    mUseCallbackMtx = unk6;
-    mUseRealb20 = unk7;
+    mAnimDataIndex = animDataIndex;
+    mVariant = variant;
+    mAnimLoop = animLoop;
+    mUseBoxTest = useBoxTest;
+    mUseCallbackMtx = useCallbackMtx;
+    mUseRealb20 = useRealb20;
     mModel = 0;
     mAnim = 0;
     LoadModel();

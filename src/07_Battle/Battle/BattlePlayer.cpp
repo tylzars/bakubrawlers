@@ -29,7 +29,7 @@ void InitPlayerName(BattlePlayer *player);
 struct BattlePlayerTemplate {
     /* 00 */ u16 mUnk_00;
     /* 02 */ u16 mUnk_02;
-    /* 04 */ u16 mUnk_04;
+    /* 04 */ u16 mGpTens;
     /* 06 */ PAD(0x06, 0x08);
     /* 08 */ u8 mBakuganId;
     /* 09 */ u8 mAttribute;
@@ -408,7 +408,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
             } else if (gSaveData[0].mCreditsDone) {
                 extra = 0x64;
             }
-            mRecords[k].mGp = sPlayerTemplates[mCharacterId][mCharacterLevel].mRecords[k].mUnk_04 * 10 + extra;
+            mRecords[k].mGp = sPlayerTemplates[mCharacterId][mCharacterLevel].mRecords[k].mGpTens * 10 + extra;
             mRecords[k].mBaseGpTens = mRecords[k].mGp / 10;
             mRecords[k].mAttribute = sPlayerTemplates[mCharacterId][mCharacterLevel].mRecords[k].mAttribute;
             mRecords[k].mBakuganId = sPlayerTemplates[mCharacterId][mCharacterLevel].mRecords[k].mBakuganId;
@@ -497,7 +497,7 @@ void BattlePlayer::Update() {
     }
 }
 
-void func_ov007_02269ee4(BattlePlayer *player, u32 reset) {
+void StartPlayerTurn(BattlePlayer *player, u32 skipSpGain) {
     u8 i = 0;
     BOOL hasZero;
     u8 n;
@@ -553,7 +553,7 @@ void func_ov007_02269ee4(BattlePlayer *player, u32 reset) {
         player->mCpu->RefreshWinSituation();
     }
     player->mAbilityId = 0;
-    if (reset == 0) {
+    if (skipSpGain == 0) {
         u32 flagA = 0;
         u8 best = 0;
         if (gGameData.mHasPartners) {
@@ -653,7 +653,7 @@ struct BattleRecordWord {
     u8 mPad[10];
 };
 
-void func_ov007_0226a380(BattlePlayer *player, u8 record, int amount) {
+void AddRecordGpBonus(BattlePlayer *player, u8 record, int amount) {
     if (amount > 0) {
         BattleRecordWord *words = (BattleRecordWord *) ((u8 *) player + 0x12);
         BattleRecordWord *own = (BattleRecordWord *) ((u8 *) player + 0x10);
@@ -797,7 +797,7 @@ u8 PickUnflaggedSlot54(BattlePlayer *player) {
 // Random index (below gGameData.mSlotsPerPlayer) of an mSlots6c entry with mFlag 0 whose bit in mask is clear; 0xff for
 // none. Slot 1 with an mValue of 0x92..0xa7 is returned at once (or, at random, slot 0 when that one is free too).
 // The pick gives 0xff instead for mValue 0x8c when x > y and for 0x8e..0x91 when y >= 0.
-u8 PickUnflaggedSlot6c(BattlePlayer *player, u8 mask, s16 x, s16 y) {
+u8 PickUnflaggedSlot6c(BattlePlayer *player, u8 mask, s16 baseGpDiff, s16 gpDiff) {
     BattlePlayerList *list = gGameData.mBattlePlayers;
     u8 i = 0;
     u8 count = 0;
@@ -835,12 +835,12 @@ u8 PickUnflaggedSlot6c(BattlePlayer *player, u8 mask, s16 x, s16 y) {
                 if (pick == k) {
                     u16 value = slot->mValue;
                     if (value == 0x8c) {
-                        if (x > y) {
+                        if (baseGpDiff > gpDiff) {
                             return 0xff;
                         }
                     }
                     if (value >= 0x8e && value <= 0x91) {
-                        if (y >= 0) {
+                        if (gpDiff >= 0) {
                             return 0xff;
                         }
                     }

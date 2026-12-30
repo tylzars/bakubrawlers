@@ -54,7 +54,7 @@ void ConfrontEmblem05::Draw() {
     mCellAnim->DrawTransformed(1, x, y, 0, 0x1000, 0x1000, 0);
 }
 
-int ConfrontEmblem05::func_ov007_02220b9c(int fast) {
+int ConfrontEmblem05::SpinByTouch(int fast) {
     s32 dist = PointDistance((s16) TouchManager::Get().mX, (s16) TouchManager::Get().mY, (s32) mX, (s32) mY);
     if (dist > 0x20) {
         return -1;
@@ -81,7 +81,7 @@ void ConfrontEmblem05::SlowDown() {
 
 ConfrontBg05::ConfrontBg05() : BattleBase() {
     mSoundTimer = 0;
-    mUnk_6a = 0;
+    mSoundPitch = 0;
     mData = 0;
     mEmblem = 0;
     mBlend = new BattleBlend(5, 7, 0x26);
@@ -192,13 +192,13 @@ void ConfrontBg05::Draw() {
     mEmblem->Draw();
 }
 
-u8 ConfrontBg05::UpdateTouch(int a) {
+u8 ConfrontBg05::UpdateTouch(int pushBelowHalf) {
     s32 hit = -1;
     s16 y = (s32) mEmblem->mY;
     s16 x = (s32) mEmblem->mX;
     SetPenPosition(x, y);
     if (TouchManager::Get().mDown) {
-        hit = mEmblem->func_ov007_02220b9c(a);
+        hit = mEmblem->SpinByTouch(pushBelowHalf);
         if (hit != -1) {
             SetTouched();
             if (!CountSeqArcSounds(&SoundManager::Get(), 0x2b)) {
@@ -216,18 +216,18 @@ u8 ConfrontBg05::UpdateTouch(int a) {
         }
         mBlend->LowerLevel();
         mEmblem->SlowDown();
-        mUnk_6a = 0;
+        mSoundPitch = 0;
         return 0;
     }
-    if (mUnk_6a < 0x200) {
-        mUnk_6a += 2;
-        func_020247fc(&SoundManager::Get(), mUnk_6a);
+    if (mSoundPitch < 0x200) {
+        mSoundPitch += 2;
+        func_020247fc(&SoundManager::Get(), mSoundPitch);
     }
     mBlend->RaiseLevel();
     return hit;
 }
 
-void ConfrontBg05::vfunc_44(int index, u16 count) {}
+void ConfrontBg05::OnPush(int index, u16 count) {}
 
 BOOL ConfrontBg05::UpdateIntro() {
     return FALSE;

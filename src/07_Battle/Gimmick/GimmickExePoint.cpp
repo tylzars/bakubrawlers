@@ -8,7 +8,7 @@ static const u8 sExePointTurnLimits[4] = {3, 4, 5, 0};
 
 static ModelResource *sResource;
 
-GimmickExePoint::GimmickExePoint(u8 a) : Gimmick(a, 0) {
+GimmickExePoint::GimmickExePoint(u8 gimmickId) : Gimmick(gimmickId, 0) {
     mState = 0;
     mType = GIMMICK_TYPE_EXE_POINT;
 }

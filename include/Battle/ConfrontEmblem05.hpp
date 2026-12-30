@@ -22,6 +22,6 @@ public:
     virtual ~ConfrontEmblem05();
     void Update();
     void Draw();
-    int func_ov007_02220b9c(int fast);
+    int SpinByTouch(int fast);
     void SlowDown();
 };

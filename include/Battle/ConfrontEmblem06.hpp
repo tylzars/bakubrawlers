@@ -32,8 +32,8 @@ public:
     void Draw();
     void PickDir();
     void Bounce();
-    int func_ov007_02221f2c(int a);
-    int func_ov007_0222210c();
+    int BrakeByTouch(int a);
+    int ReleaseTouch();
     void EaseSpeed();
     u8 IsBursting();
     u8 TakeBurstStarted();

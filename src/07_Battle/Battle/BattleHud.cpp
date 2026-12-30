@@ -5,7 +5,7 @@
 #include "Battle/BattleBase.hpp"
 #include "UI/StorytalkWindow.hpp"
 #include "UI/MessageWindow.hpp"
-#include "Battle/BattleObj01.hpp"
+#include "Battle/BattleFlyingSprite.hpp"
 
 #include "Game/GameData.hpp"
 #include "Graphics/CellAnimation.hpp"
@@ -22,15 +22,14 @@
 
 // Externals of other battle files.
 u32 BattleRand32(u32 max);
-// BattlePlayerList::mStorytalkWindow is a StorytalkWindow; BattleHud::Update and BattleObj00 drive it with SetMessage /
-// NextPage.
-// Card and push tables, most read by BattleBase; their order here gives the data layout.
+// BattlePlayerList::mStorytalkWindow is a StorytalkWindow; BattleHud::Update and BattleMarkerSetupScene drive it with
+// SetMessage / NextPage. Card and push tables, most read by BattleBase; their order here gives the data layout.
 extern const u8 gLargeCardTouchHeight = 0x64;
 extern const u8 gSideY = 0x5a;
 extern const u32 gSmallCardCharBases[2] = {0x1a000, 0x1b000};
 extern const u8 gSmallCardTouchY = 0x20;
 extern const u8 gHalfPushPercent = 0x32;
-extern const s8 data_ov007_02279158[1] = {0xe};
+extern const s8 gRemovedBonusPaletteBase[1] = {0xe};
 const s32 gPushPercentScales[5] = {0x1000, 0x2000, 0x3000, 0x5000, 0x6000};
 extern const s16 gLargeCardTouchY[4] = {0x5f, 0, 0x26, 0xd2};
 extern const u8 gSmallCardX[2] = {0x60, 0x8f};
@@ -41,7 +40,7 @@ extern const u8 gLargeCardTouchWidth = 0x32;
 BattleHud::BattleHud(BattleData *data, BattleParam *param, u8 mode, s8 *sidePlayers) : SceneBase(2, 0) {
     mLocalSide = mode;
     mSlideSidesOutDistance = 0;
-    mUnk_12 = 0;
+    mTieDrawSide = 0;
     mPushPercent = 0;
     mPushPercentFixed = 0;
     mCutinDelayTimer = 0;
@@ -61,13 +60,13 @@ BattleHud::BattleHud(BattleData *data, BattleParam *param, u8 mode, s8 *sidePlay
     mCountdownFrames = 0;
     mCountdownFrameCount = 0;
     mStartPushPercent = 0;
-    mUnk_c0 = 0;
+    mBarEndFrameCount = 0;
     mUnk_c3 = 0;
     mShakeSign = 0;
     mShakeFrames = 0;
     mShakesRemaining = 0;
-    mUnk_117_0 = 0;
-    mUnk_117_1 = 0;
+    mLargeCardOverlayVisible = 0;
+    mCardMarkHidden = 0;
     mCardSequenceRunning = 0;
     mPushAnimPaused = 0;
     mAbilityXPerFrame = 0;
@@ -86,7 +85,7 @@ BattleHud::BattleHud(BattleData *data, BattleParam *param, u8 mode, s8 *sidePlay
     mPushAnimTimer[0] = mPushAnimTimer[1];
     mLastPush[0] = mLastPush[1] = 0;
     mSide0BarEndHidden = mSide1BarEndHidden = 0;
-    mUnk_122[0] = mUnk_122[1] = 0;
+    mPushBoostShown[0] = mPushBoostShown[1] = 0;
     mBarFillPerFrame[0] = mBarFillPerFrame[1] = 0;
     mBarFill[0] = mBarFill[1] = 0;
     u8 i = 0;
@@ -99,14 +98,14 @@ BattleHud::BattleHud(BattleData *data, BattleParam *param, u8 mode, s8 *sidePlay
     mObjectIntervalFrames[0] = mObjectIntervalFrames[1] = 0;
     i = 0;
     do {
-        mObjs[i] = new BattleObj01(5, 0x7000);
+        mObjs[i] = new BattleFlyingSprite(5, 0x7000);
         i++;
     } while (i < 15);
     mSide0PlayerAnimX = 32.0f;
     mSide1PlayerAnimX = 224.0f;
     mPlayerAnimXPerFrame = 96.0f / (float) mParam->mBattleFrameCount;
-    mUnk_118[0] = 1;
-    mUnk_118[1] = 1;
+    mSmallCardStatus[0] = 1;
+    mSmallCardStatus[1] = 1;
     mAbilityX[0] = -32;
     mAbilityX[1] = 0x120;
     mAbility0SlideState = mAbility1SlideState = 0;
@@ -124,7 +123,7 @@ BattleHud::~BattleHud() {
     } while (i < 23);
     i = 0;
     do {
-        BattleObj01 *obj = mObjs[i];
+        BattleFlyingSprite *obj = mObjs[i];
         if (obj) {
             delete obj;
         }
@@ -169,7 +168,7 @@ void BattleHud::Init() {
     mCellAnims[2]->SetAnimation(6);
     mCellAnims[3]->SetAnimation(8);
     mCellAnims[4]->SetAnimation(9);
-    mUnk_c0 = mCellAnims[3]->GetDuration();
+    mBarEndFrameCount = mCellAnims[3]->GetDuration();
     mCellAnims[4]->SetAnimation(7);
     mCellAnims[5]->SetAnimation(0x12);
     mCellAnims[6]->SetAnimation(entries[0].mPlayer + 0x17);
@@ -230,7 +229,7 @@ void BattleHud::Init() {
             case 4:
                 if (entries[i].mCardId >= 0x8e && entries[i].mCardId <= 0x91) {
                     mCellAnims[slot]->SetAnimation(9);
-                } else if (func_ov007_02222764(i, entries) == 5) {
+                } else if (GetCounteredCardKind(i, entries) == 5) {
                     if (GetCardInfo(entries[(u8) (i ^ 1)].mCardId, 3) != 5) {
                         mCellAnims[slot]->SetAnimation(6);
                     } else {
@@ -305,20 +304,20 @@ void BattleHud::Init() {
     i = 0;
     do {
         if (gGameData.mBattlePlayers->mPlayers[entries[i].mPlayer]->mSlots6cRemaining == 0) {
-            mUnk_118[i] = 0xff;
+            mSmallCardStatus[i] = 0xff;
         }
         BattleEntry *e = entries;
         e += i;
         u32 card;
         if (e->mCardId == 0) {
             if (mLocalSide == i) {
-                mUnk_117_1 = 1;
+                mCardMarkHidden = 1;
             }
             card = 0;
         } else {
             int kind = GetCardInfo(entries[(u8) mLocalSide].mCardId, 3);
             if ((u8) (kind + 0xfc) <= 1) {
-                mUnk_117_1 = 1;
+                mCardMarkHidden = 1;
             }
             card = GetCardNumber(e->mCardId);
         }
@@ -326,7 +325,7 @@ void BattleHud::Init() {
         i++;
     } while (i < 2);
     if (mLocalSide >= 2) {
-        mUnk_117_1 = 1;
+        mCardMarkHidden = 1;
     }
     LoadCountdown();
     mData->mMessageWindow->LoadMessageFile("mes_ControlBattle");
@@ -340,7 +339,7 @@ void BattleHud::Init() {
     i = 0;
     do {
         if (entries[i].mCardRemoved) {
-            mUnk_118[i] = 0xff;
+            mSmallCardStatus[i] = 0xff;
         }
         i++;
     } while (i < 2);
@@ -461,7 +460,7 @@ void BattleHud::Update() {
 }
 
 void CloseHud(void *obj) {
-    ((BattleHud *) obj)->mUnk_23 |= 2;
+    ((BattleHud *) obj)->mStateFlags |= 2;
 }
 
 void SetHudSequence(BattleHud *obj, u32 sequence) {
@@ -498,8 +497,8 @@ void BattleHud::SetupCountdown() {
     swapped = 0;
     data = mData;
     entries = data->mEntries;
-    lo = entries[1].mUnk_00;
-    a = data->mEntries[0].mUnk_00;
+    lo = entries[1].mGp;
+    a = data->mEntries[0].mGp;
     if (a > lo) {
         hi = a;
     } else {
@@ -526,7 +525,7 @@ void BattleHud::SetupCountdown() {
     mBarFillPerFrame[1] = (float) (u8) (100 - pct) / (float) mCountdownFrameCount / 100.0f;
     u8 i = 0;
     do {
-        int v = entries[i].mUnk_00;
+        int v = entries[i].mGp;
         if (v > 20) {
             mObjectsRemaining[i] = v / 20;
         }
@@ -535,8 +534,8 @@ void BattleHud::SetupCountdown() {
     } while (i < 2);
     mObjectIntervalFrames[0] = mObjectIntervalFrameCount[0];
     mObjectIntervalFrames[1] = mObjectIntervalFrameCount[1];
-    mDrawnValues[0] = entries[0].mUnk_00;
-    mDrawnValues[1] = entries[1].mUnk_00;
+    mDrawnValues[0] = entries[0].mGp;
+    mDrawnValues[1] = entries[1].mGp;
     mDrawnValuesPerFrame[0] = mDrawnValues[0] / (float) mCountdownFrameCount;
     mDrawnValuesPerFrame[1] = mDrawnValues[1] / (float) mCountdownFrameCount;
     mCutinDelayTimer = mParam->mCutinDelayFrameCount;
@@ -546,7 +545,7 @@ BOOL BattleHud::UpdateBarFillCountdown() {
     u8 done = 0;
     mBarFill[0] = mBarFill[0] + mBarFillPerFrame[0];
     mBarFill[1] = mBarFill[1] + mBarFillPerFrame[1];
-    if (mCountdownFrames == mCountdownFrameCount - mUnk_c0) {
+    if (mCountdownFrames == mCountdownFrameCount - mBarEndFrameCount) {
         mCellAnims[3]->SetAnimation(10);
         mCellAnims[4]->SetAnimation(9);
     }
@@ -586,9 +585,9 @@ BOOL BattleHud::UpdateBarFillCountdown() {
         mBarFillDone = 1;
     }
     if (mBarFill[0] > 0.5f) {
-        func_ov007_02227460(0);
+        ShowLeadSide(0);
     } else if (mBarFill[1] > 0.5f) {
-        func_ov007_02227460(1);
+        ShowLeadSide(1);
     }
     if (mBarFillDone == 1 && mUnk_c3 == 0) {
         done = 1;
@@ -611,10 +610,10 @@ void BattleHud::StartSwap() {
         mSwapSide = 0;
     }
     mBarFillPerFrame[mSwapSide] = (float) diff / 20.0f;
-    u16 first = data->mEntries[0].mUnk_00;
-    u16 second = data->mEntries[1].mUnk_00;
-    mData->mEntries[0].mUnk_00 = second;
-    mData->mEntries[1].mUnk_00 = first;
+    u16 first = data->mEntries[0].mGp;
+    u16 second = data->mEntries[1].mGp;
+    mData->mEntries[0].mGp = second;
+    mData->mEntries[1].mGp = first;
     StartCountdown();
 }
 
@@ -641,7 +640,7 @@ void BattleHud::StartBarSlide() {
     mBarFillDone = 0;
     mBarFill[0] = (float) mPushPercent / 100.0f;
     mBarFill[1] = 1.0f - mBarFill[0];
-    if (data->mEntries[0].mUnk_10) {
+    if (data->mEntries[0].mWon) {
         mCellAnims[3]->SetAnimation(8);
         mSide1BarEndHidden = 1;
     } else {
@@ -656,7 +655,7 @@ void BattleHud::StartBarSlide() {
 
 BOOL BattleHud::UpdateBarSlide() {
     BattleData *data = mData;
-    if (data->mEntries[0].mUnk_10) {
+    if (data->mEntries[0].mWon) {
         mBarFill[0] += 0.025f;
         mBarFill[1] -= 0.025f;
         if (mBarFill[0] >= 1.0f) {
@@ -713,7 +712,7 @@ BOOL BattleHud::UpdateCountdown() {
         return 0;
     }
     if (mLargeCardOpen) {
-        mUnk_117_0 = 1;
+        mLargeCardOverlayVisible = 1;
     }
     return 1;
 }
@@ -742,18 +741,18 @@ void MovePlayerAnimX(BattleHud *obj) {
     obj->mSide1PlayerAnimX = obj->mSide1PlayerAnimX - obj->mPlayerAnimXPerFrame;
 }
 
-void BattleHud::func_ov007_02227460(int side) {
+void BattleHud::ShowLeadSide(int side) {
     mCellAnims[5]->SetAnimation(0x13 + mData->mEntries[side].mPlayer);
 }
 
-void BattleHud::Push(int mode, s32 value, s32 count, u8 boost, bool useLevel) {
+void BattleHud::Push(int side, s32 value, s32 count, u8 boost, bool useLevel) {
     s32 delta = value * count;
     if (boost) {
         delta = FX_Mul(delta, 0x1800);
     }
     if (useLevel) {
         u8 pos;
-        if (mode == 0) {
+        if (side == 0) {
             pos = mPushPercent;
         } else {
             pos = 100 - mPushPercent;
@@ -764,14 +763,14 @@ void BattleHud::Push(int mode, s32 value, s32 count, u8 boost, bool useLevel) {
         }
         delta = FX_Mul(delta, gPushPercentScales[idx]);
     }
-    mLastPush[mode] = delta;
-    if (mode == 0) {
+    mLastPush[side] = delta;
+    if (side == 0) {
         mPushPercentFixed += delta;
         if (mPushPercentFixed >= 0x64000) {
             mPushPercentFixed = 0x63000;
         }
         mPushPercent = mPushPercentFixed >> 12;
-    } else if (mode == 1) {
+    } else if (side == 1) {
         if (mPushPercentFixed <= delta) {
             mPushPercentFixed = 0x1000;
         } else {
@@ -784,16 +783,16 @@ void BattleHud::Push(int mode, s32 value, s32 count, u8 boost, bool useLevel) {
     }
 }
 
-u8 BattleHud::ComputeObjectCount(u32 value, u8 a, u8 b) {
-    u32 scaled = value * b;
+u8 BattleHud::ComputeObjectCount(u32 value, u8 defaultCount, u8 percent) {
+    u32 scaled = value * percent;
     u8 result = scaled / 100;
     if (result == 0) {
-        result = a;
+        result = defaultCount;
     }
     return result;
 }
 
-BOOL BattleHud::StartObject(u8 side, s16 x, s16 y, u8 flag) {
+BOOL BattleHud::StartObject(u8 side, s16 x, s16 y, u8 battleMode) {
     BOOL result = 0;
     s16 ty;
     u16 angle;
@@ -815,9 +814,9 @@ BOOL BattleHud::StartObject(u8 side, s16 x, s16 y, u8 flag) {
     }
     angle = BattleRand32(0xffff);
     motion = 0;
-    if (flag == BATTLE_MODE_CONFRONT_BG06) {
+    if (battleMode == BATTLE_MODE_CONFRONT_BG06) {
         motion = 1;
-    } else if (flag == BATTLE_MODE_SPECTATOR) {
+    } else if (battleMode == BATTLE_MODE_SPECTATOR) {
         motion = 2;
     }
     i = 0;
@@ -940,15 +939,15 @@ void BattleHud::Draw() {
     mData->mMessageWindow->Update();
 }
 
-void BattleHud::func_ov007_02227bbc(u8 index) {
+void BattleHud::StartPushBoostAnim(u8 side) {
     u8 j = 3;
     u8 i = 0;
     do {
-        if (i == index) {
+        if (i == side) {
             mCellAnims[j]->ResetAnimation();
             mCellAnims[j]->SetAnimation(12 - i);
-            mUnk_122[i] = 1;
-        } else if (mUnk_122[i] == 0) {
+            mPushBoostShown[i] = 1;
+        } else if (mPushBoostShown[i] == 0) {
             mCellAnims[j]->ResetAnimation();
             mCellAnims[j]->SetAnimation(8 - i);
         }
@@ -1009,14 +1008,14 @@ void BattleHud::DrawBarsAndObjects() {
         return;
     }
     if (mPushPercent > 0x32) {
-        func_ov007_02227460(0);
+        ShowLeadSide(0);
     } else if (mPushPercent < 0x32) {
-        func_ov007_02227460(1);
+        ShowLeadSide(1);
     } else {
-        func_ov007_02227460(mUnk_12);
-        mUnk_12 ^= 1;
+        ShowLeadSide(mTieDrawSide);
+        mTieDrawSide ^= 1;
     }
-    if (mUnk_122[0] != 0 || mUnk_122[1] != 0) {
+    if (mPushBoostShown[0] != 0 || mPushBoostShown[1] != 0) {
         s16 x = (u16) (mPushPercent * 0xc0 / 100 + 0x20);
         j = 3;
         i = 0;
@@ -1130,14 +1129,14 @@ void BattleHud::DrawBarsAndObjects() {
     }
 }
 
-void func_ov007_0222844c(BattleHud *obj, u8 a, u8 b) {
-    obj->mUnk_118[a] = 0;
+void StartHudCardSequence(BattleHud *obj, u8 side, u8 cardKind) {
+    obj->mSmallCardStatus[side] = 0;
     obj->mAbilityX[0] = -32;
     obj->mAbilityX[1] = 0x120;
-    obj->mUnk_117 |= 0xc;
+    obj->mCardFlags |= 0xc;
 }
 
-void func_ov007_0222847c(BattleHud *obj) {
+void ShowHudBattleEnd(BattleHud *obj) {
     CellAnimation *anim = obj->mCellAnims[9];
     if (anim->mAnimIndex != 2) {
         anim->SetAnimation(2);
@@ -1294,12 +1293,12 @@ void BattleHud::DrawAbilitiesAndCards() {
     side = 0;
     do {
         if (!entries[side].mSkipCardPick) {
-            if (mUnk_118[side] != 0xff) {
+            if (mSmallCardStatus[side] != 0xff) {
                 u8 x = gSmallCardX[side];
-                mCellAnims[17 + side]->Draw(1, x, 0x20, mUnk_118[side]);
+                mCellAnims[17 + side]->Draw(1, x, 0x20, mSmallCardStatus[side]);
                 if (!gGameData.mAutoCardPick && mLocalSide == side) {
-                    if (!mUnk_117_1 && !mCardSequenceRunning && mUnk_118[side] == 1) {
-                        if (!entries[(u8) (side ^ 1)].mUnk_0f_3) {
+                    if (!mCardMarkHidden && !mCardSequenceRunning && mSmallCardStatus[side] == 1) {
+                        if (!entries[(u8) (side ^ 1)].mBlocksOpponentCard) {
                             mCellAnims[16]->Draw(1, x, 0x17, 0);
                         }
                     }
@@ -1326,7 +1325,7 @@ void BattleHud::DrawAbilitiesAndCards() {
         } while (s < 2);
     }
     if (mLargeCardOpen | mLargeCardClosing) {
-        if (mUnk_117_0 && !mLargeCardClosing) {
+        if (mLargeCardOverlayVisible && !mLargeCardClosing) {
             mCellAnims[20]->Update();
             mCellAnims[20]->Draw(1, 0x82, 0x5a, 0);
         }

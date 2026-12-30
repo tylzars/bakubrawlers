@@ -33,7 +33,7 @@ struct GimmickSetData {
     /* 004 */ GimmickSetData *mNext;
     /* 008 */ u16 mMode; // COLLISION_GROUP_* of this set
     /* 00a */ u16 mModeMask; // COLLISION_GROUP_* bits it reacts to
-    /* 00c */ u16 mUnk_0c; // first 4 bytes of the file (count at +e)
+    /* 00c */ u16 mFileHead; // first 4 bytes of the file (count at +e)
     /* 00e */ u16 mUnk_0e;
     /* 010 */ GimmickSetBlock mObstacles; // object records
     /* 810 */ VecFx32 mPosition;
@@ -53,8 +53,8 @@ struct GimmickSetData {
 // subclass per type and each subclass constructor stores its type in Gimmick::mType, which LoadCollision and the
 // subclasses' own collision loaders pass on as the collision set's tag (BattleTarget switches on it). Type 1 creates a
 // GimmickExePoint when gGameData.mScriptMode is set, otherwise a GimmickFieldPowerS with variant 1, which stores
-// GIMMICK_TYPE_FIELD_POWER_S. Types 0x1f, 0x28 and 0x3d (GimmickUnk_02274830, GimmickPull,
-// GimmickUnk_02230cec) stay literals.
+// GIMMICK_TYPE_FIELD_POWER_S. Types 0x1f, 0x28 and 0x3d (GimmickGpDrainKnockUp, GimmickPull,
+// GimmickFlattenVelocity) stay literals.
 enum {
     GIMMICK_TYPE_EXE_POINT = 1,
     GIMMICK_TYPE_FIELD_POWER_G = 2,

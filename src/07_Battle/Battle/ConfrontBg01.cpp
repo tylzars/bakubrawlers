@@ -10,8 +10,8 @@
 
 ConfrontBg01::ConfrontBg01() : BattleBase() {
     mSoundTimer = 0;
-    mUnk_69 = 0;
-    mUnk_6a = 0;
+    mTouchHoldTimer = 0;
+    mSoundPitch = 0;
     mDistanceSum = 0;
     mData = 0;
     mBlend = 0;
@@ -83,11 +83,11 @@ void ConfrontBg01::Draw() {
     mBlend->UpdateWobble();
 }
 
-u8 ConfrontBg01::UpdateTouch(int a) {
-    u8 hit = func_ov007_02229ee4(0x50, 0x58, 0x60, 0x60, 5, &mUnk_69);
+u8 ConfrontBg01::UpdateTouch(int pushBelowHalf) {
+    u8 hit = UpdateTouchMoveInRect(0x50, 0x58, 0x60, 0x60, 5, &mTouchHoldTimer);
     if (hit) {
         u32 limit = 0x28;
-        if (a) {
+        if (pushBelowHalf) {
             limit = 0x14;
         }
         mDistanceSum += PointDistance(TouchManager::Get().mPrevX, TouchManager::Get().mPrevY,
@@ -99,9 +99,9 @@ u8 ConfrontBg01::UpdateTouch(int a) {
                 SoundManager::Get().StartSeqArc(0x27);
             }
             mSoundTimer = 10;
-            if (mUnk_6a < 0x200) {
-                mUnk_6a += 2;
-                func_020247fc(&SoundManager::Get(), mUnk_6a);
+            if (mSoundPitch < 0x200) {
+                mSoundPitch += 2;
+                func_020247fc(&SoundManager::Get(), mSoundPitch);
             }
             mBlend->RaiseLevel();
             hit = mBlend->mLevel * 100 / 40;
@@ -111,7 +111,7 @@ u8 ConfrontBg01::UpdateTouch(int a) {
             mSoundTimer--;
             if (mSoundTimer == 0) {
                 StopSeqArc(&SoundManager::Get(), 0x27, 1);
-                mUnk_6a = 0;
+                mSoundPitch = 0;
             }
         }
         if (mBlend->LowerLevel()) {
@@ -121,7 +121,7 @@ u8 ConfrontBg01::UpdateTouch(int a) {
     return hit;
 }
 
-void ConfrontBg01::vfunc_44(int index, u16 count) {}
+void ConfrontBg01::OnPush(int index, u16 count) {}
 
 void ConfrontBg01::UpdateEmblems() {}
 

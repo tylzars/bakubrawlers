@@ -3522,7 +3522,7 @@ data_020acbf0 kind:data(any) addr:0x020acbf0
 @438 kind:data(any) addr:0x020acf64 local
 @453 kind:data(any) addr:0x020acf94 local
 @330 kind:data(any) addr:0x020acfc0 local
-data_020ad000 kind:data(any) addr:0x020ad000
+@30 kind:data(any) addr:0x020ad000 local
 data_020ad02c kind:data(any) addr:0x020ad02c
 @208 kind:data(any) addr:0x020ad05c local
 @235 kind:data(any) addr:0x020ad068 local

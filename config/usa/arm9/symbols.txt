@@ -4519,7 +4519,6 @@ irqOwnerTable kind:bss addr:0x020be054 local
 gxState kind:bss addr:0x020be068 local
 sndInitialized kind:bss addr:0x020be088 local
 sndMutex kind:bss addr:0x020be08c local
-data_020be0a4 kind:bss addr:0x020be0a4
 cmdFreeList kind:bss addr:0x020be0c0 local
 cmdRing kind:bss addr:0x020be0e4 local
 sharedWork kind:bss addr:0x020be120 local
@@ -4726,7 +4725,6 @@ data_0220f860 kind:bss addr:0x0220f860 local
 sRecvBlocks kind:bss addr:0x0220fa20 local
 sExchangeBuffer kind:bss addr:0x0220fc20 local
 sWmWork kind:bss addr:0x02210440 local
-data_02210fdc kind:bss addr:0x02210fdc
 @52 kind:bss addr:0x02211340 local
 @14 kind:bss addr:0x0221134c local
 @143 kind:bss addr:0x02211358 local

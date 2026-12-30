@@ -13,12 +13,9 @@ func_0201f4e4
 func_0201fd60
 func_0201f768         # rt_soft_float_b.s: signed 64-bit remainder; nothing in the program calls it
 func_0201e7dc         # rt_float_nan.c: unreferenced, kept by the original link
-data_020be0a4         # 28 bss bytes between snd_main.c and snd_command.c: a gap unit nothing references, kept so its
-                      # symbol (the end of sndMutex for dsd) is in the linked binary
 # Eight words of os_exception.c that no code reads or writes.
 data_020bdf78
 data_020aca40         # cri_adx_err.c: a word holding 1 after its strings; nothing in the program reads it
-data_02210fdc         # 0x364 bss bytes that no code or data refers to
 gVolumeDecibelSquareTable  # snd_tables.c: no code refers to it
 gPitchTable                # snd_tables.c: no code refers to it
 gHmacHashFuncsTemplates    # dgt_hash.c: no code refers to it

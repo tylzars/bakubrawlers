@@ -473,7 +473,7 @@ libs/nns/src/gfd/gfd_vram.c:
 libs/nns/src/gfd/gfd_lnkvram.c:
     complete
     .text       start:0x02036538 end:0x020366f8
-    .bss        start:0x022115dc end:0x022115f0
+    .bss        start:0x022115dc end:0x02211600
 
 libs/nns/src/snd/nns_snd_main.c:
     complete
@@ -763,7 +763,7 @@ libs/nds/src/snd/snd_cmdwrap.c:
 libs/nds/src/snd/snd_main.c:
     complete
     .text       start:0x020082e8 end:0x02008348
-    .bss        start:0x020be088 end:0x020be0a4
+    .bss        start:0x020be088 end:0x020be0c0
 
 libs/nds/src/snd/snd_command.c:
     complete
@@ -855,7 +855,7 @@ libs/nds/src/pm/pm.c:
 libs/nds/src/rtc/rtc.c:
     complete
     .text       start:0x0200da80 end:0x0200e310
-    .bss        start:0x020bfd98 end:0x020bfdc8
+    .bss        start:0x020bfd98 end:0x020bfde0
 
 libs/nds/src/card/card_common.c:
     complete
@@ -890,7 +890,7 @@ libs/nds/src/wm/wm_0200fdfc.c:
 libs/nds/src/ctrdg/ctrdg_init.c:
     complete
     .text       start:0x02011ab0 end:0x02011dc8
-    .bss        start:0x020c1180 end:0x020c1188
+    .bss        start:0x020c1180 end:0x020c11a0
 
 libs/nds/src/ctrdg/ctrdg.c:
     complete
@@ -955,7 +955,7 @@ src/Main/System/FileLoader.cpp:
     complete
     .text       start:0x02023b80 end:0x020244cc
     .data       start:0x020a548c end:0x020a54b4
-    .bss        start:0x020d5508 end:0x020d5514
+    .bss        start:0x020d5508 end:0x020d5520
 
 src/Main/System/SoundManager.cpp:
     complete
@@ -1069,7 +1069,7 @@ src/Main/System/WirelessManager.cpp:
     complete
     .text       start:0x0202db04 end:0x0202f420
     .data       start:0x020a5730 end:0x020a5784
-    .bss        start:0x0220f560 end:0x02210fdc
+    .bss        start:0x0220f560 end:0x02211340
 
 src/Main/UI/SelectWindowCursor.cpp:
     complete

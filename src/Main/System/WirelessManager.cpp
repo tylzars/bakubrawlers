@@ -92,9 +92,9 @@ static u8 sEntryBuffer[0xc0] ALIGN32;
 static u8 data_0220f860[0x1c0] ALIGN32;
 static u8 sRecvBlocks[0x200] ALIGN32;
 static u8 sExchangeBuffer[0x820] ALIGN32;
-// The wireless library's work buffer (func_02010674 -> func_0200f8e8). The library clears
-// 0xf00 bytes from it (wm_base.c), past this array and into the next bss symbol data_02210fdc.
-static u8 sWmWork[0xb9c] ALIGN32;
+// The wireless library's work buffer (func_02010674 -> func_0200f8e8), cleared as a whole by
+// the library (wm_base.c).
+static u8 sWmWork[0xf00] ALIGN32;
 #define SCAN_ENTRY ((WmEntry *) sEntryBuffer)
 #define PARENT_PARAM ((WmParentParam *) sParentParam)
 

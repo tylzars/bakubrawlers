@@ -1,10 +1,11 @@
 # Bakugan: Battle Brawlers decompilation
 
 A matching decompilation of *Bakugan: Battle Brawlers* for the Nintendo DS. Built with the original compiler, the source
-reproduces the game's code byte for byte; the data that is not in the source yet is taken from your own ROM.
+reproduces the ROM byte for byte: all code and program data are in the source, the game's files (models, sounds, movies)
+come from your own ROM.
 The source code was written with AI assistance.
 
-**No game content is included.** The repository holds no ROM and no assets; a few library and startup routines
+**No game content is included.** The repository holds no ROM and none of the game's files; a few library and startup routines
 are kept as assembly. To build, you need your own dump of the game; see [INSTALL.md](INSTALL.md).
 
 | Version | Game code | SHA-1 |

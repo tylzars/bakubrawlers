@@ -15,11 +15,7 @@ typedef struct {
 extern IrqSlot data_020bdc60[8];   // DMA slots 0-3, timer slots 4-7
 extern IrqSlot data_020bdc90[4];   // timer slots (same storage as data_020bdc60[4..7])
 extern u16 data_020a4f28[8];       // slot number -> interrupt bit index
-extern struct {
-    u32 a;
-    u32 b;
-} data_027e0060;
-extern OSThreadQueue data_027e0060q;
+extern OSThreadQueue OSi_IrqThreadQueue;
 
 #define IRQ_CHECK (*(vu32 *) (HW_DTCM + 0x3ff8))
 
@@ -76,7 +72,7 @@ void SleepUntilIrq(BOOL clear, u32 mask) {
     }
     OS_RestoreInterrupts(e);
     while ((mask & IRQ_CHECK) == 0) {
-        OS_SleepThread((OSThreadQueue *) &data_027e0060);
+        OS_SleepThread(&OSi_IrqThreadQueue);
     }
 }
 
@@ -127,10 +123,10 @@ void RunIrqSlot7(void) {
     RunIrqSlot(7);
 }
 
-// ClearIrqWaitQueue: zeroes two words of the block at data_027e0060.
+// ClearIrqWaitQueue: zeroes two words of the block at OSi_IrqThreadQueue.
 void ClearIrqWaitQueue(void) {
-    data_027e0060.b = 0;
-    data_027e0060.a = 0;
+    OSi_IrqThreadQueue.tail = NULL;
+    OSi_IrqThreadQueue.head = NULL;
 }
 
 // OS_SetIrqFunction(mask, fn): for each interrupt bit set in mask (0..21),

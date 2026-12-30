@@ -1,7 +1,7 @@
 // NitroSystem sound library: sound archive (SDAT) access. 0x02037af8-0x020381b0
 #include <nnsys/private/nns_snd_types.h>
 
-extern SndArc *data_022149b0;   // current archive
+SndArc *sCurrent;   // current archive
 
 extern int FS_ConvertPathToFileID(void *fileId, const char *path);
 extern void FS_InitFile(void *file);
@@ -24,7 +24,7 @@ void OpenSndArc(SndArc *arc, const char *path, void *heap, u32 flag) {   // open
     if (FS_OpenFileById(arc->file, arc->fileId) == 0) return;
     arc->opened = 1;
     if (LoadSndArcBlocks(arc, heap, flag) != 0) {
-        data_022149b0 = arc;
+        sCurrent = arc;
     }
 }
 
@@ -56,20 +56,20 @@ int LoadSndArcBlocks(SndArc *arc, void *heap, u32 flag) {
 }
 
 SndArc *SetCurrentSndArc(SndArc *arc) {   // set current archive, return the old one
-    SndArc *old = data_022149b0;
-    data_022149b0 = arc;
+    SndArc *old = sCurrent;
+    sCurrent = arc;
     return old;
 }
 
 SndArc *GetCurrentSndArc(void) {   // current archive
-    return data_022149b0;
+    return sCurrent;
 }
 
 static inline void *InfoPtr(void *base, u32 off) { return off == 0 ? 0 : (u8 *)base + off; }
 
 // Look up record `idx` of an INFO block section at section-offset `sec`; 0 if missing.
 #define INFO_LOOKUP(sec) \
-    SndArc *arc = data_022149b0; \
+    SndArc *arc = sCurrent; \
     SndArcTable *t = InfoPtr(arc->info, *(u32 *)(arc->info + (sec))); \
     if (t == 0) return 0; \
     if (idx < 0) return 0; \
@@ -109,13 +109,13 @@ void *GetGroupInfo(int idx) {   // INFO group record
 }
 
 u32 GetFatEntryOffset(u32 idx) {   // FAT entry offset
-    SndArcFat *fat = data_022149b0->fat;
+    SndArcFat *fat = sCurrent->fat;
     if (idx >= fat->count) return 0;
     return fat->ent[idx].offset;
 }
 
 u32 GetFatEntrySize(u32 idx) {   // FAT entry size
-    SndArcFat *fat = data_022149b0->fat;
+    SndArcFat *fat = sCurrent->fat;
     if (idx >= fat->count) return 0;
     return fat->ent[idx].size;
 }
@@ -127,7 +127,7 @@ int ReadFatEntryData(u32 idx, void *dst, int len, u32 off) {
     int chunk;
     int n;
     SndArcFat *fat;
-    arc = data_022149b0;
+    arc = sCurrent;
     fat = arc->fat;
     if (idx >= fat->count) return -1;
     ent = &fat->ent[idx];

@@ -25,7 +25,7 @@ typedef struct {
 
 extern FSOvtLoc data_020bfca4;
 extern FSOvtLoc data_020bfcac;
-extern FSArchive data_020bfcb4;
+extern FSArchive fsi_arc_rom;
 extern u32 data_020baef8[];   // digest table start
 extern u32 data_020baef8_end[];
 
@@ -113,7 +113,7 @@ BOOL FS_LoadOverlayInfo(FSOverlayInfo *out, int target, int id) {
         FS_CloseFile(&tmp);
         return TRUE;
     }
-    return ReadOverlayInfoEntry(out, target, id, &data_020bfcb4, ((FSOvtHdr *) 0x27ffe50)->off9,
+    return ReadOverlayInfoEntry(out, target, id, &fsi_arc_rom, ((FSOvtHdr *) 0x27ffe50)->off9,
                                 ((FSOvtHdr *) 0x27ffe50)->size9, ((FSOvtHdr *) 0x27ffe50)->off7,
                                 ((FSOvtHdr *) 0x27ffe50)->size7);
 }
@@ -197,7 +197,7 @@ typedef struct DtorNode {
     void (*func)(void *);
     void *arg;
 } DtorNode;
-extern DtorNode *data_020c17a4;
+extern DtorNode *__global_destructor_chain;
 
 void RunOverlayDestructors(FSOverlayInfo *ov) {
     while (1) {
@@ -214,7 +214,7 @@ void RunOverlayDestructors(FSOverlayInfo *ov) {
         end = base + (ov->ram_size + ov->bss_size);
         e = OS_DisableInterrupts();
         prev = NULL;
-        head = data_020c17a4;
+        head = __global_destructor_chain;
         n = head;
         if (head != NULL) {
             do {
@@ -228,7 +228,7 @@ void RunOverlayDestructors(FSOverlayInfo *ov) {
                         removed = n;
                     }
                     if (head == n) {
-                        data_020c17a4 = nx;
+                        __global_destructor_chain = nx;
                         head = nx;
                     }
                     n->next = NULL;

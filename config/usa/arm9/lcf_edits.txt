@@ -27,6 +27,8 @@ inner _ZZN12SceneManager3GetEvE8instance 0x10060
 
 # Fixed main-RAM addresses outside every module that linked units name.
 alias data_027ffc30 0x027ffc30 0
+# The start of data TCM: os_irq_dtcm.c keeps the interrupt table there, other code uses the address.
+alias SDK_AUTOLOAD_DTCM_START 0x027e0000 0
 
 # Hardware registers that linked units read through a symbol.
 alias data_04000300 0x04000300 0

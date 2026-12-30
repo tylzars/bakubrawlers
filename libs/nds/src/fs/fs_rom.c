@@ -24,7 +24,7 @@ typedef struct {
     u32 fnt, fnt_size, fat, fat_size;
 } RomHdr;
 extern FSRomWork data_020bfc9c;
-extern FSArchive data_020bfcb4;
+extern FSArchive fsi_arc_rom;
 extern char data_020a4f40[];
 
 u32 OS_GetLockID(void);
@@ -98,8 +98,8 @@ void FS_Init(u32 dma) {
     data_020bfc9c.w10 = 0;
     data_020bfc9c.w14 = 0;
     InitCard();
-    FS_InitArchive(&data_020bfcb4);
-    FS_RegisterArchiveName(&data_020bfcb4, data_020a4f40, 3);
+    FS_InitArchive(&fsi_arc_rom);
+    FS_RegisterArchiveName(&fsi_arc_rom, data_020a4f40, 3);
     base = HDR_BASE;
     hdr = (volatile RomHdr *) base;
     if (hdr->mode == 2) {
@@ -107,15 +107,15 @@ void FS_Init(u32 dma) {
         data_020bfc9c.wc = 0;
         data_020bfc9c.w10 = -1;
         data_020bfc9c.w14 = 0;
-        FS_SetArchiveProc(&data_020bfcb4, (void (*)(void *, int)) func_0200adec, -1);
-        FS_SetupArchive(&data_020bfcb4, 0, 0, 0, 0, 0, func_0200ade4, func_0200ad70);
+        FS_SetArchiveProc(&fsi_arc_rom, (void (*)(void *, int)) func_0200adec, -1);
+        FS_SetupArchive(&fsi_arc_rom, 0, 0, 0, 0, 0, func_0200ade4, func_0200ad70);
     } else {
-        FS_SetArchiveProc(&data_020bfcb4, (void (*)(void *, int)) RomArchiveProc, 0x602);
+        FS_SetArchiveProc(&fsi_arc_rom, (void (*)(void *, int)) RomArchiveProc, 0x602);
         fnt = hdr->fnt;
         if (fnt != -1 && fnt != 0) {
             fat = hdr->fat;
             if (fat != -1 && fat != 0) {
-                FS_SetupArchive(&data_020bfcb4, 0, fat, hdr->fat_size, fnt, hdr->fnt_size, ReadRomArchive,
+                FS_SetupArchive(&fsi_arc_rom, 0, fat, hdr->fat_size, fnt, hdr->fnt_size, ReadRomArchive,
                                 func_0200ad70);
             }
         }
@@ -124,7 +124,7 @@ void FS_Init(u32 dma) {
 
 // FS_LoadArchiveTables of the ROM archive: loads nothing when size is too small, only returns the size needed.
 u32 FS_LoadRomTables(void *mem, u32 size) {
-    return FS_LoadArchiveTables(&data_020bfcb4, mem, size);
+    return FS_LoadArchiveTables(&fsi_arc_rom, mem, size);
 }
 
 u32 GetOverlayReadSize(FSOverlayInfo *ov) {
@@ -145,9 +145,10 @@ void FS_InvalidateOverlayAndClearBss(FSOverlayInfo *ov) {
 
 FSFileID FS_GetOverlayFileID(FSOverlayInfo *ov) {
     FSFileID id;
-    id.arc = &data_020bfcb4;
+    id.arc = &fsi_arc_rom;
     id.file_id = ov->file_id;
     return id;
 }
 
 FSRomWork data_020bfc9c;
+FSArchive fsi_arc_rom;

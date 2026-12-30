@@ -414,6 +414,7 @@ libs/msl/src/rt_double_divide.s:
 libs/msl/src/rt_global_ctors.c:
     complete
     .text       start:0x020202bc end:0x0202030c
+    .bss        start:0x020c17a4 end:0x020c17a8
 
 // NitroSystem (2.0, C); code only so far.
 libs/nns/src/fnd/fnd.c:
@@ -526,6 +527,7 @@ libs/nns/src/snd/nns_snd_capture.c:
 libs/nns/src/snd/nns_snd_arc.c:
     complete
     .text       start:0x02037af8 end:0x020381b0
+    .bss        start:0x022149b0 end:0x022149b4
 
 libs/nns/src/snd/nns_snd_wavstrm.c:
     complete
@@ -815,7 +817,7 @@ libs/nds/src/fs/fs_rom.c:
     complete
     .text       start:0x0200ad04 end:0x0200afdc
     .data       start:0x020a4f40 end:0x020a4f44
-    .bss        start:0x020bfc9c end:0x020bfcb4
+    .bss        start:0x020bfc9c end:0x020bfd10
 
 libs/nds/src/fs/fs_overlay.c:
     complete

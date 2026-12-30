@@ -6,8 +6,8 @@ typedef struct DtorNode {
     void *arg;
 } DtorNode;
 
-// Head of the list of registered global-object destructors (bss).
-extern DtorNode *data_020c17a4;
+// Head of the list of registered global-object destructors.
+DtorNode *__global_destructor_chain;
 // Start of the static-constructor pointer table (link-time symbol).
 extern void (*ARM9_CTOR_START)(void);
 
@@ -28,8 +28,8 @@ void CallStaticConstructors(void) {
 // Pushes a destructor record onto the front of the global list: node->next takes the old
 // head, node->func = func, node->arg = obj, then the head is set to node.
 void __register_global_object(void *obj, void (*func)(void *), DtorNode *node) {
-    node->next = data_020c17a4;
+    node->next = __global_destructor_chain;
     node->func = func;
     node->arg = obj;
-    data_020c17a4 = node;
+    __global_destructor_chain = node;
 }

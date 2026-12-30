@@ -3,7 +3,7 @@
 #define SND_C_H
 #include <nnsys/private/nns_snd_types.h>
 
-extern SndArc *data_022149b0;
+extern SndArc *sCurrent;
 
 // Sound heap (NNSSndHeap): a frame heap plus a list of save-state blocks.
 typedef struct SndHeapBlk {          // allocation header, user data follows at +0x20

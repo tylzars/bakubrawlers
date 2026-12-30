@@ -4559,7 +4559,7 @@ fs_initialized kind:bss addr:0x020bfc98 local
 data_020bfc9c kind:bss addr:0x020bfc9c
 data_020bfca4 kind:bss addr:0x020bfca4
 data_020bfcac kind:bss addr:0x020bfcac
-data_020bfcb4 kind:bss addr:0x020bfcb4
+fsi_arc_rom kind:bss addr:0x020bfcb4
 tpWork kind:bss addr:0x020bfd10
 data_020bfd2c kind:bss addr:0x020bfd2c
 micWork kind:bss addr:0x020bfd4c
@@ -4590,7 +4590,7 @@ data_020c1390 kind:bss addr:0x020c1390
 data_020c1790 kind:bss addr:0x020c1790
 data_020c1794 kind:bss addr:0x020c1794
 data_020c179c kind:bss addr:0x020c179c
-data_020c17a4 kind:bss addr:0x020c17a4
+__global_destructor_chain kind:bss addr:0x020c17a4
 _ZZN11SaveManager3GetEvE8instance kind:bss addr:0x020c17a8 weak
 _ZGVZN11TextManager3GetEvE8instance kind:bss addr:0x020c17ac weak
 _ZGVZN12SoundManager3GetEvE8instance kind:bss addr:0x020c17b0 weak
@@ -4789,7 +4789,7 @@ data_02214338 kind:bss addr:0x02214338
 data_022143b4 kind:bss addr:0x022143b4
 data_022143bc kind:bss addr:0x022143bc
 data_022143fc kind:bss addr:0x022143fc
-data_022149b0 kind:bss addr:0x022149b0
+sCurrent kind:bss addr:0x022149b0
 data_022149b4 kind:bss addr:0x022149b4
 data_022149b4_h kind:bss addr:0x022149b4
 data_022149f0 kind:bss addr:0x022149f0

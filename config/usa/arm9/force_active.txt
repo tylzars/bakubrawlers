@@ -23,3 +23,4 @@ data_02210fdc         # 0x364 bss bytes that no code or data refers to
 gVolumeDecibelSquareTable  # snd_tables.c: no code refers to it
 gPitchTable                # snd_tables.c: no code refers to it
 gHmacHashFuncsTemplates    # dgt_hash.c: no code refers to it
+OS_IRQTable                # os_irq_dtcm.c: code reaches it as SDK_AUTOLOAD_DTCM_START

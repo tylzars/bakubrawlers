@@ -1,7 +1,7 @@
 // IRQ dispatch and thread-switch return path in ITCM (0x01ffc93c-0x01ffcb20), hand-written assembly.
 
 extern char SDK_AUTOLOAD_DTCM_START[];
-extern char data_027e0060[];
+extern char OSi_IrqThreadQueue[];
 extern char OSi_ThreadInfo[];
 extern void SaveDivSqrtRegisters(void);
 extern void RestoreDivSqrtRegisters(void);
@@ -54,9 +54,9 @@ Lfind:
 }
 
 // func_01ffc9a4: runs after an interrupt handler returns. First, if the word
-// at data_027e0060 is non-zero, walks a chain of records from it: for each it
+// at OSi_IrqThreadQueue is non-zero, walks a chain of records from it: for each it
 // stores 1 at +0x64, zeroes +0x78/+0x7c/+0x80 (reading the old +0x80 as the
-// next link), then zeroes both words at data_027e0060 and sets the halfword
+// next link), then zeroes both words at OSi_IrqThreadQueue and sets the halfword
 // flag at OSi_ThreadInfo to 1. If that flag is zero it returns (popping the
 // lr pushed by DispatchIrq). Otherwise it clears the flag, enters IRQ mode
 // with IRQ/FIQ masked (0xd2) and scans the thread list (head word at
@@ -78,7 +78,7 @@ Lfind:
 // emits `^` only in the `ldm sp!, {..., pc}^` return of an `__irq` function, and no compiled function in this build
 // has any.
 asm void func_01ffc9a4(void) {
-    ldr ip, =data_027e0060
+    ldr ip, =OSi_IrqThreadQueue
     mov r3, #0
     ldr ip, [ip]
     mov r2, #1
@@ -93,7 +93,7 @@ Lchain:
     mov ip, r0
     cmp ip, #0
     bne Lchain
-    ldr ip, =data_027e0060
+    ldr ip, =OSi_IrqThreadQueue
     str r3, [ip]
     str r3, [ip, #4]
     ldr ip, =OSi_ThreadInfo

@@ -12,8 +12,8 @@ from:0x02000948 kind:load to:0x01ffc93c module:itcm
 from:0x0200094c kind:load to:0x02000c04 module:main
 from:0x02000b74 kind:load to:0x027e0021 module:dtcm
 from:0x02000b7c kind:load to:0x027e0000 module:dtcm
-from:0x02000ba0 kind:load to:0x020c0080 add:0x80 module:main
-from:0x02000ba4 kind:load to:0x020c0080 add:0x98 module:main
+from:0x02000ba0 kind:load to:0x020bfe60 add:0x2a0 module:main
+from:0x02000ba4 kind:load to:0x020bfe60 add:0x2b8 module:main
 from:0x02000ba8 kind:load to:0x020baf00 module:main
 from:0x02000bac kind:load to:0x020baf00 module:main
 from:0x02000c2c kind:arm_call to:0x020202ec module:main

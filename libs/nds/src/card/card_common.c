@@ -5,7 +5,7 @@ CardArg data_020bfe00 __attribute__((aligned(32)));
 // Bytes of the CardCommon state.
 u8 data_020bfe60[sizeof(CardCommon)];
 // Stack of the card thread.
-static u8 data_020c0080[0x400];
+u8 data_020c0080[0x400];
 
 void StartCardTask(void *task) {
     CardCommon *c = (CardCommon *) data_020bfe60;

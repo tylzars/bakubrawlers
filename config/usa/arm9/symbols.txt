@@ -4563,8 +4563,7 @@ data_020bfd80 kind:bss addr:0x020bfd80
 data_020bfd84 kind:bss addr:0x020bfd84
 data_020bfd88 kind:bss addr:0x020bfd88
 data_020bfd98 kind:bss addr:0x020bfd98
-data_020bfda4 kind:bss addr:0x020bfda4
-data_020bfdc8 kind:bss addr:0x020bfdc8
+data_020bfda4 kind:bss(size=0x24) addr:0x020bfda4
 data_020bfde0 kind:bss addr:0x020bfde0
 data_020bfe00 kind:bss addr:0x020bfe00
 data_020bfe60 kind:bss addr:0x020bfe60

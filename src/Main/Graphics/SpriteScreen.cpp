@@ -73,8 +73,6 @@ static inline void GX_SetOBJVRamModeBmp(GXOBJVRamModeBmp mode) {
 static inline void GXS_SetOBJVRamModeBmp(GXOBJVRamModeBmp mode) {
     reg_GXS_DB_DISPCNT = (u32) (reg_GXS_DB_DISPCNT & ~0x60 | mode);
 }
-// The tables are function-local statics (still .data): mwcc knows no store can reach them, so the table load is
-// scheduled above the mObjVramMode store as with const data.
 void SpriteScreen::SetObjVramMode(s32 mode) {
     static u16 sCharSizes[9] = {0x20, 0x20, 0x40, 0x80, 0x100, 0x80, 0x100, 0x80, 0x100};
     static u32 sObjVramModeBits[9]  = {0x0, 0x10, 0x100010, 0x200010, 0x300010, 0x40, 0x400040, 0x0, 0x20};

@@ -852,8 +852,7 @@ extern const s16 data_020a248c[11][9] = {
 };
 
 // Wait kinds (mWaitKind): set by ExecuteCommand, run by UpdateWait while mState is 4; RunCommands goes on to the
-// next command at once only for SCRIPT_WAIT_KIND_NONE. Kind 8 (command 234: until mUnk_14e7 is 0 again) stays a
-// literal.
+// next command at once only for SCRIPT_WAIT_KIND_NONE. Kind 8 (command 234) waits until mUnk_14e7 is 0 again.
 #define SCRIPT_WAIT_KIND_NONE 0  // UpdateWait ends the wait at once
 #define SCRIPT_WAIT_KIND_TIMER 1  // until mWaitTimer has counted down to 0 (commands 3 and 13)
 #define SCRIPT_WAIT_KIND_MESSAGES 2  // until mMessagePos reaches mMessageCount (command 2)
@@ -876,7 +875,7 @@ extern const s16 data_020a248c[11][9] = {
 
 // Fade kind (mFadeKind), set by commands 25-27. UpdateBrightnessFade, its only reader, calls G2_SetBlendBrightness
 // only for SCRIPT_FADE_KIND_BLEND (command 25). 1 (command 26, stored with SpriteManager::StartSubFade) and 2
-// (command 27, with StartFade) stay literals: nothing reads them apart.
+// (command 27, with StartFade) are never told apart.
 #define SCRIPT_FADE_KIND_BLEND 0
 
 // Camera modes (mCameraMode, SetCameraMode).
@@ -1056,8 +1055,6 @@ u32 ScriptPlayer::func_020667ec() {
     return data_020b4324[type]->mScriptKind;
 }
 
-// `result` as s16 gives the original's reload at the early return (`ldrcs r0, [sp]`); as a spilled s32 the -1 still
-// in r0 is reused and the reload dropped. `pending` declared first puts it in the higher stack slot, like the original.
 s32 ScriptPlayer::func_02066814(u32 unk1) {
     s32 pending;
     s16 result = -1;
@@ -2265,8 +2262,7 @@ static inline fx32 CosIdx(int idx) {
     return FX_SinCosTable_[(idx >> 4) * 2 + 1];
 }
 
-// The mode passed to Setup is an enum local: as `u32 mode = c ? 5 : 1;` it colours differently (r6/r7 swapped). It
-// holds BAKUGAN_MODEL_MODE_* values.
+// Model modes passed to Setup (BAKUGAN_MODEL_MODE_* values).
 enum UnkStruct_02065c40_ModelMode {
     UNK_02065C40_MODEL_MODE_M = BAKUGAN_MODEL_MODE_M,
     UNK_02065C40_MODEL_MODE_H_NO_LOOP = BAKUGAN_MODEL_MODE_H_NO_LOOP
@@ -3749,7 +3745,7 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
     }
 }
 
-// FX32_CONST with an integer scale: the original converts after the shift.
+// FX32_CONST with an integer scale.
 #define FXC(x) ((fx32) (((x) > 0) ? ((x) * 4096 + 0.5f) : ((x) * 4096 - 0.5f)))
 #define LERP_FX(dst, a, b)                                                                                             \
     do {                                                                                                               \
@@ -4703,7 +4699,7 @@ BOOL ScriptPlayer::func_020702e0(s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk
     mMessageState = 0;
     mMessageCount = 0;
     mMessagePos = 0;
-    mMessageIndices[0] = count - 10; // -1 derived from the count, as the original computes it
+    mMessageIndices[0] = count - 10; // count is 9, so this is -1
     SetNoStorytalkMessage(mStorytalkWindow);
     mMaps[0].mHoldAnims = 1;
     mState = 3;

@@ -89,8 +89,6 @@ ModelAnimData::~ModelAnimData() {
 }
 
 void ModelAnimData::CreateAnimFiles() {
-    // note: the original keeps the new object in a callee-saved register instead of using the constructor's
-    // returned `this`; calling Init as a plain method after operator new(8) reproduces that.
     for (u8 i = 0; i < 5; i++) {
         if (mFile[i].mFile != 0) {
             ModelAnimFile *anim = (ModelAnimFile *) operator new(8);

@@ -1,7 +1,3 @@
-// Include and definition order here is load-bearing (docs/decompiling.md, "Data layout within a section"): the seven
-// singleton headers come first, in this order, then the three tables. That reproduces the original's .bss order of
-// the six destructor nodes (FrameTask, TouchManager, TextManager, SoundManager, InputManager, WirelessManager);
-// found with tools/layout_search.py.
 #include "System/FrameTask.hpp"
 #include "Text/TextManager.hpp"
 #include "System/SoundManager.hpp"
@@ -391,11 +387,6 @@ void BattleConfrontCard::StartStepTimer(u16 value) {
     mStepTimer = value;
 }
 
-// Placeholder (case 29): `idx = count ? list->mLocalPlayer : gGameData.mBattlePlayers->mLocalPlayer` reads the same byte
-// on both arms and compiles to nothing extra. As a two-arm value the player index is not forward-substituted into
-// `slots`, and the arms are merged only after the last expression propagation, so idx stays its own statement; with
-// `off = j << 2` that numbers list < idx < j*4 < slots, giving the original's registers (`ldr r1,[r5]; lsl r2,r8,#2;
-// ...; ldrh r2,[r1,r2]`). The original's own form is not known.
 BOOL BattleConfrontCard::UpdateConfrontation() {
     u8 j;
     u8 k;
@@ -851,7 +842,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
             mDisabledBits  = 0;
             do {
                 BattlePlayerList *list  = gGameData.mBattlePlayers;
-                u8 idx                  = count ? list->mLocalPlayer : gGameData.mBattlePlayers->mLocalPlayer; // placeholder, see above
+                u8 idx                  = count ? list->mLocalPlayer : gGameData.mBattlePlayers->mLocalPlayer;
                 u32 off                 = j << 2;
                 BattlePlayerSlot *slots = list->mPlayers[idx]->mSlots6c;
                 u8 flag                 = *((u8 *) slots + off + 2);

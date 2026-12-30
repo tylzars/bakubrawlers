@@ -8,9 +8,7 @@ u8 GetCardAttributeValue(u32 id, u32 index);
 
 BOOL IsMarkerPlaceable(BattlePlayerList *list, u8 x, u8 y);
 
-// Row and column pairs of the six target regions. One-dimensional u8 tables get a .rodata section each, which is
-// what puts each table of this file on a 4-byte boundary in the original; a struct or 2-D array would share one
-// section with the others.
+// Row and column pairs of the six target regions.
 static const u8 sMarkerBlockStarts[12] = {3, 1, 7, 1, 7, 5, 3, 5, 5, 3, 0, 0};
 
 struct BattleCpuRot {
@@ -40,9 +38,7 @@ static const u8 sShotRotYWeights[17][5] = {
     {20, 30, 0, 30, 20},  {20, 20, 20, 20, 20}, {15, 30, 10, 30, 15}, {0, 40, 20, 40, 0},   {0, 25, 50, 25, 0},
     {0, 0, 30, 50, 20},   {20, 50, 30, 0, 0}};
 
-// Seven weights per row, one row per value of the player's mCharacterId, summed until they pass a random roll. A
-// function-local static of an inline accessor gets a section of its own; defined ahead of ShotTable() it keeps its
-// place before that table.
+// Seven weights per row, one row per value of the player's mCharacterId, summed until they pass a random roll.
 typedef u8 RollWeightRow[7];
 inline const RollWeightRow *RollWeights() {
     static const u8 data_ov007_02279804[17][7] = {
@@ -58,8 +54,6 @@ inline const RollWeightRow *RollWeights() {
 
 typedef BattleCpuShot BattleCpuShotTable[8][4][3];
 
-// A static of an inline function gets its own section too (the table comes last in the original's .rodata, after the
-// one-dimensional ones), and indexing it still folds each field offset into the address word.
 inline const BattleCpuShotTable &ShotTable() {
     static const BattleCpuShot sTable[8][4][3] = {
         {
@@ -300,11 +294,8 @@ u8 BattleCpu::PickMarkerCell() {
     return 0;
 }
 
-// Record index read into an enum-typed local: a real load (mwcc does not substitute enum locals), so the index is
-// coloured after the player and record base (case 4).
 enum RecordIndex { RECORD_INDEX_0 };
 
-// The search loop of the final mHasPartners pass reads mMarkers directly (m2), not through the Markers() accessor.
 extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
     cpu->mPos.x = 0;
     cpu->mPos.y = 0;
@@ -656,7 +647,7 @@ void BattleCpu::PickShot(BattleCpuRot *rot, u16 *outA, u16 *outB, u8 *outC) {
     r.y = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 125) * 65536.0f / 360.0f);
     r.z = (u16) ((float) (MATH_Rand32(&gRandom, 20) + 10) * 65536.0f / 360.0f);
     power = MATH_Rand32(&gRandom, 30) + 50;
-    spin = 30; // never read (idx1 is always 0..6), but the original keeps 30 in spin's register
+    spin = 30; // never read: idx1 is always 0..6
     tilt = 0;
     switch (idx1) {
         case 0:

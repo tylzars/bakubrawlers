@@ -1,9 +1,5 @@
 #include "UI/SelectWindow.hpp"
 
-// Placeholder for an unidentified object. The original's data layout needs one more participant in this file's
-// size sort, ahead of the tables: a small weak object that no instruction addresses (nothing in the unit's ranges is
-// left over for it, and the Random and wireless-packet globals as inline statics change other units' code). This
-// accessor's static joins the sort here, its call leaves no code, and the link strips it.
 inline u32 *DataLayoutSlot() {
     static u32 sSlot;
     return &sSlot;
@@ -1105,8 +1101,7 @@ BOOL FieldSelectScene::func_ov001_02221c0c() {
                 u8 j;
                 u8 k;
                 u8 *dst;
-                // Byte offset of player i's row, so that row[j + 0x266] is mCharaUnlocked[i][j]: indexing mCharaUnlocked
-                // directly folds the member offset into the row pointer, which the original doesn't.
+                // Byte offset of player i's row, so that row[j + 0x266] is mCharaUnlocked[i][j].
                 u8 *row = (u8 *) this + i * 0x12;
                 for (j = 0; j < 0x12; j++) {
                     switch (j) {

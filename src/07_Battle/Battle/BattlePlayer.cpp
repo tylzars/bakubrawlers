@@ -128,9 +128,6 @@ const BattlePlayerTemplateSet sPlayerTemplates[17][3] = {
         {{{0x9, 0x36d4, 0x2c, {0}, 0x1d, 0x1, {0}}, {0x7, 0x428a, 0x22, {0}, 0x1e, 0x1, {0}}, {0x8, 0x1494, 0x20, {0}, 0x1c, 0x1, {0}}}, {{29, 0}, {56, 0}, {78, 0}}, {{129, 0}, {141, 0}, {197, 0}}},
     },
 };
-// Placeholder for an unidentified object. The original's data layout needs one more participant in this file's
-// size sort, after the template table: a small weak object that no instruction addresses. This accessor's static
-// joins the sort here, its call leaves no code, and the link strips it.
 inline u32 *DataLayoutSlot() {
     static u32 sSlot;
     return &sSlot;

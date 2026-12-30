@@ -1,8 +1,6 @@
 #include "Battle/BattleAbility.hpp"
 
-// Placeholder: the ROM has thirteen identical {0, 0x4800, 0} constants (one per use below). As literals they
-// sort into a different order than the original's, and no include or definition order found reproduces it, so
-// they are named here and defined in the order that gives the original layout.
+// Thirteen equal effect positions, one per use below.
 static const VecFx32 sEffectPos_02266868 = {0, 0x4800, 0};
 static const VecFx32 sEffectPos_022665ec = {0, 0x4800, 0};
 static const VecFx32 sEffectPos_02265718 = {0, 0x4800, 0};
@@ -276,7 +274,7 @@ void BattleAbility::Update() {
                 mState  = 0x10;
                 break;
             }
-            // bytes 4 / 5 as the sender's raw stores write them: mUnk_0f, mPickIndex
+            // message bytes 4 and 5 carry the sender's mUnk_0f and mPickIndex
             mUnk_0f = player->mMsg.mTouchDown;
             mPickIndex = player->mMsg.mTouchX;
             CloseCommandPage(mCommandPage, 1);
@@ -409,8 +407,6 @@ BOOL func_ov007_022677cc(BattleAbility *self);
 u32 func_ov007_02267884(BattleAbility *self);
 BOOL func_ov007_02267944(BattleAbility *self, u16 *out);
 
-// Record and marker indices read into enum-typed locals: a real load (mwcc does not substitute enum locals), so the
-// index is coloured after the player or entry base.
 enum UnitIndex { UNIT_INDEX_0 };
 
 BOOL BattleAbility::func_ov007_02264a5c() {
@@ -688,8 +684,6 @@ void SetMarkerPlayerSlot(BattlePlayerList *list, u8 a, u8 b, u8 c);
 void GetCellPosition(VecFx32 *out, u8 a, u8 b);
 extern "C" void StartMarkerSlide(BattleCommandMap *map);
 
-// The target and eye are built as whole vectors and stored by struct copy (the `mov r2, ip` copy of pos.x), with the
-// eye computed before either store; the camera pointer is read once up front and again for the eye store.
 u8 BattleAbility::UpdateReassignMarker() {
     u8 done = 0;
     switch (mStep) {
@@ -811,16 +805,14 @@ u8 AddUnit(BattlePlayerList *list, const VecFx32 *pos, u16 value, u8 player, u8 
 void SetUnitAB(BattlePlayerList *list, u8 a, u8 b);
 BOOL UpdateCameraShiftTo(BattleAbility *self, VecFx32 *out);
 
-// The unit stride 0x14 is an enum-typed value, so it is kept in a register across the calls (sl).
 enum UnitSize { UNIT_SIZE = 0x14 };
 
-// Unit `index` of the table: an inline, so the address is a temporary (coloured before `this`).
+// Unit `index` of the table.
 static inline BattleUnit *UnitAt(BattleUnit *units, u32 index, UnitSize size) {
     return (BattleUnit *) ((u8 *) units + index * size);
 }
 
 u8 BattleAbility::UpdateMoveToUnit() {
-    // Declared here, in this order, for the original's register assignment.
     u8 caster;
     BattleUnit *units;
     u8 done = 0;
@@ -860,7 +852,6 @@ u8 BattleAbility::UpdateMoveToUnit() {
                 mTarget->mBakugan->mPosition = a;
                 mTarget->mResult       = 3;
                 mTarget->mBakugan->mVisible = 0;
-                // Both indices are read as their own statements (volatile placeholders), the list before them.
                 u8 ri;
                 BattlePlayer *pl     = gGameData.mBattlePlayers->mPlayers[*(volatile u8 *) &mPlayer];
                 ri                   = *(volatile u8 *) &mRecord;

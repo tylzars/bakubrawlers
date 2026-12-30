@@ -413,7 +413,7 @@ L_0204c0b4:
     ldr r1, [sp, #8]
     mov lr, #15
     add r1, r1, #2112
-    // pass 2, 15 iterations: the same dot product against the rows from the original r1+0x840
+    // pass 2, 15 iterations: the same dot product against the rows from r1's starting value + 0x840
     // (row 33) on, result reduced by a 4-bit left and 16-bit arithmetic right shift; the same
     // value is stored forward from r2+0x42 and backward from r2+0x7e
 L_0204c1e0:

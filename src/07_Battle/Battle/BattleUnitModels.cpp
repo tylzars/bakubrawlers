@@ -273,8 +273,6 @@ void BattleUnitModels::DrawNearPnames() {
     } while (i < 3);
 }
 
-// DrawNearPyPt's scale and offset are file statics defined before the camera header is first parsed: the
-// size sort needs them ahead of CameraManager's guard, node and instance to give the original .rodata order.
 static const VecFx32 sMarkerScale  = {0x4cd, 0x4cd, 0x4cd};
 static const VecFx32 sMarkerOffset = {-0x5000, 0, 0};
 
@@ -474,8 +472,6 @@ void BattleUnitModels::StartMove(u8 index, BattleMoveState *state) {
     }
 }
 
-// The x angle is read first and added last (`rx += r[0]`): that loads p->mRotX first and r[0] last, which gives the
-// original's registers (a plain `p->mRotX + r[0]` is substituted into the store and loaded after the y and z sums).
 static inline void AddRot(BakuganModel *p, const u16 *r) {
     u16 rx = p->mRotX;
     u16 ry = p->mRotY + r[1];

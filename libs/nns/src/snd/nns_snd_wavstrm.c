@@ -118,7 +118,6 @@ int func_02039238(void *a, void *b, int c, u32 d, u32 *e, u8 *f, u32 g, u32 h) {
     return 1;
 }
 
-// The original's loops here are not strength-reduced, which only -O2 produces.
 #pragma optimization_level 2
 void InitWavStrms(u32 a, void *heap) {   // initialise the stream player
     int i;
@@ -201,8 +200,6 @@ void UpdateWavStrms(void) {   // per-frame update of all streams
         if (s->b1) {
             AdvanceRamp(&s->pan);
             v = gVolumeDecibelTable[s->f154];
-            // Placeholder: `- -v` only reproduces the original's operand order of the first add (`add r1, r1, r6`);
-            // the real source form is not known.
             sum = gVolumeDecibelTable[GetRampValue(&s->pan) >> 8] - -v + gVolumeDecibelTable[s->f158];
             if (sum != s->f15c) {
                 SetSndStrmVolume(s, sum);
@@ -486,11 +483,7 @@ static inline void DecodeAdpcm(u32 i, u32 n, s16 *dst, u8 *src, SndAdpcmState *s
         AdpcmStep(st, *src, dst);
     }
 }
-// The low-nibble steps go through AdpcmStep and the high-nibble steps through ADPCM_STEP. The two forms number
-// their locals differently (the macro's block locals in source order, the inline function's after them and in
-// reverse declaration order), and that numbering is what gives the pair loop's low-nibble step the original's
-// registers. The mixed form is a structural stand-in for that order; a single helper of either kind (all macro or
-// all inline) does not match. ADPCM_STEP evaluates its dst argument exactly once, so `dst++` there is safe.
+// ADPCM_STEP evaluates its dst argument exactly once, so `dst++` there is safe.
 void FillWavStrmBuffers(WavStrmCmd *c) { // fill one decode buffer of a stream
     WavStrm *s;
     int loopNow;

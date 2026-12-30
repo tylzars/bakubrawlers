@@ -1771,7 +1771,7 @@ BattleCardModel::BattleCardModel(EffectManager *effects, Camera *camera, u32 a, 
                 break;
         }
     }
-    Init(a, b, *(u8 *) &c); // narrow read of a stack argument (placeholder, see docs/decompiling.md)
+    Init(a, b, *(u8 *) &c);
 }
 
 void BattleCardModel::Init(u32 type, u32 id, u32 c) {
@@ -1951,8 +1951,7 @@ BOOL BattleCardModel::UpdateState() {
     return FALSE;
 }
 
-// Part `index` of a parts table passed by reference; reading the table through it reloads mParts, as the
-// original does for each part read of LoadGraphics.
+// Part `index` of a parts table.
 static inline BattleCardModelPart *PartAt(BattleCardModelPart *&parts, int index) {
     return &parts[index];
 }
@@ -1974,8 +1973,6 @@ void BattleCardModel::LoadGraphics() {
     if (mCount) {
         u8 i = 0;
         do {
-            // Placeholder: the (u32) conversion keeps this index product apart from the first read's (the original
-            // computes mParts + i * 0x28 separately for all three reads).
             if ((mParts[i].mKind == CARD_MODEL_PART_KIND_BONE) |
                 (PartAt(mParts, (u32) i)->mKind == CARD_MODEL_PART_KIND_BONE_TARGET)) {
                 MI_CpuFill8(bone, 0, 0x11);

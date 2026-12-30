@@ -27,8 +27,6 @@ static inline int clip16(int v) {
 
 int func_0203f714(unsigned char *src, int nblk, short *out, short *hist, short c0, short c1, short *rnd, short mul,
                   short add) {
-    // Placeholder: the zero initialisers on scale and y2 are never read; they only set the register order the
-    // original has. Declaration order alone doesn't reproduce it.
     int scale = 0;
     int y2 = 0;
     int i;
@@ -145,8 +143,6 @@ int func_0203f8c4(unsigned char *src, int n, short *out1, short *hist1, short *o
 
 int func_0203fcd8(unsigned char *src, int n, short *out1, short *hist1, short *out2, short *hist2, short c0, short c1,
                   short *rnd, short mul, short add) {
-    // Placeholder: the zero initialisers on scale1, scale2, d, y2a, y1b and y1a are never read; they only set the
-    // register and stack-slot order the original has.
     int scale1 = 0;
     int scale2 = 0;
     int d = 0;

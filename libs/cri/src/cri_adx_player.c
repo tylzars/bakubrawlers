@@ -225,8 +225,6 @@ void func_0203e0f4(CriObj *o, int unused, int n) {
     o->i88 += n;
 }
 
-// The zero is an enum-typed local so it stays in a register through the loop (mwcc does not propagate enum
-// values); storing it as (unsigned char) avoids a sign-extension before the signed char stores.
 void func_0203e110(CriObj *o) {
     enum { ZERO } z = ZERO;
     unsigned i;

@@ -20,8 +20,7 @@
 #include "System/WirelessManager.hpp"
 #include "System/TouchManager.hpp"
 
-// One object in the original: the cursor records (0x020a3210) and a byte table (0x020a3248) that follows them. As
-// separate tables the size sort below would put the 0x29-byte table before the 0x38-byte ones.
+// The area cursor records and the bakugan order table.
 struct AreaCursorAndBakuganOrder {
     /* 00 */ WindowItemRecord mCursor[2];
     /* 38 */ u8 mOrder[0x29];
@@ -33,10 +32,6 @@ struct BakuganPriceEntry {
     /* 3 */ u8 mUnk_03; // never read
 };
 
-// mwcc emits a file's objects sorted by size; the order of equal sizes (the window tables and their path strings, and
-// the destructor-chain nodes in .bss) follows from the whole declaration sequence. This definition order, with the
-// WirelessManager and TouchManager headers before the tables and the other singleton headers after them, gives the
-// original layout of all three sections.
 static const WindowItemRecord sListWindowItems[7] = {
     {0, WINDOW_ITEM_NO_SLIDE_OUT, 225, 170, 30, 20, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
     {1, WINDOW_ITEM_NO_SLIDE_OUT, 3, 33, 18, 30, 0, {-1, -1, -1, -1}, 0, 3},
@@ -67,8 +62,7 @@ static const u8 sCardAndMarkOam[2][12] = {
     {0x00, 0x20, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
 };
 
-// Five-byte rows. A two-dimensional byte array stays in the shared .rodata section; a flat one would get a section
-// of its own.
+// Five-byte rows.
 static const u8 sInitialEntryFields[41][5] = {
     {0x03, 0x01, 0x01, 0x00, 0x02},
     {0x03, 0x02, 0x02, 0x00, 0x02},
@@ -245,8 +239,6 @@ static const u8 sBakuganAttributeFlags[0x29][6] = {
     {0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
 };
 
-// The two halfword tables are sections of their own in the original (after the byte table above). Function-local
-// statics of inline accessors get their own sections and keep their place in the size sort.
 inline const u16 *Table_020a39fc() {
     static const u16 sItemPrices[214] = {
         1000, 5000, 10000, 5000, 10000, 5000, 10000, 5000, 10000, 5000, 10000, 5000,
@@ -296,8 +288,7 @@ inline const u16 *Table_020a3ba8() {
     return sCardOrder;
 }
 
-// Ten-byte records (0x020a3860); GetPrice reads the first halfword. As a function-local static of an inline
-// accessor the table gets a section of its own, so the table after it starts on a 4-byte boundary as in the original.
+// Ten-byte records; GetPrice reads the first halfword.
 struct UnkStruct_020a3860 {
     /* 0 */ u16 mPriceTens;
     /* 2 */ u8 mUnk_02;
@@ -4773,8 +4764,6 @@ void SortListSceneItems(ListScene *self, u32 unk1) {
             if (unk1 != 0) {
                 b  = self->mItemIds[t];
                 a  = self->mItemIds[s];
-                // Placeholder: the casts keep the member offset in the literal-pool word, like an access through a symbol of
-                // its own (plain .mOrder[b] changes the code).
                 vb = ((const u8 *) sAreaCursorAndBakuganOrder.mOrder)[b];
                 va = ((const u8 *) sAreaCursorAndBakuganOrder.mOrder)[a];
                 if (va > vb) {

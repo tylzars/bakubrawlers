@@ -26,8 +26,6 @@ public:
     }
 };
 
-// The declaration order of these arrays and tables, and the order of the five singleton headers above, are
-// load-bearing: mwcc size-sorts all of them together, and this order gives the original layout.
 static const u16 sActFrameTaskIds_14[16] = {0xeb, 0x11e, 0x1ee, 0xb9, 0x151, 0x10d, 0xa8, 0x172, 0xda, 0x140, 0xc9, 0x151, 0x12f, 0xfc, 0x1eb, 0x162};
 static const u16 sActFrameTaskIds_08[16] = {0xec, 0x11f, 0x1ee, 0xba, 0x152, 0x10e, 0xa9, 0x173, 0xdb, 0x141, 0xca, 0x152, 0x130, 0xfd, 0x1e5, 0x163};
 static const u8 sActFrameTaskFrameCounts_12[16] = {0x28, 0x28, 0x0, 0x28, 0x14, 0x1e, 0x28, 0x14, 0x28, 0x1e, 0x1e, 0x14, 0x1e, 0x14, 0x78, 0x28};
@@ -136,9 +134,8 @@ static const u16 *sActFrameTaskIds[22] = {
     NULL,
     sActFrameTaskIds_21,
 };
-// Light setups (0x0227af68) indexed by gGameData.mFieldId: four lights each, as ModelLightGroup reads them
-// (enable flag, colour, direction). The table is a section of its own, after the 16-byte tables above: a
-// function-local static of an inline accessor gets one.
+// Light setups indexed by gGameData.mFieldId: four lights each, as ModelLightGroup reads them (enable flag, colour,
+// direction).
 struct LightRecord {
     /* 00 */ u16 mEnabled;
     /* 02 */ u16 mColor;

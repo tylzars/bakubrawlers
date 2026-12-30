@@ -330,7 +330,7 @@ void func_0204fa24(Obj *o, int v) {
     o->ic0 = v;
 }
 
-/* the original passes the (unassigned) result of the fc00 branch on; x is uninitialised there */
+/* when cfg.i1c is 1, x is passed on unset */
 void func_0204fa2c(Obj *o) {
     int i;
     void *x;

@@ -13,7 +13,6 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-// The singleton headers around the tables give the original node order (TextManager's node first).
 #include "Graphics/SpriteManager.hpp"
 #include "System/TouchManager.hpp"
 #include "System/InputManager.hpp"

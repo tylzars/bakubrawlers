@@ -12,7 +12,7 @@
 #include <nitro/os.h>
 #include <stdio.h>
 
-// overlay data tables; the singleton headers come after most of them, which gives the original layout
+// overlay data tables
 static const u32 sTextVramOffsets[2] = {0xc000, 0x12000};
 
 static const WindowItemRecord sItems[7] = {

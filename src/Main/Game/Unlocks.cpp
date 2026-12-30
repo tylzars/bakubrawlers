@@ -1,8 +1,7 @@
 #include "Game/SaveData.hpp"
 #include "Game/UnkStruct_020d48f0.hpp"
 
-// Bit tests written as macros (as in MyroomTipsScene): unlike the TestFlagBit/SetFlagBit inlines they let mwcc reuse the
-// loaded byte for the following set, and they colour the registers of IsProgressEntryUnlocked's loops like the original.
+// Bit tests on flag byte arrays.
 #define TEST_BIT(flags, index) ((flags)[(index) / 8] & (1 << ((index) % 8)))
 #define SET_BIT(flags, index) ((flags)[(index) / 8] |= 1 << ((index) % 8))
 
@@ -49,8 +48,7 @@ static inline BOOL StageReached(u32 greater, u32 equal, u32 sub) {
         } while (i <= last);                                            \
     }
 
-// One unlock: an id and the level it is unlocked at. Lists of them end with {0xff, 0xff}. As two-byte structs (not byte
-// arrays) the lists share one section and sit two bytes apart, as in the original.
+// One unlock: an id and the level it is unlocked at. Lists of them end with {0xff, 0xff}.
 struct UnlockPair {
     /* 0 */ u8 mId;
     /* 1 */ u8 mLevel;
@@ -88,9 +86,6 @@ s32 UnlockEmblem8Or9();
 BOOL IsProgressEntryUnlocked(u32 index);
 BOOL UnlockProgressEntry(u32 index);
 
-// mwcc emits a file's objects sorted by size, byte arrays and the inline accessors' tables as sections of their own;
-// the order of equal sizes follows from the whole declaration sequence. This definition order gives the original
-// layout of .rodata and .data.
 static const UnlockPair sCharacterUnlockList_09_6[1] = {{0xff, 0xff}};
 static const u8 sProgressEntryList_24[1] = {38};
 static const UnlockPair sProgressEntryList_26[1] = {{7, 2}};
@@ -202,8 +197,6 @@ static const u16 sProgressEntryList_00[19] = {
 
 static const u16 sStoreItemList16_04[18] = {28, 32, 29, 48, 52, 59, 67, 97, 91, 76, 106, 114, 130, 122, 142, 175, 179, 200};
 
-// The four tables come after the byte lists in the original, so they are sections of their own: function-local
-// statics of inline accessors.
 inline const FlagList8 *StoreItemLists8() {
     static const FlagList8 sStoreItemLists8[11] = {
         {8, sStoreItemList8_00},
@@ -290,10 +283,6 @@ inline const ProgressEntry *ProgressEntries() {
 
 
 
-// The (u8 *) casts give each flag array its own literal-pool word, hoisted after the count table as in the original
-// (through a pointer local it is hoisted first and trades registers with the constant 1; a plain member folds into the
-// gSaveData base). Unlike the data_020d4976/data_020d497b externs, the cast form still aliases gSaveData, which
-// keeps the mUnk_5b9 load after the flag store.
 BOOL UnlockStoreItems() {
     BOOL result;
     u8 kind;

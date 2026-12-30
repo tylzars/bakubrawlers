@@ -3,8 +3,7 @@
 #include <nitro/os.h>
 #include "System/WirelessManager.hpp"
 
-// Wireless library (SDK WM) entry points, called only from this file. The names are the original addresses; the
-// comments give the WM function each most likely is (certain only where noted by the code that surrounds the call).
+// Wireless library (SDK WM) entry points, called only from this file.
 extern "C" u32 func_020108e4(void *callback);
 extern "C" u32 func_02010674(void *buf, void *callback, u32 size);
 extern "C" u32 func_020110c0(void *buf);
@@ -74,8 +73,7 @@ static u32 data_0220f56c;
 static u32 data_0220f568;
 static u32 data_0220f574;
 
-// Gives the eight statics above a use (no code in the ROM uses them, but the .bss layout has them): without a
-// use the compiler drops them, and they are what puts sCommandWord 0x20 bytes into the section.
+// Never called: clears eight statics that nothing else uses.
 void WirelessManager_StrippedStatics() {
     data_0220f570 = data_0220f57c = data_0220f578 = data_0220f574 = 0;
     data_0220f568 = data_0220f56c = data_0220f560 = data_0220f564 = 0;

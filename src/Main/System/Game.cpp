@@ -1,5 +1,4 @@
-// Game.cpp saw six singleton classes with an empty constructor that no other file has (their objects join guard
-// first here, node first everywhere else); the headers declare it only under this macro.
+// Gives this file's six singleton classes an empty constructor; the headers declare it only under this macro.
 #define GAME_SINGLETON_CTORS
 
 #include "System/FrameUpdate.hpp"
@@ -106,8 +105,6 @@ const char *GameSystem::GetLanguageSuffix() {
     return gLanguageSuffixes[gGameData.mLanguage];
 }
 
-// The singletons' destructors are inline here only: like the inline ones from the headers, they come out as weak
-// copies after Init in the order it first uses each singleton, which is the original order.
 inline FrameTask::~FrameTask() {}
 inline InputManager::~InputManager() {}
 inline TouchManager::~TouchManager() {}
@@ -339,7 +336,6 @@ GameSystem::~GameSystem() {}
 extern "C" void SetFifoCommandBufferIfNone(void *buffer);
 extern void *data_020baf00;
 
-// Placed by the linker right after the start-up code (0x02000c04), apart from the rest of this file.
 void main() {
     u8 buffer[0x304];
     u8 state[0x188];

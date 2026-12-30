@@ -16,10 +16,7 @@
 #include <nitro/os.h>
 #include "System/FileSystem.hpp"
 
-// The order of these definitions sets the data layout: mwcc sorts a file's objects by size, and the order of
-// equal sizes depends on where each was defined (docs/decompiling.md, "Data layout within a section").
-
-// Only the middle angle is read, folded to a constant; the 6 bytes at 0x02279eb4 show the table was there.
+// Only the middle angle is read.
 static const u16 sCommandCamAngles[3] = {0, 0x2000, 0};
 static const VecFx32 sCornerPositions0[4] = {
     {0x87000, 0x899a, 0x87000},

@@ -21,7 +21,6 @@ extern const u16 data_02090754[3][6] = {
     {0x0000, 0x0017, 0x0005, 0x00d2, 0x0028, 0x008c},
     {0x0000, 0x0013, 0x0001, 0x00c8, 0x0048, 0x00ab},
 };
-// npdata keeps the code addressing these through their own symbols (gGameData + 0x7a, not .bss + 0x9e).
 #pragma section npdata begin
 GameData gGameData;
 SaveData gSaveData[1];
@@ -44,8 +43,6 @@ void ResetSaveData() {
     UnlockStoreItems();
     UnlockCharacters();
     UnlockFields();
-    // data_020d48f0 lies inside gSaveData (+0x500); going through the member keeps the stores ordered before
-    // the bit-field updates below. The `mUnk_460 + 0xa0` cast is a placeholder for the real member at +0x500.
     ((UnkStruct_020d48f0 *) (gSaveData[0].mUnk_460 + 0xa0))->mPrevRank = 999;
     ((UnkStruct_020d48f0 *) (gSaveData[0].mUnk_460 + 0xa0))->mRank = 999;
     u8 i = 0;

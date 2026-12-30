@@ -1,8 +1,6 @@
 #include "Scene/TournamentSubScene.hpp"
 #include "UI/SelectWindow.hpp"
 
-// The tables are defined before the singleton headers are parsed: the size sort then gives the original order of
-// the cell paths in .data and of the singleton nodes in .bss (TextManager, TouchManager, InputManager, SoundManager).
 struct CellPosByte {
     u8 x;
     u8 y;
@@ -29,9 +27,7 @@ static const CellPosByte sTouchPos[3][3] = {
     {{0x07, 0x26}, {0x07, 0x46}, {0x00, 0x00}},
     {{0x07, 0x26}, {0x07, 0x46}, {0x07, 0x66}},
 };
-// Touch items, patched by Init. In the original they follow the cell paths, after the vtable, so they
-// are a section of their own: a function-local static of an inline accessor gets one and keeps its place in the size
-// sort.
+// Touch items, patched by Init.
 inline WindowItemRecord *TouchItems() {
     static WindowItemRecord sItems[9] = {
         {0, 0x2, 225, 170, 30, 20, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
@@ -46,9 +42,7 @@ inline WindowItemRecord *TouchItems() {
     };
     return sItems;
 }
-// Placeholder shape: the original packs this table between the position tables and sCells at byte offsets, so it is
-// in the shared .rodata section, which a plain u8 array (always a section of its own) is not. 24 bytes, of which the
-// first 17 are used.
+// Message ids: the first 17 of the 24 bytes are used.
 static const u8 sMessageIds[1][24] = {{0, 1, 2, 3, 4, 5, 6, 7, 0x0a, 8, 9, 0x0b, 0x0c, 0x0d, 0x10, 0x0e, 0x0f}};
 
 #include "Game/GameData.hpp"
@@ -223,7 +217,6 @@ void TournamentSubScene::InitDisplay() {
     G2S_BlendNone();
 }
 
-// RankingEntry::mScore must be u32 (loaded with ldr).
 void TournamentSubScene::Init() {
     mRanking = new Ranking();
     u8 i = 0;

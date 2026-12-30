@@ -14,7 +14,7 @@ typedef void (*SbcFn)(Rs *rs, u32 op);
 struct RObj {
     u32 flag;                  // 0x00: bit0 = init pending, bit1..3 = option flags
     u8 *mdl;                   // 0x04: model block
-    u32 ofs08;                 // placeholder for the three bit-list heads below
+    u32 ofs08;                 // 0x08: head of the first of three bit lists
     u32 pad0c;
     u32 ofs10;
     u32 pad14;

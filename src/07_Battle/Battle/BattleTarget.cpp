@@ -72,7 +72,7 @@ void GetNearestPointOnBox(BattleSphere *sphere, BattleHitBox *box, VecFx32 *out)
 extern "C" void MTX_ApplyRotX33(MtxFx33 *m, u16 angle);
 extern "C" void DC_FlushRange(void *buf, u32 size);
 extern "C" void MTX_ApplyRotZ33(MtxFx33 *m, u16 angle);
-// Two callers leave r2 as it is (the original passes a value already in r2); call through a two-argument type.
+// Calls RemoveUnit without its last argument.
 static inline void ReleaseSlot(BattlePlayerList *list, u8 index) {
     ((void (*)(BattlePlayerList *, u8)) RemoveUnit)(list, index);
 }
@@ -99,8 +99,7 @@ static inline void SetVec(VecFx32 *v, fx32 x, fx32 y, fx32 z) {
     v->z = z;
 }
 
-// Scales v by an unsigned fx32 factor. Called with a constant in both arms of an if/else (AddPushXZ): mwcc
-// merges the two copies only after scheduling, which keeps the following call's argument setup after the products.
+// Scales v by an unsigned fx32 factor.
 static inline void ScaleVec(VecFx32 *v, u32 scale) {
     v->x = (fx32) (((fx64) v->x * scale + 0x800LL) >> 12);
     v->y = (fx32) (((fx64) v->y * scale + 0x800LL) >> 12);
@@ -171,7 +170,7 @@ static inline void AddRot(BattleObstacle *o, GimmickSetData *s) {
     o->mRotX += r[0];
 }
 
-// Like AddRot, but all three sums are computed before any store (UpdateCollisions, HandleGimmickHit).
+// Adds the set's rotation to the obstacle (UpdateCollisions, HandleGimmickHit).
 static inline void AddRotAtOnce(BattleObstacle *o, GimmickSetData *s) {
     u16 *r = &s->mRotX;
     u16 y = o->mRotY + r[1];
@@ -182,7 +181,6 @@ static inline void AddRotAtOnce(BattleObstacle *o, GimmickSetData *s) {
     o->mRotZ = z;
 }
 
-// Same, reading the set's angles as fields rather than through a pointer.
 static inline void AddRotAtOnceFields(BattleObstacle *o, GimmickSetData *s) {
     u16 y = o->mRotY + s->mRotY;
     u16 z = o->mRotZ + s->mRotZ;
@@ -3636,9 +3634,6 @@ void func_ov007_0225ca18(BattleTarget *target, int a, int b) {
     target->mUnk_1db = 0;
 }
 
-// Both arms compute the record address, so the size 12 is set before the branch and the identical tails are merged.
-// Arm 1 reads its index into an enum-typed local (a real load, coloured after `pl`); a plain read is folded into the
-// address and the arm takes other registers, so the tails no longer merge.
 enum RecordSlot { RECORD_SLOT_0 };
 
 void BattleTarget::DrawRecordTotal(u32 player, u32 record) {

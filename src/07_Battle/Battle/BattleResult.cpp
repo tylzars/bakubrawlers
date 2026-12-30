@@ -1,8 +1,3 @@
-// Include and definition order here is load-bearing (docs/decompiling.md, "Data layout within a section"): the
-// SoundManager, SpriteManager and InputManager singletons join the file's data size sort before the eight tables,
-// WirelessManager, TouchManager, FrameTask and TextManager after them. That order reproduces the original's
-// .rodata (the four 84-byte window tables), .data (the three retry_b_obj_00_nce.bin strings) and .bss (the six
-// destructor nodes); found with tools/layout_search.py --climb.
 #include "System/SoundManager.hpp"
 #include "Graphics/SpriteManager.hpp"
 #include "System/InputManager.hpp"
@@ -574,7 +569,7 @@ void BattleResult::Update() {
                 if (!SpriteManager::Get().IsFading()) {
                     u8 result;
                     if (gGameData.mWireless != 0) {
-                        // byte 4: the sender's mSelectedId (the raw `*((u8 *) &gSendMessage + 4) =` store)
+                        // byte 4: the sender's mSelectedId
                         result = gGameData.mBattlePlayers->mPlayers[0]->mMsg.mTouchDown;
                     } else {
                         result = mSelectedId;
@@ -824,9 +819,6 @@ void BattleResult::DrawRetryText() {
     SpriteManager::Get().Screen(1).AddOam(mGlyphBuffers[2], mGlyphCounts[2], 0x20, 0x38, 0, 0xe0, 0xf, 0);
 }
 
-// The third and fourth Draws take y through the reused `y`. Because `y` is assigned again before the fourth call, its
-// assignment for the third stays a statement of its own, so the y computation is emitted before that call's arguments
-// and the scheduler keeps it after the stack store and ahead of the register arguments (as the original does).
 void BattleResult::DrawRetryScreen() {
     mMessageWindow->Update();
     mCellAnimsB[3]->Draw(0, 0x80, 0x60, 0);

@@ -525,7 +525,6 @@ void BattleOrderSelect::Draw() {
     mIcons->DrawIcons();
 }
 
-// ry is volatile as a placeholder: the original reads the stack argument twice (see docs/decompiling.md).
 BOOL BattleOrderSelect::IsInRect(int x, int y, int rx, volatile s16 ry, u8 w, u8 h) {
     if ((x >= rx) & (y >= ry)) {
         if ((x < rx + w) & (y < ry + h)) {

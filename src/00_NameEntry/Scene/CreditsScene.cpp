@@ -136,7 +136,6 @@ BOOL CreditsScene::UpdateText() {
     QueueFrameCallback(CreditsScrollCallback, this);
     while (mSubScroll >= 0x10) {
         mSubScroll -= 0x10;
-        // unsigned long, not u32 (unsigned int): the index conversion changes how mwcc shares `this + i`.
         for (unsigned long i = 0; i < 2; i++) {
             switch (mColState[i]) {
                 case 0:

@@ -5,8 +5,6 @@
 
 // One message of a .mes file: where its text starts and how long it is.
 struct MessageEntry {
-    // Read as volatile: the original always loads the offset where the text pointer is formed, never later
-    // (it is not moved past the following stores). Plain u16 lets the load sink to the call.
     /* 00 */ volatile u16 mOffset;
     /* 02 */ u16 mLength;
     /* 04 */
@@ -89,17 +87,14 @@ public:
     /* 59 */ u8 mUseShadow; // draw a shadow behind each glyph; only Write1bppGlyph reads it
     /* 5a */ u8 mShadowColor; // shadow colour index
     /* 5b */ u8 mUse4bppFont; // 1 = use the 4bpp bitmap font
-    /* 5c */ // the instance really extends to 0xe8: u8 widths of the bitmap font glyphs from +0x5c (see Widths());
-    //        declaring them as a member changes the code of the users, so they are reached by offset
-
-    /* 5c */ u8 mTail[0x8c]; // glyph widths of the bitmap font, reached through Widths(); declared so sizeof is the real 0xe8
+    /* 5c */ u8 mTail[0x8c]; // glyph widths of the bitmap font, reached through Widths()
 
     u8 *Widths() {
         return (u8 *) this + 0x5c;
     }
 
 #ifdef GAME_SINGLETON_CTORS
-    // As Game.cpp saw the class: an empty constructor, so its copies of the singleton objects join guard first.
+    // Empty constructor, declared for Game.cpp only.
     TextManager() {}
 #endif
     ~TextManager();

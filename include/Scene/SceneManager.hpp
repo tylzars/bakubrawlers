@@ -7,12 +7,12 @@
 #define SCENE_NODE_COUNT 0x400
 #define SCENE_LAYER_COUNT 2
 
-// Placeholder scene occupying empty slots (vtable 0x020a5438, emitted with the game start-up code).
+// Empty scene that fills unused slots.
 class NullScene : public SceneBase {
 public:
     NullScene() : SceneBase(0, 3) {}
     virtual ~NullScene() {}
-    virtual void Update(); // func_020219c4, defined in Game.cpp: the key function, so the vtable is emitted there only
+    virtual void Update(); // func_020219c4, defined in Game.cpp
 };
 
 // Owns every running scene. Scenes live in a doubly linked list of fixed nodes; each "layer" has two sentinel

@@ -74,14 +74,10 @@ UploadFunc gUploadFuncs[30] = {
     GX_LoadBG3Char, GX_LoadSubOBJExtPltt, GX_LoadSubBGExtPltt, GX_LoadTex, GX_LoadTexPltt, GXS_LoadOBJ, GXS_LoadOBJPltt,
     GXS_LoadBGPltt, GXS_LoadBG0Scr, GXS_LoadBG1Scr, GXS_LoadBG2Scr, GXS_LoadBG3Scr, GXS_LoadBG0Char, GXS_LoadBG1Char,
     GXS_LoadBG2Char, GXS_LoadBG3Char};
-// Zero-initialised but in .data in the original.
 #pragma explicit_zero_data on
 void *gPendingFrees[UPLOAD_FREE_COUNT] = {0};
 #pragma explicit_zero_data reset
 
-// The queue state is five separate globals, not one struct: as members of one struct, the entry accesses and the
-// stores to the free count and the tail reorder across each other, which the original never does. Defined in this
-// order they get the original's addresses (count, head, free count, tail, byte total).
 u8 gUploadCount;  // queued entries
 u8 gUploadReadIndex;  // head index
 u8 gUploadWriteIndex;  // tail index

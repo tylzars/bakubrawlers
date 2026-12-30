@@ -1074,7 +1074,6 @@ void MapScene::DrawPanelText2(s16 x) {
                                                  (s16) (sMapPagePos[mPage].mY - 0x28), 2, 0x1a0, 0xf, 0);
 }
 
-// NOTE: returns u32 in the original; MapScene.hpp declares `void UpdatePanelWindow()` and needs `u32`.
 u32 MapScene::UpdatePanelWindow() {
     mPanelWindow->mEnabled = 1;
     u32 result             = 0;

@@ -96,7 +96,6 @@ void BattleCardCamera::Update() {
 }
 
 extern const ModelLightEntry gCardCameraLights[];
-// The battle camera through an inline: the original keeps it as a compiler temporary (r5, above the path strings).
 static inline Camera *BattleCamera() {
     return gGameData.mBattlePlayers->mCamera;
 }
@@ -123,7 +122,6 @@ void BattleCardCamera::Init() {
     p1->mPosition.z = 0;
     p1 = mBakugans[1];
     p1->mRotX = 0;
-    // Placeholder: the original stores -0x4000 as a signed 16-bit value (built as 0xe000 - 0x12000).
     *(s16 *) &p1->mRotY = -0x4000;
     p1->mRotZ = 0;
     mMapModel = new BattleMapModel(MAP_MODEL_KIND_O00BTL_000);

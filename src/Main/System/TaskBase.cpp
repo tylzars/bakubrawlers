@@ -33,7 +33,6 @@ TaskBase::TaskBase() {
     mInitialized = 0;
 }
 
-// mwcc also emits a deleting destructor (D0) for this class, which the original does not have here.
 TaskBase::~TaskBase() {}
 
 static void *CriAlloc(u32 size);

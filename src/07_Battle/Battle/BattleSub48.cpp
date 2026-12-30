@@ -16,8 +16,6 @@ extern const u8 gCircleSlots[];
 int PointDistance(int x1, int y1, int x2, int y2);
 void NormalizeXY(float x, float y, float *out);
 
-// Placeholder: an enum-typed copy of the entry index (mwcc does not propagate enum locals) gives the original
-// register pair for the first entries[] access; the real source form is not known.
 enum EntryIndex { ENTRY_INDEX_0 };
 
 const u8 gSideTargetX[4] = {8, 0xdc, 0, 0};
@@ -391,8 +389,6 @@ void BattleSub48::DrawSides() {
     } while (i < 2);
 }
 
-// The original reloads xs[i] after the if/else instead of reusing the value both arms loaded: the reload indexes
-// through an enum-typed copy of i, which mwcc does not identify with i.
 void BattleSub48::DrawAbilitiesAndSides() {
     s16 y;
     s16 xs[2];

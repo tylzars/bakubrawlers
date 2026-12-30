@@ -326,13 +326,6 @@ int func_02048930(Ch *c) {
     return c->b6;
 }
 
-// Placeholder: the repeated `r6 > 0` test changes no code but gives the original's registers. Both halves of the
-// `||` branch into the get18 block, so at the backend's first local CSE that block has two predecessors and starts
-// a new extended block: the uses of r6 below it are not replaced by the get24 call temporary, the copy into r6 stays
-// live and the coalescer folds the temporary into r6. With r4 declared before r5, the count then takes r4, the
-// pointer r5 and the get24 value r6. After colouring, the head/tail merge and the conditional optimisation drop the
-// repeated compare and its branch. The same repeat on the c->b5 test works too; a different-looking second test
-// (`r6 >= 1`) keeps its compare. The original's own form of this is not known.
 void func_02048940(Ch *c) {
     unsigned short so;
     unsigned short k;

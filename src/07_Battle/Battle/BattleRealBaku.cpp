@@ -72,7 +72,7 @@ void BattleRealBaku::LoadModel() {
         sprintf(buf, "realb%02d_%02d.nsbmd", charId, mVariant);
         model = new NitroModel(buf, tex);
     } else if (mId == 0x22 && mVariant == 0) {
-        sprintf(buf, "realb83.nsbtx", charId); // the original passes the (unused) id here too
+        sprintf(buf, "realb83.nsbtx", charId); // charId is unused: the name has no format field
         tex = new NitroTexture(buf);
         sprintf(buf, "realb83.nsbmd", charId);
         model = new NitroModel(buf, tex);

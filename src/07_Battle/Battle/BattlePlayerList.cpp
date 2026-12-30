@@ -161,12 +161,6 @@ BattlePlayerList::~BattlePlayerList() {
     GX_SetDispSelect(0);
 }
 
-// Placeholder (case 4, second record): the two volatile reads stand in for an unknown source form. The original
-// numbers the reloaded mPlayers[tp] first, the slot index second and the `+ 12` record base last, so the colourer
-// (which takes these temporaries in falling number order) gives the base r0 and the index r2. With plain reads the
-// slot and player loads are folded into the `target` expression and the index is coloured first (r0, 3 words); a
-// volatile slot read alone fixes the index but numbers the player load last (5 words); a volatile player read alone
-// changes nothing.
 void BattlePlayerList::Update() {
     u8 owner;
     u8 slot;
@@ -523,8 +517,6 @@ void BattlePlayerList::Update() {
                         p->mUnk_fe = 1;
                         p->mUnk_ee++;
                         mState = 0x14;
-                        // Each record index goes through the reused `slot`: a reassigned local keeps its own late
-                        // register.
                         slot = mUnits[mUnitA].mRecord;
                         BattleRecord *recs = mPlayers[ownerA]->mRecords;
                         mTexVariant = GetTexVariant(recs[slot].mBakuganId, recs[slot].mAttribute);
@@ -1006,8 +998,7 @@ void RemoveUnit(BattlePlayerList *list, u8 index, u8 value) {
     list->mUnitCount--;
 }
 
-// Grid row of a marker: an enum-typed copy is a real load (mwcc does not substitute enum locals), so it is coloured
-// after the row base.
+// Grid row of a marker.
 enum MarkerRow { MARKER_ROW_0 };
 
 void MoveUnit(BattlePlayerList *list, u8 index, const VecFx32 *pos, u8 marker) {

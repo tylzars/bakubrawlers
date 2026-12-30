@@ -47,7 +47,7 @@ u32 SaveManager::GetSlotStatus(u32 unk1) {
     u32 result = SAVE_STATUS_NO_MAGIC;
     u32 magicA;
     u32 magicB;
-    u8 *base = 0; // placeholder: the original adds the offsets to a zero base (add rX, rY, #0); its real form is unknown
+    u8 *base = 0;
     id       = (u16) OS_GetLockID();
     func_0200e658(id);
     func_0200ec04((u32) (base + (unk1 << 13)), &magicA, 4, 0, 0, 0, 6, 1, 0);
@@ -71,8 +71,8 @@ u32 SaveManager::GetSlotStatus(u32 unk1) {
 u32 SaveManager::WriteSlotMarker(u32 unk1) {
     u32 magic = 0x19691015;
     u32 id;
-    u32 result = 1; // SAVE_STATUS_ERROR, kept a literal: it is also the last argument of both calls below
-    u8 *base   = 0; // placeholder, as in GetSlotStatus
+    u32 result = 1; // SAVE_STATUS_ERROR; also the last argument of both calls below
+    u8 *base   = 0;
     id         = (u16) OS_GetLockID();
     func_0200e658(id);
     if (func_0200ec04((u32) &magic, base + (unk1 << 13), 4, 0, 0, 0, 8, 10, result)) {
@@ -85,7 +85,7 @@ u32 SaveManager::WriteSlotMarker(u32 unk1) {
     return result;
 }
 
-// Per-scene work area: the save scenes use the scene context after its SceneInfo as scratch space.
+// Per-scene work area: the save scenes use the scene context after its SceneInfo as their own work area.
 struct UnkStruct_SaveTask {
     /* 00 */ PAD(0x00, 0x14);
     /* 14 */ void *mBuffer;
@@ -114,7 +114,6 @@ public:
     virtual void Update();
 };
 
-// Declared second: vtables come out in reverse class order, and 0x020a5494 is the first of the two.
 // Loads the save data (vtable 0x020a5494).
 class SaveReader : public SceneBase {
 public:

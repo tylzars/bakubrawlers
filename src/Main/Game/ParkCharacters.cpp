@@ -328,7 +328,6 @@ BOOL CanUnlockProgressEntry(u32 id);
 BOOL AreProgressEntries6To10Unlocked();
 BOOL AreProgressEntries11To15Unlocked();
 
-// Moved here from StorytalkWindow.cpp, where it currently sits past the end of that unit.
 u8 GetStageParkCategory() {
     u8 stage = gSaveData[0].mUnk_42;
     if (stage == 0 || (stage == 1 && gSaveData[0].mUnk_43 == 0)) {
@@ -437,10 +436,6 @@ struct ParkPick {
     /* 03 */ u8 mValue;
 };
 
-// The register allocator orders each loop's reused locals by where the variable first appears in the function, so
-// some placements here are load-bearing: `j = 0` at its declaration puts j (the fill loop's index) first, `g = 0` comes
-// before `category`/`group` in the first loop, the perm loop counts with g, `flag` is shared by the duplicate check and
-// the else branch, and `k` is declared right after `group`.
 // Also writes gGameData.mParkGroupEntryIndices (the entry picked for each slot).
 void FillParkSlots() {
     ParkGroup *group;

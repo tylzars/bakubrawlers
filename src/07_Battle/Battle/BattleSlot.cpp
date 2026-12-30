@@ -21,9 +21,7 @@ extern const u8 gMode2Rows[10][4] = {{10, 50, 20, 80}, {10, 45, 30, 70}, {10, 40
                                      {10, 30, 60, 40}, {10, 25, 70, 30}, {10, 20, 80, 20}, {10, 15, 90, 10},
                                      {10, 13, 95, 5},  {10, 11, 100, 0}};
 
-// Per battle mode, its ten 4-byte rows (the ctor picks BattleSlot::mModeRow). Defined between the includes on purpose
-// (docs/decompiling.md, "Data layout within a section"): here, before the SoundManager and WirelessManager headers, it
-// gives the original's .bss order of their destructor nodes (WirelessManager's first).
+// Per battle mode, its ten 4-byte rows (the ctor picks BattleSlot::mModeRow).
 u8 *gModeRowTables[6] = {
     (u8 *) gMode0Rows, (u8 *) gMode1Rows, (u8 *) gMode2Rows, (u8 *) gMode3Rows, (u8 *) gMode4Rows, (u8 *) gMode5Rows,
 };

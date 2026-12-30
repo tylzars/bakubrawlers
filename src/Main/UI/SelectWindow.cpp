@@ -4,7 +4,6 @@
 #include "Graphics/SpriteManager.hpp"
 
 // The three animation indices of a cell (WindowButton::mUnk_08..mUnk_0a), copied as one object.
-// Placeholder for a real struct shared by WindowCellRecord::mAnimIndices and WindowButton::mUnk_08.
 struct WindowCellAnims {
     u8 mAnims[3];
 };

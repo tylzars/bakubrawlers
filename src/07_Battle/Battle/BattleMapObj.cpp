@@ -88,72 +88,90 @@ void BattleMapObj::AddTableParts(const BattleMapObjTable *table) {
     texture->FreeFile();
 }
 
-extern const BattleMapObjEntry data_ov007_0227a114[1] = {
-    {"anime", 0, 1},
-};
-extern const BattleMapObjEntry data_ov007_0227a11c[1] = {
+extern const BattleMapObjEntry gMapObjEntriesToy[1] = {
     {"00_Toy", 0, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a124[1] = {
-    {"animethrow", 0, 1},
+
+extern const BattleMapObjEntry gMapObjEntriesPyrus[6] = {
+    {"Pyrus", 0, 1},       {"Pyrus_sky", 0, 1},   {"pyr_haichi0", 1, 1},
+    {"pyr_haichi1", 1, 1}, {"pyr_haichi2", 1, 1}, {"pyr_haichi3", 1, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a12c[1] = {
-    {"Toythrow_00", 0, 1},
+
+extern const BattleMapObjEntry gMapObjEntriesAquos[6] = {
+    {"aquos", 0, 1}, {"Aquos_sky", 0, 1}, {"Aqu_bg1", 1, 1}, {"Aqu_bg2", 1, 1}, {"Aqu_bg3", 1, 1}, {"Aqu_bg4", 1, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a134[1] = {
-    {"Darkusthrow_00", 0, 1},
-};
-extern const BattleMapObjEntry data_ov007_0227a154[2] = {
-    {"ventusthrow_00", 0, 1},
-    {"ventus_skyth", 0, 1},
-};
-extern const BattleMapObjEntry data_ov007_0227a164[2] = {
+
+extern const BattleMapObjEntry gMapObjEntriesVentus[2] = {
     {"ventus", 0, 1},
     {"ventus_sky", 0, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a174[2] = {
-    {"Subtethrow_00", 0, 1},
-    {"subterra_majin", 1, 1},
+
+extern const BattleMapObjEntry gMapObjEntriesSubterra[6] = {
+    {"subterra", 0, 1},     {"Subterra_fl", 1, 1},  {"Subterra_bg1", 1, 1},
+    {"Subterra_bg2", 1, 1}, {"Subterra_bg3", 1, 1}, {"Subterra_bg4", 1, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a184[2] = {
+
+extern const BattleMapObjEntry gMapObjEntriesHaos[7] = {
+    {"Haos", 0, 0},     {"haos_sky", 0, 1}, {"haos_cris", 0, 1}, {"haos_bg1", 1, 0},
+    {"haos_bg2", 1, 0}, {"haos_bg3", 1, 0}, {"haos_bg4", 1, 0},
+};
+
+extern const BattleMapObjEntry gMapObjEntriesDarkus[7] = {
+    {"Darkus", 0, 1},   {"Dark_uzu01", 1, 1}, {"Dark_uzu02", 1, 1}, {"Dark_bg1", 1, 1},
+    {"Dark_bg2", 1, 1}, {"Dark_bg3", 1, 1},   {"Dark_bg4", 1, 1},
+};
+
+extern const BattleMapObjEntry gMapObjEntriesAnime[1] = {
+    {"anime", 0, 1},
+};
+
+extern const BattleMapObjEntry gMapObjEntriesToyThrow[1] = {
+    {"Toythrow_00", 0, 1},
+};
+
+extern const BattleMapObjEntry gMapObjEntriesPyrusThrow[2] = {
     {"Pyrusthrow_00", 0, 1},
     {"Pyrus_sky", 0, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a194[2] = {
-    {"Haosthrow_00", 0, 1},
-    {"Haosthrow_tig", 0, 1},
-};
-extern const BattleMapObjEntry data_ov007_0227a1a4[3] = {
+
+extern const BattleMapObjEntry gMapObjEntriesAquosThrow[3] = {
     {"aquosthrow_00", 0, 1},
     {"aquosthrow_obj", 1, 1},
     {"aqu_throwsky", 0, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a1bc[6] = {
-    {"Pyrus", 0, 1},       {"Pyrus_sky", 0, 1},   {"pyr_haichi0", 1, 1},
-    {"pyr_haichi1", 1, 1}, {"pyr_haichi2", 1, 1}, {"pyr_haichi3", 1, 1},
+
+extern const BattleMapObjEntry gMapObjEntriesVentusThrow[2] = {
+    {"ventusthrow_00", 0, 1},
+    {"ventus_skyth", 0, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a1ec[6] = {
-    {"aquos", 0, 1}, {"Aquos_sky", 0, 1}, {"Aqu_bg1", 1, 1}, {"Aqu_bg2", 1, 1}, {"Aqu_bg3", 1, 1}, {"Aqu_bg4", 1, 1},
+
+extern const BattleMapObjEntry gMapObjEntriesSubterraThrow[2] = {
+    {"Subtethrow_00", 0, 1},
+    {"subterra_majin", 1, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a21c[6] = {
-    {"subterra", 0, 1},     {"Subterra_fl", 1, 1},  {"Subterra_bg1", 1, 1},
-    {"Subterra_bg2", 1, 1}, {"Subterra_bg3", 1, 1}, {"Subterra_bg4", 1, 1},
+
+extern const BattleMapObjEntry gMapObjEntriesHaosThrow[2] = {
+    {"Haosthrow_00", 0, 1},
+    {"Haosthrow_tig", 0, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a24c[7] = {
-    {"Darkus", 0, 1},   {"Dark_uzu01", 1, 1}, {"Dark_uzu02", 1, 1}, {"Dark_bg1", 1, 1},
-    {"Dark_bg2", 1, 1}, {"Dark_bg3", 1, 1},   {"Dark_bg4", 1, 1},
+
+extern const BattleMapObjEntry gMapObjEntriesDarkusThrow[1] = {
+    {"Darkusthrow_00", 0, 1},
 };
-extern const BattleMapObjEntry data_ov007_0227a284[7] = {
-    {"Haos", 0, 0},     {"haos_sky", 0, 1}, {"haos_cris", 0, 1}, {"haos_bg1", 1, 0},
-    {"haos_bg2", 1, 0}, {"haos_bg3", 1, 0}, {"haos_bg4", 1, 0},
+
+extern const BattleMapObjEntry gMapObjEntriesAnimeThrow[1] = {
+    {"animethrow", 0, 1},
 };
-extern const BattleMapObjTable gMapObjFieldTables[8] = {
-    {1, data_ov007_0227a12c}, {2, data_ov007_0227a184}, {3, data_ov007_0227a1a4}, {2, data_ov007_0227a154},
-    {2, data_ov007_0227a174}, {2, data_ov007_0227a194}, {1, data_ov007_0227a134}, {1, data_ov007_0227a124},
-};
+
 extern const BattleMapObjTable gMapObjKindTables[8] = {
-    {1, data_ov007_0227a11c}, {6, data_ov007_0227a1bc}, {6, data_ov007_0227a1ec}, {2, data_ov007_0227a164},
-    {6, data_ov007_0227a21c}, {7, data_ov007_0227a284}, {7, data_ov007_0227a24c}, {1, data_ov007_0227a114},
+    {1, gMapObjEntriesToy},      {6, gMapObjEntriesPyrus}, {6, gMapObjEntriesAquos},  {2, gMapObjEntriesVentus},
+    {6, gMapObjEntriesSubterra}, {7, gMapObjEntriesHaos},  {7, gMapObjEntriesDarkus}, {1, gMapObjEntriesAnime},
+};
+
+extern const BattleMapObjTable gMapObjFieldTables[8] = {
+    {1, gMapObjEntriesToyThrow},    {2, gMapObjEntriesPyrusThrow},    {3, gMapObjEntriesAquosThrow},
+    {2, gMapObjEntriesVentusThrow}, {2, gMapObjEntriesSubterraThrow}, {2, gMapObjEntriesHaosThrow},
+    {1, gMapObjEntriesDarkusThrow}, {1, gMapObjEntriesAnimeThrow},
 };
 
 void BattleMapObj::Load() {

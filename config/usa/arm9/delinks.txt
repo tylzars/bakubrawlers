@@ -312,9 +312,25 @@ libs/msl/src/msl_fpclassify.c:
     complete
     .text       start:0x0201d67c end:0x0201d72c
 
-libs/msl/src/rt_soft_float.c:
+libs/msl/src/rt_soft_float_a.s:
     complete
-    .text       start:0x0201d72c end:0x020202bc
+    .text       start:0x0201d72c end:0x0201e7dc
+
+libs/msl/src/rt_float_nan.c:
+    complete
+    .text       start:0x0201e7dc end:0x0201e7e4
+
+libs/msl/src/rt_soft_float_b.s:
+    complete
+    .text       start:0x0201e7e4 end:0x0201f970
+
+libs/msl/src/rt_div32.s:
+    complete
+    .text       start:0x0201f970 end:0x0201fd60
+
+libs/msl/src/rt_double_divide.s:
+    complete
+    .text       start:0x0201fd60 end:0x020202bc
 
 libs/msl/src/rt_global_ctors.c:
     complete

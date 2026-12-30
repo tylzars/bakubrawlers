@@ -379,7 +379,9 @@ libs/nns/src/gfd/gfd_lnkvram.c:
     .text       start:0x02036538 end:0x020366f8
 
 libs/nns/src/snd/nns_snd_main.c:
+    complete
     .text       start:0x020366f8 end:0x020367f4
+    .bss        start:0x02211600 end:0x02213a00
 
 libs/nns/src/snd/nns_snd_resource.c:
     .text       start:0x020367f4 end:0x02036918
@@ -420,7 +422,9 @@ libs/nns/src/snd/nns_snd_strm.c:
     .bss        start:0x022142e4 end:0x022143b4
 
 libs/nns/src/snd/nns_snd_capture.c:
+    complete
     .text       start:0x02037884 end:0x02037af8
+    .bss        start:0x022143b4 end:0x022149b0
 
 libs/nns/src/snd/nns_snd_arc.c:
     complete

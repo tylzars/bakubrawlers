@@ -13,8 +13,8 @@ struct SoundEntry {
 // Global sound player, constructed on first use and destroyed at exit.
 class SoundManager {
 public:
-    /* 00 */ SoundEntry *mSeqTable;
-    /* 04 */ SoundEntry *mSeqArcTable;
+    /* 00 */ const SoundEntry *mSeqTable;
+    /* 04 */ const SoundEntry *mSeqArcTable;
     /* 08 */ u8 mArchive[0x94]; // archive state (NNSSndArc)
     /* 9c */ u32 mHeap;
     /* a0 */ u32 mSeqSndHandle; // sound handle

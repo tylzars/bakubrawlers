@@ -426,7 +426,7 @@ libs/nns/src/fnd/fnd.c:
 libs/nns/src/fnd/fnd_heap.c:
     complete
     .text       start:0x02030b7c end:0x02031418
-    .rodata     start:0x02090a58 end:0x02090a60
+    .rodata     start:0x02090a40 end:0x02090a60
 
 libs/nns/src/g3d/g3d_obj.c:
     complete
@@ -960,6 +960,7 @@ src/Main/System/FileLoader.cpp:
 src/Main/System/SoundManager.cpp:
     complete
     .text       start:0x020244cc end:0x02024818
+    .rodata     start:0x02090778 end:0x0209094c
     .data       start:0x020a54b4 end:0x020a54cc
     .bss        start:0x020d5520 end:0x0220e520
 
@@ -992,11 +993,13 @@ src/Main/Graphics/UploadQueue.cpp:
 src/Main/Graphics/Camera.cpp:
     complete
     .text       start:0x02025e18 end:0x02026c4c
+    .rodata     start:0x0209094c end:0x02090964
     .bss        start:0x0220e838 end:0x0220e8dc
 
 src/Main/Graphics/SpriteManager.cpp:
     complete
     .text       start:0x02026c4c end:0x020275bc
+    .rodata     start:0x02090964 end:0x02090a40
     .bss        start:0x0220e8dc end:0x0220f100
 
 src/Main/Graphics/SpriteScreen.cpp:

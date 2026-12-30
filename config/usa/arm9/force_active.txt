@@ -26,3 +26,7 @@ gHmacHashFuncsTemplates    # dgt_hash.c: no code refers to it
 OS_IRQTable                # os_irq_dtcm.c: code reaches it as SDK_AUTOLOAD_DTCM_START
 data_0209fd34         # zero words before gBakuganNumbers that no file defines and nothing reads
 data_020a0001
+gExpHeapAllocatorFuncs     # fnd_heap.c: no code refers to it
+gFrmHeapAllocatorFuncs     # fnd_heap.c: no code refers to it
+gUnitHeapAllocatorFuncs    # fnd_heap.c: no code refers to it
+gPlttLnkBufferSize         # SpriteManager.cpp: no code refers to it

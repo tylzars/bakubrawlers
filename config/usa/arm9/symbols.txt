@@ -4960,6 +4960,7 @@ gVolumeDecibelTable kind:data(any) addr:0x0208f89c
 gPitchTable kind:data(any) addr:0x0208f99c
 gDefaultBaseScale kind:data(any) addr:0x0209094c
 gDefaultBaseTrans kind:data(any) addr:0x02090958
+gPlttLnkBufferSize kind:data(any) addr:0x02090964
 gEdgeColorTable kind:data(any) addr:0x02090968
 gToonTable kind:data(any) addr:0x02090978
 gShininessTable kind:data(any) addr:0x020909c0
@@ -4969,6 +4970,9 @@ gUpperCaseMap kind:data(any) addr:0x02090328
 gTexturePaletteBaseTable kind:data(any) addr:0x0208f72c
 gTextureBlockTable kind:data(any) addr:0x0208f73c
 gVolumeDecibelSquareTable kind:data(any) addr:0x0208f79c
+gUnitHeapAllocatorFuncs kind:data(any) addr:0x02090a40
+gFrmHeapAllocatorFuncs kind:data(any) addr:0x02090a48
+gExpHeapAllocatorFuncs kind:data(any) addr:0x02090a50
 gOSHeapAllocatorFuncs kind:data(any) addr:0x02090a58
 fsCommandTable kind:data(any) addr:0x02090270
 data_02090294 kind:data(any) addr:0x02090294

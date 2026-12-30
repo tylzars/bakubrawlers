@@ -36,8 +36,8 @@ extern "C" void MTX_Perspective(fx32 sin, fx32 cos, fx32 aspect, fx32 nearPlane,
 extern "C" void MTX_Frustum(fx32 top, fx32 bottom, fx32 left, fx32 right, fx32 nearPlane, fx32 farPlane, fx32 scale, MtxFx44 *mtx);
 extern "C" void FlushFifoCommandBuffer();
 extern MtxFx33 data_02211430; // G3dGlb base rotation
-extern const VecFx32 gDefaultBaseScale;
-extern const VecFx32 gDefaultBaseTrans;
+extern const VecFx32 gDefaultBaseTrans = {0, 0, 0};
+extern const VecFx32 gDefaultBaseScale = {0x1000, 0x1000, 0x1000};
 
 void UpdateSpriteFade();
 void EndFrameCallback(void *arg);

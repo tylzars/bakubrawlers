@@ -6,17 +6,17 @@ For each fully matching function, every 4-byte pool word that our object relocat
 .data/.rodata (a local `@N` literal or a named char array) is compared with the original: the original's pool word
 at the same offset is an address, and the NUL-terminated bytes there must equal our string.
 
-Usage: check_strings.py [object.o ...]   (default: every object under build/usa/src and build/usa/libs)
+Usage: check_strings.py [object.o ...]   (default: every object under build/<ver>/src and build/<ver>/libs)
 """
 import struct
 import sys
 from pathlib import Path
 
-from elftools.elf.elffile import ELFFile
-from elftools.elf.relocation import RelocationSection
 
 sys.path.insert(0, str(Path(__file__).parent))
 from check_calls import ROOT, load_symbols, matched_functions, module_bytes, module_of  # noqa: E402
+from project import VERSION  # noqa: E402  (tools/project.py)
+from objfile import ELFFile, RelocationSection   # noqa: E402
 
 
 def cstring(data, off, limit=256):
@@ -32,7 +32,7 @@ def main():
     def image_for(addr, own):
         # overlays share load addresses: try the function's own module, then main and the TCMs
         for mod in [own, "main", "itcm", "dtcm"] + [m for m in tables if m not in (own, "main", "itcm", "dtcm")]:
-            if mod not in tables and mod not in ("itcm", "dtcm"):
+            if mod not in tables and mod not in ("itcm", "dtcm") and not mod.startswith("autoload_"):
                 continue
             if mod not in images:
                 try:
@@ -45,7 +45,7 @@ def main():
         return None
 
     objs = [Path(p).resolve() for p in sys.argv[1:]] or sorted(
-        [*(ROOT / "build/usa/src").rglob("*.o"), *(ROOT / "build/usa/libs").rglob("*.o")])
+        [*(ROOT / f"build/{VERSION}/src").rglob("*.o"), *(ROOT / f"build/{VERSION}/libs").rglob("*.o")])
     problems = 0
     for obj in objs:
         module = module_of(obj)

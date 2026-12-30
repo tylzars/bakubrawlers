@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Adds or removes the `complete` line of units in delinks.txt.
 
-  mark_complete.py src/Main/System/Memory.cpp ...        (mark)
-  mark_complete.py --undo src/Main/System/Memory.cpp ... (unmark)
+  mark_complete.py src/Main/Some/Unit.cpp ...        (mark)
+  mark_complete.py --undo src/Main/Some/Unit.cpp ... (unmark)
 """
 import argparse
 from pathlib import Path
+from project import VERSION  # noqa: E402  (tools/project.py)
 
-CFG = Path(__file__).resolve().parent.parent / "config/usa/arm9"
+CFG = Path(__file__).resolve().parent.parent / f"config/{VERSION}/arm9"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("units", nargs="+")

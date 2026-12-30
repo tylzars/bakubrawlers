@@ -68,8 +68,13 @@ typedef struct Glob {
 
 extern Pl gCriDrv[4];
 extern int data_02215dc0;
-extern int data_02216840, data_02216844, data_02216848;
-extern void (*data_0221683c)(Pl *, int, int, int);
+struct MpObj;
+int data_02216848;
+int data_02216844;
+int data_02216840;
+void (*data_0221683c)(Pl *, int, int, int);
+int data_0221680c[12];
+void (*data_02216808)(struct MpObj *);
 
 extern void SendErr(const char *);
 extern void SendErrConcat(const char *, const char *);
@@ -390,10 +395,3 @@ void func_020445a8(Pl *o) {
     }
 }
 
-struct MpObj;
-void (*data_02216808)(struct MpObj *);
-int data_0221680c[12];
-void (*data_0221683c)(Pl *, int, int, int);
-int data_02216840;
-int data_02216844;
-int data_02216848;

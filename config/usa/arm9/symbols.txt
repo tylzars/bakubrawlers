@@ -4778,8 +4778,6 @@ data_022115dc kind:bss addr:0x022115dc
 data_022115dc_h kind:bss addr:0x022115dc
 data_022115e0 kind:bss addr:0x022115e0
 data_02211600 kind:bss addr:0x02211600
-data_02211610 kind:bss addr:0x02211610
-data_0221161c kind:bss addr:0x0221161c
 data_02213a00 kind:bss addr:0x02213a00
 data_02213a0c kind:bss addr:0x02213a0c
 data_02213a18 kind:bss addr:0x02213a18

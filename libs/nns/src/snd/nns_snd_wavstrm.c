@@ -70,9 +70,9 @@ extern void func_0203a40c(WavStrm *s);
 extern void AdvanceRamp(SndLerp *l);
 
 WavStrmGlobals data_022149f0;
-WavStrmCmd data_02214a20[8];
+WavStrmCmd data_02214a20[8] __attribute__((aligned(32)));
 WavStrmMgr data_02214ba0;
-u16 data_02215660[256];
+u8 data_02215660[512] __attribute__((aligned(32)));
 
 // start a stream: sequence + bank + wave setup, returns 1 on success
 int StartSeqSound(void *a, void *b, int c, u32 d, u8 *e, u32 f) {

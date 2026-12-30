@@ -4998,8 +4998,8 @@ from:0x02036750 kind:arm_call to:0x02036bf8 module:main
 from:0x0203676c kind:load to:0x02211600 module:main
 from:0x02036770 kind:load to:0x020367bc module:main
 from:0x02036774 kind:load to:0x020367f4 module:main
-from:0x02036778 kind:load to:0x02211610 module:main
-from:0x0203677c kind:load to:0x0221161c module:main
+from:0x02036778 kind:load to:0x02211600 add:0x10 module:main
+from:0x0203677c kind:load to:0x02211600 add:0x1c module:main
 from:0x0203678c kind:arm_call to:0x0200841c module:main
 from:0x02036798 kind:arm_call to:0x02036cac module:main
 from:0x0203679c kind:arm_call to:0x0203789c module:main

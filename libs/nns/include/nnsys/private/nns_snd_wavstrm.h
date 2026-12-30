@@ -85,7 +85,7 @@ typedef struct {
     NNSFndList cmds;             // 0x4e0
 } WavStrmMgr;
 
-typedef struct { int init; WavStrmMgr *mgr; u16 *adpcmBuf; } WavStrmGlobals;   // data_022149f0
+typedef struct { int init; WavStrmMgr *mgr; u8 *adpcmBuf; } WavStrmGlobals;   // data_022149f0
 
 extern WavStrm data_0221508c[4];
 extern WavStrmGlobals data_022149f0;
@@ -93,5 +93,5 @@ extern u8 data_02215068[], data_02214a08[];
 extern NNSFndList data_02215080, data_022149fc;
 extern WavStrmCmd data_02214a20[8];
 extern WavStrmMgr data_02214ba0;
-extern u16 data_02215660[];
+extern u8 data_02215660[];
 #endif

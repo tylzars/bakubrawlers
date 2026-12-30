@@ -1209,8 +1209,10 @@ src/Main/UI/MessageWindow.cpp:
     .bss        start:0x0221927c end:0x02219288
 
 src/Main/Game/ScriptPlayer.cpp:
+    complete
     .text       start:0x02065c40 end:0x02070608
-    .data       start:0x020b4668 end:0x020b48dc
+    .rodata     start:0x020a1aac end:0x020a2dac
+    .data       start:0x020b4314 end:0x020b48dc
     .bss        start:0x02219288 end:0x022192d8
 
 // 4bpp font glyphs (data only)

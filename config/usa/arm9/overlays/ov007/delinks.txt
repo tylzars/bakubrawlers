@@ -58,11 +58,15 @@ src/07_Battle/Battle/BattleSlot.cpp:
     .bss        start:0x0228b6ac end:0x0228b6c4
 
 src/07_Battle/Battle/BattleSideHelper.cpp:
+    complete
     .text       start:0x02223534 end:0x02223750
+    .rodata     start:0x02278e40 end:0x02279080
     .data       start:0x02286588 end:0x02286598
 
 src/07_Battle/Battle/BattleObj01.cpp:
+    complete
     .text       start:0x02223750 end:0x02223cf0
+    .rodata     start:0x02279080 end:0x022790bc
     .data       start:0x02286598 end:0x022865ec
 
 src/07_Battle/Battle/BattleBlend.cpp:
@@ -71,18 +75,21 @@ src/07_Battle/Battle/BattleBlend.cpp:
     .data       start:0x022865ec end:0x022865fc
 
 src/07_Battle/Battle/BattleSub48.cpp:
+    complete
     .text       start:0x02223f28 end:0x0222545c
+    .rodata     start:0x022790bc end:0x02279158
     .data       start:0x022865fc end:0x022867a8
 
 src/07_Battle/Battle/BattleHud.cpp:
     complete
     .text       start:0x0222545c end:0x02228bcc
-    .rodata     start:0x02279184 end:0x022791a0
+    .rodata     start:0x02279158 end:0x022791a0
     .data       start:0x022867a8 end:0x02286bfc
     .bss        start:0x0228b6c4 end:0x0228b6e8
 
 src/07_Battle/Battle/BattleField3D.cpp:
     .text       start:0x02228bcc end:0x02229c5c
+    .rodata     start:0x022791a0 end:0x022793cc
     .data       start:0x02286bfc end:0x02286c54
     .bss        start:0x0228b6e8 end:0x0228b6f4
 

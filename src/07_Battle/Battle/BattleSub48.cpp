@@ -27,17 +27,6 @@ const s32 data_ov007_022790c8[6][6] = {
     {0x1000, 0x1000, 0xccd, 0x1000, 0x1000, 0x1333}, {0x1000, 0x1000, 0x1333, 0x1000, 0x1000, 0xccd},
     {0x1000, 0x1000, 0x1000, 0x1333, 0xccd, 0x1000}, {0x1000, 0x1000, 0x1000, 0xccd, 0x1333, 0x1000}};
 
-extern const s8 data_ov007_02279158[4] = {0xe, 0, 0, 0};
-extern const u8 gHalfPushPercent = 0x32;
-extern const u8 gSideY = 0x5a;
-extern const u8 gLargeCardTouchHeight = 0x64;
-extern const u8 gLargeCardTouchWidth = 0x32;
-extern const u8 gSmallCardTouchY = 0x20;
-extern const u8 gFullPushPercent = 0x64;
-extern const s16 gLargeCardTouchX = 0x62;
-extern const u8 gSmallCardX[2] = {0x60, 0x8f};
-extern const s16 gLargeCardTouchY[4] = {0x5f, 0, 0x26, 0xd2};
-
 BattleSub48::BattleSub48(BattleData *data, u8 mode) : SceneBase(2, 0) {
     mState = 0;
     mMoveStep = 0;

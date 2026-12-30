@@ -959,9 +959,8 @@ gMode4Rows kind:data(any) addr:0x02278d0c
 gExtraRows kind:data(any) addr:0x02278d34
 gSlotCharacterRecords kind:data(any) addr:0x02278d74
 gCharacterRollRows kind:data(any) addr:0x02278e40
-gPlayerRollRow kind:data(any) addr:0x02279060
 gBattleObj01Motions kind:data(any) addr:0x02279080
-gSideTargetX kind:data(any) addr:0x022790bc
+gSideTargetX kind:data(any) addr:0x022790bc local
 gCircleSlots kind:data(any) addr:0x022790c0
 data_ov007_022790c8 kind:data(any) addr:0x022790c8
 data_ov007_02279158 kind:data(any) addr:0x02279158
@@ -975,7 +974,7 @@ gLargeCardTouchX kind:data(any) addr:0x02279174
 gSmallCardX kind:data(any) addr:0x02279178
 gLargeCardTouchY kind:data(any) addr:0x0227917c
 gSmallCardCharBases kind:data(any) addr:0x02279184
-gPushPercentScales kind:data(any) addr:0x0227918c
+gPushPercentScales kind:data(any) addr:0x0227918c local
 gRealBakuScale kind:data(any) addr:0x022791a0
 gAuraCreatePosition kind:data(any) addr:0x022791ac
 gAuraFollowPosition kind:data(any) addr:0x022791b8

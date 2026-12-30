@@ -1,4 +1,5 @@
 #include "System/TouchManager.hpp"
+#include "System/SoundManager.hpp"
 #include "System/InputManager.hpp"
 
 #include "Battle/BattleBase.hpp"
@@ -11,7 +12,6 @@
 #include "Graphics/SpriteManager.hpp"
 #include "System/FileSystem.hpp"
 #include "System/InputManager.hpp"
-#include "System/SoundManager.hpp"
 #include "System/TouchManager.hpp"
 #include "Graphics/CharacterIcons.hpp"
 #include <nitro/gx.h>
@@ -24,11 +24,19 @@
 u32 BattleRand32(u32 max);
 // BattlePlayerList::mStorytalkWindow is a StorytalkWindow; BattleHud::Update and BattleObj00 drive it with SetMessage /
 // NextPage.
-extern const u8 gSmallCardX[];
+// Card and push tables, most read by BattleBase; their order here gives the data layout.
+extern const u8 gLargeCardTouchHeight = 0x64;
+extern const u8 gSideY = 0x5a;
 extern const u32 gSmallCardCharBases[2] = {0x1a000, 0x1b000};
-extern const s32 gPushPercentScales[];
-
+extern const u8 gSmallCardTouchY = 0x20;
+extern const u8 gHalfPushPercent = 0x32;
+extern const s8 data_ov007_02279158[1] = {0xe};
 const s32 gPushPercentScales[5] = {0x1000, 0x2000, 0x3000, 0x5000, 0x6000};
+extern const s16 gLargeCardTouchY[4] = {0x5f, 0, 0x26, 0xd2};
+extern const u8 gSmallCardX[2] = {0x60, 0x8f};
+extern const s16 gLargeCardTouchX = 0x62;
+extern const u8 gFullPushPercent = 0x64;
+extern const u8 gLargeCardTouchWidth = 0x32;
 
 BattleHud::BattleHud(BattleData *data, BattleParam *param, u8 mode, s8 *sidePlayers) : SceneBase(2, 0) {
     mLocalSide = mode;

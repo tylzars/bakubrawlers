@@ -187,7 +187,7 @@ sMyroomTipsEntries kind:data(any) addr:0x022296ac local
 sMyroomTipsWindowBItems kind:data(any) addr:0x02229724 local
 sMyroomTipsWindowBCells kind:data(any) addr:0x022297b0 local
 __sinit_MyroomScene.cpp kind:function(arm,size=0x54) addr:0x0222983c local
-OV008_CTOR_START kind:data(word) addr:0x02229890
+.p__sinit_MyroomScene.cpp kind:data(word) addr:0x02229890 local
 OV008_DATA_START kind:data(any) addr:0x022298a0
 @1419 kind:data(any) addr:0x022298b4 local
 @1420 kind:data(any) addr:0x022298c8 local

@@ -138,7 +138,7 @@ sTitleThreeItemCells kind:data(any) addr:0x022267dc local
 sTitleObj01Items kind:data(any) addr:0x02226830 local
 sTitleObj01Cells kind:data(any) addr:0x022268a0 local
 sTitleMenuItems kind:data(any) addr:0x02226910 local
-OV000_CTOR_END kind:data(any) addr:0x022269a0
+_ZTV14NameEntryScene kind:data(any) addr:0x022269a0
 @72 kind:data(any) addr:0x022269b4 local
 @73 kind:data(any) addr:0x022269e0 local
 @71 kind:data(any) addr:0x02226a0c local
@@ -346,7 +346,7 @@ _ZTV12CreditsScene kind:data(any) addr:0x02227ea4
 @1249 kind:data(any) addr:0x02227f28 local
 @1250 kind:data(any) addr:0x02227f40 local
 @1408 kind:data(any) addr:0x02227f58 local
-OV000_BSS_START kind:bss addr:0x02227f80
+@195 kind:bss addr:0x02227f80 local
 @230 kind:bss addr:0x02227f8c local
 @255 kind:bss addr:0x02227f98 local
 @506 kind:bss addr:0x02227fa4 local

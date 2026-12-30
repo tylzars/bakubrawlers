@@ -68,6 +68,8 @@ extern char data_02217ac0[], data_020ade08[], data_020ade34[], data_020ade3c[];
 extern char data_0221823c[];
 
 #pragma explicit_zero_data on
+char data_0221823c[528];
+
 void *data_020ade04 = 0;
 #pragma explicit_zero_data reset
 char data_020ade08[] = "E0092901:fname is null.(nitroCiGetFileSize)";

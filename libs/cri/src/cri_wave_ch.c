@@ -6,6 +6,8 @@ extern int data_0221844c;
 extern char data_020ae04c[], data_020ae070[];
 
 #pragma explicit_zero_data on
+int data_0221844c;
+
 void *data_020ae094 = 0;
 #pragma explicit_zero_data reset
 char data_020ae04c[] = "E04051004:Not enough RNA handle.\n";

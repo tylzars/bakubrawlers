@@ -15,7 +15,10 @@ libs/cri/src/cri_init.c:
     .text       start:0x0204046c end:0x020407bc
 
 libs/cri/src/cri_stm_c.c:
+    complete
     .text       start:0x020407bc end:0x02041744
+    .data       start:0x020acaf4 end:0x020acb8c
+    .bss        start:0x022160e4 end:0x02216108
 
 libs/cri/src/cri_slot.c:
     .text       start:0x02044614 end:0x02044a20
@@ -39,7 +42,9 @@ libs/cri/src/cri_adx_ctrl2.c:
     .text       start:0x02043c14 end:0x02044614
 
 libs/cri/src/cri_adx_buf.c:
+    complete
     .text       start:0x0203e954 end:0x0203edc4
+    .bss        start:0x02215c6c end:0x02215c78
 
 libs/cri/src/cri_adx_hdr.c:
     complete
@@ -82,7 +87,9 @@ libs/cri/src/cri_fade_grp.c:
     .text       start:0x0204fc00 end:0x02050e60
 
 libs/cri/src/cri_mem_blk.c:
+    complete
     .text       start:0x02050e60 end:0x02050f68
+    .data       start:0x020b0078 end:0x020b0120
 
 libs/cri/src/cri_ahx_play.c:
     .text       start:0x0204d968 end:0x0204dff4
@@ -120,13 +127,20 @@ libs/cri/src/cri_mpa_synth.c:
     .text       start:0x0204d78c end:0x0204d968
 
 libs/cri/src/cri_snd_out.c:
+    complete
     .text       start:0x02049c34 end:0x0204ab10
+    .data       start:0x020ae2bc end:0x020ae2c8
 
 libs/cri/src/cri_snd_tbl.c:
+    complete
     .text       start:0x0204ab10 end:0x0204ad88
+    .data       start:0x020ae2c8 end:0x020ae2d0
+    .bss        start:0x02218d08 end:0x02218d0c
 
 libs/cri/src/cri_snd_play.c:
+    complete
     .text       start:0x0204ad88 end:0x0204b314
+    .bss        start:0x02218d20 end:0x02218f20
 
 libs/msl/src/msl_dec2num.c:
     .text       start:0x0201cfc4 end:0x0201d5e8
@@ -144,10 +158,14 @@ libs/msl/src/msl_string.c:
     .text       start:0x020122b0 end:0x020125b4
 
 libs/msl/src/msl_printf.c:
+    complete
     .text       start:0x020125b4 end:0x0201368c
+    .data       start:0x020a52a0 end:0x020a52a8
 
 libs/msl/src/msl_printf_fmt.c:
+    complete
     .text       start:0x0201368c end:0x02014614
+    .data       start:0x020a52d8 end:0x020a52e0
 
 libs/msl/src/msl_printf_glue.c:
     complete
@@ -182,10 +200,14 @@ libs/msl/src/e_asin.c:
     .text       start:0x02017fa4 end:0x020186f0
 
 libs/msl/src/e_log.c:
+    complete
     .text       start:0x020186f0 end:0x02018e28
+    .bss        start:0x020c1794 end:0x020c179c
 
 libs/msl/src/e_log10.c:
+    complete
     .text       start:0x02018e28 end:0x02019000
+    .bss        start:0x020c179c end:0x020c17a4
 
 libs/msl/src/e_pow.c:
     complete
@@ -293,7 +315,9 @@ libs/msl/src/rt_global_ctors.c:
 
 // NitroSystem (2.0, C); code only so far.
 libs/nns/src/fnd/fnd.c:
+    complete
     .text       start:0x02030880 end:0x02030b7c
+    .bss        start:0x02211364 end:0x02211374
 
 libs/nns/src/fnd/fnd_heap.c:
     complete
@@ -303,7 +327,9 @@ libs/nns/src/g3d/g3d_obj.c:
     .text       start:0x02031418 end:0x02032130
 
 libs/nns/src/g3d/g3d_glb.c:
+    complete
     .text       start:0x02032130 end:0x02033574
+    .bss        start:0x02211374 end:0x022115d8
 
 libs/nns/src/g3d/g3d_res.c:
     complete
@@ -340,7 +366,9 @@ libs/nns/src/snd/nns_snd_group.c:
     .text       start:0x020385b8 end:0x02038984
 
 libs/nns/src/snd/nns_snd_load.c:
+    complete
     .text       start:0x02038984 end:0x02038fac
+    .bss        start:0x022149b4 end:0x022149f0
 
 libs/nns/src/snd/nns_snd_player_init.c:
     complete
@@ -351,7 +379,9 @@ libs/nns/src/snd/nns_snd_slot.c:
     .text       start:0x02037090 end:0x02037264
 
 libs/nns/src/snd/nns_snd_strm.c:
+    complete
     .text       start:0x02037264 end:0x02037884
+    .bss        start:0x022142e4 end:0x022143b4
 
 libs/nns/src/snd/nns_snd_capture.c:
     .text       start:0x02037884 end:0x02037af8
@@ -422,10 +452,15 @@ libs/nds/src/fx/fx_misc.c:
     .text       start:0x02001b34 end:0x02001c6c
 
 libs/nds/src/gx/gx.c:
+    complete
     .text       start:0x02001c6c end:0x02002070
+    .data       start:0x020a4f20 end:0x020a4f28
+    .bss        start:0x020bdc04 end:0x020bdc08
 
 libs/nds/src/gx/gx_bank.c:
+    complete
     .text       start:0x02002070 end:0x02002e64
+    .bss        start:0x020bdc08 end:0x020bdc24
 
 libs/nds/src/gx/gx_g2ptr.c:
     complete
@@ -452,13 +487,20 @@ libs/nds/src/gx/gx_load.c:
     .text       start:0x0200388c end:0x02004144
 
 libs/nds/src/gx/gx_extpltt.c:
+    complete
     .text       start:0x02004144 end:0x0200450c
+    .bss        start:0x020bdc24 end:0x020bdc40
 
 libs/nds/src/gx/gx_tex.c:
+    complete
     .text       start:0x0200450c end:0x020047d8
+    .bss        start:0x020bdc40 end:0x020bdc60
 
 libs/nds/src/os/os_irqtable.c:
+    complete
     .text       start:0x020047d8 end:0x02004b64
+    .data       start:0x020a4f28 end:0x020a4f38
+    .bss        start:0x020bdc60 end:0x020bdcc0
 
 libs/nds/src/os/os_interrupt.c:
     complete
@@ -470,7 +512,9 @@ libs/nds/src/os/os_spinlock.c:
     .bss        start:0x020bdcc0 end:0x020bdcc4
 
 libs/nds/src/os/os_thread.c:
+    complete
     .text       start:0x02005004 end:0x02005a60
+    .bss        start:0x020bdcc4 end:0x020bdf40
 
 libs/nds/src/os/os_message.c:
     complete
@@ -487,7 +531,9 @@ libs/nds/src/os/os_init.c:
     .bss        start:0x020bdf40 end:0x020bdf48
 
 libs/nds/src/os/os_alloc.c:
+    complete
     .text       start:0x02006370 end:0x0200682c
+    .bss        start:0x020bdf48 end:0x020bdf6c
 
 libs/nds/src/os/os_protection.c:
     complete
@@ -602,7 +648,9 @@ libs/nds/src/fs/fs_tail.c:
     .text       start:0x0200936c end:0x02009558
 
 libs/nds/src/fs/fs_archive.c:
+    complete
     .text       start:0x02009558 end:0x0200a78c
+    .data       start:0x020a4f3c end:0x020a4f40
     .bss        start:0x020bfc88 end:0x020bfc98
 
 libs/nds/src/fs/fs_file.c:
@@ -611,7 +659,10 @@ libs/nds/src/fs/fs_file.c:
     .bss        start:0x020bfc98 end:0x020bfc9c
 
 libs/nds/src/fs/fs_rom.c:
+    complete
     .text       start:0x0200ad04 end:0x0200afdc
+    .data       start:0x020a4f40 end:0x020a4f44
+    .bss        start:0x020bfc9c end:0x020bfcb4
 
 libs/nds/src/fs/fs_overlay.c:
     .text       start:0x0200afdc end:0x0200b588
@@ -625,28 +676,43 @@ libs/nds/src/cp/cp_context.c:
     .text       start:0x0200be08 end:0x0200be84
 
 libs/nds/src/tp/tp.c:
+    complete
     .text       start:0x0200be84 end:0x0200c744
+    .bss        start:0x020bfd10 end:0x020bfd4c
 
 libs/nds/src/mic/mic.c:
+    complete
     .text       start:0x0200c744 end:0x0200cc38
+    .bss        start:0x020bfd4c end:0x020bfd6c
 
 libs/nds/src/pm/pm.c:
+    complete
     .text       start:0x0200cc38 end:0x0200da80
+    .data       start:0x020a5068 end:0x020a506c
+    .bss        start:0x020bfd6c end:0x020bfd98
 
 libs/nds/src/rtc/rtc.c:
+    complete
     .text       start:0x0200da80 end:0x0200e310
+    .bss        start:0x020bfd98 end:0x020bfdc8
 
 libs/nds/src/card/card_common.c:
     .text       start:0x0200e310 end:0x0200f71c
 
 libs/nds/src/card/card_pullout.c:
+    complete
     .text       start:0x0200f71c end:0x0200f8e8
+    .bss        start:0x020c06c0 end:0x020c06e0
 
 libs/nds/src/wm/wm_base.c:
+    complete
     .text       start:0x0200f8e8 end:0x0200fdfc
+    .bss        start:0x020c06e8 end:0x020c0904
 
 libs/nds/src/wm/wm_0200fdfc.c:
+    complete
     .text       start:0x0200fdfc end:0x02011c34
+    .data       start:0x020a5070 end:0x020a5074
 
 libs/nds/src/ctrdg/ctrdg.c:
     .text       start:0x02011c34 end:0x020122b0
@@ -667,9 +733,10 @@ src/Main/System/InputManager.cpp:
     complete
     .text       start:0x02021af8 end:0x02021c60
 
-// provisional: code only; data not assigned yet.
 src/Main/System/Memory.cpp:
+    complete
     .text       start:0x02021c60 end:0x02021eb8
+    .bss        start:0x020d4300 end:0x020d430c
 
 src/Main/Scene/SceneBase.cpp:
     complete
@@ -816,7 +883,9 @@ src/Main/Video/Mobiclip.cpp:
     .data       start:0x020a5924 end:0x020a5948
 
 src/Main/Video/MobiclipDecoder.cpp:
+    complete
     .text       start:0x0203afb0 end:0x0203b658
+    .rodata     start:0x0209d568 end:0x0209d578
 
 src/Main/Video/MobiclipFile.cpp:
     .text       start:0x0203b658 end:0x0203c18c
@@ -855,7 +924,9 @@ src/Main/System/FrameTask.cpp:
     .data       start:0x020ac94c end:0x020ac960
 
 src/Main/System/TaskBase.cpp:
+    complete
     .text       start:0x02052320 end:0x02052548
+    .rodata     start:0x0209e538 end:0x0209e53c
     .data       start:0x020b24a8 end:0x020b24bc
 
 src/Main/Graphics/ModelTransform.cpp:
@@ -863,9 +934,11 @@ src/Main/Graphics/ModelTransform.cpp:
     .text       start:0x02052548 end:0x020527a4
 
 src/Main/Graphics/CharacterModel.cpp:
+    complete
     .text       start:0x020527a4 end:0x0205401c
     .rodata     start:0x0209e53c end:0x0209e558
     .data       start:0x020b24bc end:0x020b2c6c
+    .bss        start:0x022191d4 end:0x02219204
 
 src/Main/Graphics/CharacterPreview.cpp:
     complete
@@ -938,8 +1011,10 @@ src/Main/Scene/RankingCharacterView.cpp:
     .bss        start:0x02219344 end:0x0221935c
 
 src/Main/Game/Ranking.cpp:
+    complete
     .text       start:0x020758f4 end:0x02076058
-    .data       start:0x020b94ec end:0x020b94fc
+    .rodata     start:0x020a305c end:0x020a308c
+    .data       start:0x020b94ec end:0x020b964c
 
 src/Main/Unknown/UnkStruct_02076058.cpp:
     complete

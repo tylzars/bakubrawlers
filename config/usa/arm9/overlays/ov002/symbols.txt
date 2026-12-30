@@ -70,7 +70,7 @@ sCellPos kind:data(any) addr:0x02220e9c local
 sTouchPos kind:data(any) addr:0x02220eae local
 sMessageIds kind:data(any) addr:0x02220ec0 local
 sCells kind:data(any) addr:0x02220ed8 local
-OV002_DATA_START kind:data(any) addr:0x02220fe0
+_ZTV15TournamentScene kind:data(any) addr:0x02220fe0
 @1349 kind:data(any) addr:0x02220ff4 local
 @1350 kind:data(any) addr:0x02221020 local
 @1352 kind:data(any) addr:0x0222104c local
@@ -197,7 +197,7 @@ _ZZ10TouchItemsvE6sItems kind:data(any) addr:0x02221c84 weak
 @2080 kind:data(any) addr:0x02221f78 local
 @2081 kind:data(any) addr:0x02221f88 local
 @2082 kind:data(any) addr:0x02221f98 local
-OV002_BSS_START kind:bss addr:0x02221fa0
+@609 kind:bss addr:0x02221fa0 local
 @641 kind:bss addr:0x02221fac local
 @589 kind:bss addr:0x02221fb8 local
 @763 kind:bss addr:0x02221fc4 local

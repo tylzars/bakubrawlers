@@ -29,7 +29,7 @@ _ZN8ParkMenu8DrawTextEv kind:function(arm,size=0x264) addr:0x0221d1fc
 _ZN8ParkMenu12ClearBuffersEv kind:function(arm,size=0x40) addr:0x0221d460
 _ZN8ParkMenu4DrawEv kind:function(arm,size=0x234) addr:0x0221d4a0
 _ZN8ParkMenu10DrawNumberEv kind:function(arm,size=0x120) addr:0x0221d6d4
-OV004_RODATA_START kind:data(any) addr:0x0221d7f4
+@1450 kind:data(any) addr:0x0221d7f4 local
 sTwoItems kind:data(any) addr:0x0221d7f8 local
 sTwoItemCells kind:data(any) addr:0x0221d830 local
 sThreeItemCells kind:data(any) addr:0x0221d868 local
@@ -40,7 +40,7 @@ sEmptyDigits kind:data(any) addr:0x0221daac local
 sTextVramOffsets kind:data(any) addr:0x0221dab4 local
 sCells kind:data(any) addr:0x0221dabc local
 sItems kind:data(any) addr:0x0221db80 local
-OV004_DATA_START kind:data(any) addr:0x0221dc60
+_ZTV9ParkScene kind:data(any) addr:0x0221dc60
 @1273 kind:data(any) addr:0x0221dc74 local
 @1274 kind:data(any) addr:0x0221dca0 local
 @1270 kind:data(any) addr:0x0221dccc local
@@ -113,7 +113,7 @@ _ZTV8ParkMenu kind:data(any) addr:0x0221e058
 @1233 kind:data(any) addr:0x0221e35c local
 @1234 kind:data(any) addr:0x0221e370 local
 @1235 kind:data(any) addr:0x0221e38c local
-OV004_BSS_START kind:bss addr:0x0221e3a0
+@120 kind:bss addr:0x0221e3a0 local
 @143 kind:bss addr:0x0221e3ac local
 @519 kind:bss addr:0x0221e3b8 local
 @390 kind:bss addr:0x0221e3c4 local

@@ -51,6 +51,8 @@ typedef struct CriElemW {
     char rest[0x60];
 } CriElemW;
 
+char data_02219190[68];
+
 /* thread configuration handed to func_02047414 (cri_thread.c, same layout as its CriCfg there): three thread
    priorities, three stacks, three stack sizes */
 typedef struct CriCfg {

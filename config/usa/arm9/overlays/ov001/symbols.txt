@@ -102,7 +102,7 @@ sFieldSelectWindow0Cells kind:data(any) addr:0x0222715c local
 sIdItems kind:data(any) addr:0x02227194 local
 sFieldSelectWindow1Items kind:data(any) addr:0x02227218 local
 sFieldSelectWindow1Cells kind:data(any) addr:0x02227560 local
-OV001_DATA_START kind:data(any) addr:0x022278c0
+_ZTV10ArenaScene kind:data(any) addr:0x022278c0
 @1256 kind:data(any) addr:0x022278d4 local
 @1257 kind:data(any) addr:0x02227900 local
 @1258 kind:data(any) addr:0x0222792c local
@@ -320,7 +320,7 @@ _ZTV16FieldSelectScene kind:data(any) addr:0x02227fbc
 @9352 kind:data(any) addr:0x02229214 local
 @9418 kind:data(any) addr:0x02229234 local
 @9419 kind:data(any) addr:0x02229238 local
-OV001_BSS_START kind:bss addr:0x02229260
+@77 kind:bss addr:0x02229260 local
 @315 kind:bss addr:0x0222926c local
 @172 kind:bss addr:0x02229278 local
 @23 kind:bss addr:0x02229284 local

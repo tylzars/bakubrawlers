@@ -62,7 +62,7 @@ sTutorialThreeItems kind:data(any) addr:0x022200e8 local
 sTutorialThreeItemCells kind:data(any) addr:0x0222013c local
 sTutorialListItems kind:data(any) addr:0x02220190 local
 sTutorialListCells kind:data(any) addr:0x02220238 local
-OV005_DATA_START kind:data(any) addr:0x02220300
+_ZTV8MapScene kind:data(any) addr:0x02220300
 @1285 kind:data(any) addr:0x02220314 local
 @1287 kind:data(any) addr:0x02220330 local
 @1288 kind:data(any) addr:0x0222034c local
@@ -159,7 +159,7 @@ _ZTV13TutorialScene kind:data(any) addr:0x02220844
 @3465 kind:data(any) addr:0x02220c70 local
 @3507 kind:data(any) addr:0x02220c88 local
 @3508 kind:data(any) addr:0x02220c8c local
-OV005_BSS_START kind:bss addr:0x02220cc0
+@696 kind:bss addr:0x02220cc0 local
 @907 kind:bss addr:0x02220ccc local
 @818 kind:bss addr:0x02220cd8 local
 @1101 kind:bss addr:0x02220ce4 local

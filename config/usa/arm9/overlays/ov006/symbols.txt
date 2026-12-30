@@ -9,11 +9,11 @@ _ZN13GameOverScene9SetupTextEv kind:function(arm,size=0x348) addr:0x02219fb0
 _ZN13GameOverScene8DrawTextEv kind:function(arm,size=0xac) addr:0x0221a2f8
 _ZN13GameOverScene15ShowRetryWindowEi kind:function(arm,size=0xbc) addr:0x0221a3a4
 _ZN13GameOverScene4DrawEv kind:function(arm,size=0x3c) addr:0x0221a460
-OV006_RODATA_START kind:data(any) addr:0x0221a49c
+sRetryCells kind:data(any) addr:0x0221a49c local
 sRetryItems kind:data(any) addr:0x0221a4f0 local
 sResultCells kind:data(any) addr:0x0221a544 local
 sResultItems kind:data(any) addr:0x0221a5ec local
-OV006_DATA_START kind:data(any) addr:0x0221a6a0
+_ZTV13GameOverScene kind:data(any) addr:0x0221a6a0
 @96 kind:data(any) addr:0x0221a6b4 local
 @95 kind:data(any) addr:0x0221a6e0 local
 @92 kind:data(any) addr:0x0221a70c local
@@ -43,4 +43,4 @@ OV006_DATA_START kind:data(any) addr:0x0221a6a0
 @1739 kind:data(any) addr:0x0221aa08 local
 @1789 kind:data(any) addr:0x0221aa0c local
 @1790 kind:data(any) addr:0x0221aa10 local
-OV006_BSS_START kind:bss addr:0x0221aa40
+@712 kind:bss addr:0x0221aa40 local

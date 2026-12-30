@@ -16,7 +16,7 @@ _ZN10StoreScene8DrawTextEv kind:function(arm,size=0xe0) addr:0x0221b2c8
 _ZN10StoreScene11PrintStatusEv kind:function(arm,size=0x1e0) addr:0x0221b3a8
 _ZN10StoreScene15ClearTextBufferEv kind:function(arm,size=0x20) addr:0x0221b588
 _ZN10StoreScene9DrawMoneyEv kind:function(arm,size=0x124) addr:0x0221b5a8
-OV003_RODATA_START kind:data(any) addr:0x0221b6cc
+sIdleAnimIndices kind:data(any) addr:0x0221b6cc local
 sSelectEventIds kind:data(any) addr:0x0221b6d0 local
 sSelectedAnimIndices kind:data(any) addr:0x0221b6d4 local
 sSelectScriptIds kind:data(any) addr:0x0221b6d8 local
@@ -24,7 +24,7 @@ sMessageIndices kind:data(any) addr:0x0221b6dc local
 @1685 kind:data(any) addr:0x0221b6e0 local
 sMenuItems kind:data(any) addr:0x0221b70c local
 sMenuCells kind:data(any) addr:0x0221b7b4 local
-OV003_CTOR_END kind:data(any) addr:0x0221b860
+_ZTV10StoreScene kind:data(any) addr:0x0221b860
 @1337 kind:data(any) addr:0x0221b874 local
 @1338 kind:data(any) addr:0x0221b898 local
 @1339 kind:data(any) addr:0x0221b8bc local
@@ -53,7 +53,7 @@ OV003_CTOR_END kind:data(any) addr:0x0221b860
 @2630 kind:data(any) addr:0x0221bb50 local
 @2832 kind:data(any) addr:0x0221bb6c local
 @2833 kind:data(any) addr:0x0221bb88 local
-OV003_BSS_START kind:bss addr:0x0221bba0
+@14 kind:bss addr:0x0221bba0 local
 @40 kind:bss addr:0x0221bbac local
 @794 kind:bss addr:0x0221bbb8 local
 @916 kind:bss addr:0x0221bbc4 local

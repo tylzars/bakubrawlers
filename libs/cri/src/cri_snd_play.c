@@ -85,13 +85,10 @@ typedef struct SndHdr {
     u8 pad3e[2];
 } SndHdr;
 
-extern u8 data_02218d20[];
-extern u8 data_02218d24[];
+u8 data_02218d24[508];
+u8 data_02218d20[4];
 extern u8 CriBitsRead(int, int);
 extern int CriHdrParse(u8 *, int, int *, SndHdr *);
-
-u8 data_02218d20[4];
-u8 data_02218d24[508];
 
 SndPlayer *SndPlayerCreate(SndPlayer *p, u32 size) {
     u8 *a = (u8 *) (((u32) p + 7) & ~7);

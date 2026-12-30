@@ -1,7 +1,7 @@
 #include "cri_obj_b.h"
 
 extern long data_02215c78;           /* decode bias (dither) */
-extern int data_02218f3c;            /* decoder variant: 0 = stereo split, else mono downmix */
+int data_02218f3c;            /* decoder variant: 0 = stereo split, else mono downmix */
 extern const int data_0209e2e4[16];  /* signed nibble table */
 
 #define SW16(x) ((((x) >> 8) & 0xff) | (((x) << 8) & 0xff00))

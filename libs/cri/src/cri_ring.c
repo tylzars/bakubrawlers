@@ -33,10 +33,23 @@ typedef struct CriRingVt {
     int (*unk28)(CriRing *, int, int, int *);
     void (*unk2c)(CriRing *, void (*)(void *, int), void *);
 } CriRingVt;
-extern CriRingVt data_020ad02c;
+void CriRingDealloc(CriRing *r);
+int func_02044c94(CriRing *r);
+void CriRingReset(CriRing *r);
+void CriRingGetSpan(CriRing *r, int a, int b, CriSpan *s);
+void CriRingPutBackSpan(CriRing *r, int mode, CriSpan *s);
+void func_02045098(void);
+int CriRingGetSideBytes(CriRing *r, int w);
+int CriRingCanGet(CriRing *r, int mode, int max, int *out);
+void CriRingSetCallback(CriRing *r, void (*cb)(void *, int), void *arg);
 
-int gRingCount;         /* 0x02216940 */
+CriRingVt data_020ad02c = {
+    {0},           CriRingDealloc,      func_02044c94, CriRingReset,       CriRingGetSpan, CriRingPutBackSpan,
+    func_02045098, CriRingGetSideBytes, CriRingCanGet, CriRingSetCallback,
+};
+
 CriRing gRings[24];     /* 0x02216944 */
+int gRingCount;         /* 0x02216940 */
 typedef struct CriUuid {
     unsigned int d1;
     unsigned short d2, d3;
@@ -311,7 +324,3 @@ void func_02045098(void) {
 
 extern void CriRingPutBackSpan(CriRing *r, int mode, CriSpan *s);
 extern int CriRingCanGet(CriRing *r, int mode, int max, int *out);
-CriRingVt data_020ad02c = {
-    {0},           CriRingDealloc,      func_02044c94, CriRingReset,       CriRingGetSpan, CriRingPutBackSpan,
-    func_02045098, CriRingGetSideBytes, CriRingCanGet, CriRingSetCallback,
-};

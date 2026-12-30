@@ -61,6 +61,7 @@ extern void CriBitsReset(void *, CriVObj *);
 extern int CriBitsGetPos(void *);
 extern int CriBitsIsEmpty(void *);
 extern int data_02218f38;
+const char *volatile const data_0209e420 = "\nAHX/NITRO Ver.1.85 Build:Apr 28 2008 14:12:47\n";
 short data_020af618[0x220] = {
     0,  -1,  13,  -28,  127,  -322, 410,   -2343, 4689, 2343, 410, 322,  127, 28,  13, 1,
     0,  -1,  13,  -32,  125,  -344, 372,   -2458, 4686, 2227, 445, 299,  128, 25,  12, 1,
@@ -101,7 +102,6 @@ struct {
     short *table;
     int size;
 } data_020af610 = {data_020af618, 0x440};
-const char *volatile const data_0209e420 = "\nAHX/NITRO Ver.1.85 Build:Apr 28 2008 14:12:47\n";
 
 extern void func_0204dfcc(int *, int *);
 extern void CriPlayReset(CriPlay *);
@@ -374,16 +374,3 @@ void func_0204dfcc(int *a, int *b) {
         *b = data_020af610.size;
     }
 }
-
-char *data_02218f30;
-
-char *data_02218f34;
-
-int data_02218f3c;
-
-const int data_0209e424[33] = {
-    0x0,       0x1,       0x3,        0x7,        0xf,        0x1f,       0x3f,     0x7f,      0xff,
-    0x1ff,     0x3ff,     0x7ff,      0xfff,      0x1fff,     0x3fff,     0x7fff,   0xffff,    0x1ffff,
-    0x3ffff,   0x7ffff,   0xfffff,    0x1fffff,   0x3fffff,   0x7fffff,   0xffffff, 0x1ffffff, 0x3ffffff,
-    0x7ffffff, 0xfffffff, 0x1fffffff, 0x3fffffff, 0x7fffffff, 0xffffffff,
-};

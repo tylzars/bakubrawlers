@@ -9,7 +9,7 @@ libs/cri/src/cri_adx_player.c:
     complete
     .text       start:0x0203dee8 end:0x0203e954
     .data       start:0x020ac978 end:0x020aca2c
-    .bss        start:0x02215894 end:0x02215c6c
+    .bss        start:0x022158a0 end:0x02215c6c
 
 libs/cri/src/cri_stm.c:
     .text       start:0x02041744 end:0x02041f50
@@ -73,7 +73,10 @@ libs/cri/src/cri_adx_dec.c:
     .bss        start:0x02215c78 end:0x02215c7c
 
 libs/cri/src/cri_adx_err.c:
-    .text       start:0x02040110 end:0x0204046c
+    .text       start:0x02040110 end:0x0204035c
+
+libs/cri/src/cri_adx_finish.c:
+    .text       start:0x0204035c end:0x0204046c
 
 libs/cri/src/cri_fs.c:
     .text       start:0x020477d8 end:0x02047d80
@@ -129,6 +132,7 @@ libs/cri/src/cri_adx_hdrparse.c:
 
 libs/cri/src/cri_ahx_bitrd.c:
     .text       start:0x0204e330 end:0x0204e844
+    .rodata     start:0x0209e424 end:0x0209e4a8
 
 libs/cri/src/cri_adx_pool.c:
     complete
@@ -186,6 +190,7 @@ libs/nns/src/gfd/gfd_vram_state.c:
 libs/cri/src/cri_adx_hooks.c:
     complete
     .text       start:0x0203de40 end:0x0203dee8
+    .bss        start:0x02215890 end:0x022158a0
 
 // MSL C runtime (2.0/sp1p5, C); code only so far.
 libs/msl/src/msl_string.c:

@@ -1,11 +1,8 @@
 /* CRI middleware callback thunks, 0x0203de40-0x0203dee8 (precede cri_adx_player.c). */
-typedef struct CriHooks {
-    void (*f0)(int);
-    void (*f4)(int, int);
-    void (*f8)(int, int);
-    void (*fc)(int);
-} CriHooks;
-extern CriHooks data_02215890;
+void (*data_02215898)(int, int) = 0;
+void (*data_02215894)(int, int) = 0;
+void (*data_02215890)(int) = 0;
+void (*data_0221589c)(int) = 0;
 
 typedef struct CriObj {
     int pad[0x2d];
@@ -17,14 +14,14 @@ typedef struct CriObj {
 void func_0203de40(CriObj *o, int a)
 {
     if (o->h != 0) {
-        data_02215890.f8(o->h, a);
+        data_02215898(o->h, a);
     }
 }
 
 void func_0203de64(CriObj *o, int v)
 {
     if (o->h != 0) {
-        data_02215890.f4(o->h, v);
+        data_02215894(o->h, v);
     }
     o->v = v;
     o->v96 = v / 96;
@@ -32,12 +29,12 @@ void func_0203de64(CriObj *o, int v)
 
 void func_0203deac(int a)
 {
-    data_02215890.fc(a);
+    data_0221589c(a);
 }
 
 void func_0203dec4(CriObj *o)
 {
     if (o->h != 0) {
-        data_02215890.f0(o->h);
+        data_02215890(o->h);
     }
 }

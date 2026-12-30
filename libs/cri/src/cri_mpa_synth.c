@@ -24,6 +24,7 @@ extern void (*data_020af5a0[16])(short *, short *, short *);
 extern void func_0204c088(short *, short *, short *);
 extern void memset(void *, int, int);
 extern void func_0204ad00(void);
+
 void func_0204d864(void);
 
 void func_0204d78c(MpSyn *s, short *in, int ch, short *out) {
@@ -123,4 +124,6 @@ void (*data_020af5a0[16])(short *, short *, short *) = {
     func_0204d2ac, func_0204d3e4, func_0204d51c, func_0204d654,
 };
 
+char *data_02218f34;
+char *data_02218f30;
 MpTab data_02218f20;

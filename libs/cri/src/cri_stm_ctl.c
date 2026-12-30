@@ -42,9 +42,9 @@ typedef struct StmGlob {
     int i14;
 } StmGlob;
 
-extern StmGlob data_022163d8;
 extern int data_022163dc;
-extern Stm data_022163f0[10];
+Stm data_022163f0[10];
+StmGlob data_022163d8;
 
 extern void func_0203eda4(void), func_0203edb0(void), func_0203edbc(void), func_0203edc0(void);
 extern int CriTrySetFlag(void *);
@@ -391,6 +391,3 @@ void func_02042748(void) {
 void func_02042754(void) {
     func_0203edc0();
 }
-
-StmGlob data_022163d8;
-Stm data_022163f0[10];

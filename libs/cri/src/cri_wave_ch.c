@@ -221,6 +221,16 @@ void ChDealloc(Ch *c) {
 
 void func_02048718(void) {}
 
+static inline int nplay(Ch *c) {
+    int n;
+    if (c->b4 >= 1 && c->ncnt == 1 && c->nch == 2) {
+        n = 2;
+    } else {
+        n = c->ncnt;
+    }
+    return n;
+}
+
 void func_0204871c(Ch *c, int m) {
     int n, i;
     if (c == 0) {
@@ -467,16 +477,6 @@ void ChClearSpace(Ch *c) {
     for (i = 0; i < n; i++) {
         SndOutClearSpace(c->pl[i]);
     }
-}
-
-static inline int nplay(Ch *c) {
-    int n;
-    if (c->b4 >= 1 && c->ncnt == 1 && c->nch == 2) {
-        n = 2;
-    } else {
-        n = c->ncnt;
-    }
-    return n;
 }
 
 void ChAdvance(Ch *c) {

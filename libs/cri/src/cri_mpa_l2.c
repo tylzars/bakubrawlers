@@ -2,8 +2,6 @@
 #pragma dont_inline on
 typedef struct Bs Bs;
 
-int data_020ae488[9] = {0, 1, 3, 7, 0xf, 0x1f, 0x3f, 0x7f, 0xff};
-
 void func_0204b314(char *o, char *s) {
     unsigned i;
     unsigned char *q = (unsigned char *) s;
@@ -309,7 +307,7 @@ void func_0204b5f4(Bs *bs, SbInfo *si, int (*alloc)[32], int (*sfsel)[32], int (
     }
 }
 
-extern int data_020ae488[];
+int data_020ae488[9] = {0, 1, 3, 7, 0xf, 0x1f, 0x3f, 0x7f, 0xff};
 
 // `long` part/sb/ch/nch/bound fix the stack frame. The generic grouping loop counts with `a` (the allocation
 // value, dead by then); a separate counter variable takes a different callee-saved register.

@@ -51,8 +51,9 @@ typedef struct CriStmSys {
     int refcnt;
     int postArg;
 } CriStmSys;
-extern CriStmSys gCriStmSys;  /* 0x022160f4 */
-extern CriStm gCriStm[4];     /* 0x02216108 */
+CriStm gCriStm[4];
+CriStmSys gCriStmSys;
+CriHook gCriHook;
 
 extern char str_cri_a[], str_cri_b[];
 
@@ -614,9 +615,3 @@ int func_02041724(CriStm *s) {
 int func_02041734(CriStm *s) {
     return func_0203e6d4(s->obj);
 }
-
-CriStmSys gCriStmSys;
-
-CriHook gCriHook;
-
-CriStm gCriStm[4];

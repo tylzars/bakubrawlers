@@ -1,18 +1,12 @@
 /* CRI middleware init/exit, 0x0204046c-0x020407bc */
 #include "cri_state.h"
 
-typedef struct CriSys {          /* 0x02215dbc */
-    int f0, f4, h8, padc;
-    int refcnt;                  /* 0x10 */
-    int h14;
-} CriSys;
 typedef struct CriDrvObj {
     signed char used;
     char pad[3];
     int rest[0x30];
 } CriDrvObj;  /* 0xc4 */
 
-extern CriSys gCriSys;          /* 0x02215dbc */
 extern CriDrvObj gCriDrv[4];    /* 0x02215dd4 */
 extern CriHook gCriHook;        /* 0x022160e4 */
 typedef struct CriStmSys {       /* 0x022160f4 */
@@ -30,7 +24,6 @@ typedef struct CriStmSlot {
 extern CriStmSys gCriStmSys;    /* 0x022160f4 */
 extern CriStmSlot gCriStm[4];   /* 0x02216108 */
 
-int data_020aca40 = 1;
 #pragma explicit_zero_data on
 char *data_020aca44 = 0;
 #pragma explicit_zero_data reset
@@ -82,6 +75,9 @@ extern void func_0205153c(void);
 extern void func_0203e07c(void);
 extern void func_020406c4(void);
 
+int gCriSys = 0;                 /* 0x02215dbc */
+int data_02215dc0[5] = {0};
+
 int func_0204046c(void) {
     func_0204327c();
     return 0;
@@ -96,7 +92,7 @@ int func_0204047c(void) {
 void CriInit(void) {
     data_020aca44 = "\nADXT/NITRO Ver.10.56 Build:Apr 28 2008 14:12:39\n\0Append: MW4020\n";
     func_02051540();
-    if (gCriSys.refcnt == 0) {
+    if (data_02215dc0[3] == 0) {
         func_0203ed54();
         func_0203eda4();
         func_02045f78();
@@ -113,25 +109,25 @@ void CriInit(void) {
         func_0205152c((void *) func_0204044c, 0);
         __clear(gCriDrv, sizeof(gCriDrv));
         CriFuncTableSet(2, 1, (void *) func_0204046c, 0, "adxt_exec_tsvr");
-        gCriSys.h14 = CriFuncTableAdd(4, (void *) func_0204047c, 0, "adxt_exec_fssvr");
-        gCriSys.h8 = CriFuncTableAdd(5, (void *) func_0204045c, 0, "adxt_exec_main_thrd");
-        gCriSys.f4 = 0;
-        gCriSys.f0 = 0;
+        data_02215dc0[4] = CriFuncTableAdd(4, (void *) func_0204047c, 0, "adxt_exec_fssvr");
+        data_02215dc0[1] = CriFuncTableAdd(5, (void *) func_0204045c, 0, "adxt_exec_main_thrd");
+        data_02215dc0[0] = 0;
+        gCriSys = 0;
         func_0204324c(0x3c);
         func_0203edb0();
     }
-    gCriSys.refcnt++;
+    data_02215dc0[3]++;
 }
 
 /* Counted: the clean-up runs when the last reference goes. */
 void CriExit(void) {
     int i;
     CriDrvObj *p;
-    if (gCriSys.refcnt <= 0) {
+    if (data_02215dc0[3] <= 0) {
         CriSendText("E2006100201: ADXT_Finish function has been executed before initialization.");
         return;
     }
-    if (--gCriSys.refcnt != 0) {
+    if (--data_02215dc0[3] != 0) {
         return;
     }
     AdxDeallocAll();
@@ -141,8 +137,8 @@ void CriExit(void) {
     func_02051520();
     func_0203eda4();
     CriFuncTableRemove(2, 1);
-    CriFuncTableRemove(4, gCriSys.h14);
-    CriFuncTableRemove(5, gCriSys.h8);
+    CriFuncTableRemove(4, data_02215dc0[4]);
+    CriFuncTableRemove(5, data_02215dc0[1]);
     func_020466bc();
     func_02040764();
     func_02040140();
@@ -195,11 +191,3 @@ void func_02040764(void) {
 }
 
 CriDrvObj gCriDrv[4];
-
-int data_02215db4[2];
-
-CriSys gCriSys;
-
-int data_02215dc0[5];
-
-CriShutdown data_02215da4;

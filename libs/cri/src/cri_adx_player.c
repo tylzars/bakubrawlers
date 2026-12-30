@@ -69,8 +69,8 @@ extern void CriSlotStop(int);
 extern void func_020448fc(int);
 extern void CriFormatString(void *, int, const char *);
 
-CriGlobals gCri;
-CriDecGlobals data_022158ac;
+CriGlobals gCri = {0};
+CriDecGlobals data_022158ac = {0};
 CriObj gCriObjs[4];
 
 int func_0203dee8(void) {
@@ -458,10 +458,3 @@ int func_0203e944(CriObj *o) {
 int func_0203e94c(CriObj *o) {
     return o->i90;
 }
-
-typedef struct MpX MpX;
-void (*data_0221589c)(MpX *);
-
-void (*data_02215898)(int);
-
-void (*data_02215894)(int);

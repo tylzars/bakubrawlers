@@ -1,6 +1,6 @@
 # Data objects the original link kept although nothing references them (mwld -dead would strip them once their
 # unit is linked from source).
-data_ov007_0227945c   # VecFx32 {0, 0x8000, 0x2800} between GimmickVentKaze's and GimmickAbilityField's .rodata
+data_ov007_0227945c   # GimmickVentKaze: an unreferenced VecFx32
 data_ov008_0222871c   # MyroomScene: five unreferenced s16[2][3] tables
 data_ov008_02228728
 data_ov008_02228734
@@ -20,8 +20,7 @@ gVolumeDecibelSquareTable  # snd_tables.c: no code refers to it
 gPitchTable                # snd_tables.c: no code refers to it
 gHmacHashFuncsTemplates    # dgt_hash.c: no code refers to it
 OS_IRQTable                # os_irq_dtcm.c: code reaches it as SDK_AUTOLOAD_DTCM_START
-data_0209fd34         # zero words before gBakuganNumbers that no file defines and nothing reads
-data_020a0001
+data_0209fd34         # UnkData_0209fd34.cpp: zeros that nothing reads
 gExpHeapAllocatorFuncs     # fnd_heap.c: no code refers to it
 gFrmHeapAllocatorFuncs     # fnd_heap.c: no code refers to it
 gUnitHeapAllocatorFuncs    # fnd_heap.c: no code refers to it

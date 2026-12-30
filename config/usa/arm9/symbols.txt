@@ -3050,8 +3050,6 @@ sGroupButtonItems kind:data(any) addr:0x0209f5fc local
 sCharacterEditCursorItems kind:data(any) addr:0x0209f864 local
 sWindow2Items kind:data(any) addr:0x0209facc local
 data_0209fd34 kind:data(any) addr:0x0209fd34
-data_020a0001 kind:data(any) addr:0x020a0001
-data_020a0101 kind:data(any) addr:0x020a0101
 gBakuganNumbers kind:data(any) addr:0x020a1074
 sMessageWindowOam kind:data(any) addr:0x020a10a0 local
 gCardNumbers kind:data(any) addr:0x020a10ac

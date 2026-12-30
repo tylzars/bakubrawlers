@@ -5,6 +5,8 @@
 extern "C" void MTX_ApplyRotY33(MtxFx33 *m, u16 angle);
 extern MtxFx33 gIdentityMtx33;
 
+// No code reads it; its last two values are the ones Update divides by the height.
+extern const VecFx32 data_ov007_0227945c = {0, 0x8000, 0x2800};
 static const VecFx32 data_ov007_02279450 = {0, 0, -0x14000};
 
 static ModelResource *sResource;

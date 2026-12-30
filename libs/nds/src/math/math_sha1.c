@@ -199,7 +199,7 @@ void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, Hash
 }
 
 // The block transform below (with its five-word constant block, 0x0200bb74-0x0200be08) is hand-written assembly.
-// Constant block (0x0200bb74, 20 bytes): a byte-lane mask 0x00ff00ff, then four round constants
+// Constant block (0x0200bb74, 20 bytes): a byte mask 0x00ff00ff, then four round constants
 // 0x5a827999, 0x6ed9eba1, 0x8f1bbcdc, 0xca62c1d6. Not a function.
 // Not compiled as C data here: a table placed in .text through a section pragma is emitted ahead of every function of
 // the file (its section comes first in the object), so it would land at the start of this unit, ahead of

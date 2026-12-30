@@ -6,7 +6,6 @@
     .bss        start:0x0228b5e0 end:0x0228bc20 kind:bss align:32
 
 src/07_Battle/Battle/BattleBase.cpp:
-    complete
     .text       start:0x02219440 end:0x0221d4d8
     .data       start:0x02285ce0 end:0x02285d44
     .bss        start:0x0228b5e0 end:0x0228b610
@@ -18,13 +17,11 @@ src/07_Battle/Battle/ConfrontBg01.cpp:
     .bss        start:0x0228b610 end:0x0228b628
 
 src/07_Battle/Battle/ConfrontBg02.cpp:
-    complete
     .text       start:0x0221dc74 end:0x0221efc0
     .data       start:0x02285e54 end:0x02286060
     .bss        start:0x0228b628 end:0x0228b640
 
 src/07_Battle/Battle/Confront03.cpp:
-    complete
     .text       start:0x0221efc0 end:0x02220060
     .data       start:0x02286060 end:0x02286164
     .bss        start:0x0228b640 end:0x0228b658
@@ -48,18 +45,15 @@ src/07_Battle/Battle/ConfrontBg06.cpp:
     .bss        start:0x0228b688 end:0x0228b6ac
 
 src/07_Battle/Battle/BattleSlot.cpp:
-    complete
     .text       start:0x02222764 end:0x02223534
     .data       start:0x02286560 end:0x02286588
     .bss        start:0x0228b6ac end:0x0228b6c4
 
 src/07_Battle/Battle/BattleSideHelper.cpp:
-    complete
     .text       start:0x02223534 end:0x02223750
     .data       start:0x02286588 end:0x02286598
 
 src/07_Battle/Battle/BattleObj01.cpp:
-    complete
     .text       start:0x02223750 end:0x02223cf0
     .data       start:0x02286598 end:0x022865ec
 
@@ -69,18 +63,15 @@ src/07_Battle/Battle/BattleBlend.cpp:
     .data       start:0x022865ec end:0x022865fc
 
 src/07_Battle/Battle/BattleSub48.cpp:
-    complete
     .text       start:0x02223f28 end:0x0222545c
     .data       start:0x022865fc end:0x022867a8
 
 src/07_Battle/Battle/BattleHud.cpp:
-    complete
     .text       start:0x0222545c end:0x02228bcc
     .data       start:0x022867a8 end:0x02286bfc
     .bss        start:0x0228b6c4 end:0x0228b6e8
 
 src/07_Battle/Battle/BattleField3D.cpp:
-    complete
     .text       start:0x02228bcc end:0x02229c5c
     .data       start:0x02286bfc end:0x02286c54
     .bss        start:0x0228b6e8 end:0x0228b6f4
@@ -246,7 +237,6 @@ src/07_Battle/Battle/BattleConfrontCard.cpp:
     .bss        start:0x0228b88c end:0x0228b8d4
 
 src/07_Battle/Battle/BattleCardCamera.cpp:
-    complete
     .text       start:0x022447d4 end:0x022450f4
     .data       start:0x022886f8 end:0x02288738
     .bss        start:0x0228b8d4 end:0x0228b8e0
@@ -270,12 +260,10 @@ src/07_Battle/Battle/BattleMapModel.cpp:
     .bss        start:0x0228b8ec end:0x0228b8f8
 
 src/07_Battle/Battle/BattleMapObj.cpp:
-    complete
     .text       start:0x02249068 end:0x02249658
     .data       start:0x02288d28 end:0x02288e44
 
 src/07_Battle/Battle/BattleObj00.cpp:
-    complete
     .text       start:0x02249658 end:0x0224af4c
     .data       start:0x02288e44 end:0x02288f0c
     .bss        start:0x0228b8f8 end:0x0228b928
@@ -308,7 +296,6 @@ src/07_Battle/Battle/BattleCommandPrompt.cpp:
     .bss        start:0x0228b9c4 end:0x0228b9e8
 
 src/07_Battle/Battle/BattleCardSpec.cpp:
-    complete
     .text       start:0x0225f33c end:0x0225fd5c
     .data       start:0x02289dd8 end:0x02289e70
     .bss        start:0x0228b9e8 end:0x0228ba0c
@@ -326,7 +313,6 @@ src/07_Battle/Battle/BattleMapPiece.cpp:
     .data       start:0x02289ff0 end:0x0228a084
 
 src/07_Battle/Battle/BattleAbility.cpp:
-    complete
     .text       start:0x022637ac end:0x02267a10
     .rodata     start:0x0227aa64 end:0x0227ac20
     .init       start:0x02285c98 end:0x02285cbc
@@ -351,7 +337,6 @@ src/07_Battle/Battle/BattlePlayer.cpp:
 // .rodata 0x0227bc9c-0x0227bd10 (eight small tables read only by this file) belongs here too; the source still
 // declares them extern, so it stays in the gap before this range.
 src/07_Battle/Battle/BattleShoot.cpp:
-    complete
     .text       start:0x0226a91c end:0x0226fb74
     .rodata     start:0x0227bd10 end:0x0227bf94
     .data       start:0x0228a5a0 end:0x0228aa30
@@ -364,14 +349,12 @@ src/07_Battle/Battle/BattleUnitModels.cpp:
     .bss        start:0x0228bb14 end:0x0228bb20
 
 src/07_Battle/Battle/BattleCardEffect.cpp:
-    complete
     .text       start:0x02271410 end:0x022719c8
     .data       start:0x0228ab68 end:0x0228abc0
     .bss        start:0x0228bb20 end:0x0228bb2c
 
 // provisional: code only; may be part of BattleCardEffect.cpp.
 src/07_Battle/Battle/GimmickSetFile.cpp:
-    complete
     .text       start:0x022719c8 end:0x02271bb4
 
 src/07_Battle/Battle/GimmickCollision.cpp:
@@ -384,13 +367,11 @@ src/07_Battle/Battle/BattleCollision.cpp:
     .text       start:0x022720ac end:0x02272540
 
 src/07_Battle/Battle/BattleCardModel.cpp:
-    complete
     .text       start:0x02272540 end:0x0227430c
     .data       start:0x0228acac end:0x0228ae5c
     .bss        start:0x0228bb2c end:0x0228bb68
 
 src/07_Battle/Battle/BattleRealBaku.cpp:
-    complete
     .text       start:0x0227430c end:0x02274830
     .data       start:0x0228ae5c end:0x0228af70
 

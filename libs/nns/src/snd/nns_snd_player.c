@@ -388,7 +388,7 @@ void InsertSoundIntoUsedList(SndSound *s) {   // insert into the global active l
 
 SndPlayer data_02213e64[32];
 
-SndRes data_02213a00;
-
 NNSFndList data_02213a0c;
+
 NNSFndList data_02213a18;
+SndRes data_02213a00;

@@ -12,7 +12,6 @@ struct GameData {
 extern GameData gGameData;
 
 char gChannelPathFormat[24] = "/cridata/%s%03d%d.%s";
-extern const float gVolumeScales[10] = {0.0f, 0.1f, 0.3f, 0.5f, 0.7f, 0.8f, 0.85f, 0.9f, 0.95f, 1.0f};
 
 void FrameTask::Init() {
     mVolume0 = 1.0f;
@@ -69,6 +68,8 @@ void FrameTask::StartChannel(u32 unk1, u32 unk2) {
     }
     SetChannelVolume(unk1, 4);
 }
+
+extern const float gVolumeScales[10] = {0.0f, 0.1f, 0.3f, 0.5f, 0.7f, 0.8f, 0.85f, 0.9f, 0.95f, 1.0f};
 
 BOOL func_0203dd0c(FrameTask *task, u32 channel) {
     if (channel == 0) {

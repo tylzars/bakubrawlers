@@ -64,7 +64,7 @@ extern FObjVt data_020add9c;
 extern CriUsrA data_02217a5c;
 extern CriUsrB data_02217a9c;
 extern CriFiles data_02217d14;
-extern char data_02217ac0[], data_020ade08[], data_020ade34[], data_020ade3c[];
+extern char data_02217ac0[];
 extern char data_0221823c[];
 
 #pragma explicit_zero_data on
@@ -72,10 +72,6 @@ char data_0221823c[528];
 
 void *data_020ade04 = 0;
 #pragma explicit_zero_data reset
-char data_020ade08[] = "E0092901:fname is null.(nitroCiGetFileSize)";
-char data_020ade34[] = "NitroFs";
-char data_020ade3c[] = "NitroFs%08x.%08x.%08x";
-const char data_0209e390[] = "\nNITROCI/NITRO Ver.1.04 Build:Apr 28 2008 14:12:41\n\0Append: MW4020\n";
 
 extern int func_02047798(void);
 extern void func_0204e8ac(void);
@@ -220,7 +216,7 @@ const char *func_020479f0(void) {
 }
 
 void func_020479fc(void) {
-    data_020ade04 = (void *) data_0209e390;
+    data_020ade04 = "\nNITROCI/NITRO Ver.1.04 Build:Apr 28 2008 14:12:41\n\0Append: MW4020\n";
     __clear(&data_02217d14, 0x738);
 }
 
@@ -315,7 +311,7 @@ int func_02047c44(char *path) {
     char buf[0x200];
     int r;
     if (path == 0) {
-        FObjCallCallback(0, data_020ade08);
+        FObjCallCallback(0, "E0092901:fname is null.(nitroCiGetFileSize)");
         return 0;
     }
     FObjBuildPath(buf, path);
@@ -345,8 +341,8 @@ int func_02047cf8(CriFile *o) {
 }
 
 int func_02047d00(char *path, int *a, int *b, int *c) {
-    if (memcmp(data_020ade34, path, 7) == 0) {
-        if (sscanf(path, data_020ade3c, a, b, c) == 3) {
+    if (memcmp("NitroFs", path, 7) == 0) {
+        if (sscanf(path, "NitroFs%08x.%08x.%08x", a, b, c) == 3) {
             if (*c == 0) {
                 *c = 0x7fffffff;
             }

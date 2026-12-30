@@ -44,21 +44,8 @@ extern AdxGlob data_022167d8;
 extern Adx gCriDrv[4];
 extern int gCriSys, data_02215dc0;
 extern int data_020acbf0[2];
-extern char data_020acbf8[], data_020acc20[], data_020acc4c[], data_020acc7c[], data_020acca4[], data_020acccc[],
-    data_020accf4[], data_020acd20[], data_020acd54[], data_020acd80[], data_020acdac[];
 
 int data_020acbf0[2] = {25, 1};
-char data_020acbf8[] = "E02080804 adxt_Create: parameter error";
-char data_020acc20[] = "E03100801 adxt_Create: Too many handles.";
-char data_020acc4c[] = "E06022201 adxt_Create: Work size is too short.";
-char data_020acc7c[] = "E02080805 adxt_Destroy: parameter error";
-char data_020acca4[] = "E02080813 adxt_Stop: parameter error";
-char data_020acccc[] = "E02080814 adxt_GetStat: parameter error";
-char data_020accf4[] = "E02080820 adxt_GetNumChan: parameter error";
-char data_020acd20[] = "E02080825 adxt_SetOutPan: Null pointer is passed";
-char data_020acd54[] = "E07041801 adxt_SetOutPan: parameter error";
-char data_020acd80[] = "E8101208 adxt_SetOutPan: parameter error";
-char data_020acdac[] = "E02080823 adxt_SetOutVol: parameter error";
 
 extern void *memset(void *, int, int);
 extern void SendErr(const char *);
@@ -126,7 +113,7 @@ Adx *AdxAllocInner(int nch, int buf, int size) {
     base = (buf + 0x3f) & ~0x3f;
     rem = size - (base - buf);
     if (nch < 0 || buf == 0 || size < 0) {
-        SendErr(data_020acbf8);
+        SendErr("E02080804 adxt_Create: parameter error");
         return 0;
     }
     for (i = 0; i < 4; i++) {
@@ -135,7 +122,7 @@ Adx *AdxAllocInner(int nch, int buf, int size) {
         }
     }
     if (i == 4) {
-        SendErr(data_020acc20);
+        SendErr("E03100801 adxt_Create: Too many handles.");
         return 0;
     }
     o = &gCriDrv[i];
@@ -145,7 +132,7 @@ Adx *AdxAllocInner(int nch, int buf, int size) {
     o->i20 = base + k * 2;
     o->i24 = ((rem - k * 2 - 0x124) / 2048) << 11;
     if (o->i24 < 0) {
-        SendErr(data_020acc4c);
+        SendErr("E06022201 adxt_Create: Work size is too short.");
         return 0;
     }
     o->i28 = 0x24;
@@ -251,7 +238,7 @@ void AdxDeallocInner(Adx *o) {
     void *q;
     int i;
     if (o == 0) {
-        SendErr(data_020acc7c);
+        SendErr("E02080805 adxt_Destroy: parameter error");
         return;
     }
     func_02042b04(o);
@@ -394,7 +381,7 @@ void AdxStop(Adx *o) {
 
 void AdxStopInner(Adx *o) {
     if (o == 0) {
-        SendErr(data_020acca4);
+        SendErr("E02080813 adxt_Stop: parameter error");
         return;
     }
     if (o->stm) {
@@ -422,7 +409,7 @@ int AdxGetStateInner(Adx *o) {
     if (o) {
         return o->state;
     }
-    SendErr(data_020acccc);
+    SendErr("E02080814 adxt_GetStat: parameter error");
     return -1;
 }
 
@@ -436,7 +423,7 @@ int func_02042fdc(Adx *o) {
 
 int func_02043000(Adx *o) {
     if (o == 0) {
-        SendErr(data_020accf4);
+        SendErr("E02080820 adxt_GetNumChan: parameter error");
         return -1;
     }
     if (o->state < 2) {
@@ -454,11 +441,11 @@ void func_0204303c(Adx *o, int ch, int vol) {
 void func_02043068(Adx *o, int ch, int vol) {
     int a, r;
     if (o == 0) {
-        SendErr(data_020acd20);
+        SendErr("E02080825 adxt_SetOutPan: Null pointer is passed");
         return;
     }
     if (ch != 0 && ch != 1) {
-        SendErr(data_020acd54);
+        SendErr("E07041801 adxt_SetOutPan: parameter error");
         return;
     }
     if (vol != -128) {
@@ -495,7 +482,7 @@ void func_02043068(Adx *o, int ch, int vol) {
         func_02047980(o->p0c, ch, r);
         return;
     }
-    SendErr(data_020acd80);
+    SendErr("E8101208 adxt_SetOutPan: parameter error");
 }
 
 void func_02043188(Adx *o, int v) {
@@ -507,7 +494,7 @@ void func_02043188(Adx *o, int v) {
 void func_020431ac(Adx *o, int v) {
     int a;
     if (o == 0) {
-        SendErr(data_020acdac);
+        SendErr("E02080823 adxt_SetOutVol: parameter error");
         return;
     }
     o->s40 = v;

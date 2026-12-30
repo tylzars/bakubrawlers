@@ -50,9 +50,6 @@ extern char data_02217628[0x80];
 extern CriVA data_022176a8;
 extern char data_022176b0[];
 extern CriNameEnt data_022176b4[32];
-extern char data_020ad7d0[], data_020ad818[], data_020ad840[], data_020ad848[];
-extern char data_020ad878[], data_020ad898[], data_020ad8c0[], data_020ad8e4[];
-extern char data_020ad90c[], data_020ad944[], data_020ad94c[], data_020ad970[], data_020ad994[];
 
 extern void CopyBytes(void *, const void *, int);
 extern void memset(void *, int, int);
@@ -83,19 +80,6 @@ void CriLockEnter(void *);
 void CriLockLeave(void *);
 void func_020465fc(void);
 
-char data_020ad7d0[] = "2103102:SVM:svm_unlock:lock type miss match.(type org=%d, type now=%d)";
-char data_020ad818[] = "1071205:SVM_SetCbSvrId:illegal svtype";
-char data_020ad840[] = "Unknown";
-char data_020ad848[] = "1051001:SVM_SetCbSvr:too many server function";
-char data_020ad878[] = "1051002:SVM_DelCbSvr:illegal id";
-char data_020ad898[] = "1071206:SVM_SetCbSvrId:illegal svtype";
-char data_020ad8c0[] = "1071201:SVM_SetCbSvrId:illegal id";
-char data_020ad8e4[] = "1071202:SVM_SetCbSvrId:illegal svtype";
-char data_020ad90c[] = "2100801:SVM_SetCbSvrId:over write callback function.";
-char data_020ad944[] = "Unknown";
-char data_020ad94c[] = "cvFsAddDev #1:illegal device name";
-char data_020ad970[] = "cvFsAddDev #2:illegal I/F func name";
-char data_020ad994[] = "cvFsAddDev #3:can not add device";
 int gPool3Count;
 char data_02217628[0x80];
 char data_022176b0[4];
@@ -157,7 +141,8 @@ void CriLockLeave(void *x) {
     gLockSt.nest--;
     if (gLockSt.nest == 0) {
         if (gLockSt.owner != x) {
-            CriSendFormattedText(data_020ad7d0, gLockSt.owner, x);
+            CriSendFormattedText("2103102:SVM:svm_unlock:lock type miss match.(type org=%d, type now=%d)",
+                                 gLockSt.owner, x);
         }
         gLockSt.owner = 0;
     }
@@ -211,7 +196,7 @@ int CriFuncTableAddNoLock(int a, void *b, void *c, void *d) {
     CriErrEnt *e;
     int i;
     if (a < 0 || a >= 8) {
-        CriSendText(data_020ad818);
+        CriSendText("1071205:SVM_SetCbSvrId:illegal svtype");
         return -1;
     }
     e = data_02217398[a].e;
@@ -223,7 +208,7 @@ int CriFuncTableAddNoLock(int a, void *b, void *c, void *d) {
             if (d != 0) {
                 e->name = d;
             } else {
-                e->name = data_020ad840;
+                e->name = "Unknown";
             }
             break;
         }
@@ -231,7 +216,7 @@ int CriFuncTableAddNoLock(int a, void *b, void *c, void *d) {
         e++;
     } while (i < 6);
     if (i == 6) {
-        CriSendText(data_020ad848);
+        CriSendText("1051001:SVM_SetCbSvr:too many server function");
         return -1;
     }
     return i;
@@ -245,11 +230,11 @@ void CriFuncTableRemove(int a, int b) {
 
 void CriFuncTableRemoveNoLock(int a, int b) {
     if (b < 0 || b >= 6) {
-        CriSendText(data_020ad878);
+        CriSendText("1051002:SVM_DelCbSvr:illegal id");
         return;
     }
     if (a < 0 || a >= 8) {
-        CriSendText(data_020ad898);
+        CriSendText("1071206:SVM_SetCbSvrId:illegal svtype");
         return;
     }
     data_02217398[a].e[b].fn = 0;
@@ -266,23 +251,23 @@ void CriFuncTableSet(int a, int b, void *c, void *d, void *e) {
 void CriFuncTableSetNoLock(int a, int b, void *c, void *d, void *e) {
     CriErrEnt *p;
     if (b < 0 || b >= 6) {
-        CriSendText(data_020ad8c0);
+        CriSendText("1071201:SVM_SetCbSvrId:illegal id");
         return;
     }
     if (a < 0 || a >= 8) {
-        CriSendText(data_020ad8e4);
+        CriSendText("1071202:SVM_SetCbSvrId:illegal svtype");
         return;
     }
     p = &data_02217398[a].e[b];
     if (p->fn != 0) {
-        CriSendText(data_020ad90c);
+        CriSendText("2100801:SVM_SetCbSvrId:over write callback function.");
     }
     p->fn = c;
     p->arg = d;
     if (e != 0) {
         p->name = e;
     } else {
-        p->name = data_020ad944;
+        p->name = "Unknown";
     }
 }
 
@@ -406,16 +391,16 @@ void CriDevSendText(char *a) {
 void CriDevTableAddAndSetCallback(const char *a, void *(*f)(void) ) {
     void **r;
     if (a == 0) {
-        CriDevSendText(data_020ad94c);
+        CriDevSendText("cvFsAddDev #1:illegal device name");
         return;
     }
     if (f == 0) {
-        CriDevSendText(data_020ad970);
+        CriDevSendText("cvFsAddDev #2:illegal I/F func name");
         return;
     }
     r = (void **) CriDevTableAdd(a, f);
     if (r == 0) {
-        CriDevSendText(data_020ad994);
+        CriDevSendText("cvFsAddDev #3:can not add device");
         return;
     }
     if (r[1] == 0) {

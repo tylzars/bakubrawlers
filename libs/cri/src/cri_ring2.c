@@ -42,22 +42,6 @@ typedef struct CriUuid {
     unsigned char d4[8];
 } CriUuid;
 const CriUuid data_0209e378 = {0xdd9eee41, 0x1679, 0x11d2, {0x93, 0x6c, 0x00, 0x60, 0x08, 0x94, 0x48, 0xbc}};
-extern char data_020ad284[], data_020ad290[], data_020ad2ac[], data_020ad2b8[];
-extern char data_020ad2d8[], data_020ad2e4[], data_020ad300[], data_020ad30c[], data_020ad32c[], data_020ad338[];
-extern char data_020ad350[], data_020ad35c[], data_020ad378[], data_020ad384[];
-extern char data_020ad3a4[], data_020ad3b0[], data_020ad3cc[], data_020ad3d8[];
-extern char data_020ad3f8[], data_020ad404[], data_020ad420[], data_020ad42c[];
-extern char data_020ad44c[], data_020ad458[], data_020ad474[], data_020ad480[];
-extern char data_020ad4d0[];
-extern char data_020ad4dc[], data_020ad4e8[], data_020ad504[], data_020ad510[];
-extern char data_020ad530[], data_020ad53c[], data_020ad558[], data_020ad564[];
-extern char data_020ad584[], data_020ad590[], data_020ad5ac[], data_020ad5b8[];
-extern char data_020ad5d8[], data_020ad5e4[], data_020ad600[], data_020ad60c[];
-extern char data_020ad62c[], data_020ad638[], data_020ad654[], data_020ad660[];
-extern char data_020ad680[], data_020ad68c[], data_020ad6a8[], data_020ad6b4[];
-extern char data_020ad6d4[], data_020ad6e0[], data_020ad6fc[], data_020ad708[];
-extern char data_020ad728[], data_020ad734[], data_020ad750[], data_020ad75c[];
-extern char data_020ad77c[], data_020ad788[], data_020ad7a4[], data_020ad7b0[];
 
 typedef struct CriBufVt {
     void *unk00[3];
@@ -108,70 +92,6 @@ extern void CriBufPutBackSpanNoLock(CriBuf *, int, CriSpan *);
 extern int CriBufCanGetNoLock(CriBuf *, int, int, int *);
 extern void func_02045f90(void);
 
-char data_020ad284[] = "E2004090213";
-char data_020ad290[] = " : NULL pointer is passed.";
-char data_020ad2ac[] = "E2004090214";
-char data_020ad2b8[] = " : Specified handle is invalid.";
-char data_020ad2d8[] = "E2004090215";
-char data_020ad2e4[] = " : NULL pointer is passed.";
-char data_020ad300[] = "E2004090216";
-char data_020ad30c[] = " : Specified handle is invalid.";
-char data_020ad32c[] = "E2004090220";
-char data_020ad338[] = " : Illegal buffer size.";
-char data_020ad350[] = "E2004090217";
-char data_020ad35c[] = " : NULL pointer is passed.";
-char data_020ad378[] = "E2004090218";
-char data_020ad384[] = " : Specified handle is invalid.";
-char data_020ad3a4[] = "E2004090221";
-char data_020ad3b0[] = " : NULL pointer is passed.";
-char data_020ad3cc[] = "E2004090222";
-char data_020ad3d8[] = " : Specified handle is invalid.";
-char data_020ad3f8[] = "E2004090223";
-char data_020ad404[] = " : NULL pointer is passed.";
-char data_020ad420[] = "E2004090224";
-char data_020ad42c[] = " : Specified handle is invalid.";
-char data_020ad44c[] = "E2004090225";
-char data_020ad458[] = " : NULL pointer is passed.";
-char data_020ad474[] = "E2004090226";
-char data_020ad480[] = " : Specified handle is invalid.";
-char data_020ad4d0[] = "SJMEM Error";
-char data_020ad4dc[] = "E2004090231";
-char data_020ad4e8[] = " : NULL pointer is passed.";
-char data_020ad504[] = "E2004090232";
-char data_020ad510[] = " : Specified handle is invalid.";
-char data_020ad530[] = "E2004090233";
-char data_020ad53c[] = " : NULL pointer is passed.";
-char data_020ad558[] = "E2004090234";
-char data_020ad564[] = " : Specified handle is invalid.";
-char data_020ad584[] = "E2004090235";
-char data_020ad590[] = " : NULL pointer is passed.";
-char data_020ad5ac[] = "E2004090236";
-char data_020ad5b8[] = " : Specified handle is invalid.";
-char data_020ad5d8[] = "E2004090237";
-char data_020ad5e4[] = " : NULL pointer is passed.";
-char data_020ad600[] = "E2004090238";
-char data_020ad60c[] = " : Specified handle is invalid.";
-char data_020ad62c[] = "E2004090239";
-char data_020ad638[] = " : NULL pointer is passed.";
-char data_020ad654[] = "E2004090240";
-char data_020ad660[] = " : Specified handle is invalid.";
-char data_020ad680[] = "E2004090241";
-char data_020ad68c[] = " : NULL pointer is passed.";
-char data_020ad6a8[] = "E2004090242";
-char data_020ad6b4[] = " : Specified handle is invalid.";
-char data_020ad6d4[] = "E2004090243";
-char data_020ad6e0[] = " : NULL pointer is passed.";
-char data_020ad6fc[] = "E2004090244";
-char data_020ad708[] = " : Specified handle is invalid.";
-char data_020ad728[] = "E2004090245";
-char data_020ad734[] = " : NULL pointer is passed.";
-char data_020ad750[] = "E2004090246";
-char data_020ad75c[] = " : Specified handle is invalid.";
-char data_020ad77c[] = "E2004090247";
-char data_020ad788[] = " : NULL pointer is passed.";
-char data_020ad7a4[] = "E2004090248";
-char data_020ad7b0[] = " : Specified handle is invalid.";
-
 /* mode 1 adds s->len to c (what CriRingCanGet mode 1 offers, after mirroring the span into the extra area), mode 0
    to d10 (mode 0); any other mode clears s. */
 extern CriBuf gBufs[6];
@@ -179,11 +99,11 @@ extern int gBufCount;
 extern CriLock gLock;
 void CriRingCommitSpan(CriRing *r, int mode, CriSpan *s) {
     if (r == 0) {
-        CriRingSendJoinedText(data_020ad284, data_020ad290);
+        CriRingSendJoinedText("E2004090213", " : NULL pointer is passed.");
         return;
     }
     if (r->used == 0) {
-        CriRingSendJoinedText(data_020ad2ac, data_020ad2b8);
+        CriRingSendJoinedText("E2004090214", " : Specified handle is invalid.");
         return;
     }
     if (s->len <= 0) {
@@ -245,16 +165,16 @@ void CriRingPutBackSpanNoLock(CriRing *r, int mode, CriSpan *s) {
     char *ptr;
     int size;
     if (r == 0) {
-        CriRingSendJoinedText(data_020ad2d8, data_020ad2e4);
+        CriRingSendJoinedText("E2004090215", " : NULL pointer is passed.");
         return;
     }
     if (r->used == 0) {
-        CriRingSendJoinedText(data_020ad300, data_020ad30c);
+        CriRingSendJoinedText("E2004090216", " : Specified handle is invalid.");
         return;
     }
     size = r->size;
     if (size == 0) {
-        CriRingSendJoinedText(data_020ad32c, data_020ad338);
+        CriRingSendJoinedText("E2004090220", " : Illegal buffer size.");
         return;
     }
     if (s->len <= 0) {
@@ -305,11 +225,11 @@ int CriRingCanGet(CriRing *r, int mode, int max, int *out) {
 int CriRingCanGetNoLock(CriRing *r, int mode, int max, int *out) {
     int n;
     if (r == 0) {
-        CriRingSendJoinedText(data_020ad350, data_020ad35c);
+        CriRingSendJoinedText("E2004090217", " : NULL pointer is passed.");
         return 0;
     }
     if (r->used == 0) {
-        CriRingSendJoinedText(data_020ad378, data_020ad384);
+        CriRingSendJoinedText("E2004090218", " : Specified handle is invalid.");
         return 0;
     }
     if (mode == 0) {
@@ -348,13 +268,13 @@ void *CriRingGetBuf(CriRing *r) {
 
 void *CriRingGetBufNoLock(CriRing *r) {
     if (r == 0) {
-        CriRingSendJoinedText(data_020ad3a4, data_020ad3b0);
+        CriRingSendJoinedText("E2004090221", " : NULL pointer is passed.");
         return 0;
     }
     if (r->used != 0) {
         return r->buf;
     }
-    CriRingSendJoinedText(data_020ad3cc, data_020ad3d8);
+    CriRingSendJoinedText("E2004090222", " : Specified handle is invalid.");
     return 0;
 }
 
@@ -368,13 +288,13 @@ int CriRingGetSize(CriRing *r) {
 
 int CriRingGetSizeNoLock(CriRing *r) {
     if (r == 0) {
-        CriRingSendJoinedText(data_020ad3f8, data_020ad404);
+        CriRingSendJoinedText("E2004090223", " : NULL pointer is passed.");
         return 0;
     }
     if (r->used != 0) {
         return r->size;
     }
-    CriRingSendJoinedText(data_020ad420, data_020ad42c);
+    CriRingSendJoinedText("E2004090224", " : Specified handle is invalid.");
     return 0;
 }
 
@@ -388,13 +308,13 @@ int CriRingGetExtra(CriRing *r) {
 
 int CriRingGetExtraNoLock(CriRing *r) {
     if (r == 0) {
-        CriRingSendJoinedText(data_020ad44c, data_020ad458);
+        CriRingSendJoinedText("E2004090225", " : NULL pointer is passed.");
         return 0;
     }
     if (r->used != 0) {
         return r->extra;
     }
-    CriRingSendJoinedText(data_020ad474, data_020ad480);
+    CriRingSendJoinedText("E2004090226", " : Specified handle is invalid.");
     return 0;
 }
 
@@ -403,7 +323,7 @@ void func_0204568c(const char *s) {
 }
 
 void CriBufDefaultCallback(void) {
-    func_0204568c(data_020ad4d0);
+    func_0204568c("SJMEM Error");
 }
 
 void CriBufSendJoinedText(const char *a, const char *b) {
@@ -479,11 +399,11 @@ void CriBufDealloc(CriBuf *b) {
 
 void CriBufDeallocNoLock(CriBuf *b) {
     if (b == 0) {
-        CriBufSendJoinedText(data_020ad4dc, data_020ad4e8);
+        CriBufSendJoinedText("E2004090231", " : NULL pointer is passed.");
         return;
     }
     if (b->used == 0) {
-        CriBufSendJoinedText(data_020ad504, data_020ad510);
+        CriBufSendJoinedText("E2004090232", " : Specified handle is invalid.");
         return;
     }
     memset(b, 0, 0x24);
@@ -500,13 +420,13 @@ void *func_02045904(CriBuf *b) {
 
 void *func_02045928(CriBuf *b) {
     if (b == 0) {
-        CriBufSendJoinedText(data_020ad530, data_020ad53c);
+        CriBufSendJoinedText("E2004090233", " : NULL pointer is passed.");
         return 0;
     }
     if (b->used != 0) {
         return b->p8;
     }
-    CriBufSendJoinedText(data_020ad558, data_020ad564);
+    CriBufSendJoinedText("E2004090234", " : Specified handle is invalid.");
     return 0;
 }
 
@@ -518,7 +438,7 @@ void CriBufSetCallback(CriBuf *b, void (*cb)(void *, int), void *arg) {
 
 void CriBufSetCallbackNoLock(CriBuf *b, void (*cb)(void *, int), void *arg) {
     if (b == 0) {
-        CriBufSendJoinedText(data_020ad584, data_020ad590);
+        CriBufSendJoinedText("E2004090235", " : NULL pointer is passed.");
         return;
     }
     if (b->used != 0) {
@@ -526,7 +446,7 @@ void CriBufSetCallbackNoLock(CriBuf *b, void (*cb)(void *, int), void *arg) {
         b->cbarg = arg;
         return;
     }
-    CriBufSendJoinedText(data_020ad5ac, data_020ad5b8);
+    CriBufSendJoinedText("E2004090236", " : Specified handle is invalid.");
 }
 
 void CriBufReset(CriBuf *b) {
@@ -537,11 +457,11 @@ void CriBufReset(CriBuf *b) {
 
 void CriBufResetNoLock(CriBuf *b) {
     if (b == 0) {
-        CriBufSendJoinedText(data_020ad5d8, data_020ad5e4);
+        CriBufSendJoinedText("E2004090237", " : NULL pointer is passed.");
         return;
     }
     if (b->used == 0) {
-        CriBufSendJoinedText(data_020ad600, data_020ad60c);
+        CriBufSendJoinedText("E2004090238", " : Specified handle is invalid.");
         return;
     }
     b->c = b->size;
@@ -558,11 +478,11 @@ int CriBufGetSideBytes(CriBuf *b, int w) {
 
 int CriBufGetSideBytesNoLock(CriBuf *b, int w) {
     if (b == 0) {
-        CriBufSendJoinedText(data_020ad62c, data_020ad638);
+        CriBufSendJoinedText("E2004090239", " : NULL pointer is passed.");
         return 0;
     }
     if (b->used == 0) {
-        CriBufSendJoinedText(data_020ad654, data_020ad660);
+        CriBufSendJoinedText("E2004090240", " : Specified handle is invalid.");
         return 0;
     }
     if (w == 1) {
@@ -585,11 +505,11 @@ void CriBufGetSpan(CriBuf *b, int mode, int max, CriSpan *s) {
 
 void CriBufGetSpanNoLock(CriBuf *b, int mode, int max, CriSpan *s) {
     if (b == 0) {
-        CriBufSendJoinedText(data_020ad680, data_020ad68c);
+        CriBufSendJoinedText("E2004090241", " : NULL pointer is passed.");
         return;
     }
     if (b->used == 0) {
-        CriBufSendJoinedText(data_020ad6a8, data_020ad6b4);
+        CriBufSendJoinedText("E2004090242", " : Specified handle is invalid.");
         return;
     }
     if (mode == 0) {
@@ -623,11 +543,11 @@ void func_02045c2c(CriBuf *b, int mode, CriSpan *s) {
 
 void func_02045c58(CriBuf *b, int mode, CriSpan *s) {
     if (b == 0) {
-        CriBufSendJoinedText(data_020ad6d4, data_020ad6e0);
+        CriBufSendJoinedText("E2004090243", " : NULL pointer is passed.");
         return;
     }
     if (b->used == 0) {
-        CriBufSendJoinedText(data_020ad6fc, data_020ad708);
+        CriBufSendJoinedText("E2004090244", " : Specified handle is invalid.");
         return;
     }
     if (s->len <= 0) {
@@ -655,11 +575,11 @@ void CriBufPutBackSpan(CriBuf *b, int mode, CriSpan *s) {
 void CriBufPutBackSpanNoLock(CriBuf *b, int mode, CriSpan *s) {
     int d;
     if (b == 0) {
-        CriBufSendJoinedText(data_020ad728, data_020ad734);
+        CriBufSendJoinedText("E2004090245", " : NULL pointer is passed.");
         return;
     }
     if (b->used == 0) {
-        CriBufSendJoinedText(data_020ad750, data_020ad75c);
+        CriBufSendJoinedText("E2004090246", " : Specified handle is invalid.");
         return;
     }
     if (s->len <= 0) {
@@ -705,11 +625,11 @@ int CriBufCanGet(CriBuf *b, int mode, int max, int *out) {
 int CriBufCanGetNoLock(CriBuf *b, int mode, int max, int *out) {
     int n;
     if (b == 0) {
-        CriBufSendJoinedText(data_020ad77c, data_020ad788);
+        CriBufSendJoinedText("E2004090247", " : NULL pointer is passed.");
         return 0;
     }
     if (b->used == 0) {
-        CriBufSendJoinedText(data_020ad7a4, data_020ad7b0);
+        CriBufSendJoinedText("E2004090248", " : Specified handle is invalid.");
         return 0;
     }
     if (mode == 0) {

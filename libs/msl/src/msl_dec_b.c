@@ -8,98 +8,72 @@ typedef struct Dec {
 
 extern void StringToDec(Dec *, const char *, short);
 extern void MultiplyDec(Dec *, const Dec *, const Dec *);
-extern char data_020a5320[], data_020a5350[], data_020a5378[], data_020a5390[], data_020a53a0[], data_020a53a8[],
-    data_020a53b0[], data_020a53b8[], data_020a53c0[], data_020a53c4[], data_020a53c8[], data_020a53cc[],
-    data_020a53d0[], data_020a53d4[], data_020a53d8[], data_020a53dc[], data_020a53e0[], data_020a53e4[],
-    data_020a53e8[], data_020a53ec[], data_020a53f0[];
-
-char data_020a5320[] = "542101086242752217003726400434970855712890625";
-char data_020a5350[] = "11102230246251565404236316680908203125";
-char data_020a5378[] = "23283064365386962890625";
-char data_020a5390[] = "152587890625";
-char data_020a53a0[] = "390625";
-char data_020a53a8[] = "78125";
-char data_020a53b0[] = "15625";
-char data_020a53b8[] = "3125";
-char data_020a53c0[] = "625";
-char data_020a53c4[] = "125";
-char data_020a53c8[] = "25";
-char data_020a53cc[] = "5";
-char data_020a53d0[] = "1";
-char data_020a53d4[] = "2";
-char data_020a53d8[] = "4";
-char data_020a53dc[] = "8";
-char data_020a53e0[] = "16";
-char data_020a53e4[] = "32";
-char data_020a53e8[] = "64";
-char data_020a53ec[] = "128";
-char data_020a53f0[] = "256";
 
 void func_0201c5b4(Dec *d, int n) {
     Dec b, a;
     switch (n) {
         case -64:
-            StringToDec(d, data_020a5320, -20);
+            StringToDec(d, "542101086242752217003726400434970855712890625", -20);
             return;
         case -53:
-            StringToDec(d, data_020a5350, -16);
+            StringToDec(d, "11102230246251565404236316680908203125", -16);
             return;
         case -32:
-            StringToDec(d, data_020a5378, -10);
+            StringToDec(d, "23283064365386962890625", -10);
             return;
         case -16:
-            StringToDec(d, data_020a5390, -5);
+            StringToDec(d, "152587890625", -5);
             return;
         case -8:
-            StringToDec(d, data_020a53a0, -3);
+            StringToDec(d, "390625", -3);
             return;
         case -7:
-            StringToDec(d, data_020a53a8, -3);
+            StringToDec(d, "78125", -3);
             return;
         case -6:
-            StringToDec(d, data_020a53b0, -2);
+            StringToDec(d, "15625", -2);
             return;
         case -5:
-            StringToDec(d, data_020a53b8, -2);
+            StringToDec(d, "3125", -2);
             return;
         case -4:
-            StringToDec(d, data_020a53c0, -2);
+            StringToDec(d, "625", -2);
             return;
         case -3:
-            StringToDec(d, data_020a53c4, -1);
+            StringToDec(d, "125", -1);
             return;
         case -2:
-            StringToDec(d, data_020a53c8, -1);
+            StringToDec(d, "25", -1);
             return;
         case -1:
-            StringToDec(d, data_020a53cc, -1);
+            StringToDec(d, "5", -1);
             return;
         case 0:
-            StringToDec(d, data_020a53d0, 0);
+            StringToDec(d, "1", 0);
             return;
         case 1:
-            StringToDec(d, data_020a53d4, 0);
+            StringToDec(d, "2", 0);
             return;
         case 2:
-            StringToDec(d, data_020a53d8, 0);
+            StringToDec(d, "4", 0);
             return;
         case 3:
-            StringToDec(d, data_020a53dc, 0);
+            StringToDec(d, "8", 0);
             return;
         case 4:
-            StringToDec(d, data_020a53e0, 1);
+            StringToDec(d, "16", 1);
             return;
         case 5:
-            StringToDec(d, data_020a53e4, 1);
+            StringToDec(d, "32", 1);
             return;
         case 6:
-            StringToDec(d, data_020a53e8, 1);
+            StringToDec(d, "64", 1);
             return;
         case 7:
-            StringToDec(d, data_020a53ec, 2);
+            StringToDec(d, "128", 2);
             return;
         case 8:
-            StringToDec(d, data_020a53f0, 2);
+            StringToDec(d, "256", 2);
             return;
     }
     func_0201c5b4(&b, (n + (int) ((n & 0x80000000) >> 31)) >> 1);
@@ -107,9 +81,9 @@ void func_0201c5b4(Dec *d, int n) {
     if (n & 1) {
         a = *d;
         if (n > 0) {
-            StringToDec(&b, data_020a53d4, 0);
+            StringToDec(&b, "2", 0);
         } else {
-            StringToDec(&b, data_020a53cc, -1);
+            StringToDec(&b, "5", -1);
         }
         MultiplyDec(d, &a, &b);
     }

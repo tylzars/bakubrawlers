@@ -70,8 +70,6 @@ struct CriFader {
     int b2;
 };
 
-extern char data_020aff80[], data_020affb0[], data_020affe4[];
-extern char data_020b0010[], data_020b0044[];
 extern void SendErrWrapper(char *);
 extern void func_0204ed2c(void), func_0204ed38(void);
 extern void *memset(void *, int, int);
@@ -142,15 +140,9 @@ void CriFaderSetEndCallback(CriFader *f, void (*cb)(CriFadeGrp *, int), CriFadeG
 void CriFaderReset(CriFader *f);
 int CriFaderComputeIncrement(CriFader *f, int a, int b, int c);
 
-char data_020aff80[] = "E2003052909 ACSSND_GetAixp : Not initialized.";
-char data_020affe4[] = "E2003060600 ACSSND_Start : Not initialized.";
-char data_020affb0[] = "E2003052915 ACSSND_ApplyAllVol : Not initialized.";
-char data_020b0010[] = "E2003052803 ACSFDR_Create : Work pointor is NULL.";
-char data_020b0044[] = "E2003091202 ACSFDR_Create : Work size is too small.";
-
 int func_0204fc00(CriFadeGrp *g, int i) {
     if (g->w58 == 0) {
-        SendErrWrapper(data_020aff80);
+        SendErrWrapper("E2003052909 ACSSND_GetAixp : Not initialized.");
         return 0;
     }
     if (g->w9c == 0) {
@@ -175,7 +167,7 @@ void func_0204fc7c(CriFadeGrp *g) {
 void CriFadeGrpAdvance(CriFadeGrp *g) {
     int i;
     if (g->w58 == 0) {
-        SendErrWrapper(data_020affb0);
+        SendErrWrapper("E2003052915 ACSSND_ApplyAllVol : Not initialized.");
         return;
     }
     func_0204ed2c();
@@ -247,7 +239,7 @@ void func_0204fe20(CriFadeGrp *g, int *arg) {
     int in;
     int out;
     if (g->w58 == 0) {
-        SendErrWrapper(data_020affe4);
+        SendErrWrapper("E2003060600 ACSSND_Start : Not initialized.");
         return;
     }
     func_0204ed2c();
@@ -481,11 +473,11 @@ void CriFadeGrpCallCallback(CriFadeGrp *g, int ev) {
 
 CriFader *CriFaderCreate(CriFader *f, unsigned size) {
     if (f == 0) {
-        SendErrWrapper(data_020b0010);
+        SendErrWrapper("E2003052803 ACSFDR_Create : Work pointor is NULL.");
         return 0;
     }
     if (size < 0x44) {
-        SendErrWrapper(data_020b0044);
+        SendErrWrapper("E2003091202 ACSFDR_Create : Work size is too small.");
         return 0;
     }
     CriFaderReset(f);

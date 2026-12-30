@@ -3,16 +3,12 @@
 
 extern ChGlob data_02218450;
 extern int data_0221844c;
-extern char data_020ae04c[], data_020ae070[];
 
 #pragma explicit_zero_data on
 int data_0221844c;
 
 void *data_020ae094 = 0;
 #pragma explicit_zero_data reset
-char data_020ae04c[] = "E04051004:Not enough RNA handle.\n";
-char data_020ae070[] = "E06110200:Inaccurate frequency.\n";
-const char data_0209e3d4[] = "\nNITRORNA/NITRO Ver.1.03 Build:Apr 28 2008 14:12:44\n\0Append: MW4020\n";
 
 extern void func_020491d0(void);
 extern void func_02049a58(void);
@@ -89,7 +85,7 @@ void ChSetVolume(Ch *c, int v);
 void func_02049088(Ch *c, int idx, int v);
 
 void func_02048304(void) {
-    data_020ae094 = (void *) data_0209e3d4;
+    data_020ae094 = "\nNITRORNA/NITRO Ver.1.03 Build:Apr 28 2008 14:12:44\n\0Append: MW4020\n";
     if (data_0221844c == 0) {
         func_020491d0();
         __clear(&data_02218450, sizeof(ChGlob));
@@ -151,7 +147,7 @@ Ch *ChAlloc(int **srcs, int n, int a2) {
         }
     }
     if (i == 4) {
-        CriMsgSendText(data_020ae04c);
+        CriMsgSendText("E04051004:Not enough RNA handle.\n");
         return 0;
     }
     c = &data_02218450.ch[i];
@@ -534,7 +530,7 @@ void func_02048f38(Ch *c, int rate) {
         c->b7 = 9;
     } else {
         c->b7 = 0;
-        CriMsgSendText(data_020ae070);
+        CriMsgSendText("E06110200:Inaccurate frequency.\n");
     }
     for (i = 0; i < c->nch; i++) {
         c->s0c = func_02049e08(c->pl[i], rate);

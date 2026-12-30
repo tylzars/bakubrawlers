@@ -169,7 +169,6 @@ struct {
     short *table;
     int size;
 } data_020ae4ac = {data_020ae4b4, 0x1040};
-extern char data_020af4f4[], data_020af51c[], data_020af548[], data_020af578[];
 extern void (*data_02216808)(MpObj *);
 int data_0221680c[12];
 extern void (*data_0221589c)(MpX *);
@@ -204,11 +203,6 @@ void func_0204bf98(int);
 void func_0204bfa4(int);
 void func_0204bfb0(MpX *);
 
-char data_020af4f4[] = "E2005092203 : NULL pointer is passed.";
-char data_020af51c[] = "E2005092204 : Work area size is too short.";
-char data_020af548[] = "E2005092202 : AHXSJD_Create function failed.";
-char data_020af578[] = "E2005092205 : NULL pointer is passed.";
-
 void func_0204bdd4(int *a, int *b) {
     if (a != 0) {
         *a = (int) data_020ae4ac.table;
@@ -224,11 +218,11 @@ void func_0204bdfc(MpObj *o, void *buf, int size) {
     int h;
     int r;
     if (o == 0 || buf == 0) {
-        SendErr(data_020af4f4);
+        SendErr("E2005092203 : NULL pointer is passed.");
         return;
     }
     if (size < 0x1800) {
-        SendErr(data_020af51c);
+        SendErr("E2005092204 : Work area size is too short.");
         return;
     }
     AdxStop();
@@ -240,7 +234,7 @@ void func_0204bdfc(MpObj *o, void *buf, int size) {
     func_02047230();
     r = CriPlayCreate(h, 1, o->area, buf, size);
     if (r == 0) {
-        SendErr(data_020af548);
+        SendErr("E2005092202 : AHXSJD_Create function failed.");
         return;
     }
     x->h = r;
@@ -264,7 +258,7 @@ void func_0204bf3c(MpObj *o) {
     MpX *x;
     int h;
     if (o == 0) {
-        SendErr(data_020af578);
+        SendErr("E2005092205 : NULL pointer is passed.");
         return;
     }
     AdxStop();

@@ -19,9 +19,6 @@ typedef struct FObj {
 } FObj;
 
 extern FObj data_02217d14[10];
-extern char data_020ade54[], data_020ade7c[], data_020adea4[], data_020aded8[], data_020adefc[];
-extern char data_020adf14[], data_020adf2c[], data_020adf44[], data_020adf68[], data_020adf8c[];
-extern char data_020adfb8[], data_020adfd0[], data_020adfe8[], data_020ae000[], data_020ae018[], data_020ae034[];
 
 extern void FObjCallCallback(int, const char *);
 extern void FObjBuildPath(char *, int);
@@ -36,23 +33,6 @@ extern void CriLockEnter1(void);
 extern void CriLockLeave1(void);
 extern void CriMsgSetCallback(void);
 
-char data_020ade54[] = "E0092908:fname is null.(nitroCiOpen)";
-char data_020ade7c[] = "E0092909:rw is illigal.(nitroCiOpen)";
-char data_020adea4[] = "E0092910:not enough handle resource.(nitroCiOpen)";
-char data_020aded8[] = "E0092920:can't open (nitroCiOpen)";
-char data_020adefc[] = "E0092912:handl is null.";
-char data_020adf14[] = "E0092912:handl is null.";
-char data_020adf2c[] = "E0092912:handl is null.";
-char data_020adf44[] = "E0092913:nsct < 0.(nitroCiReqRd)";
-char data_020adf68[] = "E0092914:buf is null.(nitroCiReqRd)";
-char data_020adf8c[] = "E0092915:nsct >= 0x100000 .(nitroCiReqRd)";
-char data_020adfb8[] = "E0092912:handl is null.";
-char data_020adfd0[] = "E0092912:handl is null.";
-char data_020adfe8[] = "E0040301:handl is null.";
-char data_020ae000[] = "E0040302:handl is null.";
-char data_020ae018[] = "E0040303:invalidate size.";
-char data_020ae034[] = "E0092912:handl is null.";
-
 /* Takes a free entry. When func_02047d00 knows the name it gives the handle, base and size; otherwise the file is
    opened by its path on the embedded handle. secsize starts at 0x800. */
 FObj *FObjAlloc(int name, int unused, int flag) {
@@ -61,11 +41,11 @@ FObj *FObjAlloc(int name, int unused, int flag) {
     FObj *o;
     int i, size, ss;
     if (name == 0) {
-        FObjCallCallback(0, data_020ade54);
+        FObjCallCallback(0, "E0092908:fname is null.(nitroCiOpen)");
         return 0;
     }
     if (flag != 0) {
-        FObjCallCallback(0, data_020ade7c);
+        FObjCallCallback(0, "E0092909:rw is illigal.(nitroCiOpen)");
         return 0;
     }
     for (i = 0; i < 10; i++) {
@@ -75,7 +55,7 @@ FObj *FObjAlloc(int name, int unused, int flag) {
         }
     }
     if (i == 10) {
-        FObjCallCallback(0, data_020adea4);
+        FObjCallCallback(0, "E0092910:not enough handle resource.(nitroCiOpen)");
         return 0;
     }
     o->idx = i;
@@ -88,7 +68,7 @@ FObj *FObjAlloc(int name, int unused, int flag) {
         FS_InitFile(o->h4);
         o->hp = o->h4;
         if (FS_OpenFile(o->h4, buf) == 0) {
-            FObjCallCallback(0, data_020aded8);
+            FObjCallCallback(0, "E0092920:can't open (nitroCiOpen)");
             return 0;
         }
         o->base = 0;
@@ -123,7 +103,7 @@ void FObjDealloc(FObj *o) {
 int FObjSetPos(FObj *o, int off, int whence) {
     int r = 0;
     if (o == 0) {
-        FObjCallCallback(r, data_020adefc);
+        FObjCallCallback(r, "E0092912:handl is null.");
         return r;
     }
     CriLockEnter1();
@@ -150,26 +130,26 @@ int FObjGetPos(FObj *o) {
     if (o != 0) {
         return o->pos;
     }
-    FObjCallCallback(0, data_020adf14);
+    FObjCallCallback(0, "E0092912:handl is null.");
     return 0;
 }
 
 /* Only queues the read (mode 1, state 2) and returns n; returns 0 while mode is 2; n == 0 completes at once. */
 int FObjStartRead(FObj *o, int n, int arg) {
     if (o == 0) {
-        FObjCallCallback(0, data_020adf2c);
+        FObjCallCallback(0, "E0092912:handl is null.");
         return 0;
     }
     if (n < 0) {
-        FObjCallCallback((int) o, data_020adf44);
+        FObjCallCallback((int) o, "E0092913:nsct < 0.(nitroCiReqRd)");
         return 0;
     }
     if (arg == 0) {
-        FObjCallCallback((int) o, data_020adf68);
+        FObjCallCallback((int) o, "E0092914:buf is null.(nitroCiReqRd)");
         return 0;
     }
     if (n >= 0x100000) {
-        FObjCallCallback((int) o, data_020adf8c);
+        FObjCallCallback((int) o, "E0092915:nsct >= 0x100000 .(nitroCiReqRd)");
         return 0;
     }
     if (o->mode == 2) {
@@ -193,7 +173,7 @@ int FObjStartRead(FObj *o, int n, int arg) {
 void FObjStopRead(FObj *o) {
     int st;
     if (o == 0) {
-        FObjCallCallback(0, data_020adfb8);
+        FObjCallCallback(0, "E0092912:handl is null.");
         return;
     }
     st = o->state;
@@ -210,7 +190,7 @@ int FObjGetState(FObj *o) {
     if (o != 0) {
         return o->state;
     }
-    FObjCallCallback(0, data_020adfd0);
+    FObjCallCallback(0, "E0092912:handl is null.");
     return 0;
 }
 
@@ -218,18 +198,18 @@ int FObjGetBlockSize(FObj *o) {
     if (o != 0) {
         return o->secsize;
     }
-    FObjCallCallback(0, data_020adfe8);
+    FObjCallCallback(0, "E0040301:handl is null.");
     return 0;
 }
 
 void FObjSetBlockSize(FObj *o, int sz) {
     int pos;
     if (o == 0) {
-        FObjCallCallback(0, data_020ae000);
+        FObjCallCallback(0, "E0040302:handl is null.");
         return;
     }
     if (sz % 32 != 0) {
-        FObjCallCallback(0, data_020ae018);
+        FObjCallCallback(0, "E0040303:invalidate size.");
         return;
     }
     pos = o->pos * o->secsize;
@@ -244,7 +224,7 @@ int FObjGetLastReadSize(FObj *o) {
     if (o != 0) {
         return o->i68;
     }
-    FObjCallCallback(0, data_020ae034);
+    FObjCallCallback(0, "E0092912:handl is null.");
     return 0;
 }
 

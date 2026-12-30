@@ -45,7 +45,6 @@ typedef struct StmGlob {
 extern StmGlob data_022163d8;
 extern int data_022163dc;
 extern Stm data_022163f0[10];
-extern char data_020acb98[], data_020acbc4[];
 
 extern void func_0203eda4(void), func_0203edb0(void), func_0203edbc(void), func_0203edc0(void);
 extern int CriTrySetFlag(void *);
@@ -72,8 +71,6 @@ extern void StmAdvanceAllInner(void);
 extern void func_020426d0(void);
 
 static void StmSetReadEndInner(Stm *s, int v);
-char data_020acbc4[] = "E05072801 adxstmf_stat_exec: can't open ";
-char data_020acb98[] = "E02110501 adxstmf_stat_exec: can't open ";
 
 void StmSetReadEnd(Stm *s, int v) {
     func_02042748();
@@ -263,7 +260,7 @@ void StmAdvance(Stm *s) {
                     if (s->h8 == 0) {
                         s->h8 = CriDevAllocHandle(s->i54, s->i58, 0);
                         if (s->h8 == 0) {
-                            SendErrConcat(data_020acb98, s->i54);
+                            SendErrConcat("E02110501 adxstmf_stat_exec: can't open ", s->i54);
                             s->state = 4;
                             s->b4d = 0;
                             s->b49 = 0;
@@ -307,7 +304,7 @@ void StmAdvance(Stm *s) {
                     StmSetPos(s, 0);
                     s->b49 = 0;
                     if (CriDevGetState(s->h8) == 3) {
-                        SendErrConcat(data_020acbc4, s->i54);
+                        SendErrConcat("E05072801 adxstmf_stat_exec: can't open ", s->i54);
                         if (s->h8) {
                             void *h = s->h8;
                             s->h8 = 0;

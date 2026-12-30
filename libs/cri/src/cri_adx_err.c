@@ -9,7 +9,6 @@ typedef struct CriErrCb {
 extern CriErrCb data_02215c7c;       /* error callback + user arg */
 extern char data_02215ca4[0x100];    /* message buffer */
 extern char data_02215c84[];         /* scratch digits */
-extern char data_020aca2c[], data_020aca34[], data_020aca3c[];
 
 extern void *memset(void *, int, int);
 extern int func_02015a50(const char *);
@@ -27,9 +26,6 @@ extern void func_020426dc(void);
 extern void func_020406b0(void);
 extern void func_02040370(void);
 
-char data_020aca2c[] = "Error";
-char data_020aca34[] = "Error";
-char data_020aca3c[] = " ";
 int data_020aca40 = 1;
 char data_02215c84[32];
 char data_02215ca4[0x100];
@@ -50,7 +46,7 @@ void func_02040140(void) {
 
 void SendErr(const char *msg) {
     if (msg == 0) {
-        CriSendFormattedText(data_020aca2c);
+        CriSendFormattedText("Error");
         return;
     }
     CriCopyStringN(data_02215ca4, 0x100, msg, 0xff);
@@ -62,7 +58,7 @@ void SendErr(const char *msg) {
 
 void SendErrConcat(const char *a, const char *b) {
     if (a == 0 || b == 0) {
-        CriSendFormattedText(data_020aca34);
+        CriSendFormattedText("Error");
         return;
     }
     CriCopyStringN(data_02215ca4, 0x100, a, 0xff);
@@ -102,7 +98,7 @@ void func_02040244(int val, char *buf, int size) {
 void func_020402f0(int a, int b, char *buf, int size) {
     int n;
     func_02040244(a, buf, size);
-    CriAppendStringN(buf, size, data_020aca3c, size - func_02015a50(buf) - 1);
+    CriAppendStringN(buf, size, " ", size - func_02015a50(buf) - 1);
     n = func_02015a50(buf);
     func_02040244(b, buf + n, 4 - func_02015a50(buf));
 }

@@ -66,11 +66,6 @@ typedef struct Pool {
 } Pool;
 
 extern Pool *data_020afa5c;
-extern char data_020afa94[], data_020afaa4[], data_020afad8[], data_020afb10[], data_020afb40[], data_020afb7c[];
-extern char data_020afbb4[], data_020afbe8[], data_020afc1c[], data_020afc4c[], data_020afc84[], data_020afcbc[],
-    data_020afcf8[];
-extern char data_020afd3c[], data_020afd70[], data_020afd9c[], data_020afdc8[], data_020afdfc[], data_020afe2c[];
-extern char data_020afe5c[], data_020afe8c[], data_020afebc[], data_020afeec[], data_020aff1c[], data_020aff4c[];
 
 extern void SendErr(const char *);
 extern void CriInit(void);
@@ -122,15 +117,6 @@ extern int func_0204f2e4(Pool *);
 extern void *PoolObjGetAdx(Obj *, int);
 extern int PoolObjGetAdxCount(Obj *);
 
-char data_020afa94[] = "adxcs_exec_svr";
-char data_020afaa4[] = "E2003053001 ACSSVR_Init : Failed to initialize VHL.";
-char data_020afad8[] = "E2003090800 ACSSVR_Finish : Too many Finish was called.";
-char data_020afb10[] = "E2003053002 ACSSVR_CreatSnd : Not initialized.";
-char data_020afb40[] = "E2003053003 ACSSVR_CreatSnd : Can't create sound any more.";
-char data_020afb7c[] = "E2003053004 ACSSVR_CreatSnd : Failed to create sound.";
-char data_020afbb4[] = "E2003091205 ACSSND_Create : Work pointor is NULL.";
-char data_020afbe8[] = "E2003091206 ACSSND_Create : Work size is too small.";
-
 int func_0204ecf0(Obj *a) {
     return PoolObjGetAdxCount(a);
 }
@@ -160,10 +146,10 @@ int PoolAddRef(Pool *p) {
         PoolClear(p);
         p->i78 = 1;
         CriInit();
-        CriFuncTableSet(2, 4, func_0204f338, p, data_020afa94);
+        CriFuncTableSet(2, 4, func_0204f338, p, "adxcs_exec_svr");
         p->h = (int) CriXCreate(p->buf, 0x60);
         if (func_02051124() == 0) {
-            SendErrWrapper(data_020afaa4);
+            SendErrWrapper("E2003053001 ACSSVR_Init : Failed to initialize VHL.");
             PoolReleaseRef(p);
             return 0;
         }
@@ -180,7 +166,7 @@ void PoolReleaseRef(Pool *p) {
         p->cnt--;
     }
     if (p->cnt < 0) {
-        SendErrWrapper(data_020afad8);
+        SendErrWrapper("E2003090800 ACSSVR_Finish : Too many Finish was called.");
         return;
     }
     if (p->cnt != 0 && p->i78 != 1) {
@@ -204,7 +190,7 @@ Obj *PoolAllocObj(Pool *p, Cfg *cfg, char *buf, int size) {
     int i;
     Obj *o = 0;
     if (PoolHasRef(p) == 0) {
-        SendErrWrapper(data_020afb10);
+        SendErrWrapper("E2003053002 ACSSVR_CreatSnd : Not initialized.");
         return 0;
     }
     for (i = 0; i < 4; i++) {
@@ -216,14 +202,14 @@ Obj *PoolAllocObj(Pool *p, Cfg *cfg, char *buf, int size) {
         }
     }
     if (i == 4) {
-        SendErrWrapper(data_020afb40);
+        SendErrWrapper("E2003053003 ACSSVR_CreatSnd : Can't create sound any more.");
         PoolDeallocObj(p, o);
         return 0;
     }
     if (PoolObjInit(o, cfg, buf, size) != 0) {
         return o;
     }
-    SendErrWrapper(data_020afb7c);
+    SendErrWrapper("E2003053004 ACSSVR_CreatSnd : Failed to create sound.");
     PoolDeallocObj(p, o);
     return 0;
 }
@@ -360,11 +346,11 @@ void SendErrWrapper(const char *s) {
 Obj *PoolObjCreate(char *buf, unsigned size) {
     Obj *o = (Obj *) buf;
     if (o == 0) {
-        SendErrWrapper(data_020afbb4);
+        SendErrWrapper("E2003091205 ACSSND_Create : Work pointor is NULL.");
         return 0;
     }
     if (size < 0xe0) {
-        SendErrWrapper(data_020afbe8);
+        SendErrWrapper("E2003091206 ACSSND_Create : Work size is too small.");
         return 0;
     }
     CriFadeGrpReset(o, size);

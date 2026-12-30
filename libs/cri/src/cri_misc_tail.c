@@ -2,7 +2,6 @@
 typedef char *va_list;
 #define va_start(ap, last) ((ap) = (va_list) ((((int) &(last)) & ~3) + 4))
 
-const char data_0209e4f0[] = "\nCRI CRW:STD/NITRO Ver.0.83 Build:Apr 28 2008 14:12:49\n\0Append: MW4020\n";
 extern int *data_020b01f8;
 unsigned int data_020b020c[64] = {
     0x20000, 0x1965f, 0x1428a, 0x10000, 0xcb2f, 0xa145, 0x8000, 0x6597, 0x50a2, 0x4000, 0x32cb, 0x2851, 0x2000,
@@ -550,7 +549,7 @@ void func_02051538(void) {}
 void func_0205153c(void) {}
 
 int *func_02051540(void) {
-    return data_020b01f8 = (int *) data_0209e4f0;
+    return data_020b01f8 = (int *) "\nCRI CRW:STD/NITRO Ver.0.83 Build:Apr 28 2008 14:12:49\n\0Append: MW4020\n";
 }
 
 int CriCopyString(void *a, int b, int c) {

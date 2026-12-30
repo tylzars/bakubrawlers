@@ -74,29 +74,12 @@ extern CriFreeCfg data_0221917c;
 extern char data_02219190[];
 extern const char *data_020b230c[];
 
-char data_020b2340[] = "criSsPly_Play";
-char data_020b2350[] = "criSsPly_Stop";
-char data_020b2360[] = "criSsPly_Pause";
-char data_020b2370[] = "criSsPly_Create";
-char data_020b2380[] = "handle is null.";
-char data_020b2390[] = "criSsPly_Destroy";
-char data_020b23a4[] = "criSsPly_SetLpFlg";
-char data_020b23b8[] = "filename is null.";
-char data_020b23cc[] = "criSsPly_GetStatus";
-char data_020b23e0[] = "criSsPly_SetVolume";
-char data_020b23f4[] = "CriSsHeapIf is null.";
-char data_020b240c[] = "criSsPly_SetFadeTime";
-char data_020b2424[] = "CRISS is not initialized.";
 const char *data_020b230c[13] = {
-    data_020b240c, data_020b2424, data_020b2350, data_020b23f4, data_020b23b8, data_020b2380, data_020b2360,
-    data_020b23e0, data_020b2370, data_020b2390, data_020b2340, data_020b23cc, data_020b23a4,
+    "criSsPly_SetFadeTime", "CRISS is not initialized.", "criSsPly_Stop",  "CriSsHeapIf is null.",
+    "filename is null.",    "handle is null.",           "criSsPly_Pause", "criSsPly_SetVolume",
+    "criSsPly_Create",      "criSsPly_Destroy",          "criSsPly_Play",  "criSsPly_GetStatus",
+    "criSsPly_SetLpFlg",
 };
-
-char data_020b2440[] = "cri_ss_initialize";
-char data_020b2454[] = "number of channels is invalid.";
-char data_020b2474[] = "ADXCS cannot be created.";
-char data_020b2490[] = "Invalid handle.";
-char data_020b24a0[] = "%s:%s";
 
 extern void MI_CpuFill8(void *, int, unsigned);
 extern int sprintf(char *, const char *, ...);
@@ -161,7 +144,7 @@ void CriGlobInit(CriMemCfg *cfg, int a, const void *b, void (*c)(const char *), 
         data_02218fd0.err = c;
     }
     if (cfg == 0) {
-        CriGlobSendErr(data_020b2440, data_020b230c[3]);
+        CriGlobSendErr("cri_ss_initialize", data_020b230c[3]);
         return;
     }
     func_0204713c();
@@ -266,7 +249,7 @@ void *func_02051ae4(CriOpen *p) {
         return 0;
     }
     if (p->mode == 0 || (unsigned) p->mode > 2) {
-        CriGlobSendErr(data_020b230c[8], data_020b2454);
+        CriGlobSendErr(data_020b230c[8], "number of channels is invalid.");
         return 0;
     }
     e = func_02052248(0);
@@ -292,7 +275,7 @@ void *func_02051ae4(CriOpen *p) {
     }
     e->h = GlobalPoolAllocObj(&s, e->work, size);
     if (e->h == 0) {
-        CriGlobSendErr(data_020b230c[8], data_020b2474);
+        CriGlobSendErr(data_020b230c[8], "ADXCS cannot be created.");
         return 0;
     }
     func_0204eb54(e->h, 0x10);
@@ -331,7 +314,7 @@ void CriHdlDealloc(CriHdl *hdl) {
     }
     e = func_02052248(hdl);
     if (e == 0) {
-        CriGlobSendErr(data_020b230c[9], data_020b2490);
+        CriGlobSendErr(data_020b230c[9], "Invalid handle.");
         return;
     }
     if (e->f18 != 0) {
@@ -514,6 +497,6 @@ void CriGlobTextCallback(int unused, const char *msg) {
 void func_020522e4(void) {}
 
 void CriGlobSendErr(const char *a, const char *b) {
-    sprintf(data_02219190, data_020b24a0, a, b);
+    sprintf(data_02219190, "%s:%s", a, b);
     data_02218fd0.err(data_02219190);
 }

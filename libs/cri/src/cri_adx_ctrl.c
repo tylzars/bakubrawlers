@@ -68,9 +68,6 @@ typedef struct Glob {
 
 extern Pl gCriDrv[4];
 extern int data_0221683c_unused;
-extern char data_020acdd8[], data_020ace04[], data_020ace30[], data_020ace60[], data_020ace8c[];
-extern char data_020aceb0[], data_020acee0[], data_020acf0c[], data_020acf38[], data_020acf64[];
-extern char data_020acf94[];
 
 extern void SendErr(const char *);
 extern void SendErrConcat(const char *, const char *);
@@ -125,24 +122,12 @@ extern void func_020439e0(Pl *);
 extern void func_02043b44(Pl *);
 extern void func_0204395c(Pl *);
 
-char data_020acdd8[] = "E02080824 adxt_GetOutVol: parameter error";
-char data_020ace04[] = "E02080828 adxt_SetLpFlg: parameter error";
-char data_020ace30[] = "E02080847 adxt_GetStatPause: parameter error";
-char data_020ace60[] = "E02080811 adxt_StartAfs: parameter error";
-char data_020ace8c[] = "E8101202 adxt_StartAfs: can't open ";
-char data_020aceb0[] = "E02080807 adxt_StartFnameRange: parameter error";
-char data_020acee0[] = "E02080809 adxt_StartMem2: parameter error";
-char data_020acf0c[] = "E8101207: can't create sj (adxt_StartMem)";
-char data_020acf38[] = "E02080810 adxt_StartMemIdx: parameter error";
-char data_020acf64[] = "E8101207: can't create sj (adxt_StartMemIdx)";
-char data_020acf94[] = "E8101201 adxt_trap_entry: not enough data";
-
 extern Glob data_022167d8;
 int AdxGetVolumeInner(Pl *p) {
     if (p != 0) {
         return p->s40;
     }
-    SendErr(data_020acdd8);
+    SendErr("E02080824 adxt_GetOutVol: parameter error");
     return 0;
 }
 
@@ -212,7 +197,7 @@ void func_02043378(Pl *p, int v) {
 void func_0204339c(Pl *o, int flag) {
     int a, r5, r4, r8;
     if (o == 0) {
-        SendErr(data_020ace04);
+        SendErr("E02080828 adxt_SetLpFlg: parameter error");
         return;
     }
     if (o->io == 0) {
@@ -253,7 +238,7 @@ int func_020434ac(Pl *p) {
 
 int func_020434d0(Pl *p) {
     if (p == 0) {
-        SendErr(data_020ace30);
+        SendErr("E02080847 adxt_GetStatPause: parameter error");
         return 0;
     }
     return func_020479a4(p->ic);
@@ -298,7 +283,7 @@ void func_020435c8(Pl *o, int a, int b) {
     char buf[16];
     int sc, s10, s8;
     if (o == 0) {
-        SendErr(data_020ace60);
+        SendErr("E02080811 adxt_StartAfs: parameter error");
         return;
     }
     AdxStop(o);
@@ -307,7 +292,7 @@ void func_020435c8(Pl *o, int a, int b) {
     }
     if (o->i8 == 0) {
         func_020402f0(a, b, buf, 16);
-        SendErrConcat(data_020ace8c, buf);
+        SendErrConcat("E8101202 adxt_StartAfs: can't open ", buf);
         *(short *) ((char *) o + 0x60) = -1;
         o->state = 6;
         return;
@@ -330,7 +315,7 @@ void AdxRequestStartFileRange(Pl *p, int a, int b, int c) {
 
 void AdxRequestStartFileRangeInner(Pl *o, int a, int b, int c) {
     if (o == 0 || a == 0) {
-        SendErr(data_020aceb0);
+        SendErr("E02080807 adxt_StartFnameRange: parameter error");
         return;
     }
     AdxStop(o);
@@ -364,7 +349,7 @@ void AdxStartBuf(Pl *p, int a, int b) {
 void AdxStartBufInner(Pl *o, int a, int b) {
     int r;
     if (o == 0 || a == 0 || b < 0) {
-        SendErr(data_020acee0);
+        SendErr("E02080809 adxt_StartMem2: parameter error");
         return;
     }
     AdxStop(o);
@@ -372,7 +357,7 @@ void AdxStartBufInner(Pl *o, int a, int b) {
     r = CriBufAlloc(a, b);
     if (r == 0) {
         func_0203edb0();
-        SendErr(data_020acf0c);
+        SendErr("E8101207: can't create sj (adxt_StartMem)");
         return;
     }
     o->s2 = 2;
@@ -393,7 +378,7 @@ void AdxStartHdrEntryInner(Pl *o, Hdr *h, int idx) {
     int r;
     int off;
     if (o == 0 || h == 0 || idx < 0) {
-        SendErr(data_020acf38);
+        SendErr("E02080810 adxt_StartMemIdx: parameter error");
         return;
     }
     AdxStop(o);
@@ -408,7 +393,7 @@ void AdxStartHdrEntryInner(Pl *o, Hdr *h, int idx) {
     r = CriBufAlloc((int) h + BSWAP(off), 0x40000000);
     if (r == 0) {
         func_0203edb0();
-        SendErr(data_020acf64);
+        SendErr("E8101207: can't create sj (adxt_StartMemIdx)");
         return;
     }
     o->s2 = 2;
@@ -446,7 +431,7 @@ void func_020439e0(Pl *o) {
     }
     io->vt->f18(io, 1, o->i50, &out);
     if (out.n < o->i50) {
-        SendErr(data_020acf94);
+        SendErr("E8101201 adxt_trap_entry: not enough data");
     }
     io->vt->f20(io, 0, &out);
     func_020416e4(h, 0);

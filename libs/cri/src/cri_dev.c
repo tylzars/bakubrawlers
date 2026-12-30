@@ -37,12 +37,6 @@ extern int data_022176a8[3];
 extern int data_02217a3c;
 extern int data_0209e388;
 
-extern char data_020ad9b8[], data_020ad9e0[], data_020ada08[], data_020ada28[], data_020ada48[];
-extern char data_020ada6c[], data_020ada8c[], data_020adaa4[], data_020adac4[], data_020adae0[];
-extern char data_020adaf8[], data_020adb14[], data_020adb2c[], data_020adb48[], data_020adb60[];
-extern char data_020adb7c[], data_020adb94[], data_020adbb0[], data_020adbcc[], data_020adbf4[];
-extern char data_020adc1c[], data_020adc40[], data_020adc60[], data_020adc90[], data_020adc98[];
-
 extern void CriDevSendText(const char *);
 extern int func_02015a50(const char *);
 extern void *CopyBytes(void *, const void *, int);
@@ -63,38 +57,13 @@ extern void CriDevCopyDefaultName(char *);
 extern int func_02047044(char *);
 extern void func_0204707c(char *, char *);
 
-char data_020ad9b8[] = "cvFsSetDefDev #1:illegal device name";
-char data_020ad9e0[] = "cvFsSetDefDev #2:unknown device name";
-char data_020ada08[] = "cvFsOpen #1:illegal file name";
-char data_020ada28[] = "cvFsOpen #1:illegal file name";
-char data_020ada48[] = "cvFsOpen #3:can not allocate handle";
-char data_020ada6c[] = "cvFsOpen #4:device not found";
-char data_020ada8c[] = "cvFsOpen #5:vtbl error";
-char data_020adaa4[] = "cvFsOpen #6:can not open file";
-char data_020adac4[] = "cvFsClose #1:handle error";
-char data_020adae0[] = "cvFsClose #2:vtbl error";
-char data_020adaf8[] = "cvFsTell #1:handle error";
-char data_020adb14[] = "cvFsTell #2:vtbl error";
-char data_020adb2c[] = "cvFsSeek #1:handle error";
-char data_020adb48[] = "cvFsSeek #2:vtbl error";
-char data_020adb60[] = "cvFsReqRd #1:handle error";
-char data_020adb7c[] = "cvFsReqRd #2:vtbl error";
-char data_020adb94[] = "cvFsGetStat #1:handle error";
-char data_020adbb0[] = "cvFsGetStat #2:vtbl error";
-char data_020adbcc[] = "cvFsGetFileSize #1:illegal file name";
-char data_020adbf4[] = "cvFsGetFileSize #1:illegal file name";
-char data_020adc1c[] = "cvFsGetFileSize #3:device not found";
-char data_020adc40[] = "cvFsGetFileSize #4:vtbl error";
-char data_020adc60[] = "cvFsGetFileSizeByHndl #1:illegal file handle";
-char data_020adc90[] = "%s:%s";
-char data_020adc98[] = "cvFsIsAvailableRetry #1:illegal file handle";
 char data_02217904[300];
 char data_02217a30[12];
 
 void CriDevSetDefaultName(char *path) {
     int len;
     if (path == 0) {
-        CriDevSendText(data_020ad9b8);
+        CriDevSendText("cvFsSetDefDev #1:illegal device name");
         return;
     }
     len = func_02015a50(path);
@@ -107,7 +76,7 @@ void CriDevSetDefaultName(char *path) {
         CopyBytes(data_02217a30, path, len + 1);
         return;
     }
-    CriDevSendText(data_020ad9e0);
+    CriDevSendText("cvFsSetDefDev #2:unknown device name");
 }
 
 int CriDevTableHasName(char *path, int len) {
@@ -153,35 +122,35 @@ CriDevHandle *CriDevAllocHandle(char *path, int arg1, int arg2) {
     char name[0x12a];
     CriDevHandle *h;
     if (path == 0) {
-        CriDevSendText(data_020ada08);
+        CriDevSendText("cvFsOpen #1:illegal file name");
         return 0;
     }
     CriDevSplitPath(tmp, name, path);
     if (name[0] == 0) {
-        CriDevSendText(data_020ada28);
+        CriDevSendText("cvFsOpen #1:illegal file name");
         return 0;
     }
     h = CriDevFindFreeHandle();
     if (h == 0) {
-        CriDevSendText(data_020ada48);
+        CriDevSendText("cvFsOpen #3:can not allocate handle");
         return 0;
     }
     h->dev = CriDevTableFindOrDefault(tmp, name, path);
     if (h->dev == 0) {
         CriDevClearHandle(h);
-        CriDevSendText(data_020ada6c);
+        CriDevSendText("cvFsOpen #4:device not found");
         return 0;
     }
     if (h->dev->f10 != 0) {
         h->obj = (void *) h->dev->f10(name, arg1, arg2);
     } else {
         CriDevClearHandle(h);
-        CriDevSendText(data_020ada8c);
+        CriDevSendText("cvFsOpen #5:vtbl error");
         return 0;
     }
     if (h->obj == 0) {
         CriDevClearHandle(h);
-        CriDevSendText(data_020adaa4);
+        CriDevSendText("cvFsOpen #6:can not open file");
         return 0;
     }
     return h;
@@ -253,28 +222,28 @@ void CriDevCopyDefaultName(char *dst) {
 /* Without the device's f14 (slot 0x14) only a text is sent: the handle is kept. */
 void CriDevDeallocHandle(CriDevHandle *h) {
     if (h == 0) {
-        CriDevSendText(data_020adac4);
+        CriDevSendText("cvFsClose #1:handle error");
         return;
     }
     if (h->dev->f14 != 0) {
         h->dev->f14(h->obj);
         CriDevClearHandle(h);
     } else {
-        CriDevSendText(data_020adae0);
+        CriDevSendText("cvFsClose #2:vtbl error");
     }
 }
 
 int CriDevGetPos(CriDevHandle *h) {
     int r;
     if (h == 0) {
-        CriDevSendText(data_020adaf8);
+        CriDevSendText("cvFsTell #1:handle error");
         return 0;
     }
     if (h->dev->f1c != 0) {
         r = h->dev->f1c(h->obj);
     } else {
         r = 0;
-        CriDevSendText(data_020adb14);
+        CriDevSendText("cvFsTell #2:vtbl error");
     }
     return r;
 }
@@ -282,14 +251,14 @@ int CriDevGetPos(CriDevHandle *h) {
 int CriDevSetPos(CriDevHandle *h, int a, int b) {
     int r;
     if (h == 0) {
-        CriDevSendText(data_020adb2c);
+        CriDevSendText("cvFsSeek #1:handle error");
         return 0;
     }
     if (h->dev->f18 != 0) {
         r = h->dev->f18(h->obj, a, b);
     } else {
         r = 0;
-        CriDevSendText(data_020adb48);
+        CriDevSendText("cvFsSeek #2:vtbl error");
     }
     return r;
 }
@@ -297,14 +266,14 @@ int CriDevSetPos(CriDevHandle *h, int a, int b) {
 int CriDevRead(CriDevHandle *h, int a, int b) {
     int r;
     if (h == 0) {
-        CriDevSendText(data_020adb60);
+        CriDevSendText("cvFsReqRd #1:handle error");
         return 0;
     }
     if (h->dev->f20 != 0) {
         r = h->dev->f20(h->obj, a, b);
     } else {
         r = 0;
-        CriDevSendText(data_020adb7c);
+        CriDevSendText("cvFsReqRd #2:vtbl error");
     }
     return r;
 }
@@ -322,13 +291,13 @@ void CriDevAdvanceAll(void) {
 int CriDevGetState(CriDevHandle *h) {
     int r = 3;
     if (h == 0) {
-        CriDevSendText(data_020adb94);
+        CriDevSendText("cvFsGetStat #1:handle error");
         return r;
     }
     if (h->dev->f2c != 0) {
         r = h->dev->f2c(h->obj);
     } else {
-        CriDevSendText(data_020adbb0);
+        CriDevSendText("cvFsGetStat #2:vtbl error");
     }
     return r;
 }
@@ -338,29 +307,29 @@ int CriDevGetSizeByPath(char *path) {
     char name[0x129];
     CriDev *d;
     if (path == 0) {
-        CriDevSendText(data_020adbcc);
+        CriDevSendText("cvFsGetFileSize #1:illegal file name");
         return 0;
     }
     CriDevSplitPath(tmp, name, path);
     if (name[0] == 0) {
-        CriDevSendText(data_020adbf4);
+        CriDevSendText("cvFsGetFileSize #1:illegal file name");
         return 0;
     }
     d = CriDevTableFindOrDefault(tmp, name, path);
     if (d == 0) {
-        CriDevSendText(data_020adc1c);
+        CriDevSendText("cvFsGetFileSize #3:device not found");
     }
     if (d->f8 != 0) {
         return d->f8(name);
     }
-    CriDevSendText(data_020adc40);
+    CriDevSendText("cvFsGetFileSize #4:vtbl error");
     return 0;
 }
 
 int CriDevGetSize(CriDevHandle *h) {
     int r;
     if (h == 0) {
-        CriDevSendText(data_020adc60);
+        CriDevSendText("cvFsGetFileSizeByHndl #1:illegal file handle");
         return -1;
     }
     r = 0x7fffffff;
@@ -397,13 +366,13 @@ void func_0204707c(char *path, char *b) {
     }
     if (func_02047044(path) == 1) {
         CriCopyString(data_02217904, 0x129, b);
-        CriFormatString(b, 0x129, data_020adc90, path, data_02217904);
+        CriFormatString(b, 0x129, "%s:%s", path, data_02217904);
     }
 }
 
 int func_020470e0(CriDevHandle *h) {
     if (h == 0) {
-        CriDevSendText(data_020adc98);
+        CriDevSendText("cvFsIsAvailableRetry #1:illegal file handle");
         return 0;
     }
     if (h->dev->f60 == 0) {

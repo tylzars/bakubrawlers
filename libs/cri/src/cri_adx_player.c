@@ -46,7 +46,6 @@ typedef struct CriObj {
 extern CriObj gCriObjs[4];           /* 0x022158bc */
 extern short data_0209dae4[];                   /* 0x0209dae4 */
 extern short data_0209dce4, data_0209dee4, data_0209e0e4;     /* 0x0209dce4 / dee4 / e0e4 */
-extern char str_a[], str_b[], str_c[], str_d[], str_e[], str_f[];
 
 extern void CriSlotClearAll(void);
 extern void *memset(void *, int, int);
@@ -73,12 +72,6 @@ extern void CriFormatString(void *, int, const char *);
 CriGlobals gCri;
 CriDecGlobals data_022158ac;
 CriObj gCriObjs[4];
-char str_e[] = "E04102501 adxsjd_decode_prep: ";
-char str_b[] = "The data alignment is illegal.";
-char str_c[] = "E1060101 ADXB_DecodeHeaderAdx: ";
-char str_d[] = "can't play AHX data by this handle";
-char str_a[] = "E2005042701 : NULL pointer is passed.";
-char str_f[] = "%08X";
 
 int func_0203dee8(void) {
     gCri.init++;
@@ -222,7 +215,7 @@ int func_0203e254(CriObj *o, int flag, int len) {
     short s1e, s1c, s1a;
     unsigned char c19, c18;
     if ((flag & 1) && func_0203e06c() == 0) {
-        SendErrConcat(str_e, str_b);
+        SendErrConcat("E04102501 adxsjd_decode_prep: ", "The data alignment is illegal.");
         return -1;
     }
     o->s2 = 1;
@@ -231,7 +224,7 @@ int func_0203e254(CriObj *o, int flag, int len) {
     }
     if (o->c > 4) {
         if (o->ib4 == 0) {
-            SendErrConcat(str_c, str_d);
+            SendErrConcat("E1060101 ADXB_DecodeHeaderAdx: ", "can't play AHX data by this handle");
             return -1;
         }
         o->d = 8;
@@ -339,7 +332,7 @@ int func_0203e6a0(CriObj *o) {
     if (o != 0) {
         return o->e;
     }
-    SendErr(str_a);
+    SendErr("E2005042701 : NULL pointer is passed.");
     return -1;
 }
 int func_0203e6c4(CriObj *o) {
@@ -400,7 +393,7 @@ int func_0203e790(CriObj *o, unsigned a, unsigned b, int c, short *p0, short *p1
         *p1 = 0;
         *p2 = 0;
     } else if (b >= 16) {
-        CriFormatString(buf, 16, str_f);
+        CriFormatString(buf, 16, "%08X");
         func_0203df04((signed char *) buf, 8, p0, p1, p2);
     } else if (b >= 8) {
         if (o->sa0 == 0 && o->sa2 == 0 && o->sa4 == 0) {

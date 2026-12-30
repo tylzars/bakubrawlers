@@ -9,7 +9,6 @@ typedef struct Dec {
 } Dec;
 
 extern float data_020a5074;
-extern char data_020a53f4[];
 extern double data_020a52e0[];
 extern double copysign(double, double);
 extern double pow(double, double);
@@ -22,7 +21,6 @@ extern int IsDecLess(const Dec *, const Dec *);
 extern void func_0201caf8(Dec *, const Dec *, const Dec *);
 
 double data_020a52e0[8] = {10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0, 100000000.0};
-char data_020a53f4[] = "179769313486231580793728714053034151";
 
 double DecToDouble(Dec *d) {
     Dec dd, lim, cur, cur2, d1, d2;
@@ -61,7 +59,7 @@ double DecToDouble(Dec *d) {
     }
     dd.exp += dd.len - 1;
     e = dd.exp;
-    StringToDec(&lim, data_020a53f4, 0x134);
+    StringToDec(&lim, "179769313486231580793728714053034151", 0x134);
     if (IsDecLess(&lim, &dd)) {
         return copysign((double) data_020a5074, d->sign == 0 ? 1.0 : -1.0);
     }

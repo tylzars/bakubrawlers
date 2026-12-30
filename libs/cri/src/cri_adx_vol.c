@@ -43,13 +43,6 @@ typedef struct CriX {
     int t54, t58, t5c;
 } CriX;
 
-extern char data_020b0120[], data_020b0154[], data_020b0188[], data_020b01b8[], data_020b01f0[];
-
-char data_020b0120[] = "E2003091209 ACSVHL_Create : Work pointor is NULL.";
-char data_020b0154[] = "E2003091210 ACSVHL_Create : Work size is too small.";
-char data_020b0188[] = "E2003091600 ACSVHL_Init : Already initialized.";
-char data_020b01b8[] = "E2003091601 ACSVHL_Init : Failed to initialize ACSFDR.";
-char data_020b01f0[] = "RIFF";
 extern void func_0204359c(void *, int, int), AdxStartBuf(void *, int, int), AdxStartHdrEntry(void *, int, int);
 extern void AdxStop(void *), func_02043478(void *, int);
 extern int func_020434ac(void *);
@@ -149,11 +142,11 @@ void func_020510ac(CriMemBlk *o) {
 
 CriX *CriXCreate(CriX *o, unsigned size) {
     if (o == 0) {
-        SendErrWrapper(data_020b0120);
+        SendErrWrapper("E2003091209 ACSVHL_Create : Work pointor is NULL.");
         return 0;
     }
     if (size < 0x60) {
-        SendErrWrapper(data_020b0154);
+        SendErrWrapper("E2003091210 ACSVHL_Create : Work size is too small.");
         return 0;
     }
     CriXReset(o);
@@ -169,12 +162,12 @@ void func_02051110(CriX *o) {
 
 int func_02051124(CriX *o) {
     if (o->h != 0) {
-        SendErrWrapper(data_020b0188);
+        SendErrWrapper("E2003091600 ACSVHL_Init : Already initialized.");
         return 0;
     }
     o->h = CriFaderCreate(o->sub, 0x44);
     if (o->h == 0) {
-        SendErrWrapper(data_020b01b8);
+        SendErrWrapper("E2003091601 ACSVHL_Init : Failed to initialize ACSFDR.");
         return 0;
     }
     CriFaderStart(o->h, 0, 0, 0, 0);
@@ -284,14 +277,14 @@ int func_02051448(CriX *o) {
     return o->t54 - o->t58 * (int) r / -o->t5c;
 }
 
-/* Against the fixed 4 bytes at data_020b01f0; 0 when found, -1 when not; *out = the byte offset. */
+/* Against the fixed 4 bytes at "RIFF"; 0 when found, -1 when not; *out = the byte offset. */
 int FindFourBytes(char *s, int n, short *out) {
     int lim = n - 3;
     int found = 0x7fffffff;
     int i = 0;
     if (lim > 0) {
         do {
-            if (memcmp(s + i, data_020b01f0, 4) == 0) {
+            if (memcmp(s + i, "RIFF", 4) == 0) {
                 if (i >= 0x7fffffff) {
                     i = 0x7fffffff;
                 }
@@ -346,7 +339,7 @@ const CriMemBlkVt data_0209e4ac = {
     func_02051094,
     func_020510a4,
 };
+int *data_020b01f8 = 0;
 
 #pragma explicit_zero_data on
-int *data_020b01f8 = 0;
 #pragma explicit_zero_data reset

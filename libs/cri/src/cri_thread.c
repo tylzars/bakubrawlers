@@ -33,13 +33,7 @@ extern const char *const data_0209e38c;
 const char *volatile const data_0209e388 = "\nADXNITROSDK Ver.";
 extern int OSi_ThreadInfo[2];
 extern char data_02217a3c_dummy;
-char data_020adcd8[] = "E2008011801: already ADXNITRO_SetupFs() called.";
-char data_020add08[] = "MFS";
-char data_020add0c[] = "NITRO";
-char data_020add14[] = "NITRO";
 int data_020add1c = 15;
-char data_020add50[] = "ADXM_SetupThrd: It is necessary to set up a thread parameter.";
-char data_020add90[] = "IMASK_LVL";
 extern char data_02217ac0[], data_02217b80[], data_02217c40[];
 
 extern void SendErr(const char *, ...);
@@ -92,14 +86,14 @@ void func_0204713c(void) {
     int v = data_0209e388;
     int f = data_02217a3c;
     if (f == 1) {
-        SendErr((const char *) data_020adcd8, v);
+        SendErr("E2008011801: already ADXNITRO_SetupFs() called.", v);
         return;
     }
     func_020479fc();
     CriDevSetCallback((int) func_0204712c, 0);
-    CriDevTableAddAndSetCallback(data_020add08, (void *) CriFilGetDevice, 0);
-    CriDevTableAddAndSetCallback(data_020add0c, (void *) func_020479f0, 0);
-    CriDevSetDefaultName(data_020add14);
+    CriDevTableAddAndSetCallback("MFS", (void *) CriFilGetDevice, 0);
+    CriDevTableAddAndSetCallback("NITRO", (void *) func_020479f0, 0);
+    CriDevSetDefaultName("NITRO");
     data_02217a3c = 1;
 }
 
@@ -218,7 +212,7 @@ void CriStartThreads(CriCfg *cfg) {
     int tmp;
     (void) *(volatile int *) &data_0209e38c;
     if (cfg == 0) {
-        CriSendFormattedText((char *) data_020add50);
+        CriSendFormattedText("ADXM_SetupThrd: It is necessary to set up a thread parameter.");
         return;
     }
     func_020477a8();
@@ -232,7 +226,7 @@ void CriStartThreads(CriCfg *cfg) {
     func_0204668c();
     CriSetLockEnterHook((void *) CriDisableIrqMaskNested, 0);
     CriSetLockLeaveHook((void *) CriEnableIrqMaskNested, 0);
-    if (CriNameTableGetValue(data_020add90, &tmp) == 0) {
+    if (CriNameTableGetValue("IMASK_LVL", &tmp) == 0) {
         data_020add1c = tmp;
     } else {
         data_020add1c = 15;

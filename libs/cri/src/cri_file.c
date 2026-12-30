@@ -114,10 +114,6 @@ extern int data_02218884;
 extern CriPool data_02218888[8];
 const char *volatile const data_0209e41c = "\nMFCI/NITRO Ver.1.22 Build:Apr 28 2008 14:12:45\n";
 
-extern char data_020ae134[], data_020ae158[], data_020ae17c[], data_020ae1ac[], data_020ae1c8[], data_020ae1e4[];
-extern char data_020ae200[], data_020ae220[], data_020ae244[], data_020ae25c[], data_020ae274[], data_020ae28c[],
-    data_020ae2a4[];
-
 extern void CriFilCallErrorCallback(int, void *);
 extern unsigned CriParseHexPair(char *, unsigned *);
 extern int CriParseHexPairSecond(char *);
@@ -135,19 +131,6 @@ extern CriNameEnt *CriNameTableFind(char *);
 extern void CriFilLockEnter(void);
 extern void CriFilLockLeave(void);
 
-char data_020ae134[] = "E01100301:fname is null.(mfCiOpen)";
-char data_020ae158[] = "E01100302:rw is illigal.(mfCiOpen)";
-char data_020ae17c[] = "E01100303:not enough handle resource.(mfCiOpen)";
-char data_020ae1ac[] = "E01100305:handl is null.";
-char data_020ae1c8[] = "E01100306:handl is null.";
-char data_020ae1e4[] = "E01100307:handl is null.";
-char data_020ae200[] = "E01100308:nsct < 0.(mfCiReqRd)";
-char data_020ae220[] = "E01100309:buf is null.(mfCiReqRd)";
-char data_020ae244[] = "E0092912:handl is null.";
-char data_020ae25c[] = "E0092912:handl is null.";
-char data_020ae274[] = "E0040301:handl is null.";
-char data_020ae28c[] = "E0040302:handl is null.";
-char data_020ae2a4[] = "E0092912:handl is null.";
 char data_02218544[0x100];
 
 void func_02049150(CriFlagObj *p, int v) {
@@ -346,16 +329,16 @@ void CriFilInit(CriFil *f) {
 CriFil *CriFilAlloc(char *name, int a1, int a2) {
     CriFil *f;
     if (name == 0) {
-        CriFilCallErrorCallback(0, data_020ae134);
+        CriFilCallErrorCallback(0, "E01100301:fname is null.(mfCiOpen)");
         return 0;
     }
     if (a2 != 0) {
-        CriFilCallErrorCallback(0, data_020ae158);
+        CriFilCallErrorCallback(0, "E01100302:rw is illigal.(mfCiOpen)");
         return 0;
     }
     f = CriFilFindFree();
     if (f == 0) {
-        CriFilCallErrorCallback(0, data_020ae17c);
+        CriFilCallErrorCallback(0, "E01100303:not enough handle resource.(mfCiOpen)");
         return 0;
     }
     CriCopyString(f->name, 0x12, name);
@@ -378,7 +361,7 @@ int CriFilSetPos(CriFil *f, int off, int whence) {
     int p;
     int n;
     if (f == 0) {
-        CriFilCallErrorCallback(0, data_020ae1ac);
+        CriFilCallErrorCallback(0, "E01100305:handl is null.");
         return 0;
     }
     CriFilLockEnter();
@@ -407,7 +390,7 @@ int CriFilGetPos(CriFil *f) {
     if (f != 0) {
         return f->pos;
     }
-    CriFilCallErrorCallback(0, data_020ae1c8);
+    CriFilCallErrorCallback(0, "E01100306:handl is null.");
     return 0;
 }
 
@@ -418,15 +401,15 @@ int CriFilRead(CriFil *f, int n, char *buf) {
     unsigned sz;
     unsigned base;
     if (f == 0) {
-        CriFilCallErrorCallback(0, data_020ae1e4);
+        CriFilCallErrorCallback(0, "E01100307:handl is null.");
         return 0;
     }
     if (n < 0) {
-        CriFilCallErrorCallback((int) f, data_020ae200);
+        CriFilCallErrorCallback((int) f, "E01100308:nsct < 0.(mfCiReqRd)");
         return 0;
     }
     if (buf == 0) {
-        CriFilCallErrorCallback((int) f, data_020ae220);
+        CriFilCallErrorCallback((int) f, "E01100309:buf is null.(mfCiReqRd)");
         return 0;
     }
     if (n == 0) {
@@ -471,7 +454,7 @@ int CriFilRead(CriFil *f, int n, char *buf) {
 
 void CriFilResetState(CriFil *f) {
     if (f == 0) {
-        CriFilCallErrorCallback(0, data_020ae244);
+        CriFilCallErrorCallback(0, "E0092912:handl is null.");
         return;
     }
     CriFilLockEnter();
@@ -483,7 +466,7 @@ int CriFilGetState(CriFil *f) {
     if (f != 0) {
         return f->state;
     }
-    CriFilCallErrorCallback(0, data_020ae25c);
+    CriFilCallErrorCallback(0, "E0092912:handl is null.");
     return 0;
 }
 
@@ -491,14 +474,14 @@ int CriFilGetBlockSize(CriFil *f) {
     if (f != 0) {
         return f->ssize;
     }
-    CriFilCallErrorCallback(0, data_020ae274);
+    CriFilCallErrorCallback(0, "E0040301:handl is null.");
     return 0;
 }
 
 void CriFilSetBlockSize(CriFil *f, int ss) {
     int t;
     if (f == 0) {
-        CriFilCallErrorCallback(0, data_020ae28c);
+        CriFilCallErrorCallback(0, "E0040302:handl is null.");
         return;
     }
     t = f->pos * f->ssize;
@@ -512,7 +495,7 @@ int CriFilGetLastReadSize(CriFil *f) {
     if (f != 0) {
         return f->i14;
     }
-    CriFilCallErrorCallback(0, data_020ae2a4);
+    CriFilCallErrorCallback(0, "E0092912:handl is null.");
     return 0;
 }
 

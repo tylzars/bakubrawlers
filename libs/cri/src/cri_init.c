@@ -29,17 +29,10 @@ typedef struct CriStmSlot {
 } CriStmSlot;  /* 0xb4 */
 extern CriStmSys gCriStmSys;    /* 0x022160f4 */
 extern CriStmSlot gCriStm[4];   /* 0x02216108 */
-const char data_0209e324[] = "\nADXT/NITRO Ver.10.56 Build:Apr 28 2008 14:12:39\n\0Append: MW4020\n";
-extern char data_020aca48[], data_020aca58[], data_020aca68[], data_020aca7c[], data_020acac8[];
 
 #pragma explicit_zero_data on
 char *data_020aca44 = 0;
 #pragma explicit_zero_data reset
-char data_020aca48[] = "adxt_exec_tsvr";
-char data_020aca58[] = "adxt_exec_fssvr";
-char data_020aca68[] = "adxt_exec_main_thrd";
-char data_020aca7c[] = "E2006100201: ADXT_Finish function has been executed before initialization.";
-char data_020acac8[] = "E2005041230: ADXT handle is still active.";
 
 extern int func_0204327c(void);
 extern int func_0204035c(void);
@@ -100,7 +93,7 @@ int func_0204047c(void) {
 
 /* Counted: the set-up runs on the first call only; the two lines before the refcnt test run on every call. */
 void CriInit(void) {
-    data_020aca44 = (char *) data_0209e324;
+    data_020aca44 = "\nADXT/NITRO Ver.10.56 Build:Apr 28 2008 14:12:39\n\0Append: MW4020\n";
     func_02051540();
     if (gCriSys.refcnt == 0) {
         func_0203ed54();
@@ -118,9 +111,9 @@ void CriInit(void) {
         func_020478e4((void *) func_0204043c, 0);
         func_0205152c((void *) func_0204044c, 0);
         __clear(gCriDrv, sizeof(gCriDrv));
-        CriFuncTableSet(2, 1, (void *) func_0204046c, 0, data_020aca48);
-        gCriSys.h14 = CriFuncTableAdd(4, (void *) func_0204047c, 0, data_020aca58);
-        gCriSys.h8 = CriFuncTableAdd(5, (void *) func_0204045c, 0, data_020aca68);
+        CriFuncTableSet(2, 1, (void *) func_0204046c, 0, "adxt_exec_tsvr");
+        gCriSys.h14 = CriFuncTableAdd(4, (void *) func_0204047c, 0, "adxt_exec_fssvr");
+        gCriSys.h8 = CriFuncTableAdd(5, (void *) func_0204045c, 0, "adxt_exec_main_thrd");
         gCriSys.f4 = 0;
         gCriSys.f0 = 0;
         func_0204324c(0x3c);
@@ -134,7 +127,7 @@ void CriExit(void) {
     int i;
     CriDrvObj *p;
     if (gCriSys.refcnt <= 0) {
-        CriSendText(data_020aca7c);
+        CriSendText("E2006100201: ADXT_Finish function has been executed before initialization.");
         return;
     }
     if (--gCriSys.refcnt != 0) {
@@ -160,7 +153,7 @@ void CriExit(void) {
     p = gCriDrv;
     for (i = 0; i < 4; i++) {
         if (p->used != 0) {
-            CriSendText(data_020acac8);
+            CriSendText("E2005041230: ADXT handle is still active.");
             AdxDealloc(p);
         }
         p++;

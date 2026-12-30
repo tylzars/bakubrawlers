@@ -66,11 +66,6 @@ typedef struct Pool {
 } Pool;
 
 extern Pool *data_020afa5c;
-extern char data_020afa94[], data_020afaa4[], data_020afad8[], data_020afb10[], data_020afb40[], data_020afb7c[];
-extern char data_020afbb4[], data_020afbe8[], data_020afc1c[], data_020afc4c[], data_020afc84[], data_020afcbc[],
-    data_020afcf8[];
-extern char data_020afd3c[], data_020afd70[], data_020afd9c[], data_020afdc8[], data_020afdfc[], data_020afe2c[];
-extern char data_020afe5c[], data_020afe8c[], data_020afebc[], data_020afeec[], data_020aff1c[], data_020aff4c[];
 
 extern void SendErr(const char *);
 extern void CriInit(void);
@@ -126,24 +121,6 @@ typedef struct Par {
     int a, b, c;
 } Par;
 
-char data_020afc1c[] = "E2003052806 ACSSND_Init : Already initialized.";
-char data_020afc4c[] = "E2003091204 ACSSND_Init : Failed to create ACSSBADX.";
-char data_020afc84[] = "E2003052808 ACSSND_Init : Failed to create ADXT handle.";
-char data_020afcbc[] = "E2003091203 ACSSND_Init : Failed to create fader handle.";
-char data_020afcf8[] = "E2003052809 ACSSND_Init : Specified work area size is too small.";
-char data_020afd3c[] = "E2003052810 ACSSND_StartFname : Not initialized.";
-char data_020afd70[] = "E2003052901 ACSSND_Stop : Not initialized.";
-char data_020afd9c[] = "E2003052902 ACSSND_Pause : Not initialized.";
-char data_020afdc8[] = "E2003062001 ACSSND_GetStatPause : Not initialized.";
-char data_020afdfc[] = "E2003060200 ACSSND_GetStat : Not initialized.";
-char data_020afe2c[] = "E2003052903 ACSSND_SetOutVol : Not initialized.";
-char data_020afe5c[] = "E2003052911 ACSSND_AttachAhx : Not initialized.";
-char data_020afe8c[] = "E2003052912 ACSSND_AttachAhx : Can't use AHX.";
-char data_020afebc[] = "E2003052913 ACSSND_DetachAhx : Not initialized.";
-char data_020afeec[] = "E2003052914 ACSSND_DetachAhx : Can't use AHX.";
-char data_020aff1c[] = "E2003052906 ACSSND_GetAdxt : Not initialized.";
-char data_020aff4c[] = "E2003052907 ACSSND_GetNumAdxt : Not initialized.";
-
 /* The same 0xe0 object is declared CriFadeGrp in cri_fade_grp.c (w58 / w5c = i58 / i5c). */
 int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
     unsigned long i;
@@ -152,7 +129,7 @@ int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
     int n;
     off = 0;
     if (o->i58 == 1 || o->i5c == 1) {
-        SendErrWrapper(data_020afc1c);
+        SendErrWrapper("E2003052806 ACSSND_Init : Already initialized.");
         return 0;
     }
     CriFadeGrpReset(o);
@@ -178,7 +155,7 @@ int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
             VObj *v = CriMemBlkCreate(buf + off, 0xc);
             o->slot[i] = v;
             if (v == 0) {
-                SendErrWrapper(data_020afc4c);
+                SendErrWrapper("E2003091204 ACSSND_Init : Failed to create ACSSBADX.");
                 PoolObjReleaseParts(o);
                 return 0;
             }
@@ -192,7 +169,7 @@ int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
                     ((cfg->w4 * 0x1460) << 1) + 0x40;
             }
             if (v->vt->f0(v, &par, buf + off, n) == 0) {
-                SendErrWrapper(data_020afc84);
+                SendErrWrapper("E2003052808 ACSSND_Init : Failed to create ADXT handle.");
                 PoolObjReleaseParts(o);
                 return 0;
             }
@@ -201,7 +178,7 @@ int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
         }
         o->ent[i].buf = CriFaderCreate(buf + off, 0x44);
         if (o->ent[i].buf == 0) {
-            SendErrWrapper(data_020afcbc);
+            SendErrWrapper("E2003091203 ACSSND_Init : Failed to create fader handle.");
             PoolObjReleaseParts(o);
             return 0;
         }
@@ -221,7 +198,7 @@ int PoolObjInit(Obj *o, Cfg *cfg, char *buf, int size) {
         memset(o->pc8, 0, cfg->wc * 4);
     }
     if (off > size) {
-        SendErrWrapper(data_020afcf8);
+        SendErrWrapper("E2003052809 ACSSND_Init : Specified work area size is too small.");
         PoolObjReleaseParts(o);
         return 0;
     }
@@ -255,7 +232,7 @@ int PoolObjIsInit(Obj *o) {
 
 void PoolObjStart(Obj *o, int a) {
     if (o->i58 == 0) {
-        SendErrWrapper(data_020afd3c);
+        SendErrWrapper("E2003052810 ACSSND_StartFname : Not initialized.");
         return;
     }
     o->i30 = 0;
@@ -267,7 +244,7 @@ void PoolObjStart(Obj *o, int a) {
    reports state 2 (and w68 is 0), else an immediate stop. */
 void PoolObjStop(Obj *o) {
     if (o->i58 == 0) {
-        SendErrWrapper(data_020afd70);
+        SendErrWrapper("E2003052901 ACSSND_Stop : Not initialized.");
         return;
     }
     if (o->cur->vt->f28(o->cur) == 0) {
@@ -281,7 +258,7 @@ void PoolObjStop(Obj *o) {
 void func_0204f878(Obj *o, int v) {
     int i;
     if (o->i58 == 0) {
-        SendErrWrapper(data_020afd9c);
+        SendErrWrapper("E2003052902 ACSSND_Pause : Not initialized.");
         return;
     }
     func_0204ed2c();
@@ -294,7 +271,7 @@ void func_0204f878(Obj *o, int v) {
 
 int func_0204f8ec(Obj *o) {
     if (o->i58 == 0) {
-        SendErrWrapper(data_020afdc8);
+        SendErrWrapper("E2003062001 ACSSND_GetStatPause : Not initialized.");
         return 4;
     }
     return o->cur->vt->f24(o->cur);
@@ -303,7 +280,7 @@ int func_0204f8ec(Obj *o) {
 int PoolObjGetState(Obj *o) {
     int r;
     if (o->i58 == 0) {
-        SendErrWrapper(data_020afdfc);
+        SendErrWrapper("E2003060200 ACSSND_GetStat : Not initialized.");
         return 4;
     }
     r = o->cur->vt->f28(o->cur);
@@ -324,7 +301,7 @@ void PoolObjSetVolume(Obj *o, int v) {
     Ent *base;
     Ent *e;
     if (o->i58 == 0) {
-        SendErrWrapper(data_020afe2c);
+        SendErrWrapper("E2003052903 ACSSND_SetOutVol : Not initialized.");
         return;
     }
     func_0204ed2c();
@@ -359,11 +336,11 @@ void func_0204fa2c(Obj *o) {
     void *x;
     int off;
     if (o->i58 == 0) {
-        SendErrWrapper(data_020afe5c);
+        SendErrWrapper("E2003052911 ACSSND_AttachAhx : Not initialized.");
         return;
     }
     if (o->cfg.i20 == 0) {
-        SendErrWrapper(data_020afe8c);
+        SendErrWrapper("E2003052912 ACSSND_AttachAhx : Can't use AHX.");
         return;
     }
     for (i = 0; i < o->cnt; i++) {
@@ -381,11 +358,11 @@ void func_0204fad4(Obj *o) {
     int i;
     void *x;
     if (o->i58 == 0) {
-        SendErrWrapper(data_020afebc);
+        SendErrWrapper("E2003052913 ACSSND_DetachAhx : Not initialized.");
         return;
     }
     if (o->cfg.i20 == 0) {
-        SendErrWrapper(data_020afeec);
+        SendErrWrapper("E2003052914 ACSSND_DetachAhx : Can't use AHX.");
         return;
     }
     i = 0;
@@ -404,7 +381,7 @@ void func_0204fad4(Obj *o) {
 
 void *PoolObjGetAdx(Obj *o, int i) {
     if (o->i58 == 0) {
-        SendErrWrapper(data_020aff1c);
+        SendErrWrapper("E2003052906 ACSSND_GetAdxt : Not initialized.");
         return 0;
     }
     if (o->cfg.i1c == 1) {
@@ -418,7 +395,7 @@ void *PoolObjGetAdx(Obj *o, int i) {
 
 int PoolObjGetAdxCount(Obj *o) {
     if (o->i58 == 0) {
-        SendErrWrapper(data_020aff4c);
+        SendErrWrapper("E2003052907 ACSSND_GetNumAdxt : Not initialized.");
         return 0;
     }
     if (o->cfg.i1c == 1) {

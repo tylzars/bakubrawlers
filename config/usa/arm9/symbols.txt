@@ -3132,8 +3132,8 @@ data_020a2e3c kind:data(any) addr:0x020a2e3c local
 sResultWindowItems kind:data(any) addr:0x020a2e48 local
 sResultWindowCells kind:data(any) addr:0x020a2f0c local
 gRankingCellPositions kind:data(any) addr:0x020a2fd0
-data_020a2fd8 kind:data(any) addr:0x020a2fd8
-data_020a2fe4 kind:data(any) addr:0x020a2fe4
+@988 kind:data(any) addr:0x020a2fd8 local
+@990 kind:data(any) addr:0x020a2fe4 local
 gRankingDigitCellPositions kind:data(any) addr:0x020a2ff0
 data_020a3004 kind:data(any) addr:0x020a3004
 gRankingCharacterModelZ kind:data(any) addr:0x020a302c

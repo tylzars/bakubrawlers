@@ -957,12 +957,7 @@ gMode0Rows kind:data(any) addr:0x02278cbc
 gMode3Rows kind:data(any) addr:0x02278ce4
 gMode4Rows kind:data(any) addr:0x02278d0c
 gExtraRows kind:data(any) addr:0x02278d34
-gCharacterModeBases kind:data(any) addr:0x02278d74
-gCharacterBg01ExtraRowBases kind:data(any) addr:0x02278d7a
-gCharacterBg04ExtraRowBases kind:data(any) addr:0x02278d7b
-gCharacterIntervalRowBases kind:data(any) addr:0x02278d7c
-gCharacterCardDelayFrameCounts kind:data(any) addr:0x02278d7d
-gCharacterCardDelayRandomRanges kind:data(any) addr:0x02278d7e
+gSlotCharacterRecords kind:data(any) addr:0x02278d74
 gCharacterRollRows kind:data(any) addr:0x02278e40
 gPlayerRollRow kind:data(any) addr:0x02279060
 gBattleObj01Motions kind:data(any) addr:0x02279080
@@ -1740,8 +1735,8 @@ sItems kind:data(any) addr:0x02285c10 local
 sRewards kind:data(any) addr:0x02285c2c local
 sSparkleSteps kind:data(any) addr:0x02285c5c local
 __sinit_BattleAbility.cpp kind:function(arm,size=0x24) addr:0x02285c98 local
-OV007_CTOR_START kind:data(word) addr:0x02285cbc
-OV007_DATA_START kind:data(any) addr:0x02285ce0
+.p__sinit_BattleAbility.cpp kind:data(word) addr:0x02285cbc local
+_ZTV10BattleBase kind:data(any) addr:0x02285ce0
 _ZTV12ConfrontBg01 kind:data(any) addr:0x02285d44
 @911 kind:data(any) addr:0x02285da8 local
 @912 kind:data(any) addr:0x02285dc0 local
@@ -2718,7 +2713,7 @@ _ZTV20GimmickIkazuchiStart kind:data(any) addr:0x0228b520
 @976 kind:data(any) addr:0x0228b5a4 local
 @977 kind:data(any) addr:0x0228b5b4 local
 @978 kind:data(any) addr:0x0228b5c4 local
-OV007_BSS_START kind:bss addr:0x0228b5e0
+@832 kind:bss addr:0x0228b5e0 local
 @1285 kind:bss addr:0x0228b5ec local
 @934 kind:bss addr:0x0228b5f8 local
 @800 kind:bss addr:0x0228b604 local

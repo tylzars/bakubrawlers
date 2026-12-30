@@ -125,8 +125,8 @@ _ZN15MyroomTipsScene18ClearMessageBufferEv kind:function(arm,size=0x18) addr:0x0
 _ZN15MyroomTipsScene9CountTipsEv kind:function(arm,size=0xc8) addr:0x02228464
 _ZN15MyroomTipsScene14GetUnlockedTipEs kind:function(arm,size=0x80) addr:0x0222852c
 _ZN15MyroomTipsScene11UpdateTextXEv kind:function(arm,size=0x88) addr:0x022285ac
-@740 kind:data(any) addr:0x02228634 local
-@742 kind:data(any) addr:0x02228640 local
+@742 kind:data(any) addr:0x02228634 local
+@740 kind:data(any) addr:0x02228640 local
 gMyroomStatusLineVramOffsets kind:data(any) addr:0x0222864c
 gMyroomStatusLightData kind:data(any) addr:0x02228660
 gMyroomStatusLineTextPos kind:data(any) addr:0x02228688

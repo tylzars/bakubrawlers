@@ -1,10 +1,8 @@
 #ifndef VIDEO_MOBICLIP_PLAYER_HPP
 #define VIDEO_MOBICLIP_PLAYER_HPP
 
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef int s32;
+#include "types.h"
+#include "Video/MobiclipContext.hpp"
 
 // byte source (vtables _ZTV6Reader 0x020a5948 over _ZTV10ReaderBase 0x020a5924, whose virtuals are pure)
 struct Reader;
@@ -36,16 +34,6 @@ struct Reader : ReaderBase {
     virtual void Close();
     struct FSFile *mFile;  // 0c
     u8 mAsyncReadPending;  // 10: set by StartAlignedRead
-};
-
-struct Ctx {
-    u32 mUnk_0;
-    u32 mWidth;  // 04
-    u32 mHeight; // 08
-    u8 mPad[0x30];
-    u32 mUnk_3c;
-    u32 mUnk_40;
-    u32 mUnk_44;
 };
 
 struct AudioCh {

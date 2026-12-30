@@ -2,6 +2,7 @@
 // Mobiclip player internals shared by MobiclipDecoder.cpp and MobiclipFile.cpp.
 #include "types.h"
 #include "Video/MobiclipCodeTable.hpp"
+#include "Video/MobiclipContext.hpp"
 
 extern "C" {
 struct Src;
@@ -12,14 +13,6 @@ struct Src {
     virtual void v3();
     virtual int read(u8 *, u32);
     virtual void adv();
-};
-struct Ctx {
-    u8 *ptr;            // 0x00
-    int pad4[2];
-    void *a[6];         // 0x0c
-    void *b[6];         // 0x24
-    u8 pad3c[0x3b4 - 0x3c];
-    void *o3b4;
 };
 struct Chan {
     u8 d[0x14f8];

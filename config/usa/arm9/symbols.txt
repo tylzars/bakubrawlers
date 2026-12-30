@@ -3064,7 +3064,7 @@ data_020a0101 kind:data(any) addr:0x020a0101
 gBakuganNumbers kind:data(any) addr:0x020a1074
 sMessageWindowOam kind:data(any) addr:0x020a10a0 local
 gCardNumbers kind:data(any) addr:0x020a10ac
-gCardInfo kind:data(any) addr:0x020a1258
+gCardInfo kind:data(any) addr:0x020a1258 local
 gCardAttributeValues kind:data(any) addr:0x020a15ac
 data_020a1aac kind:data(any) addr:0x020a1aac
 data_020a1ac6 kind:data(any) addr:0x020a1ac6

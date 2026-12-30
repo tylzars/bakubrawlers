@@ -230,9 +230,6 @@ extern const u8 gCardAttributeValues[213][6] = {
     {0, 0, 0, 0, 0, 0},       {0, 0, 0, 0, 0, 0},       {0, 0, 0, 0, 0, 0},       {0, 0, 0, 0, 0, 0},
     {0, 0, 0, 0, 0, 0},
 };
-extern const s16 data_020a1aac[13] = {
-    32, 0, 12, -1, -3, 7, -101, -11, 16, 0, -1, 10, -100,
-};
 extern const u8 gCardInfo[][4];
 extern const u16 gCardNumbers[214] = {
     0x0,   0x65,  0x66,  0x67,  0x68,  0x69,  0x6a,  0x6b,  0x6c,  0x6d,  0x6e,  0x6f,  0x70,  0x71,  0x72,  0x73,

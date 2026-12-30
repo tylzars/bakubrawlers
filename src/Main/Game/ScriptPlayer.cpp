@@ -33,8 +33,7 @@
 #define SCRIPT_WAIT_KIND_LERP                                                                                          \
     4  // steps mLerpFrames up to mLerpFrameCount, interpolating every slot
                                                   // (commands 16, 17)
-#define SCRIPT_WAIT_KIND_CHARACTER_ANIM                                                                                \
-    5  // commands 74 / 97, one frame later: func_02067f30 sets the slot's
+#define SCRIPT_WAIT_KIND_CHARACTER_ANIM 5  // commands 74 / 97, one frame later: func_02067f30 sets the slot's
       // mTargetAnimTableIndex and switches the character the slot has to
       // it (UpdateCharacterAnimation); a slot with no character goes on
       // to SCRIPT_WAIT_KIND_LOAD (LoadCharacter). Value < 0 releases the
@@ -1346,6 +1345,9 @@ void ScriptPlayer::ClearUnlockPopupHandle() {
 extern const s8 data_020a1b2a[6][5] = {
     {0, 0, 0, 0xa, 0}, {8, 7, 9, 0xb, 0},         {2, 1, 3, 0xc, 0},
     {5, 4, 6, 0xd, 0}, {0x10, 0xf, 0x11, 0xe, 0}, {0x12, -1, -1, 0xa, 1},
+};
+extern const s16 data_020a1aac[13] = {
+    32, 0, 12, -1, -3, 7, -101, -11, 16, 0, -1, 10, -100,
 };
 extern const s8 data_020a1ac6[3][5] = {
     {0x14, 0x13, -1, 0xb, 0},

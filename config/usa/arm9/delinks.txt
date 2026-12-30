@@ -1140,8 +1140,9 @@ src/Main/Graphics/CharacterIcons.cpp:
     .data       start:0x020b4274 end:0x020b42f4
 
 src/Main/UI/MessageWindow.cpp:
+    complete
     .text       start:0x0206550c end:0x02065c40
-    .rodata     start:0x020a10a0 end:0x020a10ac
+    .rodata     start:0x020a10a0 end:0x020a1aac
     .data       start:0x020b42f4 end:0x020b4314
     .bss        start:0x0221927c end:0x02219288
 

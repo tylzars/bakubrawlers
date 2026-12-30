@@ -51,8 +51,6 @@ typedef struct CriElemW {
     char rest[0x60];
 } CriElemW;
 
-char data_02219190[68];
-
 /* thread configuration handed to func_02047414 (cri_thread.c, same layout as its CriCfg there): three thread
    priorities, three stacks, three stack sizes */
 typedef struct CriCfg {
@@ -63,7 +61,7 @@ typedef struct CriCfg {
     int size0, size1, size2;    /* 0x18, 0x1c, 0x20 */
 } CriCfg;
 
-extern CriGlob data_02218fd0;
+CriGlob data_02218fd0;
 extern CriElemW data_02218fd4[4];
 extern CriElem data_02218fd8[4];
 typedef struct CriFreeCfg {

@@ -4,7 +4,7 @@
     .data       start:0x020a4e80 end:0x020baef8 kind:data align:32
     .bss        start:0x020baf00 end:0x02219440 kind:bss align:32
 
-// CRI audio middleware (2.0, C); code only so far.
+// CRI audio middleware
 libs/cri/src/cri_adx_player.c:
     complete
     .text       start:0x0203dee8 end:0x0203e954
@@ -250,7 +250,7 @@ libs/cri/src/cri_adx_hooks.c:
     .text       start:0x0203de40 end:0x0203dee8
     .bss        start:0x02215890 end:0x022158a0
 
-// MSL C runtime (2.0/sp1p5, C); code only so far.
+// MSL C runtime
 libs/msl/src/msl_string.c:
     complete
     .text       start:0x020122b0 end:0x020125b4
@@ -421,7 +421,7 @@ libs/msl/src/rt_global_ctors.c:
     .text       start:0x020202bc end:0x0202030c
     .bss        start:0x020c17a4 end:0x020c17a8
 
-// NitroSystem (2.0, C); code only so far.
+// NitroSystem
 libs/nns/src/fnd/fnd.c:
     complete
     .text       start:0x02030880 end:0x02030b7c
@@ -540,7 +540,7 @@ libs/nns/src/snd/nns_snd_wavstrm.c:
     .rodata     start:0x02090a60 end:0x02090b24
     .bss        start:0x022149f0 end:0x02215860
 
-// NitroSDK (2.0/sp1p5, C); code only so far.
+// NitroSDK
 libs/nds/src/fx/fx_mtx44_concat.c:
     complete
     .text       start:0x02000de8 end:0x0200144c
@@ -912,13 +912,11 @@ src/Main/System/Game.cpp:
     .data       start:0x020a541c end:0x020a546c
     .bss        start:0x020c17a8 end:0x020d42e8
 
-// provisional: code only; data not assigned yet.
 src/Main/System/Random.cpp:
     complete
     .text       start:0x020219dc end:0x02021af8
     .bss        start:0x020d42e8 end:0x020d4300
 
-// provisional: code only; data not assigned yet.
 src/Main/System/InputManager.cpp:
     complete
     .text       start:0x02021af8 end:0x02021c60
@@ -934,7 +932,6 @@ src/Main/Scene/SceneBase.cpp:
     .data       start:0x020a546c end:0x020a5480
     .bss        start:0x020d430c end:0x020d4318
 
-// provisional: code only; data not assigned yet.
 src/Main/System/TouchManager.cpp:
     complete
     .text       start:0x020224f8 end:0x02022b0c

@@ -8,7 +8,7 @@
 | `include/` | Game headers, grouped by subject |
 | `libs/<name>/` | Library code, each with `src/` and `include/` |
 | `tools/` | Build scripts and checks ([tools/README.md](tools/README.md)); `tools/project.py` has the game's settings |
-| `docs/` | Notes on the compiler, on decompiling and on the memory layout |
+| `docs/` | What is where, the compiler, and how to change the source |
 | `progress/` | The progress graph and its history |
 | `extract/`, `build/` | Your ROM, its extracted files and the build output (never committed) |
 
@@ -40,7 +40,7 @@
 
 ## Adding A File
 1. Add the file and its section ranges to the right `delinks.txt` (`dsd` splits the original object at those
-   boundaries). Boundaries that are guesses should carry a `// provisional` comment above the entry.
+   boundaries).
 2. Write the code, then use `ninja objdiff` and the objdiff GUI, or `tools/probe_compilers.py` for single functions,
    until every function and data section matches.
 3. Mark the entry `complete` and run `ninja`. The ROM must still match, so the compiled object is linked in place of
@@ -58,7 +58,7 @@
 ## Rules
 - Never commit anything taken from the game: ROMs, assets, extracted files or disassembly. Text the game code
   itself uses (string literals, file paths) belongs in source like any other constant.
-- Don't copy code or prose from other projects. Write SDK headers yourself from the public API and observed codegen.
+- Don't copy code or prose from other projects. Write SDK headers yourself from the public API.
 - Data the code uses is written as typed source (structs and arrays with their values), not as raw byte dumps.
   Bytes with no meaning as data (the secure-area filler) are read from your ROM at build time (`tools/expand_incbin.py`).
 - Third-party code: the sixteen `libs/msl/src/` math files `e_*.c`, `k_*.c` and `s_*.c` are fdlibm, which the game's

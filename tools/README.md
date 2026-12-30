@@ -33,26 +33,6 @@ flags) are in `project.py`.
 | `mark_complete.py` | Mark a unit as linked from source, or undo it |
 | `sync_linked_symbols.py` | Bring symbols.txt in line with the linked result |
 
-## Finding A Match
-| Script | Use |
-| --- | --- |
-| `auto_permute.py` | Try every order of the marked declarations of a unit |
-| `permute.py` | Try the orders of one function's declarations |
-| `permuter.py` | Random search over source transformations |
-| `mutate.py` | Search over small source changes |
-| `mwcc_trace.py` | Show the compiler's decisions while it compiles a function |
-| `data_order.py` | Work out a declaration order for one section |
-| `layout_search.py` | Search the order of a file's statics and headers |
-| `fix_static_order.py` | Apply an order of statics |
-| `fix_layout.py` | Try header orders by compiling them |
-| `longmul_scan.py` | Count a 64-bit multiply form that differs between compiler builds |
-| `match_external.py` | Find functions of other objects in the ROM |
-| `sp_differential.py` | Compare the code of every compiler build |
-| `resolve_undefined.py` | Place the symbols that code refers to |
-| `rename_sdk.py` | Rename placeholder names |
-| `clean_notes.py` | Remove the notes of functions that match now |
-| `gen_window_tables.py` | Write the window tables |
-
 ## Run By The Build
 You do not call these yourself.
 

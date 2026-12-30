@@ -8,7 +8,6 @@
 - CMake, clang, lld and libclang (LLVM 17+) for building `wibo`
 - ARM binutils (`arm-none-eabi-objdump`, `arm-none-eabi-objcopy`, `arm-none-eabi-c++filt`; Debian/Ubuntu
   `binutils-arm-none-eabi`)
-- `gdb`, only for `tools/mwcc_trace.py`
 
 ## Steps
 1. Put your ROM at the path [extract/README.md](extract/README.md) gives and check its SHA-1.

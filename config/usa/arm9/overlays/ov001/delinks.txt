@@ -11,7 +11,6 @@ src/01_Arena/Scene/ArenaScene.cpp:
     .data       start:0x022278c0 end:0x02227dc0
     .bss        start:0x02229260 end:0x0222929c
 
-// provisional: code only; data not assigned yet.
 src/01_Arena/Scene/ArenaWindowScene.cpp:
     complete
     .text       start:0x0221cb4c end:0x0221e17c

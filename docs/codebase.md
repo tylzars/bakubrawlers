@@ -1,6 +1,5 @@
 # Codebase
-What is where. How to work on it: [decompiling.md](decompiling.md); compiler versions and flags: [compiler.md](compiler.md);
-the address map of the main module: [main_layout.md](main_layout.md).
+What is where. How to work on it: [decompiling.md](decompiling.md); compiler versions and flags: [compiler.md](compiler.md).
 
 ## Top Level
 - `src/`: the game, one folder for the main module and one for each overlay (code that is loaded only while it is needed).
@@ -30,4 +29,4 @@ the address map of the main module: [main_layout.md](main_layout.md).
 | `nns` | NitroSystem: 3D, sound, heaps, video memory managers |
 | `cri` | CRI middleware: ADX and AHX audio, streams, file devices |
 | `msl` | the C runtime library, with the soft-float and division routines written in assembly |
-| `c`, `cpp` | the standard C and C++ headers |
+| `c` | the standard C headers |

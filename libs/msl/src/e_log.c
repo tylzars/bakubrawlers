@@ -11,9 +11,9 @@
 
 #define __HI(x) *(1 + (int *) &x)
 #define __LO(x) *(int *) &x
-extern int data_020c1790;
-extern double data_020c1794;
-double data_020c1794;
+extern int errno;
+extern double gLogZero;
+double gLogZero;
 
 static const double ln2_hi = 6.93147180369123816490e-01;
 static const double ln2_lo = 1.90821492927058770002e-10;
@@ -26,7 +26,7 @@ static const double Lg5 = 1.818357216161805012e-01;
 static const double Lg6 = 1.531383769920937332e-01;
 static const double Lg7 = 1.479819860511658591e-01;
 
-double func_020186f0(double x) {
+double __ieee754_log(double x) {
     double hfsq, f, s, z, R, w, t1, t2, dk;
     int k, hx, i, j;
     unsigned lx;
@@ -36,11 +36,11 @@ double func_020186f0(double x) {
     k = 0;
     if (hx < 0x00100000) {
         if (((hx & 0x7fffffff) | lx) == 0) {
-            return -two54 / data_020c1794;
+            return -two54 / gLogZero;
         }
         if (hx < 0) {
-            data_020c1790 = 33;
-            return (x - x) / data_020c1794;
+            errno = 33;
+            return (x - x) / gLogZero;
         }
         k -= 54;
         x *= two54;
@@ -56,9 +56,9 @@ double func_020186f0(double x) {
     k += (i >> 20);
     f = x - 1.0;
     if ((0x000fffff & (2 + hx)) < 3) {
-        if (f == data_020c1794) {
+        if (f == gLogZero) {
             if (k == 0) {
-                return data_020c1794;
+                return gLogZero;
             } else {
                 dk = (double) k;
                 return dk * ln2_hi + dk * ln2_lo;

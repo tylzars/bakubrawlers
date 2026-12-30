@@ -13,13 +13,13 @@ typedef struct {
     u8 pad54[0x560];
 } SndCaptureWork;
 
-s32 data_022143b4[2];
-SndCaptureMsgQueue data_022143bc;
+s32 sCaptureClearedWord[2];
+SndCaptureMsgQueue gCaptureMessageQueue;
 SndCaptureWork gCaptureWork;
 
 
 void NNSi_SndCaptureInit(void) {   // init
-    data_022143b4[0] = 0;
+    sCaptureClearedWord[0] = 0;
     gCaptureWork.cap.active = 0;
 }
 
@@ -59,7 +59,7 @@ void NNSi_SndCaptureStop(void) {   // stop
         u32 tag = SND_GetCurrentCommandTag();
         SND_FlushCommand(1);
         SND_WaitForCommandProc(tag);
-        while (OS_ReceiveMessage(&data_022143bc.queue, 0, 0) != 0) {
+        while (OS_ReceiveMessage(&gCaptureMessageQueue.queue, 0, 0) != 0) {
         }
     }
     if (c->capSlots != 0) {

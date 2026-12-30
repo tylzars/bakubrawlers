@@ -17,7 +17,7 @@ typedef struct ScanSpec {
 typedef int (*ReadFn)(void *, int, int);
 
 extern const unsigned short gCharTypeMap[];
-extern float data_020a5078;
+extern float gFloatNan;
 #define ISSPACEM(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x100))
 static inline int ISSPACE(int c)
 {
@@ -203,13 +203,13 @@ int ScanFormatted(ReadFn rd, void *ctx, const char *fmt, char *ap, int flag)
         case 'a': case 'A': case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': {
             double x;
             if (stop) {
-                x = (double)data_020a5078;
+                x = (double) gFloatNan;
             } else {
                 x = ScanDouble(spec.width, rd, ctx, &consumed, &ovf);
                 if (consumed == 0) {
                     if (flag == 0) goto done;
                     stop = 1;
-                    x = (double)data_020a5078;
+                    x = (double) gFloatNan;
                 } else {
                     count += consumed;
                 }

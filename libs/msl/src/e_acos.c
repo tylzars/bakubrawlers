@@ -11,7 +11,7 @@
 
 #define __HI(x) *(1+(int*)&x)
 #define __LO(x) *(int*)&x
-extern float data_020a5078;
+extern float gFloatNan;
 extern double sqrt(double);
 static const double one = 1.00000000000000000000e+00;
 static const double pi = 3.14159265358979311600e+00;
@@ -28,7 +28,7 @@ static const double qS2 = 2.02094576023350569471e+00;
 static const double qS3 = -6.88283971605453293030e-01;
 static const double qS4 = 7.70381505559019352791e-02;
 
-double func_020177ac(double x)
+double __ieee754_acos(double x)
 {
     double z, p, q, r, w, s, c, df;
     int hx, ix;
@@ -39,7 +39,7 @@ double func_020177ac(double x)
             if (hx > 0) return 0.0;
             else return pi;
         }
-        return data_020a5078;
+        return gFloatNan;
     }
     if (ix < 0x3fe00000) {
         if (ix <= 0x3c600000) return pio2_hi;

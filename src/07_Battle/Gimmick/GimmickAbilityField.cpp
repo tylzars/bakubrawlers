@@ -112,7 +112,7 @@ void GimmickAbilityField::Load() {
     mAnimEnabled = 1;
     sResources[1]->AddRef(1);
     mModelB = sResources[1]->mModel->CreateInstance(0);
-    func_020331a4(mModelB->mModelFile->mResModel, 0, 0x3f000000);
+    SetAllMaterialPolyAttrMaskBits(mModelB->mModelFile->mResModel, 0, 0x3f000000);
     ChangeDir("/");
 }
 
@@ -159,7 +159,7 @@ void GimmickAbilityField::DrawModelB() {
     v.z = FX_Mul(v.z, 0xa000);
     VEC_Add(&v, &mPosition, &v);
     MTX_SetTranslation43(&mtx, &v);
-    data_02211374.mPolygonAttr = 0x1f00c0 | (sPolygonIds[mInstanceIndex] << 24);
+    NNS_G3dGlb.mPolygonAttr = 0x1f00c0 | (sPolygonIds[mInstanceIndex] << 24);
     mModelB->Draw(&mtx, &mScale);
 }
 

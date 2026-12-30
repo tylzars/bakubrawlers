@@ -28,12 +28,12 @@ typedef struct LocaleCollate {
 } LocaleCollate;
 
 typedef struct Locale {
-    LocaleTime *unk0;
-    LocaleCollate *unk4;
+    LocaleTime *mTime;
+    LocaleCollate *mSort;
     CharConv *conv;
 } Locale;
 
-extern float data_020a5078;
+extern float gFloatNan;
 extern Locale sLocale;
 
 extern void strncpy(char *, const char *, size_t_);
@@ -60,57 +60,57 @@ char *CopyString(char *dst, const char *src) {
 }
 
 /* strlen */
-int GetStringLength(const char *s) {
+int GetStringLength(const char *str) {
     int n = 0;
-    while (s[n]) {
+    while (str[n]) {
         n++;
     }
     return n;
 }
 
 /* the quiet NaN constant as a double; the NAN(...) text argument is ignored */
-double func_02012350(const char *tag) {
-    return data_020a5078;
+double nan(const char *tag) {
+    return gFloatNan;
 }
 
-int mbtowc(wchar_t_ *pwc, const char *s, size_t_ n) {
-    return sLocale.conv->mbtowc(pwc, s, n);
+int mbtowc(wchar_t_ *pwc, const char *src, size_t_ size) {
+    return sLocale.conv->mbtowc(pwc, src, size);
 }
 
 /* mbtowc */
-int MbtowcSingleByte(wchar_t_ *pwc, const char *s, size_t_ n) {
-    if (s == 0) {
+int MbtowcSingleByte(wchar_t_ *pwc, const char *src, size_t_ size) {
+    if (src == 0) {
         return 0;
     }
-    if (n == 0) {
+    if (size == 0) {
         return -1;
     }
     if (pwc) {
-        *pwc = *(unsigned char *) s;
+        *pwc = *(unsigned char *) src;
     }
-    if (*s == 0) {
+    if (*src == 0) {
         return 0;
     }
     return 1;
 }
 
-int wctomb(char *s, wchar_t_ wc) {
-    if (s == 0) {
+int wctomb(char *dst, wchar_t_ wc) {
+    if (dst == 0) {
         return 0;
     }
-    *s = wc;
+    *dst = wc;
     return 1;
 }
 
-int WcToMbLocale(char *s, wchar_t_ wc) {
-    return sLocale.conv->wctomb(s, wc);
+int WcToMbLocale(char *dst, wchar_t_ wc) {
+    return sLocale.conv->wctomb(dst, wc);
 }
 
 /* converts the wide string src into dst through the locale's wctomb (wctomb here: the low byte,
    one byte per character), stopping before a character that would pass n bytes. At the wide NUL it writes
    dst[len] = 0 even when len == n (one byte past n). Returns the byte count, 0 for a null dst or src, never an
    error. */
-size_t_ wcstombs(char *dst, const wchar_t_ *src, size_t_ n) {
+size_t_ wcstombs(char *dst, const wchar_t_ *src, size_t_ size) {
     char tmp[4];
     size_t_ len = 0;
     size_t_ cl;
@@ -123,12 +123,12 @@ size_t_ wcstombs(char *dst, const wchar_t_ *src, size_t_ n) {
             break;
         }
         cl = WcToMbLocale(tmp, *src++);
-        if (len + cl > n) {
+        if (len + cl > size) {
             break;
         }
         strncpy(dst + len, tmp, cl);
         len += cl;
-        if (len > n) {
+        if (len > size) {
             break;
         }
     }
@@ -136,54 +136,54 @@ size_t_ wcstombs(char *dst, const wchar_t_ *src, size_t_ n) {
 }
 
 /* forward byte copy */
-void *CopyBytes(void *dst, const char *src, size_t_ n) {
+void *CopyBytes(void *dst, const char *src, size_t_ size) {
     char *d = dst;
-    if (n) {
+    if (size) {
         do {
             *d++ = *src++;
-        } while (--n);
+        } while (--size);
     }
     return dst;
 }
 
-void *memset(void *dst, int c, size_t_ n) {
-    FillBytes(dst, c, n);
+void *memset(void *dst, int value, size_t_ size) {
+    FillBytes(dst, value, size);
     return dst;
 }
 
-void *memchr(const void *p, int c, size_t_ n) {
-    const unsigned char *s = p;
-    unsigned char ch = c;
-    if (n) {
+void *memchr(const void *src, int value, size_t_ size) {
+    const unsigned char *s = src;
+    unsigned char ch = value;
+    if (size) {
         do {
             if (*s++ == ch) {
                 return (void *) (s - 1);
             }
-        } while (--n);
+        } while (--size);
     }
     return 0;
 }
 
-int memcmp(const void *a, const void *b, size_t_ n) {
-    const unsigned char *p = a, *q = b;
-    if (n) {
+int memcmp(const void *lhs, const void *rhs, size_t_ size) {
+    const unsigned char *p = lhs, *q = rhs;
+    if (size) {
         do {
             if (*p++ != *q++) {
                 return (p[-1] < q[-1]) ? -1 : 1;
             }
-        } while (--n);
+        } while (--size);
     }
     return 0;
 }
 
 /* fill memory with a byte */
-void FillBytes(void *dst, int val, size_t_ n) {
+void FillBytes(void *dst, int val, size_t_ size) {
     unsigned char *p = dst;
     unsigned v = (unsigned char) val;
-    if (n >= 32) {
+    if (size >= 32) {
         unsigned a = -(unsigned) p & 3;
         if (a) {
-            n -= a;
+            size -= a;
             do {
                 *p++ = (unsigned char) v;
             } while (--a);
@@ -192,7 +192,7 @@ void FillBytes(void *dst, int val, size_t_ n) {
             v = (v << 24) | (v << 16) | (v << 8) | v;
         }
         {
-            unsigned blocks = n >> 5;
+            unsigned blocks = size >> 5;
             unsigned *wp = (unsigned *) p;
             if (blocks) {
                 do {
@@ -207,7 +207,7 @@ void FillBytes(void *dst, int val, size_t_ n) {
                     wp += 8;
                 } while (--blocks);
             }
-            blocks = (n & 0x1f) >> 2;
+            blocks = (size & 0x1f) >> 2;
             if (blocks) {
                 do {
                     *wp++ = v;
@@ -215,12 +215,12 @@ void FillBytes(void *dst, int val, size_t_ n) {
             }
             p = (unsigned char *) wp;
         }
-        n &= 3;
+        size &= 3;
     }
-    if (n == 0) {
+    if (size == 0) {
         return;
     }
     do {
         *p++ = (unsigned char) v;
-    } while (--n);
+    } while (--size);
 }

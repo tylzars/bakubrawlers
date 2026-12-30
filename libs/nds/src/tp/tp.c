@@ -243,10 +243,7 @@ int TP_CalcCalibrateParam(TPCalibrateParam *p, u16 x1, u16 y1, u16 px1, u16 py1,
         return 1;
     }
     p->xDotSize = r;
-    // The halfword conversion becomes a shift pair (lsl #9, asr #16) in the backend, and the register for its first
-    // shift is numbered after the shared -0x8000 constant, so it is coloured first: that puts the y0 value in r0 and
-    // the constant in r1. With the conversion the range checks below can no longer fail in C terms, but they are still
-    // emitted. The cast may stand in for a different construct with the same codegen.
+    // The cast to s16 comes before the range check, so the check below cannot fail here.
     {
         s32 v = (s16) ((((x1 + lx2) << 8) - p->xDotSize * (px1 + lpx2)) >> 7);
         if (v >= 0x8000 || v < -0x8000) {

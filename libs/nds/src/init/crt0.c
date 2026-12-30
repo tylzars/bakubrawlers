@@ -4,14 +4,14 @@
 extern char SDK_AUTOLOAD_DTCM_START[];
 extern char BuildInfo[];
 extern void OS_IrqHandler(void);
-extern void func_020202bc(void);
+extern void _fp_init(void);
 extern void CallStaticConstructors(void);
 extern void main(void);
 void INITi_CpuClear32(unsigned val, unsigned *dst, unsigned size);
 void MIi_UncompressBackward(void *end);
 void do_autoload(void);
 void init_cp15(void);
-void func_02000b98(void);
+void NitroStartUp(void);
 void AutoloadCallback(void);
 
 // Startup entry. Masks interrupts, waits for scanline 0, sets up the memory protection/cache,
@@ -20,7 +20,7 @@ void AutoloadCallback(void);
 // 1 KB of OAM with the word 0x200, unpacks the compressed block described by the build table,
 // copies and zero-fills the autoload areas, clears the BSS range and flushes both caches over it,
 // zeroes the word, stores the IRQ handler address at data TCM + 0x3ffc, calls
-// func_020202bc (empty), func_02000b98 (empty) and CallStaticConstructors, and finally jumps to main with
+// _fp_init (empty), NitroStartUp (empty) and CallStaticConstructors, and finally jumps to main with
 // lr = 0xffff0000 and sp lowered to an 8-byte boundary.
 // Not compiled: switches processor modes with msr (setting each mode's sp) and keeps the caches coherent with CP15
 // mcr instructions, which C has no expression for.
@@ -98,8 +98,8 @@ L_flush:
     add r1, r1, #0x3c
     ldr r0, =OS_IrqHandler          // store the IRQ handler pointer
     str r0, [r1, #0]
-    bl func_020202bc
-    bl func_02000b98
+    bl _fp_init
+    bl NitroStartUp
     bl CallStaticConstructors
     ldr r1, =main
     ldr lr, =0xffff0000
@@ -310,7 +310,7 @@ asm void init_cp15(void) {
 }
 
 // Empty hook: returns immediately.
-void func_02000b98(void) {}
+void NitroStartUp(void) {}
 
 // Empty hook: returns immediately.
 void OSi_ReferSymbol(const void *s) {}

@@ -6,12 +6,12 @@ typedef struct {
     u8 pad[0x38];
     u32 count;
 } SndWaveHdr;   // 0x3c bytes of wave archive header
-extern SndWaveHdr data_022149b4;
-extern SndWaveHdr data_022149b4_h; // same address as data_022149b4 (second literal-pool word)
+extern SndWaveHdr sWaveArcHeader;
+extern SndWaveHdr sWaveArcHeaderFields; // same address as sWaveArcHeader (second literal-pool word)
 
 // read file `a` into a new heap block, with `cb` run when the block is freed
-void *NNSi_SndArcLoadFile(u32 a, void *cb, void *c, u32 d, SndHeap *heap) {
-    u32 size = NNS_SndArcGetFileSize(a);
+void *NNSi_SndArcLoadFile(u32 fileId, void *cb, void *callbackArg1, u32 callbackArg2, SndHeap *heap) {
+    u32 size = NNS_SndArcGetFileSize(fileId);
     void *blk;
     if (size == 0) {
         return 0;
@@ -19,11 +19,11 @@ void *NNSi_SndArcLoadFile(u32 a, void *cb, void *c, u32 d, SndHeap *heap) {
     if (heap == 0) {
         return 0;
     }
-    blk = NNS_SndHeapAlloc(heap, size + 0x20, cb, c, d);
+    blk = NNS_SndHeapAlloc(heap, size + 0x20, cb, callbackArg1, callbackArg2);
     if (blk == 0) {
         return 0;
     }
-    if (NNS_SndArcReadFile(a, blk, size, 0) != size) {
+    if (NNS_SndArcReadFile(fileId, blk, size, 0) != size) {
         return 0;
     }
     DC_StoreRange(blk, size);
@@ -86,10 +86,10 @@ void *LoadSplitWaveArcHeaderAndTable(u32 id, SndHeap *heap, int flag) {
     if (p == 0) {
         SndArc *x;
         int n;
-        if (NNS_SndArcReadFile(id, &data_022149b4, 0x3c, 0) != 0x3c) {
+        if (NNS_SndArcReadFile(id, &sWaveArcHeader, 0x3c, 0) != 0x3c) {
             return 0;
         }
-        tblBytes = data_022149b4_h.count * 4;
+        tblBytes = sWaveArcHeaderFields.count * 4;
         total = tblBytes * 2;
         if (heap == 0) {
             return 0;
@@ -114,14 +114,14 @@ void *LoadSplitWaveArcHeaderAndTable(u32 id, SndHeap *heap, int flag) {
 }
 
 // free callback helper: drop the cache entry if it still points at the freed block
-void ClearMatchingFatEntryCache(void *p, SndArc *x, u32 id) {
+void ClearMatchingFatEntryCache(void *p, SndArc *arc, u32 id) {
     SndArc *old;
     u32 irq;
-    if (x == 0) {
+    if (arc == 0) {
         return;
     }
     irq = OS_DisableInterrupts();
-    old = NNS_SndArcSetCurrent(x);
+    old = NNS_SndArcSetCurrent(arc);
     if (p == NNS_SndArcGetFileAddress(id)) {
         NNS_SndArcSetFileAddress(id, 0);
     }
@@ -129,26 +129,26 @@ void ClearMatchingFatEntryCache(void *p, SndArc *x, u32 id) {
     OS_RestoreInterrupts(irq);
 }
 
-void SeqDisposeCallback(void *p, u32 size, SndArc *x, u32 id) {
-    ClearMatchingFatEntryCache(p, x, id);
-    SND_InvalidateSeqData(p, (u8 *) p + size);
+void SeqDisposeCallback(void *mem, u32 size, SndArc *arc, u32 id) {
+    ClearMatchingFatEntryCache(mem, arc, id);
+    SND_InvalidateSeqData(mem, (u8 *) mem + size);
 }
 
-void BankFileFreeCallback(void *p, u32 size, SndArc *x, u32 id) {
-    ClearMatchingFatEntryCache(p, x, id);
-    SND_InvalidateBankData(p, (u8 *) p + size);
-    SND_DestroyBank(p);
+void BankFileFreeCallback(void *mem, u32 size, SndArc *arc, u32 id) {
+    ClearMatchingFatEntryCache(mem, arc, id);
+    SND_InvalidateBankData(mem, (u8 *) mem + size);
+    SND_DestroyBank(mem);
 }
 
-void WaveArcFileFreeCallback(void *p, u32 size, SndArc *x, u32 id) {
-    ClearMatchingFatEntryCache(p, x, id);
-    SND_InvalidateWaveData(p, (u8 *) p + size);
-    SND_DestroyWaveArc(p);
+void WaveArcFileFreeCallback(void *mem, u32 size, SndArc *arc, u32 id) {
+    ClearMatchingFatEntryCache(mem, arc, id);
+    SND_InvalidateWaveData(mem, (u8 *) mem + size);
+    SND_DestroyWaveArc(mem);
 }
 
-void SplitWaveArcFreeCallback(void *p, u32 size, SndArc *x, u32 id) {
-    ClearMatchingFatEntryCache(p, x, id);
-    SND_DestroyWaveArc(p);
+void SplitWaveArcFreeCallback(void *mem, u32 size, SndArc *arc, u32 id) {
+    ClearMatchingFatEntryCache(mem, arc, id);
+    SND_DestroyWaveArc(mem);
 }
 
 void WaveArcEntryFreeCallback(void *p, u32 size, SNDWaveArc *wave, u32 idx) {   // free callback for a single wave
@@ -205,4 +205,4 @@ int LoadBankWaveArcEntries(SNDWaveArc *wave, SNDBank *bank, int idx, u32 file, S
     return 1;
 }
 
-SndWaveHdr data_022149b4;
+SndWaveHdr sWaveArcHeader;

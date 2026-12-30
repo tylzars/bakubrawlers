@@ -156,7 +156,7 @@ public:
     BOOL Advance();
     void InitChannel(u32 channel, ModelAnimFile *anim, u8 *table);
     void ResetFrames(); // clears mReachedEnd, every channel to frame 0 (channel 0 also EnableAllJoints, channel 2
- // func_02031518 per entry)
+ // EnableAnmObjID per entry)
     s32 GetFrameCountForSet(u32 set);
     void StepAnimObjAndRecordEnd(NNSG3dAnmObj *obj);
     BOOL StepAnimObj(NNSG3dAnmObj *obj);

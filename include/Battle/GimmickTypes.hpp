@@ -323,8 +323,9 @@ struct GimmickAbilityRow {
     /* 0c */
 };
 extern const GimmickAbilityRow gAbilityRows[];
-extern "C" void func_020331a4(void *nsbmd, u32 value,
-                              u32 mask); // sets the bits of `mask` of every material's polygon attribute
+extern "C" void
+SetAllMaterialPolyAttrMaskBits(void *nsbmd, u32 value,
+                               u32 mask); // sets the bits of `mask` of every material's polygon attribute
 
 class GimmickAbilityField : public Gimmick { // models ability_filed0 / ability_filed1
 public:
@@ -342,7 +343,7 @@ public:
     /* 10 */ virtual void Unload();
     /* 14 */ virtual void Finish();
 
-    void DrawModelB(); // also sets data_02211374.mUnk_9c from mInstanceIndex before the draw
+    void DrawModelB(); // also sets NNS_G3dGlb.mUnk_9c from mInstanceIndex before the draw
 };
 // Model-less pull field (no Load/Unload work): while the target is inside, adds mPullPerFrame to its mBaseVelocity,
 // towards a point 0x8000 nearer mPosition turned by 0x71c.

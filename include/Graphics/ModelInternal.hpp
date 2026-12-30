@@ -37,8 +37,8 @@ struct NNSG3dResTex {
 };
 
 // Texture VRAM allocator hooks (NNS gfd function pointers).
-extern u32 (*data_020a5880)(u32 size, int is4x4, u32 opt);
-extern int (*data_020a5884)(u32 key);
+extern u32 (*NNS_GfdDefaultFuncAllocTexVram)(u32 size, int is4x4, u32 opt);
+extern int (*NNS_GfdDefaultFuncFreeTexVram)(u32 key);
 extern u32 (*NNS_GfdDefaultFuncAllocPlttVram)(u32 size, int is4pltt, u32 opt);
 extern int (*NNS_GfdDefaultFuncFreePlttVram)(u32 key);
 
@@ -82,12 +82,12 @@ struct NNSG3dAnmObj {
     /* 08 */ NNSG3dResAnm *mRes;
 };
 
-extern "C" NNSG3dResAnmSet *func_02033810(void *file);
-extern "C" NNSG3dResAnmSet *func_020336a0(void *file);
-extern "C" NNSG3dResAnmSet *func_020337f4(void *file);
-extern "C" NNSG3dResAnmSet *func_020337bc(void *file);
-extern "C" NNSG3dResAnmSet *func_020337d8(void *file);
-extern "C" void func_02031518(NNSG3dAnmObj *obj, u32 id);
+extern "C" NNSG3dResAnmSet *GetJntAnmSet(void *file);
+extern "C" NNSG3dResAnmSet *GetVisAnmSet(void *file);
+extern "C" NNSG3dResAnmSet *GetMatColAnmSet(void *file);
+extern "C" NNSG3dResAnmSet *GetTexPatAnmSet(void *file);
+extern "C" NNSG3dResAnmSet *GetTexSrtAnmSet(void *file);
+extern "C" void EnableAnmObjID(NNSG3dAnmObj *obj, u32 id);
 extern "C" void *GetFirstBlockEntryTarget(void *file, u32 index);
 extern "C" u32 GetAnmObjSize(void *anm, void *model);
 extern "C" void InitAnmObj(void *mem, void *anm, void *model, void *tex);
@@ -118,17 +118,17 @@ extern "C" void RemoveAnmObjFromRenderObj(void *renderObj, NNSG3dAnmObj *obj);
 extern "C" void NNS_G3dRenderObjSetCallBack(void *renderObj, void (*callback)(NNSG3dRS *), u32 unused, u32 slot,
                                             u32 stage);
 extern "C" void ClearRenderObjCallback(void *renderObj);
-extern "C" void func_02032cc8(MtxFx43 *mtx, void *vectorMtx);
+extern "C" void NNS_G3dGetCurrentMtx(MtxFx43 *mtx, void *vectorMtx);
 extern "C" void FlushFifoCommandBuffer();
 extern "C" BOOL G3X_GetBoxTestResult(s32 *result);
 extern "C" void SetG3dGlbTrans(const VecFx32 *trans);
 extern "C" void SetG3dGlbScale(const VecFx32 *scale);
-extern "C" void func_02032284();
-extern "C" void func_01ffb0ec(void *renderObj);
+extern "C" void FlushG3dGlb();
+extern "C" void NNS_G3dDraw(void *renderObj);
 
 extern "C" void VEC_NormalizeS16(s16 *in, s16 *out);
 extern "C" void NNS_G3dGlbLightColor(u32 index, u32 color);
-extern "C" void func_02032320(u32 index, s32 x, s32 y, s32 z);
+extern "C" void NNS_G3dGlbLightVector(u32 index, s32 x, s32 y, s32 z);
 
 extern "C" void MTX_ApplyRotY43(MtxFx43 *mtx, u16 angle);
 extern "C" void MTX_ApplyRotX43(MtxFx43 *mtx, u16 angle);

@@ -122,12 +122,12 @@ struct G3dGlbView {
     /* 258 */ VecFx32 mCameraTarget;
     /* 264 */
 };
-extern G3dGlbView data_02211374;
+extern G3dGlbView NNS_G3dGlb;
 extern MtxFx43 gIdentityMtx43;
 
-extern "C" MtxFx44 *func_02032710();
-extern "C" MtxFx44 *func_02032604();
-extern "C" MtxFx43 *func_020323b8();
+extern "C" MtxFx44 *GetG3dGlbInvCameraProj();
+extern "C" MtxFx44 *GetG3dGlbInvProj();
+extern "C" MtxFx43 *NNS_G3dGlbGetInvV();
 
 // Matrix routines in ITCM (libs/nds/src/fx): MTX_LookAt builds a look-at matrix, MTX_SetTranslation43 only writes v
 // into m->_[9..11], MTX_Concat43 concatenates two matrices.

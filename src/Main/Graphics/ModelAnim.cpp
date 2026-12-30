@@ -53,19 +53,19 @@ void ModelAnim::InitChannel(u32 channel, ModelAnimFile *anim, u8 *table) {
     u8 count = 0;
     switch (channel) {
         case 0:
-            count = func_02033810(anim->mFile)->mCount;
+            count = GetJntAnmSet(anim->mFile)->mCount;
             break;
         case 1:
-            count = func_020336a0(anim->mFile)->mCount;
+            count = GetVisAnmSet(anim->mFile)->mCount;
             break;
         case 2:
-            count = func_020337f4(anim->mFile)->mCount;
+            count = GetMatColAnmSet(anim->mFile)->mCount;
             break;
         case 3:
-            count = func_020337bc(anim->mFile)->mCount;
+            count = GetTexPatAnmSet(anim->mFile)->mCount;
             break;
         case 4:
-            count = func_020337d8(anim->mFile)->mCount;
+            count = GetTexSrtAnmSet(anim->mFile)->mCount;
             break;
     }
     if (count == 0) {
@@ -95,7 +95,7 @@ void ModelAnim::ResetFrames() {
                 break;
             case 2:
                 for (u8 i = 0; i < ((u8 *) mNitroModel->mResModel)[0x18]; i++) {
-                    func_02031518(obj, i);
+                    EnableAnmObjID(obj, i);
                 }
                 break;
         }
@@ -189,7 +189,7 @@ void ModelAnim::EnableAllJoints() {
         return;
     }
     for (u8 i = 0; i < ((u8 *) mNitroModel->mResModel)[0x17]; i++) {
-        func_02031518(obj, i);
+        EnableAnmObjID(obj, i);
     }
 }
 

@@ -3,7 +3,7 @@
 
     .text
     .arm
-    .extern data_020c1790
+    .extern errno
     .extern _fadd_add_magnitudes
     .extern _s32_div_f
     .extern _u32_div_f_nonzero_divisor
@@ -590,19 +590,19 @@ _fneq:
     bx lr
     .size _fneq, . - _fneq
 
-// func_0201edb8: reverse-operand entry for _fdiv: swaps the two float operands with three
+// _frdiv: reverse-operand entry for _fdiv: swaps the two float operands with three
 // exclusive-ors each and falls through into _fdiv, which follows directly. Nothing in
 // the program calls it, so the link keeps it with a force_active entry.
 // Not compiled: has no return. After swapping the operands it runs on into _fdiv, which is placed directly after it.
 // A compiled function always ends in a return or a branch: `return _fdiv(b, a);` moves the operands through a spare
 // register and ends in a tail call (`ldr ip, =_fdiv; bx ip`).
-    .global func_0201edb8
-    .type func_0201edb8, @function
-func_0201edb8:
+    .global _frdiv
+    .type _frdiv, @function
+_frdiv:
     eor r0, r0, r1
     eor r1, r0, r1
     eor r0, r0, r1
-    .size func_0201edb8, . - func_0201edb8
+    .size _frdiv, . - _frdiv
 
 // Single-precision divide/convert/multiply/subtract and the 64-bit integer dividers.
 //
@@ -628,7 +628,7 @@ func_0201edb8:
 // operands are normalised with clz first.
 // Not compiled: keeps its 256-byte reciprocal table inside its own code and addresses it with `sub r0, pc, #0x94` (pc
 // read as data), and normalises denormal operands with `clz`, which this compiler never emits: it has no clz
-// intrinsic, and `__builtin_clz` and `__clz` compile as calls to an external function. func_0201edb8 runs into its
+// intrinsic, and `__builtin_clz` and `__clz` compile as calls to an external function. _frdiv runs into its
 // first instruction.
     .global _fdiv
     .type _fdiv, @function
@@ -1208,19 +1208,19 @@ _fmul:
     bx lr
     .size _fmul, . - _fmul
 
-// func_0201f4e4: reverse-operand entry for _fsub: swaps r0 and r1 with three exclusive-ors
+// _frsb: reverse-operand entry for _fsub: swaps r0 and r1 with three exclusive-ors
 // and falls through into _fsub, which follows directly. Nothing in the program calls it, so
 // the link keeps it with a force_active entry.
 // Not compiled: has no return. After swapping the operands it runs on into _fsub, which is placed directly after it.
 // A compiled function always ends in a return or a branch: `return _fsub(b, a);` moves the operands through a spare
 // register and ends in a tail call (`ldr ip, =_fsub; bx ip`).
-    .global func_0201f4e4
-    .type func_0201f4e4, @function
-func_0201f4e4:
+    .global _frsb
+    .type _frsb, @function
+_frsb:
     eor r0, r0, r1
     eor r1, r0, r1
     eor r0, r0, r1
-    .size func_0201f4e4, . - func_0201f4e4
+    .size _frsb, . - _frsb
 
 // _fsub: single-precision subtract, r0 = a - b.
 // If the signs differ the operation is really an addition of magnitudes: b's sign is flipped
@@ -1232,7 +1232,7 @@ func_0201f4e4:
 // inf - inf and NaN operands give 0x7fffffff, otherwise the infinity or the other operand is
 // returned.
 // Not compiled: part of one hand-written object with _fadd. Its `bmi` branches into the
-// middle of _fadd (_fadd+0xc), _fadd branches into this routine at _fsub+0xc, and func_0201f4e4 runs into its first
+// middle of _fadd (_fadd+0xc), _fadd branches into this routine at _fsub+0xc, and _frsb runs into its first
 // instruction; a C function can neither branch into another function's body nor be entered anywhere but at its start.
 // It also normalises with `clz`, which this compiler never emits: it has no clz intrinsic, and `__builtin_clz` and
 // `__clz` compile as calls to an external function.

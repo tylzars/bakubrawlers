@@ -24,34 +24,35 @@ typedef struct {
     u16 revision;
     AnmInitCall init;
 } AnmInit;
-extern u32 data_020a5784;
-extern AnmInit data_020a57a8[];
+extern u32 NNS_G3dAnmFmtNum;
+extern AnmInit NNS_G3dAnmObjInitFuncArray[];
 
-void InitAnmObj(AnmObj *o, u8 *anm, void *mdl, void *tex) {
+void InitAnmObj(AnmObj *anmObj, u8 *anm, void *mdl, void *tex) {
     u32 i;
-    o->frame = 0;
-    o->res = anm;
-    o->next = 0;
-    o->prio = 0x7f;
-    o->weight = 0x1000;
-    o->tex = tex;
-    o->mapCount = 0;
-    o->f0c = 0;
-    for (i = 0; i < data_020a5784; i++) {
-        if (anm[0] == data_020a57a8[i].category && *(u16 *) (anm + 2) == data_020a57a8[i].revision) {
-            if (data_020a57a8[i].init != 0) {
-                data_020a57a8[i].init(o, anm, mdl);
+    anmObj->frame = 0;
+    anmObj->res = anm;
+    anmObj->next = 0;
+    anmObj->prio = 0x7f;
+    anmObj->weight = 0x1000;
+    anmObj->tex = tex;
+    anmObj->mapCount = 0;
+    anmObj->f0c = 0;
+    for (i = 0; i < NNS_G3dAnmFmtNum; i++) {
+        if (anm[0] == NNS_G3dAnmObjInitFuncArray[i].category &&
+            *(u16 *) (anm + 2) == NNS_G3dAnmObjInitFuncArray[i].revision) {
+            if (NNS_G3dAnmObjInitFuncArray[i].init != 0) {
+                NNS_G3dAnmObjInitFuncArray[i].init(anmObj, anm, mdl);
             }
             return;
         }
     }
 }
-void func_02031518(AnmObj *o, s32 id) {
-    if (id < 0 || id >= o->mapCount) {
+void EnableAnmObjID(AnmObj *anmObj, s32 id) {
+    if (id < 0 || id >= anmObj->mapCount) {
         return;
     }
-    if (o->map[id] & 0x100) {
-        o->map[id] &= ~0x200;
+    if (anmObj->map[id] & 0x100) {
+        anmObj->map[id] &= ~0x200;
     }
 }
 
@@ -68,54 +69,54 @@ typedef struct {
     u8 cbSlot;
     u8 cbStage;
 } RenderObj;
-typedef BOOL (*BlendMatFn)(u32 *out, AnmObj *o, u32 idx);
+typedef BOOL (*BlendVisFn)(u32 *out, AnmObj *o, u32 idx);
 typedef BOOL (*BlendJntFn)(u8 *out, AnmObj *list, u32 idx);
-typedef BOOL (*BlendVisFn)(void *out, AnmObj *o, u32 idx);
-extern BlendVisFn data_020a57a4;
-extern BlendJntFn data_020a57a0;
-extern BlendMatFn data_020a579c;
-void InitRenderObj(u32 *r, void *mdl) {
-    MIi_CpuClear32(0, r, 0x54);
-    r[3] = (u32) data_020a57a4;
-    r[5] = (u32) data_020a57a0;
-    r[7] = (u32) data_020a579c;
-    r[1] = (u32) mdl;
+typedef BOOL (*BlendMatFn)(void *out, AnmObj *o, u32 idx);
+extern BlendMatFn NNS_G3dFuncBlendMatDefault;
+extern BlendJntFn NNS_G3dFuncBlendJntDefault;
+extern BlendVisFn NNS_G3dFuncBlendVisDefault;
+void InitRenderObj(u32 *renderObj, void *mdl) {
+    MIi_CpuClear32(0, renderObj, 0x54);
+    renderObj[3] = (u32) NNS_G3dFuncBlendMatDefault;
+    renderObj[5] = (u32) NNS_G3dFuncBlendJntDefault;
+    renderObj[7] = (u32) NNS_G3dFuncBlendVisDefault;
+    renderObj[1] = (u32) mdl;
 }
-void InsertAnmObjByPrio(AnmObj **head, AnmObj *n) {   // insert into the priority-ordered animation list
+void InsertAnmObjByPrio(AnmObj **head, AnmObj *newObj) {   // insert into the priority-ordered animation list
     AnmObj *cur = *head;
     AnmObj *nx;
     if (cur == 0) {
-        *head = n;
+        *head = newObj;
         return;
     }
     nx = cur->next;
     if (nx == 0) {
-        if (cur->prio > n->prio) {
-            AnmObj *t = n;
+        if (cur->prio > newObj->prio) {
+            AnmObj *t = newObj;
             while (t->next != 0) {
                 t = t->next;
             }
             t->next = cur;
-            *head = n;
+            *head = newObj;
         } else {
-            cur->next = n;
+            cur->next = newObj;
         }
         return;
     }
     while (nx != 0) {
-        if (nx->prio >= n->prio) {
-            AnmObj *t = n;
+        if (nx->prio >= newObj->prio) {
+            AnmObj *t = newObj;
             while (t->next != 0) {
                 t = t->next;
             }
-            cur->next = n;
+            cur->next = newObj;
             t->next = nx;
             return;
         }
         cur = nx;
         nx = nx->next;
     }
-    cur->next = n;
+    cur->next = newObj;
 }
 void CollectAnmObjMapBits(u32 *bits, AnmObj *list) {   // collect the ids driven by a list of animations
     if (list == 0) {
@@ -131,40 +132,40 @@ void CollectAnmObjMapBits(u32 *bits, AnmObj *list) {   // collect the ids driven
         list = list->next;
     } while (list != 0);
 }
-void AddAnmObjToRenderObj(u8 *r, AnmObj *a) {
-    if (a == 0 || a->res == 0) {
+void AddAnmObjToRenderObj(u8 *r, AnmObj *anmObj) {
+    if (anmObj == 0 || anmObj->res == 0) {
         return;
     }
-    switch (*(u8 *) a->res) {
+    switch (*(u8 *) anmObj->res) {
         case 'M':
-            CollectAnmObjMapBits((u32 *) (r + 0x3c), a);
-            InsertAnmObjByPrio((AnmObj **) (r + 0x8), a);
+            CollectAnmObjMapBits((u32 *) (r + 0x3c), anmObj);
+            InsertAnmObjByPrio((AnmObj **) (r + 0x8), anmObj);
             break;
         case 'J':
-            CollectAnmObjMapBits((u32 *) (r + 0x44), a);
-            InsertAnmObjByPrio((AnmObj **) (r + 0x10), a);
+            CollectAnmObjMapBits((u32 *) (r + 0x44), anmObj);
+            InsertAnmObjByPrio((AnmObj **) (r + 0x10), anmObj);
             break;
         case 'V':
-            CollectAnmObjMapBits((u32 *) (r + 0x4c), a);
-            InsertAnmObjByPrio((AnmObj **) (r + 0x18), a);
+            CollectAnmObjMapBits((u32 *) (r + 0x4c), anmObj);
+            InsertAnmObjByPrio((AnmObj **) (r + 0x18), anmObj);
             break;
     }
 }
-BOOL UnlinkAnmObj(AnmObj **head, AnmObj *n) {   // unlink from an animation list
+BOOL UnlinkAnmObj(AnmObj **head, AnmObj *anmObj) {   // unlink from an animation list
     AnmObj *nx;
     AnmObj *cur;
     cur = *head;
     if (cur == 0) {
         return 0;
     }
-    if (cur == n) {
+    if (cur == anmObj) {
         *head = cur->next;
-        n->next = 0;
+        anmObj->next = 0;
         return 1;
     }
     nx = cur->next;
     while (nx != 0) {
-        if (nx == n) {
+        if (nx == anmObj) {
             cur->next = nx->next;
             nx->next = 0;
             return 1;
@@ -174,98 +175,98 @@ BOOL UnlinkAnmObj(AnmObj **head, AnmObj *n) {   // unlink from an animation list
     }
     return 0;
 }
-void RemoveAnmObjFromRenderObj(u8 *r, AnmObj *a) {
-    if (!UnlinkAnmObj((AnmObj **) (r + 0x8), a) && !UnlinkAnmObj((AnmObj **) (r + 0x10), a) &&
-        !UnlinkAnmObj((AnmObj **) (r + 0x18), a)) {
+void RemoveAnmObjFromRenderObj(u8 *r, AnmObj *anmObj) {
+    if (!UnlinkAnmObj((AnmObj **) (r + 0x8), anmObj) && !UnlinkAnmObj((AnmObj **) (r + 0x10), anmObj) &&
+        !UnlinkAnmObj((AnmObj **) (r + 0x18), anmObj)) {
         return;
     }
     *(u32 *) r |= 0x10;
 }
-void NNS_G3dRenderObjSetCallBack(u8 *r, void *cb, u32 unused, u32 slot, u32 stage) {
-    *(void **) (r + 0x20) = cb;
-    r[0x24] = slot;
-    r[0x25] = stage;
+void NNS_G3dRenderObjSetCallBack(u8 *renderObj, void *callback, u32 unused, u32 slot, u32 stage) {
+    *(void **) (renderObj + 0x20) = callback;
+    renderObj[0x24] = slot;
+    renderObj[0x25] = stage;
 }
-void ClearRenderObjCallback(u8 *r) {
-    *(void **) (r + 0x20) = 0;
-    r[0x24] = 0;
-    r[0x25] = 0;
+void ClearRenderObjCallback(u8 *renderObj) {
+    *(void **) (renderObj + 0x20) = 0;
+    renderObj[0x24] = 0;
+    renderObj[0x25] = 0;
 }
-void func_02031838(u8 *r, void *p) {
-    *(void **) (r + 0x28) = p;
+void SetRenderObjInitCallback(u8 *renderObj, void *callback) {
+    *(void **) (renderObj + 0x28) = callback;
 }
-u32 GetTexSize(ResTex *t) {
-    return t ? t->texSize << 3 : 0;
+u32 GetTexSize(ResTex *tex) {
+    return tex ? tex->texSize << 3 : 0;
 }
-u32 GetTex4x4Size(ResTex *t) {
-    return t ? t->tex4x4Size << 3 : 0;
+u32 GetTex4x4Size(ResTex *tex) {
+    return tex ? tex->tex4x4Size << 3 : 0;
 }
-void NNS_G3dTexSetTexKey(ResTex *t, u32 key, u32 key4x4) {
+void NNS_G3dTexSetTexKey(ResTex *tex, u32 key, u32 key4x4) {
     if (key != 0) {
-        t->texKey = key;
+        tex->texKey = key;
     }
     if (key4x4 != 0) {
-        t->tex4x4Key = key4x4;
+        tex->tex4x4Key = key4x4;
     }
 }
-void LoadResTex(ResTex *t, BOOL begin) {
+void LoadResTex(ResTex *tex, BOOL begin) {
     if (begin) {
         GX_BeginLoadTex();
     }
-    if (t->texSize << 3) {
-        GX_LoadTex((u8 *) t + t->texOfs, (u16) t->texKey << 3, t->texSize << 3);
-        t->texLoaded |= 1;
+    if (tex->texSize << 3) {
+        GX_LoadTex((u8 *) tex + tex->texOfs, (u16) tex->texKey << 3, tex->texSize << 3);
+        tex->texLoaded |= 1;
     }
-    if (t->tex4x4Size << 3) {
+    if (tex->tex4x4Size << 3) {
         u32 key;
         u32 off;
         u32 idx;
         u32 size;
-        size = t->tex4x4Size << 3;
-        key = t->tex4x4Key << 16;
+        size = tex->tex4x4Size << 3;
+        key = tex->tex4x4Key << 16;
         off = key >> 13;
-        idx = t->tex4x4IdxOfs;
-        GX_LoadTex((u8 *) t + t->tex4x4Ofs, off, size);
-        GX_LoadTex((u8 *) t + idx, (((0x1ffff & (key >> 13)) >> 1) + 0x20000) + ((off & 0x40000) >> 2), size >> 1);
-        t->tex4x4Loaded |= 1;
+        idx = tex->tex4x4IdxOfs;
+        GX_LoadTex((u8 *) tex + tex->tex4x4Ofs, off, size);
+        GX_LoadTex((u8 *) tex + idx, (((0x1ffff & (key >> 13)) >> 1) + 0x20000) + ((off & 0x40000) >> 2), size >> 1);
+        tex->tex4x4Loaded |= 1;
     }
     if (begin) {
         GX_EndLoadTex();
     }
 }
-void TakeTexKeys(ResTex *t, u32 *key, u32 *key4x4) {
+void TakeTexKeys(ResTex *tex, u32 *key, u32 *key4x4) {
     if (key != 0) {
-        t->texLoaded &= ~1;
-        *key = t->texKey;
-        t->texKey = 0;
+        tex->texLoaded &= ~1;
+        *key = tex->texKey;
+        tex->texKey = 0;
     }
     if (key4x4 != 0) {
-        t->tex4x4Loaded &= ~1;
-        *key4x4 = t->tex4x4Key;
-        t->tex4x4Key = 0;
+        tex->tex4x4Loaded &= ~1;
+        *key4x4 = tex->tex4x4Key;
+        tex->tex4x4Key = 0;
     }
 }
-u32 GetPlttSize(ResTex *t) {
-    return t ? t->plttSize << 3 : 0;
+u32 GetPlttSize(ResTex *tex) {
+    return tex ? tex->plttSize << 3 : 0;
 }
-void SetPlttKey(ResTex *t, u32 key) {
-    t->plttKey = key;
+void SetPlttKey(ResTex *tex, u32 key) {
+    tex->plttKey = key;
 }
-void LoadResPltt(ResTex *t, BOOL begin) {
+void LoadResPltt(ResTex *tex, BOOL begin) {
     if (begin) {
         GX_BeginLoadTexPltt();
     }
-    GX_LoadTexPltt((u8 *) t + t->plttOfs, (t->plttKey << 16) >> 13, t->plttSize << 3);
-    t->plttLoaded |= 1;
+    GX_LoadTexPltt((u8 *) tex + tex->plttOfs, (tex->plttKey << 16) >> 13, tex->plttSize << 3);
+    tex->plttLoaded |= 1;
     if (begin) {
         GX_EndLoadTexPltt();
     }
 }
-u32 TakePlttKey(ResTex *t) {
+u32 TakePlttKey(ResTex *tex) {
     u32 key;
-    t->plttLoaded &= ~1;
-    key = t->plttKey;
-    t->plttKey = 0;
+    tex->plttLoaded &= ~1;
+    key = tex->plttKey;
+    tex->plttKey = 0;
     return key;
 }
 

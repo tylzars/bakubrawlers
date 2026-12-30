@@ -5,8 +5,8 @@
 u8 gMicBuffer[1024] __attribute__((aligned(32)));
 
 extern "C" void MIC_Init(void);
-extern "C" void func_0200d2f0(u32 on);
-extern "C" void func_0200d338(u32 gain);
+extern "C" void PM_SetAmp(u32 on);
+extern "C" void PM_SetAmpGain(u32 gain);
 extern "C" void MIC_StartAutoSampling(MicAutoParam *param);
 extern "C" void MIC_StopAutoSampling(void);
 extern "C" s8 *MIC_GetLastSamplingAddress(void);
@@ -21,9 +21,9 @@ u8 MicManager::StartSampling() {
         return mActive;
     }
     MIC_Init();
-    func_0200d2f0(1);
-    func_0200d338(1);
-    func_0200d338(2);
+    PM_SetAmp(1);
+    PM_SetAmpGain(1);
+    PM_SetAmpGain(2);
     mParam.mType = 2;
     mParam.mBuffer = gMicBuffer;
     mParam.mSize = 0x400;
@@ -46,7 +46,7 @@ void MicManager::StopSampling() {
         return;
     }
     MIC_StopAutoSampling();
-    func_0200d2f0(0);
+    PM_SetAmp(0);
     mActive = 0;
     SoundManager::Get().SetVolume(0x32);
     mEvents = 0;

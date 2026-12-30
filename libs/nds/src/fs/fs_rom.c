@@ -2,9 +2,9 @@
 #include <nitro/private/sdk.h>
 
 typedef struct {
-    u32 w0;     // result of OS_GetLockID
+    u32 mLockId;     // result of OS_GetLockID
     u32 dma;    // dma channel argument of FSi_InitRom
-    u32 w8, wc, w10, w14;
+    u32 mOvt9Data, mOvt9Size, mOvt7Data, mOvt7Size;
 } FSRomWork;
 
 typedef struct {
@@ -24,9 +24,9 @@ typedef struct {
     u8 pad[0x1fe];
     u32 fnt, fnt_size, fat, fat_size;
 } RomHdr;
-extern FSRomWork data_020bfc9c;
+extern FSRomWork gFsRomWork;
 extern FSArchive fsi_arc_rom;
-extern char data_020a4f40[];
+extern char gRomArchiveLabel[];
 
 void CARD_Init(void);
 int CARD_IsPulledOut(void);
@@ -49,14 +49,14 @@ int FSi_ReadDummyCallback(FSArchive *arc, void *dst, u32 pos, u32 len);
 int FSi_EmptyArchiveProc(void *arc, int ev);
 int FSi_RomArchiveProc(void *arc, int ev);
 
-char data_020a4f40[] = "rom";
+char gRomArchiveLabel[] = "rom";
 
 void FSi_OnRomReadDone(FSArchive *arc) {
     FS_NotifyArchiveAsyncEnd(arc, CARD_IsPulledOut() ? 5 : 0);
 }
 
 int FSi_ReadRomCallback(FSArchive *arc, void *dst, u32 pos, u32 len) {
-    CARDi_ReadRom(data_020bfc9c.dma, pos, dst, len, (void (*)(void *)) FSi_OnRomReadDone, arc, 1);
+    CARDi_ReadRom(gFsRomWork.dma, pos, dst, len, (void (*)(void *)) FSi_OnRomReadDone, arc, 1);
     return 6;
 }
 
@@ -67,10 +67,10 @@ int FSi_WriteDummyCallback(FSArchive *arc, void *dst, u32 pos, u32 len) {
 int FSi_RomArchiveProc(void *arc, int ev) {
     switch (ev) {
         case 9:
-            CARD_LockRom((u16) data_020bfc9c.w0);
+            CARD_LockRom((u16) gFsRomWork.mLockId);
             return 0;
         case 10:
-            CARD_UnlockRom((u16) data_020bfc9c.w0);
+            CARD_UnlockRom((u16) gFsRomWork.mLockId);
             return 0;
         case 1:
             return 4;
@@ -91,22 +91,22 @@ void FSi_InitRom(u32 dma) {
     volatile RomHdr *hdr;
     u32 fnt, fat;
     HdrBase base;
-    data_020bfc9c.dma = dma;
-    data_020bfc9c.w0 = OS_GetLockID();
-    data_020bfc9c.w8 = 0;
-    data_020bfc9c.wc = 0;
-    data_020bfc9c.w10 = 0;
-    data_020bfc9c.w14 = 0;
+    gFsRomWork.dma = dma;
+    gFsRomWork.mLockId = OS_GetLockID();
+    gFsRomWork.mOvt9Data = 0;
+    gFsRomWork.mOvt9Size = 0;
+    gFsRomWork.mOvt7Data = 0;
+    gFsRomWork.mOvt7Size = 0;
     CARD_Init();
     FS_InitArchive(&fsi_arc_rom);
-    FS_RegisterArchiveName(&fsi_arc_rom, data_020a4f40, 3);
+    FS_RegisterArchiveName(&fsi_arc_rom, gRomArchiveLabel, 3);
     base = HDR_BASE;
     hdr = (volatile RomHdr *) base;
     if (hdr->mode == 2) {
-        data_020bfc9c.w8 = -1;
-        data_020bfc9c.wc = 0;
-        data_020bfc9c.w10 = -1;
-        data_020bfc9c.w14 = 0;
+        gFsRomWork.mOvt9Data = -1;
+        gFsRomWork.mOvt9Size = 0;
+        gFsRomWork.mOvt7Data = -1;
+        gFsRomWork.mOvt7Size = 0;
         FS_SetArchiveProc(&fsi_arc_rom, (void (*)(void *, int)) FSi_EmptyArchiveProc, -1);
         FS_LoadArchive(&fsi_arc_rom, 0, 0, 0, 0, 0, FSi_ReadDummyCallback, FSi_WriteDummyCallback);
     } else {
@@ -150,5 +150,5 @@ FSFileID FS_GetOverlayFileID(FSOverlayInfo *ov) {
     return id;
 }
 
-FSRomWork data_020bfc9c;
+FSRomWork gFsRomWork;
 FSArchive fsi_arc_rom;

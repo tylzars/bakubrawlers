@@ -15,7 +15,7 @@ typedef int (*WavStrmCloseFn)(WavStrm *s);
 typedef int (*WavStrmReadFn)(WavStrm *s, void *dst, u32 len, u32 off);
 typedef int (*WavStrmDoneFn)(WavStrm *s);
 
-struct WavStrm {                 // stride 0x174, 4 of them at data_0221508c
+struct WavStrm {                 // stride 0x174, 4 of them at sStrmPlayer
     SndStrm strm;                // 0x00
     FSFile file;                 // 0x5c
     u32 dataBase;                // 0xa4 file offset of the stream data
@@ -37,11 +37,12 @@ struct WavStrm {                 // stride 0x174, 4 of them at data_0221508c
     SndRamp pan;                 // 0xe8 ramp in the NNS_SndStrmSetVolume sum (via gVolumeDecibelTable), not a pan
     SndAdpcmState adpcm[2];      // 0xf8
     u8 pad100[0x10];
-    s32 active:1, b1:1, b2:1, b3:1, b4:1, b5:1, b6:1;   // 0x110 flags
+    s32 active : 1, mPlayFlag : 1, mStartFlag : 1, mFadeOutFlag : 1, mSkipPending : 1, mEndFlag : 1,
+        mMonoFlag : 1; // 0x110 flags
     volatile s32 delay;          // 0x114
-    s32 f118;                    // 0x118
+    s32 mPrepareFlag; // 0x118
     s32 queued;                  // 0x11c
-    s32 cnt120;                  // 0x120
+    s32 mAllocChannelCount; // 0x120
     u8 chCount;                  // 0x124
     u8 pad125;
     u8 chan[6];                  // 0x126
@@ -50,14 +51,14 @@ struct WavStrm {                 // stride 0x174, 4 of them at data_0221508c
     WavStrmFillCb fillCb;        // 0x134 called after each buffer is produced
     void *fillArg;               // 0x138
     WavStrmNextFn next;   // 0x13c
-    u32 f140;                    // 0x140
-    u32 f144;                    // 0x144 file id being played
+    u32 mNextStrmArg; // 0x140
+    u32 mStrmNo; // 0x144 file id being played
     u32 slot;                    // 0x148
-    u32 *ptr14c;                 // 0x14c
+    u32 *mHandle; // 0x14c
     u32 f150;                    // 0x150
-    u32 f154;                    // 0x154
-    u32 f158;                    // 0x158
-    s32 f15c;                    // 0x15c
+    u32 mInitVolume; // 0x154
+    u32 mVolume; // 0x158
+    s32 mAppliedVolume; // 0x15c
     u32 pos;                     // 0x160
     WavStrmOpenFn open;          // 0x164
     WavStrmCloseFn close;        // 0x168
@@ -65,7 +66,7 @@ struct WavStrm {                 // stride 0x174, 4 of them at data_0221508c
     WavStrmDoneFn done;          // 0x170
 };
 
-// Command node queued to the stream thread (0x30 bytes, 8 of them at data_02214a20).
+// Command node queued to the stream thread (0x30 bytes, 8 of them at sCommandPool).
 typedef struct {
     NNSFndLink link;             // 0x00
     WavStrm *strm;               // 0x08
@@ -75,7 +76,7 @@ typedef struct {
     u32 size;                    // 0x2c bytes to produce
 } WavStrmCmd;
 
-// Stream thread manager (data_02214ba0).
+// Stream thread manager (sStrmThread).
 typedef struct {
     OSThread thread;             // 0x000
     u8 stack[0x400];             // 0x0c0
@@ -84,41 +85,45 @@ typedef struct {
     NNSFndList cmds;             // 0x4e0
 } WavStrmMgr;
 
-typedef struct { int init; WavStrmMgr *mgr; u8 *adpcmBuf; } WavStrmGlobals;   // data_022149f0
+typedef struct {
+    int init;
+    WavStrmMgr *mgr;
+    u8 *adpcmBuf;
+} WavStrmGlobals; // gStreamWork
 
-extern WavStrm data_0221508c[4];
-extern WavStrmGlobals data_022149f0;
-extern OSMutex data_02214a08;
-extern NNSFndList data_022149fc;
-extern WavStrmCmd data_02214a20[8];
-extern WavStrmMgr data_02214ba0;
-extern u8 data_02215660[];
+extern WavStrm sStrmPlayer[4];
+extern WavStrmGlobals gStreamWork;
+extern OSMutex sDecodeMutex;
+extern NNSFndList sFreeCommandList;
+extern WavStrmCmd sCommandPool[8];
+extern WavStrmMgr sStrmThread;
+extern u8 sDecodeBufferStorage[];
 
-extern int StartSeqSound(SndHandle *h, u32 player, int bank, u32 prio, SndSeqInfo *info, u32 id);
-extern int StartSeqArc(SndHandle *h, u32 player, int bank, u32 prio, SndSeqInfo *info, SndSeqFile *file, u32 idA,
+extern int StartSeqSound(SndHandle *handle, u32 player, int bank, u32 prio, SndSeqInfo *info, u32 id);
+extern int StartSeqArc(SndHandle *handle, u32 player, int bank, u32 prio, SndSeqInfo *info, SndSeqFile *file, u32 idA,
                          u32 idB);
 extern void InitWavStrms(u32 prio, SndHeap *heap);
 extern int SetupWavStrmBuffers(SndHeap *heap);
-extern void FreePlayer(WavStrm *s);
-extern void StopWavStrm(WavStrm *s);
-extern void CloseWavStrm(WavStrm *s);
-extern void ReleaseWavStrmChannelRef(WavStrm *s);
-extern void CreateWavStrmThread(WavStrmMgr *m, u32 prio);
+extern void FreePlayer(WavStrm *strm);
+extern void StopWavStrm(WavStrm *strm);
+extern void CloseWavStrm(WavStrm *strm);
+extern void ReleaseWavStrmChannelRef(WavStrm *strm);
+extern void CreateWavStrmThread(WavStrmMgr *mgr, u32 prio);
 extern void RemoveWavStrmCmds(NNSFndList *list, WavStrm *owner);
 extern WavStrmCmd *PopWavStrmCmd(NNSFndList *list);
-extern void FreeWavStrmCmd(WavStrmCmd *n);
-extern void WavStrmBufferFreeCallback(void *ptr, u32 size, WavStrm *s);
-extern void OpenNextWavStrmFile(WavStrm *s);
-extern void FillWavStrmBuffers(WavStrmCmd *c);
-extern void SetWavStrmAccessFns(WavStrm *s, u32 id);
-extern int OpenWavStrmFromFile(WavStrm *s, u32 id);
-extern int CloseWavStrmFile(WavStrm *s);
-extern int ReadWavStrmFile(WavStrm *s, void *dst, u32 len, u32 off);
-extern int CancelWavStrmFile(WavStrm *s);
-extern int OpenWavStrmFromMemory(WavStrm *s, u32 id);
-extern void func_0203a3ec(WavStrm *s);
-extern int ReadWavStrmMemory(WavStrm *s, void *dst, u32 len, u32 off);
-extern void func_0203a40c(WavStrm *s);
+extern void FreeWavStrmCmd(WavStrmCmd *cmd);
+extern void WavStrmBufferFreeCallback(void *ptr, u32 size, WavStrm *strm);
+extern void OpenNextWavStrmFile(WavStrm *strm);
+extern void FillWavStrmBuffers(WavStrmCmd *cmd);
+extern void SetWavStrmAccessFns(WavStrm *strm, u32 id);
+extern int OpenWavStrmFromFile(WavStrm *strm, u32 id);
+extern int CloseWavStrmFile(WavStrm *strm);
+extern int ReadWavStrmFile(WavStrm *strm, void *dst, u32 len, u32 off);
+extern int CancelWavStrmFile(WavStrm *strm);
+extern int OpenWavStrmFromMemory(WavStrm *strm, u32 id);
+extern void NopCloseMemoryStrm(WavStrm *strm);
+extern int ReadWavStrmMemory(WavStrm *strm, void *dst, u32 len, u32 off);
+extern void NopStopMemoryStrm(WavStrm *strm);
 extern void WavStrmThreadLoop(void *arg);
-extern SndSeqInfo *NNSi_SndSeqArcGetSeqInfo(SndSeqFile *t, int idx);
+extern SndSeqInfo *NNSi_SndSeqArcGetSeqInfo(SndSeqFile *seqFile, int idx);
 #endif

@@ -29,40 +29,56 @@ void *FindFileBlock(u8 *file, u32 magic, u32 kind) {   // find a block of an ani
     if (file != 0 && U32(file, 0) == magic) {
         u32 i;
         for (i = 0; i < U16(file, 0xe); i++) {
-            u8 *b = GetFileBlock(file, i);
-            if (U32(b, 0) == kind) return b;
+            u8 *fileBlock = GetFileBlock(file, i);
+            if (U32(fileBlock, 0) == kind) {
+                return fileBlock;
+            }
         }
     }
     return 0;
 }
-void *func_020336a0(u8 *file) { return FindFileBlock(file, 0x30415642, 0x30534956); }   // BVA0 / VIS0
-void *func_020336bc(u8 *p, u32 idx) {
-    if (p != 0 && idx < U8(p, 6)) return p + U16(p, 8) + idx * 16;
+void *GetVisAnmSet(u8 *file) {
+    return FindFileBlock(file, 0x30415642, 0x30534956);
+}   // BVA0 / VIS0
+void *NNSi_G3dGetTexPatAnmTexNameByIdx(u8 *patAnm, u32 idx) {
+    if (patAnm != 0 && idx < U8(patAnm, 6)) {
+        return patAnm + U16(patAnm, 8) + idx * 16;
+    }
     return 0;
 }
-void *func_020336e8(u8 *p, u32 idx) {
-    if (p != 0 && idx < U8(p, 7)) return p + U16(p, 0xa) + idx * 16;
+void *NNSi_G3dGetTexPatAnmPlttNameByIdx(u8 *patAnm, u32 idx) {
+    if (patAnm != 0 && idx < U8(patAnm, 7)) {
+        return patAnm + U16(patAnm, 0xa) + idx * 16;
+    }
     return 0;
 }
-void *func_02033788(u8 *p, u32 idx);
+void *NNSi_G3dGetTexPatAnmDataByIdx(u8 *patAnm, u32 idx);
 typedef struct { u16 f; u16 v; } KeyE;
-u16 *func_02033714(u8 *p, u32 unused, u32 frame) {
-    u8 *e = func_02033788(p, unused);
-    KeyE *keys = (KeyE *)(p + U16(e, 6));
+u16 *NNSi_G3dGetTexPatAnmFV(u8 *patAnm, u32 unused, u32 frame) {
+    u8 *e = NNSi_G3dGetTexPatAnmDataByIdx(patAnm, unused);
+    KeyE *keys = (KeyE *) (patAnm + U16(e, 6));
     u32 pos = ((s16)U16(e, 4) * frame) >> 12;
     while (pos > 0 && keys[pos].f >= frame) pos--;
     while (pos + 1 < U16(e, 0) && keys[pos + 1].f <= frame) pos++;
     return (u16 *)&keys[pos];
 }
-void *func_02033788(u8 *p, u32 idx) {   // entry of the dictionary at +0xc
-    u8 *d = p + 0xc;
-    if (d != 0 && idx < U8(p, 0xd)) {
-        u8 *e = d + U16(p, 0x12);
+void *NNSi_G3dGetTexPatAnmDataByIdx(u8 *patAnm, u32 idx) {   // entry of the dictionary at +0xc
+    u8 *d = patAnm + 0xc;
+    if (d != 0 && idx < U8(patAnm, 0xd)) {
+        u8 *e = d + U16(patAnm, 0x12);
         return e + 4 + *(u16 *)e * idx;
     }
     return 0;
 }
-void *func_020337bc(u8 *file) { return FindFileBlock(file, 0x30505442, 0x30544150); }   // BTP0 / PAT0
-void *func_020337d8(u8 *file) { return FindFileBlock(file, 0x30415442, 0x30545253); }   // BTA0 / SRT0
-void *func_020337f4(u8 *file) { return FindFileBlock(file, 0x30414d42, 0x3054414d); }   // BMA0 / MAT0
-void *func_02033810(u8 *file) { return FindFileBlock(file, 0x30414342, 0x30544e4a); }   // BCA0 / JNT0
+void *GetTexPatAnmSet(u8 *file) {
+    return FindFileBlock(file, 0x30505442, 0x30544150);
+}   // BTP0 / PAT0
+void *GetTexSrtAnmSet(u8 *file) {
+    return FindFileBlock(file, 0x30415442, 0x30545253);
+}   // BTA0 / SRT0
+void *GetMatColAnmSet(u8 *file) {
+    return FindFileBlock(file, 0x30414d42, 0x3054414d);
+}   // BMA0 / MAT0
+void *GetJntAnmSet(u8 *file) {
+    return FindFileBlock(file, 0x30414342, 0x30544e4a);
+}   // BCA0 / JNT0

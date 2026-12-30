@@ -11,11 +11,11 @@
 
 #define __HI(x) *(1+(int*)&x)
 #define __LO(x) *(int*)&x
-extern float data_020a5078;
-extern int data_020c1790;
+extern float gFloatNan;
+extern int errno;
 extern double fabs(double);
 extern double sqrt(double);
-extern double func_0201d700(double, int);
+extern double ldexp(double, int);
 static const double zero = 0.0, one = 1.0, two = 2.0, two53 = 9007199254740992.0;
 // Tables indexed by the reduction step k (0 or 1): high and low parts of log2 of bp[k], and bp[k] itself.
 static const double bp[] = {1.0, 1.5};
@@ -45,7 +45,7 @@ static const double ivln2 = 1.44269504088896338700e+00;
 static const double ivln2_h = 1.44269502162933349609e+00;
 static const double ivln2_l = 1.92596299112661746887e-08;
 
-double func_02019000(double x, double y)
+double __ieee754_pow(double x, double y)
 {
     int i, j, k, yisint, nn, n, m;
     int hx, ix;
@@ -119,8 +119,8 @@ double func_02019000(double x, double y)
     n = (hx >> 31) + 1;
 
     if ((n | yisint) == 0) {
-        data_020c1790 = 33;
-        return data_020a5078;
+        errno = 33;
+        return gFloatNan;
     }
 
     if (iy > 0x41e00000) {
@@ -233,7 +233,7 @@ double func_02019000(double x, double y)
     z = one - (r - z);
     j = __HI(z);
     j += (m << 20);
-    if ((j >> 20) <= 0) z = func_0201d700(z, m);
+    if ((j >> 20) <= 0) z = ldexp(z, m);
     else __HI(z) += (m << 20);
     return s * z;
 }

@@ -59,13 +59,13 @@ extern void *FindDictEntryByName(Dict *dict, const char *name);
 // resource file access (g3d_res)
 extern void *NNS_G3dGetMdlSet(u8 *file);
 extern void *NNS_G3dGetTex(u8 *file);
-extern void *func_020336bc(u8 *p, u32 idx);
-extern void *func_020336e8(u8 *p, u32 idx);
-extern u16 *func_02033714(u8 *p, u32 unused, u32 frame);
+extern void *NNSi_G3dGetTexPatAnmTexNameByIdx(u8 *patAnm, u32 idx);
+extern void *NNSi_G3dGetTexPatAnmPlttNameByIdx(u8 *patAnm, u32 idx);
+extern u16 *NNSi_G3dGetTexPatAnmFV(u8 *patAnm, u32 unused, u32 frame);
 
 // animation sampling in ITCM (g3d_anm_itcm, g3d_anm_itcm_b)
-extern void func_01ff98bc(s32 *out);
-extern void func_01ff9954(s32 *out);
-extern void func_01ff99e4(void *out);
-extern void func_01ff9b64(u8 *res, int idx, int frame, s32 *out);
+extern void getMdlTrans_(s32 *out);
+extern void getMdlScale_(s32 *out);
+extern void getMdlRot_(void *out);
+extern void getJntSRTAnmResult_(u8 *res, int idx, int frame, s32 *out);
 #endif

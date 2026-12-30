@@ -11,9 +11,9 @@
 
 #define __HI(x) *(1+(int*)&x)
 #define __LO(x) *(int*)&x
-extern double func_0201a850(double, double);
-extern double func_0201b72c(double, double, int);
-extern int func_0201a188(double, double *);
+extern double __kernel_cos(double, double);
+extern double __kernel_sin(double, double, int);
+extern int __ieee754_rem_pio2(double, double *);
 
 double fabs(double x) {
     __HI(x) &= 0x7fffffff;

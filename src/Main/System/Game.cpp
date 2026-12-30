@@ -59,7 +59,7 @@ void OS_Init(void);
 void OS_ResetSystem(u32 parameter);
 void OS_InitThread(void);
 void GX_Init(void);
-void func_02001b34(void);
+void FX_Init(void);
 void FS_Init(u32 dma);
 void CARD_Init(void);
 void OS_InitTick(void);
@@ -114,7 +114,7 @@ void GameSystem::Init() {
     OS_InitThread();
     GXi_DmaId = 3;
     GX_Init();
-    func_02001b34();
+    FX_Init();
     FS_Init(-1);
     CARD_Init();
     OS_InitTick();
@@ -329,14 +329,14 @@ void GameSystem::CheckSleepAndCardPull() {
 GameSystem::~GameSystem() {}
 
 extern "C" void NNS_G3dGeSetBuffer(void *buffer);
-extern void *data_020baf00;
+extern void *NNS_G3dRS;
 
 void main() {
     u8 buffer[0x304];
     u8 state[0x188];
     GameSystem::Get().Init();
     NNS_G3dGeSetBuffer(buffer);
-    data_020baf00 = state;
+    NNS_G3dRS = state;
     GameSystem::Get().Run();
 }
 

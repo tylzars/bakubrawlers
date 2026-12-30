@@ -11,17 +11,17 @@
 
 #define __HI(x) *(1 + (int *) &x)
 #define __LO(x) *(int *) &x
-extern double func_020186f0(double);
-extern int data_020c1790;
-extern double data_020c179c;
-double data_020c179c;
+extern double __ieee754_log(double);
+extern int errno;
+extern double gLog10Zero;
+double gLog10Zero;
 
 static const double two54 = 1.80143985094819840000e+16;
 static const double ivln10 = 4.34294481903251816668e-01;
 static const double log10_2hi = 3.01029995663611771306e-01;
 static const double log10_2lo = 3.69423907715893078616e-13;
 
-double func_02018e28(double x) {
+double __ieee754_log10(double x) {
     double y, z;
     int i, k, hx;
     unsigned lx;
@@ -31,12 +31,12 @@ double func_02018e28(double x) {
     k = 0;
     if (hx < 0x00100000) {
         if (((hx & 0x7fffffff) | lx) == 0) {
-            data_020c1790 = 33;
-            return -two54 / data_020c179c;
+            errno = 33;
+            return -two54 / gLog10Zero;
         }
         if (hx < 0) {
-            data_020c1790 = 33;
-            return (x - x) / data_020c179c;
+            errno = 33;
+            return (x - x) / gLog10Zero;
         }
         k -= 54;
         x *= two54;
@@ -50,6 +50,6 @@ double func_02018e28(double x) {
     hx = (hx & 0x000fffff) | ((0x3ff - i) << 20);
     y = (double) (k + i);
     __HI(x) = hx;
-    z = y * log10_2lo + ivln10 * func_020186f0(x);
+    z = y * log10_2lo + ivln10 * __ieee754_log(x);
     return z + y * log10_2hi;
 }

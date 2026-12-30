@@ -3,9 +3,9 @@
 extern u16 gSavedDispMode[]; // [0] display mode, [1] VRAM lock id
 typedef struct {
     u16 dispOn;
-    s32 dmaNo; // data_020a4f20.dmaNo, NOT_USE = -1
+    s32 dmaNo; // gGxDispState.dmaNo, NOT_USE = -1
 } GxDispState;
-extern GxDispState data_020a4f20;
+extern GxDispState gGxDispState;
 
 u16 gSavedDispMode[2];
 
@@ -25,10 +25,10 @@ void GX_Init(void) {
     }
     reg_GX_DISPSTAT = 0;
     reg_GX_DISPCNT_ = 0;
-    if (data_020a4f20.dmaNo != -1) {
-        MI_DmaFill32(data_020a4f20.dmaNo, (void *) 0x04000008, 0, 0x60);
+    if (gGxDispState.dmaNo != -1) {
+        MI_DmaFill32(gGxDispState.dmaNo, (void *) 0x04000008, 0, 0x60);
         *(vu16 *) 0x0400006c = 0;
-        MI_DmaFill32(data_020a4f20.dmaNo, (void *) 0x04001000, 0, 0x70);
+        MI_DmaFill32(gGxDispState.dmaNo, (void *) 0x04001000, 0, 0x70);
     } else {
         MIi_CpuClear32(0, (void *) 0x04000008, 0x60);
         *(vu16 *) 0x0400006c = 0;
@@ -66,7 +66,7 @@ u16 GX_VBlankIntr(BOOL enable) {
 
 void GX_DispOn(void) {
     u16 mode;
-    data_020a4f20.dispOn = 1;
+    gGxDispState.dispOn = 1;
     mode = gSavedDispMode[0];
     if (mode != 0) {
         reg_GX_DISPCNT_ = (reg_GX_DISPCNT_ & ~0x30000) | (mode << 16);
@@ -76,7 +76,7 @@ void GX_DispOn(void) {
 }
 
 void GX_SetGraphicsMode(u32 dispMode, u32 bgMode, u32 bg0_2d3d) {
-    u16 on = data_020a4f20.dispOn;
+    u16 on = gGxDispState.dispOn;
     u32 cur = reg_GX_DISPCNT_;
     gSavedDispMode[0] = (u16) dispMode;
     if (on == 0) {
@@ -84,7 +84,7 @@ void GX_SetGraphicsMode(u32 dispMode, u32 bgMode, u32 bg0_2d3d) {
     }
     reg_GX_DISPCNT_ = (cur & 0xfff0fff0) | (dispMode << 16) | bgMode | (bg0_2d3d << 3);
     if (gSavedDispMode[0] == 0) {
-        data_020a4f20.dispOn = 0;
+        gGxDispState.dispOn = 0;
     }
 }
 
@@ -166,4 +166,4 @@ void GX_VRAMCNT_SetLCDC_(int banks) {
     }
 }
 
-GxDispState data_020a4f20 = {1, 3};
+GxDispState gGxDispState = {1, 3};

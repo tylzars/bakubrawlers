@@ -19,8 +19,8 @@ typedef struct Dec {
 
 extern const unsigned short gCharTypeMap[];
 extern const unsigned char gUpperCaseMap[];
-extern float data_020a5074;
-extern double data_020a507c;
+extern float gFloatInfinity;
+extern double gDoubleInfinity;
 
 #define ISSPACE(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x100))
 #define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 8))
@@ -31,7 +31,7 @@ static inline int TOUPPERF(int x) {
 }
 #define TOUPPER(c) (((c) < 0 || (c) >= 128) ? (c) : gUpperCaseMap[c])
 
-extern double func_02012350(const char *);
+extern double nan(const char *);
 extern double DecToDouble(Dec *);
 
 double ScanDouble(int maxw, ReadFn rd, void *ctx, int *nread, int *ovf) {
@@ -110,9 +110,9 @@ double ScanDouble(int maxw, ReadFn rd, void *ctx, int *nread, int *ovf) {
                             if (k == 3 || k == 8) {
                                 double r;
                                 if (neg) {
-                                    r = (double) (0.0f - data_020a5074);
+                                    r = (double) (0.0f - gFloatInfinity);
                                 } else {
-                                    r = (double) data_020a5074;
+                                    r = (double) gFloatInfinity;
                                 }
                                 *nread = ws + k + signcnt;
                                 return r;
@@ -150,9 +150,9 @@ double ScanDouble(int maxw, ReadFn rd, void *ctx, int *nread, int *ovf) {
                             {
                                 double r;
                                 if (neg) {
-                                    r = 0.0 - func_02012350(nb);
+                                    r = 0.0 - nan(nb);
                                 } else {
-                                    r = func_02012350(nb);
+                                    r = nan(nb);
                                 }
                                 *nread = ws + i + j + signcnt;
                                 return r;
@@ -466,9 +466,9 @@ double ScanDouble(int maxw, ReadFn rd, void *ctx, int *nread, int *ovf) {
                         return 0.0;
                     }
                     if (!neg) {
-                        return data_020a507c;
+                        return gDoubleInfinity;
                     }
-                    return 0.0 - data_020a507c;
+                    return 0.0 - gDoubleInfinity;
                 }
                 d.exp = expv;
                 x = DecToDouble(&d);
@@ -476,7 +476,7 @@ double ScanDouble(int maxw, ReadFn rd, void *ctx, int *nread, int *ovf) {
                     *ovf = 1;
                 } else if (x > 1.7976931348623157e308) {
                     *ovf = 1;
-                    x = data_020a507c;
+                    x = gDoubleInfinity;
                 }
                 if (neg && (state & 0xe2c)) {
                     x = 0.0 - x;

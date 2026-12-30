@@ -22,23 +22,31 @@ int NNS_SndArcPlayerSetup(SndHeap *heap) {   // set up the sound players from th
     return 1;
 }
 
-int NNS_SndArcPlayerStartSeq(SndHandle *h, int id) {   // start sequence `id` with its default parameters
+int NNS_SndArcPlayerStartSeq(SndHandle *handle, int id) {   // start sequence `id` with its default parameters
     SndSeqInfo *rec = NNS_SndArcGetSeqInfo(id);
     if (rec == 0) return 0;
-    return StartSeqSound(h, rec->player, rec->bank, rec->prio, rec, id);
+    return StartSeqSound(handle, rec->player, rec->bank, rec->prio, rec, id);
 }
 
-int func_02039090(SndHandle *a, int b, int c, int d, int e, int f) {   // start a sequence of a sequence archive; negative parameters use the defaults
-    u32 *arc = NNS_SndArcGetSeqArcInfo(e);
+int NNS_SndArcPlayerStartSeqArcEx(
+    SndHandle *handle, int player, int bankId, int prio, int seqArcNo,
+    int index) {   // start a sequence of a sequence archive; negative parameters use the defaults
+    u32 *arc = NNS_SndArcGetSeqArcInfo(seqArcNo);
     SndSeqFile *seq;
     SndSeqInfo *rec;
     if (arc == 0) return 0;
     seq = NNS_SndArcGetFileAddress(arc[0]);
     if (seq == 0) return 0;
-    rec = NNSi_SndSeqArcGetSeqInfo(seq, f);
+    rec = NNSi_SndSeqArcGetSeqInfo(seq, index);
     if (rec == 0) return 0;
-    if (d < 0) d = rec->prio;
-    if (c < 0) c = rec->bank;
-    if (b < 0) b = rec->player;
-    return StartSeqArc(a, b, c, d, rec, seq, e, f);
+    if (prio < 0) {
+        prio = rec->prio;
+    }
+    if (bankId < 0) {
+        bankId = rec->bank;
+    }
+    if (player < 0) {
+        player = rec->player;
+    }
+    return StartSeqArc(handle, player, bankId, prio, rec, seq, seqArcNo, index);
 }

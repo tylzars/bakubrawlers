@@ -3,7 +3,7 @@
 #include "Graphics/ModelInternal.hpp"
 #include <nitro/os.h>
 
-extern MtxFx33 data_02211430; // G3dGlb base rotation
+extern MtxFx33 gG3dGlbBaseRot; // G3dGlb base rotation
 
 ModelInstance::ModelInstance(ModelFile *model) {
     mUseBoxTest = 1;
@@ -151,7 +151,7 @@ void ModelInstance::StoreCallbackMtx(NNSG3dRS *rs) {
     } else {
         index = -1;
     }
-    func_02032cc8(&instance->mCallbackMtx[index], NULL);
+    NNS_G3dGetCurrentMtx(&instance->mCallbackMtx[index], NULL);
     instance->mCallbackMtxStored = 1;
 }
 
@@ -206,20 +206,20 @@ BOOL ModelInstance::BoxTest() {
 
 BOOL ModelInstance::Draw(MtxFx43 *mtx, VecFx32 *scale) {
     if (mtx != NULL) {
-        MI_Copy36B(mtx, &data_02211430);
-        data_02211374.mFlags &= ~0xa4;
+        MI_Copy36B(mtx, &gG3dGlbBaseRot);
+        NNS_G3dGlb.mFlags &= ~0xa4;
         SetG3dGlbTrans((VecFx32 *) &mtx->_[9]);
     }
     if (scale != NULL) {
         SetG3dGlbScale(scale);
     }
-    func_02032284();
+    FlushG3dGlb();
     if (!BoxTest()) {
         return FALSE;
     }
     if (!CameraManager::Get().mModelsVisible) {
         return TRUE;
     }
-    func_01ffb0ec(mRenderObj);
+    NNS_G3dDraw(mRenderObj);
     return TRUE;
 }

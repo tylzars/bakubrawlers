@@ -26,56 +26,56 @@ void MIi_CpuClear32(u32 d, void *p, u32 n);
 extern void DGTi_hash2_arm4_small(SHA1Ctx *, const void *, u32);
 extern u32 strlen(const char *s);
 extern int memcmp(const void *a, const void *b, u32 size);
-void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *d);
+void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *hashDesc);
 
 typedef struct {
     char *digest[4];
     char *message[4];
     int repeat[4];
 } SHA1Tests;
-extern SHA1Tests data_020a4f54;
-extern char data_020a4f88[], data_020a4fa0[], data_020a4fb8[], data_020a4fd0[];
+extern SHA1Tests gSha1TestVectors;
+extern char gHash2TestDigestA[], gHash2TestDigestDigits[], gHash2TestDigestAbc[], gHash2TestDigestAlphabet[];
 
-char data_020a4fd0[] = "\x84\x98\x3e\x44\x1c\x3b\xd2\x6e\xba\xae\x4a\xa1\xf9\x51\x29\xe5\xe5\x46\x70\xf1";
-char data_020a4fa0[] = "\xde\xa3\x56\xa2\xcd\xdd\x90\xc7\xa7\xec\xed\xc5\xeb\xb5\x63\x93\x4f\x46\x04\x52";
-char data_020a4f88[] = "\x34\xaa\x97\x3c\xd4\xc4\xda\xa4\xf6\x1e\xeb\x2b\xdb\xad\x27\x31\x65\x34\x01\x6f";
-char data_020a4fb8[] = "\xa9\x99\x3e\x36\x47\x06\x81\x6a\xba\x3e\x25\x71\x78\x50\xc2\x6c\x9c\xd0\xd8\x9d";
+char gHash2TestDigestAlphabet[] = "\x84\x98\x3e\x44\x1c\x3b\xd2\x6e\xba\xae\x4a\xa1\xf9\x51\x29\xe5\xe5\x46\x70\xf1";
+char gHash2TestDigestDigits[] = "\xde\xa3\x56\xa2\xcd\xdd\x90\xc7\xa7\xec\xed\xc5\xeb\xb5\x63\x93\x4f\x46\x04\x52";
+char gHash2TestDigestA[] = "\x34\xaa\x97\x3c\xd4\xc4\xda\xa4\xf6\x1e\xeb\x2b\xdb\xad\x27\x31\x65\x34\x01\x6f";
+char gHash2TestDigestAbc[] = "\xa9\x99\x3e\x36\x47\x06\x81\x6a\xba\x3e\x25\x71\x78\x50\xc2\x6c\x9c\xd0\xd8\x9d";
 void (*gHash2TestTable)(SHA1Ctx *, const void *, u32) = DGTi_hash2_arm4_small; // block transform
 
-void DGT_Hash2Reset(SHA1Ctx *c) {
-    c->h[0] = 0x67452301;
-    c->h[1] = 0xefcdab89;
-    c->h[2] = 0x98badcfe;
-    c->h[3] = 0x10325476;
-    c->h[4] = 0xc3d2e1f0;
-    c->len_lo = 0;
-    c->len_hi = 0;
-    c->fill = 0;
+void DGT_Hash2Reset(SHA1Ctx *context) {
+    context->h[0] = 0x67452301;
+    context->h[1] = 0xefcdab89;
+    context->h[2] = 0x98badcfe;
+    context->h[3] = 0x10325476;
+    context->h[4] = 0xc3d2e1f0;
+    context->len_lo = 0;
+    context->len_hi = 0;
+    context->fill = 0;
 }
 
-void DGT_Hash2SetSource(SHA1Ctx *c, const u8 *data, u32 len) {
-    u8 *buf = c->buf;
+void DGT_Hash2SetSource(SHA1Ctx *context, const u8 *data, u32 len) {
+    u8 *buf = context->buf;
     u32 n, sum;
     if (len == 0) {
         return;
     }
-    sum = c->len_lo + (len << 3);
-    if (sum < c->len_lo) {
-        c->len_hi++;
+    sum = context->len_lo + (len << 3);
+    if (sum < context->len_lo) {
+        context->len_hi++;
     }
-    c->len_hi += len >> 29;
-    c->len_lo = sum;
-    if (c->fill != 0) {
-        if (c->fill + len >= 0x40) {
-            n = 0x40 - c->fill;
-            MI_CpuCopy8(data, buf + c->fill, n);
+    context->len_hi += len >> 29;
+    context->len_lo = sum;
+    if (context->fill != 0) {
+        if (context->fill + len >= 0x40) {
+            n = 0x40 - context->fill;
+            MI_CpuCopy8(data, buf + context->fill, n);
             len -= n;
             data += n;
-            gHash2TestTable(c, buf, 0x40);
-            c->fill = 0;
+            gHash2TestTable(context, buf, 0x40);
+            context->fill = 0;
         } else {
-            MI_CpuCopy8(data, buf + c->fill, len);
-            c->fill += len;
+            MI_CpuCopy8(data, buf + context->fill, len);
+            context->fill += len;
             return;
         }
     }
@@ -83,34 +83,34 @@ void DGT_Hash2SetSource(SHA1Ctx *c, const u8 *data, u32 len) {
         int m = len & ~0x3f;
         len -= m;
         if (((u32) data & 3) == 0) {
-            gHash2TestTable(c, data, m);
+            gHash2TestTable(context, data, m);
             data += m;
         } else {
             do {
                 MI_CpuCopy8(data, buf, 0x40);
                 data += 0x40;
-                gHash2TestTable(c, buf, 0x40);
+                gHash2TestTable(context, buf, 0x40);
                 m -= 0x40;
             } while (m > 0);
         }
     }
-    c->fill = len;
+    context->fill = len;
     if (len == 0) {
         return;
     }
     MI_CpuCopy8(data, buf, len);
 }
 
-void DGT_Hash2GetDigest(SHA1Ctx *c, u8 *out) {
-    u32 *w = (u32 *) c->buf;
+void DGT_Hash2GetDigest(SHA1Ctx *context, u8 *out) {
+    u32 *w = (u32 *) context->buf;
     int i;
-    int fill = c->fill;
+    int fill = context->fill;
     u8 *b;
     i = fill >> 2;
     if ((fill & 3) == 0) {
         w[i] = 0;
     }
-    b = c->buf;
+    b = context->buf;
     b[fill] = 0x80;
     fill++;
     while ((fill & 3) != 0) {
@@ -118,68 +118,68 @@ void DGT_Hash2GetDigest(SHA1Ctx *c, u8 *out) {
         fill++;
     }
     i++;
-    if ((int) c->fill >= 0x38) {
+    if ((int) context->fill >= 0x38) {
         for (; i < 16; i++) {
             w[i] = 0;
         }
-        gHash2TestTable(c, w, 0x40);
+        gHash2TestTable(context, w, 0x40);
         i = 0;
     }
     for (; i < 14; i++) {
         w[i] = 0;
     }
     {
-        u32 lo = c->len_lo;
+        u32 lo = context->len_lo;
         b[0x3f] = lo;
         b[0x3e] = lo >> 8;
         b[0x3d] = lo >> 16;
         b[0x3c] = lo >> 24;
     }
     {
-        u32 hi = c->len_hi;
+        u32 hi = context->len_hi;
         b[0x3b] = hi;
         b[0x3a] = hi >> 8;
         b[0x39] = hi >> 16;
         b[0x38] = hi >> 24;
     }
-    gHash2TestTable(c, w, 0x40);
+    gHash2TestTable(context, w, 0x40);
     {
-        u32 v = c->h[0];
+        u32 v = context->h[0];
         out[0] = v >> 24;
         out[1] = v >> 16;
         out[2] = v >> 8;
         out[3] = v;
     }
     {
-        u32 v = c->h[1];
+        u32 v = context->h[1];
         out[4] = v >> 24;
         out[5] = v >> 16;
         out[6] = v >> 8;
         out[7] = v;
     }
     {
-        u32 v = c->h[2];
+        u32 v = context->h[2];
         out[8] = v >> 24;
         out[9] = v >> 16;
         out[10] = v >> 8;
         out[11] = v;
     }
     {
-        u32 v = c->h[3];
+        u32 v = context->h[3];
         out[12] = v >> 24;
         out[13] = v >> 16;
         out[14] = v >> 8;
         out[15] = v;
     }
     {
-        u32 v = c->h[4];
+        u32 v = context->h[4];
         out[16] = v >> 24;
         out[17] = v >> 16;
         out[18] = v >> 8;
         out[19] = v;
     }
-    c->fill = 0;
-    MI_CpuClear32(&c, 4);
+    context->fill = 0;
+    MI_CpuClear32(&context, 4);
 }
 
 void DGT_Hash2CalcHmac(u8 *out, const void *data, u32 len, const void *key, u32 keylen) {
@@ -195,12 +195,12 @@ void DGT_Hash2CalcHmac(u8 *out, const void *data, u32 len, const void *key, u32 
 }
 
 // Self-test values: expected digests, messages, and how often each message is hashed.
-SHA1Tests data_020a4f54 = {
+SHA1Tests gSha1TestVectors = {
     {
-        data_020a4fb8,
-        data_020a4fd0,
-        data_020a4f88,
-        data_020a4fa0,
+        gHash2TestDigestAbc,
+        gHash2TestDigestAlphabet,
+        gHash2TestDigestA,
+        gHash2TestDigestDigits,
     },
     {
         "abc",
@@ -211,41 +211,41 @@ SHA1Tests data_020a4f54 = {
     {1, 1, 1000000, 10},
 };
 
-void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *d) {
+void MATH_Hmac(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen, HashDesc *hashDesc) {
     u8 kh[0x40];
     u8 ipad[0x40];
     u8 opad[0x40];
     int i;
-    if (out == NULL || data == NULL || len == 0 || key == NULL || keylen == 0 || d == NULL) {
+    if (out == NULL || data == NULL || len == 0 || key == NULL || keylen == 0 || hashDesc == NULL) {
         return;
     }
-    if (keylen > d->block_len) {
-        d->init(d->ctx);
-        d->update(d->ctx, key, keylen);
-        d->final(d->ctx, kh);
-        keylen = d->digest_len;
+    if (keylen > hashDesc->block_len) {
+        hashDesc->init(hashDesc->ctx);
+        hashDesc->update(hashDesc->ctx, key, keylen);
+        hashDesc->final(hashDesc->ctx, kh);
+        keylen = hashDesc->digest_len;
         key = kh;
     }
     for (i = 0; i < keylen; i++) {
         ipad[i] = key[i] ^ 0x36;
     }
-    for (; i < d->block_len; i++) {
+    for (; i < hashDesc->block_len; i++) {
         ipad[i] = 0x36;
     }
-    d->init(d->ctx);
-    d->update(d->ctx, ipad, d->block_len);
-    d->update(d->ctx, data, len);
-    d->final(d->ctx, d->dig);
+    hashDesc->init(hashDesc->ctx);
+    hashDesc->update(hashDesc->ctx, ipad, hashDesc->block_len);
+    hashDesc->update(hashDesc->ctx, data, len);
+    hashDesc->final(hashDesc->ctx, hashDesc->dig);
     for (i = 0; i < keylen; i++) {
         opad[i] = key[i] ^ 0x5c;
     }
-    for (; i < d->block_len; i++) {
+    for (; i < hashDesc->block_len; i++) {
         opad[i] = 0x5c;
     }
-    d->init(d->ctx);
-    d->update(d->ctx, opad, d->block_len);
-    d->update(d->ctx, d->dig, d->digest_len);
-    d->final(d->ctx, out);
+    hashDesc->init(hashDesc->ctx);
+    hashDesc->update(hashDesc->ctx, opad, hashDesc->block_len);
+    hashDesc->update(hashDesc->ctx, hashDesc->dig, hashDesc->digest_len);
+    hashDesc->final(hashDesc->ctx, out);
 }
 
 // The block transform below (with its five-word constant block) is hand-written assembly.
@@ -456,11 +456,11 @@ int TestSHA1(void) {
     int failures = 0;
     for (i = 0; i < 4; i++) {
         DGT_Hash2Reset(&c);
-        for (j = 0; j < data_020a4f54.repeat[i]; j++) {
-            DGT_Hash2SetSource(&c, (const u8 *) data_020a4f54.message[i], strlen(data_020a4f54.message[i]));
+        for (j = 0; j < gSha1TestVectors.repeat[i]; j++) {
+            DGT_Hash2SetSource(&c, (const u8 *) gSha1TestVectors.message[i], strlen(gSha1TestVectors.message[i]));
         }
         DGT_Hash2GetDigest(&c, digest);
-        if (memcmp(digest, data_020a4f54.digest[i], sizeof(digest)) != 0) {
+        if (memcmp(digest, gSha1TestVectors.digest[i], sizeof(digest)) != 0) {
             failures++;
         }
     }

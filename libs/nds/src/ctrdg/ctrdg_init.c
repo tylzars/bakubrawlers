@@ -10,7 +10,7 @@ void CTRDGi_InitCommon(void) {
     gCartridgeWork.id = OS_GetLockID();
 }
 
-extern CtrdgInfo data_027ffc30; // the cartridge info block the boot code leaves in main RAM (lcf_edits.txt)
+extern CtrdgInfo gCtrdgModuleInfo; // the cartridge info block the boot code leaves in main RAM (lcf_edits.txt)
 int CTRDG_IsOptionCartridge(void) {
     if (CTRDG_IsExisting() != 0) {
         if (CTRDGi_IsAgbCartridgeAtInit() == 0) {
@@ -21,7 +21,7 @@ int CTRDG_IsOptionCartridge(void) {
 }
 
 int CTRDGi_IsAgbCartridgeAtInit(void) {
-    return data_027ffc30.b.f0;
+    return gCtrdgModuleInfo.b.f0;
 }
 
 int CTRDG_IsExisting(void) {
@@ -59,39 +59,39 @@ done:
     return ok;
 }
 
-void CTRDGi_ChangeLatestAccessCycle(CTRDGTiming *t) {
-    t->rom1st = (EXMEMCNT & 0xc) >> 2;
-    t->rom2nd = (EXMEMCNT & 0x10) >> 4;
+void CTRDGi_ChangeLatestAccessCycle(CTRDGTiming *timing) {
+    timing->rom1st = (EXMEMCNT & 0xc) >> 2;
+    timing->rom2nd = (EXMEMCNT & 0x10) >> 4;
     EXMEMCNT = (EXMEMCNT & ~0xc) | 0xc;
     EXMEMCNT = EXMEMCNT & ~0x10;
 }
 
-void CTRDGi_RestoreAccessCycle(CTRDGTiming *t) {
-    EXMEMCNT = (t->rom1st << 2) | (EXMEMCNT & ~0xc);
-    EXMEMCNT = (t->rom2nd << 4) | (EXMEMCNT & ~0x10);
+void CTRDGi_RestoreAccessCycle(CTRDGTiming *timing) {
+    EXMEMCNT = (timing->rom1st << 2) | (EXMEMCNT & ~0xc);
+    EXMEMCNT = (timing->rom2nd << 4) | (EXMEMCNT & ~0x10);
 }
 
 /* Returns with interrupts disabled; the lock is not taken when owner bit 0x40 is set (l->locked != 0). */
-void CTRDGi_LockByProcessor(u16 id, CTRDGLock *l) {
+void CTRDGi_LockByProcessor(u16 id, CTRDGLock *lockState) {
     for (;;) {
-        l->irq = OS_DisableInterrupts();
-        l->locked = OS_ReadOwnerOfLockWord((void *) 0x027fffe8) & 0x40;
-        if (l->locked) {
+        lockState->irq = OS_DisableInterrupts();
+        lockState->locked = OS_ReadOwnerOfLockWord((void *) 0x027fffe8) & 0x40;
+        if (lockState->locked) {
             return;
         }
         if (OS_TryLockCartridge(id) == 0) {
             return;
         }
-        OS_RestoreInterrupts(l->irq);
+        OS_RestoreInterrupts(lockState->irq);
         WaitByLoop(1);
     }
 }
 
-void CTRDGi_UnlockByProcessor(u16 id, CTRDGLock *l) {
-    if (l->locked == 0) {
+void CTRDGi_UnlockByProcessor(u16 id, CTRDGLock *lockState) {
+    if (lockState->locked == 0) {
         OS_UnLockCartridge(id);
     }
-    OS_RestoreInterrupts(l->irq);
+    OS_RestoreInterrupts(lockState->irq);
 }
 
 void CTRDGi_SendtoPxi(u32 data) {
@@ -100,11 +100,11 @@ void CTRDGi_SendtoPxi(u32 data) {
     }
 }
 
-void CTRDG_Enable(u32 v) {
-    u32 e = OS_DisableInterrupts();
-    gCtrdgEnabled = v;
+void CTRDG_Enable(u32 enable) {
+    u32 irq = OS_DisableInterrupts();
+    gCtrdgEnabled = enable;
     if (CTRDG_IsOptionCartridge() == 0) {
-        OS_SetDPermissionsForProtectionRegion(0xf000, v ? 0x1000 : 0x5000);
+        OS_SetDPermissionsForProtectionRegion(0xf000, enable ? 0x1000 : 0x5000);
     }
-    OS_RestoreInterrupts(e);
+    OS_RestoreInterrupts(irq);
 }

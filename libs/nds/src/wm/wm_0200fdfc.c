@@ -1,4 +1,4 @@
-// WM wireless / ctrdg-detect library (2.0/sp1p5 -O4,p -ipa file -enum int)
+// WM wireless / ctrdg-detect library
 #include <nitro/private/wm_dev.h>
 #define H(b, i) (((u16 *) ((b) + 0x800))[i])
 typedef struct {
@@ -9,14 +9,14 @@ u32 tgid_bak = 0x10000;
 
 void WmFifoReceive(int tag, u32 data, BOOL err) {
     u16 *m = (u16 *) data;
-    WMWork *w = data_020c06e0.work;
+    WMWork *w = gWmDev.work;
     u16 id;
     WMCb cb;
     if (err) {
         return;
     }
     DC_InvalidateRange(w->recv, 0x100);
-    if (w->h16 == 0) {
+    if (w->mScanOnlyFlag == 0) {
         DC_InvalidateRange(w->st, 0x800);
     }
     if (m != w->recv) {
@@ -36,7 +36,7 @@ void WmFifoReceive(int tag, u32 data, BOOL err) {
             if (w->indCb[i]) {
                 *(u32 *) (m + 14) = w->indArg[i];
                 m[0x11] = w->bitmap;
-                DC_InvalidateRange(*(void **) (m + 4), w->st->h72);
+                DC_InvalidateRange(*(void **) (m + 4), w->st->mMpRecvBufEntrySize);
                 w->indCb[m[3]](m);
             }
         } else if (id == 0x81) {
@@ -47,7 +47,7 @@ void WmFifoReceive(int tag, u32 data, BOOL err) {
         }
     } else {
         if (id == 0xe && (u16) (m[2] + 0xfff5) <= 1 && m[1] == 0) {
-            DC_InvalidateRange(*(void **) (m + 4), w->st->h72);
+            DC_InvalidateRange(*(void **) (m + 4), w->st->mMpRecvBufEntrySize);
         }
         if (m[0] == 2 && m[1] == 0) {
             cb = w->cbTable[m[0]];
@@ -60,7 +60,7 @@ void WmFifoReceive(int tag, u32 data, BOOL err) {
         cb = w->cbTable[m[0]];
         if (cb) {
             cb(m);
-            if (data_020c06e0.h00 == 0) {
+            if (gWmDev.mInitialized == 0) {
                 return;
             }
         }
@@ -99,35 +99,35 @@ void WmFifoReceive(int tag, u32 data, BOOL err) {
                 } else {
                     w->bitmap = w->bitmap & ~(1 << aid);
                 }
-                w->h150 = mac2;
-                MI_CpuFill8(&data_020c06e0.ind, 0, 0x44);
-                data_020c06e0.ind.id = 0x82;
-                data_020c06e0.ind.h2 = 0;
-                data_020c06e0.ind.h4 = kind;
-                data_020c06e0.ind.w8 = 0;
-                data_020c06e0.ind.wc = 0;
-                data_020c06e0.ind.h10 = 0;
-                data_020c06e0.ind.h12 = aid;
-                data_020c06e0.ind.h20 = mac2;
-                data_020c06e0.ind.h22 = w->bitmap;
-                data_020c06e0.ind.h1a = 0xffff;
-                data_020c06e0.ind.h3c = extra;
-                MI_CpuCopy8(mac, data_020c06e0.ind.mac, 6);
+                w->mMyAid = mac2;
+                MI_CpuFill8(&gWmDev.ind, 0, 0x44);
+                gWmDev.ind.id = 0x82;
+                gWmDev.ind.mResultCode = 0;
+                gWmDev.ind.mState = kind;
+                gWmDev.ind.mRecvBuf = 0;
+                gWmDev.ind.mData = 0;
+                gWmDev.ind.mLength = 0;
+                gWmDev.ind.mAid = aid;
+                gWmDev.ind.mOwnIndex = mac2;
+                gWmDev.ind.mConnectedBitmap = w->bitmap;
+                gWmDev.ind.mSeqNo = 0xffff;
+                gWmDev.ind.h3c = extra;
+                MI_CpuCopy8(mac, gWmDev.ind.mac, 6);
                 if (data) {
-                    MIi_CpuCopy16(data, data_020c06e0.ind.data, 0x18);
+                    MIi_CpuCopy16(data, gWmDev.ind.data, 0x18);
                 } else {
-                    MIi_CpuClear16(0, data_020c06e0.ind.data, 0x18);
+                    MIi_CpuClear16(0, gWmDev.ind.data, 0x18);
                 }
-                data_020c06e0.ind.h40 = mac2 == 0 ? a : b;
+                gWmDev.ind.mMaxSendDataSize = mac2 == 0 ? a : b;
                 if (mac2 != 0) {
                     b = a;
                 }
-                data_020c06e0.ind.h42 = b;
+                gWmDev.ind.mMaxRecvDataSize = b;
                 for (i = 0; i < 16; i++) {
-                    data_020c06e0.ind.h6 = i;
+                    gWmDev.ind.mPort = i;
                     if (w->indCb[i]) {
-                        data_020c06e0.ind.w1c = w->indArg[i];
-                        w->indCb[i](&data_020c06e0.ind.id);
+                        gWmDev.ind.mArg = w->indArg[i];
+                        w->indCb[i](&gWmDev.ind.id);
                     }
                 }
             }
@@ -152,10 +152,10 @@ void WmClearFifoRecvFlag(void) {
 
 u16 WM_GetAID(void) {
     u32 e = OS_DisableInterrupts();
-    WMWork *w = data_020c06e0.work;
+    WMWork *w = gWmDev.work;
     u16 r;
     if (w != 0) {
-        r = w->h150;
+        r = w->mMyAid;
     } else {
         r = 0;
     }
@@ -165,7 +165,7 @@ u16 WM_GetAID(void) {
 
 u16 WM_GetConnectedAIDs(void) {
     u32 e = OS_DisableInterrupts();
-    WMWork *w = data_020c06e0.work;
+    WMWork *w = gWmDev.work;
     u32 r;
     if (w != 0) {
         r = w->bitmap;
@@ -180,19 +180,19 @@ int WM_SetPortCallback(u32 idx, WMCb cb, u32 arg) {
     WMInd ind;
     u32 e;
     int r;
-    WMWork *w;
+    WMWork *work;
     if (cb != 0) {
         MI_CpuFill8(&ind, 0, 0x44);
         ind.id = 0x82;
-        ind.h2 = 0;
-        ind.h4 = 0x19;
-        ind.h6 = idx;
-        ind.w8 = 0;
-        ind.wc = 0;
-        ind.h10 = 0;
-        ind.h1a = 0xffff;
-        ind.w1c = arg;
-        ind.h12 = 0;
+        ind.mResultCode = 0;
+        ind.mState = 0x19;
+        ind.mPort = idx;
+        ind.mRecvBuf = 0;
+        ind.mData = 0;
+        ind.mLength = 0;
+        ind.mSeqNo = 0xffff;
+        ind.mArg = arg;
+        ind.mAid = 0;
         OS_GetMacAddress(ind.mac);
     }
     e = OS_DisableInterrupts();
@@ -201,12 +201,12 @@ int WM_SetPortCallback(u32 idx, WMCb cb, u32 arg) {
         OS_RestoreInterrupts(e);
         return r;
     }
-    w = GetSystemWork();
-    w->indCb[idx] = cb;
-    w->indArg[idx] = arg;
+    work = GetSystemWork();
+    work->indCb[idx] = cb;
+    work->indArg[idx] = arg;
     if (cb != 0) {
-        ind.h22 = WM_GetConnectedAIDs();
-        ind.h20 = WM_GetAID();
+        ind.mConnectedBitmap = WM_GetConnectedAIDs();
+        ind.mOwnIndex = WM_GetAID();
         cb(&ind);
     }
     OS_RestoreInterrupts(e);
@@ -214,35 +214,35 @@ int WM_SetPortCallback(u32 idx, WMCb cb, u32 arg) {
 }
 
 int WM_GetMPSendBufferSize(void) {
-    WMWork *w = GetSystemWork();
+    WMWork *work = GetSystemWork();
     if (WMi_CheckStateEx(2, 7, 8) != 0) {
         return 0;
     }
-    DC_InvalidateRange(&w->st->w0c, 4);
-    if (w->st->w0c == 1) {
+    DC_InvalidateRange(&work->st->mMpFlag, 4);
+    if (work->st->mMpFlag == 1) {
         return 0;
     }
-    DC_InvalidateRange(&w->st->h3c, 4);
-    return (w->st->h3c + 0x1f) & ~0x1f;
+    DC_InvalidateRange(&work->st->mMpMaxSendSize, 4);
+    return (work->st->mMpMaxSendSize + 0x1f) & ~0x1f;
 }
 
 int WM_GetMPReceiveBufferSize(void) {
-    WMWork *w = GetSystemWork();
+    WMWork *work = GetSystemWork();
     u32 r, t;
     if (WMi_CheckStateEx(2, 7, 8) != 0) {
         return 0;
     }
-    DC_InvalidateRange(&w->st->w0c, 4);
-    if (w->st->w0c == 1) {
+    DC_InvalidateRange(&work->st->mMpFlag, 4);
+    if (work->st->mMpFlag == 1) {
         return 0;
     }
-    DC_InvalidateRange(&w->st->h188, 2);
-    r = w->st->h188 == 0 ? 1 : 0;
-    DC_InvalidateRange(&w->st->h3e, 2);
-    t = w->st->h3e;
+    DC_InvalidateRange(&work->st->mOwnMemberIndex, 2);
+    r = work->st->mOwnMemberIndex == 0 ? 1 : 0;
+    DC_InvalidateRange(&work->st->mMpRecvBufSize, 2);
+    t = work->st->mMpRecvBufSize;
     if (r == 1) {
-        DC_InvalidateRange(&w->st->hf8, 2);
-        return (((t + 12) * w->st->hf8 + 0x29) & ~0x1f) << 1;
+        DC_InvalidateRange(&work->st->mMaxEntry, 2);
+        return (((t + 12) * work->st->mMaxEntry + 0x29) & ~0x1f) << 1;
     }
     return ((t + 0x51) & ~0x1f) << 1;
 }
@@ -255,21 +255,21 @@ u32 WM_GetAllowedChannel(void) {
 }
 
 u32 WM_GetLinkLevel(void) {
-    WMWork *w = GetSystemWork();
+    WMWork *work = GetSystemWork();
     if (WMi_CheckInitialized() != 0) {
         return 0;
     }
-    DC_InvalidateRange(w->st, 2);
-    switch (w->st->h00) {
+    DC_InvalidateRange(work->st, 2);
+    switch (work->st->mState) {
         case 9:
-            DC_InvalidateRange(&w->st->h182, 2);
-            if (w->st->h182 == 0) {
+            DC_InvalidateRange(&work->st->mConnectedChildren, 2);
+            if (work->st->mConnectedChildren == 0) {
                 return 0;
             }
         case 10:
         case 11:
-            DC_InvalidateRange(&w->st->hbc, 2);
-            return w->st->hbc;
+            DC_InvalidateRange(&work->st->mLinkLevel, 2);
+            return work->st->mLinkLevel;
         default:
             return 0;
     }
@@ -320,22 +320,22 @@ u16 WM_GetNextTgid(void) {
     return tgid_bak;
 }
 
-int SendWmInitializeRequest(WMCb cb, int b, int c, int d);
+int SendWmInitializeRequest(WMCb cb, int callback, int dmaNo, int flags);
 
-int func_02010674(WMCb cb, int b, int c) {
-    return SendWmInitializeRequest(cb, b, c, 0);
+int WM_Initialize(WMCb cb, int callback, int dmaNo) {
+    return SendWmInitializeRequest(cb, callback, dmaNo, 0);
 }
 
-int SendWmInitializeRequest(WMCb cb, int b, int c, int d) {
+int SendWmInitializeRequest(WMCb cb, int callback, int dmaNo, int flags) {
     int r;
-    WMWork *w;
-    r = WM_Init(cb, c);
+    WMWork *work;
+    r = WM_Init(cb, dmaNo);
     if (r != 0) {
         return r;
     }
-    WMi_SetCallbackTable(0, (WMCb) b);
-    w = GetSystemWork();
-    r = WMi_SendCommand(0, 4, w->f00, w->st, w->recv, d);
+    WMi_SetCallbackTable(0, (WMCb) callback);
+    work = GetSystemWork();
+    r = WMi_SendCommand(0, 4, work->mWM7, work->st, work->recv, flags);
     if (r == 0) {
         r = 2;
     }
@@ -382,50 +382,50 @@ typedef struct WMParent {
 } WMParent;
 
 // Defined in the original function order, after some of their callers.
-int WmCheckParentParameter(WMParent *p);
-int WM_SetParentParameter(WMCb cb, WMParent *p);
+int WmCheckParentParameter(WMParent *param);
+int WM_SetParentParameter(WMCb cb, WMParent *param);
 void WmDataSharingSetDataCallback(u16 *m);
 int WM_StepDataSharing(u8 *buf, void *pa, void *pb);
-u8 *WmGetSharedDataAddress(u8 *buf, u32 mask, u8 *base, u32 n);
-u8 *WM_GetSharedDataAddress(u8 *buf, u16 *p, u32 n);
+u8 *WmGetSharedDataAddress(u8 *buf, u32 mask, u8 *base, u32 aid);
+u8 *WM_GetSharedDataAddress(u8 *buf, u16 *dataSet, u32 aid);
 
-int WM_SetParentParameter(WMCb cb, WMParent *p) {
+int WM_SetParentParameter(WMCb cb, WMParent *param) {
     int r = WMi_CheckStateEx(1, 2);
     if (r != 0) {
         return r;
     }
-    if (p == 0) {
+    if (param == 0) {
         return 6;
     }
-    if (p->h4 != 0) {
-        if (p->w0 == 0) {
+    if (param->h4 != 0) {
+        if (param->w0 == 0) {
             return 6;
         }
     }
-    if (p->h34 + (p->h14 != 0 ? 0x2a : 0) > 0x200 || p->h36 + (p->h14 != 0 ? 6 : 0) > 0x200) {
+    if (param->h34 + (param->h14 != 0 ? 0x2a : 0) > 0x200 || param->h36 + (param->h14 != 0 ? 6 : 0) > 0x200) {
         return 6;
     }
-    WmCheckParentParameter(p);
+    WmCheckParentParameter(param);
     WMi_SetCallbackTable(7, cb);
-    DC_StoreRange(p, 0x40);
-    if (p->h4 != 0) {
-        DC_StoreRange(p->w0, p->h4);
+    DC_StoreRange(param, 0x40);
+    if (param->h4 != 0) {
+        DC_StoreRange(param->w0, param->h4);
     }
-    r = WMi_SendCommand(7, 1, p);
+    r = WMi_SendCommand(7, 1, param);
     if (r == 0) {
         r = 2;
     }
     return r;
 }
 
-int WmCheckParentParameter(WMParent *p) {
-    if (p->h4 > 0x70) {
+int WmCheckParentParameter(WMParent *param) {
+    if (param->h4 > 0x70) {
         return 0;
     }
-    if (p->h18 < 10 || p->h18 > 0x3e8) {
+    if (param->h18 < 10 || param->h18 > 0x3e8) {
         return 0;
     }
-    if (p->h32 < 1 || p->h32 > 14) {
+    if (param->h32 < 1 || param->h32 > 14) {
         return 0;
     }
     return 1;
@@ -433,13 +433,13 @@ int WmCheckParentParameter(WMParent *p) {
 
 int WMi_StartParentEx(WMCb cb, int x) {
     int r = WMi_CheckStateEx(1, 2);
-    WMWork *w;
+    WMWork *work;
     if (r != 0) {
         return r;
     }
-    w = GetSystemWork();
-    w->h150 = 0;
-    w->bitmap = 0;
+    work = GetSystemWork();
+    work->mMyAid = 0;
+    work->bitmap = 0;
     WMi_SetCallbackTable(8, cb);
     r = WMi_SendCommand(8, 1, x);
     if (r == 0) {
@@ -448,7 +448,7 @@ int WMi_StartParentEx(WMCb cb, int x) {
     return r;
 }
 
-int func_020108e4(WMCb cb) {
+int WM_StartParent(WMCb cb) {
     return WMi_StartParentEx(cb, 1);
 }
 
@@ -467,32 +467,32 @@ typedef struct WMScanMsg {
     u8 b[6];
 } WMScanMsg;
 
-int WM_StartScan(WMCb cb, WMScanParam *p) {
+int WM_StartScan(WMCb cb, WMScanParam *param) {
     WMScanMsg m;
     int r = WMi_CheckStateEx(3, 2, 3, 5);
     if (r != 0) {
         return r;
     }
-    if (p == 0) {
+    if (param == 0) {
         return 6;
     }
-    if (p->w0 == 0) {
+    if (param->w0 == 0) {
         return 6;
     }
-    if (p->h4 < 1 || p->h4 > 14) {
+    if (param->h4 < 1 || param->h4 > 14) {
         return 6;
     }
     WMi_SetCallbackTable(10, cb);
     m.id = 10;
-    m.h2 = p->h4;
-    m.w4 = p->w0;
-    m.h8 = p->h6;
-    m.b[0] = p->b8[0];
-    m.b[1] = p->b8[1];
-    m.b[2] = p->b8[2];
-    m.b[3] = p->b8[3];
-    m.b[4] = p->b8[4];
-    m.b[5] = p->b8[5];
+    m.h2 = param->h4;
+    m.w4 = param->w0;
+    m.h8 = param->h6;
+    m.b[0] = param->b8[0];
+    m.b[1] = param->b8[1];
+    m.b[2] = param->b8[2];
+    m.b[3] = param->b8[3];
+    m.b[4] = param->b8[4];
+    m.b[5] = param->b8[5];
     r = WMi_SendCommandDirect(&m, 0x10);
     if (r == 0) {
         r = 2;
@@ -510,25 +510,25 @@ typedef struct WMConnMsg {
     u16 h26;
 } WMConnMsg;
 
-int WM_StartConnectEx(WMCb cb, u16 *p, void *q, u32 arg, u16 extra) {
+int WM_StartConnectEx(WMCb cb, u16 *bssDesc, void *ssidData, u32 arg, u16 extra) {
     WMConnMsg m;
     int r = WMi_CheckStateEx(1, 2);
-    WMWork *w;
+    WMWork *work;
     if (r != 0) {
         return r;
     }
-    if (p == 0) {
+    if (bssDesc == 0) {
         return 6;
     }
-    DC_StoreRange(p, p[0] * 2);
-    w = GetSystemWork();
-    w->h150 = 0;
-    w->bitmap = 0;
+    DC_StoreRange(bssDesc, bssDesc[0] * 2);
+    work = GetSystemWork();
+    work->mMyAid = 0;
+    work->bitmap = 0;
     WMi_SetCallbackTable(12, cb);
     m.id = 12;
-    m.w4 = p;
-    if (q != 0) {
-        MI_CpuCopy8(q, m.b8, 0x18);
+    m.w4 = bssDesc;
+    if (ssidData != 0) {
+        MI_CpuCopy8(ssidData, m.b8, 0x18);
     } else {
         MI_CpuFill8(m.b8, 0, 0x18);
     }
@@ -541,47 +541,47 @@ int WM_StartConnectEx(WMCb cb, u16 *p, void *q, u32 arg, u16 extra) {
     return r;
 }
 
-int WMi_StartMP(WMCb cb, u32 a, int b, u32 c, u16 e, void *f) {
-    WMWork *w = GetSystemWork();
-    WMStatus *st = w->st;
+int WMi_StartMP(WMCb cb, u32 recvBuf, int recvBufSize, u32 sendBuf, u16 sendBufSize, void *param) {
+    WMWork *work = GetSystemWork();
+    WMStatus *st = work->st;
     u32 buf[16];
     int r = WMi_CheckStateEx(2, 7, 8);
     if (r != 0) {
         return r;
     }
-    DC_InvalidateRange(&st->h188, 2);
-    DC_InvalidateRange(&st->hc6, 2);
-    if (st->h188 != 0 && st->hc6 != 1) {
+    DC_InvalidateRange(&st->mOwnMemberIndex, 2);
+    DC_InvalidateRange(&st->mPwrMgtMode, 2);
+    if (st->mOwnMemberIndex != 0 && st->mPwrMgtMode != 1) {
         return 3;
     }
-    DC_InvalidateRange(&st->w0c, 4);
-    if (st->w0c == 1) {
+    DC_InvalidateRange(&st->mMpFlag, 4);
+    if (st->mMpFlag == 1) {
         return 3;
     }
-    if (b & 0x3f) {
+    if (recvBufSize & 0x3f) {
         return 6;
     }
-    if (e & 0x1f) {
+    if (sendBufSize & 0x1f) {
         return 6;
     }
-    DC_InvalidateRange(&st->h9c, 2);
-    if (st->h9c == 0) {
-        if (b < WM_GetMPReceiveBufferSize()) {
+    DC_InvalidateRange(&st->mSkipSizeCheck, 2);
+    if (st->mSkipSizeCheck == 0) {
+        if (recvBufSize < WM_GetMPReceiveBufferSize()) {
             return 6;
         }
-        if (e < WM_GetMPSendBufferSize()) {
+        if (sendBufSize < WM_GetMPSendBufferSize()) {
             return 6;
         }
     }
     WMi_SetCallbackTable(0xe, cb);
     MIi_CpuClear32(0, buf, 0x40);
     ((u16 *) buf)[0] = 0xe;
-    buf[1] = a;
-    buf[2] = (u32) b >> 1;
-    buf[3] = c;
-    buf[4] = e;
+    buf[1] = recvBuf;
+    buf[2] = (u32) recvBufSize >> 1;
+    buf[3] = sendBuf;
+    buf[4] = sendBufSize;
     MIi_CpuClear32(0, &buf[5], 0x1c);
-    MIi_CpuCopy32(f, &buf[12], 0x10);
+    MIi_CpuCopy32(param, &buf[12], 0x10);
     r = WMi_SendCommandDirect(buf, 0x40);
     if (r == 0) {
         r = 2;
@@ -589,16 +589,16 @@ int WMi_StartMP(WMCb cb, u32 a, int b, u32 c, u16 e, void *f) {
     return r;
 }
 
-int WM_StartMP(WMCb cb, u32 a, u32 b, u32 c, u16 e, u16 f) {
-    u32 t[4];
-    MIi_CpuClear32(0, t, 0x10);
-    t[0] = 3;
-    ((u16 *) t)[2] = f;
-    ((u16 *) t)[3] = f;
-    return WMi_StartMP(cb, a, b, c, e, t);
+int WM_StartMP(WMCb cb, u32 recvBuf, u32 recvBufSize, u32 sendBuf, u16 sendBufSize, u16 frequency) {
+    u32 param[4];
+    MIi_CpuClear32(0, param, 0x10);
+    param[0] = 3;
+    ((u16 *) param)[2] = frequency;
+    ((u16 *) param)[3] = frequency;
+    return WMi_StartMP(cb, recvBuf, recvBufSize, sendBuf, sendBufSize, param);
 }
 
-int func_02010c84(WMCb cb, void *p) {
+int WmSetMpParameter(WMCb cb, void *param) {
     u32 buf[8];
     int r;
     GetSystemWork();
@@ -609,7 +609,7 @@ int func_02010c84(WMCb cb, void *p) {
     WMi_SetCallbackTable(0x23, cb);
     MIi_CpuClear32(0, buf, 0x20);
     *(u16 *) buf = 0x23;
-    MIi_CpuCopy32(p, &buf[1], 0x1c);
+    MIi_CpuCopy32(param, &buf[1], 0x1c);
     r = WMi_SendCommandDirect(buf, 0x20);
     if (r == 0) {
         r = 2;
@@ -617,13 +617,13 @@ int func_02010c84(WMCb cb, void *p) {
     return r;
 }
 
-int func_02010cf8(WMCb cb, u16 h) {
-    u32 t[7];
-    MIi_CpuClear32(0, t, 0x1c);
-    t[0] = 3;
-    ((u16 *) t)[2] = h;
-    ((u16 *) t)[3] = h;
-    return func_02010c84(cb, t);
+int WmSetMpFrequency(WMCb cb, u16 frequency) {
+    u32 param[7];
+    MIi_CpuClear32(0, param, 0x1c);
+    param[0] = 3;
+    ((u16 *) param)[2] = frequency;
+    ((u16 *) param)[3] = frequency;
+    return WmSetMpParameter(cb, param);
 }
 #define H(b, i) (((u16 *) ((b) + 0x800))[i])
 
@@ -634,11 +634,11 @@ int WM_SetMPDataToPortEx(WMCb cb, void *a, void *buf, u32 size, u16 x, u16 y, u1
     if (r != 0) {
         return r;
     }
-    DC_InvalidateRange(&st->h188, 2);
-    if (st->h188 == 0) {
-        DC_InvalidateRange(&st->h182, 2);
-        ok = st->h182;
-        DC_InvalidateRange(&st->h86, 2);
+    DC_InvalidateRange(&st->mOwnMemberIndex, 2);
+    if (st->mOwnMemberIndex == 0) {
+        DC_InvalidateRange(&st->mConnectedChildren, 2);
+        ok = st->mConnectedChildren;
+        DC_InvalidateRange(&st->mMpReadyBitmap, 2);
     }
     if (buf == 0) {
         return 6;
@@ -646,8 +646,8 @@ int WM_SetMPDataToPortEx(WMCb cb, void *a, void *buf, u32 size, u16 x, u16 y, u1
     if (ok == 0) {
         return 7;
     }
-    DC_InvalidateRange(&st->w7c, 2);
-    if ((u32) buf == st->w7c) {
+    DC_InvalidateRange(&st->mMpSendData, 2);
+    if ((u32) buf == st->mMpSendData) {
         return 6;
     }
     if (size > 0x200) {
@@ -664,7 +664,7 @@ int WM_SetMPDataToPortEx(WMCb cb, void *a, void *buf, u32 size, u16 x, u16 y, u1
     return r;
 }
 
-int WM_StartDataSharing(u8 *buf, u16 n, u16 mask, u16 m, int flag) {
+int WM_StartDataSharing(u8 *dataSharing, u16 portIdx, u16 mask, u16 dataLength, int flag) {
     int i;
     u32 cnt;
     u8 *cur;
@@ -675,10 +675,10 @@ int WM_StartDataSharing(u8 *buf, u16 n, u16 mask, u16 m, int flag) {
     if (r != 0) {
         return r;
     }
-    if (buf == 0) {
+    if (dataSharing == 0) {
         return 6;
     }
-    if (n >= 0x10) {
+    if (portIdx >= 0x10) {
         return 6;
     }
     if (mask == 0) {
@@ -688,49 +688,50 @@ int WM_StartDataSharing(u8 *buf, u16 n, u16 mask, u16 m, int flag) {
     if (aid == 0) {
         bm = WM_GetConnectedAIDs();
     }
-    MIi_CpuClearFast(0, buf, 0x820);
-    H(buf, 4) = 0;
-    H(buf, 5) = 0;
-    H(buf, 6) = 0;
-    H(buf, 8) = m;
-    H(buf, 0xb) = n;
-    H(buf, 7) = 0;
-    H(buf, 0xc) = flag != 0 ? 1 : 0;
+    MIi_CpuClearFast(0, dataSharing, 0x820);
+    H(dataSharing, 4) = 0;
+    H(dataSharing, 5) = 0;
+    H(dataSharing, 6) = 0;
+    H(dataSharing, 8) = dataLength;
+    H(dataSharing, 0xb) = portIdx;
+    H(dataSharing, 7) = 0;
+    H(dataSharing, 0xc) = flag != 0 ? 1 : 0;
     {
         u16 t = mask | (1 << aid);
-        H(buf, 7) = t;
+        H(dataSharing, 7) = t;
         cnt = CountSetBits(t);
     }
-    H(buf, 9) = cnt;
-    H(buf, 10) = m * cnt;
-    if (H(buf, 10) > 0x1fc) {
-        H(buf, 7) = 0;
+    H(dataSharing, 9) = cnt;
+    H(dataSharing, 10) = dataLength * cnt;
+    if (H(dataSharing, 10) > 0x1fc) {
+        H(dataSharing, 7) = 0;
         return 6;
     }
-    H(buf, 10) = H(buf, 10) + 4;
-    H(buf, 0xe) = 1;
+    H(dataSharing, 10) = H(dataSharing, 10) + 4;
+    H(dataSharing, 0xe) = 1;
     if (aid == 0) {
         aid = bm | 1;
         for (i = 0; i < 4; i++) {
-            ((WMDataSet *) buf)[i].aidBitmap = H(buf, 7) & aid;
+            ((WMDataSet *) dataSharing)[i].aidBitmap = H(dataSharing, 7) & aid;
         }
-        WM_SetPortCallback(n, WmDataSharingReceiveCallback_Parent, (u32) buf);
-        cur = buf;
-        for (k = 0; k < (H(buf, 0xc) == 1 ? 2 : 1); k++) {
-            H(buf, 4) = (H(buf, 4) + 1) & 3;
-            r = WM_SetMPDataToPortEx(WmDataSharingSetDataCallback, buf, cur, H(buf, 10), H(buf, 7) & bm, H(buf, 0xb), 1);
+        WM_SetPortCallback(portIdx, WmDataSharingReceiveCallback_Parent, (u32) dataSharing);
+        cur = dataSharing;
+        for (k = 0; k < (H(dataSharing, 0xc) == 1 ? 2 : 1); k++) {
+            H(dataSharing, 4) = (H(dataSharing, 4) + 1) & 3;
+            r = WM_SetMPDataToPortEx(WmDataSharingSetDataCallback, dataSharing, cur, H(dataSharing, 10),
+                                     H(dataSharing, 7) & bm, H(dataSharing, 0xb), 1);
             if (r == 7) {
-                H(buf, k) = 0xffff;
-                H(buf, 5) = (H(buf, 5) + 1) & 3;
+                H(dataSharing, k) = 0xffff;
+                H(dataSharing, 5) = (H(dataSharing, 5) + 1) & 3;
             } else if (r != 0 && r != 2) {
-                H(buf, 0xe) = 5;
+                H(dataSharing, 0xe) = 5;
                 return 1;
             }
             cur += 0x200;
         }
     } else {
-        H(buf, 5) = 3;
-        WM_SetPortCallback(n, WmDataSharingReceiveCallback_Child, (u32) buf);
+        H(dataSharing, 5) = 3;
+        WM_SetPortCallback(portIdx, WmDataSharingReceiveCallback_Child, (u32) dataSharing);
     }
     return 0;
 }
@@ -848,9 +849,9 @@ int WM_StepDataSharing(u8 *buf, void *pa, void *pb) {
 }
 
 void WmDataSharingSetDataCallback(u16 *m) {
-    WMWork *w = GetSystemWork();
-    WMCb cb = w->indCb[m[5]];
-    u8 *buf = (u8 *) w->indArg[m[5]];
+    WMWork *work = GetSystemWork();
+    WMCb cb = work->indCb[m[5]];
+    u8 *buf = (u8 *) work->indArg[m[5]];
     u16 aid;
     if (cb != WmDataSharingReceiveCallback_Parent && cb != WmDataSharingReceiveCallback_Child) {
         return;
@@ -881,7 +882,7 @@ void WmDataSharingSetDataCallback(u16 *m) {
 }
 
 void WmDataSharingReceiveCallback_Parent(WMInd *m) {
-    u8 *buf = (u8 *) m->w1c;
+    u8 *buf = (u8 *) m->mArg;
     u32 bit;
     u32 e;
     u16 j;
@@ -890,10 +891,10 @@ void WmDataSharingReceiveCallback_Parent(WMInd *m) {
     if (buf == 0) {
         return;
     }
-    if (m->h2 == 0) {
-        switch (m->h4) {
+    if (m->mResultCode == 0) {
+        switch (m->mState) {
             case 0x15:
-                WmDataSharingReceiveData(buf, m->h12, (void *) m->wc);
+                WmDataSharingReceiveData(buf, m->mAid, (void *) m->mData);
                 WmDataSharingSendDataSet(buf, 0);
                 return;
             case 7:
@@ -901,7 +902,7 @@ void WmDataSharingReceiveCallback_Parent(WMInd *m) {
                 return;
             case 9:
             case 0x1a:
-                bit = 1 << m->h12;
+                bit = 1 << m->mAid;
                 e = OS_DisableInterrupts();
                 idx = H(buf, 4);
                 mask = ~bit;
@@ -927,7 +928,7 @@ void WmDataSharingReceiveCallback_Parent(WMInd *m) {
 }
 
 void WmDataSharingReceiveCallback_Child(WMInd *m) {
-    u8 *buf = (u8 *) m->w1c;
+    u8 *buf = (u8 *) m->mArg;
     u32 len;
     u16 bits;
     u16 *data;
@@ -935,11 +936,11 @@ void WmDataSharingReceiveCallback_Child(WMInd *m) {
     if (buf == 0) {
         return;
     }
-    if (m->h2 == 0) {
-        switch (m->h4) {
+    if (m->mResultCode == 0) {
+        switch (m->mState) {
             case 0x15:
-                data = (u16 *) m->wc;
-                len = m->h10;
+                data = (u16 *) m->mData;
+                len = m->mLength;
                 bits = data[0];
                 aid = WM_GetAID();
                 if (len != H(buf, 10)) {
@@ -954,7 +955,7 @@ void WmDataSharingReceiveCallback_Child(WMInd *m) {
                     return;
                 }
                 MIi_CpuCopy16(data, buf + (H(buf, 4) << 9), len);
-                H(buf, H(buf, 4)) = m->h1a >> 1;
+                H(buf, H(buf, 4)) = m->mSeqNo >> 1;
                 H(buf, 4) = (H(buf, 4) + 1) & 3;
                 return;
             case 7:
@@ -1040,14 +1041,14 @@ void WmDataSharingSendDataSet(u8 *buf, int flag) {
     }
 }
 
-u8 *WM_GetSharedDataAddress(u8 *buf, u16 *p, u32 n) {
-    u16 a = p[0];
-    u16 b = p[1];
-    u32 bit = 1 << n;
+u8 *WM_GetSharedDataAddress(u8 *buf, u16 *dataSet, u32 aid) {
+    u16 a = dataSet[0];
+    u16 b = dataSet[1];
+    u32 bit = 1 << aid;
     if (buf == 0) {
         return 0;
     }
-    if (p == 0) {
+    if (dataSet == 0) {
         return 0;
     }
     if (!(a & bit)) {
@@ -1056,16 +1057,16 @@ u8 *WM_GetSharedDataAddress(u8 *buf, u16 *p, u32 n) {
     if (!(b & bit)) {
         return 0;
     }
-    return WmGetSharedDataAddress(buf, a, (u8 *) (p + 2), n);
+    return WmGetSharedDataAddress(buf, a, (u8 *) (dataSet + 2), aid);
 }
 
-u8 *WmGetSharedDataAddress(u8 *buf, u32 mask, u8 *base, u32 n) {
-    u32 cnt = CountSetBits(mask & ((1 << n) - 1));
+u8 *WmGetSharedDataAddress(u8 *buf, u32 mask, u8 *base, u32 aid) {
+    u32 cnt = CountSetBits(mask & ((1 << aid) - 1));
     return base + H(buf, 8) * cnt;
 }
 
-int WM_MeasureChannel(WMCb cb, u16 a, u16 b, u16 c, u16 d) {
-    u16 m[5];
+int WM_MeasureChannel(WMCb cb, u16 ccaMode, u16 edThreshold, u16 channel, u16 measureTime) {
+    u16 request[5];
     int r;
     GetSystemWork();
     r = WMi_CheckStateEx(1, 2);
@@ -1073,19 +1074,19 @@ int WM_MeasureChannel(WMCb cb, u16 a, u16 b, u16 c, u16 d) {
         return r;
     }
     WMi_SetCallbackTable(0x1e, cb);
-    m[0] = 0x1e;
-    m[1] = a;
-    m[2] = b;
-    m[3] = c;
-    m[4] = d;
-    r = WMi_SendCommandDirect(m, 10);
+    request[0] = 0x1e;
+    request[1] = ccaMode;
+    request[2] = edThreshold;
+    request[3] = channel;
+    request[4] = measureTime;
+    r = WMi_SendCommandDirect(request, 10);
     if (r == 0) {
         r = 2;
     }
     return r;
 }
 
-int func_02011a64(WMCb cb, int x) {
+int WmSetEntry(WMCb cb, int x) {
     int r = WMi_CheckStateEx(2, 7, 9);
     if (r != 0) {
         return r;

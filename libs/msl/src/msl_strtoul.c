@@ -1,7 +1,7 @@
 /* MSL strtoul/strtoull: the 32-bit reader, the 64-bit reader, strtoul. */
 extern const unsigned short gCharTypeMap[];
 extern const unsigned char gUpperCaseMap[];
-extern int data_020c1790;
+extern int errno;
 #define ISSPACE(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x100))
 #define ISDIGIT(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 8))
 #define ISALPHA(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 1))
@@ -207,15 +207,15 @@ unsigned long long ScanULongLong(int base, int maxw, ReadFn rd, void *ctx,
 unsigned long strtoul(const char *str, char **end, int base)
 {
     int scanned, neg, ovf;
-    StrRead s;
+    StrRead strRead;
     unsigned long v;
-    s.p = str;
-    s.eof = 0;
-    v = ScanULong(base, 0x7fffffff, StringReader, &s, &scanned, &neg, &ovf);
+    strRead.p = str;
+    strRead.eof = 0;
+    v = ScanULong(base, 0x7fffffff, StringReader, &strRead, &scanned, &neg, &ovf);
     if (end) *end = (char *)str + scanned;
     if (ovf) {
         v = -1;
-        data_020c1790 = 34;
+        errno = 34;
     } else if (neg) {
         v = -v;
     }

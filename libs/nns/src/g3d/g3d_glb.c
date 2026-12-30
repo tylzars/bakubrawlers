@@ -27,12 +27,12 @@ typedef union {
         u32 flag;
     } s;
 } G3dGlb;
-extern G3dGlb data_02211374;
-extern G3dGlb data_02211374_b; // same address as data_02211374: the second literal-pool word of func_02032284
-#define GU (data_02211374.w)
-extern MtxFx44 data_0221137c, data_02211534, data_02211574;
-extern MtxFx43 data_022113c0, data_02211430, data_02211474, data_022114a4, data_022114d4;
-extern u32 data_022113f4[], data_0221141c[];
+extern G3dGlb NNS_G3dGlb;
+extern G3dGlb NNS_G3dGlbAlias; // same address as NNS_G3dGlb: the second literal-pool word of FlushG3dGlb
+#define GU (NNS_G3dGlb.w)
+extern MtxFx44 gG3dGlbProjMtx, gG3dGlbInvProjMtx, gG3dGlbInvCameraProjMtx;
+extern MtxFx43 gG3dGlbCameraMtx, gG3dGlbBaseRot, gG3dGlbInvCameraMtx, gG3dGlbSrtCameraMtx, gG3dGlbInvSrtCameraMtx;
+extern u32 gG3dGlbLightVec[], gG3dGlbLightColor[];
 
 void InitG3dGlb(void) {
     u32 *g = GU;
@@ -43,8 +43,8 @@ void InitG3dGlb(void) {
     g[0x90 / 4] = 0x60293130;
     g[0xa4 / 4] = 0x33333333;
     g[0xb8 / 4] = 0x2a1b19;
-    MTX_Identity43_(&data_022113c0);
-    MTX_Identity44_(&data_0221137c);
+    MTX_Identity43_(&gG3dGlbCameraMtx);
+    MTX_Identity44_(&gG3dGlbProjMtx);
     g[0x80 / 4] = 0x2d8b62d8;
     g[0x84 / 4] = 0x40000200;
     g[0x88 / 4] = 0x40000200 - 0xc0000001;
@@ -60,7 +60,7 @@ void InitG3dGlb(void) {
     g[0xe0 / 4] = 0;
     g[0xe4 / 4] = 0;
     g[0xe8 / 4] = 0;
-    MTX_Identity33_(&data_02211430);
+    MTX_Identity33_(&gG3dGlbBaseRot);
     g[0xec / 4] = 0x1000;
     g[0xf0 / 4] = 0x1000;
     g[0xf4 / 4] = 0x1000;
@@ -76,8 +76,8 @@ void InitG3dGlb(void) {
     g[0x258 / 4] = 0;
     g[0x260 / 4] = -0x1000;
 }
-void func_02032284(void) {
-    NNS_G3dGeBufferOP_N(GU[0], (u32 *) &data_02211374_b + 1, 0x3e);
+void FlushG3dGlb(void) {
+    NNS_G3dGeBufferOP_N(GU[0], (u32 *) &NNS_G3dGlbAlias + 1, 0x3e);
     GU[0xfc / 4] &= ~1;
     GU[0xfc / 4] &= ~2;
 }
@@ -85,37 +85,37 @@ void SetG3dGlbTrans(const VecFx32 *trans) {
     if (trans == 0) {
         return;
     }
-    data_02211374.s.trans = *trans;
-    data_02211374.s.flag &= ~0xa4;
+    NNS_G3dGlb.s.trans = *trans;
+    NNS_G3dGlb.s.flag &= ~0xa4;
 }
 void SetG3dGlbScale(const VecFx32 *scale) {
     if (scale == 0) {
         return;
     }
-    data_02211374.s.scale = *scale;
-    data_02211374.s.flag &= ~0xa4;
+    NNS_G3dGlb.s.scale = *scale;
+    NNS_G3dGlb.s.flag &= ~0xa4;
 }
-void func_02032320(u32 idx, s32 x, s32 y, s32 z) {
+void NNS_G3dGlbLightVector(u32 idx, s32 x, s32 y, s32 z) {
     s32 vx = x >> 3;
     s32 vy = y >> 3;
     s32 vz = z >> 3;
-    data_022113f4[idx] = (vx & 0x3ff) | ((vy & 0x3ff) << 10) | ((vz & 0x3ff) << 20) | (idx << 30);
+    gG3dGlbLightVec[idx] = (vx & 0x3ff) | ((vy & 0x3ff) << 10) | ((vz & 0x3ff) << 20) | (idx << 30);
 }
 void NNS_G3dGlbLightColor(u32 idx, u32 color) {
-    data_0221141c[idx] = color | (idx << 30);
+    gG3dGlbLightColor[idx] = color | (idx << 30);
 }
-void func_02032370(u32 diffuse, u32 ambient, BOOL setVtx) {
+void SetG3dGlbDiffAmb(u32 diffuse, u32 ambient, BOOL setVtx) {
     GU[0x94 / 4] = diffuse | (ambient << 16) | ((setVtx != 0) << 15);
 }
-void func_02032394(u32 specular, u32 emission, BOOL shininess) {
+void SetG3dGlbSpecEmi(u32 specular, u32 emission, BOOL shininess) {
     GU[0x98 / 4] = specular | (emission << 16) | ((shininess != 0) << 15);
 }
-void *func_020323b8(void) { // inverse of the current position matrix (cached)
+void *NNS_G3dGlbGetInvV(void) { // inverse of the camera matrix (cached)
     if (!(GU[0xfc / 4] & 8)) {
-        MTX_Inverse43(&data_022113c0, &data_02211474);
+        MTX_Inverse43(&gG3dGlbCameraMtx, &gG3dGlbInvCameraMtx);
         GU[0xfc / 4] |= 8;
     }
-    return &data_02211474;
+    return &gG3dGlbInvCameraMtx;
 }
 s32 InvertMtx44(s32 *src, s32 *dstp) { // MTX_Inverse44 (Gauss-Jordan, fixed point)
     s32 tmp[4][4];
@@ -167,70 +167,71 @@ s32 InvertMtx44(s32 *src, s32 *dstp) { // MTX_Inverse44 (Gauss-Jordan, fixed poi
     }
     return 0;
 }
-void *func_02032604(void) { // inverse of the projection matrix (cached)
+void *GetG3dGlbInvProj(void) { // inverse of the projection matrix (cached)
     if (!(GU[0xfc / 4] & 0x10)) {
-        InvertMtx44((s32 *) &data_0221137c, (s32 *) &data_02211534);
+        InvertMtx44((s32 *) &gG3dGlbProjMtx, (s32 *) &gG3dGlbInvProjMtx);
         GU[0xfc / 4] |= 0x10;
     }
-    return &data_02211534;
+    return &gG3dGlbInvProjMtx;
 }
-void func_02032648(void) { // base matrix = position * base scale, and its inverse
-    MTX_Concat43(&data_02211430, &data_022113c0, &data_022114a4);
-    MTX_ScaleApply43(&data_022114a4, &data_022114a4, GU[0xec / 4], GU[0xf0 / 4], GU[0xf4 / 4]);
-    MTX_Inverse43(&data_022114a4, &data_022114d4);
+void calcSrtCameraMtx_(void) { // base matrix = position * base scale, and its inverse
+    MTX_Concat43(&gG3dGlbBaseRot, &gG3dGlbCameraMtx, &gG3dGlbSrtCameraMtx);
+    MTX_ScaleApply43(&gG3dGlbSrtCameraMtx, &gG3dGlbSrtCameraMtx, GU[0xec / 4], GU[0xf0 / 4], GU[0xf4 / 4]);
+    MTX_Inverse43(&gG3dGlbSrtCameraMtx, &gG3dGlbInvSrtCameraMtx);
 }
-void *func_020326a0(void) {
+void *NNS_G3dGlbGetWV(void) {
     if (!(GU[0xfc / 4] & 0x80)) {
-        func_02032648();
+        calcSrtCameraMtx_();
         GU[0xfc / 4] |= 0x80;
     }
-    return &data_022114a4;
+    return &gG3dGlbSrtCameraMtx;
 }
-void *func_020326d8(void) {
+void *NNS_G3dGlbGetInvWV(void) {
     if (!(GU[0xfc / 4] & 0x80)) {
-        func_02032648();
+        calcSrtCameraMtx_();
         GU[0xfc / 4] |= 0x80;
     }
-    return &data_022114d4;
+    return &gG3dGlbInvSrtCameraMtx;
 }
-void *func_02032710(void) { // combined position and projection matrix (cached)
+void *GetG3dGlbInvCameraProj(void) { // product of the inverse camera and inverse projection matrices (cached)
     MtxFx44 tmp;
     if (!(GU[0xfc / 4] & 0x40)) {
-        void *a = func_020323b8();
-        void *b = func_02032604();
+        void *a = NNS_G3dGlbGetInvV();
+        void *b = GetG3dGlbInvProj();
         MTX_Copy43To44_(a, &tmp);
-        MTX_Concat44(b, &tmp, &data_02211574);
+        MTX_Concat44(b, &tmp, &gG3dGlbInvCameraProjMtx);
         GU[0xfc / 4] |= 0x40;
     }
-    return &data_02211574;
+    return &gG3dGlbInvCameraProjMtx;
 }
-BOOL func_02032778(void *out, AnmObj *o, u32 idx) { // runs an animation list's callbacks; installed at RObj+0xc,
-                                                    // which the material handler calls per material
+BOOL NNSi_G3dAnmBlendMat(void *out, AnmObj *anmObj,
+                         u32 idx) { // runs an animation list's callbacks; installed at RObj+0xc,
+    // which the material handler calls per material
     BOOL r = 0;
-    if (o == 0) {
+    if (anmObj == 0) {
         return 0;
     }
     do {
-        if (idx < o->mapCount && (o->map[idx] & 0x300) == 0x100) {
-            void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) o->f0c;
+        if (idx < anmObj->mapCount && (anmObj->map[idx] & 0x300) == 0x100) {
+            void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) anmObj->f0c;
             if (cb != 0) {
-                cb(out, o, o->map[idx] & 0xff);
+                cb(out, anmObj, anmObj->map[idx] & 0xff);
                 r = 1;
             }
         }
-        o = o->next;
-    } while (o != 0);
+        anmObj = anmObj->next;
+    } while (anmObj != 0);
     return r;
 }
-void blendScaleVec_(s32 *v, s32 *w, s32 ratio, u32 flag) { // accumulate a weighted vector
+void blendScaleVec_(s32 *sum, s32 *addend, s32 ratio, u32 flag) { // accumulate a weighted vector
     if (flag != 0) {
-        v[0] += ratio;
-        v[1] += ratio;
-        v[2] += ratio;
+        sum[0] += ratio;
+        sum[1] += ratio;
+        sum[2] += ratio;
     } else {
-        v[0] += (ratio * w[0]) >> 12;
-        v[1] += (ratio * w[1]) >> 12;
-        v[2] += (ratio * w[2]) >> 12;
+        sum[0] += (ratio * addend[0]) >> 12;
+        sum[1] += (ratio * addend[1]) >> 12;
+        sum[2] += (ratio * addend[2]) >> 12;
     }
 }
 
@@ -243,7 +244,7 @@ typedef struct {
     s32 rot2[3];
     s32 scale[3];
 } JntResult;
-BOOL func_02032854(u8 *out, AnmObj *list, u32 idx) { // blend the joint animations of a node
+BOOL NNSi_G3dAnmBlendJnt(u8 *out, AnmObj *list, u32 idx) { // blend the joint animations of a node
     u8 tmp[0x58];
     u8 keep[0x18];
     AnmObj *o;
@@ -349,35 +350,36 @@ BOOL func_02032854(u8 *out, AnmObj *list, u32 idx) { // blend the joint animatio
     VEC_CrossProduct(out + 0x40, out + 0x28, out + 0x34);
     return 1;
 }
-BOOL func_02032c40(u32 *out, AnmObj *o, u32 idx) { // OR together the flags of all animations driving a node
+BOOL NNSi_G3dAnmBlendVis(u32 *out, AnmObj *anmObj,
+                         u32 idx) { // OR together the visibility results of all animations of a node
     BOOL r = 0;
     u32 t;
     *out = 0;
     do {
-        if (idx < o->mapCount && (o->map[idx] & 0x300) == 0x100 && o->f0c != 0) {
-            ((void (*)(void *, AnmObj *, u32)) o->f0c)(&t, o, o->map[idx] & 0xff);
+        if (idx < anmObj->mapCount && (anmObj->map[idx] & 0x300) == 0x100 && anmObj->f0c != 0) {
+            ((void (*)(void *, AnmObj *, u32)) anmObj->f0c)(&t, anmObj, anmObj->map[idx] & 0xff);
             *out |= t;
             r = 1;
         }
-        o = o->next;
-    } while (o != 0);
+        anmObj = anmObj->next;
+    } while (anmObj != 0);
     return r;
 }
 // Sends the buffered commands (FlushFifoCommandBuffer), then reads the clip matrix into a (as 4x3) and the vector
 // matrix into b, each only when non-NULL.
-void func_02032cc8(MtxFx43 *a, MtxFx33 *b) {
+void NNS_G3dGetCurrentMtx(MtxFx43 *posMtx, MtxFx33 *vecMtx) {
     MtxFx44 buf;
     FlushFifoCommandBuffer();
     *(volatile u32 *) 0x4000440 = 0;
     *(volatile u32 *) 0x4000444 = 0;
     *(volatile u32 *) 0x4000454 = 0;
-    if (a != 0) {
+    if (posMtx != 0) {
         while (G3X_GetClipMtx(&buf) != 0) {
         }
-        MTX_Copy44To43_(&buf, a);
+        MTX_Copy44To43_(&buf, posMtx);
     }
-    if (b != 0) {
-        while (G3X_GetVectorMtx(b) != 0) {
+    if (vecMtx != 0) {
+        while (G3X_GetVectorMtx(vecMtx) != 0) {
         }
     }
     *(volatile u32 *) 0x4000448 = 1;
@@ -403,8 +405,8 @@ extern void TakeTexKeys(ResTex *t, u32 *key, u32 *key4x4);
 extern u32 TakePlttKey(ResTex *t);
 extern BOOL ApplyResTexToMdlSet(ResMdlSet *set, ResTex *t);
 extern void RemoveResTexFromMdlSet(ResMdlSet *set);
-extern u32 (*data_020a5880)(u32 size, int is4x4, u32 opt);
-extern int (*data_020a5884)(u32 key);
+extern u32 (*NNS_GfdDefaultFuncAllocTexVram)(u32 size, int is4x4, u32 opt);
+extern int (*NNS_GfdDefaultFuncFreeTexVram)(u32 key);
 extern u32 (*NNS_GfdDefaultFuncAllocPlttVram)(u32 size, int is4pltt, u32 opt);
 extern int (*NNS_GfdDefaultFuncFreePlttVram)(u32 key);
 
@@ -451,7 +453,7 @@ BOOL SetupResFile(void *file) { // allocate VRAM, upload textures, bind
         sz4x4 = GetTex4x4Size(tex);
         szP = GetPlttSize(tex);
         if (sz != 0) {
-            key = data_020a5880(sz, 0, 0);
+            key = NNS_GfdDefaultFuncAllocTexVram(sz, 0, 0);
             if (key == 0) {
                 ok1 = 0;
             }
@@ -459,7 +461,7 @@ BOOL SetupResFile(void *file) { // allocate VRAM, upload textures, bind
             key = 0;
         }
         if (sz4x4 != 0) {
-            key4x4 = data_020a5880(sz4x4, 1, 0);
+            key4x4 = NNS_GfdDefaultFuncAllocTexVram(sz4x4, 1, 0);
             if (key4x4 == 0) {
                 ok2 = 0;
             }
@@ -479,10 +481,10 @@ BOOL SetupResFile(void *file) { // allocate VRAM, upload textures, bind
                 NNS_GfdDefaultFuncFreePlttVram(keyP);
             }
             if (ok2) {
-                data_020a5884(key4x4);
+                NNS_GfdDefaultFuncFreeTexVram(key4x4);
             }
             if (ok1) {
-                data_020a5884(key);
+                NNS_GfdDefaultFuncFreeTexVram(key);
             }
             return 0;
         }
@@ -535,13 +537,13 @@ void ReleaseResFile(void *file) { // release what SetupResFile set up
         NNS_GfdDefaultFuncFreePlttVram(keyP);
     }
     if (key4x4 != 0) {
-        data_020a5884(key4x4);
+        NNS_GfdDefaultFuncFreeTexVram(key4x4);
     }
     if (key != 0) {
-        data_020a5884(key);
+        NNS_GfdDefaultFuncFreeTexVram(key);
     }
 }
-void func_020330fc(u8 *mdl, BOOL set, u32 mask) { // set or clear bits in every material's 16-bit flags
+void SetAllMaterialFlagBits(u8 *mdl, BOOL set, u32 mask) { // set or clear bits in every material's 16-bit flags
     u32 n = U8(mdl, 0x18);
     u32 i;
     ResMat *mat;
@@ -559,7 +561,7 @@ void func_020330fc(u8 *mdl, BOOL set, u32 mask) { // set or clear bits in every 
         }
     }
 }
-void func_020331a4(u8 *mdl, BOOL set, u32 mask) { // set or clear bits in every material's 32-bit flags
+void SetAllMaterialPolyAttrMaskBits(u8 *mdl, BOOL set, u32 mask) { // set or clear bits in every material's 32-bit flags
     u32 n = U8(mdl, 0x18);
     u32 i;
     ResMat *mat;
@@ -581,8 +583,8 @@ void func_020331a4(u8 *mdl, BOOL set, u32 mask) { // set or clear bits in every 
 }
 
 // Lookup of a 16-byte name in a resource dictionary (linear for small dictionaries, Patricia tree otherwise).
-static inline BOOL NameEq(const u32 *a, const u32 *b) {
-    return a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3];
+static inline BOOL NameEq(const u32 *lhs, const u32 *rhs) {
+    return lhs[0] == rhs[0] && lhs[1] == rhs[1] && lhs[2] == rhs[2] && lhs[3] == rhs[3];
 }
 void *FindDictEntryByName(Dict *dictp, const char *namep) { // data pointer by name, or NULL
     u8 *dict = (u8 *) dictp;
@@ -690,4 +692,4 @@ s32 FindDictIndexByName(Dict *dictp, const u8 *namep) { // index by name, or -1
     return -1;
 }
 
-G3dGlb data_02211374;
+G3dGlb NNS_G3dGlb;

@@ -26,21 +26,21 @@ inner _ZZN15WirelessManager3GetEvE8instance 0x1258
 inner _ZZN12SceneManager3GetEvE8instance 0x10060
 
 # Fixed main-RAM addresses outside every module that linked units name.
-alias data_027ffc30 0x027ffc30 0
+alias gCtrdgModuleInfo 0x027ffc30 0
 # The start of data TCM: os_irq_dtcm.c keeps the interrupt table there, other code uses the address.
 alias SDK_AUTOLOAD_DTCM_START 0x027e0000 0
 
 # Hardware registers that linked units read through a symbol.
-alias data_04000300 0x04000300 0
+alias reg_OS_PAUSE 0x04000300 0
 
 # fs_overlay: the overlay digest table is empty, so its end is its start, the end of .data.
-alias data_020baef8 ARM9_DATA_END 0
-alias data_020baef8_end ARM9_DATA_END 0
+alias gOverlayDigests ARM9_DATA_END 0
+alias gOverlayDigestsEnd ARM9_DATA_END 0
 
 # Game.cpp: the destructor record main registers for the GameSystem instance (@N, local to Game.o). main is
 # delinked as its own unit, so its reference needs a global name.
 alias gGameSystemDtorNode _ZGVZN10GameSystem3GetEvE8instance 0x38
-alias GXi_DmaId data_020a4f20 4
+alias GXi_DmaId gGxDispState 4
 alias gVramLockId gSavedDispMode 2
 alias data_020bdc0a gVramBankMasks 2
 alias data_020bdc0c gVramBankMasks 4
@@ -54,47 +54,47 @@ alias data_020bdc1a gVramBankMasks 18
 alias data_020bdc1c gVramBankMasks 20
 alias data_020bdc1e gVramBankMasks 22
 alias data_020bdc20 gVramBankMasks 24
-alias data_020bdc64 data_020bdc60 4
-alias data_020bdc68 data_020bdc60 8
-alias data_020bdc90 data_020bdc60 48
-alias data_020bdc94 data_020bdc60 52
-alias data_020bdc98 data_020bdc60 56
+alias data_020bdc64 OSi_IrqCallbackInfo 4
+alias data_020bdc68 OSi_IrqCallbackInfo 8
+alias gTimerIrqCallbackInfo OSi_IrqCallbackInfo 48
+alias data_020bdc94 OSi_IrqCallbackInfo 52
+alias data_020bdc98 OSi_IrqCallbackInfo 56
 alias OSi_ThreadInfo threadSys 36
 alias data_020bdcec threadSys 40
 alias data_020bdcf8 threadSys 52
 alias data_020bddb8 threadSys 244
-alias data_020bfca4 data_020bfc9c 8
-alias data_020bfcac data_020bfc9c 16
+alias fsi_ovt9 gFsRomWork 8
+alias fsi_ovt7 gFsRomWork 16
 alias data_020bfd2c tpWork 28
-alias data_020bfd50 micWork 4
+alias gMicWorkBusy micWork 4
 alias data_020bfd80 pmWork 20
 alias data_020bfd84 pmWork 24
 alias data_020bfd88 pmWork 28
-alias data_020bfda4 gClockRequest 12
-alias data_02211374_b data_02211374 0
-alias data_0221137c data_02211374 8
-alias data_022113c0 data_02211374 76
-alias data_022113f4 data_02211374 128
-alias data_0221141c data_02211374 168
-alias data_02211430 data_02211374 188
-alias data_02211454 data_02211374 224
-alias data_02211460 data_02211374 236
-alias data_02211474 data_02211374 256
-alias data_022114a4 data_02211374 304
-alias data_022114d4 data_02211374 352
-alias data_02211534 data_02211374 448
-alias data_02211574 data_02211374 512
-alias data_02214338 data_022142e4 84
-alias data_022149b4_h data_022149b4 0
+alias gClockRequestBusy gClockRequest 12
+alias NNS_G3dGlbAlias NNS_G3dGlb 0
+alias gG3dGlbProjMtx NNS_G3dGlb 8
+alias gG3dGlbCameraMtx NNS_G3dGlb 76
+alias gG3dGlbLightVec NNS_G3dGlb 128
+alias gG3dGlbLightColor NNS_G3dGlb 168
+alias gG3dGlbBaseRot NNS_G3dGlb 188
+alias data_02211454 NNS_G3dGlb 224
+alias data_02211460 NNS_G3dGlb 236
+alias gG3dGlbInvCameraMtx NNS_G3dGlb 256
+alias gG3dGlbSrtCameraMtx NNS_G3dGlb 304
+alias gG3dGlbInvSrtCameraMtx NNS_G3dGlb 352
+alias gG3dGlbInvProjMtx NNS_G3dGlb 448
+alias gG3dGlbInvCameraProjMtx NNS_G3dGlb 512
+alias data_02214338 sStrmListInitialized 84
+alias sWaveArcHeaderFields sWaveArcHeader 0
 alias gStmAdvancing gStmGlob 4
 alias data_02213e7c sFreeList 1136
 alias data_02213e80 sFreeList 1140
-alias data_020a58c4 data_020a5890 52
-alias data_020a58dc data_020a5890 76
-alias data_020a57ac data_020a57a8 4
+alias data_020a58c4 tex4x4SearchArray_ 52
+alias data_020a58dc tex4x4SearchArray_ 76
+alias data_020a57ac NNS_G3dAnmObjInitFuncArray 4
 # The autoload list that BuildInfo points at: in the image it follows the autoload blocks, which start where .bss does.
-alias data_020c0100 0x020c0100 0
-alias data_020c0118 0x020c0118 0
+alias gAutoloadListStart 0x020c0100 0
+alias gAutoloadListEnd 0x020c0118 0
 alias data_020bffff gAccessState 415
 alias data_02218528 gChRefCount 220
 alias data_020b0215 gCriCrwVersionPtr 29

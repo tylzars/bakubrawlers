@@ -33,7 +33,7 @@ static const int npio2_hw[] = {
     0x4043A28C, 0x40446B9C, 0x404534AC, 0x4045FDBB, 0x4046C6CB, 0x40478FDB, 0x404858EB, 0x404921FB,
 };
 extern double fabs(double);
-extern int func_0201ab70(double *, double *, int, int, int, const int *);
+extern int __kernel_rem_pio2(double *, double *, int, int, int, const int *);
 static const double zero = 0.0;
 static const double half = 5.00000000000000000000e-01;
 static const double two24 = 1.67772160000000000000e+07;
@@ -45,7 +45,7 @@ static const double pio2_2t = 2.02226624879595063154e-21;
 static const double pio2_3 = 2.02226624871116645580e-21;
 static const double pio2_3t = 8.47842766036889956997e-32;
 
-int func_0201a188(double x, double *y)
+int __ieee754_rem_pio2(double x, double *y)
 {
     double z, w, t, r, fn;
     double tx[3];
@@ -133,7 +133,7 @@ int func_0201a188(double x, double *y)
     tx[2] = z;
     nx = 3;
     while (tx[nx - 1] == zero) nx--;
-    n = func_0201ab70(tx, y, e0, nx, 2, two_over_pi);
+    n = __kernel_rem_pio2(tx, y, e0, nx, 2, two_over_pi);
     if (hx < 0) {
         y[0] = -y[0];
         y[1] = -y[1];

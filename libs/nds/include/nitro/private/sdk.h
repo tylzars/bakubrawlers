@@ -39,8 +39,8 @@ extern void OS_SetIrqFunction(u32 mask, void (*fn)(void));
 extern void OS_WaitIrq(BOOL clear, u32 mask);
 
 // power management (pm)
-extern int PM_SetBackLight(u32 a, u32 b);
-extern int PM_GetBackLight(u32 *a, u32 *b);
+extern int PM_SetBackLight(u32 target, u32 power);
+extern int PM_GetBackLight(u32 *top, u32 *bottom);
 
 // PXI
 typedef void (*PXIFifoCallback)(int tag, u32 data, BOOL err);

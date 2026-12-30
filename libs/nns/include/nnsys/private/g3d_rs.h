@@ -14,11 +14,11 @@ typedef void (*SbcFn)(Rs *rs, u32 op);
 struct RObj {
     u32 flag;                  // 0x00: bit0 = init pending, bit1..3 = option flags
     u8 *mdl;                   // 0x04: model block
-    u32 ofs08;                 // 0x08: head of the first of three bit lists
-    u32 pad0c;
-    u32 ofs10;
-    u32 pad14;
-    u32 ofs18;
+    u32 mAnmMat;                 // 0x08: head of the first of three bit lists
+    u32 mFuncBlendMat;
+    u32 mAnmJnt;
+    u32 mFuncBlendJnt;
+    u32 mAnmVis;
     u8 pad1c[0x14];
     u8 *sbcOverride;           // 0x30
 };
@@ -28,13 +28,13 @@ struct Rs {
     RObj *obj;                 // 0x04
     u32 flag;                  // 0x08
     void *slot[32];            // 0x0c
-    u8 slotStage[32];          // 0x8c: when slot[i] runs; only slotStage[6] == 3 (opcode 6, after cbEc) is tested
+    u8 slotStage[32];          // 0x8c: when slot[i] runs; only slotStage[6] == 3 (opcode 6, after mFuncJntMtx) is tested
     u8 curVisNode;             // 0xac: node index of the visibility command, stored whether or not it is visible
     u8 curMat;                 // 0xad
     u8 curNode;                // 0xae: node index of the node command (opcode 6); read by the slot-6 callbacks
     u8 pad_af;
     void *pMat;                // 0xb0
-    void *pNode;               // 0xb4: nodeStore during opcode 6; the NodeSt in use only for the cbEc call
+    void *pNode;               // 0xb4: nodeStore during opcode 6; the NodeSt in use only for the mFuncJntMtx call
     s32 *pVis;                 // 0xb8
     u32 matDone[2];            // 0xbc
     u32 nodeCacheBits[2];      // 0xc4
@@ -44,14 +44,14 @@ struct Rs {
     Dict *dShp;                // 0xdc
     s32 mdlScale;              // 0xe0
     s32 mdlScaleInv;           // 0xe4
-    void *cbE8;                // 0xe8
-    void *cbEc;                // 0xec
-    void *cbF0;                // 0xf0
+    void *mFuncJntScale; // 0xe8
+    void *mFuncJntMtx; // 0xec
+    void *mFuncTexMtx; // 0xf0
     u8 matStore[0x38];         // 0xf4
     u8 nodeStore[0x58];         // 0x12c
     s32 visStore;              // 0x184
 };
-extern Rs *data_020baf00;
+extern Rs *NNS_G3dRS;
 extern void MIi_CpuClearFast(u32 data, void *dst, u32 size);
 extern void MIi_CpuClear32(u32 data, void *dst, u32 size);
 
@@ -88,7 +88,7 @@ typedef struct MatSt {
 
 // Per-node render storage (0x58 bytes).
 typedef struct NodeSt {
-    u32 flag;          // 0x00: 2 = mtx not set from the node record, 4 = trans not set; other bits set by the cbE8 /
+    u32 flag;          // 0x00: 2 = mtx not set from the node record, 4 = trans not set; other bits set by the mFuncJntScale /
                        // joint-animation callbacks
     u8 pad04[0x24];
     s32 mtx[9];        // 0x28

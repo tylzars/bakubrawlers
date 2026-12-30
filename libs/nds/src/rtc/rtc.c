@@ -28,7 +28,7 @@ typedef struct RTCWork {
 } RTCWork;
 
 extern RTCWork gClockRequest;
-extern vu32 data_020bfda4;
+extern vu32 gClockRequestBusy;
 typedef struct {
     u32 year : 8;
     u32 month : 5;
@@ -357,7 +357,7 @@ void RtcStoreResult(u32 result, void *arg) {
 // address in r3); with four, the address took ip and the value lr, which then has to be saved.
 // clang-format off
 asm void RtcWaitNotBusy(void) {
-    ldr ip, =data_020bfda4
+    ldr ip, =gClockRequestBusy
 loop:
     ldr r0, [ip, #0]
     cmp r0, #1

@@ -6,16 +6,16 @@ u8 gRomBaseOffset[0x20];
 u8 gRomReadState[sizeof(CardRomReq)] __attribute__((aligned(32)));
 CardCfg *gCardRomHeader = (CardCfg *) 0x027ffe00;
 
-int CARDi_ReadFromCache(CardRomReq *r) {
+int CARDi_ReadFromCache(CardRomReq *req) {
     CardCommon *c = (CardCommon *) gAccessState;
     u32 page = *(vu32 *) &c->src & ~0x1ff;
-    if (page == r->page) {
+    if (page == req->page) {
         u32 off = c->src - page;
         u32 n = 0x200 - off;
         if (n > c->len) {
             n = c->len;
         }
-        MI_CpuCopy8(r->cache + off, (void *) c->dst, n);
+        MI_CpuCopy8(req->cache + off, (void *) c->dst, n);
         c->src += n;
         c->dst += n;
         c->len -= n;
@@ -69,9 +69,9 @@ void CARDi_OnReadCard(void) {
         fn = c->callback;
         arg = c->cbArg;
         e = OS_DisableInterrupts();
-        c->f114 &= ~0x4c;
+        c->mFlag &= ~0x4c;
         OS_WakeupThread(&c->queue);
-        if (c->f114 & CF_TASKWAIT) {
+        if (c->mFlag & CF_TASKWAIT) {
             OS_WakeupThreadDirect(&c->thread);
         }
         OS_RestoreInterrupts(e);
@@ -83,7 +83,7 @@ void CARDi_OnReadCard(void) {
     }
 }
 
-int CARDi_TryReadCardDma(CardRomReq *r) {
+int CARDi_TryReadCardDma(CardRomReq *req) {
     CardCommon *c = (CardCommon *) gAccessState;
     u32 len = c->len;
     int ok = 0;
@@ -117,16 +117,16 @@ int CARDi_TryReadCardDma(CardRomReq *r) {
     if (pageAligned && len != 0) {
         ok = 1;
     }
-    r->ctrl = (gCardRomHeader->romctrl & ~0x7000000) | 0xa1000000;
+    req->ctrl = (gCardRomHeader->romctrl & ~0x7000000) | 0xa1000000;
     if (ok) {
         u32 e;
         e = OS_DisableInterrupts();
-        if (len < c->f118) {
+        if (len < c->mFlushThresholdIc) {
             IC_InvalidateRange((void *) dst, len);
         } else {
             IC_InvalidateAll();
         }
-        if (len < c->f11c) {
+        if (len < c->mFlushThresholdDc) {
             if (mis != 0) {
                 dst -= mis;
                 DC_StoreRange((void *) dst, 0x20);
@@ -147,7 +147,7 @@ int CARDi_TryReadCardDma(CardRomReq *r) {
     return ok;
 }
 
-void CARDi_ReadCard(CardRomReq *r) {
+void CARDi_ReadCard(CardRomReq *req) {
     CardCommon *c = (CardCommon *) gAccessState;
     u32 t;
     for (;;) {
@@ -157,12 +157,12 @@ void CARDi_ReadCard(CardRomReq *r) {
         u32 i;
         u32 n;
         if (page != c->src || ((u32) (dst = (u32 *) c->dst) & 3) || c->len < 0x200) {
-            r->page = page;
-            dst = (u32 *) r->cache;
+            req->page = page;
+            dst = (u32 *) req->cache;
         }
         CARDi_SetRomOp((page >> 8) | 0xb7000000, page << 24);
         i = 0;
-        *(vu32 *) 0x40001a4 = r->ctrl;
+        *(vu32 *) 0x40001a4 = req->ctrl;
         n = 0;
         do {
             st = *(vu32 *) 0x40001a4;
@@ -186,7 +186,7 @@ void CARDi_ReadCard(CardRomReq *r) {
                 break;
             }
         } else {
-            if (!CARDi_ReadFromCache(r)) {
+            if (!CARDi_ReadFromCache(req)) {
                 return;
             }
         }
@@ -218,9 +218,9 @@ void CARDi_ReadRomSyncCore(CardCommon *unused) {
     fn = c->callback;
     arg = c->cbArg;
     e = OS_DisableInterrupts();
-    c->f114 &= ~0x4c;
+    c->mFlag &= ~0x4c;
     OS_WakeupThread(&c->queue);
-    if (c->f114 & CF_TASKWAIT) {
+    if (c->mFlag & CF_TASKWAIT) {
         OS_WakeupThreadDirect(&c->thread);
     }
     OS_RestoreInterrupts(e);
@@ -236,10 +236,10 @@ void CARDi_ReadRom(u32 dma, u32 src, void *dst, u32 len, void (*cb)(void *), voi
     u32 e;
     CARD_CheckEnabled();
     e = OS_DisableInterrupts();
-    while (c->f114 & CF_BUSY) {
+    while (c->mFlag & CF_BUSY) {
         OS_SleepThread(&c->queue);
     }
-    c->f114 |= CF_BUSY;
+    c->mFlag |= CF_BUSY;
     c->callback = cb;
     c->cbArg = cbarg;
     OS_RestoreInterrupts(e);
@@ -269,10 +269,10 @@ void CARDi_ReadRom(u32 dma, u32 src, void *dst, u32 len, void (*cb)(void *), voi
 
 void CARD_Init(void) {
     CardCommon *c = (CardCommon *) gAccessState;
-    if (c->f114 != 0) {
+    if (c->mFlag != 0) {
         return;
     }
-    c->f114 = 1;
+    c->mFlag = 1;
     c->len = 0;
     c->dst = 0;
     c->src = 0;

@@ -17,9 +17,9 @@ int ClassifyDouble(double x) {
     }
     return 4;
 }
-double func_0201d700(double x, int n) {
+double ldexp(double x, int exponent) {
     int e;
     x = frexp(x, &e);
-    e += n;
+    e += exponent;
     return scalbn(x, e);
 }

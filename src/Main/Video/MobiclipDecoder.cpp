@@ -28,11 +28,11 @@ int PlayerNextFrame(P *p) {
 extern "C" {
 extern "C" void *MobiclipAlloc(u32 size);
 extern "C" void MobiclipFree(void *p);
-void func_0209d02c(void *);
+void MobiclipFilterFrameEdges(void *);
 extern "C" void *GetClampTable();
 void ConvertPlanes(void *args);
-int func_02090b24(Chan *);
-void func_020914e4(Chan *);
+int MobiclipDecodeType1Frame(Chan *);
+void MobiclipDecodeType2Block(Chan *);
 extern "C" void MobiclipSetAdpcmState(Chan *, u8 *);
 extern "C" void MobiclipDecodeAdpcm(Chan *, u8 *, int, u32);
 extern "C" void MIi_CpuCopy16(void *, u32, u32);
@@ -104,7 +104,7 @@ int PlayerConvertFrame(P *p, u32 dest, u32 stride, int filterMode) {
         } else {
             s[8] = (void *) 1;
         }
-        func_0209d02c(s);
+        MobiclipFilterFrameEdges(s);
         p->mConvertPlaneY = p->mFilteredPlaneY;
         p->mConvertPlaneC = p->mFilteredPlaneC;
     } else {
@@ -151,11 +151,11 @@ int PlayerReadAudioBlock(P *p, u32 buffer) {
     if (t == 1) {
         *(u8 **) (p->mAudio + p->mAudioChannelIndex * 0x14f8) = p->ctx->ptr;
         ((u32 *) CH(p))[1] = buffer;
-        p->ctx->ptr += func_02090b24(CH(p));
+        p->ctx->ptr += MobiclipDecodeType1Frame(CH(p));
     } else if (t == 2) {
         *(u8 **) (p->mAudio + p->mAudioChannelIndex * 0x14f8) = p->ctx->ptr;
         ((u32 *) CH(p))[1] = buffer;
-        func_020914e4(CH(p));
+        MobiclipDecodeType2Block(CH(p));
         p->ctx->ptr += 0x28;
     } else if (t == 3) {
         if (p->mAdpcmStatePending == 1) {

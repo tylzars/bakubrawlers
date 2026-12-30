@@ -12,7 +12,7 @@ DtorNode *__global_destructor_chain;
 extern void (*ARM9_CTOR_START)(void);
 
 // Empty routine: returns immediately.
-void func_020202bc(void) {
+void _fp_init(void) {
 }
 
 // Walks the table of constructor pointers starting at ARM9_CTOR_START and calls each

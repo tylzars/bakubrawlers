@@ -1,5 +1,5 @@
 // Picture decoder of the movie player: decodes one picture of the video stream into the planes of the decoder state
-// (Ctx). data_02096a90 is its only entry; MobiclipFile.cpp copies the whole unit to RAM and runs it there, so
+// (Ctx). MobiclipDecodePicture is its only entry; MobiclipFile.cpp copies the whole unit to RAM and runs it there, so
 // every address inside it is made pc-relative and nothing here is relocated.
 // The stream is read 16 bits at a time: r1 the read position, r3 the next bits from bit 31 down, r2 how many bits it
 // holds beyond the 16 always kept (a routine that drops it below 0 calls .Lrefill).
@@ -30,12 +30,12 @@
 
 	.section .rodata, text		// code and its tables, in .rodata
 
-// data_02096a90(ctx): decodes one picture (.Ldecode_picture) and returns how far Ctx.ptr moves: r1 - Ctx.ptr - 2,
+// MobiclipDecodePicture(ctx): decodes one picture (.Ldecode_picture) and returns how far Ctx.ptr moves: r1 - Ctx.ptr - 2,
 // the stream bytes read less the halfword read ahead.
 // Not compiled: sits in .rodata, and the words after its branch are the unit's tables of offsets, which the
 // compiler would place apart from the code and reach through a literal pool.
-	.global data_02096a90
-data_02096a90:
+	.global MobiclipDecodePicture
+MobiclipDecodePicture:
 	b .Ldecode_picture
 
 // Two words not read by the code here.
@@ -2284,7 +2284,7 @@ data_02096a90:
 	mov lr, r8
 	add pc, r5, r6
 
-// .Ldecode_picture(r0 = ctx): the work of data_02096a90. A first bit 1 starts a picture of filled blocks only
+// .Ldecode_picture(r0 = ctx): the work of MobiclipDecodePicture. A first bit 1 starts a picture of filled blocks only
 // (.Ldecode_filled_picture). Otherwise a signed number changes the scale when it is not 0 (.Lset_scale), and each
 // 16x16 block takes as
 // predicted vector the middle value, x and y apart, of the vectors of the blocks to its left, above and above to the
@@ -7966,4 +7966,4 @@ data_02096a90:
 	subs r2, r2, #1
 	bne .Lcopy1_xy_rows
 	mov pc, lr
-	.size data_02096a90, .-data_02096a90
+	.size MobiclipDecodePicture, .-MobiclipDecodePicture

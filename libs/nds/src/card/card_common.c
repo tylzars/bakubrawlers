@@ -1,6 +1,6 @@
 #include <nitro/private/card_dev.h>
 
-u32 data_020bfde0 __attribute__((aligned(32)));
+u32 gCardEnabled __attribute__((aligned(32)));
 CardArg gRequestBlock __attribute__((aligned(32)));
 // Bytes of the CardCommon state.
 u8 gAccessState[sizeof(CardCommon)];
@@ -12,7 +12,7 @@ void CARDi_SetTask(void *task) {
     OS_SetThreadPriority(&c->thread, c->priority);
     c->curThread = &c->thread;
     c->task = (void (*)(CardCommon *)) task;
-    c->f114 |= CF_TASK;
+    c->mFlag |= CF_TASK;
     OS_WakeupThreadDirect(&c->thread);
 }
 
@@ -74,8 +74,8 @@ void CARDi_InitCommon(void) {
     c->arg = &gRequestBlock;
     MI_CpuClearFast(&gRequestBlock, 0x60);
     DC_FlushRange(&gRequestBlock, 0x60);
-    c->f118 = -1;
-    c->f11c = -1;
+    c->mFlushThresholdIc = -1;
+    c->mFlushThresholdDc = -1;
     if (!IsNitro()) {
         MI_CpuCopy8((void *) 0x27ffe00, (void *) 0x27ffa80, 0x160);
     }
@@ -94,7 +94,7 @@ void CARDi_InitCommon(void) {
 }
 
 u32 CARD_IsEnabled(void) {
-    return data_020bfde0;
+    return gCardEnabled;
 }
 
 void CARD_CheckEnabled(void) {
@@ -103,8 +103,8 @@ void CARD_CheckEnabled(void) {
     }
 }
 
-void CARD_Enable(u32 v) {
-    data_020bfde0 = v;
+void CARD_Enable(u32 enable) {
+    gCardEnabled = enable;
 }
 
 #pragma optimize_for_size on
@@ -113,7 +113,7 @@ void CARD_Enable(u32 v) {
 int CARDi_WaitAsync(void) {
     CardCommon *c = (CardCommon *) gAccessState;
     u32 e = OS_DisableInterrupts();
-    while (c->f114 & CF_BUSY) {
+    while (c->mFlag & CF_BUSY) {
         OS_SleepThread(&c->queue);
     }
     OS_RestoreInterrupts(e);
@@ -123,7 +123,7 @@ int CARDi_WaitAsync(void) {
 #pragma optimize_for_size reset
 
 int CARDi_TryWaitAsync(void) {
-    return (((CardCommon *) gAccessState)->f114 & CF_BUSY) == 0;
+    return (((CardCommon *) gAccessState)->mFlag & CF_BUSY) == 0;
 }
 
 u32 CARD_GetResultCode(void) {
@@ -160,129 +160,129 @@ void CARDi_IdentifyBackupCore(s32 id) {
     u32 size;
     u32 type;
     u32 variant;
-    MI_CpuFill8(&a->f18, 0, 0x48);
+    MI_CpuFill8(&a->mTotalSize, 0, 0x48);
     a->id = id;
-    a->f58 = 0x203f;
+    a->mSupportedRequests = 0x203f;
     if (id == 0) {
         return;
     }
     size = 1 << ((id >> 8) & 0xff);
     type = id & 0xff;
     variant = (id >> 16) & 0xff;
-    a->f18 = size;
-    a->f54 = 0xff;
+    a->mTotalSize = size;
+    a->mInitialStatus = 0xff;
     if (type == 1) {
         switch (size) {
             case 0x200:
-                a->f24 = 0x10;
-                a->f28 = 1;
-                a->f2c = 5;
-                a->f54 = 0xf0;
+                a->mPageSize = 0x10;
+                a->mAddressBytes = 1;
+                a->mPageProgramTime = 5;
+                a->mInitialStatus = 0xf0;
                 break;
             case 0x2000:
-                a->f24 = 0x20;
-                a->f28 = 2;
-                a->f2c = 5;
-                a->f54 = 0;
+                a->mPageSize = 0x20;
+                a->mAddressBytes = 2;
+                a->mPageProgramTime = 5;
+                a->mInitialStatus = 0;
                 break;
             case 0x10000:
-                a->f24 = 0x80;
-                a->f28 = 2;
-                a->f2c = 10;
-                a->f54 = 0;
+                a->mPageSize = 0x80;
+                a->mAddressBytes = 2;
+                a->mPageProgramTime = 10;
+                a->mInitialStatus = 0;
                 break;
             case 0x20000:
-                a->f24 = 0x100;
-                a->f28 = 3;
-                a->f2c = 5;
-                a->f54 = 0;
+                a->mPageSize = 0x100;
+                a->mAddressBytes = 3;
+                a->mPageProgramTime = 5;
+                a->mInitialStatus = 0;
                 break;
             default:
                 goto fail;
         }
-        a->f1c = a->f24;
-        a->f58 |= 0x40;
-        a->f58 |= 0x4300;
+        a->mSectSize = a->mPageSize;
+        a->mSupportedRequests |= 0x40;
+        a->mSupportedRequests |= 0x4300;
         return;
     } else if (type == 2) {
         switch (size) {
             case 0x40000:
             case 0x80000:
             case 0x100000:
-                a->f30 = 0x19;
-                a->f34 = 0x12c;
-                a->f50 = 0x12c;
-                a->f40 = 0x1388;
-                a->f58 |= 0x480;
+                a->mPageWriteTime = 0x19;
+                a->mPageWriteTimeMax = 0x12c;
+                a->mUnused50 = 0x12c;
+                a->mSectorEraseTime = 0x1388;
+                a->mSupportedRequests |= 0x480;
                 break;
             case 0x200000:
-                a->f30 = 0x17;
-                a->f34 = 0x12c;
-                a->f40 = 0x1f4;
-                a->f44 = 0x1388;
-                a->f38 = 10000;
-                a->f3c = 0xea60;
-                a->f54 = 0;
-                a->f58 |= 0x80;
-                a->f58 |= 0x5400;
+                a->mPageWriteTime = 0x17;
+                a->mPageWriteTimeMax = 0x12c;
+                a->mSectorEraseTime = 0x1f4;
+                a->mSectorEraseTimeMax = 0x1388;
+                a->mChipEraseTime = 10000;
+                a->mChipEraseTimeMax = 0xea60;
+                a->mInitialStatus = 0;
+                a->mSupportedRequests |= 0x80;
+                a->mSupportedRequests |= 0x5400;
                 break;
             case 0x400000:
-                a->f40 = 0x258;
-                a->f44 = 0xbb8;
-                a->f48 = 0x46;
-                a->f4c = 0x96;
-                a->f38 = 0x59d8;
-                a->f3c = 0xc3500;
-                a->f54 = 0;
-                a->f20 = 0x1000;
-                a->f58 |= 0x1000;
-                a->f58 |= 0xc000;
+                a->mSectorEraseTime = 0x258;
+                a->mSectorEraseTimeMax = 0xbb8;
+                a->mSubSectorEraseTime = 0x46;
+                a->mSubSectorEraseTimeMax = 0x96;
+                a->mChipEraseTime = 0x59d8;
+                a->mChipEraseTimeMax = 0xc3500;
+                a->mInitialStatus = 0;
+                a->mSubSectorSize = 0x1000;
+                a->mSupportedRequests |= 0x1000;
+                a->mSupportedRequests |= 0xc000;
                 break;
             case 0x800000:
                 if (variant == 0) {
-                    a->f40 = 0x3e8;
-                    a->f44 = 0xbb8;
-                    a->f38 = 0x109a0;
-                    a->f3c = 0x27100;
-                    a->f54 = 0;
-                    a->f58 |= 0x1000;
-                    a->f58 |= 0x4000;
+                    a->mSectorEraseTime = 0x3e8;
+                    a->mSectorEraseTimeMax = 0xbb8;
+                    a->mChipEraseTime = 0x109a0;
+                    a->mChipEraseTimeMax = 0x27100;
+                    a->mInitialStatus = 0;
+                    a->mSupportedRequests |= 0x1000;
+                    a->mSupportedRequests |= 0x4000;
                 } else if (variant == 1) {
-                    a->f40 = 0x3e8;
-                    a->f44 = 0xbb8;
-                    a->f38 = 0x109a0;
-                    a->f3c = 0x27100;
-                    a->f54 = 0x84;
-                    a->f58 |= 0x1000;
-                    a->f58 |= 0x4000;
+                    a->mSectorEraseTime = 0x3e8;
+                    a->mSectorEraseTimeMax = 0xbb8;
+                    a->mChipEraseTime = 0x109a0;
+                    a->mChipEraseTimeMax = 0x27100;
+                    a->mInitialStatus = 0x84;
+                    a->mSupportedRequests |= 0x1000;
+                    a->mSupportedRequests |= 0x4000;
                 }
                 break;
             default:
                 goto fail;
         }
-        a->f1c = 0x10000;
-        a->f24 = 0x100;
-        a->f28 = 3;
-        a->f2c = 5;
-        a->f58 |= 0xb40;
+        a->mSectSize = 0x10000;
+        a->mPageSize = 0x100;
+        a->mAddressBytes = 3;
+        a->mPageProgramTime = 5;
+        a->mSupportedRequests |= 0xb40;
         return;
     } else if (type == 3) {
         if (size == 0x2000 || size == 0x8000) {
-            a->f24 = size;
-            a->f1c = size;
-            a->f28 = 2;
-            a->f54 = 0;
-            a->f58 |= 0x40;
-            a->f58 |= 0x4300;
+            a->mPageSize = size;
+            a->mSectSize = size;
+            a->mAddressBytes = 2;
+            a->mInitialStatus = 0;
+            a->mSupportedRequests |= 0x40;
+            a->mSupportedRequests |= 0x4300;
             return;
         }
     }
 fail:
-    a->f18 = a->id = 0;
+    a->mTotalSize = a->id = 0;
     ((CardCommon *) gAccessState)->arg->result = 3;
 }
 
-void CARDi_RequestStreamCommandCore(CardCommon *c) {
+void CARDi_RequestStreamCommandCore(CardCommon *common) {
     u32 mode;
     u32 chunk;
     u32 buf;
@@ -292,68 +292,68 @@ void CARDi_RequestStreamCommandCore(CardCommon *c) {
     u32 e;
     void *cbarg;
     void (*fn)(void *);
-    cmd = c->cmd;
-    mode = c->mode;
-    retry = c->retry;
+    cmd = common->cmd;
+    mode = common->mode;
+    retry = common->retry;
     chunk = 0x100;
     OSi_ReferSymbol((void *) 0x2000bc4);
     if (cmd == 0xb) {
         chunk = CARD_GetBackupSectorSize();
     } else if (cmd == 0xf) {
-        chunk = ((CardCommon *) gAccessState)->arg->f20;
+        chunk = ((CardCommon *) gAccessState)->arg->mSubSectorSize;
     }
-    buf = (u32) c->buf;
+    buf = (u32) common->buf;
     do {
-        len = c->len;
+        len = common->len;
         if (chunk < len) {
             len = chunk;
         }
-        c->arg->f14 = len;
-        if (c->f114 & CF_CANCEL) {
-            c->f114 &= ~CF_CANCEL;
-            c->arg->result = 7;
+        common->arg->mLength = len;
+        if (common->mFlag & CF_CANCEL) {
+            common->mFlag &= ~CF_CANCEL;
+            common->arg->result = 7;
             break;
         }
         switch (mode) {
             case 0:
                 DC_InvalidateRange((void *) buf, len);
-                c->arg->f0c = c->src;
-                c->arg->f10 = buf;
+                common->arg->mTransferSrc = common->src;
+                common->arg->mTransferDst = buf;
                 break;
             case 1:
             case 2:
-                MI_CpuCopy8((void *) c->src, (void *) buf, len);
+                MI_CpuCopy8((void *) common->src, (void *) buf, len);
                 DC_FlushRange((void *) buf, len);
                 DC_WaitWriteBufferEmpty();
-                c->arg->f0c = buf;
-                c->arg->f10 = c->dst;
+                common->arg->mTransferSrc = buf;
+                common->arg->mTransferDst = common->dst;
                 break;
             case 3:
-                c->arg->f0c = c->src;
-                c->arg->f10 = c->dst;
+                common->arg->mTransferSrc = common->src;
+                common->arg->mTransferDst = common->dst;
                 break;
         }
-        if (!CARDi_Request(c, cmd, retry)) {
+        if (!CARDi_Request(common, cmd, retry)) {
             break;
         }
         if (mode == 2) {
-            if (!CARDi_Request(c, 9, 1)) {
+            if (!CARDi_Request(common, 9, 1)) {
                 break;
             }
         } else if (mode == 0) {
-            MI_CpuCopy8((void *) buf, (void *) c->dst, len);
+            MI_CpuCopy8((void *) buf, (void *) common->dst, len);
         }
-        c->src += len;
-        c->dst += len;
-        c->len -= len;
-    } while (c->len != 0);
-    fn = c->callback;
-    cbarg = c->cbArg;
+        common->src += len;
+        common->dst += len;
+        common->len -= len;
+    } while (common->len != 0);
+    fn = common->callback;
+    cbarg = common->cbArg;
     e = OS_DisableInterrupts();
-    c->f114 &= ~0x4c;
-    OS_WakeupThread(&c->queue);
-    if (c->f114 & CF_TASKWAIT) {
-        OS_WakeupThreadDirect(&c->thread);
+    common->mFlag &= ~0x4c;
+    OS_WakeupThread(&common->queue);
+    if (common->mFlag & CF_TASKWAIT) {
+        OS_WakeupThreadDirect(&common->thread);
     }
     OS_RestoreInterrupts(e);
     if (fn) {
@@ -367,10 +367,10 @@ int CARDi_RequestStreamCommand(u32 src, void *dst, u32 len, void (*cb)(void *), 
     u32 e;
     OSi_ReferSymbol((void *) 0x2000bc4);
     e = OS_DisableInterrupts();
-    while (c->f114 & CF_BUSY) {
+    while (c->mFlag & CF_BUSY) {
         OS_SleepThread(&c->queue);
     }
-    c->f114 |= CF_BUSY;
+    c->mFlag |= CF_BUSY;
     c->callback = cb;
     c->cbArg = cbarg;
     OS_RestoreInterrupts(e);
@@ -390,7 +390,7 @@ int CARDi_RequestStreamCommand(u32 src, void *dst, u32 len, void (*cb)(void *), 
 }
 
 u32 CARD_GetBackupSectorSize(void) {
-    return ((CardCommon *) gAccessState)->arg->f1c;
+    return ((CardCommon *) gAccessState)->arg->mSectSize;
 }
 
 int CARD_IdentifyBackup(u32 id) {
@@ -405,26 +405,26 @@ int CARD_IdentifyBackup(u32 id) {
     }
     CARD_CheckEnabled();
     e = OS_DisableInterrupts();
-    while (c->f114 & CF_BUSY) {
+    while (c->mFlag & CF_BUSY) {
         OS_SleepThread(&c->queue);
     }
-    c->f114 |= CF_BUSY;
+    c->mFlag |= CF_BUSY;
     c->callback = NULL;
     c->cbArg = NULL;
     OS_RestoreInterrupts(e);
     CARDi_IdentifyBackupCore(id);
     ((CardCommon *) gAccessState)->curThread = OSi_ThreadInfo.current;
     CARDi_Request(c, 2, 1);
-    c->arg->f0c = 0;
-    c->arg->f10 = (u32) c->buf;
-    c->arg->f14 = 1;
+    c->arg->mTransferSrc = 0;
+    c->arg->mTransferDst = (u32) c->buf;
+    c->arg->mLength = 1;
     CARDi_Request(c, 6, 1);
     fn = c->callback;
     arg = c->cbArg;
     e2 = OS_DisableInterrupts();
-    c->f114 &= ~0x4c;
+    c->mFlag &= ~0x4c;
     OS_WakeupThread(&c->queue);
-    if (c->f114 & CF_TASKWAIT) {
+    if (c->mFlag & CF_TASKWAIT) {
         OS_WakeupThreadDirect(&c->thread);
     }
     OS_RestoreInterrupts(e2);

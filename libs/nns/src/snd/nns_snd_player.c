@@ -3,8 +3,8 @@
 
 SndSound sSeqPlayer[16];
 
-static inline int HandleIsValid(SndHandle *h) {
-    return h->sound != 0;
+static inline int HandleIsValid(SndHandle *handle) {
+    return handle->sound != 0;
 }
 extern SndPlayer sPlayer[32];
 extern SndSound sSeqPlayer[16];
@@ -39,8 +39,8 @@ int NNS_SndPlayerCreateHeap(int player, SndHeap *heap, u32 size) {
     return 1;
 }
 
-void StopHandleSound(SndHandle *h, u32 fade) {
-    NNSi_SndPlayerStopSeq(h->sound, fade);
+void StopHandleSound(SndHandle *handle, u32 fade) {
+    NNSi_SndPlayerStopSeq(handle->sound, fade);
 }
 
 void StopPlayerSounds(u32 player, u32 fade) {   // stop every sound on a player
@@ -54,33 +54,33 @@ void StopPlayerSounds(u32 player, u32 fade) {   // stop every sound on a player
     }
 }
 
-void StopSoundsWithIdPair(int a, int b, u32 fade) {   // stop every sound with this id pair
+void StopSoundsWithIdPair(int idA, int idB, u32 fade) {   // stop every sound with this id pair
     int i;
     for (i = 0; i < 16; i++) {
         SndSound *s = &sSeqPlayer[i];
-        if (s->status != 0 && s->kind == 2 && s->idA == a && s->idB == b) {
+        if (s->status != 0 && s->kind == 2 && s->idA == idA && s->idB == idB) {
             NNSi_SndPlayerStopSeq(s, fade);
         }
     }
 }
 
-void NNS_SndHandleInit(SndHandle *h) {
-    h->sound = 0;
+void NNS_SndHandleInit(SndHandle *handle) {
+    handle->sound = 0;
 }
 
-void NNS_SndHandleReleaseSeq(SndHandle *h) {
-    if (h->sound == 0) {
+void NNS_SndHandleReleaseSeq(SndHandle *handle) {
+    if (handle->sound == 0) {
         return;
     }
-    h->sound->handle = 0;
-    h->sound = 0;
+    handle->sound->handle = 0;
+    handle->sound = 0;
 }
 
-int CountSoundsWithIdPair(int a, int b) {   // number of live sounds with this id pair
+int CountSoundsWithIdPair(int idA, int idB) {   // number of live sounds with this id pair
     int n = 0;
     SndSound *s = NNS_FndGetNextListObject(&sPrioList, 0);
     while (s != 0) {
-        if (s->kind == 2 && s->idA == a && s->idB == b) {
+        if (s->kind == 2 && s->idA == idA && s->idB == idB) {
             n++;
         }
         s = NNS_FndGetNextListObject(&sPrioList, s);
@@ -88,47 +88,47 @@ int CountSoundsWithIdPair(int a, int b) {   // number of live sounds with this i
     return n;
 }
 
-void NNS_SndPlayerSetVolume(SndHandle *h, u8 v) {
-    if (h->sound != 0) {
-        h->sound->volB = v;
+void NNS_SndPlayerSetVolume(SndHandle *handle, u8 volume) {
+    if (handle->sound != 0) {
+        handle->sound->volB = volume;
     }
 }
 
-void NNS_SndPlayerSetInitialVolume(SndHandle *h, u8 v) {
-    if (h->sound != 0) {
-        h->sound->volA = v;
+void NNS_SndPlayerSetInitialVolume(SndHandle *handle, u8 volume) {
+    if (handle->sound != 0) {
+        handle->sound->volA = volume;
     }
 }
 
-void NNS_SndPlayerSetChannelPriority(SndHandle *h, u32 a) {
-    if (h->sound == 0) {
+void NNS_SndPlayerSetChannelPriority(SndHandle *handle, u32 priority) {
+    if (handle->sound == 0) {
         return;
     }
-    SND_SetPlayerChannelPriority(h->sound->channel, a);
+    SND_SetPlayerChannelPriority(handle->sound->channel, priority);
 }
 
-void NNS_SndPlayerSetTrackPitch(SndHandle *h, u32 a, int b) {
-    if (h->sound == 0) {
+void NNS_SndPlayerSetTrackPitch(SndHandle *handle, u32 trackMask, int pitch) {
+    if (handle->sound == 0) {
         return;
     }
-    SND_SetTrackPitch(h->sound->channel, a, b);
+    SND_SetTrackPitch(handle->sound->channel, trackMask, pitch);
 }
 
-void NNS_SndPlayerSetSeqNo(SndHandle *h, u32 id) {   // tag the sound with a single id
-    if (h->sound == 0) {
+void NNS_SndPlayerSetSeqNo(SndHandle *handle, u32 id) {   // tag the sound with a single id
+    if (handle->sound == 0) {
         return;
     }
-    h->sound->kind = 1;
-    h->sound->idA = id;
+    handle->sound->kind = 1;
+    handle->sound->idA = id;
 }
 
-void NNS_SndPlayerSetSeqArcNo(SndHandle *h, u32 a, u32 b) {   // tag the sound with an id pair
-    if (h->sound == 0) {
+void NNS_SndPlayerSetSeqArcNo(SndHandle *handle, u32 seqArcNo, u32 index) {   // tag the sound with an id pair
+    if (handle->sound == 0) {
         return;
     }
-    h->sound->kind = 2;
-    h->sound->idA = a;
-    h->sound->idB = b;
+    handle->sound->kind = 2;
+    handle->sound->idA = seqArcNo;
+    handle->sound->idB = index;
 }
 
 void NNSi_SndPlayerInit(void) {   // reset the sound slots and players
@@ -195,14 +195,15 @@ void NNSi_SndPlayerMain(void) {   // per-frame update of every active sound
     } while (s != 0);
 }
 
-SndSound *NNSi_SndPlayerAllocSeqPlayer(SndHandle *h, u32 player, int prio) {   // allocate a sound slot for a handle
-    SndPlayer *p = &sPlayer[player];
-    SndSound *s = *(SndSound **) h;
-    if (s != 0) {
-        NNS_SndHandleReleaseSeq(h);
+SndSound *NNSi_SndPlayerAllocSeqPlayer(SndHandle *sndHandle, u32 player,
+                                       int prio) {   // allocate a sound slot for a handle
+    SndPlayer *sndPlayer = &sPlayer[player];
+    SndSound *sndSound = *(SndSound **) sndHandle;
+    if (sndSound != 0) {
+        NNS_SndHandleReleaseSeq(sndHandle);
     }
-    if (p->sounds.count >= p->maxSounds) {
-        SndSound *old = NNS_FndGetNextListObject(&p->sounds, 0);
+    if (sndPlayer->sounds.count >= sndPlayer->maxSounds) {
+        SndSound *old = NNS_FndGetNextListObject(&sndPlayer->sounds, 0);
         if (old == 0) {
             return 0;
         }
@@ -211,43 +212,43 @@ SndSound *NNSi_SndPlayerAllocSeqPlayer(SndHandle *h, u32 player, int prio) {   /
         }
         ForceStopSeq(old);
     }
-    s = AllocSound(prio);
-    if (s == 0) {
+    sndSound = AllocSound(prio);
+    if (sndSound == 0) {
         return 0;
     }
-    InsertSoundIntoPlayer(p, s);
-    s->handle = h;
-    h->sound = s;
-    return s;
+    InsertSoundIntoPlayer(sndPlayer, sndSound);
+    sndSound->handle = sndHandle;
+    sndHandle->sound = sndSound;
+    return sndSound;
 }
 
-void NNSi_SndPlayerFreeSeqPlayer(SndSound *s) {
-    ReleaseSound(s);
+void NNSi_SndPlayerFreeSeqPlayer(SndSound *sound) {
+    ReleaseSound(sound);
 }
 
-void NNSi_SndPlayerStartSeq(SndSound *s, u32 data, u32 offset, u32 bank) {   // start the sound's channel
-    SndPlayer *p = s->player;
-    SND_PrepareSeq(s->channel, data, offset, bank);
-    if (p->heapSize != 0) {
-        SND_SetTrackAllocatableChannel(s->channel, 0xffff, p->heapSize);
+void NNSi_SndPlayerStartSeq(SndSound *sndSound, u32 data, u32 offset, u32 bank) {   // start the sound's channel
+    SndPlayer *sndPlayer = sndSound->player;
+    SND_PrepareSeq(sndSound->channel, data, offset, bank);
+    if (sndPlayer->heapSize != 0) {
+        SND_SetTrackAllocatableChannel(sndSound->channel, 0xffff, sndPlayer->heapSize);
     }
-    ResetSound(s);
-    s->tick = SND_GetCurrentCommandTag();
-    s->pending = 1;
-    s->status = 1;
+    ResetSound(sndSound);
+    sndSound->tick = SND_GetCurrentCommandTag();
+    sndSound->pending = 1;
+    sndSound->status = 1;
 }
 
-void NNSi_SndPlayerStopSeq(SndSound *s, u32 fade) {   // stop a sound, optionally fading out
-    if (s == 0 || s->status == 0) {
+void NNSi_SndPlayerStopSeq(SndSound *sndSound, u32 fade) {   // stop a sound, optionally fading out
+    if (sndSound == 0 || sndSound->status == 0) {
         return;
     }
     if (fade == 0) {
-        ForceStopSeq(s);
+        ForceStopSeq(sndSound);
         return;
     }
-    NNSi_SndFaderSet(&s->ramp, 0, fade);
-    SetSoundPriority(s, 0);
-    s->status = 2;
+    NNSi_SndFaderSet(&sndSound->ramp, 0, fade);
+    SetSoundPriority(sndSound, 0);
+    sndSound->status = 2;
 }
 
 // Takes a player heap block for a SndSound (its +8 is heapBlk) and resets the block's heap.
@@ -264,37 +265,38 @@ SndHeap *NNSi_SndPlayerAllocHeap(u32 player, SndSound *sound) {
     return b->heap;
 }
 
-void ResetSound(SndSound *s) {   // reset a slot to defaults
-    s->pad2e = 0;
-    s->started = 0;
-    s->pending = 0;
-    s->kind = 0;
-    s->volume = 0;
-    s->volA = 0x7f;
-    s->volB = 0x7f;
-    NNSi_SndFaderInit(&s->ramp);
-    NNSi_SndFaderSet(&s->ramp, 0x7f00, 1);
+void ResetSound(SndSound *sound) {   // reset a slot to defaults
+    sound->pad2e = 0;
+    sound->started = 0;
+    sound->pending = 0;
+    sound->kind = 0;
+    sound->volume = 0;
+    sound->volA = 0x7f;
+    sound->volB = 0x7f;
+    NNSi_SndFaderInit(&sound->ramp);
+    NNSi_SndFaderSet(&sound->ramp, 0x7f00, 1);
 }
 
-void InsertSoundIntoPlayer(SndPlayer *p, SndSound *s) {   // insert into the player's priority-ordered list
+void InsertSoundIntoPlayer(SndPlayer *sndPlayer, SndSound *sound) { // insert into the player's priority-ordered list
     SndSound *o;
-    for (o = NNS_FndGetNextListObject(&p->sounds, 0); o != 0; o = NNS_FndGetNextListObject(&p->sounds, o)) {
-        if (s->priority < o->priority) {
+    for (o = NNS_FndGetNextListObject(&sndPlayer->sounds, 0); o != 0;
+         o = NNS_FndGetNextListObject(&sndPlayer->sounds, o)) {
+        if (sound->priority < o->priority) {
             break;
         }
     }
-    NNS_FndInsertListObject(&p->sounds, o, s);
-    s->player = p;
+    NNS_FndInsertListObject(&sndPlayer->sounds, o, sound);
+    sound->player = sndPlayer;
 }
 
-void InsertSoundIntoUsedList(SndSound *s) {   // insert into the global active list
+void InsertSoundIntoUsedList(SndSound *sound) { // insert into the global active list
     SndSound *o;
     for (o = NNS_FndGetNextListObject(&sPrioList, 0); o != 0; o = NNS_FndGetNextListObject(&sPrioList, o)) {
-        if (s->priority < o->priority) {
+        if (sound->priority < o->priority) {
             break;
         }
     }
-    NNS_FndInsertListObject(&sPrioList, o, s);
+    NNS_FndInsertListObject(&sPrioList, o, sound);
 }
 
 SndPlayer sPlayer[32];

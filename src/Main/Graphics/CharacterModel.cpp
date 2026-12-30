@@ -9,8 +9,8 @@ MtxFx43 gHeadNodeMtx;
 const char *gCharacterPartNames[6] = {"head", "up", "down", "hair", "glasse", "cap"}; // part names
 extern MtxFx43 gIdentityMtx43;
 extern MtxFx43 gHeadNodeMtx; // rotated in place (Y 0x8000, Z 0x4000) before parts 3-5 are drawn with it
-extern "C" void func_02031838(void *renderObj, void (*callback)(NNSG3dRS *));
-extern "C" MtxFx43 *func_020323b8();
+extern "C" void SetRenderObjInitCallback(void *renderObj, void (*callback)(NNSG3dRS *));
+extern "C" MtxFx43 *NNS_G3dGlbGetInvV();
 extern "C" void MTX_Concat43(MtxFx43 *a, MtxFx43 *b, MtxFx43 *out);
 extern "C" void MI_CpuCopy8(const void *src, void *dst, u32 size);
 void InstallHeadNodeMtxCallback(NNSG3dRS *rs);
@@ -289,7 +289,7 @@ void CharacterModel::DrawParts() {
     MTX_ApplyRotY43(&mtx, mRotY);
     MTX_ApplyRotZ43(&mtx, mRotZ);
     if (mParts[0] != NULL) {
-        func_02031838((u8 *) mParts[0] + 4, InstallHeadNodeMtxCallback);
+        SetRenderObjInitCallback((u8 *) mParts[0] + 4, InstallHeadNodeMtxCallback);
         *(u32 *) ((u8 *) mParts[0] + 4) |= 1;
         mParts[0]->Draw(&mtx, &mScale);
         if (mExtraAnimEnabled != 0) {
@@ -508,7 +508,7 @@ void InstallHeadNodeMtxCallback(NNSG3dRS *rs) {
     rs->mCallbackStage = 3;
 }
 
-// Node 0x10 only: gHeadNodeMtx = func_02032cc8's matrix concatenated with func_020323b8()'s.
+// Node 0x10 only: gHeadNodeMtx = NNS_G3dGetCurrentMtx's matrix concatenated with NNS_G3dGlbGetInvV()'s.
 void StoreHeadNodeMtx(NNSG3dRS *rs) {
     int id;
     if (rs->mFlags & 0x10) {
@@ -519,7 +519,7 @@ void StoreHeadNodeMtx(NNSG3dRS *rs) {
     if (id != 0x10) {
         return;
     }
-    func_02032cc8(&gHeadNodeMtx, NULL);
-    MtxFx43 *cam = func_020323b8();
+    NNS_G3dGetCurrentMtx(&gHeadNodeMtx, NULL);
+    MtxFx43 *cam = NNS_G3dGlbGetInvV();
     MTX_Concat43(&gHeadNodeMtx, cam, &gHeadNodeMtx);
 }

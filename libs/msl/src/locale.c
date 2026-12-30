@@ -26,25 +26,25 @@ typedef struct LocaleCollate {
 } LocaleCollate;
 
 typedef struct Locale {
-    LocaleTime *unk0;
-    LocaleCollate *unk4;
+    LocaleTime *mTime;
+    LocaleCollate *mSort;
     CharConv *conv;
 } Locale;
 
 extern int MbtowcSingleByte(wchar_t_ *, const char *, size_t_);
 extern int wctomb(char *, wchar_t_);
-extern u16_ data_020a51e0[96];
+extern u16_ sCharSortWeights[96];
 
-CharConv data_020a5094 = {MbtowcSingleByte, wctomb};
-LocaleCollate data_020a509c = {32, 110, 0, data_020a51e0};
-LocaleTime data_020a50ac = {"AM|PM",
-                            "%a %b %e %T %Y",
-                            "%I:%M:%S %p",
-                            "%m/%d/%y",
-                            "%T",
-                            "Sun|Sunday|Mon|Monday|Tue|Tuesday|Wed|Wednesday|Thu|Thursday|Fri|Friday|Sat|Saturday",
-                            "Jan|January|Feb|February|Mar|March|Apr|April|May|May|Jun|June|Jul|July|Aug|August|Sep|"
-                            "September|Oct|October|Nov|November|Dec|December",
-                            ""};
+CharConv sEncodingTable = {MbtowcSingleByte, wctomb};
+LocaleCollate sLocaleCollate = {32, 110, 0, sCharSortWeights};
+LocaleTime sLocaleTime = {"AM|PM",
+                          "%a %b %e %T %Y",
+                          "%I:%M:%S %p",
+                          "%m/%d/%y",
+                          "%T",
+                          "Sun|Sunday|Mon|Monday|Tue|Tuesday|Wed|Wednesday|Thu|Thursday|Fri|Friday|Sat|Saturday",
+                          "Jan|January|Feb|February|Mar|March|Apr|April|May|May|Jun|June|Jul|July|Aug|August|Sep|"
+                          "September|Oct|October|Nov|November|Dec|December",
+                          ""};
 
-Locale sLocale = {&data_020a50ac, &data_020a509c, &data_020a5094};
+Locale sLocale = {&sLocaleTime, &sLocaleCollate, &sEncodingTable};

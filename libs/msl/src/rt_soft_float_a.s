@@ -4,7 +4,7 @@
 
     .text
     .arm
-    .extern data_020c1790
+    .extern errno
     .extern _fsub_subtract_magnitudes
 
 // _dadd: double-precision addition, a in r1:r0 (high:low), b in r3:r2, result in r1:r0.
@@ -848,7 +848,7 @@ _dmul_pool_0:
 // Inputs with high word >= 0x7ff00000 (negatives, Inf, NaN): -0 is returned unchanged,
 // +Inf is returned unchanged, anything else is an invalid operation: the result is the
 // input with the quiet-NaN bits 0x7ff80000 or'ed in, and the value 0x21 is stored to the
-// global data_020c1790 (a domain-error code). Zero returns itself; denormals are
+// global errno (a domain-error code). Zero returns itself; denormals are
 // normalized with a leading-zero count. Otherwise the biased exponent is halved, rounding
 // down; when it is even (odd unbiased exponent) the half is lowered by one and the mantissa
 // shifted left one extra place. The root is produced bit by bit: 22 steps for the high word
@@ -989,25 +989,25 @@ sqrt_pool_0:
 sqrt_pool_1:
     .word 0x7ff80000
 sqrt_pool_2:
-    .word data_020c1790
+    .word errno
     .size sqrt, . - sqrt
 
-// func_0201e1f4: reverse-operand entry for _dsub: swaps the two double operands with three
+// _drsb: reverse-operand entry for _dsub: swaps the two double operands with three
 // exclusive-ors each and falls through into _dsub, which follows directly. Nothing in
 // the program calls it, so the link keeps it with a force_active entry.
 // Not compiled: has no return. After swapping the operands it runs on into _dsub, which is placed directly after it.
 // A compiled function always ends in a return or a branch: `return _dsub(b, a);` moves the operands through spare
 // registers and calls _dsub.
-    .global func_0201e1f4
-    .type func_0201e1f4, @function
-func_0201e1f4:
+    .global _drsb
+    .type _drsb, @function
+_drsb:
     eor r1, r1, r3
     eor r3, r1, r3
     eor r1, r1, r3
     eor r0, r0, r2
     eor r2, r0, r2
     eor r0, r0, r2
-    .size func_0201e1f4, . - func_0201e1f4
+    .size _drsb, . - _drsb
 
 // _dsub: double-precision subtraction a - b (a in r1:r0, b in r3:r2), result in r1:r0.
 // Mirror image of _dadd: when the signs differ, b's sign is flipped and control jumps
@@ -1018,7 +1018,7 @@ func_0201e1f4:
 // the result is rounded to nearest-even. NaN/Inf/zero/denormal inputs are handled as in
 // _dadd (NaN -> 0x7fffffffffffffff; Inf - Inf of the same sign and Inf with NaN -> NaN).
 // Not compiled: part of one hand-written object with _dadd. Its `bmi` branches into the
-// middle of _dadd (_dadd+0x10), _dadd branches into this routine at _dsub+0x10, and func_0201e1f4 runs into its first
+// middle of _dadd (_dadd+0x10), _dadd branches into this routine at _dsub+0x10, and _drsb runs into its first
 // instruction; a C function can neither branch into another function's body nor be entered anywhere but at its start.
 // It also normalises with `clz`, which this compiler never emits: it has no clz intrinsic, and `__builtin_clz` and
 // `__clz` compile as calls to an external function.

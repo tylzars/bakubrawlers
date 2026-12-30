@@ -35,11 +35,11 @@ typedef struct { void *head; void *tail; FrmState *state; } FrmBody;
 typedef struct { NNSFndHeapHead head; FrmBody body; } FrmHeap;
 
 extern FrmHeap *NNS_FndCreateFrmHeapEx(void *where, u32 size, u16 opt);
-extern void NNS_FndDestroyFrmHeap(FrmHeap *h);
-extern void *NNS_FndAllocFromFrmHeapEx(FrmHeap *h, u32 size, s32 align);
-extern void NNS_FndFreeToFrmHeap(FrmHeap *h, u32 mode);
-extern BOOL NNS_FndRecordStateForFrmHeap(FrmHeap *h, u32 tag);
-extern BOOL NNS_FndFreeByStateToFrmHeap(FrmHeap *h, u32 tag);
+extern void NNS_FndDestroyFrmHeap(FrmHeap *heap);
+extern void *NNS_FndAllocFromFrmHeapEx(FrmHeap *heap, u32 size, s32 align);
+extern void NNS_FndFreeToFrmHeap(FrmHeap *heap, u32 mode);
+extern BOOL NNS_FndRecordStateForFrmHeap(FrmHeap *heap, u32 tag);
+extern BOOL NNS_FndFreeByStateToFrmHeap(FrmHeap *heap, u32 tag);
 
 typedef struct {
     u32 lockedMask;          // 0x00

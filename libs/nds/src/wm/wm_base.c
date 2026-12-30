@@ -11,13 +11,13 @@ typedef struct {
     u8 pad[254];
 } WMMsgSlot;   // one 0x100-byte PXI message slot
 
-WMDev data_020c06e0;
+WMDev gWmDev;
 WMMsgSlot gWirelessRequestBuffers[10] __attribute__((aligned(32)));
 
 int WM_Init(void *buf, u32 dma) {
     int r = InitWirelessCore(buf, dma, 0xf00);
     if (r == 0) {
-        data_020c06e0.work->h16 = 0;
+        gWmDev.work->mScanOnlyFlag = 0;
     }
     return r;
 }
@@ -29,7 +29,7 @@ int InitWirelessCore(void *buf, u32 dma, u32 size) {
     WMWork *w;
     int i;
     int j;
-    if (data_020c06e0.h00 != 0) {
+    if (gWmDev.mInitialized != 0) {
         OS_RestoreInterrupts(e);
         return 3;
     }
@@ -52,27 +52,27 @@ int InitWirelessCore(void *buf, u32 dma, u32 size) {
     }
     DC_InvalidateRange(buf, size);
     MI_DmaFill32(dma, buf, 0, size);
-    data_020c06e0.work = (WMWork *) buf;
+    gWmDev.work = (WMWork *) buf;
     *(u32 *) buf = (u32) buf + 0x200;
-    data_020c06e0.work->st = (WMStatus *) (data_020c06e0.work->f00 + 0x300);
-    data_020c06e0.work->f0c = (u32) data_020c06e0.work->st + 0x800;
-    data_020c06e0.work->recv = (void *) (data_020c06e0.work->f0c + 0x100);
+    gWmDev.work->st = (WMStatus *) (gWmDev.work->mWM7 + 0x300);
+    gWmDev.work->mRequestArea = (u32) gWmDev.work->st + 0x800;
+    gWmDev.work->recv = (void *) (gWmDev.work->mRequestArea + 0x100);
     WmClearFifoRecvFlag();
-    data_020c06e0.work->dma = dma;
-    data_020c06e0.work->bitmap = 0;
-    data_020c06e0.work->h150 = 0;
+    gWmDev.work->dma = dma;
+    gWmDev.work->bitmap = 0;
+    gWmDev.work->mMyAid = 0;
     for (i = 0; i < 16; i++) {
-        data_020c06e0.work->indCb[i] = 0;
-        data_020c06e0.work->indArg[i] = 0;
+        gWmDev.work->indCb[i] = 0;
+        gWmDev.work->indArg[i] = 0;
     }
-    OS_InitMessageQueue(&data_020c06e0.freeSlots, data_020c06e0.freeSlotMsgs, 10);
+    OS_InitMessageQueue(&gWmDev.freeSlots, gWmDev.freeSlotMsgs, 10);
     for (j = 0; j < 10; j++) {
         gWirelessRequestBuffers[j].flag = 0x8000;
         DC_StoreRange(&gWirelessRequestBuffers[j], 2);
-        OS_SendMessage(&data_020c06e0.freeSlots, &gWirelessRequestBuffers[j], 1);
+        OS_SendMessage(&gWmDev.freeSlots, &gWirelessRequestBuffers[j], 1);
     }
     PXI_SetFifoRecvCallback(0xa, WmFifoReceive);
-    data_020c06e0.h00 = 1;
+    gWmDev.mInitialized = 1;
     OS_RestoreInterrupts(e);
     return 0;
 }
@@ -92,26 +92,26 @@ int WM_Finish(void) {
     }
     WmClearFifoRecvFlag();
     PXI_SetFifoRecvCallback(0xa, NULL);
-    data_020c06e0.work = NULL;
-    data_020c06e0.h00 = 0;
+    gWmDev.work = NULL;
+    gWmDev.mInitialized = 0;
     OS_RestoreInterrupts(e);
     return 0;
 }
 
 void WMi_SetCallbackTable(u32 idx, WMCb cb) {
-    data_020c06e0.work->cbTable[idx] = cb;
+    gWmDev.work->cbTable[idx] = cb;
 }
 
 void *WmGetCommandBuffer4Arm7(void) {
     void *msg;
-    if (!OS_ReceiveMessage(&data_020c06e0.freeSlots, &msg, 0)) {
+    if (!OS_ReceiveMessage(&gWmDev.freeSlots, &msg, 0)) {
         return NULL;
     }
     DC_InvalidateRange(msg, 2);
     if (*(u16 *) msg & 0x8000) {
         return msg;
     }
-    OS_JamMessage(&data_020c06e0.freeSlots, msg, 1);
+    OS_JamMessage(&gWmDev.freeSlots, msg, 1);
     return NULL;
 }
 
@@ -130,7 +130,7 @@ int WMi_SendCommand(u32 cmd, u16 argc, ...) {
     }
     DC_StoreRange(msg, 0x100);
     r = PXI_SendWordByFifo(0xa, (u32) msg, 0);
-    OS_SendMessage(&data_020c06e0.freeSlots, msg, 1);
+    OS_SendMessage(&gWmDev.freeSlots, msg, 1);
     return r < 0 ? 8 : 2;
 }
 
@@ -143,16 +143,16 @@ int WMi_SendCommandDirect(void *src, u32 len) {
     MI_CpuCopy8(src, msg, len);
     DC_StoreRange(msg, len);
     r = PXI_SendWordByFifo(0xa, (u32) msg, 0);
-    OS_SendMessage(&data_020c06e0.freeSlots, msg, 1);
+    OS_SendMessage(&gWmDev.freeSlots, msg, 1);
     return r < 0 ? 8 : 2;
 }
 
 WMWork *GetSystemWork(void) {
-    return data_020c06e0.work;
+    return gWmDev.work;
 }
 
 int WMi_CheckInitialized(void) {
-    if (data_020c06e0.h00 != 0) {
+    if (gWmDev.mInitialized != 0) {
         return 0;
     }
     return 3;
@@ -163,8 +163,8 @@ int WMi_CheckIdle(void) {
     if (r != 0) {
         return r;
     }
-    DC_InvalidateRange(data_020c06e0.work->st, 2);
-    if (data_020c06e0.work->st->h00 <= 1) {
+    DC_InvalidateRange(gWmDev.work->st, 2);
+    if (gWmDev.work->st->mState <= 1) {
         return 3;
     }
     return 0;
@@ -177,8 +177,8 @@ int WMi_CheckStateEx(int n, ...) {
     if (r != 0) {
         return r;
     }
-    DC_InvalidateRange(data_020c06e0.work->st, 2);
-    st = data_020c06e0.work->st->h00;
+    DC_InvalidateRange(gWmDev.work->st, 2);
+    st = gWmDev.work->st->mState;
     ap = (char *) (((u32) &n & ~3) + 4);
     r = 3;
     if (n == 0) {

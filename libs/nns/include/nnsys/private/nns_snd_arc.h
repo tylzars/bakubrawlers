@@ -66,17 +66,17 @@ extern int AppendSndHeapState(SndHeap *h);
 extern void FlushSndCommandsAndWait(void);
 
 // loading
-extern void *NNSi_SndArcLoadFile(u32 a, void *cb, void *c, u32 d, SndHeap *heap);
+extern void *NNSi_SndArcLoadFile(u32 fileId, void *cb, void *callbackArg1, u32 callbackArg2, SndHeap *heap);
 extern void *LoadSeq(u32 id, SndHeap *heap, int flag);
 extern void *LoadSeqArc(u32 id, SndHeap *heap, int flag);
 extern void *LoadBankFile(u32 id, SndHeap *heap, int flag);
 extern void *LoadWaveArcFile(u32 id, SndHeap *heap, int flag);
 extern void *LoadSplitWaveArcHeaderAndTable(u32 id, SndHeap *heap, int flag);
 extern void ClearMatchingFatEntryCache(void *p, SndArc *arc, u32 id);
-extern void SeqDisposeCallback(void *p, u32 size, SndArc *arc, u32 id);
-extern void BankFileFreeCallback(void *p, u32 size, SndArc *arc, u32 id);
-extern void WaveArcFileFreeCallback(void *p, u32 size, SndArc *arc, u32 id);
-extern void SplitWaveArcFreeCallback(void *p, u32 size, SndArc *arc, u32 id);
+extern void SeqDisposeCallback(void *mem, u32 size, SndArc *arc, u32 id);
+extern void BankFileFreeCallback(void *mem, u32 size, SndArc *arc, u32 id);
+extern void WaveArcFileFreeCallback(void *mem, u32 size, SndArc *arc, u32 id);
+extern void SplitWaveArcFreeCallback(void *mem, u32 size, SndArc *arc, u32 id);
 extern void WaveArcEntryFreeCallback(void *p, u32 size, SNDWaveArc *wave, u32 idx);
 extern int LoadWaveArcEntry(SNDWaveArc *wave, u32 idx, u32 file, SndHeap *heap);
 extern int LoadBankWaveArcEntries(SNDWaveArc *wave, SNDBank *bank, int idx, u32 file, SndHeap *heap);
@@ -89,6 +89,6 @@ extern int NNSi_SndArcLoadWaveArc(int id, u32 flags, SndHeap *heap, int flag, vo
 
 // player setup and sound start
 extern int NNS_SndArcPlayerSetup(SndHeap *heap);
-extern int NNS_SndArcPlayerStartSeq(SndHandle *h, int id);
-extern int func_02039090(SndHandle *h, int player, int bank, int prio, int seqArc, int index);
+extern int NNS_SndArcPlayerStartSeq(SndHandle *handle, int id);
+extern int NNS_SndArcPlayerStartSeqArcEx(SndHandle *handle, int player, int bank, int prio, int seqArc, int index);
 #endif

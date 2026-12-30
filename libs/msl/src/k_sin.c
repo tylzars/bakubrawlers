@@ -19,7 +19,7 @@ static const double S4 = 2.75573137070700676789e-06;
 static const double S5 = -2.50507602534068634195e-08;
 static const double S6 = 1.58969099521155010221e-10;
 
-double func_0201b72c(double x, double y, int iy)
+double __kernel_sin(double x, double y, int iy)
 {
     double z, r, v;
     int ix;

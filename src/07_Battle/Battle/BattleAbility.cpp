@@ -108,16 +108,16 @@ extern NetMessage gSendMessage;
 static inline void SnapshotCamera() {
     CameraManager &manager = CameraManager::Get();
     Camera *camera = manager.mCameras[manager.mCameraIndex];
-    data_02211374.mCameraPosition = camera->mPosition;
-    data_02211374.mCameraUp = camera->mUp;
-    data_02211374.mCameraTarget = camera->mTarget;
-    MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
-    data_02211374.mFlags &= ~0xe8;
-    manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-    manager.mView[manager.mCameraIndex] = data_02211374.mView;
-    manager.mMtxA[manager.mCameraIndex] = *func_02032710();
-    manager.mMtxB[manager.mCameraIndex] = *func_02032604();
-    manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
+    NNS_G3dGlb.mCameraPosition = camera->mPosition;
+    NNS_G3dGlb.mCameraUp = camera->mUp;
+    NNS_G3dGlb.mCameraTarget = camera->mTarget;
+    MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &NNS_G3dGlb.mView);
+    NNS_G3dGlb.mFlags &= ~0xe8;
+    manager.mProjection[manager.mCameraIndex] = NNS_G3dGlb.mProjection;
+    manager.mView[manager.mCameraIndex] = NNS_G3dGlb.mView;
+    manager.mMtxA[manager.mCameraIndex] = *GetG3dGlbInvCameraProj();
+    manager.mMtxB[manager.mCameraIndex] = *GetG3dGlbInvProj();
+    manager.mMtxC[manager.mCameraIndex] = *NNS_G3dGlbGetInvV();
 }
 
 typedef u8 (BattleAbility::*BattleAbilityHandler)();

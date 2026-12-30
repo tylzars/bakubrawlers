@@ -12,8 +12,8 @@ typedef struct {
     void *arg;
 } IrqSlot;
 
-extern IrqSlot data_020bdc60[8];   // DMA slots 0-3, timer slots 4-7
-extern IrqSlot data_020bdc90[4];   // timer slots (same storage as data_020bdc60[4..7])
+extern IrqSlot OSi_IrqCallbackInfo[8];   // DMA slots 0-3, timer slots 4-7
+extern IrqSlot gTimerIrqCallbackInfo[4];   // timer slots (same storage as OSi_IrqCallbackInfo[4..7])
 extern u16 OSi_IrqCallbackInfoIndex[8];       // slot number -> interrupt bit index
 extern OSThreadQueue OSi_IrqThreadQueue;
 
@@ -81,15 +81,15 @@ void OS_IrqDummy(void) {}
 // callback and clears it, calls the callback with its argument, then marks the
 // slot's interrupt bit in the check word, and masks the interrupt again unless
 // the slot is flagged to stay enabled.
-void OSi_IrqCallback(int n) {
-    u32 bit = 1 << OSi_IrqCallbackInfoIndex[n];
-    void (*fn)(void *) = data_020bdc60[n].fn;
-    data_020bdc60[n].fn = 0;
+void OSi_IrqCallback(int index) {
+    u32 bit = 1 << OSi_IrqCallbackInfoIndex[index];
+    void (*fn)(void *) = OSi_IrqCallbackInfo[index].fn;
+    OSi_IrqCallbackInfo[index].fn = 0;
     if (fn != 0) {
-        fn(data_020bdc60[n].arg);
+        fn(OSi_IrqCallbackInfo[index].arg);
     }
     OS_IRQ_CHECK_FLAGS |= bit;
-    if (data_020bdc60[n].keep == 0) {
+    if (OSi_IrqCallbackInfo[index].keep == 0) {
         OS_DisableIrqMask(bit);
     }
 }
@@ -137,9 +137,9 @@ void OS_SetIrqFunction(u32 mask, void (*fn)(void)) {
         if (mask & 1) {
             s = 0;
             if (i >= 8 && i <= 11) {
-                s = &data_020bdc60[i - 8];
+                s = &OSi_IrqCallbackInfo[i - 8];
             } else if (i >= 3 && i <= 6) {
-                s = &data_020bdc60[i + 1];
+                s = &OSi_IrqCallbackInfo[i + 1];
             } else {
                 ((void (**)(void)) SDK_AUTOLOAD_DTCM_START)[i] = fn;
             }
@@ -161,10 +161,10 @@ void *OS_GetIrqFunction(u32 mask) {
     for (i = 0; i < 22; i++, mask >>= 1, p++) {
         if (mask & 1) {
             if (i >= 8 && i <= 11) {
-                return (void *) data_020bdc60[i - 8].fn;
+                return (void *) OSi_IrqCallbackInfo[i - 8].fn;
             }
             if (i >= 3 && i <= 6) {
-                return (void *) data_020bdc60[i + 1].fn;
+                return (void *) OSi_IrqCallbackInfo[i + 1].fn;
             }
             return (void *) *p;
         }
@@ -174,20 +174,20 @@ void *OS_GetIrqFunction(u32 mask) {
 
 // OSi_EnterDmaCallback(n, fn, arg): fills DMA slot n (fn, arg), enables the
 // DMA-n interrupt, and records in keep whether it was already enabled.
-void OSi_EnterDmaCallback(int n, void (*fn)(void *), void *arg) {
-    u32 bit = 1 << (n + 8);
-    data_020bdc60[n].fn = fn;
-    data_020bdc60[n].arg = arg;
-    data_020bdc60[n].keep = OS_EnableIrqMask(bit) & bit;
+void OSi_EnterDmaCallback(int dmaNo, void (*callback)(void *), void *arg) {
+    u32 bit = 1 << (dmaNo + 8);
+    OSi_IrqCallbackInfo[dmaNo].fn = callback;
+    OSi_IrqCallbackInfo[dmaNo].arg = arg;
+    OSi_IrqCallbackInfo[dmaNo].keep = OS_EnableIrqMask(bit) & bit;
 }
 
 // OSi_EnterTimerCallback(n, fn, arg): fills timer slot n, enables the timer-n
 // interrupt, and marks the slot to stay enabled.
-void OSi_EnterTimerCallback(int n, void (*fn)(void *), void *arg) {
-    data_020bdc90[n].fn = fn;
-    data_020bdc90[n].arg = arg;
-    OS_EnableIrqMask(1 << (n + 3));
-    data_020bdc90[n].keep = 1;
+void OSi_EnterTimerCallback(int timerNo, void (*callback)(void *), void *arg) {
+    gTimerIrqCallbackInfo[timerNo].fn = callback;
+    gTimerIrqCallbackInfo[timerNo].arg = arg;
+    OS_EnableIrqMask(1 << (timerNo + 3));
+    gTimerIrqCallbackInfo[timerNo].keep = 1;
 }
 
-IrqSlot data_020bdc60[8];
+IrqSlot OSi_IrqCallbackInfo[8];

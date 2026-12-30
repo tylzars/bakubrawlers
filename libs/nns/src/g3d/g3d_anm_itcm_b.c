@@ -1,6 +1,4 @@
 // NitroSystem G3d node animation evaluation in ITCM.
-// Compiler: 2.0/sp2p2 reproduces the single-mla "x * 3 + y" 64-bit idiom of func_01ffa1cc; sp1p5 emits the
-// double-zero mla form, so this code was built with sp2p2 or later.
 #include <nnsys/private/g3d_rs.h>
 
 typedef struct { s16 x, y; } P16;
@@ -9,16 +7,16 @@ typedef struct { s32 x, y; } P32;
 extern const u8 pivotUtil_[9][4]; // g3d_anm_itcm.c
 extern void VEC_Normalize(const s32 *src, s32 *dst);   // VEC_Normalize
 
-extern void func_01ff9f18(s32 *out, s32 frame, u32 *info, u8 *res);   // one value, no interpolation (defined in another unit)
-extern void func_01ffa070(s32 *out, s32 frame, u32 *info, u8 *res);
-extern void func_01ffa1cc(s32 *out, s32 frame, u32 *info, u8 *res);
-extern void func_01ffa3b4(s32 *out, s32 frame, u32 *info, u8 *res);
-extern void func_01ffa548(s32 *out, s32 frame, u32 *info, u8 *res);
-extern void func_01ffa960(s32 *out, s32 frame, u32 *info, u8 *res);
-int func_01ffaca4(s32 *m, u8 *t1, u8 *t2, u32 idx);
+extern void getTransData_(s32 *out, s32 frame, u32 *info, u8 *res);   // one value, no interpolation (defined in another unit)
+extern void getTransDataEx_(s32 *out, s32 frame, u32 *info, u8 *res);
+extern void getScaleData_(s32 *out, s32 frame, u32 *info, u8 *res);
+extern void getScaleDataEx_(s32 *out, s32 frame, u32 *info, u8 *res);
+extern void getRotData_(s32 *out, s32 frame, u32 *info, u8 *res);
+extern void getRotDataEx_(s32 *out, s32 frame, u32 *info, u8 *res);
+int getRotDataByIdx_(s32 *m, u8 *t1, u8 *t2, u32 idx);
 typedef void (*AnmCb)(s32 *out, s32 *scale, u8 *cmd, u32 flag);
 
-void func_01ff9b64(u8 *res, int idx, int frame, s32 *out) {
+void getJntSRTAnmResult_(u8 *res, int idx, int frame, s32 *out) {
     s32 scale[6];
     s32 sA[2];
     s32 sB[2];
@@ -38,9 +36,9 @@ void func_01ff9b64(u8 *res, int idx, int frame, s32 *out) {
     if (!(hdr & 6)) {
         if (!(hdr & 8)) {
             if (interp) {
-                func_01ffa070(out + 0x4c / 4, frame, p, res);
+                getTransDataEx_(out + 0x4c / 4, frame, p, res);
             } else {
-                func_01ff9f18(out + 0x4c / 4, frame, p, res);
+                getTransData_(out + 0x4c / 4, frame, p, res);
             }
             p += 2;
         } else {
@@ -48,9 +46,9 @@ void func_01ff9b64(u8 *res, int idx, int frame, s32 *out) {
         }
         if (!(hdr & 0x10)) {
             if (interp) {
-                func_01ffa070(out + 0x50 / 4, frame, p, res);
+                getTransDataEx_(out + 0x50 / 4, frame, p, res);
             } else {
-                func_01ff9f18(out + 0x50 / 4, frame, p, res);
+                getTransData_(out + 0x50 / 4, frame, p, res);
             }
             p += 2;
         } else {
@@ -58,9 +56,9 @@ void func_01ff9b64(u8 *res, int idx, int frame, s32 *out) {
         }
         if (!(hdr & 0x20)) {
             if (interp) {
-                func_01ffa070(out + 0x54 / 4, frame, p, res);
+                getTransDataEx_(out + 0x54 / 4, frame, p, res);
             } else {
-                func_01ff9f18(out + 0x54 / 4, frame, p, res);
+                getTransData_(out + 0x54 / 4, frame, p, res);
             }
             p += 2;
         } else {
@@ -69,18 +67,18 @@ void func_01ff9b64(u8 *res, int idx, int frame, s32 *out) {
     } else if (hdr & 2) {
         out[0] |= 4;
     } else {
-        func_01ff98bc(out);
+        getMdlTrans_(out);
     }
     if (!(hdr & 0xc0)) {
         if (!(hdr & 0x100)) {
             if (interp) {
-                func_01ffa960(out + 0x28 / 4, frame, p, res);
+                getRotDataEx_(out + 0x28 / 4, frame, p, res);
             } else {
-                func_01ffa548(out + 0x28 / 4, frame, p, res);
+                getRotData_(out + 0x28 / 4, frame, p, res);
             }
             p += 2;
         } else {
-            if (func_01ffaca4(out + 0x28 / 4, res + *(u32 *) (res + 0xc), res + *(u32 *) (res + 0x10), p[0]) != 0) {
+            if (getRotDataByIdx_(out + 0x28 / 4, res + *(u32 *) (res + 0xc), res + *(u32 *) (res + 0x10), p[0]) != 0) {
                 s32 m4;
                 s32 m3;
                 s32 m1;
@@ -102,14 +100,14 @@ void func_01ff9b64(u8 *res, int idx, int frame, s32 *out) {
     } else if (hdr & 0x40) {
         out[0] |= 2;
     } else {
-        func_01ff99e4(out);
+        getMdlRot_(out);
     }
     if (!(hdr & 0x600)) {
         if (!(hdr & 0x800)) {
             if (interp) {
-                func_01ffa3b4(sA, frame, p, res);
+                getScaleDataEx_(sA, frame, p, res);
             } else {
-                func_01ffa1cc(sA, frame, p, res);
+                getScaleData_(sA, frame, p, res);
             }
             scale[0] = sA[0];
             scale[3] = sA[1];
@@ -119,9 +117,9 @@ void func_01ff9b64(u8 *res, int idx, int frame, s32 *out) {
         }
         if (!(hdr & 0x1000)) {
             if (interp) {
-                func_01ffa3b4(sB, frame, p + 2, res);
+                getScaleDataEx_(sB, frame, p + 2, res);
             } else {
-                func_01ffa1cc(sB, frame, p + 2, res);
+                getScaleData_(sB, frame, p + 2, res);
             }
             scale[1] = sB[0];
             scale[4] = sB[1];
@@ -131,9 +129,9 @@ void func_01ff9b64(u8 *res, int idx, int frame, s32 *out) {
         }
         if (!(hdr & 0x2000)) {
             if (interp) {
-                func_01ffa3b4(sC, frame, p + 4, res);
+                getScaleDataEx_(sC, frame, p + 4, res);
             } else {
-                func_01ffa1cc(sC, frame, p + 4, res);
+                getScaleData_(sC, frame, p + 4, res);
             }
             scale[2] = sC[0];
             scale[5] = sC[1];
@@ -144,18 +142,18 @@ void func_01ff9b64(u8 *res, int idx, int frame, s32 *out) {
     } else if (hdr & 0x200) {
         out[0] |= 1;
     } else {
-        func_01ff9954(out);
+        getMdlScale_(out);
         return;
     }
 emit:
     {
         u32 fl = (out[0] & 1) ? 4 : 0;
-        Rs *g = data_020baf00;
-        ((AnmCb) g->cbE8)(out, scale, g->cmd, fl);
+        Rs *g = NNS_G3dRS;
+        ((AnmCb) g->mFuncJntScale)(out, scale, g->cmd, fl);
     }
 }
 
-void func_01ff9f18(s32 *out, s32 frame, u32 *info, u8 *res) {
+void getTransData_(s32 *out, s32 frame, u32 *info, u8 *res) {
     u32 flags;
     u32 idx;
     u8 *data;
@@ -233,7 +231,7 @@ single:
     return;
 }
 
-void func_01ffa070(s32 *out, s32 ratio, u32 *info, u8 *res) {
+void getTransDataEx_(s32 *out, s32 ratio, u32 *info, u8 *res) {
     u8 *data;
     u32 f = ratio >> 12;
     u32 hdr;
@@ -306,7 +304,7 @@ blend:
     *out = (a * sc + ((ratio * (b - a)) >> 12)) >> sh;
 }
 
-void func_01ffa1cc(s32 *out, s32 frame, u32 *info, u8 *res) {
+void getScaleData_(s32 *out, s32 frame, u32 *info, u8 *res) {
     u32 hdr;
     u32 f;
     u8 *data;
@@ -404,7 +402,7 @@ avg:
         (m)[8] = (m0 * m4 - m1 * m3) >> 12;                              \
     }
 
-void func_01ffa3b4(s32 *out, s32 ratio, u32 *info, u8 *res) {
+void getScaleDataEx_(s32 *out, s32 ratio, u32 *info, u8 *res) {
     u32 hdr;
     u32 g;
     u32 last;
@@ -486,7 +484,7 @@ blend:
 }
 
 
-void func_01ffa548(s32 *out, s32 ratio, u32 *info, u8 *res) {
+void getRotData_(s32 *out, s32 ratio, u32 *info, u8 *res) {
     u32 o2;
     u32 hdr;
     u32 o1;
@@ -531,8 +529,8 @@ void func_01ffa548(s32 *out, s32 ratio, u32 *info, u8 *res) {
                     a = f >> 2;
                     b = a + 1;
                 }
-                fl |= func_01ffaca4(out, res + o1, res + o2, data[a]);
-                fl |= func_01ffaca4(tA, res + o1, res + o2, data[b]);
+                fl |= getRotDataByIdx_(out, res + o1, res + o2, data[a]);
+                fl |= getRotDataByIdx_(tA, res + o1, res + o2, data[b]);
                 out[0] = tA[0] + out[0] * 3;
                 out[1] = tA[1] + out[1] * 3;
                 out[2] = tA[2] + out[2] * 3;
@@ -562,8 +560,8 @@ void func_01ffa548(s32 *out, s32 ratio, u32 *info, u8 *res) {
     goto fetch;
 avg:
     fl = 0;
-    fl |= func_01ffaca4(out, res + o1, res + o2, data[g]);
-    fl |= func_01ffaca4(tB, res + o1, res + o2, (&data[g])[1]);
+    fl |= getRotDataByIdx_(out, res + o1, res + o2, data[g]);
+    fl |= getRotDataByIdx_(tB, res + o1, res + o2, (&data[g])[1]);
     out[0] += tB[0];
     out[1] += tB[1];
     out[2] += tB[2];
@@ -582,13 +580,13 @@ avg:
     CROSS(out)
     return;
 fetch:
-    if (func_01ffaca4(out, res + o1, res + o2, data[f]) != 0) {
+    if (getRotDataByIdx_(out, res + o1, res + o2, data[f]) != 0) {
         CROSS(out)
         return;
     }
     VEC_Normalize(out + 6, out + 6);
 }
-void func_01ffa960(s32 *out, s32 ratio, u32 *info, u8 *res) {
+void getRotDataEx_(s32 *out, s32 ratio, u32 *info, u8 *res) {
     u32 o2;
     s32 tA[9];
     s32 tB[9];
@@ -616,7 +614,7 @@ void func_01ffa960(s32 *out, s32 ratio, u32 *info, u8 *res) {
             b = 0;
             goto one;
         }
-        if (func_01ffaca4(out, res + o1, res + o2, data[f]) != 0) {
+        if (getRotDataByIdx_(out, res + o1, res + o2, data[f]) != 0) {
             CROSS(out)
             return;
         }
@@ -655,8 +653,8 @@ one:
     w1 = 1;
 blend:
     fl = 0;
-    fl |= func_01ffaca4(tA, res + o1, res + o2, data[f]);
-    fl |= func_01ffaca4(tB, res + o1, res + o2, data[b]);
+    fl |= getRotDataByIdx_(tA, res + o1, res + o2, data[f]);
+    fl |= getRotDataByIdx_(tB, res + o1, res + o2, data[b]);
     out[0] = tA[0] * w1 + ((w0 * (tB[0] - tA[0])) >> 12);
     out[1] = tA[1] * w1 + ((w0 * (tB[1] - tA[1])) >> 12);
     out[2] = tA[2] * w1 + ((w0 * (tB[2] - tA[2])) >> 12);
@@ -675,7 +673,7 @@ blend:
     CROSS(out)
 }
 
-int func_01ffaca4(s32 *m, u8 *res1, u8 *res2, u32 idx) {
+int getRotDataByIdx_(s32 *m, u8 *res1, u8 *res2, u32 idx) {
     s16 *t1 = (s16 *) res1;
     s16 *t2 = (s16 *) res2;
     if (idx & 0x8000) {

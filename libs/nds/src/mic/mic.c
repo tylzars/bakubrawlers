@@ -20,21 +20,21 @@ void MIC_Init(void) {
     PXI_SetFifoRecvCallback(9, MicFifoReceive);
 }
 
-u32 MIC_StartAutoSamplingAsync(MICAutoParam *p, void (*cb)(u32, void *), void *arg) {
+u32 MIC_StartAutoSamplingAsync(MICAutoParam *param, void (*cb)(u32, void *), void *arg) {
     u32 type, e;
-    if ((u32) p->buffer & 0x1f) {
+    if ((u32) param->buffer & 0x1f) {
         return 2;
     }
-    if (p->size & 0x1f) {
+    if (param->size & 0x1f) {
         return 2;
     }
-    if (p->size == 0) {
+    if (param->size == 0) {
         return 2;
     }
-    if (p->rate < 0x400) {
+    if (param->rate < 0x400) {
         return 2;
     }
-    switch (p->type) {
+    switch (param->type) {
         case 0:
             type = 0;
             break;
@@ -56,7 +56,7 @@ u32 MIC_StartAutoSamplingAsync(MICAutoParam *p, void (*cb)(u32, void *), void *a
         default:
             return 2;
     }
-    if (p->loop) {
+    if (param->loop) {
         type = (u8) (type | 0x10);
     } else {
         type = (u8) type;
@@ -71,13 +71,13 @@ u32 MIC_StartAutoSamplingAsync(MICAutoParam *p, void (*cb)(u32, void *), void *a
     OS_RestoreInterrupts(e);
     micWork.cb = cb;
     micWork.cbArg = arg;
-    micWork.fullCb = p->full;
-    micWork.fullArg = p->fullArg;
-    return MicSendStartAutoSampling((u32) p->buffer, p->size, p->rate, type) ? 0 : 3;
+    micWork.fullCb = param->full;
+    micWork.fullArg = param->fullArg;
+    return MicSendStartAutoSampling((u32) param->buffer, param->size, param->rate, type) ? 0 : 3;
 }
 
-u32 MIC_StartAutoSampling(MICAutoParam *p) {
-    micWork.result = MIC_StartAutoSamplingAsync(p, (void (*)(u32, void *)) MicStoreResult, NULL);
+u32 MIC_StartAutoSampling(MICAutoParam *param) {
+    micWork.result = MIC_StartAutoSamplingAsync(param, (void (*)(u32, void *)) MicStoreResult, NULL);
     if (micWork.result == 0) {
         MicWaitNotBusy();
     }
@@ -195,7 +195,7 @@ void MicStoreResult(u32 res, void *arg) {
     micWork.result = res;
 }
 
-extern vu32 data_020bfd50;   // micWork.busy as a pool symbol
+extern vu32 gMicWorkBusy;   // micWork.busy as a pool symbol
 
 // Not compiled: keeps the flag's address in ip and the loaded value in r0 while r1-r3 stay unused. No compiled
 // function in this build that makes no call or tail jump uses ip without also using r3, and every form tried takes
@@ -204,7 +204,7 @@ extern vu32 data_020bfd50;   // micWork.busy as a pool symbol
 // address in r3); with four, the address took ip and the value lr, which then has to be saved.
 // clang-format off
 asm void MicWaitNotBusy(void) {
-    ldr ip, =data_020bfd50
+    ldr ip, =gMicWorkBusy
 loop:
     ldr r0, [ip, #0]
     cmp r0, #1

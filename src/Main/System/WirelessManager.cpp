@@ -4,8 +4,8 @@
 #include "System/WirelessManager.hpp"
 
 // Wireless library (SDK WM) entry points, called only from this file.
-extern "C" u32 func_020108e4(void *callback);
-extern "C" u32 func_02010674(void *buf, void *callback, u32 size);
+extern "C" u32 WM_StartParent(void *callback);
+extern "C" u32 WM_Initialize(void *buf, void *callback, u32 size);
 extern "C" u32 WM_EndDataSharing(void *buf);
 extern "C" u32 WM_Reset(void *callback);
 extern "C" u16 WM_GetNextTgid();
@@ -14,7 +14,7 @@ extern "C" u16 WM_GetDispersionScanPeriod();
 extern "C" u32 WM_SetParentParameter(void *callback, void *param);
 extern "C" u16 WM_GetAllowedChannel();
 extern "C" u32 WM_GetLinkLevel();
-extern "C" u32 func_02010cf8(void *callback, u32 enable);
+extern "C" u32 WmSetMpFrequency(void *callback, u32 enable);
 extern "C" u32 WM_StartConnectEx(void *callback, void *desc, void *ssid, u32 a, u32 b);
 extern "C" u32 WM_StartScan(void *callback, void *param);
 extern "C" u32 WM_SetMPDataToPortEx(void *callback, u32 a, void *data, u32 size, u32 b, u32 c, u32 d);
@@ -22,7 +22,7 @@ extern "C" u32 WM_StartDataSharing(void *buf, u32 a, u32 b, u32 c, u32 d);
 extern "C" u32 WM_SetPortCallback(u32 port, void *callback, void *arg);
 extern "C" u32 WM_StartMP(void *callback, void *a, u32 b, void *c, u32 d, u32 e);
 extern "C" u32 WM_StepDataSharing(void *buf, void *a, void *b);
-extern "C" u32 func_02011a64(void *callback, u32 arg);
+extern "C" u32 WmSetEntry(void *callback, u32 arg);
 extern "C" u8 *WM_GetSharedDataAddress(void *buf, void *a, u32 index);
 extern "C" u32 WM_MeasureChannel(void *callback, u32 a, u32 b, u32 channel, u32 c);
 extern "C" void DC_InvalidateRange(void *p, u32 size);
@@ -90,7 +90,7 @@ static u8 sEntryBuffer[0xc0] ALIGN32;
 static u8 sMpRecvBuffer[0x1c0] ALIGN32;
 static u8 sRecvBlocks[0x200] ALIGN32;
 static u8 sExchangeBuffer[0x820] ALIGN32;
-// The wireless library's work buffer (func_02010674 -> WM_Init), cleared as a whole by
+// The wireless library's work buffer (WM_Initialize -> WM_Init), cleared as a whole by
 // the library (wm_base.c).
 static u8 sWmWork[0xf00] ALIGN32;
 #define SCAN_ENTRY ((WmEntry *) sEntryBuffer)
@@ -195,7 +195,7 @@ void ParentParamCallback(WmCallbackArg *arg) {
         mgr.mCallStatus = WM_CALL_FAILED;
         return;
     }
-    func_020108e4((void *) ParentEventCallback);
+    WM_StartParent((void *) ParentEventCallback);
     mgr.mCallStatus = WM_CALL_PENDING;
 }
 
@@ -353,10 +353,10 @@ void SetJoinAllowedCallback(WmCallbackArg *arg) {
     }
 }
 
-void SetPausedCallback(WmCallbackArg *arg) {} // empty: the callback SetPaused passes to func_02010cf8
+void SetPausedCallback(WmCallbackArg *arg) {} // empty: the callback SetPaused passes to WmSetMpFrequency
 
 void WirelessManager::RequestStart() {
-    func_02010674(sWmWork, (void *) StartCallback, 2);
+    WM_Initialize(sWmWork, (void *) StartCallback, 2);
     mCallStatus = WM_CALL_PENDING;
     mExchangeStarted = 0;
 }
@@ -595,7 +595,7 @@ void WirelessManager::UpdateExchange() {
 }
 
 void WirelessManager::SetJoinAllowed(u32 allowed) {
-    if (func_02011a64((void *) SetJoinAllowedCallback, allowed) != 2) {
+    if (WmSetEntry((void *) SetJoinAllowedCallback, allowed) != 2) {
         mCallStatus = WM_CALL_FAILED;
     }
 }
@@ -603,12 +603,12 @@ void WirelessManager::SetJoinAllowed(u32 allowed) {
 void WirelessManager::SetPaused(u32 paused) {
     if (paused != 0) {
         if (mPaused == 0) {
-            func_02010cf8((void *) SetPausedCallback, 0);
+            WmSetMpFrequency((void *) SetPausedCallback, 0);
             mPaused = 1;
         }
     } else {
         if (mPaused == 1) {
-            func_02010cf8((void *) SetPausedCallback, 1);
+            WmSetMpFrequency((void *) SetPausedCallback, 1);
             mPaused = 0;
         }
     }

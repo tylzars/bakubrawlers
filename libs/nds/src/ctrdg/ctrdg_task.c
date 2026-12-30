@@ -9,21 +9,21 @@ CTRDGGlobal gCtrdgGlobal;
 // Stack of the cartridge thread.
 u8 gExitState[0x400];
 
-void CTRDGi_InitTaskThread(CtrdgThread *p) {
+void CTRDGi_InitTaskThread(CtrdgThread *thread) {
     u32 e = OS_DisableInterrupts();
     if (gCtrdgGlobal.work == 0) {
-        gCtrdgGlobal.work = p;
-        CTRDGi_InitTaskInfo(p->task);
+        gCtrdgGlobal.work = thread;
+        CTRDGi_InitTaskInfo(thread->task);
         CTRDGi_InitTaskInfo(gCtrdgGlobal.f04);
-        p->busy = 0;
-        OS_CreateThread(&p->thread, CTRDGi_TaskThread, p, gExitState + 0x400, 0x400, 0x14);
-        OS_WakeupThreadDirect(&p->thread);
+        thread->busy = 0;
+        OS_CreateThread(&thread->thread, CTRDGi_TaskThread, thread, gExitState + 0x400, 0x400, 0x14);
+        OS_WakeupThreadDirect(&thread->thread);
     }
     OS_RestoreInterrupts(e);
 }
 
-void CTRDGi_InitTaskInfo(void *p) {
-    MI_CpuFill8(p, 0, 0x24);
+void CTRDGi_InitTaskInfo(void *task) {
+    MI_CpuFill8(task, 0, 0x24);
 }
 
 void CTRDGi_TaskThread(void *arg) {

@@ -1,6 +1,6 @@
 // NitroSystem Gfd: frame texture VRAM manager.
 #include <nnsys/private/nns_g3d.h>
-u16 data_022115d8;
+u16 frmExVramMan_;
 
 typedef struct {
     u32 start;
@@ -10,24 +10,25 @@ typedef struct {
     u32 pad10;
     u32 pad14;
 } TexSlot;   // 0x18 bytes
-extern TexSlot data_020a58ac[5];
-extern TexSlot *data_020a5890[]; // slot pointers: two for 4x4 texels, then five (written from +8 by SetTexSlotOrder)
+extern TexSlot vramRegions_[5];
+extern TexSlot
+    *tex4x4SearchArray_[]; // slot pointers: two for 4x4 texels, then five (written from +8 by SetTexSlotOrder)
 // the five slot pointers AllocTexSlotKey searches
-extern TexSlot *data_020a5898[5];
-extern u16 data_022115d8;
-void SetTexSlotOrder(u32 a, u32 b, u32 c, u32 d, u32 e) { // order the five texture slots
-    data_020a5890[2] = &data_020a58ac[a];
-    data_020a5890[3] = &data_020a58ac[b];
-    data_020a5890[4] = &data_020a58ac[c];
-    data_020a5890[5] = &data_020a58ac[d];
-    data_020a5890[6] = &data_020a58ac[e];
+extern TexSlot *texNrmSearchArray_[5];
+extern u16 frmExVramMan_;
+void SetTexSlotOrder(u32 slot0, u32 slot1, u32 slot2, u32 slot3, u32 slot4) { // order the five texture slots
+    tex4x4SearchArray_[2] = &vramRegions_[slot0];
+    tex4x4SearchArray_[3] = &vramRegions_[slot1];
+    tex4x4SearchArray_[4] = &vramRegions_[slot2];
+    tex4x4SearchArray_[5] = &vramRegions_[slot3];
+    tex4x4SearchArray_[6] = &vramRegions_[slot4];
 }
 extern u32 AllocTexSlotKey(u32 size, int is4x4, u32 opt);
-extern int func_020360c4(u32 key);
+extern int NNS_GfdFreeFrmTexVram(u32 key);
 typedef u32 (*GfdAllocFn)(u32 size, int is4x4, u32 opt);
 typedef int (*GfdFreeFn)(u32 key);
-extern GfdAllocFn data_020a5880;
-extern GfdFreeFn data_020a5884;
+extern GfdAllocFn NNS_GfdDefaultFuncAllocTexVram;
+extern GfdFreeFn NNS_GfdDefaultFuncFreeTexVram;
 extern void ResetTexSlots(void);
 void SetupTexSlots(u16 mode, BOOL install) {
     if (mode <= 2) {
@@ -35,17 +36,17 @@ void SetupTexSlots(u16 mode, BOOL install) {
     } else {
         SetTexSlotOrder(4, 3, 0, 2, 1);
     }
-    data_022115d8 = mode;
+    frmExVramMan_ = mode;
     ResetTexSlots();
     if (install) {
-        data_020a5880 = AllocTexSlotKey;
-        data_020a5884 = func_020360c4;
+        NNS_GfdDefaultFuncAllocTexVram = AllocTexSlotKey;
+        NNS_GfdDefaultFuncFreeTexVram = NNS_GfdFreeFrmTexVram;
     }
 }
 void ResetTexSlots(void) {
     int i;
-    TexSlot *s = data_020a58ac;
-    u32 n = data_022115d8;
+    TexSlot *s = vramRegions_;
+    u32 n = frmExVramMan_;
     if (n > 1) {
         n++;
     }
@@ -65,13 +66,13 @@ void ResetTexSlots(void) {
     }
 }
 // Read through a const pointer, the size check keeps its own loads: start/end are loaded again for the update.
-static inline u32 FreeSize(const TexSlot *s) {
-    return s->end - s->start;
+static inline u32 FreeSize(const TexSlot *texSlot) {
+    return texSlot->end - texSlot->start;
 }
 static inline int Alloc4x4(u32 *key, u32 aligned) {
     int i;
     for (i = 0; i < 2; i++) {
-        TexSlot *s = data_020a5890[i];
+        TexSlot *s = tex4x4SearchArray_[i];
         TexSlot *idx;
         if (s->enabled == 0) {
             continue;
@@ -81,10 +82,10 @@ static inline int Alloc4x4(u32 *key, u32 aligned) {
         }
         switch (*(u16 *) ((u8 *) s + 0x10)) {
             case 0:
-                idx = &data_020a58ac[1];
+                idx = &vramRegions_[1];
                 break;
             case 3:
-                idx = &data_020a58ac[2];
+                idx = &vramRegions_[2];
                 break;
             default:
                 idx = 0;
@@ -109,7 +110,7 @@ static inline int Alloc4x4(u32 *key, u32 aligned) {
 static inline int AllocNormal(u32 *key, u32 aligned) {
     int i;
     for (i = 0; i < 5; i++) {
-        TexSlot *s = data_020a5898[i];
+        TexSlot *s = texNrmSearchArray_[i];
         if (s->enabled == 0) {
             continue;
         }
@@ -145,10 +146,10 @@ u32 AllocTexSlotKey(u32 size, int is4x4, u32 opt) {
     return ((aligned >> 4) << 16) | ((key << 13) >> 16) | (is4x4 << 31);
 }
 
-TexSlot *data_020a5890[2] = {&data_020a58ac[0], &data_020a58ac[3]};
-TexSlot *data_020a5898[5] = {&data_020a58ac[4], &data_020a58ac[3], &data_020a58ac[0], &data_020a58ac[2],
-                             &data_020a58ac[1]};
-TexSlot data_020a58ac[5] = {
+TexSlot *tex4x4SearchArray_[2] = {&vramRegions_[0], &vramRegions_[3]};
+TexSlot *texNrmSearchArray_[5] = {&vramRegions_[4], &vramRegions_[3], &vramRegions_[0], &vramRegions_[2],
+                                  &vramRegions_[1]};
+TexSlot vramRegions_[5] = {
     {0xffffffff, 0xffffffff, 0, 0, 0xffff0000, 0x00000000}, {0xffffffff, 0xffffffff, 0, 1, 0xffff0001, 0x00020000},
     {0xffffffff, 0xffffffff, 0, 1, 0xffff0002, 0x00030000}, {0xffffffff, 0xffffffff, 0, 0, 0xffff0003, 0x00040000},
     {0xffffffff, 0xffffffff, 0, 0, 0xffff0004, 0x00060000},

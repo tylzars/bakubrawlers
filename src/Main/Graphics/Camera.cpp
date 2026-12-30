@@ -38,7 +38,7 @@ extern "C" void MTX_PerspectiveW(fx32 sin, fx32 cos, fx32 aspect, fx32 nearPlane
 extern "C" void MTX_Frustum(fx32 top, fx32 bottom, fx32 left, fx32 right, fx32 nearPlane, fx32 farPlane, fx32 scale,
                             MtxFx44 *mtx);
 extern "C" void FlushFifoCommandBuffer();
-extern MtxFx33 data_02211430; // G3dGlb base rotation
+extern MtxFx33 gG3dGlbBaseRot; // G3dGlb base rotation
 extern const VecFx32 gDefaultBaseTrans = {0, 0, 0};
 extern const VecFx32 gDefaultBaseScale = {0x1000, 0x1000, 0x1000};
 
@@ -265,38 +265,36 @@ void CameraManager::UpdateProjection() {
         case 1: {
             Camera *camera = mCameras[mCameraIndex];
             MTX_PerspectiveW(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a,
-                             &data_02211374.mProjection);
-            data_02211374.mFlags &= ~0x50;
+                             &NNS_G3dGlb.mProjection);
+            NNS_G3dGlb.mFlags &= ~0x50;
             break;
         }
         case 2:
             if (mCameraIndex == 0) {
                 MTX_Frustum(cam0->mNearHeight / 2, -cam0->mNearHeight / 2, -cam0->mNearHalfWidth, cam0->mNearHalfWidth,
-                            cam0->mNear, cam0->mFar, 0x19a, &data_02211374.mProjection);
-                data_02211374.mFlags &= ~0x50;
+                            cam0->mNear, cam0->mFar, 0x19a, &NNS_G3dGlb.mProjection);
+                NNS_G3dGlb.mFlags &= ~0x50;
             } else {
                 MTX_Frustum(-cam1->mNearHeight / 2 - cam1->mNearScreenGap,
                             -cam1->mNearHeight - cam1->mNearHeight / 2 - cam1->mNearScreenGap, -cam1->mNearHalfWidth,
-                            cam1->mNearHalfWidth, cam1->mNear, cam1->mFar, 0x19a, &data_02211374.mProjection);
-                data_02211374.mFlags &= ~0x50;
+                            cam1->mNearHalfWidth, cam1->mNear, cam1->mFar, 0x19a, &NNS_G3dGlb.mProjection);
+                NNS_G3dGlb.mFlags &= ~0x50;
             }
             break;
         case 3: {
             Camera *camera = mCameras[mCameraIndex];
             MTX_PerspectiveW(camera->mSin, camera->mCos, 0x1555, camera->mNear, camera->mFar, 0x19a,
-                             &data_02211374.mProjection);
-            data_02211374.mFlags &= ~0x50;
+                             &NNS_G3dGlb.mProjection);
+            NNS_G3dGlb.mFlags &= ~0x50;
             break;
         }
         case 4:
             if (mCameraIndex == 0) {
-                MTX_PerspectiveW(cam0->mSin, cam0->mCos, 0x1555, cam0->mNear, 0x18000, 0x1000,
-                                 &data_02211374.mProjection);
-                data_02211374.mFlags &= ~0x50;
+                MTX_PerspectiveW(cam0->mSin, cam0->mCos, 0x1555, cam0->mNear, 0x18000, 0x1000, &NNS_G3dGlb.mProjection);
+                NNS_G3dGlb.mFlags &= ~0x50;
             } else {
-                MTX_PerspectiveW(cam1->mSin, cam1->mCos, 0x1555, 0x14000, cam1->mFar, 0x1000,
-                                 &data_02211374.mProjection);
-                data_02211374.mFlags &= ~0x50;
+                MTX_PerspectiveW(cam1->mSin, cam1->mCos, 0x1555, 0x14000, cam1->mFar, 0x1000, &NNS_G3dGlb.mProjection);
+                NNS_G3dGlb.mFlags &= ~0x50;
             }
             break;
     }
@@ -316,8 +314,8 @@ void CameraManager::SwapBuffers() {
 }
 
 void CameraManager::ResetBaseTransform() {
-    MI_Copy36B(&gIdentityMtx33, &data_02211430);
-    data_02211374.mFlags &= ~0xa4;
+    MI_Copy36B(&gIdentityMtx33, &gG3dGlbBaseRot);
+    NNS_G3dGlb.mFlags &= ~0xa4;
     SetG3dGlbTrans(&gDefaultBaseTrans);
     SetG3dGlbScale(&gDefaultBaseScale);
 }

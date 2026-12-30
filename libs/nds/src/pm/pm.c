@@ -6,12 +6,12 @@ extern int PMi_Lock(void);
 extern void SendPmPxiWordsAndWait(u32 *cmd, int n);
 extern int SendPmCommandAsync(u32 cmd, u32 data, u16 *res, void (*cb)(u32, u32 *), u32 *arg);
 extern int SendPmCommand(u32 cmd, u32 data, u16 *res);
-extern int PMi_SetLEDAsync(u32 a, void (*cb)(u32, u32 *), u32 *arg);
-extern int PMi_SetLED(u32 a);
-extern int PM_SetBackLightAsync(u32 a, u32 b, void (*cb)(u32, u32 *), u32 *arg);
+extern int PMi_SetLEDAsync(u32 ledStatus, void (*cb)(u32, u32 *), u32 *arg);
+extern int PMi_SetLED(u32 ledStatus);
+extern int PM_SetBackLightAsync(u32 target, u32 power, void (*cb)(u32, u32 *), u32 *arg);
 extern int PM_ForceToPowerOffAsync(void (*cb)(u32, u32 *), u32 *res);
 extern int ForceToPowerOffAndWait(void);
-extern int PMi_WriteRegister(u32 v);
+extern int PMi_WriteRegister(u32 status);
 extern void PMi_SendPxiData(u32 word);
 extern int PMi_SetLCDPower(int a, int b, int c, int d);
 extern int PM_GetLCDPower(void);
@@ -81,9 +81,9 @@ void WaitPowerLockWithIrqOffOrIrqMode(void) {
     } while (*l != 0);
 }
 
-void PMi_DummyCallback(u32 v, u32 *p) {
-    if (p != NULL) {
-        *p = v;
+void PMi_DummyCallback(u32 result, u32 *resultOut) {
+    if (resultOut != NULL) {
+        *resultOut = result;
     }
 }
 
@@ -180,14 +180,14 @@ void SendPmPxiWordsAndWait(u32 *cmd, int n) {
     }
 }
 
-int PMi_SendSleepStart(u32 a, u32 b) {
+int PMi_SendSleepStart(u32 trigger, u32 keyPattern) {
     u32 cmd[2];
     cmd[0] = 0x3006000;
     SendPmPxiWordsAndWait(cmd, 1);
     while (PMi_SetLCDPower(0, 2, 0, 1) != 1) {
     }
-    cmd[0] = (a & 0xff) | 0x6200 | 0x2000000;
-    cmd[1] = 0x1010000 | (u16) b;
+    cmd[0] = (trigger & 0xff) | 0x6200 | 0x2000000;
+    cmd[1] = 0x1010000 | (u16) keyPattern;
     SendPmPxiWordsAndWait(cmd, 2);
     return 0;
 }
@@ -217,9 +217,9 @@ int SendPmCommand(u32 cmd, u32 data, u16 *res) {
     return r;
 }
 
-int PMi_SetLEDAsync(u32 a, void (*cb)(u32, u32 *), u32 *arg) {
+int PMi_SetLEDAsync(u32 ledStatus, void (*cb)(u32, u32 *), u32 *arg) {
     u32 cmd;
-    switch (a) {
+    switch (ledStatus) {
         case 1:
             cmd = 1;
             break;
@@ -239,9 +239,9 @@ int PMi_SetLEDAsync(u32 a, void (*cb)(u32, u32 *), u32 *arg) {
     return SendPmCommandAsync(cmd, 0, 0, cb, arg);
 }
 
-int PMi_SetLED(u32 a) {
+int PMi_SetLED(u32 ledStatus) {
     u32 r;
-    int ret = PMi_SetLEDAsync(a, PMi_DummyCallback, &r);
+    int ret = PMi_SetLEDAsync(ledStatus, PMi_DummyCallback, &r);
     if (ret != 0) {
         return ret;
     }
@@ -249,27 +249,27 @@ int PMi_SetLED(u32 a) {
     return r;
 }
 
-int PM_SetBackLightAsync(u32 a, u32 b, void (*cb)(u32, u32 *), u32 *arg) {
+int PM_SetBackLightAsync(u32 target, u32 power, void (*cb)(u32, u32 *), u32 *arg) {
     u32 cmd = 0;
-    if (a == 0) {
-        if (b == 1) {
+    if (target == 0) {
+        if (power == 1) {
             cmd = 6;
         }
-        if (b == 0) {
+        if (power == 0) {
             cmd = 7;
         }
-    } else if (a == 1) {
-        if (b == 1) {
+    } else if (target == 1) {
+        if (power == 1) {
             cmd = 4;
         }
-        if (b == 0) {
+        if (power == 0) {
             cmd = 5;
         }
-    } else if (a == 2) {
-        if (b == 1) {
+    } else if (target == 2) {
+        if (power == 1) {
             cmd = 8;
         }
-        if (b == 0) {
+        if (power == 0) {
             cmd = 9;
         }
     }
@@ -279,9 +279,9 @@ int PM_SetBackLightAsync(u32 a, u32 b, void (*cb)(u32, u32 *), u32 *arg) {
     return SendPmCommandAsync(cmd, 0, 0, cb, arg);
 }
 
-int PM_SetBackLight(u32 a, u32 b) {
+int PM_SetBackLight(u32 target, u32 power) {
     u32 r;
-    int ret = PM_SetBackLightAsync(a, b, PMi_DummyCallback, &r);
+    int ret = PM_SetBackLightAsync(target, power, PMi_DummyCallback, &r);
     if (ret != 0) {
         return ret;
     }
@@ -325,34 +325,34 @@ u32 PM_ForceToPowerOff(void) {
     }
 }
 
-int PMi_WriteRegister(u32 v);
-int func_0200d2f0(u32 v) {
-    pmWork.field10 = v;
-    return PMi_WriteRegister(v);
+int PMi_WriteRegister(u32 status);
+int PM_SetAmp(u32 status) {
+    pmWork.field10 = status;
+    return PMi_WriteRegister(status);
 }
 
-int PMi_WriteRegister(u32 v) {
+int PMi_WriteRegister(u32 status) {
     if (!PM_GetLCDPower()) {
         return 0;
     }
-    return SendPmCommand(0x10, (u16) v, 0);
+    return SendPmCommand(0x10, (u16) status, 0);
 }
 
-int func_0200d338(u32 v) {
-    return SendPmCommand(0x11, (u16) v, 0);
+int PM_SetAmpGain(u32 gain) {
+    return SendPmCommand(0x11, (u16) gain, 0);
 }
 
-int PM_GetBackLight(u32 *a, u32 *b) {
+int PM_GetBackLight(u32 *top, u32 *bottom) {
     u16 st;
     int ret = SendPmCommand(0xf, 1, &st);
     if (ret != 0) {
         return ret;
     }
-    if (a) {
-        *a = (st & 8) != 0;
+    if (top) {
+        *top = (st & 8) != 0;
     }
-    if (b) {
-        *b = (st & 4) != 0;
+    if (bottom) {
+        *bottom = (st & 4) != 0;
     }
     return ret;
 }
@@ -515,8 +515,8 @@ int PMi_SetLCDPower(int a, int b, int c, int d) {
     return 1;
 }
 
-int PM_SetLCDPower(int a) {
-    return PMi_SetLCDPower(a == 1 ? a : 0, 0, 0, 1);
+int PM_SetLCDPower(int power) {
+    return PMi_SetLCDPower(power == 1 ? power : 0, 0, 0, 1);
 }
 
 int PM_GetLCDPower(void) {

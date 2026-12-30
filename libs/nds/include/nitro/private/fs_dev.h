@@ -62,8 +62,8 @@ static inline BOOL FS_FileTest(FSFile *f, u32 m) { return (f->stat & m) != 0; }
 #define FH(p, o) (*(u16 *) ((u8 *) (p) + (o)))
 #define FW(p, o) (*(u32 *) ((u8 *) (p) + (o)))
 
-void MI_CpuCopy8(const void *src, void *dst, u32 n);
-void MI_CpuFill8(void *dst, u8 v, u32 n);
+void MI_CpuCopy8(const void *src, void *dst, u32 size);
+void MI_CpuFill8(void *dst, u8 data, u32 size);
 
 #ifdef __cplusplus
 }

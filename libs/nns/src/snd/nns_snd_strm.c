@@ -1,210 +1,209 @@
 // NitroSystem sound library: PCM stream (NNSSndStrm).
 #include <nnsys/private/nns_snd_arc.h>
 
-extern u32 data_022142e4;             // list initialised flag
-extern NNSFndList data_022142e8;      // active streams
+extern u32 sStrmListInitialized;             // list initialised flag
+extern NNSFndList sStrmList;      // active streams
 extern SndStrmChan sStrmChannel[16]; // per hardware channel buffer address
-extern void *data_022142f4[16];       // callback buffer pointers
+extern void *sStrmBufferPtrs[16];       // callback buffer pointers
 
-
-u32 data_022142e4;
-NNSFndList data_022142e8;
-void *data_022142f4[16];
+u32 sStrmListInitialized;
+NNSFndList sStrmList;
+void *sStrmBufferPtrs[16];
 SndStrmChan sStrmChannel[16];
 
-void InitSndStrm(SndStrm *s) { // stream init; also run by cri_file.c's SndOutAlloc on each free pool slot it finds
-    if (data_022142e4 == 0) {
-        NNS_FndInitList(&data_022142e8, 0);
-        data_022142e4 = 1;
+void InitSndStrm(SndStrm *strm) { // stream init; also run by cri_file.c's SndOutAlloc on each free pool slot it finds
+    if (sStrmListInitialized == 0) {
+        NNS_FndInitList(&sStrmList, 0);
+        sStrmListInitialized = 1;
     }
-    s->cbA.func = (void (*)(void *)) SndStrmPmPreCallback;
-    s->cbA.arg = s;
-    s->cbB.func = (void (*)(void *)) SndStrmPmPostCallback;
-    s->cbB.arg = s;
-    s->chMask = 0;
-    s->chCount = 0;
-    s->active = 0;
-    s->registered = 0;
+    strm->cbA.func = (void (*)(void *)) SndStrmPmPreCallback;
+    strm->cbA.arg = strm;
+    strm->cbB.func = (void (*)(void *)) SndStrmPmPostCallback;
+    strm->cbB.arg = strm;
+    strm->chMask = 0;
+    strm->chCount = 0;
+    strm->active = 0;
+    strm->registered = 0;
 }
 
-int ReserveSndStrmChannels(SndStrm *s, int count, u8 *chans) { // reserve channels
+int ReserveSndStrmChannels(SndStrm *strm, int count, u8 *chans) { // reserve channels
     u32 mask = 0;
     int i;
     for (i = 0; i < count; i++) {
-        s->chan[i] = chans[i];
+        strm->chan[i] = chans[i];
         mask |= 1 << chans[i];
     }
     if (NNS_SndLockChannel(mask) == 0) {
         return 0;
     }
-    s->chCount = count;
-    s->chMask = mask;
+    strm->chCount = count;
+    strm->chMask = mask;
     return 1;
 }
 
-void NNS_SndStrmFreeChannel(SndStrm *s) { // release channels
-    if (s->chMask == 0) {
+void NNS_SndStrmFreeChannel(SndStrm *strm) { // release channels
+    if (strm->chMask == 0) {
         return;
     }
-    NNS_SndUnlockChannel(s->chMask);
-    s->chMask = 0;
-    s->chCount = 0;
+    NNS_SndUnlockChannel(strm->chMask);
+    strm->chMask = 0;
+    strm->chCount = 0;
 }
 
-int SetupSndStrm(SndStrm *s, int fmt, void *buf, u32 size, u32 timer, s32 frames, SndStrmCallback cb,
+int SetupSndStrm(SndStrm *strm, int fmt, void *buf, u32 size, u32 timer, s32 frames, SndStrmCallback cb,
                  void *cbArg) { // setup
     int i;
     u32 alarmPeriod;
     u32 q;
     u32 n;
-    if (s->active) {
-        NNS_SndStrmStop(s);
+    if (strm->active) {
+        NNS_SndStrmStop(strm);
     }
-    q = size / (s->chCount * (frames << 5));
+    q = size / (strm->chCount * (frames << 5));
     n = q * frames;
-    s->bufSize = n << 5;
+    strm->bufSize = n << 5;
     {
-        u32 half = s->bufSize;
+        u32 half = strm->bufSize;
         if (fmt == 1) {
             half >>= 1;
         }
         alarmPeriod = timer * half / frames;
     }
-    s->slot = NNS_SndAllocAlarm();
-    if (s->slot < 0) {
+    strm->slot = NNS_SndAllocAlarm();
+    if (strm->slot < 0) {
         return 0;
     }
-    for (i = 0; i < s->chCount; i++) {
-        u32 ch = s->chan[i];
-        sStrmChannel[ch].addr = (u8 *) buf + s->bufSize * i;
+    for (i = 0; i < strm->chCount; i++) {
+        u32 ch = strm->chan[i];
+        sStrmChannel[ch].addr = (u8 *) buf + strm->bufSize * i;
         sStrmChannel[ch].off = 0;
-        SND_SetupChannelPcm(ch, fmt, sStrmChannel[ch].addr, 1, 0, s->bufSize >> 2, 127, 0, timer << 5, 64);
+        SND_SetupChannelPcm(ch, fmt, sStrmChannel[ch].addr, 1, 0, strm->bufSize >> 2, 127, 0, timer << 5, 64);
     }
-    SND_SetupAlarm(s->slot, alarmPeriod, alarmPeriod, (void (*)(void *)) StrmAlarmCallback, s);
-    NNS_FndAppendListObject(&data_022142e8, s);
-    s->fmt = fmt;
-    s->frames = frames;
-    s->cb = cb;
-    s->cbArg = cbArg;
-    s->pos = 0;
-    s->offset = 0;
-    s->active = 1;
+    SND_SetupAlarm(strm->slot, alarmPeriod, alarmPeriod, (void (*)(void *)) StrmAlarmCallback, strm);
+    NNS_FndAppendListObject(&sStrmList, strm);
+    strm->fmt = fmt;
+    strm->frames = frames;
+    strm->cb = cb;
+    strm->cbArg = cbArg;
+    strm->pos = 0;
+    strm->offset = 0;
+    strm->active = 1;
     {
         u32 irq = OS_DisableInterrupts();
-        s->frames = 1;
-        RunSndStrmCallback(s, 0);
-        s->frames = frames;
+        strm->frames = 1;
+        RunSndStrmCallback(strm, 0);
+        strm->frames = frames;
         OS_RestoreInterrupts(irq);
     }
     return 1;
 }
 
-void NNS_SndStrmStart(SndStrm *s) { // start
-    SND_StartTimer(s->chMask, 0, 1 << s->slot, 0);
-    if (s->registered) {
+void NNS_SndStrmStart(SndStrm *strm) { // start
+    SND_StartTimer(strm->chMask, 0, 1 << strm->slot, 0);
+    if (strm->registered) {
         return;
     }
-    PM_PrependPreSleepCallback(&s->cbA);
-    PM_AppendPostSleepCallback(&s->cbB);
-    s->registered = 1;
+    PM_PrependPreSleepCallback(&strm->cbA);
+    PM_AppendPostSleepCallback(&strm->cbB);
+    strm->registered = 1;
 }
 
-void NNS_SndStrmStop(SndStrm *s) { // stop if running
-    if (!s->active) {
+void NNS_SndStrmStop(SndStrm *strm) { // stop if running
+    if (!strm->active) {
         return;
     }
-    StopSndStrm(s);
+    StopSndStrm(strm);
 }
 
-void NNS_SndStrmSetVolume(SndStrm *s, int pos) { // volume of every channel
+void NNS_SndStrmSetVolume(SndStrm *strm, int pos) { // volume of every channel
     u32 ch;
     int i;
-    s->offset = pos;
-    for (i = 0; i < s->chCount; i++) {
+    strm->offset = pos;
+    for (i = 0; i < strm->chCount; i++) {
         s32 v;
-        ch = s->chan[i];
-        v = SND_CalcChannelVolume(s->offset + sStrmChannel[ch].off);
+        ch = strm->chan[i];
+        v = SND_CalcChannelVolume(strm->offset + sStrmChannel[ch].off);
         SND_SetChannelVolume(1 << ch, v & 0xff, v >> 8);
     }
 }
 
-void SetSndStrmChannelVolume(SndStrm *s, int idx, u32 off) { // volume of one channel
+void SetSndStrmChannelVolume(SndStrm *strm, int idx, u32 off) { // volume of one channel
     s32 v;
-    if (idx > s->chCount - 1) {
+    if (idx > strm->chCount - 1) {
         return;
     }
-    idx = s->chan[idx];
+    idx = strm->chan[idx];
     sStrmChannel[idx].off = off;
-    v = SND_CalcChannelVolume(s->offset + sStrmChannel[idx].off);
+    v = SND_CalcChannelVolume(strm->offset + sStrmChannel[idx].off);
     SND_SetChannelVolume(1 << idx, v & 0xff, v >> 8);
 }
 
-void SetStrmChannelPan(SndStrm *s, int idx, u32 v) {
-    if (idx > s->chCount - 1) {
+void SetStrmChannelPan(SndStrm *strm, int idx, u32 pan) {
+    if (idx > strm->chCount - 1) {
         return;
     }
-    SND_SetChannelPan(1 << s->chan[idx], v, v, 1);
+    SND_SetChannelPan(1 << strm->chan[idx], pan, pan, 1);
 }
 
-void StopSndStrm(SndStrm *s) { // stop
-    if (s->registered) {
+void StopSndStrm(SndStrm *strm) { // stop
+    if (strm->registered) {
         u32 tag;
-        SND_StopTimer(s->chMask, 0, 1 << s->slot, 0);
-        PM_DeletePreSleepCallback(&s->cbA);
-        PM_DeletePostSleepCallback(&s->cbB);
-        s->registered = 0;
+        SND_StopTimer(strm->chMask, 0, 1 << strm->slot, 0);
+        PM_DeletePreSleepCallback(&strm->cbA);
+        PM_DeletePostSleepCallback(&strm->cbB);
+        strm->registered = 0;
         tag = SND_GetCurrentCommandTag();
         SND_FlushCommand(1);
         SND_WaitForCommandProc(tag);
     }
-    DeactivateSndStrm(s);
+    DeactivateSndStrm(strm);
 }
 
-void DeactivateSndStrm(SndStrm *s) { // release slot and unlink
-    NNS_SndFreeAlarm(s->slot);
-    NNS_FndRemoveListObject(&data_022142e8, s);
-    s->active = 0;
+void DeactivateSndStrm(SndStrm *strm) { // release slot and unlink
+    NNS_SndFreeAlarm(strm->slot);
+    NNS_FndRemoveListObject(&sStrmList, strm);
+    strm->active = 0;
 }
 
-void StrmAlarmCallback(SndStrm *s) {
-    RunSndStrmCallback(s, 1);
+void StrmAlarmCallback(SndStrm *strm) {
+    RunSndStrmCallback(strm, 1);
 }
 
-void RunSndStrmCallback(SndStrm *s, int phase) { // fill callback
-    u32 size = s->bufSize / s->frames;
-    u32 off = size * s->pos;
+void RunSndStrmCallback(SndStrm *strm, int phase) { // fill callback
+    u32 size = strm->bufSize / strm->frames;
+    u32 off = size * strm->pos;
     u32 base;
     int i;
-    for (i = 0; i < s->chCount; i++) {
-        base = (u32) sStrmChannel[s->chan[i]].addr;
-        data_022142f4[i] = (void *) (base + off);
+    for (i = 0; i < strm->chCount; i++) {
+        base = (u32) sStrmChannel[strm->chan[i]].addr;
+        sStrmBufferPtrs[i] = (void *) (base + off);
     }
-    s->cb(phase, s->chCount, data_022142f4, size, s->fmt, s->cbArg);
-    s->pos++;
-    if (s->pos >= s->frames) {
-        s->pos = 0;
+    strm->cb(phase, strm->chCount, sStrmBufferPtrs, size, strm->fmt, strm->cbArg);
+    strm->pos++;
+    if (strm->pos >= strm->frames) {
+        strm->pos = 0;
     }
 }
 
-void SndStrmPmPreCallback(SndStrm *s) {
+void SndStrmPmPreCallback(SndStrm *strm) {
     u32 tag;
-    if (!s->registered) {
+    if (!strm->registered) {
         return;
     }
-    SND_StopTimer(s->chMask, 0, 1 << s->slot, 0);
+    SND_StopTimer(strm->chMask, 0, 1 << strm->slot, 0);
     tag = SND_GetCurrentCommandTag();
     SND_FlushCommand(1);
     SND_WaitForCommandProc(tag);
 }
 
-void SndStrmPmPostCallback(SndStrm *s) {
-    if (!s->registered) {
+void SndStrmPmPostCallback(SndStrm *strm) {
+    if (!strm->registered) {
         return;
     }
-    while (s->pos != 0) {
+    while (strm->pos != 0) {
         u32 irq = OS_DisableInterrupts();
-        RunSndStrmCallback(s, 1);
+        RunSndStrmCallback(strm, 1);
         OS_RestoreInterrupts(irq);
     }
-    SND_StartTimer(s->chMask, 0, 1 << s->slot, 0);
+    SND_StartTimer(strm->chMask, 0, 1 << strm->slot, 0);
 }

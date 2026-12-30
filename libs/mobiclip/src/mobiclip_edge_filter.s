@@ -1,7 +1,7 @@
 // Edge filter of a decoded video frame: smooths the pixels on both sides of each 8-pixel block edge of the luma
 // plane and of the two chroma planes when the step across the edge is small, and writes the frame to a second
 // buffer on the way. Planes are 256 bytes per row; the two chroma planes share rows, the second one 128 bytes
-// in. func_0209d02c is the C-callable entry; the four routines under it take the argument block it builds on
+// in. MobiclipFilterFrameEdges is the C-callable entry; the four routines under it take the argument block it builds on
 // its stack in r0.
 // Each routine's "Not compiled" line says why the compiler cannot have produced it. It rests on these facts about
 // compiled code:
@@ -14,7 +14,7 @@
 
 	.section .rodata, text		// code and its tables, in .rodata
 
-// func_0209d02c(args): filters a frame. args is 9 words: 0 the luma source, 1 the chroma source, 2 the luma
+// MobiclipFilterFrameEdges(args): filters a frame. args is 9 words: 0 the luma source, 1 the chroma source, 2 the luma
 // destination, 3 the chroma destination, 4 the width, 5 the height, 6 the filter strength (12 to 48), 7 the
 // clamp table (64 zeros, 0..255, 64 times 255), 8 one to filter only the edges between columns. It looks up the
 // two thresholds of the strength, then filters the luma plane at full size and each chroma plane at half the
@@ -23,9 +23,9 @@
 // Block on the stack for the routines it calls: 0 source, 4 destination, 8 width, 12 height, 16 the edge
 // threshold in bits 0-7 and the side threshold in bits 8-15, 20 the clamp table's entry for 0 (64 bytes in).
 // Not compiled: reads its two byte tables (after its code) through `add rX, pc, #imm`, and calls through blne.
-	.global func_0209d02c
-	.type func_0209d02c, @function
-func_0209d02c:
+	.global MobiclipFilterFrameEdges
+	.type MobiclipFilterFrameEdges, @function
+MobiclipFilterFrameEdges:
 	stmfd sp!, {r4, r5, r6, r7, r8, r9, lr}
 	sub sp, sp, #24
 	mov r4, r0
@@ -50,7 +50,7 @@ func_0209d02c:
 	add r9, r9, #64
 	str r9, [sp, #20]
 	mov r0, sp
-	bl func_0209d15c
+	bl MobiclipFilterLumaColumnEdges
 	ldr r0, [r4, #32]
 	cmp r0, #1
 	movne r0, sp
@@ -66,7 +66,7 @@ func_0209d02c:
 	str r7, [sp, #8]
 	str r8, [sp, #12]
 	mov r0, sp
-	bl func_0209d388
+	bl MobiclipFilterChromaColumnEdges
 	ldr r0, [r4, #32]
 	cmp r0, #1
 	movne r0, sp
@@ -78,14 +78,14 @@ func_0209d02c:
 	str r5, [sp]
 	str r6, [sp, #4]
 	mov r0, sp
-	bl func_0209d388
+	bl MobiclipFilterChromaColumnEdges
 	ldr r0, [r4, #32]
 	cmp r0, #1
 	movne r0, sp
 	blne .L_0209d490
 	add sp, sp, #24
 	ldmfd sp!, {r4, r5, r6, r7, r8, r9, pc}
-	.size func_0209d02c, .-func_0209d02c
+	.size MobiclipFilterFrameEdges, .-MobiclipFilterFrameEdges
 
 // Largest step across a block edge that is still filtered, by strength 12 to 48 (0: no filtering).
 .Ledge_thresholds:
@@ -98,7 +98,7 @@ func_0209d02c:
 	.byte 9, 9, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18
 	.byte 0, 0
 
-// func_0209d15c(block in r0): copies the luma plane from block.source to block.destination, filtering the edges
+// MobiclipFilterLumaColumnEdges(block in r0): copies the luma plane from block.source to block.destination, filtering the edges
 // between columns 7 and 8 of each block. On each side of an edge are an edge pixel (next to it), an inner pixel
 // and an outer pixel. The filter acts when the two edge pixels differ by less than the edge threshold and each
 // edge pixel differs from its inner pixel by less than the side threshold: the edge pixels become their mean
@@ -106,9 +106,9 @@ func_0209d02c:
 // the mean of its outer pixel and that mean when the outer pixel differs from the edge pixel by less than the
 // side threshold. Keeps r4-r12.
 // Not compiled: saves r12 with the callee-saved registers, and pushes and pops single words inside its loop.
-	.global func_0209d15c
-	.type func_0209d15c, @function
-func_0209d15c:
+	.global MobiclipFilterLumaColumnEdges
+	.type MobiclipFilterLumaColumnEdges, @function
+MobiclipFilterLumaColumnEdges:
 	stmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}
 	ldr lr, [r0, #16]			// thresholds
 	ldr r12, [r0, #20]			// clamp table
@@ -189,10 +189,10 @@ func_0209d15c:
 	strne r2, [r1], #4
 	bne .Lluma_columns_next
 	ldmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, pc}
-	.size func_0209d15c, .-func_0209d15c
+	.size MobiclipFilterLumaColumnEdges, .-MobiclipFilterLumaColumnEdges
 
 // .L_0209d294(block in r0): filters the edges between rows 7 and 8 of each block of the luma plane in
-// block.destination, in place, with the rule of func_0209d15c applied down each column. Keeps r4-r12.
+// block.destination, in place, with the rule of MobiclipFilterLumaColumnEdges applied down each column. Keeps r4-r12.
 // Not compiled: saves r12 with the callee-saved registers.
 .L_0209d294:
 	stmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}
@@ -260,13 +260,13 @@ func_0209d15c:
 	ldmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, pc}
 	.size .L_0209d294, .-.L_0209d294
 
-// func_0209d388(block in r0): copies a chroma plane from block.source to block.destination, filtering the edges
-// between columns 7 and 8 of each block as func_0209d15c does, but changing only the two edge
+// MobiclipFilterChromaColumnEdges(block in r0): copies a chroma plane from block.source to block.destination, filtering the edges
+// between columns 7 and 8 of each block as MobiclipFilterLumaColumnEdges does, but changing only the two edge
 // pixels. Keeps r4-r12.
 // Not compiled: saves r12 with the callee-saved registers, and pushes and pops single words inside its loop.
-	.global func_0209d388
-	.type func_0209d388, @function
-func_0209d388:
+	.global MobiclipFilterChromaColumnEdges
+	.type MobiclipFilterChromaColumnEdges, @function
+MobiclipFilterChromaColumnEdges:
 	stmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}
 	ldr lr, [r0, #16]			// thresholds
 	ldr r12, [r0, #20]			// clamp table
@@ -335,7 +335,7 @@ func_0209d388:
 	strne r2, [r1], #4
 	bne .Lchroma_columns_next
 	ldmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, r12, pc}
-	.size func_0209d388, .-func_0209d388
+	.size MobiclipFilterChromaColumnEdges, .-MobiclipFilterChromaColumnEdges
 
 // .L_0209d490(block in r0): filters the edges between rows 7 and 8 of each block of a chroma plane in
 // block.destination, in place, changing only the two edge pixels. Keeps r4-r12.

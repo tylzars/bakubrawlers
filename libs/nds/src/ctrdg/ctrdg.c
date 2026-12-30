@@ -1,6 +1,6 @@
 #include <nitro/private/ctrdg_dev.h>
 
-extern vu16 data_04000300; // the 0x04000300 register, an absolute symbol (lcf_edits.txt)
+extern vu16 reg_OS_PAUSE; // the 0x04000300 register, an absolute symbol (lcf_edits.txt)
 
 // The cartridge header as read from the slot; the first words also take the logo the BIOS holds.
 typedef struct {
@@ -15,18 +15,18 @@ typedef struct {
     u16 fbe;
 } CartHeader;
 
-CTRDGWork data_020c11a0;
+CTRDGWork sCtrdgWork;
 CartHeader gCartridgeHeaderCopy __attribute__((aligned(32))); // cache-line aligned for the DMA read
 // Work of the cartridge thread: the thread, the pending request and the request buffer.
 CtrdgThread gCtrdgTaskWork;
 
 void CTRDG_Init(void) {
-    if (data_020c11a0.init != 0) {
+    if (sCtrdgWork.init != 0) {
         return;
     }
-    data_020c11a0.init = 1;
+    sCtrdgWork.init = 1;
     CTRDGi_InitCommon();
-    data_020c11a0.f0c = 0;
+    sCtrdgWork.mPulledOut = 0;
     PXI_Init();
     while (!PXI_IsCallbackReady(0xd, 1)) {
     }
@@ -34,7 +34,7 @@ void CTRDG_Init(void) {
     CTRDGi_InitModuleInfo();
     PXI_SetFifoRecvCallback(0xd, 0);
     PXI_SetFifoRecvCallback(0xd, (void *) CTRDGi_PulledOutCallback);
-    data_020c11a0.cb = 0;
+    sCtrdgWork.cb = 0;
     CTRDGi_InitTaskThread(&gCtrdgTaskWork);
     PXI_SetFifoRecvCallback(0x11, (void *) ReceiveCtrdgPxiReply);
     CTRDG_Enable(0);
@@ -57,11 +57,11 @@ void CTRDGi_InitModuleInfo(void) {
     s32 cart;
     vu16 *reg;
     u16 imeold;
-    if (data_020c11a0.f00 != 0) {
+    if (sCtrdgWork.mModuleInfoRead != 0) {
         return;
     }
-    reg = &data_04000300;
-    data_020c11a0.f00 = 1;
+    reg = &reg_OS_PAUSE;
+    sCtrdgWork.mModuleInfoRead = 1;
     if (!(*reg & 1)) {
         return;
     }
@@ -115,17 +115,17 @@ void CTRDGi_CallbackForInitModuleInfo(u32 tag, u32 data) {
 void CTRDGi_PulledOutCallback(u32 tag, u32 data) {
     if ((data & 0x3f) == 0x11) {
         u32 r;
-        if (data_020c11a0.f0c != 0) {
+        if (sCtrdgWork.mPulledOut != 0) {
             return;
         }
         r = 0;
-        if (data_020c11a0.cb) {
-            r = data_020c11a0.cb();
+        if (sCtrdgWork.cb) {
+            r = sCtrdgWork.cb();
         }
         if (r) {
             CTRDG_TerminateForPulledOut();
         }
-        data_020c11a0.f0c = 1;
+        sCtrdgWork.mPulledOut = 1;
         return;
     }
     OS_Terminate();
@@ -137,5 +137,5 @@ void CTRDG_TerminateForPulledOut(void) {
 }
 
 void ReceiveCtrdgPxiReply(u32 tag, u32 data) {
-    data_020c11a0.f04 = 0;
+    sCtrdgWork.f04 = 0;
 }

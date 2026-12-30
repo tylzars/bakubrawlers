@@ -131,7 +131,7 @@ public:
     void StartExchange(); // sets mExchangeTimer even when WM_StartDataSharing refuses (mExchangeStarted stays 0)
     void UpdateExchange();
     void SetJoinAllowed(u32 allowed);
-    void SetPaused(u32 paused); // only on a change: func_02010cf8 gets 0 when pausing, 1 when resuming
+    void SetPaused(u32 paused); // only on a change: WmSetMpFrequency gets 0 when pausing, 1 when resuming
     void SendResumeNeededCommand();
     void Init();
     void SetPausedAndSend(u32 paused);

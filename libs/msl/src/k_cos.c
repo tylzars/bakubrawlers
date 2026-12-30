@@ -19,7 +19,7 @@ static const double C4 = -2.75573143513906633035e-07;
 static const double C5 = 2.08757232129817482790e-09;
 static const double C6 = -1.13596475577881948265e-11;
 
-double func_0201a850(double x, double y)
+double __kernel_cos(double x, double y)
 {
     double a, hz, z, r, qx;
     int ix;

@@ -3,22 +3,22 @@
     .text
     .arm
 
-// func_0201fd60: reverse-operand entry for _ddiv: swaps the two double operands (r1:r0 with
+// _drdiv: reverse-operand entry for _ddiv: swaps the two double operands (r1:r0 with
 // r3:r2) with three exclusive-ors per word and falls through into _ddiv, which follows
 // directly. Nothing in the program calls it, so the link keeps it with a force_active entry.
 // Not compiled: has no return. After swapping the operands it runs on into _ddiv, which is placed directly after it.
 // A compiled function always ends in a return or a branch: `return _ddiv(b, a);` moves the operands through spare
 // registers and calls _ddiv.
-    .global func_0201fd60
-    .type func_0201fd60, @function
-func_0201fd60:
+    .global _drdiv
+    .type _drdiv, @function
+_drdiv:
     eor r1, r1, r3
     eor r3, r1, r3
     eor r1, r1, r3
     eor r0, r0, r2
     eor r2, r0, r2
     eor r0, r0, r2
-    .size func_0201fd60, . - func_0201fd60
+    .size _drdiv, . - _drdiv
 
 // _ddiv: double-precision divide, a / b (a in r1:r0, b in r3:r2), round to nearest even.
 // Sign is a^b (computed in r4, then carried in bit 0 of ip). Exponent fields are extracted with
@@ -37,7 +37,7 @@ func_0201fd60:
 // finite/inf give signed zero; denormal operands are normalised with clz first.
 // Not compiled: keeps its 256-byte reciprocal table inside its own code and addresses it with `sub r4, pc, #0x24` (pc
 // read as data), and normalises denormal operands with `clz`, which this compiler never emits: it has no clz
-// intrinsic, and `__builtin_clz` and `__clz` compile as calls to an external function. func_0201fd60 runs into its
+// intrinsic, and `__builtin_clz` and `__clz` compile as calls to an external function. _drdiv runs into its
 // first instruction.
     .global _ddiv
     .type _ddiv, @function

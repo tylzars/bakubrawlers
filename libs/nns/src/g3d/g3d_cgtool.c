@@ -4,30 +4,30 @@
 typedef void (*SbcTransFn)(u32 *m, s32 *v, u8 *idx, u32 flags);
 typedef void (*SbcSendFn)(u32 *m);
 
-extern void func_0203437c(u32 *m);
-extern void func_02034438(u32 *m);
-extern void func_02034c30(u32 *m);
-extern void func_020343f8(u32 *m, s32 *v, u8 *idx, u32 flags);
-extern void func_020344fc(u32 *m, s32 *v, u8 *idx, u32 flags);
-extern void func_02034d5c(u32 *m, s32 *v, u8 *idx, u32 flags);
-extern void func_02034ae8(u32 *m);
-extern void func_02034f78(u32 *mm);
-extern void func_02035640(u32 *mm);
-extern void func_02035c68(u32 *m);
+extern void NNSi_G3dSendJointSRTBasic(u32 *m);
+extern void NNSi_G3dSendJointSRTMaya(u32 *m);
+extern void NNSi_G3dSendJointSRTSi3d(u32 *m);
+extern void NNSi_G3dGetJointScaleBasic(u32 *m, s32 *v, u8 *idx, u32 flags);
+extern void NNSi_G3dGetJointScaleMaya(u32 *m, s32 *v, u8 *idx, u32 flags);
+extern void NNSi_G3dGetJointScaleSi3d(u32 *m, s32 *v, u8 *idx, u32 flags);
+extern void NNSi_G3dSendTexSRTMaya(u32 *m);
+extern void NNSi_G3dSendTexSRTSi3d(u32 *mm);
+extern void NNSi_G3dSendTexSRT3dsMax(u32 *mm);
+extern void NNSi_G3dSendTexSRTXsi(u32 *m);
 
-SbcTransFn data_020a5804[3] = {
-    func_020343f8,
-    func_020344fc,
-    func_02034d5c,
+SbcTransFn NNS_G3dGetJointScale_FuncArray[3] = {
+    NNSi_G3dGetJointScaleBasic,
+    NNSi_G3dGetJointScaleMaya,
+    NNSi_G3dGetJointScaleSi3d,
 };
-SbcSendFn data_020a57f8[3] = {
-    func_0203437c,
-    func_02034438,
-    func_02034c30,
+SbcSendFn NNS_G3dSendJointSRT_FuncArray[3] = {
+    NNSi_G3dSendJointSRTBasic,
+    NNSi_G3dSendJointSRTMaya,
+    NNSi_G3dSendJointSRTSi3d,
 };
-SbcSendFn data_020a5810[4] = {
-    func_02034ae8,
-    func_02034f78,
-    func_02035640,
-    func_02035c68,
+SbcSendFn NNS_G3dSendTexSRT_FuncArray[4] = {
+    NNSi_G3dSendTexSRTMaya,
+    NNSi_G3dSendTexSRTSi3d,
+    NNSi_G3dSendTexSRT3dsMax,
+    NNSi_G3dSendTexSRTXsi,
 };

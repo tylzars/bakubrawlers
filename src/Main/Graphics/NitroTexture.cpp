@@ -67,10 +67,10 @@ void TextureFile::FreeVram() {
         NNS_GfdDefaultFuncFreePlttVram(mPlttHandle);
     }
     if (m4x4Handle != 0) {
-        data_020a5884(m4x4Handle);
+        NNS_GfdDefaultFuncFreeTexVram(m4x4Handle);
     }
     if (mTexHandle != 0) {
-        data_020a5884(mTexHandle);
+        NNS_GfdDefaultFuncFreeTexVram(mTexHandle);
     }
     mLoaded = 0;
 }
@@ -81,11 +81,11 @@ void TextureFile::AllocVramAndUpload() {
     u32 plttSize = GetPlttSize(mTex);
     u32 texKey = 0;
     if (texSize != 0) {
-        texKey = data_020a5880(texSize, 0, 0);
+        texKey = NNS_GfdDefaultFuncAllocTexVram(texSize, 0, 0);
     }
     u32 tex4x4Key = 0;
     if (size4x4 != 0) {
-        tex4x4Key = data_020a5880(size4x4, 1, 0);
+        tex4x4Key = NNS_GfdDefaultFuncAllocTexVram(size4x4, 1, 0);
     }
     u32 plttKey = 0;
     if (plttSize != 0) {

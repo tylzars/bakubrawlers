@@ -24,11 +24,11 @@ typedef struct {
     u32 off9, size9, off7, size7;
 } FSOvtHdr;
 
-extern FSOvtLoc data_020bfca4;
-extern FSOvtLoc data_020bfcac;
+extern FSOvtLoc fsi_ovt9;
+extern FSOvtLoc fsi_ovt7;
 extern FSArchive fsi_arc_rom;
-extern u32 data_020baef8[];   // digest table start
-extern u32 data_020baef8_end[];
+extern u32 gOverlayDigests[];   // digest table start
+extern u32 gOverlayDigestsEnd[];
 
 void FS_InitFile(FSFile *f);
 BOOL FS_OpenFileDirect(FSFile *f, FSArchive *arc, u32 start, u32 end, int id);
@@ -89,10 +89,10 @@ BOOL FSi_LoadOverlayInfoCore(FSOverlayInfo *out, int target, int id, FSArchive *
     return TRUE;
 }
 
-// data_020bfca4 / data_020bfcac are FSRomWork's w8 / wc and w10 / w14 (fs_rom.c): FSi_InitRom stores ptr and size 0,
-// or ptr -1 and size 0 when the u16 is 2; then the loc->ptr != 0 branch returns FALSE at the size test.
+// fsi_ovt9 / fsi_ovt7 are FSRomWork's mOvt9Data / mOvt9Size and mOvt7Data / mOvt7Size (fs_rom.c): FSi_InitRom stores
+// ptr and size 0, or ptr -1 and size 0 when the u16 is 2; then the loc->ptr != 0 branch returns FALSE at the size test.
 BOOL FS_LoadOverlayInfo(FSOverlayInfo *out, int target, int id) {
-    FSOvtLoc *loc = target == 0 ? &data_020bfca4 : &data_020bfcac;
+    FSOvtLoc *loc = target == 0 ? &fsi_ovt9 : &fsi_ovt7;
     FSFile tmp;
     FSFileID fid;
     if (loc->ptr != 0) {
@@ -167,9 +167,9 @@ void FS_StartOverlay(FSOverlayInfo *ov) {
     if (*(u16 *) 0x027ffc40 == 2) {
         BOOL ok = FALSE;
         if ((ov->flags & 2) != 0) {
-            int n = ((int) data_020baef8_end - (int) data_020baef8) / 0x14;
+            int n = ((int) gOverlayDigestsEnd - (int) gOverlayDigests) / 0x14;
             if (ov->id < n) {
-                ok = FSi_CompareDigest(((const u8 *) data_020baef8 + ov->id * 0x14), (void *) ov->ram_addr, size);
+                ok = FSi_CompareDigest(((const u8 *) gOverlayDigests + ov->id * 0x14), (void *) ov->ram_addr, size);
             }
         }
         if (!ok) {
@@ -278,10 +278,10 @@ BOOL FS_UnloadOverlay(int target, int id) {
     return TRUE;
 }
 
-const u8 data_02090294[64] = {
+const u8 fsi_def_digest_key[64] = {
     0x21, 0x06, 0xc0, 0xde, 0xba, 0x98, 0xce, 0x3f, 0xa6, 0x92, 0xe3, 0x9d, 0x46, 0xf2, 0xed, 0x01,
     0x76, 0xe3, 0xcc, 0x08, 0x56, 0x23, 0x63, 0xfa, 0xca, 0xd4, 0xec, 0xdf, 0x9a, 0x62, 0x78, 0x34,
     0x8f, 0x6d, 0x63, 0x3c, 0xfe, 0x22, 0xca, 0x92, 0x20, 0x88, 0x97, 0x23, 0xd2, 0xcf, 0xae, 0xc2,
     0x32, 0x67, 0x8d, 0xfe, 0xca, 0x83, 0x64, 0x98, 0xac, 0xfd, 0x3e, 0x37, 0x87, 0x46, 0x58, 0x24,
 };
-FSHmacKey gDigestKey = {data_02090294, sizeof(data_02090294)};
+FSHmacKey gDigestKey = {fsi_def_digest_key, sizeof(fsi_def_digest_key)};

@@ -3,16 +3,16 @@
 
 	.text
 	.global BuildInfo
-	.extern data_020c0100
-	.extern data_020c0118
-	.extern data_020baf00
+	.extern gAutoloadListStart
+	.extern gAutoloadListEnd
+	.extern NNS_G3dRS
 
 	.type BuildInfo, @object
 BuildInfo:
-	.word data_020c0100     ; autoload list: start
-	.word data_020c0118     ; autoload list: end
-	.word data_020baf00     ; first autoload destination
-	.word data_020baf00     ; BSS start
+	.word gAutoloadListStart     ; autoload list: start
+	.word gAutoloadListEnd     ; autoload list: end
+	.word NNS_G3dRS     ; first autoload destination
+	.word NNS_G3dRS     ; BSS start
 	.word 0x02219440        ; BSS end
 	.word 0                 ; end of the compressed part (0: not compressed)
 	.word 0x04027539        ; version word

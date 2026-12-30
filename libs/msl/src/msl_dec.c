@@ -17,32 +17,32 @@ extern double frexp(double, int *);
 extern double scalbn(double, int);
 extern unsigned long long _ll_ufrom_d(double);
 extern int CountSetBits64(unsigned long long);
-extern float data_020a5074;
+extern float gFloatInfinity;
 extern double copysign(double, double);
 extern double pow(double, double);
 
-int GetRoundDirection(Dec *d, int n) {
-    unsigned char *p = &d->text[n];
+int GetRoundDirection(Dec *dec, int digitCount) {
+    unsigned char *p = &dec->text[digitCount];
     unsigned char *end;
-    if (d->text[n] > 5) {
+    if (dec->text[digitCount] > 5) {
         return 1;
     }
-    if (d->text[n] < 5) {
+    if (dec->text[digitCount] < 5) {
         return -1;
     }
     p++;
-    end = d->text + d->len;
+    end = dec->text + dec->len;
     while (p < end) {
         if (*p != 0) {
             return 1;
         }
         p++;
     }
-    return (d->text[n - 1] & 1) ? 1 : -1;
+    return (dec->text[digitCount - 1] & 1) ? 1 : -1;
 }
 
-void RoundUpDigits(Dec *d, int n) {
-    unsigned char *p = d->text + n;
+void RoundUpDigits(Dec *dec, int digitCount) {
+    unsigned char *p = dec->text + digitCount;
     int carry = 0;
     p--;
     while (1) {
@@ -50,9 +50,9 @@ void RoundUpDigits(Dec *d, int n) {
             (*p)++;
             return;
         }
-        if (p == d->text) {
+        if (p == dec->text) {
             *p = 1;
-            d->exp++;
+            dec->exp++;
             return;
         }
         *p-- = 0;
@@ -60,38 +60,38 @@ void RoundUpDigits(Dec *d, int n) {
 }
 
 /* Does nothing unless 0 < n < d->len. */
-void RoundDec(Dec *d, int n) {
-    if (n <= 0) {
+void RoundDec(Dec *dec, int digitCount) {
+    if (digitCount <= 0) {
         return;
     }
-    if (n >= d->len) {
+    if (digitCount >= dec->len) {
         return;
     }
     {
-        int r = GetRoundDirection(d, n);
-        d->len = n;
-        if (r < 0) {
+        int roundDirection = GetRoundDirection(dec, digitCount);
+        dec->len = digitCount;
+        if (roundDirection < 0) {
             return;
         }
-        RoundUpDigits(d, n);
+        RoundUpDigits(dec, digitCount);
     }
 }
 
 /* sign is always 0; v == 0 gives len 0 and exp -1. */
-void U64ToDec(Dec *d, unsigned long long v) {
+void U64ToDec(Dec *dec, unsigned long long value) {
     int i, j;
-    d->sign = 0;
-    d->len = 0;
-    if (v != 0) {
+    dec->sign = 0;
+    dec->len = 0;
+    if (value != 0) {
         do {
-            int k = d->len++;
-            d->text[k] = (unsigned char) (v % 10);
-            v = v / 10;
-        } while (v != 0);
+            int k = dec->len++;
+            dec->text[k] = (unsigned char) (value % 10);
+            value = value / 10;
+        } while (value != 0);
     }
     {
-        unsigned char *a = d->text;
-        unsigned char *b = a + d->len - 1;
+        unsigned char *a = dec->text;
+        unsigned char *b = a + dec->len - 1;
         while (a < b) {
             unsigned char t = *b;
             unsigned char u = *a;
@@ -99,21 +99,21 @@ void U64ToDec(Dec *d, unsigned long long v) {
             *b-- = u;
         }
     }
-    d->exp = d->len - 1;
+    dec->exp = dec->len - 1;
 }
 
 /* res->sign is set to 0: the signs are not multiplied. */
-void MultiplyDec(Dec *res, const Dec *a, const Dec *b) {
+void MultiplyDec(Dec *res, const Dec *lhs, const Dec *rhs) {
     unsigned char buf[64];
     unsigned int sum = 0;
-    int n = a->len + b->len - 1;
+    int n = lhs->len + rhs->len - 1;
     unsigned char *p = buf + n + 1;
     unsigned char *end = p;
     int k;
 
     res->sign = 0;
     while (n > 0) {
-        int i = b->len - 1;
+        int i = rhs->len - 1;
         int j = n - i - 1;
         int cnt;
         const unsigned char *pa, *pb;
@@ -121,11 +121,11 @@ void MultiplyDec(Dec *res, const Dec *a, const Dec *b) {
             j = 0;
             i = n - 1;
         }
-        pa = &a->text[j];
-        pb = &b->text[i];
+        pa = &lhs->text[j];
+        pb = &rhs->text[i];
         cnt = i + 1;
-        if (cnt > a->len - j) {
-            cnt = a->len - j;
+        if (cnt > lhs->len - j) {
+            cnt = lhs->len - j;
         }
         while (cnt > 0) {
             sum += *pa * *pb;
@@ -137,7 +137,7 @@ void MultiplyDec(Dec *res, const Dec *a, const Dec *b) {
         *--p = sum % 10;
         sum /= 10;
     }
-    res->exp = a->exp + b->exp;
+    res->exp = lhs->exp + rhs->exp;
     if (sum != 0) {
         *--p = sum;
         res->exp++;
@@ -170,141 +170,141 @@ up:
 }
 
 /* sign is set to 0. The tail tests compare a character with 5, so any string longer than 32 digits rounds up. */
-void StringToDec(Dec *d, const char *s, short exp) {
+void StringToDec(Dec *dec, const char *digitString, short exp) {
     int i;
-    d->exp = exp;
-    d->sign = 0;
-    for (i = 0; i < 32 && *s != 0; i++) {
-        d->text[i] = *s++ - '0';
+    dec->exp = exp;
+    dec->sign = 0;
+    for (i = 0; i < 32 && *digitString != 0; i++) {
+        dec->text[i] = *digitString++ - '0';
     }
-    d->len = i;
-    if (*s == 0) {
+    dec->len = i;
+    if (*digitString == 0) {
         return;
     }
-    if (*s < 5) {
+    if (*digitString < 5) {
         return;
     }
-    if (*s <= 5) {
-        const char *p = s + 1;
+    if (*digitString <= 5) {
+        const char *p = digitString + 1;
         for (; *p != 0; p++) {
             if (*p != '0') {
                 goto up;
             }
         }
-        if (!(d->text[i - 1] & 1)) {
+        if (!(dec->text[i - 1] & 1)) {
             return;
         }
     }
 up:
-    RoundUpDigits(d, d->len);
+    RoundUpDigits(dec, dec->len);
 }
 
-void SetDigitsPow2(Dec *d, int n) {
+void SetDigitsPow2(Dec *dec, int power) {
     Dec b, a;
-    switch (n) {
+    switch (power) {
         case -64:
-            StringToDec(d, "542101086242752217003726400434970855712890625", -20);
+            StringToDec(dec, "542101086242752217003726400434970855712890625", -20);
             return;
         case -53:
-            StringToDec(d, "11102230246251565404236316680908203125", -16);
+            StringToDec(dec, "11102230246251565404236316680908203125", -16);
             return;
         case -32:
-            StringToDec(d, "23283064365386962890625", -10);
+            StringToDec(dec, "23283064365386962890625", -10);
             return;
         case -16:
-            StringToDec(d, "152587890625", -5);
+            StringToDec(dec, "152587890625", -5);
             return;
         case -8:
-            StringToDec(d, "390625", -3);
+            StringToDec(dec, "390625", -3);
             return;
         case -7:
-            StringToDec(d, "78125", -3);
+            StringToDec(dec, "78125", -3);
             return;
         case -6:
-            StringToDec(d, "15625", -2);
+            StringToDec(dec, "15625", -2);
             return;
         case -5:
-            StringToDec(d, "3125", -2);
+            StringToDec(dec, "3125", -2);
             return;
         case -4:
-            StringToDec(d, "625", -2);
+            StringToDec(dec, "625", -2);
             return;
         case -3:
-            StringToDec(d, "125", -1);
+            StringToDec(dec, "125", -1);
             return;
         case -2:
-            StringToDec(d, "25", -1);
+            StringToDec(dec, "25", -1);
             return;
         case -1:
-            StringToDec(d, "5", -1);
+            StringToDec(dec, "5", -1);
             return;
         case 0:
-            StringToDec(d, "1", 0);
+            StringToDec(dec, "1", 0);
             return;
         case 1:
-            StringToDec(d, "2", 0);
+            StringToDec(dec, "2", 0);
             return;
         case 2:
-            StringToDec(d, "4", 0);
+            StringToDec(dec, "4", 0);
             return;
         case 3:
-            StringToDec(d, "8", 0);
+            StringToDec(dec, "8", 0);
             return;
         case 4:
-            StringToDec(d, "16", 1);
+            StringToDec(dec, "16", 1);
             return;
         case 5:
-            StringToDec(d, "32", 1);
+            StringToDec(dec, "32", 1);
             return;
         case 6:
-            StringToDec(d, "64", 1);
+            StringToDec(dec, "64", 1);
             return;
         case 7:
-            StringToDec(d, "128", 2);
+            StringToDec(dec, "128", 2);
             return;
         case 8:
-            StringToDec(d, "256", 2);
+            StringToDec(dec, "256", 2);
             return;
     }
-    SetDigitsPow2(&b, (n + (int) ((n & 0x80000000) >> 31)) >> 1);
-    MultiplyDec(d, &b, &b);
-    if (n & 1) {
-        a = *d;
-        if (n > 0) {
+    SetDigitsPow2(&b, (power + (int) ((power & 0x80000000) >> 31)) >> 1);
+    MultiplyDec(dec, &b, &b);
+    if (power & 1) {
+        a = *dec;
+        if (power > 0) {
             StringToDec(&b, "2", 0);
         } else {
             StringToDec(&b, "5", -1);
         }
-        MultiplyDec(d, &a, &b);
+        MultiplyDec(dec, &a, &b);
     }
 }
 
 /* Compares magnitudes: the signs are not read. */
-int IsDecEqual(const Dec *a, const Dec *b) {
+int IsDecEqual(const Dec *dec, const Dec *other) {
     int i, m;
     int la;
-    if (a->text[0] == 0) {
-        return b->text[0] == 0;
+    if (dec->text[0] == 0) {
+        return other->text[0] == 0;
     }
-    if (b->text[0] == 0) {
-        return a->text[0] == 0;
+    if (other->text[0] == 0) {
+        return dec->text[0] == 0;
     }
-    if (a->exp == b->exp) {
-        la = a->len;
+    if (dec->exp == other->exp) {
+        la = dec->len;
         m = la;
-        if (la > b->len) {
-            m = b->len;
+        if (la > other->len) {
+            m = other->len;
         }
         for (i = 0; i < m; i++) {
-            if (a->text[i] != b->text[i]) {
+            if (dec->text[i] != other->text[i]) {
                 return 0;
             }
         }
         if (m == la) {
-            a = b;
+            dec = other;
         }
-        for (; i < a->len; i++) {
-            if (a->text[i] != 0) {
+        for (; i < dec->len; i++) {
+            if (dec->text[i] != 0) {
                 return 0;
             }
         }
@@ -314,40 +314,40 @@ int IsDecEqual(const Dec *a, const Dec *b) {
 }
 
 /* 1 when |a| < |b|: the signs are not read. */
-int IsDecLess(const Dec *a, const Dec *b) {
+int IsDecLess(const Dec *lhs, const Dec *rhs) {
     int i, m;
-    if (a->text[0] == 0) {
-        return b->text[0] != 0;
+    if (lhs->text[0] == 0) {
+        return rhs->text[0] != 0;
     }
-    if (b->text[0] == 0) {
+    if (rhs->text[0] == 0) {
         return 0;
     }
-    if (a->exp == b->exp) {
-        m = a->len;
-        if (m > b->len) {
-            m = b->len;
+    if (lhs->exp == rhs->exp) {
+        m = lhs->len;
+        if (m > rhs->len) {
+            m = rhs->len;
         }
         for (i = 0; i < m; i++) {
-            if (a->text[i] < b->text[i]) {
+            if (lhs->text[i] < rhs->text[i]) {
                 return 1;
             }
-            if (b->text[i] < a->text[i]) {
+            if (rhs->text[i] < lhs->text[i]) {
                 return 0;
             }
         }
-        if (m == a->len && i < b->len) {
-            for (; i < b->len; i++) {
-                if (b->text[i] != 0) {
+        if (m == lhs->len && i < rhs->len) {
+            for (; i < rhs->len; i++) {
+                if (rhs->text[i] != 0) {
                     return 1;
                 }
             }
         }
         return 0;
     }
-    return a->exp < b->exp;
+    return lhs->exp < rhs->exp;
 }
 
-void func_0201caf8(Dec *res, const Dec *a, const Dec *b) {
+void SubtractDec(Dec *res, const Dec *minuend, const Dec *subtrahend) {
     int e1, m, diff;
     unsigned char *base;
     const unsigned char *bbase;
@@ -359,18 +359,18 @@ void func_0201caf8(Dec *res, const Dec *a, const Dec *b) {
     const unsigned char *q0;
     unsigned char *r;
 
-    *res = *a;
-    if (b->text[0] == 0) {
+    *res = *minuend;
+    if (subtrahend->text[0] == 0) {
         return;
     }
     la = res->len;
-    lb = b->len;
+    lb = subtrahend->len;
     e1 = res->exp;
     m = la;
     if (la < lb) {
         m = lb;
     }
-    diff = e1 - b->exp;
+    diff = e1 - subtrahend->exp;
     m += diff;
     if (m > 32) {
         m = 32;
@@ -382,11 +382,11 @@ void func_0201caf8(Dec *res, const Dec *a, const Dec *b) {
     }
     base = res->text;
     p = base + m;
-    t = b->len + diff;
+    t = subtrahend->len + diff;
     if (t < m) {
         p = base + t;
     }
-    bbase = b->text;
+    bbase = subtrahend->text;
     q = bbase + (p - base - diff);
     q0 = q;
     while (p > base && q > bbase) {
@@ -409,14 +409,14 @@ void func_0201caf8(Dec *res, const Dec *a, const Dec *b) {
         }
         *p = *p - *q;
     }
-    lb = b->len;
+    lb = subtrahend->len;
     n1 = q0 - bbase;
     if (n1 < lb) {
         lower = 0;
         if (*q0 < 5) {
             lower = 1;
         } else if (*q0 == 5) {
-            const unsigned char *send = b->text + lb;
+            const unsigned char *send = subtrahend->text + lb;
             const unsigned char *s = q0 + 1;
             for (; s < send; s++) {
                 if (*s != 0) {
@@ -479,7 +479,7 @@ fin:
 }
 
 /* NaN and infinity come back as one character, 'N' or 'I', in text[0], not a digit value. */
-void DoubleToDec(Dec *d, double x) {
+void DoubleToDec(Dec *dec, double x) {
     char sign = GetSignBit(x) != 0;
     Dec iv, p2;
     int e, n;
@@ -487,17 +487,17 @@ void DoubleToDec(Dec *d, double x) {
     unsigned long long bits;
 
     if (x == 0.0) {
-        d->sign = sign;
-        d->exp = 0;
-        d->len = 1;
-        d->text[0] = 0;
+        dec->sign = sign;
+        dec->exp = 0;
+        dec->len = 1;
+        dec->text[0] = 0;
         return;
     }
     if (ClassifyDouble(x) <= 2) {
-        d->sign = sign;
-        d->exp = 0;
-        d->len = 1;
-        d->text[0] = (ClassifyDouble(x) == 1) ? 'N' : 'I';
+        dec->sign = sign;
+        dec->exp = 0;
+        dec->len = 1;
+        dec->text[0] = (ClassifyDouble(x) == 1) ? 'N' : 'I';
         return;
     }
     if (sign) {
@@ -509,33 +509,33 @@ void DoubleToDec(Dec *d, double x) {
     n = 53 - CountSetBits64((bits & -bits) - 1);
     SetDigitsPow2(&p2, e - n);
     U64ToDec(&iv, _ll_ufrom_d(scalbn(f, n)));
-    MultiplyDec(d, &iv, &p2);
-    d->sign = sign;
+    MultiplyDec(dec, &iv, &p2);
+    dec->sign = sign;
 }
 
-void DoubleToAsciiDigits(const DecForm *form, double x, Dec *d) {
+void DoubleToAsciiDigits(const DecForm *form, double x, Dec *dec) {
     int digits = form->ndigits;
     int i;
-    DoubleToDec(d, x);
-    if (d->text[0] > 9) {
+    DoubleToDec(dec, x);
+    if (dec->text[0] > 9) {
         return;
     }
     if (digits > 32) {
         digits = 32;
     }
-    RoundDec(d, digits);
-    while (d->len < digits) {
-        d->text[d->len++] = 0;
+    RoundDec(dec, digits);
+    while (dec->len < digits) {
+        dec->text[dec->len++] = 0;
     }
-    d->exp -= d->len - 1;
-    for (i = 0; i < d->len; i++) {
-        d->text[i] += '0';
+    dec->exp -= dec->len - 1;
+    for (i = 0; i < dec->len; i++) {
+        dec->text[i] += '0';
     }
 }
 
-double data_020a52e0[8] = {10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0, 100000000.0};
+double gPowersOfTen[8] = {10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0, 10000000.0, 100000000.0};
 
-double DecToDouble(Dec *d) {
+double DecToDouble(Dec *dec) {
     Dec dd, lim, cur, cur2, d1, d2;
     double r;
     double acc;
@@ -545,25 +545,25 @@ double DecToDouble(Dec *d) {
     int e, closer, down;
     double t, s;
 
-    if (d->len == 0) {
-        return copysign(0.0, d->sign == 0 ? 1.0 : -1.0);
+    if (dec->len == 0) {
+        return copysign(0.0, dec->sign == 0 ? 1.0 : -1.0);
     }
-    switch (d->text[0]) {
+    switch (dec->text[0]) {
         case '0':
-            return copysign(0.0, d->sign == 0 ? 1.0 : -1.0);
+            return copysign(0.0, dec->sign == 0 ? 1.0 : -1.0);
         case 'I':
-            return copysign((double) data_020a5074, d->sign == 0 ? 1.0 : -1.0);
+            return copysign((double) gFloatInfinity, dec->sign == 0 ? 1.0 : -1.0);
         case 'N': {
             unsigned long long *q = (unsigned long long *) &r;
             *q = 0x7ff0000000000000ULL;
-            if (d->sign) {
+            if (dec->sign) {
                 *q |= 0x8000000000000000ULL;
             }
             *q |= 0x0008000000000000ULL;
             return r;
         }
     }
-    dd = *d;
+    dd = *dec;
     q = dd.text;
     end = q + dd.len;
     while (q < end) {
@@ -574,7 +574,7 @@ double DecToDouble(Dec *d) {
     e = dd.exp;
     StringToDec(&lim, "179769313486231580793728714053034151", 0x134);
     if (IsDecLess(&lim, &dd)) {
-        return copysign((double) data_020a5074, d->sign == 0 ? 1.0 : -1.0);
+        return copysign((double) gFloatInfinity, dec->sign == 0 ? 1.0 : -1.0);
     }
     q = dd.text;
     p = q + 1;
@@ -589,7 +589,7 @@ double DecToDouble(Dec *d) {
         for (i = 0; i < n; i++) {
             val = val * 10 + *p++;
         }
-        t = acc * data_020a52e0[n - 1];
+        t = acc * gPowersOfTen[n - 1];
         s = t + (double) val;
         if (val != 0 && t == s) {
             break;
@@ -647,8 +647,8 @@ double DecToDouble(Dec *d) {
             acc = bits;
         }
     bracket:
-        func_0201caf8(&d1, &dd, &cur);
-        func_0201caf8(&d2, &cur2, &dd);
+        SubtractDec(&d1, &dd, &cur);
+        SubtractDec(&d2, &cur2, &dd);
         if (IsDecEqual(&d1, &d2)) {
             if ((*(unsigned long long *) &acc & 1) != 0) {
                 acc = bits;

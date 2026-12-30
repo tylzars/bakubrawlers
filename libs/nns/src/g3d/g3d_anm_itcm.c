@@ -3,15 +3,15 @@
 #include <nnsys/private/nns_g3d.h>
 
 typedef void (*AnmJointFn)(void *out, AnmObj *obj, int idx);
-extern AnmJointFn data_020a578c;
+extern AnmJointFn NNS_G3dFuncAnmJntNsBcaDefault;
 void MIi_CpuClear16(u16 data, void *dest, u32 size);
 
-void func_01ff9804(AnmObj *obj, u8 *res, u8 *mdl) {
+void NNSi_G3dAnmObjInitNsBca(AnmObj *obj, u8 *res, u8 *mdl) {
     u32 i;
     u8 n;
     u16 *ofs;
     obj->res = res;
-    obj->f0c = (u32) data_020a578c;
+    obj->f0c = (u32) NNS_G3dFuncAnmJntNsBcaDefault;
     n = mdl[0x17];
     obj->mapCount = n;
     MIi_CpuClear16(0, obj->map, n * 2);
@@ -21,7 +21,7 @@ void func_01ff9804(AnmObj *obj, u8 *res, u8 *mdl) {
     }
 }
 
-void func_01ff9880(void *out, AnmObj *obj, int idx) {
+void NNSi_G3dAnmCalcNsBca(void *out, AnmObj *obj, int idx) {
     u8 *res = (u8 *) obj->res;
     int f = obj->frame;
     int max = *(u16 *) (res + 4) << 12;
@@ -30,7 +30,7 @@ void func_01ff9880(void *out, AnmObj *obj, int idx) {
     } else if (f < 0) {
         f = 0;
     }
-    func_01ff9b64(res, idx, f, out);
+    getJntSRTAnmResult_(res, idx, f, out);
 }
 
 typedef struct G3dState {
@@ -40,10 +40,10 @@ typedef struct G3dState {
     u8 padd8[0x10];
     void (*mCallback)(void *out, void *data, u8 *cmd, u32 flags);    // 0xe8
 } G3dState;
-extern G3dState *data_020baf00;
+extern G3dState *NNS_G3dRS;
 
-void func_01ff98bc(s32 *out) {
-    G3dState *s = data_020baf00;
+void getMdlTrans_(s32 *out) {
+    G3dState *s = NNS_G3dRS;
     u32 idx = s->mCur[1];
     Dict *dict = s->mDict;
     u16 *p;
@@ -62,8 +62,8 @@ void func_01ff98bc(s32 *out) {
     out[0x54 / 4] = ((u32 *) p)[3];
 }
 
-void func_01ff9954(s32 *out) {
-    G3dState *s = data_020baf00;
+void getMdlScale_(s32 *out) {
+    G3dState *s = NNS_G3dRS;
     u8 *cmd = s->mCur;
     u32 idx = cmd[1];
     Dict *dict = s->mDict;
@@ -100,9 +100,9 @@ typedef struct PivotOut {
     s32 mMtx[9];     // 0x28: 3x3 rotation
 } PivotOut;
 
-void func_01ff99e4(void *arg) {
+void getMdlRot_(void *arg) {
     PivotOut *out = arg;
-    G3dState *s = data_020baf00;
+    G3dState *s = NNS_G3dRS;
     int k;
     u32 idx = s->mCur[1];
     Dict *dict = s->mDict;

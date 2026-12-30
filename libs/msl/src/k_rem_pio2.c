@@ -21,13 +21,13 @@ static const double PIo2[] = {
     2.73370053816464559624e-44, 2.16741683877804819444e-51,
 };
 extern double floor(double);
-extern double func_0201d700(double, int);
+extern double ldexp(double, int);
 static const double zero = 0.0;
 static const double one = 1.0;
 static const double two24 = 1.67772160000000000000e+07;
 static const double twon24 = 5.96046447753906250000e-08;
 
-int func_0201ab70(double *x, double *y, int e0, int nx, int prec, const int *ipio2)
+int __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec, const int *ipio2)
 {
     int jz, jx, jv, jp, jk, carry, n, iq[20], i, j, k, m, q0, ih;
     double z, fw, f[20], fq[20], q[20];
@@ -56,7 +56,7 @@ recompute:
         z = q[j - 1] + fw;
     }
 
-    z = func_0201d700(z, q0);
+    z = ldexp(z, q0);
     z -= 8.0 * floor(z * 0.125);
     n = (int)z;
     z -= (double)n;
@@ -96,7 +96,7 @@ recompute:
         }
         if (ih == 2) {
             z = one - z;
-            if (carry != 0) z -= func_0201d700(one, q0);
+            if (carry != 0) z -= ldexp(one, q0);
         }
     }
 
@@ -124,7 +124,7 @@ recompute:
             q0 -= 24;
         }
     } else {
-        z = func_0201d700(z, -q0);
+        z = ldexp(z, -q0);
         if (z >= two24) {
             fw = (double)((int)(twon24 * z));
             iq[jz] = (int)(z - two24 * fw);
@@ -135,7 +135,7 @@ recompute:
             iq[jz] = (int)z;
     }
 
-    fw = func_0201d700(one, q0);
+    fw = ldexp(one, q0);
     for (i = jz; i >= 0; i--) {
         q[i] = fw * (double)iq[i];
         fw *= twon24;

@@ -29,43 +29,43 @@ extern const unsigned short gCharTypeMap[];   /* character class table */
 
 /* parse one conversion spec after '%'; returns the char after it */
 const char *ParsePrintfSpec(const char *fmt, char **ap, FmtSpec *out) {
-    FmtSpec s;
+    FmtSpec fmtSpec;
     const char *p = fmt + 1;
     int c = fmt[1];
     int more;
     int w;
-    s.justify = 1;
-    s.sign = 0;
-    s.prec_set = 0;
-    s.alt = 0;
-    s.len = 0;
-    s.width = 0;
-    s.prec = 0;
+    fmtSpec.justify = 1;
+    fmtSpec.sign = 0;
+    fmtSpec.prec_set = 0;
+    fmtSpec.alt = 0;
+    fmtSpec.len = 0;
+    fmtSpec.width = 0;
+    fmtSpec.prec = 0;
     if (c == '%') {
-        s.conv = c;
-        *out = s;
+        fmtSpec.conv = c;
+        *out = fmtSpec;
         return p + 1;
     }
     do {
         more = 1;
         switch (c) {
             case '-':
-                s.justify = 0;
+                fmtSpec.justify = 0;
                 break;
             case '+':
-                s.sign = 1;
+                fmtSpec.sign = 1;
                 break;
             case ' ':
-                if (s.sign != 1) {
-                    s.sign = 2;
+                if (fmtSpec.sign != 1) {
+                    fmtSpec.sign = 2;
                 }
                 break;
             case '#':
-                s.alt = 1;
+                fmtSpec.alt = 1;
                 break;
             case '0':
-                if (s.justify != 0) {
-                    s.justify = 2;
+                if (fmtSpec.justify != 0) {
+                    fmtSpec.justify = 2;
                 }
                 break;
             default:
@@ -79,35 +79,35 @@ const char *ParsePrintfSpec(const char *fmt, char **ap, FmtSpec *out) {
     } while (1);
     if (c == '*') {
         w = *(int *) ((*ap += 4) - 4);
-        s.width = w;
+        fmtSpec.width = w;
         if (w < 0) {
-            s.justify = 0;
-            s.width = -w;
+            fmtSpec.justify = 0;
+            fmtSpec.width = -w;
         }
         c = *++p;
     } else {
         while (ISDIGIT(c)) {
-            s.width = s.width * 10 + (c - '0');
+            fmtSpec.width = fmtSpec.width * 10 + (c - '0');
             c = *++p;
         }
     }
-    if (s.width > 509) {
-        s.conv = 0xff;
-        *out = s;
+    if (fmtSpec.width > 509) {
+        fmtSpec.conv = 0xff;
+        *out = fmtSpec;
         return p + 1;
     }
     if (c == '.') {
         c = *++p;
-        s.prec_set = 1;
+        fmtSpec.prec_set = 1;
         if (c == '*') {
-            s.prec = *(int *) ((*ap += 4) - 4);
+            fmtSpec.prec = *(int *) ((*ap += 4) - 4);
             c = *++p;
-            if (s.prec < 0) {
-                s.prec_set = 0;
+            if (fmtSpec.prec < 0) {
+                fmtSpec.prec_set = 0;
             }
         } else {
             while (ISDIGIT(c)) {
-                s.prec = s.prec * 10 + (c - '0');
+                fmtSpec.prec = fmtSpec.prec * 10 + (c - '0');
                 c = *++p;
             }
         }
@@ -115,30 +115,30 @@ const char *ParsePrintfSpec(const char *fmt, char **ap, FmtSpec *out) {
     more = 1;
     switch (c) {
         case 'h':
-            s.len = 2;
+            fmtSpec.len = 2;
             if (p[1] == 'h') {
-                s.len = 1;
+                fmtSpec.len = 1;
                 c = *++p;
             }
             break;
         case 'l':
-            s.len = 3;
+            fmtSpec.len = 3;
             if (p[1] == 'l') {
-                s.len = 4;
+                fmtSpec.len = 4;
                 c = *++p;
             }
             break;
         case 'L':
-            s.len = 9;
+            fmtSpec.len = 9;
             break;
         case 'j':
-            s.len = 6;
+            fmtSpec.len = 6;
             break;
         case 't':
-            s.len = 8;
+            fmtSpec.len = 8;
             break;
         case 'z':
-            s.len = 7;
+            fmtSpec.len = 7;
             break;
         default:
             more = 0;
@@ -147,7 +147,7 @@ const char *ParsePrintfSpec(const char *fmt, char **ap, FmtSpec *out) {
     if (more) {
         c = *++p;
     }
-    s.conv = c;
+    fmtSpec.conv = c;
     switch (c) {
         case 'd':
         case 'i':
@@ -155,75 +155,77 @@ const char *ParsePrintfSpec(const char *fmt, char **ap, FmtSpec *out) {
         case 'u':
         case 'x':
         case 'X':
-            if (s.len == 9) {
-                s.conv = 0xff;
-            } else if (!s.prec_set) {
-                s.prec = 1;
-            } else if (s.justify == 2) {
-                s.justify = 1;
+            if (fmtSpec.len == 9) {
+                fmtSpec.conv = 0xff;
+            } else if (!fmtSpec.prec_set) {
+                fmtSpec.prec = 1;
+            } else if (fmtSpec.justify == 2) {
+                fmtSpec.justify = 1;
             }
             break;
         case 'f':
         case 'F':
-            if (s.len == 2 || s.len == 6 || s.len == 7 || s.len == 8 || s.len == 4) {
-                s.conv = 0xff;
-            } else if (!s.prec_set) {
-                s.prec = 6;
+            if (fmtSpec.len == 2 || fmtSpec.len == 6 || fmtSpec.len == 7 || fmtSpec.len == 8 || fmtSpec.len == 4) {
+                fmtSpec.conv = 0xff;
+            } else if (!fmtSpec.prec_set) {
+                fmtSpec.prec = 6;
             }
             break;
         case 'a':
         case 'A':
-            if (!s.prec_set) {
-                s.prec = 13;
+            if (!fmtSpec.prec_set) {
+                fmtSpec.prec = 13;
             }
-            if (s.len == 2 || s.len == 6 || s.len == 7 || s.len == 8 || s.len == 4 || s.len == 1) {
-                s.conv = 0xff;
+            if (fmtSpec.len == 2 || fmtSpec.len == 6 || fmtSpec.len == 7 || fmtSpec.len == 8 || fmtSpec.len == 4 ||
+                fmtSpec.len == 1) {
+                fmtSpec.conv = 0xff;
             }
             break;
         case 'g':
         case 'G':
-            if (s.prec == 0) {
-                s.prec = 1;
+            if (fmtSpec.prec == 0) {
+                fmtSpec.prec = 1;
             }
         /* fall through */
         case 'e':
         case 'E':
-            if (s.len == 2 || s.len == 6 || s.len == 7 || s.len == 8 || s.len == 4 || s.len == 1) {
-                s.conv = 0xff;
-            } else if (!s.prec_set) {
-                s.prec = 6;
+            if (fmtSpec.len == 2 || fmtSpec.len == 6 || fmtSpec.len == 7 || fmtSpec.len == 8 || fmtSpec.len == 4 ||
+                fmtSpec.len == 1) {
+                fmtSpec.conv = 0xff;
+            } else if (!fmtSpec.prec_set) {
+                fmtSpec.prec = 6;
             }
             break;
         case 'p':
-            s.conv = 'x';
-            s.alt = 1;
-            s.len = 3;
-            s.prec = 8;
+            fmtSpec.conv = 'x';
+            fmtSpec.alt = 1;
+            fmtSpec.len = 3;
+            fmtSpec.prec = 8;
             break;
         case 'c':
-            if (s.len == 3) {
-                s.len = 5;
-            } else if (s.prec_set != 0 || s.len != 0) {
-                s.conv = 0xff;
+            if (fmtSpec.len == 3) {
+                fmtSpec.len = 5;
+            } else if (fmtSpec.prec_set != 0 || fmtSpec.len != 0) {
+                fmtSpec.conv = 0xff;
             }
             break;
         case 's':
-            if (s.len == 3) {
-                s.len = 5;
-            } else if (s.len != 0) {
-                s.conv = 0xff;
+            if (fmtSpec.len == 3) {
+                fmtSpec.len = 5;
+            } else if (fmtSpec.len != 0) {
+                fmtSpec.conv = 0xff;
             }
             break;
         case 'n':
-            if (s.len == 9) {
-                s.conv = 0xff;
+            if (fmtSpec.len == 9) {
+                fmtSpec.conv = 0xff;
             }
             break;
         default:
-            s.conv = 0xff;
+            fmtSpec.conv = 0xff;
             break;
     }
-    *out = s;
+    *out = fmtSpec;
     return p + 1;
 }
 
@@ -412,9 +414,9 @@ extern double fabs(double);
 #define XB ((unsigned char *) &x)
 char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
     char *p = end;
-    DecForm f;
-    FmtSpec e;
-    DecDigits d;
+    DecForm decForm;
+    FmtSpec fmtSpec;
+    DecDigits decDigits;
     unsigned char *xb;
     int i, n, bit, ex;
     double ld;
@@ -424,16 +426,16 @@ char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
     if (spec.prec > 509) {
         return 0;
     }
-    f.mode = 0;
-    f.ndigits = 32;
-    DoubleToAsciiDigits(&f, ld, &d);
+    decForm.mode = 0;
+    decForm.ndigits = 32;
+    DoubleToAsciiDigits(&decForm, ld, &decDigits);
     if (0.0 == fabs(x)) {
         p = end - 6;
         __memcpy(p, "0x0p0", 6);
         return p;
     }
-    if (d.text[0] == 'I') {
-        if (d.sign) {
+    if (decDigits.text[0] == 'I') {
+        if (decDigits.sign) {
             p = end - 5;
             if (spec.conv == 'A') {
                 __memcpy(p, "-INF", 5);
@@ -450,8 +452,8 @@ char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
         }
         return p;
     }
-    if (d.text[0] == 'N') {
-        if (d.sign) {
+    if (decDigits.text[0] == 'N') {
+        if (decDigits.sign) {
             p = end - 5;
             if (spec.conv == 'A') {
                 __memcpy(p, "-NAN", 5);
@@ -468,14 +470,14 @@ char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
         }
         return p;
     }
-    e.justify = 1;
-    e.sign = 1;
-    e.prec_set = 0;
-    e.alt = 0;
-    e.len = 0;
-    e.width = 0;
-    e.prec = 1;
-    e.conv = 'd';
+    fmtSpec.justify = 1;
+    fmtSpec.sign = 1;
+    fmtSpec.prec_set = 0;
+    fmtSpec.alt = 0;
+    fmtSpec.len = 0;
+    fmtSpec.width = 0;
+    fmtSpec.prec = 1;
+    fmtSpec.conv = 'd';
     q = (char *) &x;
     for (i = 0; i < 4; i++) {
         char t = q[i];
@@ -486,7 +488,7 @@ char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
     snum |= XB[1] << 17;
     snum = (snum >> 21) & 0x7ff;
     ex = snum - 1023;
-    p = WriteIntDigits(ex, p, e);
+    p = WriteIntDigits(ex, p, fmtSpec);
     if (spec.conv == 'a') {
         *--p = 'p';
     } else {
@@ -525,7 +527,7 @@ char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
         *--p = 'X';
     }
     *--p = '0';
-    if (d.sign) {
+    if (decDigits.sign) {
         *--p = '-';
     } else if (spec.sign == 1) {
         *--p = '+';
@@ -536,25 +538,25 @@ char *WriteHexFloatDigits(double x, char *end, FmtSpec spec) {
 }
 
 /* round a decimal digit string to n digits (half to even) */
-void RoundDecimalDigits(DecDigits *d, int n) {
+void RoundDecimalDigits(DecDigits *decDigits, int digitCount) {
     char *t;
     int len;
     char *p;
     int carry;
     int c;
-    if (n < 0) {
+    if (digitCount < 0) {
     zero:
-        d->exp = 0;
-        d->len = 1;
-        d->text[0] = '0';
+        decDigits->exp = 0;
+        decDigits->len = 1;
+        decDigits->text[0] = '0';
         return;
     }
-    len = d->len;
-    if (n >= len) {
+    len = decDigits->len;
+    if (digitCount >= len) {
         return;
     }
-    t = d->text;
-    p = t + n + 1;
+    t = decDigits->text;
+    p = t + digitCount + 1;
     c = (char) (*--p - '0');
     if (c == 5) {
         char *q = t + len;
@@ -569,26 +571,26 @@ void RoundDecimalDigits(DecDigits *d, int n) {
     } else {
         carry = c > 5;
     }
-    while (n != 0) {
+    while (digitCount != 0) {
         c = (char) (*--p - '0' + carry);
         carry = c > 9;
         if (carry != 0 || c == 0) {
-            n--;
+            digitCount--;
         } else {
             *p = c + '0';
             break;
         }
     }
     if (carry) {
-        d->exp++;
-        d->len = 1;
-        d->text[0] = '1';
+        decDigits->exp++;
+        decDigits->len = 1;
+        decDigits->text[0] = '1';
         return;
     }
-    if (n == 0) {
+    if (digitCount == 0) {
         goto zero;
     }
-    d->len = n;
+    decDigits->len = digitCount;
 }
 
 #define ISUPPER(c) (((c) < 0 || (c) >= 128) ? 0 : (gCharTypeMap[c] & 0x200))
@@ -600,8 +602,8 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
     int conv;
     char *p;
     char *q;
-    DecForm f;
-    DecDigits d;
+    DecForm decForm;
+    DecDigits decDigits;
     int ex, n, i, k;
     char esign;
     int whole;   /* digits before the point (%f) */
@@ -613,17 +615,17 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
     if (prec > 509) {
         return 0;
     }
-    f.mode = 0;
-    f.ndigits = 32;
-    DoubleToAsciiDigits(&f, x, &d);
-    q = d.text + d.len;
-    while (d.len > 1 && *--q == '0') {
-        d.len--;
-        d.exp++;
+    decForm.mode = 0;
+    decForm.ndigits = 32;
+    DoubleToAsciiDigits(&decForm, x, &decDigits);
+    q = decDigits.text + decDigits.len;
+    while (decDigits.len > 1 && *--q == '0') {
+        decDigits.len--;
+        decDigits.exp++;
     }
-    switch (d.text[0]) {
+    switch (decDigits.text[0]) {
         case '0':
-            d.exp = 0;
+            decDigits.exp = 0;
             break;
         case 'I':
             if (x < 0.0) {
@@ -643,7 +645,7 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
             }
             return p;
         case 'N':
-            if (d.sign) {
+            if (decDigits.sign) {
                 p = end - 5;
                 if (ISUPPER(conv)) {
                     __memcpy(p, "-NAN", 5);
@@ -661,19 +663,19 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
             return p;
     }
     p = end;
-    d.exp += d.len - 1;
+    decDigits.exp += decDigits.len - 1;
     *--p = 0;
     switch (conv) {
         case 'g':
         case 'G':
-            if (d.len > prec) {
-                RoundDecimalDigits(&d, prec);
+            if (decDigits.len > prec) {
+                RoundDecimalDigits(&decDigits, prec);
             }
-            if (d.exp < -4 || d.exp >= prec) {
+            if (decDigits.exp < -4 || decDigits.exp >= prec) {
                 if (alt) {
                     prec--;
                 } else {
-                    prec = d.len - 1;
+                    prec = decDigits.len - 1;
                 }
                 if (spec.conv == 'g') {
                     spec.conv = 'e';
@@ -683,9 +685,9 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
                 goto do_e;
             } else {
                 if (alt) {
-                    prec -= d.exp + 1;
+                    prec -= decDigits.exp + 1;
                 } else {
-                    prec = d.len - (d.exp + 1);
+                    prec = decDigits.len - (decDigits.exp + 1);
                     if (prec < 0) {
                         prec = 0;
                     }
@@ -695,10 +697,10 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
         case 'e':
         case 'E':
         do_e:
-            if (d.len > prec + 1) {
-                RoundDecimalDigits(&d, prec + 1);
+            if (decDigits.len > prec + 1) {
+                RoundDecimalDigits(&decDigits, prec + 1);
             }
-            ex = d.exp;
+            ex = decDigits.exp;
             esign = '+';
             n = 0;
             if (ex < 0) {
@@ -715,20 +717,20 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
             if ((end - p) + prec > 509) {
                 return 0;
             }
-            if (d.len < prec + 1) {
-                for (i = prec + 2 - d.len; --i != 0;) {
+            if (decDigits.len < prec + 1) {
+                for (i = prec + 2 - decDigits.len; --i != 0;) {
                     *--p = '0';
                 }
             }
-            q = d.text + d.len;
-            for (i = d.len - 1; i != 0; i--) {
+            q = decDigits.text + decDigits.len;
+            for (i = decDigits.len - 1; i != 0; i--) {
                 *--p = *--q;
             }
             if (prec != 0 || alt != 0) {
                 *--p = '.';
             }
-            *--p = d.text[0];
-            if (d.sign) {
+            *--p = decDigits.text[0];
+            if (decDigits.sign) {
                 *--p = '-';
             } else if (sign == 1) {
                 *--p = '+';
@@ -739,29 +741,29 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
         case 'f':
         case 'F':
         do_f:
-            frac = d.len - d.exp - 1;
+            frac = decDigits.len - decDigits.exp - 1;
             if (frac < 0) {
                 frac = 0;
             }
             if (frac > prec) {
-                RoundDecimalDigits(&d, d.len - (frac - prec));
-                frac = d.len - d.exp - 1;
+                RoundDecimalDigits(&decDigits, decDigits.len - (frac - prec));
+                frac = decDigits.len - decDigits.exp - 1;
                 if (frac < 0) {
                     frac = 0;
                 }
             }
-            whole = d.exp + 1;
+            whole = decDigits.exp + 1;
             if (whole < 0) {
                 whole = 0;
             }
             if (whole + frac > 509) {
                 return 0;
             }
-            q = d.text + d.len;
+            q = decDigits.text + decDigits.len;
             for (i = 0; i < prec - frac; i++) {
                 *--p = '0';
             }
-            for (i = 0; i < frac && i < d.len; i++) {
+            for (i = 0; i < frac && i < decDigits.len; i++) {
                 *--p = *--q;
             }
             for (; i < frac; i++) {
@@ -771,7 +773,7 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
                 *--p = '.';
             }
             if (whole != 0) {
-                for (k = 0; k < whole - d.len; k++) {
+                for (k = 0; k < whole - decDigits.len; k++) {
                     *--p = '0';
                 }
                 for (; k < whole; k++) {
@@ -780,7 +782,7 @@ char *FormatFloat(double x, char *end, FmtSpec spec) {
             } else {
                 *--p = '0';
             }
-            if (d.sign) {
+            if (decDigits.sign) {
                 *--p = '-';
             } else if (sign == 1) {
                 *--p = '+';
@@ -1063,25 +1065,25 @@ typedef struct StrWriteCtx {
 extern void *CopyBytes(void *, const void *, size_t_);
 
 /* formatter output callback, appends to a bounded buffer */
-int WriteToStrBuffer(void *arg, const char *src, size_t_ n) {
+int WriteToStrBuffer(void *arg, const char *src, size_t_ byteCount) {
     StrWriteCtx *c = arg;
     size_t_ pos = c->pos;
     size_t_ size = c->size;
-    if (pos + n > size) {
-        n = size - pos;
+    if (pos + byteCount > size) {
+        byteCount = size - pos;
     }
-    CopyBytes(c->buf + pos, src, n);
-    c->pos += n;
+    CopyBytes(c->buf + pos, src, byteCount);
+    c->pos += byteCount;
     return 1;
 }
 
 size_t_ vsnprintf(char *buf, size_t_ size, const char *fmt, char *ap) {
-    StrWriteCtx c;
+    StrWriteCtx strWriteCtx;
     size_t_ n;
-    c.buf = buf;
-    c.size = size;
-    c.pos = 0;
-    n = FormatOutput(WriteToStrBuffer, &c, fmt, ap);
+    strWriteCtx.buf = buf;
+    strWriteCtx.size = size;
+    strWriteCtx.pos = 0;
+    n = FormatOutput(WriteToStrBuffer, &strWriteCtx, fmt, ap);
     if (buf == 0) {
         return n;
     }

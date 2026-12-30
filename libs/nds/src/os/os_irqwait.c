@@ -4,6 +4,7 @@
 extern void OS_Halt(void);
 extern OSIntrMode OS_EnableInterrupts(void);
 
+
 void HaltUntilIrq(BOOL clear, u32 irqFlags) {
     OSIntrMode e = OS_DisableInterrupts();
     u16 ime = REG_IME;

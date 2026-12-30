@@ -3,23 +3,27 @@
 
 typedef struct { u32 start; u32 end; u32 enabled; u32 mapped; u32 pad[2]; } TexSlot;   // as gfd_vram.c (unused here)
 
-int func_020360c4(u32 key) { return 0; }
+int NNS_GfdFreeFrmTexVram(u32 key) {
+    return 0;
+}
 
-typedef struct { u32 a, b, c[4]; } Ent;   // data_020a58ac seen as here: a / b are TexSlot start / end
-extern Ent data_020a58ac[5];
+typedef struct {
+    u32 a, b, c[4];
+} Ent; // vramRegions_ seen as here: a / b are TexSlot start / end
+extern Ent vramRegions_[5];
 void SaveTexSlotRanges(u32 *out) {
     int i;
     for (i = 0; i < 5; i++) {
-        out[i * 2] = data_020a58ac[i].a;
-        out[i * 2 + 1] = data_020a58ac[i].b;
+        out[i * 2] = vramRegions_[i].a;
+        out[i * 2 + 1] = vramRegions_[i].b;
     }
 }
 
 void RestoreTexSlotRanges(u32 *in) {
     int i;
     for (i = 0; i < 5; i++) {
-        data_020a58ac[i].a = in[i * 2];
-        data_020a58ac[i].b = in[i * 2 + 1];
+        vramRegions_[i].a = in[i * 2];
+        vramRegions_[i].b = in[i * 2 + 1];
     }
 }
 

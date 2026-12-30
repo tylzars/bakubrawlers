@@ -201,7 +201,7 @@ void BattleMapObj::Load() {
 
 void BattleMapObj::Draw() {
     if (mKind == MAP_OBJ_KIND_THROWFIELD00) {
-        MtxFx43 *camera = func_020323b8();
+        MtxFx43 *camera = NNS_G3dGlbGetInvV();
         MtxFx43 mtx = gIdentityMtx43;
         VecFx32 scale = {0x1000, 0x1000, 0x1000};
         VecFx32 offset = {0, 0, -0x12c000};

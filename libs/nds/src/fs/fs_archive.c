@@ -2,21 +2,21 @@
 
 char gArchivePathDelimiter[] = ":/";
 
-static inline BOOL FS_IsBusy(FSArchive *a) {
-    return FS_ArcTest(a, 0x200) ? TRUE : FALSE;
+static inline BOOL FS_IsBusy(FSArchive *arc) {
+    return FS_ArcTest(arc, 0x200) ? TRUE : FALSE;
 }
 int FSi_TranslateCommand(FSFile *f, int cmd);
 void FSi_ReleaseCommand(FSFile *f, int result);
 
-u32 FSi_GetPackedName(const u8 *s, int len);
+u32 FSi_GetPackedName(const u8 *name, int len);
 void FS_InitFile(FSFile *f);
 BOOL FS_OpenFileDirect(FSFile *f, FSArchive *arc, u32 start, u32 end, int id);
 BOOL FS_CloseFile(FSFile *f);
 int FS_ReadFile(FSFile *f, void *buf, int len);
 FSFile *FSi_NextCommand(FSArchive *arc);
-void FSi_ExecuteAsyncCommand(FSFile *f);
-BOOL FSi_ExecuteSyncCommand(FSFile *f);
-BOOL FSi_SendCommand(FSFile *f, u32 cmd);
+void FSi_ExecuteAsyncCommand(FSFile *file);
+BOOL FSi_ExecuteSyncCommand(FSFile *file);
+BOOL FSi_SendCommand(FSFile *file, u32 cmd);
 FSDirPos gCurrentDirPos;
 extern char gArchivePathDelimiter[];
 FSArchive *data_arc_list;
@@ -41,11 +41,11 @@ int FSi_StrNICmp(const u8 *a, const u8 *b, u32 n) {
     return 0;
 }
 
-int FSi_ReadTable(FSTablePos *p, void *dst, u32 len) {
-    FSArchive *arc = p->arc;
+int FSi_ReadTable(FSTablePos *pos, void *dst, u32 len) {
+    FSArchive *arc = pos->arc;
     int r;
     arc->flags |= 0x200;
-    r = arc->read_cur(arc, dst, p->pos, len);
+    r = arc->read_cur(arc, dst, pos->pos, len);
     switch (r) {
         case 0:
         case 1:
@@ -61,70 +61,70 @@ int FSi_ReadTable(FSTablePos *p, void *dst, u32 len) {
             break;
         }
     }
-    p->pos += len;
+    pos->pos += len;
     return r;
 }
 
-int FSi_SeekDirDirect(FSFile *f, u32 id) {
-    f->stat |= 4;
-    f->f30 = (u32) f->arc;
-    f->f38 = 0;
-    FH(f, 0x36) = 0;
-    FH(f, 0x34) = id;
-    return FSi_TranslateCommand(f, 2);
+int FSi_SeekDirDirect(FSFile *file, u32 id) {
+    file->stat |= 4;
+    file->f30 = (u32) file->arc;
+    file->f38 = 0;
+    FH(file, 0x36) = 0;
+    FH(file, 0x34) = id;
+    return FSi_TranslateCommand(file, 2);
 }
 
-int FSi_ReadFileCommand(FSFile *f) {
-    u32 pos = f->f2c;
-    u32 len = f->f38;
-    FSArchive *a = f->arc;
-    void *buf = (void *) f->f30;
-    f->f2c = pos + len;
+int FSi_ReadFileCommand(FSFile *file) {
+    u32 pos = file->f2c;
+    u32 len = file->f38;
+    FSArchive *a = file->arc;
+    void *buf = (void *) file->f30;
+    file->f2c = pos + len;
     return a->read_func(a, buf, pos, len);
 }
 
-int FSi_WriteFileCommand(FSFile *f) {
-    u32 pos = f->f2c;
-    u32 len = f->f38;
-    FSArchive *a = f->arc;
-    void *buf = (void *) f->f30;
-    f->f2c = pos + len;
+int FSi_WriteFileCommand(FSFile *file) {
+    u32 pos = file->f2c;
+    u32 len = file->f38;
+    FSArchive *a = file->arc;
+    void *buf = (void *) file->f30;
+    file->f2c = pos + len;
     return a->write_func(a, buf, pos, len);
 }
 
-int FSi_SeekDirCommand(FSFile *f) {
-    FSArchive *arc = f->arc;
+int FSi_SeekDirCommand(FSFile *file) {
+    FSArchive *arc = file->arc;
     struct {
         u32 a;
         u16 b;
         u16 c;
     } e;
     FSTablePos tp;
-    FSDirPos *p = (FSDirPos *) &f->f30;
+    FSDirPos *p = (FSDirPos *) &file->f30;
     int r;
     tp.arc = arc;
     tp.pos = arc->fnt + p->idx * 8;
     r = FSi_ReadTable(&tp, &e, 8);
     if (r == 0) {
-        *(FSDirPos *) &f->f20 = *p;
+        *(FSDirPos *) &file->f20 = *p;
         if (p->sub == 0 && p->pos == 0) {
-            FH(f, 0x26) = e.b;
-            f->f28 = arc->fnt + e.a;
+            FH(file, 0x26) = e.b;
+            file->f28 = arc->fnt + e.a;
         }
-        f->f2c = e.c & 0xfff;
+        file->f2c = e.c & 0xfff;
     }
     return r;
 }
 
-int FSi_ReadDirCommand(FSFile *f) {
-    FSDirEntry *ent = (FSDirEntry *) f->f30;
+int FSi_ReadDirCommand(FSFile *file) {
+    FSDirEntry *ent = (FSDirEntry *) file->f30;
     u8 b;
     u16 id;
     FSTablePos tp;
     u32 pos;
     int r;
-    tp.arc = f->arc;
-    tp.pos = f->f28;
+    tp.arc = file->arc;
+    tp.pos = file->f28;
     r = FSi_ReadTable(&tp, &b, 1);
     if (r != 0) {
         return r;
@@ -134,7 +134,7 @@ int FSi_ReadDirCommand(FSFile *f) {
     if (ent->name_len == 0) {
         return 1;
     }
-    if (f->f34 == 0) {
+    if (file->f34 == 0) {
         r = FSi_ReadTable(&tp, ent->name, ent->name_len);
         if (r != 0) {
             return r;
@@ -148,32 +148,32 @@ int FSi_ReadDirCommand(FSFile *f) {
         if (r != 0) {
             return r;
         }
-        ent->arc = f->arc;
+        ent->arc = file->arc;
         FH(ent, 4) = id & 0xfff;
         FH(ent, 6) = 0;
         ent->pos = 0;
     } else {
-        ent->arc = f->arc;
-        ent->id = FH(f, 0x26);
-        FH(f, 0x26)++;
+        ent->arc = file->arc;
+        ent->id = FH(file, 0x26);
+        FH(file, 0x26)++;
     }
-    f->f28 = tp.pos;
+    file->f28 = tp.pos;
     return r;
 }
 
-static inline BOOL IsPathNameChar(u32 c) {
+static inline BOOL IsPathNameChar(u32 code) {
     BOOL r = FALSE;
-    if (c != 0 && c != '/' && c != '\\') {
+    if (code != 0 && code != '/' && code != '\\') {
         r = TRUE;
     }
     return r;
 }
 
-int FSi_FindPathCommand(FSFile *f) {
+int FSi_FindPathCommand(FSFile *file) {
     FSDirEntry ent;
-    const u8 *path = (const u8 *) f->f3c;
-    u32 wantdir = f->f40;
-    FSi_TranslateCommand(f, 2);
+    const u8 *path = (const u8 *) file->f3c;
+    u32 wantdir = file->f40;
+    FSi_TranslateCommand(file, 2);
     while (*path != 0) {
         int len = 0;
         u32 term;
@@ -192,8 +192,8 @@ int FSi_FindPathCommand(FSFile *f) {
                 goto next;
             }
             if ((len == 2) & (path[1] == '.')) {
-                if (FH(f, 0x24) != 0) {
-                    FSi_SeekDirDirect(f, f->f2c);
+                if (FH(file, 0x24) != 0) {
+                    FSi_SeekDirDirect(file, file->f2c);
                 }
                 path += 2;
                 goto next;
@@ -202,22 +202,22 @@ int FSi_FindPathCommand(FSFile *f) {
         if (len > 0x7f) {
             return 1;
         }
-        *(FSDirEntry **) &f->f30 = &ent;
-        f->f34 = 0;
+        *(FSDirEntry **) &file->f30 = &ent;
+        file->f34 = 0;
         do {
-            if (FSi_TranslateCommand(f, 3) != 0) {
+            if (FSi_TranslateCommand(file, 3) != 0) {
                 return 1;
             }
         } while (term != ent.is_dir || len != ent.name_len || FSi_StrNICmp(path, (u8 *) ent.name, len) != 0);
         if (term != 0) {
-            *(FSDirPos *) &f->f30 = *(FSDirPos *) &ent;
+            *(FSDirPos *) &file->f30 = *(FSDirPos *) &ent;
             path += len;
-            FSi_TranslateCommand(f, 2);
+            FSi_TranslateCommand(file, 2);
         } else {
             if (wantdir != 0) {
                 return 1;
             }
-            *(FSFileID *) f->f44 = *(FSFileID *) &ent;
+            *(FSFileID *) file->f44 = *(FSFileID *) &ent;
             return 0;
         }
     next:
@@ -226,14 +226,14 @@ int FSi_FindPathCommand(FSFile *f) {
     if (wantdir == 0) {
         return 1;
     }
-    *(FSDirPos *) f->f44 = *(FSDirPos *) &f->f20;
+    *(FSDirPos *) file->f44 = *(FSDirPos *) &file->f20;
     return 0;
 }
 
 // Command 5 of the archive command table; nothing in this build requests it (FSi_SendCommand gets 0, 4, 6, 7
 // and 8 only).
-int FSi_GetPathCommand(FSFile *f) {
-    FSArchive *arc = f->arc;
+int FSi_GetPathCommand(FSFile *file) {
+    FSArchive *arc = file->arc;
     FSDirEntry ent;
     FSFile tmp;
     int pos;
@@ -246,14 +246,14 @@ int FSi_GetPathCommand(FSFile *f) {
     int len;
     u32 dir;
     FS_InitFile(&tmp);
-    tmp.arc = f->arc;
-    if (FS_FileTest(f, 0x20)) {
-        dir = FH(f, 0x24);
+    tmp.arc = file->arc;
+    if (FS_FileTest(file, 0x20)) {
+        dir = FH(file, 0x24);
         target = 0x10000;
     } else {
-        target = f->f20;
-        if (FH(f, 0x38) != 0) {
-            dir = FH(f, 0x3a);
+        target = file->f20;
+        if (FH(file, 0x38) != 0) {
+            dir = FH(file, 0x3a);
         } else {
             i = 0;
             ndirs = 0;
@@ -281,10 +281,10 @@ int FSi_GetPathCommand(FSFile *f) {
         }
     }
     if (dir == 0x10000) {
-        FH(f, 0x38) = 0;
+        FH(file, 0x38) = 0;
         return 1;
     }
-    if (FH(f, 0x38) == 0) {
+    if (FH(file, 0x38) == 0) {
         u32 name;
         len = 0;
         name = arc->name;
@@ -317,15 +317,15 @@ int FSi_GetPathCommand(FSFile *f) {
                 j = FH(&tmp, 0x24);
             } while (j != 0);
         }
-        FH(f, 0x38) = len + 1;
-        FH(f, 0x3a) = dir;
+        FH(file, 0x38) = len + 1;
+        FH(file, 0x3a) = dir;
     }
-    buf = (u8 *) f->f30;
+    buf = (u8 *) file->f30;
     if (buf == NULL) {
         return 0;
     }
-    pos = FH(f, 0x38);
-    if (f->f34 < pos) {
+    pos = FH(file, 0x38);
+    if (file->f34 < pos) {
         return 1;
     }
     {
@@ -381,9 +381,9 @@ int FSi_GetPathCommand(FSFile *f) {
     return 0;
 }
 
-int FSi_OpenFileFastCommand(FSFile *f) {
-    FSArchive *arc = f->arc;
-    u32 idx = f->f34;
+int FSi_OpenFileFastCommand(FSFile *file) {
+    FSArchive *arc = file->arc;
+    u32 idx = file->f34;
     u32 pos = idx * 8;
     u32 ent[2];
     FSTablePos tp;
@@ -397,17 +397,17 @@ int FSi_OpenFileFastCommand(FSFile *f) {
     if (r != 0) {
         return r;
     }
-    f->f30 = ent[0];
-    f->f34 = ent[1];
-    f->f38 = idx;
-    return FSi_TranslateCommand(f, 7);
+    file->f30 = ent[0];
+    file->f34 = ent[1];
+    file->f38 = idx;
+    return FSi_TranslateCommand(file, 7);
 }
 
-int FSi_OpenFileDirectCommand(FSFile *f) {
-    f->f24 = f->f30;
-    f->f2c = f->f30;
-    f->f28 = f->f34;
-    f->f20 = f->f38;
+int FSi_OpenFileDirectCommand(FSFile *file) {
+    file->f24 = file->f30;
+    file->f2c = file->f30;
+    file->f28 = file->f34;
+    file->f20 = file->f38;
     return 0;
 }
 
@@ -416,7 +416,7 @@ int FSi_CloseFileCommand(void) {
     return 0;
 }
 
-u32 FSi_GetPackedName(const u8 *s, int len) {
+u32 FSi_GetPackedName(const u8 *name, int len) {
     u32 v = 0;
     int i, sh;
     if (len <= 3) {
@@ -424,7 +424,7 @@ u32 FSi_GetPackedName(const u8 *s, int len) {
         if (len > 0) {
             sh = 0;
             do {
-                u32 c = s[i];
+                u32 c = name[i];
                 u32 d;
                 if (c == 0) {
                     break;
@@ -517,61 +517,61 @@ FSFile *FSi_NextCommand(FSArchive *arc) {
     return NULL;
 }
 
-void FSi_ExecuteAsyncCommand(FSFile *f) {
-    FSArchive *arc = f->arc;
+void FSi_ExecuteAsyncCommand(FSFile *file) {
+    FSArchive *arc = file->arc;
     u32 e;
-    if (f == NULL) {
+    if (file == NULL) {
         return;
     }
     do {
         e = OS_DisableInterrupts();
-        f->stat |= 0x40;
-        if (FS_FileTest(f, 4)) {
-            OS_WakeupThread(&f->queue);
+        file->stat |= 0x40;
+        if (FS_FileTest(file, 4)) {
+            OS_WakeupThread(&file->queue);
             OS_RestoreInterrupts(e);
             return;
         }
-        f->stat |= 8;
+        file->stat |= 8;
         OS_RestoreInterrupts(e);
-        if (FSi_TranslateCommand(f, f->command) == 6) {
+        if (FSi_TranslateCommand(file, file->command) == 6) {
             return;
         }
-        f = FSi_NextCommand(arc);
-    } while (f != NULL);
+        file = FSi_NextCommand(arc);
+    } while (file != NULL);
 }
 
-BOOL FSi_ExecuteSyncCommand(FSFile *f) {
+BOOL FSi_ExecuteSyncCommand(FSFile *file) {
     FSFile *n;
-    FSi_ReleaseCommand(f, FSi_TranslateCommand(f, f->command));
-    n = FSi_NextCommand(f->arc);
+    FSi_ReleaseCommand(file, FSi_TranslateCommand(file, file->command));
+    n = FSi_NextCommand(file->arc);
     if (n != NULL) {
         FSi_ExecuteAsyncCommand(n);
     }
-    return f->error == 0;
+    return file->error == 0;
 }
 
-BOOL FSi_SendCommand(FSFile *f, u32 cmd) {
-    FSArchive *arc = f->arc;
+BOOL FSi_SendCommand(FSFile *file, u32 cmd) {
+    FSArchive *arc = file->arc;
     u32 bit = 1 << cmd;
     u32 e;
     FSFile *t;
     FSFile *prev;
     FSFile *next;
-    f->command = cmd;
-    f->error = 2;
-    f->stat |= 1;
+    file->command = cmd;
+    file->error = 2;
+    file->stat |= 1;
     e = OS_DisableInterrupts();
     if (arc->flags & 0x80) {
-        FSi_ReleaseCommand(f, 3);
+        FSi_ReleaseCommand(file, 3);
         OS_RestoreInterrupts(e);
         return FALSE;
     }
     if (bit & 0x1fc) {
-        f->stat |= 4;
+        file->stat |= 4;
     }
     t = (FSFile *) &arc->list_prev;
-    prev = f->prev;
-    next = f->next;
+    prev = file->prev;
+    next = file->next;
     if (prev != NULL) {
         prev->next = next;
     }
@@ -581,34 +581,34 @@ BOOL FSi_SendCommand(FSFile *f, u32 cmd) {
     while (t->next != NULL) {
         t = t->next;
     }
-    t->next = f;
-    f->prev = t;
-    f->next = NULL;
+    t->next = file;
+    file->prev = t;
+    file->next = NULL;
     if (!FS_ArcTest(arc, 8) && !FS_ArcTest(arc, 0x10)) {
         arc->flags |= 0x10;
         OS_RestoreInterrupts(e);
         if (arc->proc_mask & 0x200) {
-            arc->proc(f, 9);
+            arc->proc(file, 9);
         }
         e = OS_DisableInterrupts();
-        f->stat |= 0x40;
-        if (!FS_FileTest(f, 4)) {
+        file->stat |= 0x40;
+        if (!FS_FileTest(file, 4)) {
             OS_RestoreInterrupts(e);
-            FSi_ExecuteAsyncCommand(f);
+            FSi_ExecuteAsyncCommand(file);
             return TRUE;
         }
         OS_RestoreInterrupts(e);
     } else {
-        if (!FS_FileTest(f, 4)) {
+        if (!FS_FileTest(file, 4)) {
             OS_RestoreInterrupts(e);
             return TRUE;
         }
         do {
-            OS_SleepThread(&f->queue);
-        } while (!(f->stat & 0x40));
+            OS_SleepThread(&file->queue);
+        } while (!(file->stat & 0x40));
         OS_RestoreInterrupts(e);
     }
-    return FSi_ExecuteSyncCommand(f);
+    return FSi_ExecuteSyncCommand(file);
 }
 
 void FS_InitArchive(FSArchive *arc) {

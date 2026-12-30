@@ -3,7 +3,7 @@
 // NitroSystem sound library, addresses in the main module.
 extern "C" void NNS_SndInit();
 extern "C" void NNS_SndMain();
-extern "C" void func_020367b0(u32 volume);
+extern "C" void NNS_SndSetMasterVolume(u32 volume);
 extern "C" u32 NNS_SndHeapCreate(void *buffer, u32 size);
 extern "C" void NNS_SndArcInit(void *arc, const char *path, u32 heap, u32 flag);
 extern "C" void InitWavStrms(u32 a, u32 heap);
@@ -16,7 +16,7 @@ extern "C" void NNS_SndHeapLoadState(u32 heap, u32 a);
 extern "C" void StopHandleSound(void *handle, u32 fadeFrames);
 extern "C" void NNS_SndArcPlayerStartSeq(void *handle, s32 id);
 extern "C" void SetArcReadChunk(u32 a);
-extern "C" void func_02039090(void *handle, u32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void NNS_SndArcPlayerStartSeqArcEx(void *handle, u32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void StopPlayerSounds(u32 a, u32 b);
 extern "C" void StopSoundsWithIdPair(s32 a, s32 b, u32 c);
 extern "C" int CountSoundsWithIdPair(s32 a, s32 b);
@@ -69,7 +69,7 @@ void SoundManager::RestoreHeapState() {
 }
 
 void SoundManager::SetVolume(u32 volume) {
-    func_020367b0(volume);
+    NNS_SndSetMasterVolume(volume);
 }
 
 void SoundManager::LoadAndStartSeq(u32 seqIndex) {
@@ -118,8 +118,8 @@ void SoundManager::LoadSoundGroup(u32 groupId) {
 void SoundManager::StartSeqArc(u32 seqArcIndex) {
     const SoundEntry *table = mSeqArcTable;
     if (table[seqArcIndex].mSeqId >= 0 && table[seqArcIndex].mGroupOrSeqArcId >= 0) {
-        func_02039090(&mSeqArcSndHandle, mSeqArcPlayerIndex, -1, -1, table[seqArcIndex].mGroupOrSeqArcId,
-                      table[seqArcIndex].mSeqId);
+        NNS_SndArcPlayerStartSeqArcEx(&mSeqArcSndHandle, mSeqArcPlayerIndex, -1, -1,
+                                      table[seqArcIndex].mGroupOrSeqArcId, table[seqArcIndex].mSeqId);
         SetSeqArcVolume(0x7f);
     }
 }

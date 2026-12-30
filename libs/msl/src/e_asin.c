@@ -11,7 +11,7 @@
 
 #define __HI(x) *(1+(int*)&x)
 #define __LO(x) *(int*)&x
-extern float data_020a5078;
+extern float gFloatNan;
 extern double sqrt(double);
 static const double huge = 1.000e+300;
 static const double pio4_hi = 7.85398163397448278999e-01;
@@ -31,7 +31,7 @@ static const double qS2 = 2.02094576023350569471e+00;
 static const double qS3 = -6.88283971605453293030e-01;
 static const double qS4 = 7.70381505559019352791e-02;
 
-double func_02017fa4(double x)
+double __ieee754_asin(double x)
 {
     double t, w, p, q, c, r, s;
     int hx, ix;
@@ -40,7 +40,7 @@ double func_02017fa4(double x)
     if (ix >= 0x3ff00000) {
         if (((ix - 0x3ff00000) | __LO(x)) == 0)
             return x * pio2_hi + x * pio2_lo;
-        return data_020a5078;
+        return gFloatNan;
     } else if (ix < 0x3fe00000) {
         if (ix < 0x3e400000) {
             if (huge + x > one) return x;

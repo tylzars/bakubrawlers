@@ -232,16 +232,16 @@ void MyroomShootScene::Init() {
     CameraManager::Get().SetCamerasAndRequestMode(1, mCamera, 0);
     CameraManager &manager = CameraManager::Get();
     Camera *camera = manager.mCameras[manager.mCameraIndex];
-    data_02211374.mCameraPosition = camera->mPosition;
-    data_02211374.mCameraUp = camera->mUp;
-    data_02211374.mCameraTarget = camera->mTarget;
-    MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
-    data_02211374.mFlags &= ~0xe8;
-    manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-    manager.mView[manager.mCameraIndex] = data_02211374.mView;
-    manager.mMtxA[manager.mCameraIndex] = *func_02032710();
-    manager.mMtxB[manager.mCameraIndex] = *func_02032604();
-    manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
+    NNS_G3dGlb.mCameraPosition = camera->mPosition;
+    NNS_G3dGlb.mCameraUp = camera->mUp;
+    NNS_G3dGlb.mCameraTarget = camera->mTarget;
+    MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &NNS_G3dGlb.mView);
+    NNS_G3dGlb.mFlags &= ~0xe8;
+    manager.mProjection[manager.mCameraIndex] = NNS_G3dGlb.mProjection;
+    manager.mView[manager.mCameraIndex] = NNS_G3dGlb.mView;
+    manager.mMtxA[manager.mCameraIndex] = *GetG3dGlbInvCameraProj();
+    manager.mMtxB[manager.mCameraIndex] = *GetG3dGlbInvProj();
+    manager.mMtxC[manager.mCameraIndex] = *NNS_G3dGlbGetInvV();
     mLights = new ModelLightGroup(sMyroomShootLightData);
     ChangeDir("/Game/Myroom/");
     LoadAndQueueUpload(1, UPLOAD_KIND_BG0_SCR, 0, "myroom_b_bg_00_nsc.bin", 0, 0, 0);
@@ -377,7 +377,7 @@ void MyroomShootScene::DrawSprites() {
         mCellAnim->Update();
         mCellAnim->Draw(0, sMyroomShootCellAnimPos.x, sMyroomShootCellAnimPos.y, 0);
     }
-    MtxFx43 *base = func_020323b8();
+    MtxFx43 *base = NNS_G3dGlbGetInvV();
     MtxFx43 view = gIdentityMtx43;
     VecFx32 scale = sMyroomShootRoomScale;
     VecFx32 offset = sMyroomShootRoomOffset;

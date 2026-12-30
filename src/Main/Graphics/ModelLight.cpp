@@ -29,7 +29,7 @@ void ModelLight::Apply() {
         return;
     }
     NNS_G3dGlbLightColor(mIndex, mColor);
-    func_02032320(mIndex, mDirection[0], mDirection[1], mDirection[2]);
+    NNS_G3dGlbLightVector(mIndex, mDirection[0], mDirection[1], mDirection[2]);
 }
 
 void ModelLight::SetDirection(const s16 *direction) {

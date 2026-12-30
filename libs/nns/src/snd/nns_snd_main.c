@@ -44,8 +44,8 @@ void NNS_SndMain(void) {   // runs every frame (SoundManager::Update)
     SND_FlushCommand(0);
 }
 
-void func_020367b0(u32 volume) {
-    func_0200820c(volume);
+void NNS_SndSetMasterVolume(u32 volume) {
+    SND_SetMasterVolume(volume);
 }
 
 void SndPmPreCallback(void *arg) {

@@ -5,7 +5,7 @@
 
 extern u32 *NNS_G3dGeBuffer; // current command buffer: [0] = word count, then the words
 extern volatile s32 NNS_G3dFlagGXDmaAsync; // nonzero while a DMA to the GX FIFO is running
-extern s32 data_01ffd1a8; // 0: use the first DMA helper, nonzero: the second
+extern s32 NNS_G3dFlagUseFastDma; // 0: use the first DMA helper, nonzero: the second
 
 void NNS_G3dGeWaitSendDL(void);
 void FifoBlockSendDoneCallback(void *arg);
@@ -48,7 +48,7 @@ void SendFifoCommandBlock(const void *data, u32 size) {
     }
     FlushFifoCommandBuffer();
     NNS_G3dFlagGXDmaAsync = 1;
-    if (data_01ffd1a8 != 0) {
+    if (NNS_G3dFlagUseFastDma != 0) {
         MI_SendGXCommandAsyncFast(GXi_DmaId, src, size, FifoBlockSendDoneCallback, (void *) &NNS_G3dFlagGXDmaAsync);
     } else {
         MI_SendGXCommandAsync(GXi_DmaId, src, size, FifoBlockSendDoneCallback, (void *) &NNS_G3dFlagGXDmaAsync);
@@ -83,6 +83,6 @@ void NNS_G3dGeBufferOP_N(u32 cmd, const void *params, u32 count) {
     MIi_CpuSend32(params, REG_GXFIFO, count << 2);
 }
 
-s32 data_01ffd1a8;
+s32 NNS_G3dFlagUseFastDma;
 volatile s32 NNS_G3dFlagGXDmaAsync;
 u32 *NNS_G3dGeBuffer;

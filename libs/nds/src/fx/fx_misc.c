@@ -3,8 +3,7 @@
 #define FX32_INT_MASK 0x7ffff000
 #define FX32_DEC_MASK 0x00000fff
 
-void func_02001b34(void) {
-}
+void FX_Init(void) {}
 
 fx32 FX_Modf(fx32 x, fx32 *iPtr) {
     if (x >= 0) {

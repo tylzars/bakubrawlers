@@ -26,9 +26,9 @@ typedef struct CTRDGTask {
 } CTRDGTask;          // 0x24
 
 typedef struct CTRDGWork {
-    u32 f00, f04;
+    u32 mModuleInfoRead, f04;
     u32 init;         // 0x08
-    u32 f0c;          // 0x0c
+    u32 mPulledOut;          // 0x0c
     u32 f10, f14;
     u32 (*cb)(void);  // 0x18
 } CTRDGWork;
@@ -41,12 +41,12 @@ extern u32 gCtrdgEnabled;
 extern CTRDGState gCartridgeWork;
 
 void MIi_CpuCopy32(const void *src, void *dst, u32 size); // MI word copy (ITCM)
-void CTRDGi_ChangeLatestAccessCycle(CTRDGTiming *t);
-void CTRDGi_RestoreAccessCycle(CTRDGTiming *t);
-void CTRDGi_LockByProcessor(u16 id, CTRDGLock *l);
-void CTRDGi_UnlockByProcessor(u16 id, CTRDGLock *l);
+void CTRDGi_ChangeLatestAccessCycle(CTRDGTiming *timing);
+void CTRDGi_RestoreAccessCycle(CTRDGTiming *timing);
+void CTRDGi_LockByProcessor(u16 id, CTRDGLock *lockState);
+void CTRDGi_UnlockByProcessor(u16 id, CTRDGLock *lockState);
 void CTRDGi_SendtoPxi(u32 data);
-void CTRDG_Enable(u32 v);
+void CTRDG_Enable(u32 enable);
 void CTRDGi_CallbackForInitModuleInfo(u32 tag, u32 data);
 void CTRDGi_PulledOutCallback(u32 tag, u32 data);
 void ReceiveCtrdgPxiReply(u32 tag, u32 data);
@@ -58,8 +58,8 @@ typedef struct CtrdgThread {
     u32 busy;             // 0xc0
     u8 task[0x24];        // 0xc4 a CTRDGTask
 } CtrdgThread;
-void CTRDGi_InitTaskThread(CtrdgThread *p);
-void CTRDGi_InitTaskInfo(void *p);
+void CTRDGi_InitTaskThread(CtrdgThread *thread);
+void CTRDGi_InitTaskInfo(void *task);
 void CTRDGi_TaskThread(void *arg);
 void CTRDGi_InitCommon(void);
 

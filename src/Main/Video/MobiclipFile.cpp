@@ -440,16 +440,16 @@ void SetTableBuffer(u8 *buffer, u32 size) {
         }                                                                                                              \
         return (void *) gMobiclipRamCopies.field;                                                                      \
     }
-extern u8 data_02096a90[];
+extern u8 MobiclipDecodePicture[];
 void *GetDecodeFunc() {
     if (gMobiclipRamCopies.mDecodeFunc == 0) {
         if (gMobiclipRamCopies.mFuncBytesRemaining >= 0x659c) {
             gMobiclipRamCopies.mDecodeFunc = (u32) gMobiclipRamCopies.mFuncBuffer;
-            MIi_CpuCopyFast(data_02096a90, gMobiclipRamCopies.mFuncBuffer, 0x659c);
+            MIi_CpuCopyFast(MobiclipDecodePicture, gMobiclipRamCopies.mFuncBuffer, 0x659c);
             gMobiclipRamCopies.mFuncBuffer += 0x659c;
             gMobiclipRamCopies.mFuncBytesRemaining -= 0x659c;
         } else {
-            return data_02096a90;
+            return MobiclipDecodePicture;
         }
     }
     return (void *) gMobiclipRamCopies.mDecodeFunc;

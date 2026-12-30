@@ -5,9 +5,9 @@
 #include "Graphics/ModelTransform.hpp"
 #include "System/FileSystem.hpp"
 
-extern "C" void func_020330fc(void *model, u32 a, u32 b);
-extern "C" void func_02032370(u16 a, u16 b, BOOL c);
-extern "C" void func_02032394(u16 a, u16 b, BOOL c);
+extern "C" void SetAllMaterialFlagBits(void *model, u32 a, u32 b);
+extern "C" void SetG3dGlbDiffAmb(u16 a, u16 b, BOOL c);
+extern "C" void SetG3dGlbSpecEmi(u16 a, u16 b, BOOL c);
 
 BattleMapModel::BattleMapModel(u32 kind) {
     mKind = kind;
@@ -73,17 +73,17 @@ void BattleMapModel::DrawPulsing() {
         }
     }
     void *data = mModel->mModelFile->mResModel;
-    func_020330fc(data, 0, 0x80);
-    func_020330fc(data, 0, 0x40);
-    func_020330fc(data, 0, 0x400);
-    func_020330fc(data, 0, 0x200);
+    SetAllMaterialFlagBits(data, 0, 0x80);
+    SetAllMaterialFlagBits(data, 0, 0x40);
+    SetAllMaterialFlagBits(data, 0, 0x400);
+    SetAllMaterialFlagBits(data, 0, 0x200);
     color = mColorLevel | (mColorLevel << 5) | (mColorLevel << 10);
-    func_02032370(color, color, 1);
-    func_02032394(color, color, 1);
+    SetG3dGlbDiffAmb(color, color, 1);
+    SetG3dGlbSpecEmi(color, color, 1);
     mModel->Draw(&mtx, &mScale);
-    func_020330fc(data, 1, 0x80);
-    func_020330fc(data, 1, 0x40);
-    func_020330fc(data, 1, 0x400);
-    func_020330fc(data, 1, 0x200);
+    SetAllMaterialFlagBits(data, 1, 0x80);
+    SetAllMaterialFlagBits(data, 1, 0x40);
+    SetAllMaterialFlagBits(data, 1, 0x400);
+    SetAllMaterialFlagBits(data, 1, 0x200);
     mModel->StartAnim(0, 0);
 }

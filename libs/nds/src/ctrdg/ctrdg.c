@@ -48,12 +48,7 @@ typedef struct {
     u32 f8;
 } CartInfo;
 
-// The 0x04000300 register is read through an absolute symbol (data_04000300, defined in lcf_edits.txt) via a
-// pointer local. The backend gives a read through a constant address the worst-case alias class, so it stays
-// ordered after the f00 store; a read through a symbol's address gets that symbol's own class, so the scheduler can
-// put the ldrh ahead of the store as the original does. The pointer local (numbered before temporaries) keeps the
-// original's registers. Using data_020c11c0 as a 32-byte-aligned object makes the compiler skip its IR optimizer for
-// this function, which gives the original's unrotated loops and pool reloads.
+// Reads the cartridge header and timing. The boot flag register is read through an absolute symbol (lcf_edits.txt).
 void func_02011e7c(void) {
     CTRDGLock lock;
     CTRDGTiming timing;

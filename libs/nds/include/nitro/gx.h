@@ -14,7 +14,7 @@ u16 GX_VBlankIntr(s32 enable);
 #endif
 
 // Display and 2D engine controls (NitroSDK GX/G2 API). Main-engine functions use the G2_/GX_ prefix, sub-engine
-// functions G2S_/GXS_. Bodies are written to reproduce the original's codegen exactly.
+// functions G2S_/GXS_.
 
 #define GX_POWCNT_DSEL_SHIFT 15
 #define GX_DISPCNT_PLANE_MASK 0x1f00

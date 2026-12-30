@@ -798,10 +798,7 @@ extern size_t_ func_02015a50(const char *);
 extern void *memchr(const void *, int, size_t_);
 extern int func_020123ec(char *, const void *, size_t_);
 
-// func_02013df0's switch depends on the build host's x87 precision: mwcc merges cases into a jump table while
-// count/range >= 0.4, computed with x87 division, and here the 'X'..'u' step is exactly 12/30. With Windows' 53-bit
-// precision (the pinned wibo, tools/build_wibo.sh) the table runs 'd'..'u' as in the original; with 64-bit
-// precision the quotient falls just below 0.4 and the table stops at 'o'.
+// How this switch is built depends on the build host's floating-point precision; tools/build_wibo.sh pins it.
 size_t_ func_02013df0(int (*cb)(void *, const char *, size_t_), void *arg, const char *fmt, char *ap) {
     int count, v, len, n;
     FmtSpec spec;

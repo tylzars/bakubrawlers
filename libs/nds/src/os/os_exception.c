@@ -92,9 +92,7 @@ Lnop:
 // func_02006978: saves r0 and lr, runs the register capture (func_0200698c)
 // and the hook launcher (func_02006a1c), then returns.
 // Not compiled: part of the exception handler's register interface. It passes ip, the exception frame address that
-// func_0200698c reads, through unchanged, and saves r0 with lr. Compiled, `func_0200698c(); func_02006a1c();` gives
-// `push {r3, lr}` ... `pop {r3, pc}`: the compiler pads the push with r3 and returns by popping pc rather than
-// `ldmfd sp!, {r0, lr}; bx lr`.
+// func_0200698c reads, through unchanged, and saves r0 with lr.
 // clang-format off
 asm void func_02006978(void) {
     stmfd sp!, {r0, lr}

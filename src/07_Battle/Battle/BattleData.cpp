@@ -199,9 +199,7 @@ void BattleData::Load() {
     mMessageWindow->SetWidth(0xd8);
 }
 
-// The second px (the icons' x) reuses the first one's variable, and `iy` is assigned in two steps: both give the
-// original registers. The `frame` local gives the loop's `mov r2, #0; movcs r2, #1` (passing `k >= mUnk_08[side]`
-// gives movcs/movcc).
+// Draws a side's character icon with its player mark, and its win marks below it.
 void BattleData::DrawCharacterIcons(u8 side, s16 x, s16 y) {
     int offset;
     int top;

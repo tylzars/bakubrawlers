@@ -3,7 +3,7 @@
 #include "global.h"
 #include "types.h"
 
-// Battle-overlay functions used across several battle files, from files not decompiled yet.
+// Battle-overlay functions used across several battle files.
 
 // Touch-rectangle test; sets *flag while the stylus stays inside.
 u8 func_ov007_02229ee4(s32 x, s32 y, s32 width, s32 height, u16 unk5, u8 *flag);

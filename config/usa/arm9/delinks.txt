@@ -1074,6 +1074,7 @@ src/Main/Graphics/ModelResource.cpp:
 // Mobiclip wrapper and player (C++, game compiler). The wrapper ends with the inline ReaderBase destructors and is
 // built without -ipa file (that order, D1 then D0).
 src/Main/Video/Mobiclip.cpp:
+    complete
     .text       start:0x0203a544 end:0x0203a7fc
     .data       start:0x020a5924 end:0x020a5948
 
@@ -1088,6 +1089,7 @@ src/Main/Video/MobiclipDecoder.cpp:
     .rodata     start:0x0209d568 end:0x0209d578
 
 src/Main/Video/MobiclipFile.cpp:
+    complete
     .text       start:0x0203b658 end:0x0203c18c
     .rodata     start:0x0209d578 end:0x0209dabc
     .bss        start:0x02215860 end:0x02215884

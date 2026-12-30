@@ -4966,7 +4966,8 @@ data_02090510 kind:data(any) addr:0x02090510
 data_02090590 kind:data(any) addr:0x02090590
 data_02090698 kind:data(any) addr:0x02090698
 data_020906a8 kind:data(any) addr:0x020906a8
-data_0208f89c kind:data(any) addr:0x0208f89c
+gVolumeDecibelTable kind:data(any) addr:0x0208f89c
+gPitchTable kind:data(any) addr:0x0208f99c
 data_020904a8 kind:data(any) addr:0x020904a8
 gDefaultBaseScale kind:data(any) addr:0x0209094c
 gDefaultBaseTrans kind:data(any) addr:0x02090958
@@ -4976,8 +4977,9 @@ gShininessTable kind:data(any) addr:0x020909c0
 @119 kind:data(any) addr:0x020902d4 local
 data_020902f0 kind:data(any) addr:0x020902f0
 data_02090328 kind:data(any) addr:0x02090328
-data_0208f72c kind:data(any) addr:0x0208f72c
-data_0208f73c kind:data(any) addr:0x0208f73c
+gTexturePaletteBaseTable kind:data(any) addr:0x0208f72c
+gTextureBlockTable kind:data(any) addr:0x0208f73c
+gVolumeDecibelSquareTable kind:data(any) addr:0x0208f79c
 data_02090a58 kind:data(any) addr:0x02090a58
 fsCommandTable kind:data(any) addr:0x02090270
 data_02090294 kind:data(any) addr:0x02090294

@@ -14,14 +14,20 @@ typedef struct {
     u32 texLimit;
 } GXTexState;
 extern GXTexState data_020bdc40;
-extern const u16 data_0208f73c[][3]; // per bank layout: first address, second address, first limit (in 4KB)
-extern u16 data_0208f72c[];
+// per bank layout: first address, second address, first limit (in 4KB)
+const u16 gTextureBlockTable[16][3] = {
+    {0, 0, 0},      {0x6800, 0, 0},         {0x6820, 0, 0},         {0x6800, 0, 0},
+    {0x6840, 0, 0}, {0x6800, 0x6840, 0x20}, {0x6820, 0, 0},         {0x6800, 0, 0},
+    {0x6860, 0, 0}, {0x6800, 0x6860, 0x20}, {0x6820, 0x6860, 0x20}, {0x6800, 0x6860, 0x40},
+    {0x6840, 0, 0}, {0x6800, 0x6840, 0x20}, {0x6820, 0, 0},         {0x6800, 0, 0}};
+// palette start address per bank layout (in 4KB)
+const u16 gTexturePaletteBaseTable[8] = {0, 0x6880, 0x6890, 0x6880, 0x6894, 0, 0x6890, 0x6880};
 
 void GX_BeginLoadTex(void) {
     u32 bank = GX_DisableBankForTex();
-    u32 a = data_0208f73c[bank][0];
-    u32 b = data_0208f73c[bank][1];
-    u32 c = data_0208f73c[bank][2];
+    u32 a = gTextureBlockTable[bank][0];
+    u32 b = gTextureBlockTable[bank][1];
+    u32 c = gTextureBlockTable[bank][2];
     data_020bdc40.texBank = bank;
     data_020bdc40.texAddr = a << 12;
     data_020bdc40.tex2Addr = b << 12;
@@ -79,7 +85,7 @@ void GX_EndLoadTex(void) {
 void GX_BeginLoadTexPltt(void) {
     u32 bank = GX_DisableBankForTexPltt();
     data_020bdc40.plttBank = bank;
-    data_020bdc40.plttAddr = data_0208f72c[(int) bank >> 4] << 12;
+    data_020bdc40.plttAddr = gTexturePaletteBaseTable[(int) bank >> 4] << 12;
 }
 
 void GX_LoadTexPltt(const void *src, u32 offset, u32 size) {

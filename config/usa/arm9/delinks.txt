@@ -628,6 +628,7 @@ libs/nds/src/gx/gx_tex.c:
     complete
     .text       start:0x0200450c end:0x020047d8
     .bss        start:0x020bdc40 end:0x020bdc60
+    .rodata     start:0x0208f72c end:0x0208f79c
 
 libs/nds/src/os/os_irqtable.c:
     complete
@@ -764,9 +765,14 @@ libs/nds/src/snd/snd_work.c:
     .text       start:0x02008b1c end:0x02008bec
     .bss        start:0x020bfc00 end:0x020bfc04
 
+libs/nds/src/snd/snd_tables.c:
+    complete
+    .rodata     start:0x0208f79c end:0x0208ff9c
+
 libs/nds/src/snd/snd_util.c:
     complete
     .text       start:0x02008bec end:0x02008c5c
+    .rodata     start:0x0208ff9c end:0x02090270
 
 libs/nds/src/snd/snd_bank.c:
     complete

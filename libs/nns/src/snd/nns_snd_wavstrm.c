@@ -40,7 +40,7 @@ extern void OS_CreateThread(void *thr, void *fn, void *arg, void *stack, u32 siz
 extern void OS_WakeupThreadDirect(void *thr);
 extern void MI_CpuCopy8(void *src, void *dst, u32 len);
 extern s32 GetRampValue(SndLerp *l);
-extern s16 data_0208f89c[];
+extern const s16 gVolumeDecibelTable[];
 extern void *NNS_FndGetNextListObject(void *list, void *obj);
 extern int IsRampDone(SndLerp *l);
 void FillWavStrmBuffers(WavStrmCmd *c);
@@ -200,10 +200,10 @@ void UpdateWavStrms(void) {   // per-frame update of all streams
         }
         if (s->b1) {
             AdvanceRamp(&s->pan);
-            v = data_0208f89c[s->f154];
+            v = gVolumeDecibelTable[s->f154];
             // Placeholder: `- -v` only reproduces the original's operand order of the first add (`add r1, r1, r6`);
             // the real source form is not known.
-            sum = data_0208f89c[GetRampValue(&s->pan) >> 8] - -v + data_0208f89c[s->f158];
+            sum = gVolumeDecibelTable[GetRampValue(&s->pan) >> 8] - -v + gVolumeDecibelTable[s->f158];
             if (sum != s->f15c) {
                 SetSndStrmVolume(s, sum);
                 s->f15c = sum;

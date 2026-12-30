@@ -20,3 +20,5 @@ data_020a1aac         # MessageWindow: 13 unreferenced s16 after gCardAttributeV
 data_020bdf78
 data_020aca40         # cri_adx_err.c: a word holding 1 after its strings; nothing in the program reads it
 data_02210fdc         # 0x364 bss bytes that no code or data refers to
+gVolumeDecibelSquareTable  # snd_tables.c: no code refers to it
+gPitchTable                # snd_tables.c: no code refers to it

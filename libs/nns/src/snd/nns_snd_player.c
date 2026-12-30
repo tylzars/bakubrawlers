@@ -238,7 +238,7 @@ void InitSoundsAndPlayers(void) {   // reset the sound slots and players
     }
 }
 
-extern s16 data_0208f89c[];
+extern const s16 gVolumeDecibelTable[];
 
 void UpdateSounds(void) {   // per-frame update of every active sound
     u32 runningMask = func_02008b1c();
@@ -258,10 +258,10 @@ void UpdateSounds(void) {   // per-frame update of every active sound
         } else {
             s32 vol, vB, vA, vp;
             AdvanceRamp(&s->ramp);
-            vB = data_0208f89c[s->volB];
-            vA = data_0208f89c[s->volA];
-            vp = data_0208f89c[s->player->volume];
-            vol = data_0208f89c[GetRampValue(&s->ramp) >> 8];
+            vB = gVolumeDecibelTable[s->volB];
+            vA = gVolumeDecibelTable[s->volA];
+            vp = gVolumeDecibelTable[s->player->volume];
+            vol = gVolumeDecibelTable[GetRampValue(&s->ramp) >> 8];
             vol += vp + (vA + vB);
             if (vol < -0x8000) {
                 vol = -0x8000;

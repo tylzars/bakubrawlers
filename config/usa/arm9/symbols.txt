@@ -3010,7 +3010,7 @@ data_02092890 kind:data(any) addr:0x02092890
 func_0209d02c kind:function(arm,size=0xe4) addr:0x0209d02c
 func_0209d15c kind:function(arm,size=0x138) addr:0x0209d15c
 func_0209d388 kind:function(arm,size=0x108) addr:0x0209d388
-sAdpcmIndexAdjust kind:data(any) addr:0x02090a60
+sAdpcmIndexAdjust kind:data(any) addr:0x02090a60 local
 data_02094990 kind:data(any) addr:0x02094990
 data_02096a90 kind:data(any) addr:0x02096a90
 data_0209d568 kind:data(any) addr:0x0209d568
@@ -4573,15 +4573,9 @@ data_020c0480 kind:bss addr:0x020c0480
 data_020c04a0 kind:bss addr:0x020c04a0
 data_020c06c0 kind:bss addr:0x020c06c0
 data_020c06e0 kind:bss addr:0x020c06e0
-data_020c06e8 kind:bss addr:0x020c06e8
-data_020c0708 kind:bss addr:0x020c0708
-data_020c0730 kind:bss addr:0x020c0730
-data_020c0744 kind:bss addr:0x020c0744
-data_020c0754 kind:bss addr:0x020c0754
-data_020c0780 kind:bss addr:0x020c0780
-data_020c0904 kind:bss addr:0x020c0904
+data_020c0780 kind:bss(size=0xa00) addr:0x020c0780
 data_020c1180 kind:bss addr:0x020c1180
-data_020c1184 kind:bss addr:0x020c1184
+data_020c1184 kind:bss(size=0x4) addr:0x020c1184
 data_020c11a0 kind:bss addr:0x020c11a0
 data_020c11c0 kind:bss addr:0x020c11c0
 data_020c1280 kind:bss addr:0x020c1280
@@ -4774,9 +4768,7 @@ data_022114d4 kind:bss addr:0x022114d4
 data_02211534 kind:bss addr:0x02211534
 data_02211574 kind:bss addr:0x02211574
 data_022115d8 kind:bss addr:0x022115d8
-data_022115dc kind:bss addr:0x022115dc
-data_022115dc_h kind:bss addr:0x022115dc
-data_022115e0 kind:bss addr:0x022115e0
+data_022115dc kind:bss(size=0x14) addr:0x022115dc
 data_02211600 kind:bss addr:0x02211600
 data_02213a00 kind:bss addr:0x02213a00
 data_02213a0c kind:bss addr:0x02213a0c

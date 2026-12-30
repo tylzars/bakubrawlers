@@ -104,4 +104,4 @@ MTX_ApplyRotY43 kind:function(arm,size=0x58) addr:0x01ffd0e0
 MTX_ApplyRotZ43 kind:function(arm,size=0x58) addr:0x01ffd138
 data_01ffd1a0 kind:bss addr:0x01ffd1a0
 data_01ffd1a4 kind:bss addr:0x01ffd1a4
-data_01ffd1a8 kind:bss addr:0x01ffd1a8
+data_01ffd1a8 kind:bss(size=0x4) addr:0x01ffd1a8

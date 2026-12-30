@@ -81,6 +81,7 @@ PATH_COMPILERS = {
 # Flags from CC_FLAGS that sources under these paths must not get.
 PATH_DROP_FLAGS = {
     "libs/nds/": ["-inline on,noauto"],
+    "libs/nds/src/gx/g3_fifo.c": ["-inline on,noauto", "-ipa file"],
     "libs/nns/": ["-inline on,noauto"],
     "libs/msl/": ["-inline on,noauto", "-str noreuse"],
     "libs/cri/": ["-inline on,noauto"],

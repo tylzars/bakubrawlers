@@ -69,9 +69,6 @@ alias data_020bfd80 pmWork 20
 alias data_020bfd84 pmWork 24
 alias data_020bfd88 pmWork 28
 alias data_020bfda4 data_020bfd98 12
-alias data_020c0730 data_020c0708 40
-alias data_020c0744 data_020c0708 60
-alias data_020c0754 data_020c0708 76
 alias data_02211374_b data_02211374 0
 alias data_0221137c data_02211374 8
 alias data_022113c0 data_02211374 76

@@ -16,4 +16,5 @@ func_0201e7dc         # rt_float_nan.c: unreferenced, kept by the original link
 data_020be0a4         # 28 bss bytes between snd_main.c and snd_command.c: a gap unit nothing references, kept so its
                       # symbol (the end of sndMutex for dsd) is in the linked binary
 data_020a1aac         # MessageWindow: 13 unreferenced s16 after gCardAttributeValues
-func_02006850
+# Eight words of os_exception.c that no code reads or writes.
+data_020bdf78

@@ -77,7 +77,8 @@ typedef struct WMDev {
     u16 h00;
     u16 pad02;
     WMWork *work;          /* 0x04 */
-    u8 pad08[0x48];
+    u32 freeSlots[8];      /* 0x08 OSMessageQueue */
+    void *freeSlotMsgs[10]; /* 0x28 */
     WMInd ind;             /* 0x50 */
 } WMDev;
 extern WMDev data_020c06e0;

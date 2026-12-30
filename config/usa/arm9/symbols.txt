@@ -4701,7 +4701,6 @@ gAsyncUncompContext kind:bss addr:0x020d540c
 gFsFile kind:bss addr:0x020d5440
 gCurrentDir kind:bss addr:0x020d5488
 @100 kind:bss addr:0x020d5508 local
-data_020d5514 kind:bss addr:0x020d5514
 gSoundHeapBuffer kind:bss addr:0x020d5520
 @564 kind:bss addr:0x0220e520 local
 @481 kind:bss addr:0x0220e52c local
@@ -4735,7 +4734,6 @@ sCache kind:bss addr:0x0220f10c local
 sManager kind:bss addr:0x0220f110 local
 @4 kind:bss addr:0x0220f114 local
 @20 kind:bss addr:0x0220f120 local
-data_0220f12c kind:bss addr:0x0220f12c
 gMicBuffer kind:bss addr:0x0220f140
 gSendMessage kind:bss addr:0x0220f540
 data_0220f544 kind:bss addr:0x0220f544

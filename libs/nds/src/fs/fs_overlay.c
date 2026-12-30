@@ -1,4 +1,5 @@
 #include <nitro/private/fs_dev.h>
+#include <nitro/math.h>
 
 typedef struct {
     u32 id;
@@ -31,7 +32,6 @@ extern u32 data_020baef8_end[];
 
 void FS_InitFile(FSFile *f);
 BOOL FS_OpenFileRange(FSFile *f, FSArchive *arc, u32 start, u32 end, int id);
-BOOL FS_OpenFileById(FSFile *f, FSFileID id);
 BOOL FS_CloseFile(FSFile *f);
 int FS_ReadFile(FSFile *f, void *buf, int len);
 u32 GetOverlayReadSize(FSOverlayInfo *ov);
@@ -41,7 +41,6 @@ BOOL ReadOverlayInfoEntry(FSOverlayInfo *out, int target, int id, FSArchive *arc
                           u32 size7);
 BOOL FS_LoadOverlayInfo(FSOverlayInfo *out, int target, int id);
 BOOL FS_ReadOverlayFile(FSOverlayInfo *ov);
-void MATH_HmacSHA1(u8 *digest, const void *data, u32 len, const void *key, u32 keylen);
 BOOL CompareDigest(const u8 *expected, const void *data, u32 len);
 void func_0200b2f4(FSOverlayInfo *ov);
 void RunOverlayDestructors(FSOverlayInfo *ov);

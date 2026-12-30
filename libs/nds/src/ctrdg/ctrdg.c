@@ -18,7 +18,7 @@ typedef struct {
 CTRDGWork data_020c11a0;
 CartHeader data_020c11c0 __attribute__((aligned(32))); // cache-line aligned for the DMA read
 // Work of the cartridge thread: the thread, the pending request and the request buffer.
-u32 data_020c1280[0x3a];
+CtrdgThread data_020c1280;
 
 void InitCtrdg(void) {
     if (data_020c11a0.init != 0) {
@@ -35,7 +35,7 @@ void InitCtrdg(void) {
     PXI_SetFifoRecvCallback(0xd, 0);
     PXI_SetFifoRecvCallback(0xd, (void *) func_0201209c);
     data_020c11a0.cb = 0;
-    CreateCtrdgTaskThread(data_020c1280);
+    CreateCtrdgTaskThread(&data_020c1280);
     PXI_SetFifoRecvCallback(0x11, (void *) func_0201210c);
     func_02011d80(0);
 }

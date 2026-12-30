@@ -7,7 +7,8 @@ typedef struct {
 } WMDataSet;  /* 0x200 bytes, one of 4 at the start of WMDataSharingInfo */
 u32 data_020a5070 = 0x10000;
 
-void WmFifoReceive(u32 tag, u16 *m, int err) {
+void WmFifoReceive(int tag, u32 data, BOOL err) {
+    u16 *m = (u16 *) data;
     WMWork *w = data_020c06e0.work;
     u16 id;
     WMCb cb;
@@ -328,7 +329,7 @@ int func_02010674(WMCb cb, int b, int c) {
 int func_02010684(WMCb cb, int b, int c, int d) {
     int r;
     WMWork *w;
-    r = func_0200f8e8((int) cb, c);
+    r = func_0200f8e8(cb, c);
     if (r != 0) {
         return r;
     }

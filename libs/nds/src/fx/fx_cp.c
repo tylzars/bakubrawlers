@@ -1,4 +1,6 @@
 #include <nitro/internal.h>
+#include <nitro/fx.h>
+#include <nitro/private/geom.h>
 
 #define REG_DIVCNT (*(vu16 *) 0x04000280)
 #define REG_DIV_NUMER (*(vs64 *) 0x04000290)
@@ -16,8 +18,6 @@
 #define REG_SQRT_PARAM_H (*(vu32 *) 0x040002bc)
 
 
-void FX_DivAsync(fx32 num, fx32 den);
-fx32 FX_GetDivResult(void);
 void FX_InvAsync(fx32 x);
 fx32 FX_GetSqrtResult(void);
 
@@ -33,7 +33,7 @@ s64 FX_DivFx64c(fx32 num, fx32 den) {
     return REG_DIV_RESULT;
 }
 
-s64 FX_InvFx64c(fx32 x) {
+fx64 FX_InvFx64c(fx32 x) {
     FX_InvAsync(x);
     while (REG_DIVCNT & 0x8000) {
     }
@@ -50,7 +50,7 @@ fx32 FX_Sqrt(fx32 x) {
     return FX_GetSqrtResult();
 }
 
-s64 FX_GetDivResultFx64c(void) {
+fx64 FX_GetDivResultFx64c(void) {
     while (REG_DIVCNT & 0x8000) {
     }
     return REG_DIV_RESULT;

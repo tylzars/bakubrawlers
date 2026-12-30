@@ -1,9 +1,11 @@
+#include <nitro/private/sdk.h>
+
 // CPSR interrupt-mask, processor-mode and busy-wait helpers (0x020070f8-0x02007188), hand-written assembly.
 
 // OS_EnableInterrupts: clears the IRQ-disable bit (0x80) in CPSR; returns the
 // previous value of that bit.
 // Not compiled: reads and writes CPSR with mrs/msr, which C has no expression for.
-asm unsigned int OS_EnableInterrupts(void) {
+asm OSIntrMode OS_EnableInterrupts(void) {
     mrs r0, cpsr
     bic r1, r0, #0x80
     msr cpsr_c, r1
@@ -13,7 +15,7 @@ asm unsigned int OS_EnableInterrupts(void) {
 
 // OS_DisableInterrupts: sets the IRQ-disable bit; returns its previous value.
 // Not compiled: reads and writes CPSR with mrs/msr, which C has no expression for.
-asm unsigned int OS_DisableInterrupts(void) {
+asm OSIntrMode OS_DisableInterrupts(void) {
     mrs r0, cpsr
     orr r1, r0, #0x80
     msr cpsr_c, r1
@@ -24,7 +26,7 @@ asm unsigned int OS_DisableInterrupts(void) {
 // OS_RestoreInterrupts(old): sets the IRQ-disable bit to 'old' (0 or 0x80);
 // returns the bit's previous value.
 // Not compiled: reads and writes CPSR with mrs/msr, which C has no expression for.
-asm unsigned int OS_RestoreInterrupts(unsigned int old) {
+asm OSIntrMode OS_RestoreInterrupts(OSIntrMode old) {
     mrs r1, cpsr
     bic r2, r1, #0x80
     orr r2, r2, r0
@@ -36,7 +38,7 @@ asm unsigned int OS_RestoreInterrupts(unsigned int old) {
 // OS_DisableInterrupts_IrqAndFiq: sets both disable bits (0xc0); returns their
 // previous value.
 // Not compiled: reads and writes CPSR with mrs/msr, which C has no expression for.
-asm unsigned int OS_DisableInterrupts_IrqAndFiq(void) {
+asm OSIntrMode OS_DisableInterrupts_IrqAndFiq(void) {
     mrs r0, cpsr
     orr r1, r0, #0xc0
     msr cpsr_c, r1
@@ -47,7 +49,7 @@ asm unsigned int OS_DisableInterrupts_IrqAndFiq(void) {
 // OS_RestoreInterrupts_IrqAndFiq(old): sets both bits (0xc0 field) to 'old';
 // returns the previous value.
 // Not compiled: reads and writes CPSR with mrs/msr, which C has no expression for.
-asm unsigned int OS_RestoreInterrupts_IrqAndFiq(unsigned int old) {
+asm OSIntrMode OS_RestoreInterrupts_IrqAndFiq(OSIntrMode old) {
     mrs r1, cpsr
     bic r2, r1, #0xc0
     orr r2, r2, r0

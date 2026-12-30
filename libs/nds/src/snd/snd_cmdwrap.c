@@ -60,24 +60,24 @@ void func_02008118(u32 a, u32 b, u32 c) {
     PushNewCommand(0x14, a, b, c, 0);
 }
 
-void func_02008140(u32 a, u32 b) {
+void func_02008140(u32 a, u32 b, u32 c, u32 d) {
     PushNewCommand(0x15, a, b, 0, 0);
 }
 
-void func_02008160(u32 p0, u32 p1, u32 p2, u32 p3, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10) {
-    PushNewCommand(0xe, p0 | (a9 << 16), p2, (a7 << 24) | (a8 << 22) | a6, (p3 << 26) | (p1 << 24) | (a10 << 16) | a5);
+void func_02008160(u32 p0, u32 p1, void *addr, u32 p3, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10) {
+    PushNewCommand(0xe, p0 | (a9 << 16), (u32) addr, (a7 << 24) | (a8 << 22) | a6, (p3 << 26) | (p1 << 24) | (a10 << 16) | a5);
 }
 
-void func_020081ac(u32 a, u32 b) {
-    PushNewCommand(0x1e, a, b, 0, 0);
+void func_020081ac(void *start, void *end) {
+    PushNewCommand(0x1e, (u32) start, (u32) end, 0, 0);
 }
 
-void func_020081cc(u32 a, u32 b) {
-    PushNewCommand(0x1f, a, b, 0, 0);
+void func_020081cc(void *start, void *end) {
+    PushNewCommand(0x1f, (u32) start, (u32) end, 0, 0);
 }
 
-void func_020081ec(u32 a, u32 b) {
-    PushNewCommand(0x20, a, b, 0, 0);
+void func_020081ec(void *start, void *end) {
+    PushNewCommand(0x20, (u32) start, (u32) end, 0, 0);
 }
 
 void func_0200820c(u32 a) {

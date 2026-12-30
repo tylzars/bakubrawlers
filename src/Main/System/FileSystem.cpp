@@ -38,14 +38,10 @@ static inline BOOL IsBusy(const FSFile *file) {
     return FALSE;
 }
 
-extern "C" int FS_SeekFile(void *file, s32 offset, u32 origin);
-extern "C" int FS_ReadFile(void *file, void *dst, u32 len);
 extern "C" int FS_ReadFileAsync(void *file, void *dst, u32 len);
-extern "C" int FS_CloseFile(void *file);
 extern "C" void FS_WaitFile(void *file);
 extern "C" void FS_CancelFile(void *file);
 extern "C" int FS_OpenFile(void *file, const char *path);
-extern "C" void FS_InitFile(void *file);
 extern "C" void MI_InitUncompContextLZ(void *ctx, void *dst, const void *header);
 extern "C" int MI_UncompLZChunk(void *ctx, void *src, u32 len);
 extern "C" void DC_FlushRange(void *buf, u32 size);

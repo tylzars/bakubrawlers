@@ -2,22 +2,16 @@
 #include <nnsys/private/nns_types.h>
 
 typedef struct {
-    void *freeList; // 0x00 free regions in address order
-    void *nodePool; // 0x04 unused region nodes
+    GfdRegionList freeList; // 0x00 free regions in address order
+    GfdRegionList nodePool; // 0x04 unused region nodes
     u32 vramSize;
-    u8 *mem;
+    GfdRegion *mem;
     u32 memSize;
 } GfdLnkMan;
 GfdLnkMan data_022115dc;
 extern u32 (*data_020a5888)(u32 size, int is4pltt, u32 opt);
 extern int (*data_020a588c)(u32 key);
 
-extern u32 ChainNodes(void *mem, u32 n);
-extern void ClearFreeRegions(void *man);
-extern void AddFreeRegion(void *man, void *tbl, u32 start, u32 size);
-extern void MergeAllFreeRegions(void *man, void *tbl);
-extern int AllocFromFreeRegions(void *man, void *tbl, u32 *out, u32 size, u32 align);
-extern int MergeAndAddFreeRegion(void *man, void *tbl, u32 pos, u32 size);
 
 u32 AllocPlttLnkKey(u32 size, int is4x4, u32 opt);
 int FreePlttLnkKey(u32 key);
@@ -69,7 +63,7 @@ int FreePlttLnkKey(u32 key) { // free by key
 }
 
 void ResetPlttLnkMan(void) { // reset
-    data_022115dc.nodePool = ChainNodes(data_022115dc.mem, data_022115dc.memSize >> 4);
+    data_022115dc.nodePool.head = ChainNodes(data_022115dc.mem, data_022115dc.memSize >> 4);
     ClearFreeRegions(&data_022115dc.freeList);
     AddFreeRegion(&data_022115dc.freeList, &data_022115dc.nodePool, 0, data_022115dc.vramSize);
     MergeAllFreeRegions(&data_022115dc.freeList, &data_022115dc.nodePool);

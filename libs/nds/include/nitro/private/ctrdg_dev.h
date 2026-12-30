@@ -1,5 +1,6 @@
 #pragma once
 #include <nitro/private/rtcdev.h>
+#include <nitro/private/os_types.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -51,9 +52,15 @@ void func_0201209c(u32 tag, u32 data);
 void func_0201210c(u32 tag, u32 data);
 void func_02011e7c(void);
 void func_020120f8(void);
-void CreateCtrdgTaskThread(u32 *p);
+// The cartridge thread, its busy flag and its task, in one block.
+typedef struct CtrdgThread {
+    OSThread thread;      // 0x00
+    u32 busy;             // 0xc0
+    u8 task[0x24];        // 0xc4 a CTRDGTask
+} CtrdgThread;
+void CreateCtrdgTaskThread(CtrdgThread *p);
 void func_020121ac(void *p);
-void CtrdgTaskThread(u32 *w);
+void CtrdgTaskThread(void *arg);
 void func_02011ab0(void);
 
 #define EXMEMCNT (*(vu16 *) 0x04000204)

@@ -3,29 +3,16 @@
 
 typedef struct { u8 type; u8 flags; u16 pad; u32 id; } SndGroupEnt;   // 0 sequence, 1 bank, 2 wave archive, 3 sequence archive
 typedef struct { u32 count; SndGroupEnt ent[1]; } SndGroup;
-typedef struct { u32 file; u16 bank; } SndSeqInfo;      // INFO sequence record (fileId at 0, bank at 4)
 typedef struct { u32 file; u16 wave[4]; } SndBankInfo;  // INFO bank record
 typedef struct { u32 file:24; u32 split:8; } SndFileInfo;   // file id; split bit 0 = wave data is stored per entry
 
-extern u32 func_02038a24(u32 id, void *heap, int flag);
-extern u32 func_02038a90(u32 id, void *heap, int flag);
-extern u32 LoadBankFile(u32 id, void *heap, int flag);
-extern u32 LoadSplitWaveArcHeaderAndTable(u32 id, void *heap, int flag);
-extern u32 LoadWaveArcFile(u32 id, void *heap, int flag);
-extern int LoadBankWaveArcEntries(u32 wave, u32 bank, int idx, u32 file, void *heap);
-extern void LinkBankToWaveArc(u32 bank, int idx, u32 wave);
-int LoadSeqAndBank(int id, u32 flags, void *heap, int flag, u32 *out);
-int func_02038758(int id, u32 flags, void *heap, int flag, u32 *out);
-int LoadBankAndWaveArcs(int id, u32 flags, void *heap, int flag, u32 *out);
-int LoadWaveArc(int id, u32 flags, void *heap, int flag, u32 *out);
-int LoadGroupEntries(int group, void *heap);
 
 // 1 when every item loaded (LoadGroupEntries returns 0 then): the opposite polarity of LoadGroupEntries.
-int LoadGroup(int group, void *heap) {
+int LoadGroup(int group, SndHeap *heap) {
     return LoadGroupEntries(group, heap) == 0 ? 1 : 0;
 }
 
-int LoadGroupEntries(int group, void *heap) {   // load every item of a group: 0 when all loaded, else the error
+int LoadGroupEntries(int group, SndHeap *heap) {   // load every item of a group: 0 when all loaded, else the error
     SndGroup *g = GetGroupInfo(group);
     u32 i;
     SndGroupEnt *e;
@@ -55,9 +42,9 @@ int LoadGroupEntries(int group, void *heap) {   // load every item of a group: 0
     return 0;
 }
 
-int LoadSeqAndBank(int id, u32 flags, void *heap, int flag, u32 *out) {   // load a sequence and its bank
+int LoadSeqAndBank(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a sequence and its bank
     SndSeqInfo *info = GetSeqInfo(id);
-    u32 seq;
+    void *seq;
     int r;
     if (info == 0) return 2;
     r = LoadBankAndWaveArcs(info->bank, flags, heap, flag, 0);
@@ -72,9 +59,9 @@ int LoadSeqAndBank(int id, u32 flags, void *heap, int flag, u32 *out) {   // loa
     return 0;
 }
 
-int func_02038758(int id, u32 flags, void *heap, int flag, u32 *out) {   // load a sequence archive
+int func_02038758(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a sequence archive
     SndSeqInfo *info = func_02037ddc(id);
-    u32 seq;
+    void *seq;
     if (info == 0) return 3;
     if ((flags & 8) != 0) {
         seq = func_02038a90(info->file, heap, flag);
@@ -86,10 +73,10 @@ int func_02038758(int id, u32 flags, void *heap, int flag, u32 *out) {   // load
     return 0;
 }
 
-int LoadBankAndWaveArcs(int id, u32 flags, void *heap, int flag, u32 *out) {   // load a bank and its wave archives
+int LoadBankAndWaveArcs(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a bank and its wave archives
     SndBankInfo *bank = GetBankInfo(id);
     SndFileInfo *wave;
-    u32 file, tmp;
+    void *file, *tmp;
     int i, r;
     u32 loadWave;
     if (bank == 0) return 4;
@@ -115,9 +102,9 @@ int LoadBankAndWaveArcs(int id, u32 flags, void *heap, int flag, u32 *out) {   /
     return 0;
 }
 
-int LoadWaveArc(int id, u32 flags, void *heap, int flag, u32 *out) {   // load a wave archive
+int LoadWaveArc(int id, u32 flags, SndHeap *heap, int flag, void **out) {   // load a wave archive
     SndFileInfo *wave = GetWaveArcInfo(id);
-    u32 w;
+    void *w;
     if (wave == 0) return 5;
     if ((flags & 4) != 0) {
         if (((wave->split & 1)) != 0) {

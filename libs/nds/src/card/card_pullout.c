@@ -1,6 +1,6 @@
 #include <nitro/private/card_dev.h>
 extern u8 data_020c06c0[];
-void CardPulloutFifoReceive(u32 tag, u32 data, int err);
+void CardPulloutFifoReceive(int tag, u32 data, BOOL err);
 void TerminateAfterCardPullout(void);
 void CardPulloutFifoSend(u32 a, u32 b);
 
@@ -14,7 +14,7 @@ void InitCardPullout(void) {
 
 #define PO ((CardPullout *) data_020c06c0)
 // Also called directly by func_0200f838 with (0xe, 0x11, 0).
-void CardPulloutFifoReceive(u32 tag, u32 data, int err) {
+void CardPulloutFifoReceive(int tag, u32 data, BOOL err) {
     if ((data & 0x3f) == 0x11) {
         BOOL r;
         if (PO->pulledOut != 0) {

@@ -323,19 +323,19 @@ void GX_DisableBankForBG(void) {
 void GX_DisableBankForOBJ(void) {
     DisableBankFor(&data_020bdc08[2]);
 }
-void GX_DisableBankForBGExtPltt(void) {
+u32 GX_DisableBankForBGExtPltt(void) {
     reg_GX_DISPCNT_ &= ~0x40000000;
-    DisableBankFor(&data_020bdc08[7]);
+    return DisableBankFor(&data_020bdc08[7]);
 }
-void GX_DisableBankForOBJExtPltt(void) {
+u32 GX_DisableBankForOBJExtPltt(void) {
     reg_GX_DISPCNT_ &= ~0x80000000;
-    DisableBankFor(&data_020bdc08[8]);
+    return DisableBankFor(&data_020bdc08[8]);
 }
-void GX_DisableBankForTex(void) {
-    DisableBankFor(&data_020bdc08[4]);
+u32 GX_DisableBankForTex(void) {
+    return DisableBankFor(&data_020bdc08[4]);
 }
-void GX_DisableBankForTexPltt(void) {
-    DisableBankFor(&data_020bdc08[5]);
+u32 GX_DisableBankForTexPltt(void) {
+    return DisableBankFor(&data_020bdc08[5]);
 }
 void GX_DisableBankForSubBG(void) {
     DisableBankFor(&data_020bdc08[9]);
@@ -343,13 +343,13 @@ void GX_DisableBankForSubBG(void) {
 void GX_DisableBankForSubOBJ(void) {
     DisableBankFor(&data_020bdc08[10]);
 }
-void GX_DisableBankForSubBGExtPltt(void) {
+u32 GX_DisableBankForSubBGExtPltt(void) {
     reg_GXS_DISPCNT &= ~0x40000000;
-    DisableBankFor(&data_020bdc08[11]);
+    return DisableBankFor(&data_020bdc08[11]);
 }
-void GX_DisableBankForSubOBJExtPltt(void) {
+u32 GX_DisableBankForSubOBJExtPltt(void) {
     reg_GXS_DISPCNT &= ~0x80000000;
-    DisableBankFor(&data_020bdc08[12]);
+    return DisableBankFor(&data_020bdc08[12]);
 }
 
 u32 ResetBankFor(u16 *banks) {

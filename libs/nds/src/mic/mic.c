@@ -4,7 +4,7 @@ extern int MicSendStartAutoSampling(u32 buf, u32 size, u32 rate, u32 type);
 extern int MicSendStopAutoSampling(void);
 extern void MicStoreResult(u32 res, void *arg);
 extern void MicWaitNotBusy(void);
-extern void MicFifoReceive(u32 tag, u32 data, int err);
+extern void MicFifoReceive(int tag, u32 data, BOOL err);
 
 void MIC_Init(void) {
     if (micWork.init) {
@@ -109,7 +109,7 @@ u32 func_0200c9ac(void) {
     return *(vu32 *) 0x027fff90;
 }
 
-void MicFifoReceive(u32 tag, u32 data, int err) {
+void MicFifoReceive(int tag, u32 data, BOOL err) {
     u32 res;
     u16 cmd, r;
     if (err) {

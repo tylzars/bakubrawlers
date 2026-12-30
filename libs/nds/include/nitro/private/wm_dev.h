@@ -3,6 +3,7 @@
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32;
 typedef signed short s16; typedef signed int s32; typedef int BOOL;
 
+#include <nitro/private/sdk.h>
 #include <nitro/private/wm_work.h>
 
 typedef struct { u16 h0; u8 pad2[3]; struct { u8 f0 : 1; u8 f1 : 1; } b; u16 pad6; u32 w8; } CtrdgInfo;
@@ -18,23 +19,19 @@ extern void MI_CpuFill8(void *d, u8 v, u32 n);
 extern void MIi_CpuClear16(u16 v, void *d, u32 n);
 extern void MIi_CpuClear32(u32 v, void *d, u32 n);
 extern void MIi_CpuClearFast(u32 v, void *d, u32 n);
-extern u32 OS_DisableInterrupts(void);
-extern void OS_RestoreInterrupts(u32 e);
 extern void CpuSet(void *src, void *dst, u32 ctl);
-extern void OS_Terminate(void);
-extern void OS_GetMacAddress(void *p);
-extern u16 OS_GetLockID(void);
-extern void func_0200faf8(void);
+extern void OS_GetMacAddress(u8 *macAddress);
+extern int func_0200faf8(void);
 extern WMWork *func_0200fcf4(void);
 extern int func_0200fd04(void);
 extern int func_0200fd20(void);
 extern int func_0200fd68(int n, ...);
-extern int func_0200f8e8(int a, int b);
-extern void func_0200fb68(int cmd, WMCb cb);
-extern int func_0200fbd8(int cmd, int n, ...);
+extern int func_0200f8e8(void *buf, u32 dma);
+extern void func_0200fb68(u32 idx, WMCb cb);
+extern int func_0200fbd8(u32 cmd, u16 argc, ...);
 extern int func_0200fc84(void *p, u32 n);
-extern u32 CountSetBits(u32 a);
-extern int RTC_Init(void);
+extern unsigned CountSetBits(unsigned a);
+extern void RTC_Init(void);
 extern int RTC_GetDate(u32 *p);
 
 extern void func_020101a8(void);

@@ -163,10 +163,6 @@ void ExpHeapFree(ExpHeap *h, void *p) {
     MergeRegionIntoFreeList(&h->body, &reg);
 }
 
-typedef struct FrmState { u32 tag; void *head; void *tail; struct FrmState *next; } FrmState;
-typedef struct { void *head; void *tail; FrmState *state; } FrmBody;
-typedef struct { NNSFndHeapHead head; FrmBody body; } FrmHeap;
-
 FrmHeap *InitFrmHeapAt(FrmHeap *h, void *end, u16 opt) {   // create a frame heap over [h, end)
     InitAndLinkHeapHead(&h->head, 0x46524d48, (u8 *)h + 0x30, end, opt);
     h->body.head = h->head.start;
@@ -204,13 +200,13 @@ void ResetFrmTailAndStateTails(FrmHeap *h) {   // free the tail end
     for (s = h->body.state; s; s = s->next) s->tail = h->head.end;
     h->body.tail = h->head.end;
 }
-FrmHeap *CreateFrmHeapInRange(u32 start, u32 size, u16 opt) {
-    u32 end = (size + start) & ~3;
-    start = (start + 3) & ~3;
+FrmHeap *CreateFrmHeapInRange(void *where, u32 size, u16 opt) {
+    u32 end = (size + (u32) where) & ~3;
+    u32 start = ((u32) where + 3) & ~3;
     if (start > end || end - start < 0x30) return 0;
     return InitFrmHeapAt((FrmHeap *)start, (void *)end, opt);
 }
-void UnlinkFrmHeap(NNSFndHeapHead *h) { UnlinkHeapHead(h); }   // destroy
+void UnlinkFrmHeap(FrmHeap *h) { UnlinkHeapHead(&h->head); }   // destroy
 void *FrmHeapAlloc(FrmHeap *h, u32 size, s32 align) {
     if (size == 0) size = 1;
     size = (size + 3) & ~3;

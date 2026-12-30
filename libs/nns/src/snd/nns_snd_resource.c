@@ -1,9 +1,6 @@
 // NitroSystem sound library: channel, capture and alarm reservation.
-#include <nnsys/private/nns_snd_types.h>
+#include <nnsys/private/nns_snd_arc.h>
 
-extern void func_02037a74(void);
-extern void func_020080d8(u32, u32);
-extern void func_020080f8(u32, u32);
 
 SndRes data_02213a00;
 

@@ -1,4 +1,5 @@
 #include <nitro/private/fs_dev.h>
+#include <nitro/math.h>
 
 typedef struct {
     u32 h[5];       // 0x00
@@ -181,7 +182,7 @@ void MATH_SHA1Final(SHA1Ctx *c, u8 *out) {
     MI_CpuClear32(&c, 4);
 }
 
-void MATH_HmacSHA1(u8 *out, const u8 *data, u32 len, const u8 *key, int keylen) {
+void MATH_HmacSHA1(u8 *out, const void *data, u32 len, const void *key, u32 keylen) {
     SHA1Ctx ctx;
     u8 dig[20];
     HashDesc d = {20, 64, NULL, NULL, NULL, NULL, NULL};

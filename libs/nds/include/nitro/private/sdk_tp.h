@@ -1,18 +1,11 @@
 #pragma once
 #include "types.h"
+#include <nitro/private/os_types.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// OS / PXI (earlier ranges)
-u32  OS_DisableInterrupts(void);
-u32  OS_RestoreInterrupts(u32 state);
-void OS_Terminate(void); // called as panic path
-void PXI_Init(void);
-void PXI_SetFifoRecvCallback(u32 tag, void (*cb)(u32 tag, u32 data, int err));
-BOOL PXI_IsCallbackReady(u32 tag, u32 proc);
-int  PXI_SendWordByFifo(u32 tag, u32 data, int err);
 
 // Touch panel
 typedef struct { u16 x, y, touch, validity; } TPData;
@@ -81,14 +74,16 @@ typedef struct {
     void *cbArg;         // 0x24
     u16 *resultPtr;      // 0x28
 } PMWork;
+void PmPrependPreCallback(PMCallbackInfo *node);
+void PmAppendPostCallback(PMCallbackInfo *node);
+void PmRemovePreCallback(PMCallbackInfo *node);
+void PmRemovePostCallback(PMCallbackInfo *node);
 extern PMWork pmWork;    // pmWork
 extern void (*pmWaitFunc)(void); // pmWaitFunc
 
 u32 OS_GetCpsrIrqBits(void); // returns CPSR I-bit mask
 u32 OS_GetProcMode(void);
-void OS_SpinWait(u32 cycles);
 void PXIi_HandlerRecvFifoNotEmpty(void);
-void WaitByLoop(u32 n);   // BIOS call
 typedef struct { s16 x0, y0, xDotSize, yDotSize; } TPCalibrateParam;
 
 #ifdef __cplusplus

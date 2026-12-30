@@ -1,5 +1,7 @@
 // Rotation/scale helpers in ITCM: 0x01ffcef4-0x01ffd190. Compiler: 2.0/sp1p5 (7 of 8 match).
 #include <nitro/internal.h>
+#include <nitro/fx.h>
+#include <nitro/private/geom.h>
 
 extern const s16 FX_SinCosTable_[];   // sin/cos pairs indexed by angle >> 4
 void MTX_RotX33_(MtxFx33 *m, fx32 sin, fx32 cos);
@@ -9,19 +11,17 @@ void MTX_RotX43_(MtxFx43 *m, fx32 sin, fx32 cos);
 void MTX_RotY43_(MtxFx43 *m, fx32 sin, fx32 cos);
 void MTX_RotZ43_(MtxFx43 *m, fx32 sin, fx32 cos);
 void MTX_Concat33(const MtxFx33 *a, const MtxFx33 *b, MtxFx33 *ab);
-void MTX_Concat43(const MtxFx43 *a, const MtxFx43 *b, MtxFx43 *ab);
-void MTX_Concat22(const fx32 *a, const fx32 *b, fx32 *ab);
 
 void MTX_ScaleRot22(MtxFx22 *out, fx32 sx, fx32 sy, u16 angle) {
-    fx32 scale[4];
-    fx32 rot[4];
+    MtxFx22 scale;
+    MtxFx22 rot;
     int idx = angle >> 4;
     fx32 sn, cs;
-    scale[0] = sx; scale[1] = 0; scale[2] = 0; scale[3] = sy;
+    scale._[0] = sx; scale._[1] = 0; scale._[2] = 0; scale._[3] = sy;
     sn = FX_SinCosTable_[idx * 2];
     cs = FX_SinCosTable_[idx * 2 + 1];
-    rot[0] = cs; rot[1] = sn; rot[2] = -sn; rot[3] = cs;
-    MTX_Concat22(scale, rot, (fx32 *) out);
+    rot._[0] = cs; rot._[1] = sn; rot._[2] = -sn; rot._[3] = cs;
+    MTX_Concat22(&scale, &rot, out);
 }
 
 void MTX_SetTranslation43(MtxFx43 *m, VecFx32 *v) {

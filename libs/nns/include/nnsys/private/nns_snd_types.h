@@ -2,9 +2,13 @@
 #ifndef SND_TYPES_H
 #define SND_TYPES_H
 #include <nnsys/private/nns_types.h>
+#include <nitro/private/snd_h.h>
+#include <nitro/private/sdk_tp.h>
+#include <nitro/private/fs_dev.h>
 
 typedef struct SndHandle SndHandle;
-typedef struct { s32 value; s32 target; s32 step; s32 frames; } SndRamp;   // volume ramp
+typedef struct SndHeap SndHeap;
+typedef struct { s32 cur, target, pos, len; } SndRamp;     // linear ramp: cur..target over len steps
 
 typedef struct SndPlayer {
     NNSFndList sounds;       // 0x00 active sounds, ordered by priority (link offset 0xc)
@@ -42,17 +46,14 @@ typedef struct SndSound {
 } SndSound;                     // stride 0x44
 
 struct SndHandle { struct SndSound * volatile sound; };
-struct SndPlayerHeapBlk { u32 pad0; u32 pad4; void *heap; SndSound *owner; u32 player; };
-
-// A {callback, argument, link} node of the pm callback lists (PmPrependPreCallback / PmAppendPostCallback), 12 bytes.
-typedef struct { void (*fn)(void *); void *arg; void *next; } SndCallbackRec;
+struct SndPlayerHeapBlk { u32 pad0; u32 pad4; SndHeap *heap; SndSound *owner; u32 player; };
 
 // PCM stream (NNSSndStrm). Registered in data_022142e8.
 typedef void (*SndStrmCallback)(int phase, int chCount, void **bufs, u32 size, int fmt, void *arg);
 typedef struct SndStrm {
     u32 pad0[2];
-    SndCallbackRec cbA;      // 0x08 pm pre-list node: SndStrmPmPreCallback
-    SndCallbackRec cbB;      // 0x14 drain callback
+    PMCallbackInfo cbA;      // 0x08 pm pre-list node: SndStrmPmPreCallback
+    PMCallbackInfo cbB;      // 0x14 drain callback
     u32 fmt;                 // 0x20
     s32 active:1;            // 0x24 bit 0
     s32 registered:1;        // 0x24 bit 1
@@ -91,9 +92,8 @@ typedef struct {
 
 // Sound archive (SDAT) state
 typedef struct { u32 count; u32 off[1]; } SndArcTable;
-typedef struct { u32 offset, size, cache, b; } SndArcFatEnt;   // cache: loaded copy of the file (0 if none)
+typedef struct { u32 offset, size; void *cache; u32 b; } SndArcFatEnt;   // cache: loaded copy of the file (0 if none)
 typedef struct { u32 pad; u32 pad4; u32 count; SndArcFatEnt ent[1]; } SndArcFat;
-typedef struct { u32 archive, file; } SndFileId;
 typedef struct SndArc {
     u32 hdr0[4];             // 0x00 file header
     u32 symbOff, symbSize;   // 0x10
@@ -101,11 +101,91 @@ typedef struct SndArc {
     u32 fatOff, fatSize;     // 0x20
     u32 pad28[2];
     u32 opened;              // 0x30
-    u8 file[0x48];           // 0x34 FSFile
-    SndFileId fileId;        // 0x7c FSFileID
+    FSFile file;             // 0x34
+    FSFileID fileId;         // 0x7c
     SndArcFat *fat;          // 0x84
     void *symb;              // 0x88
     u8 *info;                // 0x8c
     u32 chunk;               // 0x90
 } SndArc;
+
+// players and sound slots
+extern void SetPlayerMaxSounds(int player, int count);
+extern void func_02036938(int player, int size);
+extern int CreatePlayerHeap(int player, SndHeap *heap, u32 size);
+extern void StopHandleSound(SndHandle *h, u32 fade);
+extern void StopPlayerSounds(u32 player, u32 fade);
+extern void StopSoundsWithIdPair(int a, int b, u32 fade);
+extern void InitSndHandle(SndHandle *h);
+extern void DetachSndHandle(SndHandle *h);
+extern int CountSoundsWithIdPair(int a, int b);
+extern void SetHandleVolB(SndHandle *h, u8 v);
+extern void SetHandleVolA(SndHandle *h, u8 v);
+extern void func_02036b68(SndHandle *h, u32 a);
+extern void func_02036b88(SndHandle *h, u32 a, int b);
+extern void SetHandleId(SndHandle *h, u32 id);
+extern void SetHandleIdPair(SndHandle *h, u32 a, u32 b);
+extern void InitSoundsAndPlayers(void);
+extern void UpdateSounds(void);
+extern SndSound *AllocHandleSound(SndHandle *h, u32 player, int prio);
+extern void func_02036ea8(SndSound *s);
+extern void StartSndSound(SndSound *s, u32 data, u32 offset, u32 bank);
+extern void StopSndSound(SndSound *s, u32 fade);
+extern SndHeap *TakePlayerHeap(u32 player, SndSound *sound);
+extern void ResetSound(SndSound *s);
+extern void InsertSoundIntoPlayer(SndPlayer *p, SndSound *s);
+extern void InsertSoundIntoUsedList(SndSound *s);
+extern void func_02037090(SndSound *s);
+extern SndSound *AllocSound(int prio);
+extern void ReleaseSound(SndSound *s);
+extern void PlayerHeapFreeCallback(SndPlayerHeapBlk *b);
+extern void SetSoundPriority(SndSound *s, u32 prio);
+
+// volume ramps
+extern void ClearRamp(SndRamp *r);
+extern void StartRamp(SndRamp *r, s32 target, s32 len);
+extern s32 GetRampValue(SndRamp *r);
+extern void AdvanceRamp(SndRamp *r);
+extern int IsRampDone(SndRamp *r);
+
+// init and per-frame update
+extern void InitSnd(void);
+extern void UpdateSnd(void);
+extern void func_020367b0(u32 volume);
+extern void SndPmPreCallback(void *arg);
+extern void SndPmPostCallback(void *arg);
+
+// capture
+extern void InitSndCapture(void);
+extern void UpdateSndCapture(void);
+extern void StopSndCapture(void);
+extern void func_02037a14(void);
+extern void func_02037a74(void);
+
+// channel, capture slot and alarm reservation
+extern int ReserveChannels(u32 mask);
+extern void UnreserveChannels(u32 mask);
+extern void func_02036878(u32 mask);
+extern int AllocSndResBitIndex(void);
+extern void FreeSndResBitIndex(int slot);
+extern void ClearSndRes(void);
+
+// PCM stream
+extern void InitSndStrm(SndStrm *s);
+extern int ReserveSndStrmChannels(SndStrm *s, int count, u8 *chans);
+extern void UnreserveSndStrmChannels(SndStrm *s);
+extern int SetupSndStrm(SndStrm *s, int fmt, void *buf, u32 size, u32 timer, s32 frames, SndStrmCallback cb,
+                        void *cbArg);
+extern void StartSndStrm(SndStrm *s);
+extern void StopSndStrmIfActive(SndStrm *s);
+extern void SetSndStrmVolume(SndStrm *s, int pos);
+extern void SetSndStrmChannelVolume(SndStrm *s, int idx, u32 off);
+extern void func_02037634(SndStrm *s, int idx, u32 v);
+extern void StopSndStrm(SndStrm *s);
+extern void DeactivateSndStrm(SndStrm *s);
+extern void func_02037708(SndStrm *s);
+extern void RunSndStrmCallback(SndStrm *s, int phase);
+extern void SndStrmPmPreCallback(SndStrm *s);
+extern void SndStrmPmPostCallback(SndStrm *s);
+extern void UpdateWavStrms(void);
 #endif

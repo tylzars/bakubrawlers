@@ -1,45 +1,11 @@
 // NitroSystem sound library: PCM stream (NNSSndStrm).
-#include <nnsys/private/nns_snd_types.h>
+#include <nnsys/private/nns_snd_arc.h>
 
 extern u32 data_022142e4;             // list initialised flag
 extern NNSFndList data_022142e8;      // active streams
 extern SndStrmChan data_02214334[16]; // per hardware channel buffer address
 extern void *data_022142f4[16];       // callback buffer pointers
 
-extern void NNS_FndInitList(void *list, u16 offset);
-extern void NNS_FndAppendListObject(void *list, void *obj);
-extern void NNS_FndRemoveListObject(void *list, void *obj);
-#define NNS_FndInitList NNS_FndInitList
-#define NNS_FndAppendListObject NNS_FndAppendListObject
-#define NNS_FndRemoveListObject NNS_FndRemoveListObject
-extern int ReserveChannels(u32 mask);
-extern void UnreserveChannels(u32 mask);
-extern int AllocSndResBitIndex(void);
-extern void FreeSndResBitIndex(int slot);
-extern void func_02008160(u32 ch, u32 fmt, void *addr, u32 loop, u32 loopStart, u32 loopEnd, u32 vol, u32 shift,
-                          u32 timer, u32 pan);
-extern void func_02008098(int slot, u32 start, u32 period, void (*cb)(void *), void *arg);
-extern u32 OS_DisableInterrupts(void);
-extern void OS_RestoreInterrupts(u32 irq);
-extern void func_0200800c(u32 chMask, u32 capMask, u32 alarmMask, u32 flags);
-extern void func_02008034(u32 chMask, u32 capMask, u32 alarmMask, u32 flags);
-extern void PmPrependPreCallback(void *);
-extern void PmAppendPostCallback(void *);
-extern void PmRemovePreCallback(void *);
-extern void PmRemovePostCallback(void *);
-extern u32 SND_GetCurrentCommandTag(void);
-extern void SND_FlushCommand(int);
-extern void SND_WaitForCommandProc(u32);
-extern s32 func_02008bec(u32);
-extern void func_02008118(u32 mask, u32 a, u32 b);
-extern void func_02008140(u32 mask, u32 a, u32 b, u32 c);
-void StopSndStrmIfActive(SndStrm *s);
-void StopSndStrm(SndStrm *s);
-void DeactivateSndStrm(SndStrm *s);
-void func_02037708(SndStrm *s);
-void RunSndStrmCallback(SndStrm *s, int phase);
-void SndStrmPmPreCallback(SndStrm *s);
-void SndStrmPmPostCallback(SndStrm *s);
 
 u32 data_022142e4;
 NNSFndList data_022142e8;
@@ -51,9 +17,9 @@ void InitSndStrm(SndStrm *s) { // stream init; also run by cri_file.c's func_020
         NNS_FndInitList(&data_022142e8, 0);
         data_022142e4 = 1;
     }
-    s->cbA.fn = (void (*)(void *)) SndStrmPmPreCallback;
+    s->cbA.func = (void (*)(void *)) SndStrmPmPreCallback;
     s->cbA.arg = s;
-    s->cbB.fn = (void (*)(void *)) SndStrmPmPostCallback;
+    s->cbB.func = (void (*)(void *)) SndStrmPmPostCallback;
     s->cbB.arg = s;
     s->chMask = 0;
     s->chCount = 0;

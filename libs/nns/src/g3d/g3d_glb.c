@@ -1,22 +1,13 @@
 // NitroSystem G3d: global state (G3dGlb), matrix helpers, resource setup.
 #include <nnsys/private/nns_g3d.h>
+#include <nitro/private/geom.h>
 #define U16(p, o) (*(u16 *) ((u8 *) (p) + (o)))
 #define U32(p, o) (*(u32 *) ((u8 *) (p) + (o)))
 #define U8(p, o) (*((u8 *) (p) + (o)))
 #define P32(p, o) (*(s32 *) ((u8 *) (p) + (o)))
-extern void SendFifoCommand(u32 cmd, const void *params, u32 count);
 extern void MIi_CpuCopy32(const void *src, void *dst, u32 size);
-extern void MTX_Identity43_(void *m43);      // MTX_Identity43
 extern void MTX_Identity44_(void *m44);      // MTX_Identity44
 extern void MTX_Identity33_(void *m33);      // MTX_Identity33
-extern void MTX_Inverse43(void *src, void *dst);   // MTX_Inverse43
-extern void MI_Copy64B(const void *src, void *dst);   // copy 4x4
-extern void MTX_Copy43To44(const void *src, void *dst);   // 4x3 to 4x4
-extern void MTX_Concat44(const void *a, const void *b, void *dst);   // MTX_Concat44
-extern void MTX_Concat43(void *a, void *b, void *dst);   // MTX_Concat43
-extern void MTX_ApplyScale43(void *src, void *dst, s32 x, s32 y, s32 z);   // scale
-extern long long FX_InvFx64c(s32 x);   // FX_Inv (64 bit)
-extern s32 FX_Div(s32 a, s32 b);
 extern void MIi_CpuClearFast(u32 data, void *dst, u32 size);
 extern void VEC_CrossProduct(void *a, void *b, void *dst);   // VEC_CrossProduct
 extern void VEC_Normalize(void *src, void *dst);   // VEC_Normalize
@@ -26,9 +17,6 @@ static inline s32 FxMul(s32 a, s32 b) {
 
 // G3d global state (G3dGlb): one struct, which every access fits; the base translation/scale and the dirty flags sit at
 // 0xe0/0xec/0xfc.
-typedef struct {
-    s32 x, y, z;
-} VecFx32;
 typedef union {
     u32 w[0x99];
     struct {
@@ -42,8 +30,8 @@ typedef union {
 extern G3dGlb data_02211374;
 extern G3dGlb data_02211374_b; // same address as data_02211374: the second literal-pool word of func_02032284
 #define GU (data_02211374.w)
-extern u8 data_0221137c[], data_022113c0[], data_02211430[], data_02211474[], data_022114a4[], data_022114d4[],
-    data_02211534[], data_02211574[];
+extern MtxFx44 data_0221137c, data_02211534, data_02211574;
+extern MtxFx43 data_022113c0, data_02211430, data_02211474, data_022114a4, data_022114d4;
 extern u32 data_022113f4[], data_0221141c[];
 
 void InitG3dGlb(void) {
@@ -55,8 +43,8 @@ void InitG3dGlb(void) {
     g[0x90 / 4] = 0x60293130;
     g[0xa4 / 4] = 0x33333333;
     g[0xb8 / 4] = 0x2a1b19;
-    MTX_Identity43_(data_022113c0);
-    MTX_Identity44_(data_0221137c);
+    MTX_Identity43_(&data_022113c0);
+    MTX_Identity44_(&data_0221137c);
     g[0x80 / 4] = 0x2d8b62d8;
     g[0x84 / 4] = 0x40000200;
     g[0x88 / 4] = 0x40000200 - 0xc0000001;
@@ -72,7 +60,7 @@ void InitG3dGlb(void) {
     g[0xe0 / 4] = 0;
     g[0xe4 / 4] = 0;
     g[0xe8 / 4] = 0;
-    MTX_Identity33_(data_02211430);
+    MTX_Identity33_(&data_02211430);
     g[0xec / 4] = 0x1000;
     g[0xf0 / 4] = 0x1000;
     g[0xf4 / 4] = 0x1000;
@@ -124,10 +112,10 @@ void func_02032394(u32 specular, u32 emission, BOOL shininess) {
 }
 void *func_020323b8(void) { // inverse of the current position matrix (cached)
     if (!(GU[0xfc / 4] & 8)) {
-        MTX_Inverse43(data_022113c0, data_02211474);
+        MTX_Inverse43(&data_022113c0, &data_02211474);
         GU[0xfc / 4] |= 8;
     }
-    return data_02211474;
+    return &data_02211474;
 }
 s32 InvertMtx44(s32 *src, s32 *dstp) { // MTX_Inverse44 (Gauss-Jordan, fixed point)
     s32 tmp[4][4];
@@ -181,40 +169,40 @@ s32 InvertMtx44(s32 *src, s32 *dstp) { // MTX_Inverse44 (Gauss-Jordan, fixed poi
 }
 void *func_02032604(void) { // inverse of the projection matrix (cached)
     if (!(GU[0xfc / 4] & 0x10)) {
-        InvertMtx44((s32 *) data_0221137c, (s32 *) data_02211534);
+        InvertMtx44((s32 *) &data_0221137c, (s32 *) &data_02211534);
         GU[0xfc / 4] |= 0x10;
     }
-    return data_02211534;
+    return &data_02211534;
 }
 void func_02032648(void) { // base matrix = position * base scale, and its inverse
-    MTX_Concat43(data_02211430, data_022113c0, data_022114a4);
-    MTX_ApplyScale43(data_022114a4, data_022114a4, GU[0xec / 4], GU[0xf0 / 4], GU[0xf4 / 4]);
-    MTX_Inverse43(data_022114a4, data_022114d4);
+    MTX_Concat43(&data_02211430, &data_022113c0, &data_022114a4);
+    MTX_ApplyScale43(&data_022114a4, &data_022114a4, GU[0xec / 4], GU[0xf0 / 4], GU[0xf4 / 4]);
+    MTX_Inverse43(&data_022114a4, &data_022114d4);
 }
 void *func_020326a0(void) {
     if (!(GU[0xfc / 4] & 0x80)) {
         func_02032648();
         GU[0xfc / 4] |= 0x80;
     }
-    return data_022114a4;
+    return &data_022114a4;
 }
 void *func_020326d8(void) {
     if (!(GU[0xfc / 4] & 0x80)) {
         func_02032648();
         GU[0xfc / 4] |= 0x80;
     }
-    return data_022114d4;
+    return &data_022114d4;
 }
 void *func_02032710(void) { // combined position and projection matrix (cached)
-    u8 tmp[0x40];
+    MtxFx44 tmp;
     if (!(GU[0xfc / 4] & 0x40)) {
         void *a = func_020323b8();
         void *b = func_02032604();
-        MTX_Copy43To44(a, tmp);
-        MTX_Concat44(b, tmp, data_02211574);
+        MTX_Copy43To44(a, &tmp);
+        MTX_Concat44(b, &tmp, &data_02211574);
         GU[0xfc / 4] |= 0x40;
     }
-    return data_02211574;
+    return &data_02211574;
 }
 BOOL func_02032778(void *out, AnmObj *o, u32 idx) { // runs an animation list's callbacks; installed at RObj+0xc,
                                                     // which the material handler calls per material
@@ -375,22 +363,18 @@ BOOL func_02032c40(u32 *out, AnmObj *o, u32 idx) { // OR together the flags of a
     } while (o != 0);
     return r;
 }
-extern s32 G3X_GetClipMtx(void *p);
-extern void MTX_Copy44To43(void *a, void *b);
-extern s32 G3X_GetVectorMtx(void *p);
-extern void FlushFifoCommandBuffer(void);
 // Sends the buffered commands (FlushFifoCommandBuffer), then reads the clip matrix into a (as 4x3) and the vector
 // matrix into b, each only when non-NULL.
-void func_02032cc8(void *a, void *b) {
-    u8 buf[0x40];
+void func_02032cc8(MtxFx43 *a, MtxFx33 *b) {
+    MtxFx44 buf;
     FlushFifoCommandBuffer();
     *(volatile u32 *) 0x4000440 = 0;
     *(volatile u32 *) 0x4000444 = 0;
     *(volatile u32 *) 0x4000454 = 0;
     if (a != 0) {
-        while (G3X_GetClipMtx(buf) != 0) {
+        while (G3X_GetClipMtx(&buf) != 0) {
         }
-        MTX_Copy44To43(buf, a);
+        MTX_Copy44To43(&buf, a);
     }
     if (b != 0) {
         while (G3X_GetVectorMtx(b) != 0) {
@@ -419,8 +403,6 @@ extern void TakeTexKeys(ResTex *t, u32 *key, u32 *key4x4);
 extern u32 TakePlttKey(ResTex *t);
 extern BOOL ApplyResTexToMdlSet(ResMdlSet *set, ResTex *t);
 extern void RemoveResTexFromMdlSet(ResMdlSet *set);
-extern void *GetResMdlSet(void *file);
-extern void *GetResTex(void *file);
 extern u32 (*data_020a5880)(u32 size, int is4x4, u32 opt);
 extern int (*data_020a5884)(u32 key);
 extern u32 (*data_020a5888)(u32 size, int is4pltt, u32 opt);

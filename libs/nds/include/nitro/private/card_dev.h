@@ -1,5 +1,6 @@
 #pragma once
 #include <nitro/private/os_types.h>
+#include <nitro/mi.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,7 +21,6 @@ typedef struct CardArg {
     u32 f5c;
 } CardArg;
 
-typedef struct { u8 b[0xc0]; } CardThread;
 /* data_020bfe60 */
 typedef struct CardCommon {
     CardArg *arg;     // 0x00
@@ -39,8 +39,8 @@ typedef struct CardCommon {
     void (*callback)(void *); // 0x38
     void *cbArg;      // 0x3c
     void (*task)(struct CardCommon *); // 0x40
-    CardThread thread; // 0x44
-    void *curThread;  // 0x104
+    OSThread thread;  // 0x44
+    OSThread *curThread; // 0x104
     u32 priority;     // 0x108
     OSThreadQueue queue;     // 0x10c
     vu32 f114;         // flags
@@ -97,8 +97,8 @@ u32 func_0200f2dc(void);
 void func_0200f338(CardCommon *c);
 int func_0200f52c(void);
 void *func_0200f538(void);
-void CardFifoReceive(u32 tag, u32 data, int err);
-void CardTaskThread(void);
+void CardFifoReceive(int tag, u32 data, BOOL err);
+void CardTaskThread(void *arg);
 int SendCardCommand(CardCommon *c, u32 cmd, int tries);
 void InitCardPullout(void);
 void func_0200f838(u32 id);
@@ -106,15 +106,9 @@ void InitCardCommon(void);
 void func_0200e594(u32);
 
 /* OS / MI externs */
-void OS_WakeupThreadDirect(void *thread);
-void OS_SetThreadPriority(void *thread, u32 p);
-void OS_CreateThread(void *t, void *f, void *arg, void *stack, u32 size, u32 prio);
-void OS_Terminate(void);
 void func_02000b9c(const void *);               // stub taking a string
 void MI_CpuCopy8(const void *src, void *dst, u32 n);
 void MI_CpuFill8(void *dst, u8 v, u32 n);
-void MIi_CpuClearFast(u32 v, void *dst, u32 n);
-static inline void MI_CpuClearFast(void *d, u32 n) { MIi_CpuClearFast(0, d, n); }
 void DC_InvalidateRange(void *p, u32 n);
 void DC_StoreRange(void *p, u32 n);
 void DC_FlushRange(void *p, u32 n);
@@ -122,21 +116,8 @@ void DC_WaitWriteBufferEmpty(void);
 void IC_InvalidateAll(void);
 void IC_InvalidateRange(void *p, u32 n);
 void DC_FlushAll(void);
-void PXI_Init(void);
-void PXI_SetFifoRecvCallback(u32 tag, void *cb);
-int PXI_IsCallbackReady(u32 tag, int);
-int PXI_SendWordByFifo(u32 tag, u32 data, int err);
-void OS_InitMessageQueue(void *q, void *buf, u32 n);
-int OS_SendMessage(void *q, void *msg, int flag);
-int OS_ReceiveMessage(void *q, void *msg, int flag);
-int OS_JamMessage(void *q, void *msg, int flag);
-void func_02007cd8(u32 dma, u32 src, u32 dst, u32 n); // DMA recv
-void MI_StopDma(u32 dma);                    // stop DMA
-void OS_DisableIrqMask(u32);  void OS_ResetRequestIrqMask(u32); void OS_EnableIrqMask(u32);
-void OS_SetIrqFunction(u32, void *);
+u32 func_0200682c(void);
 void OS_LockCard(u32); void OS_UnlockCard(u32);
-void *func_0200682c(void);
-void MI_DmaFill32(u32 dma, void *dst, u32 v, u32 n);
 u32 func_0200d2b4(void);
 void func_020101a8(void);
 

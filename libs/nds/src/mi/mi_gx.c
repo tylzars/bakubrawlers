@@ -1,4 +1,5 @@
 #include <nitro/private/os_types.h>
+#include <nitro/mi.h>
 
 extern void OS_Terminate(void);
 extern void *OS_GetIrqFunction(u32 mask);                              // 0x02004a48
@@ -7,8 +8,6 @@ extern u32 OS_EnableIrqMask(u32 mask);        // 0x02004b90
 extern u32 OS_DisableIrqMask(u32 mask);       // 0x02004bc0
 extern u32 OS_ResetRequestIrqMask(u32 mask);  // 0x02004bf0
 extern void OSi_EnterDmaCallback(int dmaNo, void (*callback)(void *), void *arg);   // 0x02004ad4
-extern void func_01ffcdbc(int dmaNo, const void *src, void *dest, u32 ctrl);   // ITCM
-extern void func_02007804(int dmaNo);
 extern void MIi_CheckAnotherAutoDMA(int dmaNo, u32 mode);   // 0x02007910
 extern void MIi_CheckDma0SourceAddress(int dmaNo, u32 src, u32 size, u32 dir);   // 0x02007994
 extern void GxFifoDmaNext(void);

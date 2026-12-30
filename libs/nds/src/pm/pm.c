@@ -1,7 +1,7 @@
 #include <nitro/private/sdk_tp.h>
 #include "registers.h"
 
-extern void PmFifoReceive(u32 tag, u32 data, int err);
+extern void PmFifoReceive(int tag, u32 data, BOOL err);
 extern int PmTryLock(void);
 extern void func_0200ceac(u32 *cmd, int n);
 extern int func_0200cff8(u32 cmd, u32 data, u16 *res, void (*cb)(u32, u32 *), u32 *arg);
@@ -9,11 +9,9 @@ extern int func_0200d07c(u32 cmd, u32 data, u16 *res);
 extern int func_0200d0c0(u32 a, void (*cb)(u32, u32 *), u32 *arg);
 extern int func_0200d124(u32 a);
 extern int func_0200d158(u32 a, u32 b, void (*cb)(u32, u32 *), u32 *arg);
-extern int func_0200d1e0(u32 a, u32 b);
 extern int func_0200d214(void (*cb)(u32, u32 *), u32 *res);
 extern int func_0200d268(void);
 extern int func_0200d308(u32 v);
-extern int func_0200d354(u32 *a, u32 *b);
 extern void PmFifoSend(u32 word);
 extern int func_0200d6ec(int a, int b, int c, int d);
 extern int func_0200d924(void);
@@ -26,7 +24,6 @@ extern void PmPrependCallback(PMCallbackInfo **head, PMCallbackInfo *node);
 extern void PmAppendCallback(PMCallbackInfo **head, PMCallbackInfo *node);
 extern void PmRemoveCallback(PMCallbackInfo **head, PMCallbackInfo *node);
 extern u32 OS_DisableIrqMask(u32 mask);
-extern void OS_SetIrqMask(u32 mask);
 extern int OS_IsTickAvailable(void);
 extern void SleepUntilVBlank(void);
 extern void OS_Halt(void);
@@ -121,7 +118,7 @@ void PmInit(void) {
     pmWork.vcount4 = pmWork.vcount8 = *(vu32 *) 0x027ffc3c;
 }
 
-void PmFifoReceive(u32 tag, u32 data, int err) {
+void PmFifoReceive(int tag, u32 data, BOOL err) {
     u16 cmd = (data & 0x7f00) >> 8;
     u16 arg = data & 0xff;
     if (err) {

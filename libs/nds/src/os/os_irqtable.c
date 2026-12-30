@@ -2,9 +2,8 @@
 
 #include "registers.h"
 #include <nitro/private/os_types.h>
+#include <nitro/mi.h>
 
-extern void OS_DisableIrqMask(u32);
-extern u32 OS_EnableIrqMask(u32);
 
 // One callback slot: function, "stay enabled" flag, argument.
 typedef struct {
@@ -27,7 +26,7 @@ u16 data_020a4f28[8] = {8, 9, 0xa, 0xb, 3, 4, 5, 6};
 // a fill) and never use r0 or r1 as the base. A 12-byte struct copy carries its words in r0-r2 from a base moved off
 // r0 and steps on with `add` (no writeback); word-by-word copies stay separate `ldr`/`str`.
 // clang-format off
-asm void MI_Send48B(const u32 *src, vu32 *dst) {
+asm void MI_Send48B(const void *src, volatile void *dst) {
     ldmia r0!, {r2, r3, ip}
     stmia r1, {r2, r3, ip}
     ldmia r0!, {r2, r3, ip}
@@ -47,7 +46,7 @@ asm void MI_Send48B(const u32 *src, vu32 *dst) {
 // {r3-r7, lr}), and every compiled ARM function in this build that saves any of r4-r11 pushes lr with them and,
 // unless it is variadic, returns by popping pc.
 // clang-format off
-asm void MI_Send128B(const u32 *src, vu32 *dst) {
+asm void MI_Send128B(const void *src, volatile void *dst) {
     stmfd sp!, {r4, r5, r6, r7, r8}
     ldmia r0!, {r2, r3, r4, r5, r6, r7, r8, ip}
     stmia r1, {r2, r3, r4, r5, r6, r7, r8, ip}

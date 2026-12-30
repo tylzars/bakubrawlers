@@ -1,9 +1,8 @@
 // Types for the NNS sound file-stream player (streams ADPCM/PCM wave data from a file).
 #ifndef NNS_SND_WAVSTRM_H
 #define NNS_SND_WAVSTRM_H
-#include <nnsys/private/nns_types.h>
+#include <nnsys/private/nns_snd_arc.h>
 
-typedef struct { s32 cur, target, pos, len; } SndLerp;     // linear ramp: cur..target over len steps
 typedef struct { s16 pred; u16 index; } SndAdpcmState;   // index is used as a byte
 
 typedef void (*WavStrmFillCb)(int phase, int channels, u8 **bufs, u32 size, int is16bit, void *arg);
@@ -17,8 +16,8 @@ typedef int (*WavStrmReadFn)(WavStrm *s, void *dst, u32 len, u32 off);
 typedef int (*WavStrmDoneFn)(WavStrm *s);
 
 struct WavStrm {                 // stride 0x174, 4 of them at data_0221508c
-    u8 pad00[0x5c];
-    u8 file[0x48];               // 0x5c FSFile
+    SndStrm strm;                // 0x00
+    FSFile file;                 // 0x5c
     u32 dataBase;                // 0xa4 file offset of the stream data
     u8 hdrPad[0x18];             // 0xa8 stream header copy (0x40 bytes to 0xe8)
     u8 format;                   // 0xc0 0 PCM8, 1 PCM16, 2 ADPCM
@@ -35,7 +34,7 @@ struct WavStrm {                 // stride 0x174, 4 of them at data_0221508c
     u32 blockSamples;            // 0xdc
     u32 lastBlockSize;           // 0xe0
     u32 lastBlockSamples;        // 0xe4
-    SndLerp pan;                 // 0xe8 ramp in the SetSndStrmVolume sum (via gVolumeDecibelTable), not a pan
+    SndRamp pan;                 // 0xe8 ramp in the SetSndStrmVolume sum (via gVolumeDecibelTable), not a pan
     SndAdpcmState adpcm[2];      // 0xf8
     u8 pad100[0x10];
     s32 active:1, b1:1, b2:1, b3:1, b4:1, b5:1, b6:1;   // 0x110 flags
@@ -76,14 +75,12 @@ typedef struct {
     u32 size;                    // 0x2c bytes to produce
 } WavStrmCmd;
 
-typedef struct { u32 w[6]; } SndMutex;   // OSMutex
-
 // Stream thread manager (data_02214ba0).
 typedef struct {
-    u8 thread[0xc0];             // 0x000 OSThread
+    OSThread thread;             // 0x000
     u8 stack[0x400];             // 0x0c0
-    u8 sleepQueue[8];            // 0x4c0 OSThreadQueue
-    SndMutex mutex;              // 0x4c8
+    OSThreadQueue sleepQueue;    // 0x4c0
+    OSMutex mutex;               // 0x4c8
     NNSFndList cmds;             // 0x4e0
 } WavStrmMgr;
 
@@ -91,9 +88,37 @@ typedef struct { int init; WavStrmMgr *mgr; u8 *adpcmBuf; } WavStrmGlobals;   //
 
 extern WavStrm data_0221508c[4];
 extern WavStrmGlobals data_022149f0;
-extern SndMutex data_02214a08;
+extern OSMutex data_02214a08;
 extern NNSFndList data_022149fc;
 extern WavStrmCmd data_02214a20[8];
 extern WavStrmMgr data_02214ba0;
 extern u8 data_02215660[];
+
+extern int StartSeqSound(SndHandle *h, u32 player, int bank, u32 prio, SndSeqInfo *info, u32 id);
+extern int func_02039238(SndHandle *h, u32 player, int bank, u32 prio, SndSeqInfo *info, SndSeqFile *file, u32 idA,
+                         u32 idB);
+extern void InitWavStrms(u32 prio, SndHeap *heap);
+extern int SetupWavStrmBuffers(SndHeap *heap);
+extern void func_020395d8(WavStrm *s);
+extern void StopWavStrm(WavStrm *s);
+extern void CloseWavStrm(WavStrm *s);
+extern void ReleaseWavStrmChannelRef(WavStrm *s);
+extern void CreateWavStrmThread(WavStrmMgr *m, u32 prio);
+extern void RemoveWavStrmCmds(NNSFndList *list, WavStrm *owner);
+extern WavStrmCmd *PopWavStrmCmd(NNSFndList *list);
+extern void FreeWavStrmCmd(WavStrmCmd *n);
+extern void WavStrmBufferFreeCallback(void *ptr, u32 size, WavStrm *s);
+extern void OpenNextWavStrmFile(WavStrm *s);
+extern void FillWavStrmBuffers(WavStrmCmd *c);
+extern void SetWavStrmAccessFns(WavStrm *s, u32 id);
+extern int OpenWavStrmFromFile(WavStrm *s, u32 id);
+extern int CloseWavStrmFile(WavStrm *s);
+extern int ReadWavStrmFile(WavStrm *s, void *dst, u32 len, u32 off);
+extern int CancelWavStrmFile(WavStrm *s);
+extern int OpenWavStrmFromMemory(WavStrm *s, u32 id);
+extern void func_0203a3ec(WavStrm *s);
+extern int ReadWavStrmMemory(WavStrm *s, void *dst, u32 len, u32 off);
+extern void func_0203a40c(WavStrm *s);
+extern void WavStrmThreadLoop(void *arg);
+extern SndSeqInfo *func_0203a460(SndSeqFile *t, int idx);
 #endif

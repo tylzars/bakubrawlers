@@ -1,19 +1,19 @@
 // NitroSystem sound library: sound archive file cache and archive loader callbacks.
 #include <nnsys/private/nns_snd_arc.h>
 
-void GetCurrentArcFileId(SndFileId *out) {   // copy the current archive's FSFileID
+void GetCurrentArcFileId(FSFileID *out) {   // copy the current archive's FSFileID
     SndArc *a = sCurrent;
-    SndFileId id = a->fileId;
+    FSFileID id = a->fileId;
     *out = id;
 }
 
-u32 GetFatEntryCache(u32 idx) {   // cached copy of a FAT entry, or 0
+void *GetFatEntryCache(u32 idx) {   // cached copy of a FAT entry, or 0
     SndArcFat *fat = sCurrent->fat;
     if (idx >= fat->count) return 0;
     return fat->ent[idx].cache;
 }
 
-void SetFatEntryCache(u32 idx, u32 v) {   // set the cached copy of a FAT entry
+void SetFatEntryCache(u32 idx, void *v) {   // set the cached copy of a FAT entry
     sCurrent->fat->ent[idx].cache = v;
 }
 

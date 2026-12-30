@@ -1,6 +1,5 @@
 #include <nitro/private/os_types.h>
 
-typedef u64 OSTick;
 
 extern void OS_SetIrqFunction(u32 mask, void (*func)(void));            // 0x020049c0
 extern void OSi_EnterTimerCallback(int timerNum, void (*callback)(void *), void *arg);   // 0x02004b1c

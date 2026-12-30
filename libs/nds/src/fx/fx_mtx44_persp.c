@@ -1,8 +1,7 @@
 #include <nitro/internal.h>
+#include <nitro/fx.h>
+#include <nitro/private/geom.h>
 
-fx32 FX_Div(fx32 num, fx32 den);   // 0x01ff8000
-fx64 FX_GetDivResultFx64c(void);    // 0x01ff809c
-fx32 FX_GetDivResult(void);        // 0x01ff80c0
 
 #define reg_DIV_NUMER (*(u64 *) 0x04000290)
 #define reg_DIV_DENOM (*(u64 *) 0x04000298)

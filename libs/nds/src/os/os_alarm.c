@@ -1,8 +1,6 @@
 #include <nitro/private/os_types.h>
 
-typedef u64 OSTick;
 
-extern OSTick OS_GetTick(void);
 extern void OSi_EnterTimerCallback(int timerNum, void (*callback)(void *), void *arg);   // 0x02004b1c
 extern u32 OS_EnableIrqMask(u32 mask);        // 0x02004b90
 extern u32 OS_DisableIrqMask(u32 mask);       // 0x02004bc0

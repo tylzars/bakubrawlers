@@ -1,5 +1,6 @@
 #pragma once
 #include <nitro/private/sdk.h>
+#include <nitro/os.h>
 
 typedef struct OSThread OSThread;
 typedef struct OSMutex OSMutex;
@@ -99,10 +100,23 @@ typedef struct {
 
 extern OSThreadSys threadSys;   // 0x020bdcc4
 
-extern OSIntrMode OS_DisableInterrupts(void);
-extern OSIntrMode OS_RestoreInterrupts(OSIntrMode);
 extern void OS_SleepThread(OSThreadQueue *queue);
 extern void OS_WakeupThread(OSThreadQueue *queue);
+extern void OS_WakeupThreadDirect(OSThread *thread);
+extern void OS_CreateThread(OSThread *thread, void (*func)(void *), void *arg, void *stack, u32 stackSize, u32 prio);
+extern void OS_ExitThread(void);
+extern BOOL OS_SetThreadPriority(OSThread *thread, u32 prio);
+
+extern void OS_InitMutex(OSMutex *mutex);
+extern void OS_LockMutex(OSMutex *mutex);
+extern void OS_UnlockMutex(OSMutex *mutex);
+
+extern void OS_InitMessageQueue(OSMessageQueue *mq, void **msgArray, s32 msgCount);
+extern BOOL OS_SendMessage(OSMessageQueue *mq, void *msg, s32 flags);
+extern BOOL OS_ReceiveMessage(OSMessageQueue *mq, void **msg, s32 flags);
+extern BOOL OS_JamMessage(OSMessageQueue *mq, void *msg, s32 flags);
+
+extern void OS_SetAlarm(OSAlarm *alarm, OSTick tick, void (*handler)(void *), void *arg);
 
 // Same memory as threadSys.ti (0x020bdce8); some functions address it through this symbol
 extern OSThreadInfo OSi_ThreadInfo;

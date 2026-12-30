@@ -1,6 +1,7 @@
 // Fixed-point matrix and vector math in ITCM: 0x01ff81a0-0x01ff9208.
 // 0x01ff817c, 0x01ff854c, 0x01ff8574, 0x01ff85dc, 0x01ff85fc, 0x01ff8618 (stm-heavy identity/rotation fills) are hand assembly.
 #include <nitro/internal.h>
+#include <nitro/private/geom.h>
 
 // MTX_Identity33_: writes a 3x3 fixed-point identity matrix to r0 (nine words,
 // 0x1000 on the diagonal). Element 8 is stored first, then the rest in order.
@@ -21,7 +22,6 @@ asm void MTX_Identity33_(void *m) {
     bx lr
 }
 extern void FX_InvAsync(fx32 x);
-extern fx32 FX_GetDivResult(void);
 extern void MI_Copy48B(const void *src, void *dst);   // 48-byte copy
 
 #define REG_DIVCNT (*(vu16 *) 0x04000280)
@@ -171,7 +171,7 @@ asm void MTX_Identity43_(MtxFx43 *m) {
 // back a base other than sp only in struct copies and fills, which carry the data in r0-r3 (r0-r1 for a fill) and
 // never use r0 or r1 as the base. Every compiled ARM function in this build that saves any of r4-r11 pushes lr with
 // them and, unless it is variadic, returns by popping pc.
-asm void MTX_Copy43To44(const MtxFx43 *src, void *dst) {
+asm void MTX_Copy43To44(const MtxFx43 *src, MtxFx44 *dst) {
     stmfd sp!, {r4}
     mov ip, #0
     ldmia r0!, {r2, r3, r4}

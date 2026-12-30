@@ -10,9 +10,6 @@ extern const u8 pivotUtil_[9][4]; // g3d_anm_itcm.c
 extern void VEC_Normalize(const s32 *src, s32 *dst);   // VEC_Normalize
 
 extern void func_01ff9f18(s32 *out, s32 frame, u32 *info, u8 *res);   // one value, no interpolation (defined in another unit)
-extern void func_01ff98bc(s32 *out);
-extern void func_01ff9954(s32 *out);
-extern void func_01ff99e4(s32 *out);
 extern void func_01ffa070(s32 *out, s32 frame, u32 *info, u8 *res);
 extern void func_01ffa1cc(s32 *out, s32 frame, u32 *info, u8 *res);
 extern void func_01ffa3b4(s32 *out, s32 frame, u32 *info, u8 *res);

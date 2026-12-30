@@ -204,7 +204,7 @@ asm void MI_Copy64B(const void *src, void *dst) {
 // instruction in after each such load, and -O1, which keeps source order, branches round a plain `strh`. The
 // registers differ too: every form tried loads the odd first byte into r3 (this routine uses ip) and the odd last
 // byte into r2 (this routine uses r3).
-asm void MI_CpuFill8(void *dstp, u32 data, u32 size) {
+asm void MI_CpuFill8(void *dstp, u8 data, u32 size) {
     cmp r2, #0
     bxeq lr                     // nothing to fill
     tst r0, #1

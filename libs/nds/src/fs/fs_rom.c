@@ -1,4 +1,5 @@
 #include <nitro/private/fs_dev.h>
+#include <nitro/private/sdk.h>
 
 typedef struct {
     u32 w0;     // result of OS_GetLockID
@@ -27,7 +28,6 @@ extern FSRomWork data_020bfc9c;
 extern FSArchive fsi_arc_rom;
 extern char data_020a4f40[];
 
-u32 OS_GetLockID(void);
 void InitCard(void);
 int IsCardPulledOut(void);
 void ReadCardRom(u32 dma, u32 src, void *dst, u32 len, void (*cb)(void *), void *arg, int async);

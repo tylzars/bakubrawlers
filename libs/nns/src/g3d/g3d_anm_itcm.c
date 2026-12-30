@@ -5,7 +5,6 @@
 typedef void (*AnmJointFn)(void *out, AnmObj *obj, int idx);
 extern AnmJointFn data_020a578c;
 void MIi_CpuClear16(u16 data, void *dest, u32 size);
-void func_01ff9b64(void *res, int idx, int frame, void *out);
 
 void func_01ff9804(AnmObj *obj, u8 *res, u8 *mdl) {
     u32 i;
@@ -43,7 +42,7 @@ typedef struct G3dState {
 } G3dState;
 extern G3dState *data_020baf00;
 
-void func_01ff98bc(u32 *out) {
+void func_01ff98bc(s32 *out) {
     G3dState *s = data_020baf00;
     u32 idx = s->mCur[1];
     Dict *dict = s->mDict;
@@ -63,7 +62,7 @@ void func_01ff98bc(u32 *out) {
     out[0x54 / 4] = ((u32 *) p)[3];
 }
 
-void func_01ff9954(void *out) {
+void func_01ff9954(s32 *out) {
     G3dState *s = data_020baf00;
     u8 *cmd = s->mCur;
     u32 idx = cmd[1];
@@ -101,7 +100,8 @@ typedef struct PivotOut {
     s32 mMtx[9];     // 0x28: 3x3 rotation
 } PivotOut;
 
-void func_01ff99e4(PivotOut *out) {
+void func_01ff99e4(void *arg) {
+    PivotOut *out = arg;
     G3dState *s = data_020baf00;
     int k;
     u32 idx = s->mCur[1];

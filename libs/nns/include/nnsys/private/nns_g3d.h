@@ -1,6 +1,7 @@
 #ifndef NNS_G3D_H
 #define NNS_G3D_H
 #include <nnsys/private/nns_types.h>
+#include <nitro/fx_types.h>
 
 // Resource dictionary header and lookup (inlined at every use in the binary).
 typedef struct { u8 rev; volatile u8 num; u16 byteSize; u16 pad04; u16 tableOfs; } Dict;
@@ -53,6 +54,18 @@ extern void GX_EndLoadTex(void);      // GX_EndLoadTex
 extern void GX_BeginLoadTexPltt(void);      // GX_BeginLoadTexPltt
 extern void GX_LoadTexPltt(const void *src, u32 offset, u32 size);  // GX_LoadTexPltt
 extern void GX_EndLoadTexPltt(void);      // GX_EndLoadTexPltt
-extern s32 FX_Div(s32 a, s32 b);   // FX_Div
 extern void *FindDictEntryByName(Dict *dict, const char *name);
+
+// resource file access (g3d_res)
+extern void *GetResMdlSet(u8 *file);
+extern void *GetResTex(u8 *file);
+extern void *func_020336bc(u8 *p, u32 idx);
+extern void *func_020336e8(u8 *p, u32 idx);
+extern u16 *func_02033714(u8 *p, u32 unused, u32 frame);
+
+// animation sampling in ITCM (g3d_anm_itcm, g3d_anm_itcm_b)
+extern void func_01ff98bc(s32 *out);
+extern void func_01ff9954(s32 *out);
+extern void func_01ff99e4(void *out);
+extern void func_01ff9b64(u8 *res, int idx, int frame, s32 *out);
 #endif

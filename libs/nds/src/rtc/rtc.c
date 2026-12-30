@@ -72,8 +72,7 @@ BOOL func_0200e20c(void);
 BOOL func_0200e21c(void);
 void RtcStoreResult(u32 result, void *arg);
 void RtcWaitNotBusy(void);
-void RtcFifoReceive(u32 tag, u32 data, u32 err);
-extern int func_0200d1e0(int a, int b);
+void RtcFifoReceive(int tag, u32 data, BOOL err);
 extern int func_0200d924(void);
 extern int func_0200d904(int a);
 
@@ -131,7 +130,7 @@ u32 RTC_GetDate(RTCDate *date) {
     return data_020bfd98.result;
 }
 
-void RtcFifoReceive(u32 tag, u32 data, u32 err) {
+void RtcFifoReceive(int tag, u32 data, BOOL err) {
     u32 res;
     u8 cmd;
     u32 e2;

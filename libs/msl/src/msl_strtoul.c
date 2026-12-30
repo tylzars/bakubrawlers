@@ -9,9 +9,10 @@ extern int data_020c1790;
 
 extern int StringReader(void *, int, int);
 
+typedef int (*ReadFn)(void *, int, int);
 typedef struct StrRead { const char *p; int eof; } StrRead;
 
-unsigned long ScanULong(int base, int maxw, int (*rd)(void *, int, int), void *ctx,
+unsigned long ScanULong(int base, int maxw, ReadFn rd, void *ctx,
                             int *nread, int *neg, int *ovf)
 {
     int state = 1;
@@ -107,7 +108,7 @@ unsigned long ScanULong(int base, int maxw, int (*rd)(void *, int, int), void *c
     return value;
 }
 
-unsigned long long ScanULongLong(int base, int maxw, int (*rd)(void *, int, int), void *ctx,
+unsigned long long ScanULongLong(int base, int maxw, ReadFn rd, void *ctx,
                             int *nread, int *neg, int *ovf)
 {
     int state = 1;

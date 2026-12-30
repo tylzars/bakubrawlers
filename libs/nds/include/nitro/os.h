@@ -17,6 +17,9 @@ typedef s32 OSHeapHandle;
 void *OS_AllocFromHeap(OSArenaId id, OSHeapHandle heap, u32 size);
 void OS_FreeToHeap(OSArenaId id, OSHeapHandle heap, void *ptr);
 
+typedef u64 OSTick;
+OSTick OS_GetTick(void);
+
 // Interrupt check flags live at the end of DTCM; the linker provides its start address.
 extern char SDK_AUTOLOAD_DTCM_START[];
 #define HW_DTCM ((u32) SDK_AUTOLOAD_DTCM_START)

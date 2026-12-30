@@ -70,7 +70,6 @@ extern "C" void func_02002dec();
 extern "C" void func_02002e00();
 extern "C" void GX_ResetBankForSubBGExtPltt();
 extern "C" void GX_ResetBankForSubOBJExtPltt();
-extern "C" void MI_DmaFill32(u32 dmaNo, void *dest, u32 data, u32 size);
 s32 GetGameHeapHandle();
 extern "C" void InitOSHeapAllocator(void *obj, u32 unk2, s32 heap);
 extern "C" void SetupTexSlots(u32 unk1, u32 unk2);

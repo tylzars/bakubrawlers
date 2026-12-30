@@ -1,5 +1,5 @@
 // NitroSystem sound library: init, per-frame update and master volume.
-#include <nnsys/private/nns_snd_types.h>
+#include <nnsys/private/nns_snd_arc.h>
 
 typedef struct {
     s8 mainVolume;           // 0x00
@@ -7,31 +7,13 @@ typedef struct {
     u32 one;                 // 0x04
     u32 pad8;
     u32 initialised;         // 0x0c
-    SndCallbackRec preSleep; // 0x10
-    SndCallbackRec postSleep; // 0x1c
+    PMCallbackInfo preSleep; // 0x10
+    PMCallbackInfo postSleep; // 0x1c
     u8 driverInfo[2][0x11e0] __attribute__((aligned(32))); // 0x40
 } SndMain;
 
 SndMain data_02211600 __attribute__((aligned(32)));
 
-extern void SND_Init(void);
-extern void PmPrependPreCallback(void *);
-extern void PmAppendPostCallback(void *);
-extern void InitSndCapture(void);
-extern void InitSoundsAndPlayers(void);
-extern int SND_RecvCommandReply(int);
-extern void UpdateSounds(void);
-extern void UpdateSndCapture(void);
-extern void UpdateWavStrms(void);
-extern void SND_FlushCommand(int);
-extern void func_0200820c(u32);
-extern void func_02037a14(void);
-extern void func_02008034(u32, u32, u32, u32);
-extern u32 SND_GetCurrentCommandTag(void);
-extern void SND_WaitForCommandProc(u32);
-void SndPmPreCallback(void *arg);
-void SndPmPostCallback(void *arg);
-void ClearSndRes(void);
 
 void InitSnd(void) {
     if (data_02211600.initialised) {
@@ -39,9 +21,9 @@ void InitSnd(void) {
     }
     data_02211600.initialised = 1;
     SND_Init();
-    data_02211600.preSleep.fn = SndPmPreCallback;
+    data_02211600.preSleep.func = SndPmPreCallback;
     data_02211600.preSleep.arg = 0;
-    data_02211600.postSleep.fn = SndPmPostCallback;
+    data_02211600.postSleep.func = SndPmPostCallback;
     data_02211600.postSleep.arg = 0;
     PmPrependPreCallback(&data_02211600.preSleep);
     PmAppendPostCallback(&data_02211600.postSleep);

@@ -1,4 +1,5 @@
 #include <nitro/internal.h>
+#include <nitro/private/geom.h>
 
 void G3X_Init(void) {
     G3X_ClearFifo();

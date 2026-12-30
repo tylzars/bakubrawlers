@@ -1,5 +1,6 @@
 /* MSL string.h and sscanf glue, main 0x02015950-0x02015c74. */
 
+typedef int (*ReadFn)(void *, int, int);
 typedef unsigned int size_t_;
 
 typedef struct StrReadCtx {
@@ -7,7 +8,7 @@ typedef struct StrReadCtx {
     int eof;
 } StrReadCtx;
 
-extern int ScanFormatted(int (*)(void *, int, int), void *, const char *, char *, int);
+extern int ScanFormatted(ReadFn, void *, const char *, char *, int);
 extern int StringReader(void *, int, int);
 extern int vsscanf(const char *, const char *, char *);
 

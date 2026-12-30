@@ -1,12 +1,12 @@
 #pragma once
 #include "types.h"
 #include <nitro/fs.h>
+#include <nitro/private/os_types.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-typedef struct { void *head; void *tail; } OSThrQ;
 typedef struct FSFile FSFile;
 
 typedef struct { FSArchive *arc; u16 idx; u16 sub; u32 pos; } FSDirPos;
@@ -18,8 +18,8 @@ struct FSArchive {
     u32 name;               // 0x00
     FSArchive *next;        // 0x04
     FSArchive *prev;        // 0x08
-    OSThrQ q0;              // 0x0c
-    OSThrQ q1;              // 0x14
+    OSThreadQueue q0;              // 0x0c
+    OSThreadQueue q1;              // 0x14
     volatile u32 flags;     // 0x1c
     u32 list_prev;          // 0x20
     FSFile *list;           // 0x24
@@ -45,21 +45,23 @@ struct FSFile {
     volatile u32 stat;      // 0x0c
     u32 command;    // 0x10
     u32 error;      // 0x14
-    OSThrQ queue;   // 0x18
+    OSThreadQueue queue;   // 0x18
     // Per-command argument words; the directory commands keep an FSDirEntry pointer in f30 (stored through a pointer
     // cast: storing it as an integer lets mwcc hoist the address).
     u32 f20, f24, f28, f2c, f30, f34, f38, f3c, f40, f44;
 };
 typedef struct { FSArchive *arc; u32 id; u32 pos; u32 is_dir; u32 name_len; char name[0x80]; } FSDirEntry;
+void FS_InitFile(FSFile *f);
+BOOL FS_OpenFileById(FSFile *f, volatile FSFileID id);
+BOOL FS_CloseFile(FSFile *f);
+int FS_ReadFile(FSFile *f, void *buf, int len);
+BOOL FS_SeekFile(FSFile *f, int offset, int origin);
+
 static inline BOOL FS_ArcTest(FSArchive *a, u32 m) { return (a->flags & m) != 0; }
 static inline BOOL FS_FileTest(FSFile *f, u32 m) { return (f->stat & m) != 0; }
 #define FH(p, o) (*(u16 *) ((u8 *) (p) + (o)))
 #define FW(p, o) (*(u32 *) ((u8 *) (p) + (o)))
 
-u32 OS_DisableInterrupts(void);
-u32 OS_RestoreInterrupts(u32 e);
-void OS_SleepThread(void *q);
-void OS_WakeupThread(void *q);
 void MI_CpuCopy8(const void *src, void *dst, u32 n);
 void MI_CpuFill8(void *dst, u8 v, u32 n);
 

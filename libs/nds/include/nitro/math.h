@@ -8,6 +8,14 @@ typedef struct MATHRandContext32 {
     u64 add;
 } MATHRandContext32;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+void MATH_HmacSHA1(u8 *digest, const void *data, u32 len, const void *key, u32 keylen);
+#ifdef __cplusplus
+}
+#endif
+
 static inline void MATH_InitRand32(MATHRandContext32 *context, u64 seed) {
     context->x   = seed;
     context->mul = 0x5D588B656C078965ULL;

@@ -7,7 +7,7 @@ struct FSFile {
 };
 
 extern "C" {
-void FS_WaitFile(FSFile *);
+int FS_WaitFile(FSFile *);
 int FS_SeekFile(FSFile *, u32, u32);
 int FS_ReadFile(FSFile *, void *, u32);
 int FS_ReadFileAsync(FSFile *, void *, u32);

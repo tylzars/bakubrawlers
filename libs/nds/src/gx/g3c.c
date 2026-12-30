@@ -1,4 +1,5 @@
 #include <nitro/internal.h>
+#include <nitro/private/geom.h>
 
 void G3_LoadMtx43(const MtxFx43 *mtx) {
     reg_G3X_GXFIFO = 0x17;

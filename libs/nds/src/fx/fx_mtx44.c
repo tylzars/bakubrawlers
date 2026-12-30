@@ -1,7 +1,7 @@
 #include <nitro/internal.h>
+#include <nitro/fx.h>
 
 void FX_InvAsync(fx32 den);   // 0x01ff80f8 (itcm)
-fx64 FX_GetDivResultFx64c(void); // 0x01ff809c (itcm)
 
 #define reg_DIV_NUMER_L (*(vu32 *) 0x04000290)
 #define reg_DIV_NUMER_H (*(vu32 *) 0x04000294)

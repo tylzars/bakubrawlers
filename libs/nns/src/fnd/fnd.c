@@ -1,25 +1,6 @@
 // NitroSystem foundation: lists and heap heads.
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef struct {
-    void *prev;
-    void *next;
-} NNSFndLink;
-typedef struct {
-    void *head;
-    void *tail;
-    u16 count;
-    u16 offset;
-} NNSFndList;
-typedef struct {
-    u32 magic;
-    NNSFndLink sibling;
-    NNSFndList children;
-    void *start;
-    void *end;
-    u32 opts;
-} NNSFndHeapHead;
+#include <nnsys/private/nns_types.h>
+
 #define LNK(l, o) ((NNSFndLink *) ((u8 *) (o) + (l)->offset))
 
 u32 data_02211364;

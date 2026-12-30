@@ -1,14 +1,11 @@
 // NitroSystem sound library: sound heap (NNSSndHeap).
 #include <nnsys/private/nns_snd_arc.h>
 
-extern u32 SND_GetCurrentCommandTag(void);
-extern void SND_FlushCommand(int);
-extern void SND_WaitForCommandProc(u32);
 
 SndHeap *CreateSndHeap(void *where, u32 size) {
     u8 *end = (u8 *)where + size;
     u8 *start = (u8 *)(((u32)where + 3) & ~3);
-    void *frm;
+    FrmHeap *frm;
     u32 avail;
     if (start > end) return 0;
     avail = end - start;
@@ -29,7 +26,7 @@ void ReleaseSndHeap(SndHeap *h) {
 }
 
 void ResetSndHeap(SndHeap *h) {   // free every block, running the free callbacks
-    void *st;
+    NNSFndList *st;
     int called = 0;
     for (st = NNS_FndGetPrevListObject(&h->states, 0); st != 0; st = NNS_FndGetPrevListObject(&h->states, 0)) {
         SndHeapBlk *b;
@@ -46,9 +43,9 @@ void ResetSndHeap(SndHeap *h) {   // free every block, running the free callback
     AppendSndHeapState(h);
 }
 
-void *AllocSndHeapBlock(SndHeap *h, u32 size, void *cb, u32 a, u32 b) {
+void *AllocSndHeapBlock(SndHeap *h, u32 size, void *cb, void *a, u32 b) {
     SndHeapBlk *blk = FrmHeapAlloc(h->heap, ((size + 0x1f) & ~0x1f) + 0x20, 0x20);
-    void *last;
+    NNSFndList *last;
     if (blk == 0) return 0;
     last = NNS_FndGetPrevListObject(&h->states, 0);
     blk->size = size;
@@ -69,7 +66,7 @@ s32 RecordSndHeapState(SndHeap *h) {
 // level 0 is ResetSndHeap. Else drops the states above level (running their blocks' free callbacks; none when
 // level >= states.count), RestoreFrmState, then pushes a new state as RecordSndHeapState does.
 void RestoreSndHeapState(SndHeap *h, u32 level) {
-    void *st;
+    NNSFndList *st;
     int called;
     SndHeapBlk *b;
     b = 0;
@@ -96,18 +93,18 @@ void RestoreSndHeapState(SndHeap *h, u32 level) {
     AppendSndHeapState(h);
 }
 
-void InitSndHeapBlockList(void *list) {   // init a callback list
+void InitSndHeapBlockList(NNSFndList *list) {   // init a callback list
     NNS_FndInitList(list, 0);
 }
 
-int InitSndHeap(SndHeap *h, void *frm) {   // init heap header
+int InitSndHeap(SndHeap *h, FrmHeap *frm) {   // init heap header
     NNS_FndInitList(&h->states, 0xc);
     h->heap = frm;
     return AppendSndHeapState(h) != 0 ? 1 : 0;
 }
 
 int AppendSndHeapState(SndHeap *h) {   // push a new state block
-    void *st = FrmHeapAlloc(h->heap, 0x14, 4);
+    NNSFndList *st = FrmHeapAlloc(h->heap, 0x14, 4);
     if (st == 0) return 0;
     InitSndHeapBlockList(st);
     NNS_FndAppendListObject(&h->states, st);

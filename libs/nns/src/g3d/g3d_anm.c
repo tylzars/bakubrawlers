@@ -1,5 +1,6 @@
 // NitroSystem G3d: animation data evaluation (material colour, texture SRT, ...).
 #include <nnsys/private/nns_g3d.h>
+#include <nitro/private/geom.h>
 #define U16(p, o) (*(u16 *) ((u8 *) (p) + (o)))
 #define U32(p, o) (*(u32 *) ((u8 *) (p) + (o)))
 #define U8(p, o) (*((u8 *) (p) + (o)))
@@ -9,16 +10,9 @@ typedef void (*AnmNodeFn)(u8 *out, u8 *obj, u32 idx);
 extern AnmMatFn data_020a5798;
 extern AnmNodeFn data_020a5790;
 extern s32 FindDictIndexByName(Dict *dict, const u8 *name);
-extern void MIi_CpuClear16(u32 data, void *dest, u32 size);
 extern AnmNodeFn data_020a5794;
-extern void *func_02033714(u8 *res, u32 idx, u32 frame);
-extern u8 *func_020336bc(u8 *res, u32 idx);
-extern u8 *func_020336e8(u8 *res, u32 idx);
 typedef void (*AnmVisFn)(u32 *out, u8 *obj, u32 idx);
 extern AnmVisFn data_020a5788;
-extern void SendFifoCommand(u32 cmd, const void *params, u32 count);   // geometry command
-extern void FX_DivAsync(s32 a, s32 b);
-extern s32 FX_GetDivResult(void);
 static inline s32 FxMul(s32 a, s32 b) {
     return (s32) (((long long) a * b) >> 12);
 }

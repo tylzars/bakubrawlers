@@ -8,7 +8,6 @@ extern void OS_Terminate(void);
 extern u32 OS_SaveContext(OSContext *ctx);     // (asm, below)
 extern void OS_LoadContext(OSContext *ctx);    // (asm, below)
 extern void OS_CreateAlarm(OSAlarm *alarm);
-extern void OS_SetAlarm(OSAlarm *alarm, u64 tick, void (*handler)(void *), void *arg);
 extern void OSi_UnlockAllMutex(OSThread *thread);
 extern void OS_SleepThread(OSThreadQueue *queue);
 extern void OS_WakeupThreadDirect(OSThread *thread);

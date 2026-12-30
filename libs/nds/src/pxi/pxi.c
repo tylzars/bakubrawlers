@@ -19,7 +19,6 @@ static PXIWork *const pxiWork = (PXIWork *) 0x27ffc00;
 #define PXI_WORK pxiWork
 #define PXI_PROC_FLAGS(proc) (PXI_WORK->flags[proc])
 
-typedef void (*PXIFifoCallback)(int tag, u32 data, BOOL err);
 
 typedef union {
     u32 raw;

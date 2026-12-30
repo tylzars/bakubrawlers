@@ -1,7 +1,5 @@
 #include <nitro/private/os_types.h>
 
-typedef s32 OSArenaId;
-typedef s32 OSHeapHandle;
 
 typedef struct Cell {
     struct Cell *prev;   // 0x00

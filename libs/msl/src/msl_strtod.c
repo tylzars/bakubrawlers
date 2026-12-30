@@ -2,6 +2,7 @@
    callback rd(ctx, ch, op). Handles sign, INF/INFINITY, NAN/NAN(...), decimal digits with
    fraction/exponent, and 0x hex floats with p-exponent. maxw = field width, *nread = chars
    consumed (0 on failure), *ovf = range error flag. Returns the value as a double. */
+typedef int (*ReadFn)(void *, int, int);
 typedef struct S9 {
     char s[9];
 } S9;
@@ -33,7 +34,7 @@ static inline int TOUPPERF(int x) {
 extern double func_02012350(const char *);
 extern double DecToDouble(Dec *);
 
-double ScanDouble(int maxw, int (*rd)(void *, int, int), void *ctx, int *nread, int *ovf) {
+double ScanDouble(int maxw, ReadFn rd, void *ctx, int *nread, int *ovf) {
     int hexst, idx;
     int ws, neg, expneg, expv, adj, signcnt;
     unsigned char *mp;

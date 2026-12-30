@@ -2,6 +2,7 @@
 // Compiler: 2.0/sp1p5 (same bytes on sp2p2).
 #include <nnsys/private/g3d_rs.h>
 #include "registers.h"
+#include <nitro/private/geom.h>
 
 // material flag bits to the colour mask they select
 extern const u32 matColorMask_[8];
@@ -9,7 +10,7 @@ extern const u32 matColorMask_[8];
 extern const u8 sbcPivotUtil_[9][4];
 extern u32 data_02211374[];
 extern MatSt data_020baf04[];
-extern u8 data_022113c0[];
+extern MtxFx43 data_022113c0;
 extern SbcFn data_020a4ea0[];                       // SBC opcode handlers, low 5 bits of the command byte
 typedef void (*SbcTransFn)(u32 *m, s32 *v, u8 *idx, u32 flags);
 typedef void (*SbcSendFn)(u32 *m);
@@ -25,14 +26,9 @@ extern SbcShpFn data_020a4e90[];   // dShp entry handlers (opcode 5; the entry's
 
 extern s32 VEC_Mag(const s32 *v); // VEC_Mag
 extern void VEC_Normalize(const s32 *src, s32 *dst); // VEC_Normalize
-extern void MTX_Copy43To44(const void *src, void *dst); // 4x3 to 4x4
-extern void MTX_Concat44(const s32 *a, const s32 *b, s32 *ab); // MTX_Concat44
-extern int G3X_GetClipMtx(s32 *m); // G3X_GetClipMtx
 extern void *func_020326a0(void);
 extern void *func_020326d8(void);
 extern void *func_020323b8(void);
-extern void FlushFifoCommandBuffer(void);
-extern void MI_CpuSend32(const void *src, void *dst, u32 size);
 #define GXFIFO (reg_G3X_GXFIFO)
 
 // Two geometry-command blocks kept in ITCM in front of the renderer: MTX_POP(1), MTX_MODE(2), MTX_LOAD_4x3, MTX_SCALE.
@@ -54,16 +50,13 @@ EnvCmd data_01ffae10[2] = {
     {0x1b171012, 1, 2, {0x1000, 0, 0, 0, 0x1000, 0, 0, 0, 0x1000}, {0, 0, 0}, {0, 0, 0}},
 };
 #pragma section ITCMDATA end
-extern void G3_MultMtx43(void *p);
-extern int G3X_GetVectorMtx(void *p);
-extern void G3_MultMtx33(void *p);
 extern void G3_LoadMtx43(void *p);
 extern u8 data_020bc304[]; // per-matrix cache entries, 100 bytes each: 4x4 position matrix then 3x3 normal matrix
 #define MTX_MODE (reg_G3_MTX_MODE)
 #define MTX_STORE (reg_G3_MTX_STORE)
 #define MTX_RESTORE (reg_G3_MTX_RESTORE)
 #define MTX_IDENTITY (reg_G3_MTX_IDENTITY)
-#define NRM(k) acc.nrm[k] += (w64 * prevNrm[k]) >> 12
+#define NRM(k) acc.nrm[k] += (w64 * prevNrm->_[k]) >> 12
 #define NRMALL                                                                                                         \
     NRM(0);                                                                                                            \
     NRM(1);                                                                                                            \
@@ -74,7 +67,7 @@ extern u8 data_020bc304[]; // per-matrix cache entries, 100 bytes each: 4x4 posi
     NRM(6);                                                                                                            \
     NRM(7);                                                                                                            \
     NRM(8);
-#define POS(k, e) acc.pos[k] += ((s64) (s32) w64 * pos[e]) >> 12
+#define POS(k, e) acc.pos[k] += ((s64) (s32) w64 * pos->_[e]) >> 12
 
 void func_01ffaea0(Rs *rs) {
     do {
@@ -511,9 +504,9 @@ emit:
 }
 
 void func_01ffbbac(Rs *rs, u32 op) {
-    s32 clip[16];
-    s32 t1[16];
-    s32 t2[16];
+    MtxFx44 clip;
+    MtxFx44 t1;
+    MtxFx44 t2;
     u32 arg2;
     u32 arg3;
     u32 len = 2;
@@ -546,22 +539,22 @@ void func_01ffbbac(Rs *rs, u32 op) {
         GXFIFO = 0x151110;
         GXFIFO = 0;
         GXFIFO = 0;
-        while (G3X_GetClipMtx(clip) != 0) {
+        while (G3X_GetClipMtx(&clip) != 0) {
         }
         g = data_02211374[0xfc / 4];
         if (g & 1) {
-            MTX_Copy43To44(func_020326a0(), t1);
-            MTX_Concat44(clip, t1, clip);
+            MTX_Copy43To44(func_020326a0(), &t1);
+            MTX_Concat44(&clip, &t1, &clip);
         } else if (g & 2) {
-            MTX_Copy43To44(data_022113c0, t2);
-            MTX_Concat44(clip, t2, clip);
+            MTX_Copy43To44(&data_022113c0, &t2);
+            MTX_Concat44(&clip, &t2, &clip);
         }
-        v0[0] = clip[12];
-        v0[1] = clip[13];
-        v0[2] = clip[14];
-        v1[0] = VEC_Mag(&clip[0]);
-        v1[1] = VEC_Mag(&clip[4]);
-        v1[2] = VEC_Mag(&clip[8]);
+        v0[0] = clip._[12];
+        v0[1] = clip._[13];
+        v0[2] = clip._[14];
+        v1[0] = VEC_Mag(&clip._[0]);
+        v1[1] = VEC_Mag(&clip._[4]);
+        v1[2] = VEC_Mag(&clip._[8]);
         g = data_02211374[0xfc / 4];
         if (g & 1) {
             GXFIFO = 0x171012;
@@ -590,9 +583,9 @@ void func_01ffbbac(Rs *rs, u32 op) {
 }
 
 void func_01ffbe2c(Rs *rs, u32 op) {
-    s32 clip[16];
-    s32 t1[16];
-    s32 t2[16];
+    MtxFx44 clip;
+    MtxFx44 t1;
+    MtxFx44 t2;
     u32 arg2;
     u32 arg3;
     u32 len = 2;
@@ -626,28 +619,28 @@ void func_01ffbe2c(Rs *rs, u32 op) {
         GXFIFO = 0x151110;
         GXFIFO = 0;
         GXFIFO = 0;
-        while (G3X_GetClipMtx(clip) != 0) {
+        while (G3X_GetClipMtx(&clip) != 0) {
         }
         g = data_02211374[0xfc / 4];
         if (g & 1) {
-            MTX_Copy43To44(func_020326a0(), t1);
-            MTX_Concat44(clip, t1, clip);
+            MTX_Copy43To44(func_020326a0(), &t1);
+            MTX_Concat44(&clip, &t1, &clip);
         } else if (g & 2) {
-            MTX_Copy43To44(data_022113c0, t2);
-            MTX_Concat44(clip, t2, clip);
+            MTX_Copy43To44(&data_022113c0, &t2);
+            MTX_Concat44(&clip, &t2, &clip);
         }
-        v0[0] = clip[12];
-        v0[1] = clip[13];
-        v0[2] = clip[14];
-        v1[0] = VEC_Mag(&clip[0]);
-        v1[1] = VEC_Mag(&clip[4]);
-        v1[2] = VEC_Mag(&clip[8]);
-        if (clip[5] != 0 || clip[6] != 0) {
-            VEC_Normalize(&clip[4], &bb[3]);
+        v0[0] = clip._[12];
+        v0[1] = clip._[13];
+        v0[2] = clip._[14];
+        v1[0] = VEC_Mag(&clip._[0]);
+        v1[1] = VEC_Mag(&clip._[4]);
+        v1[2] = VEC_Mag(&clip._[8]);
+        if (clip._[5] != 0 || clip._[6] != 0) {
+            VEC_Normalize(&clip._[4], &bb[3]);
             bb[7] = -bb[5];
             bb[8] = bb[4];
         } else {
-            VEC_Normalize(&clip[8], &bb[6]);
+            VEC_Normalize(&clip._[8], &bb[6]);
             bb[5] = -bb[7];
             bb[4] = bb[8];
         }
@@ -682,6 +675,10 @@ static inline u32 TestBit(const u32 *p, u32 i) {
     return p[i >> 5] & (1 << (i & 31));
 }
 
+// Entry of the model's matrix table, and of the cache in data_020bc304.
+typedef struct { MtxFx43 pos; MtxFx33 nrm; } MtxPair;
+typedef struct { MtxFx44 pos; MtxFx33 nrm; } MtxCache;
+
 void func_01ffc108(Rs *rs, u32 v1) {
     struct {
         s32 pos[12];
@@ -690,10 +687,10 @@ void func_01ffc108(Rs *rs, u32 v1) {
     s64 w64 = 0;
     u8 *mdl = rs->obj->mdl;
     u8 *cmd = rs->cmd;
-    u8 *tbl = mdl + *(u32 *) (mdl + 0x10);
+    MtxPair *tbl = (MtxPair *) (mdl + *(u32 *) (mdl + 0x10));
     u32 n = cmd[2];
-    s32 *pos;
-    s32 *prevNrm;
+    MtxFx44 *pos;
+    MtxFx33 *prevNrm;
     u32 j;
     int i;
     cmd += 3;
@@ -706,12 +703,12 @@ void func_01ffc108(Rs *rs, u32 v1) {
     for (j = 0; j < n; j++) {
         u32 idx = cmd[1];
         u32 bit = TestBit(rs->mtxDone, idx);
-        pos = (s32 *) (data_020bc304 + idx * 100);
+        pos = (MtxFx44 *) (data_020bc304 + idx * 100);
         if (!bit) {
             rs->mtxDone[idx >> 5] |= 1 << (idx & 31);
             MTX_RESTORE = cmd[0];
             MTX_MODE = 1;
-            G3_MultMtx43(tbl + idx * 0x54);
+            G3_MultMtx43(&tbl[idx].pos);
         }
         if (j != 0) {
             NRMALL
@@ -720,7 +717,7 @@ void func_01ffc108(Rs *rs, u32 v1) {
             while (G3X_GetClipMtx(pos)) {
             }
             MTX_MODE = 2;
-            G3_MultMtx33(tbl + idx * 0x54 + 0x30);
+            G3_MultMtx33(&tbl[idx].nrm);
         }
         w64 = cmd[2] << 4;
         POS(0, 0);
@@ -736,7 +733,7 @@ void func_01ffc108(Rs *rs, u32 v1) {
         POS(10, 13);
         POS(11, 14);
         cmd += 3;
-        prevNrm = (s32 *) (data_020bc304 + 0x40 + idx * 100);
+        prevNrm = (MtxFx33 *) (data_020bc304 + 0x40 + idx * 100);
         if (!bit) {
             while (G3X_GetVectorMtx(prevNrm)) {
             }

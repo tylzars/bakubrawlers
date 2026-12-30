@@ -1,12 +1,8 @@
 #ifndef NNS_TYPES_H
 #define NNS_TYPES_H
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-typedef int BOOL;
+#include "types.h"
+#include <nitro/mi.h>
+#include <nitro/os.h>
 typedef struct {
     void *prev;
     void *next;
@@ -25,13 +21,41 @@ typedef struct {
     void *end;
     u32 opts;
 } NNSFndHeapHead;
-extern void MIi_CpuClear32(u32 data, void *dest, u32 size);
-extern void *OS_AllocFromHeap(int arena, int heap, u32 size);
-extern void OS_FreeToHeap(int arena, int heap, void *ptr);
+extern void NNS_FndInitList(NNSFndList *list, u16 offset);
+extern void NNS_FndAppendListObject(NNSFndList *list, void *obj);
+extern void NNS_FndPrependListObject(NNSFndList *list, void *obj);
+extern void NNS_FndInsertListObject(NNSFndList *list, void *target, void *obj);
+extern void NNS_FndRemoveListObject(NNSFndList *list, void *obj);
+extern void *NNS_FndGetNextListObject(NNSFndList *list, void *obj);
+extern void *NNS_FndGetPrevListObject(NNSFndList *list, void *obj);
+
+// Frame heap.
+typedef struct FrmState { u32 tag; void *head; void *tail; struct FrmState *next; } FrmState;
+typedef struct { void *head; void *tail; FrmState *state; } FrmBody;
+typedef struct { NNSFndHeapHead head; FrmBody body; } FrmHeap;
+
+extern FrmHeap *CreateFrmHeapInRange(void *where, u32 size, u16 opt);
+extern void UnlinkFrmHeap(FrmHeap *h);
+extern void *FrmHeapAlloc(FrmHeap *h, u32 size, s32 align);
+extern void ResetFrmHeapByMask(FrmHeap *h, u32 mode);
+extern BOOL PushFrmState(FrmHeap *h, u32 tag);
+extern BOOL RestoreFrmState(FrmHeap *h, u32 tag);
+
 typedef struct {
     u32 lockedMask;          // 0x00
     u32 usedBits;            // 0x04
     u32 reservedMask;        // 0x08
 } SndRes;
 
+
+// Gfd link-list VRAM manager: region nodes and a list of them (free regions, or unused nodes).
+typedef struct GfdRegion { u32 start; u32 size; struct GfdRegion *prev; struct GfdRegion *next; } GfdRegion;
+typedef struct { GfdRegion *head; } GfdRegionList;
+extern int MergeAdjacentFreeRegions(GfdRegionList *man, GfdRegionList *pool, u32 *range);
+extern void ClearFreeRegions(GfdRegionList *man);
+extern GfdRegion *ChainNodes(GfdRegion *mem, u32 n);
+extern int AddFreeRegion(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size);
+extern int AllocFromFreeRegions(GfdRegionList *man, GfdRegionList *pool, u32 *out, u32 size, u32 align);
+extern void MergeAllFreeRegions(GfdRegionList *man, GfdRegionList *pool);
+extern int MergeAndAddFreeRegion(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size);
 #endif

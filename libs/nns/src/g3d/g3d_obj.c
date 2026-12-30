@@ -1,5 +1,6 @@
 // NitroSystem G3d: animation objects, render objects, texture / material binding.
 #include <nnsys/private/nns_g3d.h>
+#include <nitro/private/geom.h>
 
 u32 GetAnmObjSize(u8 *anm, u8 *mdl) {
     if (anm == 0 || mdl == 0) {

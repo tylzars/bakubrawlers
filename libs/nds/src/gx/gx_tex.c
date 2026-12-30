@@ -1,7 +1,5 @@
 #include <nitro/internal.h>
 
-u32 GX_DisableBankForTex(void);
-u32 GX_DisableBankForTexPltt(void);
 
 typedef struct {
     u32 unk0;

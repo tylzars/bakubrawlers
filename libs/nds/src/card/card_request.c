@@ -1,6 +1,6 @@
 #include <nitro/private/card_dev.h>
 
-void CardFifoReceive(u32 tag, u32 data, int err) {
+void CardFifoReceive(int tag, u32 data, BOOL err) {
     CardCommon *c;
     if (tag != 0xb) {
         return;
@@ -13,7 +13,7 @@ void CardFifoReceive(u32 tag, u32 data, int err) {
     OS_WakeupThreadDirect(c->curThread);
 }
 
-void CardTaskThread(void) {
+void CardTaskThread(void *arg) {
     CardCommon *c = (CardCommon *) data_020bfe60;
     for (;;) {
         u32 e = OS_DisableInterrupts();

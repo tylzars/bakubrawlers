@@ -3,8 +3,6 @@
 
 extern char SDK_AUTOLOAD_DTCM_START[];
 extern struct { vu16 state; u16 initialized; } resetState;   // os_reset.c
-extern u32 OS_DisableInterrupts(void);
-extern u32 OS_RestoreInterrupts(u32 state);
 void func_02005e04(void);
 void func_02005df8(void);
 void IC_InvalidateAll(void);

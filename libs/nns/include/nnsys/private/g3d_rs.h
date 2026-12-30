@@ -54,8 +54,6 @@ struct Rs {
 extern Rs *data_020baf00;
 extern void MIi_CpuClearFast(u32 data, void *dst, u32 size);
 extern void MIi_CpuClear32(u32 data, void *dst, u32 size);
-extern void SendFifoCommand(u32 cmd, const void *params, u32 count);
-extern void SendFifoCommandBlock(const void *data, u32 size);
 
 // Material data in the model resource (parts used by the SBC renderer).
 typedef struct MatRes {

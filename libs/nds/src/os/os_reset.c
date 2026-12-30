@@ -1,17 +1,8 @@
 #include <nitro/private/os_types.h>
+#include <nitro/mi.h>
 
 extern void WaitByLoop(u32 count);
-extern void SleepUntilIrq(int a, int b);
-extern void PXI_Init(void);                                           // 0x02009050
-extern void PXI_SetFifoRecvCallback(int fifoTag, void (*callback)(int tag, u32 data, BOOL err));   // 0x0200915c
-extern BOOL PXI_IsCallbackReady(int fifoTag, int proc);               // 0x020091a8
-extern int PXI_SendWordByFifo(int fifoTag, u32 data, BOOL err);       // 0x020091cc
-extern void OS_Terminate(void);
-extern s32 OS_GetLockID(void);
 extern void func_0200e620(u32 lockId);
-extern u32 OS_SetIrqMask(u32 mask);       // 0x02004b64
-extern u32 OS_ResetRequestIrqMask(u32 mask);   // 0x02004bf0
-extern void MI_StopDma(int dmaNo);        // 0x0200786c
 extern void func_01ffcb20(void);          // ITCM
 extern void ResetFifoReceive(int tag, u32 data, BOOL err);
 extern void ResetFifoSend(u32 command);

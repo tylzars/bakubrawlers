@@ -4,6 +4,15 @@
 #include <nitro/fx.h>
 #include "nitro/hw/ioreg.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+u16 GX_HBlankIntr(s32 enable);
+u16 GX_VBlankIntr(s32 enable);
+#ifdef __cplusplus
+}
+#endif
+
 // Display and 2D engine controls (NitroSDK GX/G2 API). Main-engine functions use the G2_/GX_ prefix, sub-engine
 // functions G2S_/GXS_. Bodies are written to reproduce the original's codegen exactly.
 

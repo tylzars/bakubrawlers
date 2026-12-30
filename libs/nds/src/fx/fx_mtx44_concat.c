@@ -1,4 +1,5 @@
 #include <nitro/internal.h>
+#include <nitro/private/geom.h>
 
 void MTX_Concat44(const MtxFx44 *a, const MtxFx44 *b, MtxFx44 *ab) {
     MtxFx44 tmp;

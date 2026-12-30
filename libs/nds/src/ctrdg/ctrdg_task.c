@@ -9,15 +9,15 @@ CTRDGGlobal data_020c1368;
 // Stack of the cartridge thread.
 u8 data_020c1390[0x400];
 
-void CreateCtrdgTaskThread(u32 *p) {
+void CreateCtrdgTaskThread(CtrdgThread *p) {
     u32 e = OS_DisableInterrupts();
     if (data_020c1368.work == 0) {
         data_020c1368.work = p;
-        func_020121ac(p + 0x31);
+        func_020121ac(p->task);
         func_020121ac(data_020c1368.f04);
-        p[0x30] = 0;
-        OS_CreateThread(p, (void *) CtrdgTaskThread, p, data_020c1390 + 0x400, 0x400, 0x14);
-        OS_WakeupThreadDirect(p);
+        p->busy = 0;
+        OS_CreateThread(&p->thread, CtrdgTaskThread, p, data_020c1390 + 0x400, 0x400, 0x14);
+        OS_WakeupThreadDirect(&p->thread);
     }
     OS_RestoreInterrupts(e);
 }
@@ -26,7 +26,8 @@ void func_020121ac(void *p) {
     MI_CpuFill8(p, 0, 0x24);
 }
 
-void CtrdgTaskThread(u32 *w) {
+void CtrdgTaskThread(void *arg) {
+    u32 *w = arg;
     CTRDGTask t;
     u32 e;
     void (*cb)(CTRDGTask *);

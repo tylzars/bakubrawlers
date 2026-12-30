@@ -1,4 +1,6 @@
 #include <nitro/internal.h>
+#include <nitro/fx.h>
+#include <nitro/private/geom.h>
 
 // MTX_Identity22_: writes a 2x2 fixed-point identity matrix (four words) to the
 // buffer in r0: 0x1000, 0, 0, 0x1000. Returns nothing.
@@ -79,7 +81,7 @@ asm void MTX_Identity44_(void *m) {
 // r0-r3). In this build's compiled code an ldm/stm writes back a base other than sp only in struct copies and fills,
 // which carry the data in r0-r3 (r0-r1 for a fill) and never use r0 or r1 as the base. Three-word struct copies have
 // no writeback (`ldm rN, {r0, r1, r2}`, each next row's address formed with `add`).
-asm void MTX_Copy44To43(const int *src, int *dst) {
+asm void MTX_Copy44To43(const MtxFx44 *src, MtxFx43 *dst) {
     ldmia r0!, {r2, r3, ip}     // copy 3 words
     add r0, r0, #4              // skip the fourth source word
     stmia r1!, {r2, r3, ip}

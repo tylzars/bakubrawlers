@@ -1,6 +1,8 @@
 #pragma once
 /* The wireless manager's work area and state, shared by its units. */
 
+#include <nitro/private/os_types.h>
+
 typedef void (*WMCb)();
 
 /* shared status block (0x800 bytes read from ARM7) */
@@ -77,7 +79,7 @@ typedef struct WMDev {
     u16 h00;
     u16 pad02;
     WMWork *work;          /* 0x04 */
-    u32 freeSlots[8];      /* 0x08 OSMessageQueue */
+    OSMessageQueue freeSlots; /* 0x08 */
     void *freeSlotMsgs[10]; /* 0x28 */
     WMInd ind;             /* 0x50 */
 } WMDev;

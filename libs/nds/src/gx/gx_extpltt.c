@@ -1,9 +1,5 @@
 #include <nitro/internal.h>
 
-u32 GX_DisableBankForBGExtPltt(void);
-u32 GX_DisableBankForOBJExtPltt(void);
-u32 GX_DisableBankForSubBGExtPltt(void);
-u32 GX_DisableBankForSubOBJExtPltt(void);
 
 typedef struct {
     u32 subBGBank;

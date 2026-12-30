@@ -1,9 +1,9 @@
 // NitroSystem sound library: reverb/capture effect.
-#include <nnsys/private/nns_snd_types.h>
+#include <nnsys/private/nns_snd_arc.h>
 
 // Queue of the messages from the capture alarm.
 typedef struct {
-    u8 queue[0x20]; // OSMessageQueue
+    OSMessageQueue queue;
     void *messages[8];
 } SndCaptureMsgQueue;
 
@@ -17,23 +17,6 @@ s32 data_022143b4[2];
 SndCaptureMsgQueue data_022143bc;
 SndCaptureWork data_022143fc;
 
-extern s32 GetRampValue(SndRamp *r);
-extern void AdvanceRamp(SndRamp *r);
-extern int IsRampDone(SndRamp *r);
-extern void func_02008118(u32 mask, u32 a, u32 b);
-extern void func_02008034(u32 chMask, u32 capMask, u32 alarmMask, u32 flags);
-extern void func_0200800c(u32 chMask, u32 capMask, u32 alarmMask, u32 flags);
-extern u32 SND_GetCurrentCommandTag(void);
-extern void SND_FlushCommand(int);
-extern void SND_WaitForCommandProc(u32);
-extern int OS_ReceiveMessage(void *, u32, u32);
-extern void func_0200822c(u32, u32, u32, u32);
-extern void func_02036878(u32 mask);
-extern void UnreserveChannels(u32 mask);
-extern void FreeSndResBitIndex(int slot);
-extern void MIi_CpuClear32(u32 data, void *dest, u32 size);
-extern void DC_FlushRange(void *, u32);
-void StopSndCapture(void);
 
 void InitSndCapture(void) {   // init
     data_022143b4[0] = 0;
@@ -76,7 +59,7 @@ void StopSndCapture(void) {   // stop
         u32 tag = SND_GetCurrentCommandTag();
         SND_FlushCommand(1);
         SND_WaitForCommandProc(tag);
-        while (OS_ReceiveMessage(data_022143bc.queue, 0, 0) != 0) {
+        while (OS_ReceiveMessage(&data_022143bc.queue, 0, 0) != 0) {
         }
     }
     if (c->capSlots != 0) {

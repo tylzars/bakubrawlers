@@ -1,10 +1,8 @@
 // NitroSystem Gfd: frame-texture VRAM state save/restore and the link-list VRAM region manager (free-list helpers).
 // main 0x020360c4-0x020364a8
-typedef unsigned int u32;
+#include <nnsys/private/nns_types.h>
+
 typedef struct { u32 start; u32 end; u32 enabled; u32 mapped; u32 pad[2]; } TexSlot;   // as gfd_vram.c (unused here)
-typedef struct Node { u32 start; u32 size; struct Node *prev; struct Node *next; } Node;
-typedef struct { Node *head; } Man;
-typedef struct { Node *head; } Pool;
 
 int func_020360c4(u32 key) { return 0; }
 
@@ -27,15 +25,15 @@ void RestoreTexSlotRanges(u32 *in) {
 }
 
 #define UNLINK(man, n) \
-    { Node *nx; Node *pv; pv = (n)->prev; nx = (n)->next; \
+    { GfdRegion *nx; GfdRegion *pv; pv = (n)->prev; nx = (n)->next; \
       if (pv) pv->next = nx; else (man)->head = nx; \
       if (nx) nx->prev = pv; }
 #define PUSH(list, n) \
     { if ((list)->head) (list)->head->prev = (n); (n)->next = (list)->head; (n)->prev = 0; (list)->head = (n); }
 
-int MergeAdjacentFreeRegions(Man *man, Pool *pool, u32 *range) {
-    Node *n = man->head;
-    Node *next;
+int MergeAdjacentFreeRegions(GfdRegionList *man, GfdRegionList *pool, u32 *range) {
+    GfdRegion *n = man->head;
+    GfdRegion *next;
     int ret = 0;
     while (n) {
         next = n->next;
@@ -56,11 +54,11 @@ int MergeAdjacentFreeRegions(Man *man, Pool *pool, u32 *range) {
     return ret;
 }
 
-void ClearFreeRegions(Man *man) { man->head = 0; }
+void ClearFreeRegions(GfdRegionList *man) { man->head = 0; }
 
-Node *ChainNodes(Node *mem, u32 n) {
+GfdRegion *ChainNodes(GfdRegion *mem, u32 n) {
     u32 i;
-    Node *prev;
+    GfdRegion *prev;
     for (i = 0; i < n - 1; i++) {
         mem[i].next = &mem[i + 1];
         mem[i + 1].prev = &mem[i];
@@ -70,8 +68,8 @@ Node *ChainNodes(Node *mem, u32 n) {
     return mem;
 }
 
-int AddFreeRegion(Man *man, Pool *pool, u32 start, u32 size) {
-    Node *n = pool->head;
+int AddFreeRegion(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size) {
+    GfdRegion *n = pool->head;
     if (n) pool->head = n->next;
     if (n != 0) {
         n->start = start;
@@ -84,12 +82,12 @@ int AddFreeRegion(Man *man, Pool *pool, u32 start, u32 size) {
     return 0;
 }
 
-int AllocFromFreeRegions(Man *man, Pool *pool, u32 *out, u32 size, u32 align) {
+int AllocFromFreeRegions(GfdRegionList *man, GfdRegionList *pool, u32 *out, u32 size, u32 align) {
     u32 start;
     u32 need;
     u32 pad;
-    Node *best = 0;
-    Node *n = man->head;
+    GfdRegion *best = 0;
+    GfdRegion *n = man->head;
     for (; n; n = n->next) {
         if (align > 1) {
             start = (n->start + (align - 1)) & ~(align - 1);
@@ -107,7 +105,7 @@ int AllocFromFreeRegions(Man *man, Pool *pool, u32 *out, u32 size, u32 align) {
     }
     if (best == 0) goto fail;
     if (pad != 0) {
-        Node *a = pool->head;
+        GfdRegion *a = pool->head;
         if (a) pool->head = a->next;
         if (a == 0) goto fail;
         a->start = best->start;
@@ -129,9 +127,9 @@ fail:
     return 0;
 }
 
-void MergeAllFreeRegions(Man *man, Pool *pool) {
+void MergeAllFreeRegions(GfdRegionList *man, GfdRegionList *pool) {
     u32 r[2];
-    Node *n = man->head;
+    GfdRegion *n = man->head;
     if (n == 0) return;
     do {
         r[0] = n->start;
@@ -146,9 +144,9 @@ void MergeAllFreeRegions(Man *man, Pool *pool) {
     } while (n);
 }
 
-int MergeAndAddFreeRegion(Man *man, Pool *pool, u32 start, u32 size) {
+int MergeAndAddFreeRegion(GfdRegionList *man, GfdRegionList *pool, u32 start, u32 size) {
     u32 r[2];
-    Node *n;
+    GfdRegion *n;
     r[0] = start;
     r[1] = start + size;
     MergeAdjacentFreeRegions(man, pool, r);

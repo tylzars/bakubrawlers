@@ -13,7 +13,7 @@ typedef union {
 } TPRawUnion;
 
 // PXI receive callback for the touch panel (tag 6)
-void TpFifoReceive(u32 tag, u32 data, int err) {
+void TpFifoReceive(int tag, u32 data, BOOL err) {
     u16 cmd = ((u16) data & 0x7f00) >> 8;
     if (err) {
         tpWork.err |= 1 << cmd;

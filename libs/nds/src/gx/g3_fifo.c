@@ -1,4 +1,5 @@
 #include <nitro/internal.h>
+#include <nitro/private/geom.h>
 
 #define REG_GXFIFO ((vu32 *) 0x04000400)
 
@@ -8,8 +9,6 @@ extern s32 data_01ffd1a8; // 0: use the first DMA helper, nonzero: the second
 
 void WaitFifoBlockSend(void);
 void FifoBlockSendDoneCallback(void *arg);
-void MI_CpuSend32(const void *src, volatile void *dest, u32 size);
-void SendFifoCommand(u32 cmd, const void *params, u32 count);
 void MI_SendGXCommandAsyncFast(s32 ch, const void *src, u32 size, void (*cb)(void *), void *arg);
 void MI_SendGXCommandAsync(s32 ch, const void *src, u32 size, void (*cb)(void *), void *arg);
 
@@ -41,7 +40,8 @@ void FifoBlockSendDoneCallback(void *arg) {
     *(s32 *) arg = 0;
 }
 
-void SendFifoCommandBlock(const u32 *src, u32 size) {
+void SendFifoCommandBlock(const void *data, u32 size) {
+    const u32 *src = data;
     if (size < 0x100 || data_020a4f24 == -1) {
         SendFifoCommand(src[0], src + 1, (size >> 2) - 1);
         return;

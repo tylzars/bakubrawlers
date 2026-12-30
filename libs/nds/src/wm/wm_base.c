@@ -1,6 +1,6 @@
 #include <nitro/private/card_dev.h>
 #include <nitro/private/wm_work.h>
-void WmFifoReceive(void);
+void WmFifoReceive(int tag, u32 data, BOOL err);
 int func_0200f914(void *buf, u32 dma, u32 size);
 int func_0200fd04(void);
 int func_0200fd68(int n, ...);
@@ -65,11 +65,11 @@ int func_0200f914(void *buf, u32 dma, u32 size) {
         data_020c06e0.work->indCb[i] = 0;
         data_020c06e0.work->indArg[i] = 0;
     }
-    OS_InitMessageQueue(data_020c06e0.freeSlots, data_020c06e0.freeSlotMsgs, 10);
+    OS_InitMessageQueue(&data_020c06e0.freeSlots, data_020c06e0.freeSlotMsgs, 10);
     for (j = 0; j < 10; j++) {
         data_020c0780[j].flag = 0x8000;
         DC_StoreRange(&data_020c0780[j], 2);
-        OS_SendMessage(data_020c06e0.freeSlots, &data_020c0780[j], 1);
+        OS_SendMessage(&data_020c06e0.freeSlots, &data_020c0780[j], 1);
     }
     PXI_SetFifoRecvCallback(0xa, WmFifoReceive);
     data_020c06e0.h00 = 1;
@@ -98,20 +98,20 @@ int func_0200faf8(void) {
     return 0;
 }
 
-void func_0200fb68(u32 idx, u32 cb) {
-    data_020c06e0.work->cbTable[idx] = (WMCb) cb;
+void func_0200fb68(u32 idx, WMCb cb) {
+    data_020c06e0.work->cbTable[idx] = cb;
 }
 
 void *func_0200fb80(void) {
-    u16 *msg;
-    if (!OS_ReceiveMessage(data_020c06e0.freeSlots, &msg, 0)) {
+    void *msg;
+    if (!OS_ReceiveMessage(&data_020c06e0.freeSlots, &msg, 0)) {
         return NULL;
     }
     DC_InvalidateRange(msg, 2);
-    if (*msg & 0x8000) {
+    if (*(u16 *) msg & 0x8000) {
         return msg;
     }
-    OS_JamMessage(data_020c06e0.freeSlots, msg, 1);
+    OS_JamMessage(&data_020c06e0.freeSlots, msg, 1);
     return NULL;
 }
 
@@ -130,7 +130,7 @@ int func_0200fbd8(u32 cmd, u16 argc, ...) {
     }
     DC_StoreRange(msg, 0x100);
     r = PXI_SendWordByFifo(0xa, (u32) msg, 0);
-    OS_SendMessage(data_020c06e0.freeSlots, msg, 1);
+    OS_SendMessage(&data_020c06e0.freeSlots, msg, 1);
     return r < 0 ? 8 : 2;
 }
 
@@ -143,11 +143,11 @@ int func_0200fc84(void *src, u32 len) {
     MI_CpuCopy8(src, msg, len);
     DC_StoreRange(msg, len);
     r = PXI_SendWordByFifo(0xa, (u32) msg, 0);
-    OS_SendMessage(data_020c06e0.freeSlots, msg, 1);
+    OS_SendMessage(&data_020c06e0.freeSlots, msg, 1);
     return r < 0 ? 8 : 2;
 }
 
-void *func_0200fcf4(void) {
+WMWork *func_0200fcf4(void) {
     return data_020c06e0.work;
 }
 

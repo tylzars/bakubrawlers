@@ -1,33 +1,5 @@
 #include <nitro/private/snd_h.h>
 
-typedef struct SNDLink SNDLink;
-typedef struct SNDWaveArc SNDWaveArc;
-
-struct SNDLink {
-    SNDWaveArc *arc;   // 0x00
-    SNDLink *next;     // 0x04
-};
-
-struct SNDWaveArc {
-    u8 pad[0x18];
-    SNDLink *list;     // 0x18
-    u8 pad1c[0x1c];
-    u32 count;         // 0x38
-    u32 entry[1];      // 0x3c: 0 = not loaded, below 0x2000000 an offset from the archive, else a pointer
-};
-
-typedef struct {
-    u8 pad[0x18];
-    SNDLink link[4];   // 0x18
-    u32 count;         // 0x38
-    u32 inst[1];       // 0x3c
-} SNDBank;
-
-typedef struct {
-    u32 index;
-    u32 sub;
-} SNDInstPos;
-
 void LinkBankToWaveArc(SNDBank *bank, int idx, SNDWaveArc *arc) {
     SNDWaveArc *cur;
     SNDLink *self;
@@ -125,7 +97,8 @@ void ClearWaveArcLinks(SNDWaveArc *arc) {
     SND_UnlockMutex();
 }
 
-void ClearInstPos(u32 *p) {
+void ClearInstPos(SNDInstPos *pos) {
+    u32 *p = (u32 *) pos;
     volatile u32 zero[2];
     p[0] = 0;
     zero[0] = 0;
@@ -136,7 +109,8 @@ void ClearInstPos(u32 *p) {
 typedef struct { u16 v[5]; } SndU16x5;
 typedef struct { u16 v[6]; } SndU16x6;
 
-BOOL GetNextInstData(SNDBank *bank, u16 *out, SNDInstPos *pos) {
+BOOL GetNextInstData(SNDBank *bank, SNDInstData *data, SNDInstPos *pos) {
+    u16 *out = (u16 *) data;
     u32 sub = 0;
     if (pos->index < bank->count) {
         do {

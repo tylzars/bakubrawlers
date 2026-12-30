@@ -313,4 +313,4 @@ asm void func_02000ab0(void) {
 void func_02000b98(void) {}
 
 // Empty hook: returns immediately.
-void func_02000b9c(void) {}
+void func_02000b9c(const void *s) {}

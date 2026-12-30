@@ -26,7 +26,7 @@ static inline int ISSPACE(int c)
 
 extern const char *ParseScanfSpec(const char *, ScanSpec *);
 extern long long ScanULongLong(int, int, ReadFn, void *, int *, int *, int *);
-extern int ScanULong(int, int, ReadFn, void *, int *, int *, int *);
+extern unsigned long ScanULong(int, int, ReadFn, void *, int *, int *, int *);
 extern double ScanDouble(int, ReadFn, void *, int *, int *);
 extern int func_02012368(char *, const char *, int);
 

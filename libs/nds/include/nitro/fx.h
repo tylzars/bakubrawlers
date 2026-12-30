@@ -1,6 +1,7 @@
 #pragma once
 
 #include "types.h"
+#include <nitro/fx_types.h>
 
 
 #define FX32_SHIFT 12
@@ -10,33 +11,6 @@
 static inline fx32 FX_Mul(fx32 v1, fx32 v2) {
     return (fx32) (((fx64) v1 * v2 + 0x800LL) >> FX32_SHIFT);
 }
-
-// 3D vector of fixed-point values.
-typedef struct {
-    fx32 x;
-    fx32 y;
-    fx32 z;
-} VecFx32;
-
-// 4x3 matrix (three basis rows plus translation), row-major.
-typedef struct {
-    fx32 _[12];
-} MtxFx43;
-
-// 4x4 matrix, row-major.
-typedef struct {
-    fx32 _[16];
-} MtxFx44;
-
-// 3x3 matrix (rotation only), row-major.
-typedef struct MtxFx33 {
-    fx32 _[9];
-} MtxFx33;
-
-// 2x2 matrix (BG affine parameters).
-typedef struct MtxFx22 {
-    fx32 _[4];
-} MtxFx22;
 
 #ifdef __cplusplus
 extern "C" {
@@ -53,6 +27,8 @@ void VEC_CrossProduct(const VecFx32 *a, const VecFx32 *b, VecFx32 *axb); // 0x01
 void VEC_Normalize(const VecFx32 *src, VecFx32 *dst);                // 0x01ff8fc4 (itcm)
 fx32 FX_Sqrt(fx32 x); // 0x01ff8068 (itcm, hardware square root)
 void MTX_ScaleRot22(MtxFx22 *mtx, fx32 scaleX, fx32 scaleY, u16 angle); // itcm: rotation and scale
+void MTX_Concat22(const MtxFx22 *a, const MtxFx22 *b, MtxFx22 *ab);
+fx64 FX_GetDivResultFx64c(void);
 #ifdef __cplusplus
 }
 #endif

@@ -1,8 +1,7 @@
 #include "Video/MobiclipDecoder.hpp"
+#include <nitro/os.h>
 extern "C" {
 void MIi_CpuCopyFast(const void *src, void *dst, u32 n);
-void *OS_AllocFromHeap(int, int, u32);
-void OS_FreeToHeap(int, int, void *);
 // YUV-to-RGB555 conversion (hand-written assembly): args points at {Y, UV, dst, stride, width, height, table}.
 // Y rows are 0x100 bytes apart; each U/V row (0x100 bytes, U in the first 0x80, V in the second) serves two Y
 // rows, one U/V pair per 2x2 pixels. Output pixels are 16-bit with bit 15 set. The loops take 16 pixels and two
@@ -577,9 +576,9 @@ void MobiclipDecodeAdpcm(AdSt *st, u8 *in, int n, u32 *out) {
 }
 
 void *MobiclipAlloc(u32 n) {
-    return OS_AllocFromHeap(0, -1, n);
+    return OS_Alloc(n);
 }
 void MobiclipFree(void *q) {
-    OS_FreeToHeap(0, -1, q);
+    OS_Free(q);
 }
 }

@@ -1,86 +1,106 @@
 /* ADX header parse */
 #include "cri_adx_hdrparse.h"
 
-extern void func_0204dff4(unsigned char *, CriHdr *);
-extern void func_0204e080(unsigned char *, CriHdr *);
-extern void CriHdrARead(unsigned char *, CriHdrA *);
-extern void CriHdrBRead(unsigned char *, CriHdrB *);
+extern void CriHdrReadBasic(unsigned char *, CriHdr *);
+extern void CriHdrReadNumLoops(unsigned char *, CriHdr *);
+extern void CriHdrLoopRead(unsigned char *, CriHdrLoop *);
+extern void CriHdrChannelRead(unsigned char *, CriHdrChannel *);
 
-void func_0204dff4(unsigned char *s, CriHdr *d)
-{
-    ((signed char *)d)[0] = ((signed char *)s)[0];
-    ((signed char *)d)[1] = ((signed char *)s)[1];
-    ((signed char *)d)[2] = ((signed char *)s)[2];
-    ((signed char *)d)[3] = ((signed char *)s)[3];
-    d->i4 = (s[4] << 24) | (s[5] << 16) | (s[6] << 8) | s[7];
-    d->i8 = (s[8] << 24) | (s[9] << 16) | (s[10] << 8) | s[11];
-    d->wc = (s[12] << 8) | s[13];
-    d->b3c = ((signed char *)s)[14];
-    d->b3d = ((signed char *)s)[15];
+void CriHdrReadBasic(unsigned char *src, CriHdr *hdr) {
+    ((signed char *) hdr)[0] = ((signed char *) src)[0];
+    ((signed char *) hdr)[1] = ((signed char *) src)[1];
+    ((signed char *) hdr)[2] = ((signed char *) src)[2];
+    ((signed char *) hdr)[3] = ((signed char *) src)[3];
+    hdr->mSampleRate = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+    hdr->mTotalSamples = (src[8] << 24) | (src[9] << 16) | (src[10] << 8) | src[11];
+    hdr->mCutoffHz = (src[12] << 8) | src[13];
+    hdr->mVersion = ((signed char *) src)[14];
+    hdr->mKeyType = ((signed char *) src)[15];
 }
 
-void func_0204e080(unsigned char *s, CriHdr *d)
-{
-    d->na = (s[2] << 8) | s[3];
+void CriHdrReadNumLoops(unsigned char *src, CriHdr *hdr) {
+    hdr->mNumLoops = (src[2] << 8) | src[3];
 }
 
-void CriHdrARead(unsigned char *s, CriHdrA *d)
-{
-    d->w0 = (s[0] << 8) | s[1];
-    d->w2 = (s[2] << 8) | s[3];
-    d->i4 = (s[4] << 24) | (s[5] << 16) | (s[6] << 8) | s[7];
-    d->i8 = (s[8] << 24) | (s[9] << 16) | (s[10] << 8) | s[11];
-    d->ic = (s[12] << 24) | (s[13] << 16) | (s[14] << 8) | s[15];
-    d->i10 = (s[16] << 24) | (s[17] << 16) | (s[18] << 8) | s[19];
+void CriHdrLoopRead(unsigned char *src, CriHdrLoop *loop) {
+    loop->w0 = (src[0] << 8) | src[1];
+    loop->w2 = (src[2] << 8) | src[3];
+    loop->mStartSample = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+    loop->mStartByte = (src[8] << 24) | (src[9] << 16) | (src[10] << 8) | src[11];
+    loop->mEndSample = (src[12] << 24) | (src[13] << 16) | (src[14] << 8) | src[15];
+    loop->mEndByte = (src[16] << 24) | (src[17] << 16) | (src[18] << 8) | src[19];
 }
 
-void CriHdrBRead(unsigned char *ss, CriHdrB *d)
-{
-    signed char *s = (signed char *)ss;
-    d->w0 = (ss[0] << 8) | ss[1];
-    if (d->w0 > 0) d->w2 = (ss[2] << 8) | ss[3];
-    d->b4 = s[4];
-    if (d->b4 > 0) d->b5 = s[5];
-    d->b6 = s[6];
-    if (d->b6 > 0) d->b7 = s[7];
-    d->b8 = s[8];
-    if (d->b8 > 0) d->b9 = s[9];
-    d->ba = s[10];
-    if (d->ba > 0) d->bb = s[11];
+void CriHdrChannelRead(unsigned char *src, CriHdrChannel *channel) {
+    signed char *signedSrc = (signed char *) src;
+    channel->w0 = (src[0] << 8) | src[1];
+    if (channel->w0 > 0) {
+        channel->w2 = (src[2] << 8) | src[3];
+    }
+    channel->b4 = signedSrc[4];
+    if (channel->b4 > 0) {
+        channel->b5 = signedSrc[5];
+    }
+    channel->b6 = signedSrc[6];
+    if (channel->b6 > 0) {
+        channel->b7 = signedSrc[7];
+    }
+    channel->b8 = signedSrc[8];
+    if (channel->b8 > 0) {
+        channel->b9 = signedSrc[9];
+    }
+    channel->ba = signedSrc[10];
+    if (channel->ba > 0) {
+        channel->bb = signedSrc[11];
+    }
 }
 
-/* dst == 0: stores only the length (*outsize). The A loop reads every entry from the same src (src is not moved),
-   so the B entries start right after the 4-byte count. */
+/* dst == 0: stores only the length (*outsize). The loop-entry reads all use the same src (src is not moved),
+   so the channel records start right after the 4-byte count. */
 int CriHdrParse(unsigned char *src, int size, int *outsize, CriHdr *dst)
 {
-    long n;
+    long length;
     long i;
     if (outsize) *outsize = 0;
     if (size < 4) return -1;
     if ((unsigned short)((src[0] << 8) | src[1]) != 0x8000) return -4;
-    n = (src[2] << 8) | src[3];
-    if (outsize) *outsize = n;
-    if (dst == 0) return 0;
-    if (size < n + 4) return -2;
-    if (n - 6 < 0x10) return -2;
-    func_0204dff4(src + 4, dst);
-    src += 0x14;
-    n -= 0x16;
-    if (dst->b3c == 4) {
-        src += 0xc;
-        n -= 0xc;
+    length = (src[2] << 8) | src[3];
+    if (outsize) {
+        *outsize = length;
     }
-    if (n < 4) return 0;
-    func_0204e080(src, dst);
-    src += 4;
-    if (n < dst->na * 0x14) return 0;
-    for (i = 0; i < dst->na; i++) CriHdrARead(src, &dst->a[i]);
-    n -= dst->na * 0x14;
-    for (i = 0; i < dst->nb; i++) {
-        if (n < 0xc) return 0;
-        CriHdrBRead(src, &dst->u.b[i]);
+    if (dst == 0) return 0;
+    if (size < length + 4) {
+        return -2;
+    }
+    if (length - 6 < 0x10) {
+        return -2;
+    }
+    CriHdrReadBasic(src + 4, dst);
+    src += 0x14;
+    length -= 0x16;
+    if (dst->mVersion == 4) {
         src += 0xc;
-        n -= 0xc;
+        length -= 0xc;
+    }
+    if (length < 4) {
+        return 0;
+    }
+    CriHdrReadNumLoops(src, dst);
+    src += 4;
+    if (length < dst->mNumLoops * 0x14) {
+        return 0;
+    }
+    for (i = 0; i < dst->mNumLoops; i++) {
+        CriHdrLoopRead(src, &dst->mLoops[i]);
+    }
+    length -= dst->mNumLoops * 0x14;
+    for (i = 0; i < dst->mNumChannels; i++) {
+        if (length < 0xc) {
+            return 0;
+        }
+        CriHdrChannelRead(src, &dst->u.b[i]);
+        src += 0xc;
+        length -= 0xc;
     }
     return 0;
 }

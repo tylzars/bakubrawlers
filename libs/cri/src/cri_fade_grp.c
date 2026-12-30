@@ -11,340 +11,342 @@ extern double asin(double);   /* asin */
 extern double log10(double);   /* log10 */
 extern double pow(double, double); /* pow */
 
-Adx *func_0204fc00(PoolObj *g, int i) {
-    if (g->mInitialized == 0) {
+Adx *PoolObjGetAixp(PoolObj *obj, int track) {
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052909 ACSSND_GetAixp : Not initialized.");
         return 0;
     }
-    if (g->cfg.mUseAix == 0) {
+    if (obj->cfg.mUseAix == 0) {
         return 0;
     }
-    if (i < 0 || i >= g->cnt) {
+    if (track < 0 || track >= obj->cnt) {
         return 0;
     }
-    return g->slot[i]->vt->unk40(g->slot[i]);
+    return obj->slot[track]->vt->mGetAdx(obj->slot[track]);
 }
 
-void func_0204fc64(PoolObj *g, int v) {
-    g->mVolumeOffset += v;
-    g->mOffsetChanged = 1;
+void CriFadeGrpAddVolumeOffset(PoolObj *obj, int offset) {
+    obj->mVolumeOffset += offset;
+    obj->mOffsetChanged = 1;
 }
 
-void func_0204fc7c(PoolObj *g) {
-    g->mVolumeOffset = 0;
-    g->mOffsetChanged = 0;
+void CriFadeGrpClearVolumeOffset(PoolObj *obj) {
+    obj->mVolumeOffset = 0;
+    obj->mOffsetChanged = 0;
 }
 
-void CriFadeGrpAdvance(PoolObj *g) {
-    int i;
-    if (g->mInitialized == 0) {
+void CriFadeGrpAdvance(PoolObj *obj) {
+    int entry;
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003052915 ACSSND_ApplyAllVol : Not initialized.");
         return;
     }
-    func_0204ed2c();
-    if (g->state == 1) {
-        func_02050414(g);
+    PoolLockEnter();
+    if (obj->state == 1) {
+        CriFadeGrpAdvanceFaders(obj);
     }
-    for (i = 0; i < g->cnt; i++) {
-        if (g->mOffsetChanged == 1 || g->ent[i].mFadeState != 0) {
-            CriFadeGrpSendValue(g, &g->ent[i]);
+    for (entry = 0; entry < obj->cnt; entry++) {
+        if (obj->mOffsetChanged == 1 || obj->ent[entry].mFadeState != 0) {
+            CriFadeGrpSendValue(obj, &obj->ent[entry]);
         }
     }
-    func_020504c4(g);
-    func_0204ed38();
+    CriFadeGrpCheckFadeEnd(obj);
+    PoolLockLeave();
 }
 
-void CriFadeGrpReset(PoolObj *g) {
-    int i;
-    unsigned char *p;
-    g->cur = 0;
-    g->prev = 0;
-    g->idx = 0;
-    g->prevIdx = 0;
-    for (i = 0; i < 2; i++) {
-        g->slot[i] = 0;
-        p = (unsigned char *) &g->ent[i];
-        p[0] = 0;
-        p[1] = 0;
-        p[2] = 0;
-        p[3] = 0;
-        p[4] = 0;
-        p[5] = 0;
-        p[6] = 0;
-        p[7] = 0;
-        p[8] = 0;
-        p[9] = 0;
-        p[10] = 0;
-        p[11] = 0;
+void CriFadeGrpReset(PoolObj *obj) {
+    int entry;
+    unsigned char *bytes;
+    obj->cur = 0;
+    obj->prev = 0;
+    obj->idx = 0;
+    obj->prevIdx = 0;
+    for (entry = 0; entry < 2; entry++) {
+        obj->slot[entry] = 0;
+        bytes = (unsigned char *) &obj->ent[entry];
+        bytes[0] = 0;
+        bytes[1] = 0;
+        bytes[2] = 0;
+        bytes[3] = 0;
+        bytes[4] = 0;
+        bytes[5] = 0;
+        bytes[6] = 0;
+        bytes[7] = 0;
+        bytes[8] = 0;
+        bytes[9] = 0;
+        bytes[10] = 0;
+        bytes[11] = 0;
     }
-    memset(&g->req, 0, sizeof(g->req));
-    g->mInitialized = 0;
-    g->mInitializing = 0;
-    g->i60 = 0;
-    g->mUseCrossFade = 0;
-    g->mPaused = 0;
-    g->mStartHeld = 0;
-    g->i70 = 0;
-    g->mAhxWork = 0;
-    g->mNameBuf = 0;
-    g->i7c = 0;
-    memset(&g->cfg, 0, sizeof(g->cfg));
-    g->cnt = 0;
-    g->state = 0;
-    g->mFadeOutFrameCount = 30;
-    g->mFadeInFrameCount = 0;
-    g->mVolumeFrameCount = 0;
-    g->mFadeDelay = 0;
-    g->mFadeHoldFrameCount = 60;
-    g->mVolume = 0;
-    g->mTrackVolumes = 0;
-    g->mVolumeOffset = 0;
-    g->mOffsetChanged = 0;
-    g->mFadeCallback = 0;
-    g->mNextVolume = 0;
-    g->mHasNextVolume = 0;
+    memset(&obj->req, 0, sizeof(obj->req));
+    obj->mInitialized = 0;
+    obj->mInitializing = 0;
+    obj->i60 = 0;
+    obj->mUseCrossFade = 0;
+    obj->mPaused = 0;
+    obj->mStartHeld = 0;
+    obj->i70 = 0;
+    obj->mAhxWork = 0;
+    obj->mNameBuf = 0;
+    obj->i7c = 0;
+    memset(&obj->cfg, 0, sizeof(obj->cfg));
+    obj->cnt = 0;
+    obj->state = 0;
+    obj->mFadeOutFrameCount = 30;
+    obj->mFadeInFrameCount = 0;
+    obj->mVolumeFrameCount = 0;
+    obj->mFadeDelay = 0;
+    obj->mFadeHoldFrameCount = 60;
+    obj->mVolume = 0;
+    obj->mTrackVolumes = 0;
+    obj->mVolumeOffset = 0;
+    obj->mOffsetChanged = 0;
+    obj->mFadeCallback = 0;
+    obj->mNextVolume = 0;
+    obj->mHasNextVolume = 0;
 }
 
-void func_0204fe20(PoolObj *g, CriStartReq *arg) {
-    int done = 0;
-    int in;
-    int out;
-    if (g->mInitialized == 0) {
+void CriFadeGrpStart(PoolObj *obj, CriStartReq *req) {
+    int started = 0;
+    int fadeInDelay;
+    int fadeOutDelay;
+    if (obj->mInitialized == 0) {
         SendErrWrapper("E2003060600 ACSSND_Start : Not initialized.");
         return;
     }
-    func_0204ed2c();
-    in = g->mFadeDelay;
-    if (in < 0) {
-        out = -in;
-        in = 0;
+    PoolLockEnter();
+    fadeInDelay = obj->mFadeDelay;
+    if (fadeInDelay < 0) {
+        fadeOutDelay = -fadeInDelay;
+        fadeInDelay = 0;
     } else {
-        out = 0;
+        fadeOutDelay = 0;
     }
-    if (g->mHasNextVolume == 1) {
-        g->mVolume = g->mNextVolume;
-        g->mNextVolume = 0;
-        g->mHasNextVolume = 0;
+    if (obj->mHasNextVolume == 1) {
+        obj->mVolume = obj->mNextVolume;
+        obj->mNextVolume = 0;
+        obj->mHasNextVolume = 0;
     }
-    if (g->mUseCrossFade != 0) {
-        func_02050390(g);
-        if (g->ent[g->prevIdx].mBlk->vt->unk28(g->ent[g->prevIdx].mBlk) != 0) {
-            func_0205012c(g, &g->ent[g->prevIdx], out, 2);
+    if (obj->mUseCrossFade != 0) {
+        CriFadeGrpSwitchCurrent(obj);
+        if (obj->ent[obj->prevIdx].mBlk->vt->mGetState(obj->ent[obj->prevIdx].mBlk) != 0) {
+            CriFadeGrpStartFadeOut(obj, &obj->ent[obj->prevIdx], fadeOutDelay, 2);
         }
-        if (g->ent[g->prevIdx].mBlk->vt->unk28(g->ent[g->prevIdx].mBlk) == 2) {
-            func_02050080(g, &g->ent[g->idx], in, 0);
+        if (obj->ent[obj->prevIdx].mBlk->vt->mGetState(obj->ent[obj->prevIdx].mBlk) == 2) {
+            CriFadeGrpStartFadeIn(obj, &obj->ent[obj->idx], fadeInDelay, 0);
         } else {
-            func_02050080(g, &g->ent[g->idx], 0, 0);
+            CriFadeGrpStartFadeIn(obj, &obj->ent[obj->idx], 0, 0);
         }
-        done = 1;
+        started = 1;
     } else {
-        if (g->cur->vt->unk28(g->cur) != 0) {
-            func_0205012c(g, &g->ent[g->idx], 0, 1);
+        if (obj->cur->vt->mGetState(obj->cur) != 0) {
+            CriFadeGrpStartFadeOut(obj, &obj->ent[obj->idx], 0, 1);
         } else {
-            func_02050080(g, &g->ent[g->idx], 0, 0);
-            done = 1;
+            CriFadeGrpStartFadeIn(obj, &obj->ent[obj->idx], 0, 0);
+            started = 1;
         }
     }
-    func_0204ed38();
-    if (done != 1) {
+    PoolLockLeave();
+    if (started != 1) {
         return;
     }
-    CriFadeGrpSendValue(g, &g->ent[g->idx]);
-    func_0204ffc8(g, arg);
+    CriFadeGrpSendValue(obj, &obj->ent[obj->idx]);
+    CriFadeGrpStartCurrent(obj, req);
 }
 
-void func_0204ffc8(PoolObj *g, CriStartReq *req) {
+void CriFadeGrpStartCurrent(PoolObj *obj, CriStartReq *req) {
     switch (req->kind) {
         case 0:
-            g->cur->vt->unk08(g->cur, req->name);
+            obj->cur->vt->mRequestStartFile(obj->cur, req->name);
             break;
         case 1:
-            g->cur->vt->unk0c(g->cur, req->name, req->off, req->len);
+            obj->cur->vt->mRequestStartFileRange(obj->cur, req->name, req->off, req->len);
             break;
         case 2:
-            g->cur->vt->unk10(g->cur, req->part, req->no);
+            obj->cur->vt->mStartAfs(obj->cur, req->part, req->no);
             break;
         case 3:
-            g->cur->vt->unk14(g->cur, req->buf, req->size);
+            obj->cur->vt->mStartBuf(obj->cur, req->buf, req->size);
             break;
         case 4:
-            g->cur->vt->unk18(g->cur, req->hdr, req->idx);
+            obj->cur->vt->mStartHdrEntry(obj->cur, req->hdr, req->idx);
             break;
     }
 }
 
-void func_02050080(PoolObj *g, PoolEnt *s, int a, int b) {
-    CriFader *f = s->mFader;
-    CriFadeGrpSetState(g, 1);
-    g->cur->vt->unk20(g->cur, 1);
-    g->mStartHeld = 1;
-    CriFaderSetValue(f, -960);
-    CriFaderStart(f, g->mVolume, g->mFadeInFrameCount, a, g->mFadeHoldFrameCount);
-    CriFaderSetRampStartCallback(f, CriFadeGrpCallCallback, g, 1);
-    CriFaderSetEndCallback(f, CriFadeGrpCallCallback, g, 4);
-    s->mFadeState = 2;
-    s->mode = b;
+void CriFadeGrpStartFadeIn(PoolObj *obj, PoolEnt *entry, int delay, int endAction) {
+    CriFader *fader = entry->mFader;
+    CriFadeGrpSetState(obj, 1);
+    obj->cur->vt->mPause(obj->cur, 1);
+    obj->mStartHeld = 1;
+    CriFaderSetValue(fader, -960);
+    CriFaderStart(fader, obj->mVolume, obj->mFadeInFrameCount, delay, obj->mFadeHoldFrameCount);
+    CriFaderSetRampStartCallback(fader, CriFadeGrpCallCallback, obj, 1);
+    CriFaderSetEndCallback(fader, CriFadeGrpCallCallback, obj, 4);
+    entry->mFadeState = 2;
+    entry->mode = endAction;
 }
 
-void func_0205012c(PoolObj *g, PoolEnt *s, int a, int b) {
-    CriFader *f = s->mFader;
-    CriFadeGrpSetState(g, 1);
-    if (s->mBlk == g->cur) {
-        if (g->mPaused == 0 && g->mStartHeld == 1) {
-            g->cur->vt->unk20(g->cur, 0);
+void CriFadeGrpStartFadeOut(PoolObj *obj, PoolEnt *entry, int delay, int endAction) {
+    CriFader *fader = entry->mFader;
+    CriFadeGrpSetState(obj, 1);
+    if (entry->mBlk == obj->cur) {
+        if (obj->mPaused == 0 && obj->mStartHeld == 1) {
+            obj->cur->vt->mPause(obj->cur, 0);
         }
-        g->mStartHeld = 0;
+        obj->mStartHeld = 0;
     }
-    if (s->mBlk->vt->unk28(s->mBlk) == 2 && g->mPaused == 0) {
-        CriFaderStart(f, -960, g->mFadeOutFrameCount, a, g->mFadeHoldFrameCount);
-        CriFaderSetRampStartCallback(f, CriFadeGrpCallCallback, g, 0);
-        CriFaderSetEndCallback(f, CriFadeGrpCallCallback, g, 3);
+    if (entry->mBlk->vt->mGetState(entry->mBlk) == 2 && obj->mPaused == 0) {
+        CriFaderStart(fader, -960, obj->mFadeOutFrameCount, delay, obj->mFadeHoldFrameCount);
+        CriFaderSetRampStartCallback(fader, CriFadeGrpCallCallback, obj, 0);
+        CriFaderSetEndCallback(fader, CriFadeGrpCallCallback, obj, 3);
     } else {
-        CriFaderStart(f, -960, 0, 0, 0);
-        CriFaderSetRampStartCallback(f, CriFadeGrpCallCallback, g, 0);
-        CriFaderSetEndCallback(f, CriFadeGrpCallCallback, g, 3);
-        CriFaderSkipToEnd(f);
-        s->mBlk->vt->unk1c(s->mBlk);
+        CriFaderStart(fader, -960, 0, 0, 0);
+        CriFaderSetRampStartCallback(fader, CriFadeGrpCallCallback, obj, 0);
+        CriFaderSetEndCallback(fader, CriFadeGrpCallCallback, obj, 3);
+        CriFaderSkipToEnd(fader);
+        entry->mBlk->vt->mStop(entry->mBlk);
     }
-    s->mFadeState = 1;
-    s->mode = b;
+    entry->mFadeState = 1;
+    entry->mode = endAction;
 }
 
-void func_02050268(PoolObj *g, PoolEnt *s, int a, int b, int t) {
-    CriFader *f = s->mFader;
-    CriFadeGrpSetState(g, 1);
-    CriFaderStart(f, t, g->mVolumeFrameCount, a, g->mFadeHoldFrameCount);
-    CriFaderSetRampStartCallback(f, CriFadeGrpCallCallback, g, 2);
-    CriFaderSetEndCallback(f, CriFadeGrpCallCallback, g, 5);
-    s->mFadeState = 3;
-    s->mode = b;
+void CriFadeGrpStartVolumeFade(PoolObj *obj, PoolEnt *entry, int delay, int endAction, int volume) {
+    CriFader *fader = entry->mFader;
+    CriFadeGrpSetState(obj, 1);
+    CriFaderStart(fader, volume, obj->mVolumeFrameCount, delay, obj->mFadeHoldFrameCount);
+    CriFaderSetRampStartCallback(fader, CriFadeGrpCallCallback, obj, 2);
+    CriFaderSetEndCallback(fader, CriFadeGrpCallCallback, obj, 5);
+    entry->mFadeState = 3;
+    entry->mode = endAction;
 }
 
-void CriFadeGrpSetState(PoolObj *g, int v) {
-    g->state = v;
+void CriFadeGrpSetState(PoolObj *obj, int state) {
+    obj->state = state;
 }
 
-void func_020502f0(PoolObj *g, PoolEnt *s) {
-    switch (s->mode) {
+void CriFadeGrpRunEndAction(PoolObj *obj, PoolEnt *entry) {
+    switch (entry->mode) {
         case 0:
             break;
         case 1:
-            func_0204ed2c();
-            func_02050080(g, s, g->mFadeDelay > g->mFadeOutFrameCount ? g->mFadeDelay - g->mFadeOutFrameCount : 0, 0);
-            func_0204ed38();
-            CriFadeGrpSendValue(g, s);
-            func_0204ffc8(g, &g->req);
+            PoolLockEnter();
+            CriFadeGrpStartFadeIn(
+                obj, entry, obj->mFadeDelay > obj->mFadeOutFrameCount ? obj->mFadeDelay - obj->mFadeOutFrameCount : 0,
+                0);
+            PoolLockLeave();
+            CriFadeGrpSendValue(obj, entry);
+            CriFadeGrpStartCurrent(obj, &obj->req);
             break;
         case 2:
-            s->mBlk->vt->unk1c(s->mBlk);
+            entry->mBlk->vt->mStop(entry->mBlk);
             break;
         case 3:
-            s->mBlk->vt->unk20(s->mBlk, 1);
+            entry->mBlk->vt->mPause(entry->mBlk, 1);
             break;
     }
 }
 
-void func_02050390(PoolObj *g) {
-    func_0204ed2c();
-    if (g->mPaused == 0 && g->mStartHeld == 1) {
-        g->cur->vt->unk20(g->cur, 0);
+void CriFadeGrpSwitchCurrent(PoolObj *obj) {
+    PoolLockEnter();
+    if (obj->mPaused == 0 && obj->mStartHeld == 1) {
+        obj->cur->vt->mPause(obj->cur, 0);
     }
-    g->prevIdx = g->idx;
-    g->idx = g->idx + 1;
-    if (g->idx >= g->cnt) {
-        g->idx = 0;
+    obj->prevIdx = obj->idx;
+    obj->idx = obj->idx + 1;
+    if (obj->idx >= obj->cnt) {
+        obj->idx = 0;
     }
-    g->prev = g->ent[g->prevIdx].mBlk;
-    g->cur = g->ent[g->idx].mBlk;
-    func_0204ed38();
+    obj->prev = obj->ent[obj->prevIdx].mBlk;
+    obj->cur = obj->ent[obj->idx].mBlk;
+    PoolLockLeave();
 }
 
-void func_02050414(PoolObj *g) {
-    int i;
-    if (g->mPaused == 1) {
+void CriFadeGrpAdvanceFaders(PoolObj *obj) {
+    int entry;
+    if (obj->mPaused == 1) {
         return;
     }
-    if (g->mStartHeld == 1) {
-        if (CriFaderGetState(g->ent[g->idx].mFader) != 1) {
-            if (g->cur->vt->unk28(g->cur) != 2) {
+    if (obj->mStartHeld == 1) {
+        if (CriFaderGetState(obj->ent[obj->idx].mFader) != 1) {
+            if (obj->cur->vt->mGetState(obj->cur) != 2) {
                 return;
             }
-            g->cur->vt->unk20(g->cur, 0);
-            g->mStartHeld = 0;
+            obj->cur->vt->mPause(obj->cur, 0);
+            obj->mStartHeld = 0;
         }
     }
-    for (i = 0; i < g->cnt; i++) {
-        if (g->ent[i].mFadeState != 0) {
-            CriFaderAdvance(g->ent[i].mFader);
+    for (entry = 0; entry < obj->cnt; entry++) {
+        if (obj->ent[entry].mFadeState != 0) {
+            CriFaderAdvance(obj->ent[entry].mFader);
         }
     }
 }
 
-void func_020504c4(PoolObj *g) {
-    int i;
-    PoolEnt *s;
-    CriFader *f;
-    if (g->state != 1) {
+void CriFadeGrpCheckFadeEnd(PoolObj *obj) {
+    int index;
+    PoolEnt *entry;
+    CriFader *fader;
+    if (obj->state != 1) {
         return;
     }
-    for (i = 0; i < g->cnt; i++) {
-        s = &g->ent[i];
-        f = s->mFader;
-        if (g->slot[i]->vt->unk28(g->slot[i]) == 3) {
-            CriFaderSkipToEnd(f);
+    for (index = 0; index < obj->cnt; index++) {
+        entry = &obj->ent[index];
+        fader = entry->mFader;
+        if (obj->slot[index]->vt->mGetState(obj->slot[index]) == 3) {
+            CriFaderSkipToEnd(fader);
         }
-        if (CriFaderGetState(f) == 0 && s->mFadeState != 0) {
-            s->mFadeState = 0;
-            func_020502f0(g, s);
+        if (CriFaderGetState(fader) == 0 && entry->mFadeState != 0) {
+            entry->mFadeState = 0;
+            CriFadeGrpRunEndAction(obj, entry);
         }
     }
-    if (CriFadeGrpNoFaderRunning(g) == 1) {
-        if (g->mFadeCallback != 0) {
-            g->mFadeCallback(g, 6);
+    if (CriFadeGrpNoFaderRunning(obj) == 1) {
+        if (obj->mFadeCallback != 0) {
+            obj->mFadeCallback(obj, 6);
         }
-        CriFadeGrpSetState(g, 0);
+        CriFadeGrpSetState(obj, 0);
     }
 }
 
-void CriFadeGrpSendValue(PoolObj *g, PoolEnt *s) {
-    int i;
-    CriFader *f = s->mFader;
-    if (g->cfg.mUseAix == 1) {
-        for (i = 0; i < g->cfg.mTrackCount; i++) {
-            int v = g->mVolumeOffset + (CriFaderGetValue(f) + g->mTrackVolumes[i]);
-            s->mBlk->vt->unk34(s->mBlk, i, v);
+void CriFadeGrpSendValue(PoolObj *obj, PoolEnt *entry) {
+    int track;
+    CriFader *fader = entry->mFader;
+    if (obj->cfg.mUseAix == 1) {
+        for (track = 0; track < obj->cfg.mTrackCount; track++) {
+            int volume = obj->mVolumeOffset + (CriFaderGetValue(fader) + obj->mTrackVolumes[track]);
+            entry->mBlk->vt->mSetTrackVolume(entry->mBlk, track, volume);
         }
     } else {
-        int v = CriFaderGetValue(f);
-        s->mBlk->vt->unk2c(s->mBlk, g->mVolumeOffset + v);
+        int volume = CriFaderGetValue(fader);
+        entry->mBlk->vt->mSetVolume(entry->mBlk, obj->mVolumeOffset + volume);
     }
 }
 
-int CriFadeGrpNoFaderRunning(PoolObj *g) {
-    int i;
-    int r = 0;
-    for (i = 0; i < g->cnt; i++) {
-        if (CriFaderGetState(g->ent[i].mFader) != 0) {
+int CriFadeGrpNoFaderRunning(PoolObj *obj) {
+    int entry;
+    int result = 0;
+    for (entry = 0; entry < obj->cnt; entry++) {
+        if (CriFaderGetState(obj->ent[entry].mFader) != 0) {
             break;
         }
     }
-    if (i == g->cnt) {
-        r = 1;
+    if (entry == obj->cnt) {
+        result = 1;
     }
-    return r;
+    return result;
 }
 
-/* g->mFadeCallback(g, ev): the callback the group installs as its faders' ramp-start and end callbacks (func_02050080,
-   func_0205012c, func_02050268). */
-void CriFadeGrpCallCallback(PoolObj *g, int ev) {
-    if (g != 0 && g->mFadeCallback != 0) {
-        g->mFadeCallback(g, ev);
+/* g->mFadeCallback(g, ev): the callback the group installs as its faders' ramp-start and end callbacks
+   (CriFadeGrpStartFadeIn, CriFadeGrpStartFadeOut, CriFadeGrpStartVolumeFade). */
+void CriFadeGrpCallCallback(PoolObj *obj, int event) {
+    if (obj != 0 && obj->mFadeCallback != 0) {
+        obj->mFadeCallback(obj, event);
     }
 }
 
 CriFader *CriFaderCreate(void *work, unsigned size) {
-    CriFader *f = work;
-    if (f == 0) {
+    CriFader *fader = work;
+    if (fader == 0) {
         SendErrWrapper("E2003052803 ACSFDR_Create : Work pointor is NULL.");
         return 0;
     }
@@ -352,247 +354,248 @@ CriFader *CriFaderCreate(void *work, unsigned size) {
         SendErrWrapper("E2003091202 ACSFDR_Create : Work size is too small.");
         return 0;
     }
-    CriFaderReset(f);
-    return f;
+    CriFaderReset(fader);
+    return fader;
 }
 
-void func_020506e0(CriFader *f) {
-    if (f == 0) {
+void CriFaderDestroy(CriFader *fader) {
+    if (fader == 0) {
         return;
     }
-    CriFaderReset(f);
+    CriFaderReset(fader);
 }
 
-int CriFaderGetState(CriFader *f) {
-    return f->st;
+int CriFaderGetState(CriFader *fader) {
+    return fader->mState;
 }
 
-int CriFaderGetValue(CriFader *f) {
-    return f->i1c;
+int CriFaderGetValue(CriFader *fader) {
+    return fader->mValue;
 }
 
-void CriFaderSetValue(CriFader *f, int v) {
-    f->i1c = v;
-    f->i20 = CriFaderValueToLinear(f, v);
+void CriFaderSetValue(CriFader *fader, int value) {
+    fader->mValue = value;
+    fader->mLinearValue = CriFaderValueToLinear(fader, value);
 }
 
-void CriFaderStart(CriFader *f, int a, int b, int c, int d) {
-    f->i28 = f->i24;
-    f->i24 = a;
-    f->i4 = CriFaderComputeIncrement(f, f->i1c, a, b);
-    f->i10 = c;
-    f->i14 = d;
-    f->i8 = 0;
-    f->ic = 0;
-    if (b > 0 || c > 0) {
-        f->st = 1;
+void CriFaderStart(CriFader *fader, int target, int rampFrames, int delayFrames, int holdFrames) {
+    fader->mPrevTargetValue = fader->mTargetValue;
+    fader->mTargetValue = target;
+    fader->mIncrement = CriFaderComputeIncrement(fader, fader->mValue, target, rampFrames);
+    fader->mDelayFrameCount = delayFrames;
+    fader->mHoldFrameCount = holdFrames;
+    fader->mElapsedFrames = 0;
+    fader->mTargetReachedFrame = 0;
+    if (rampFrames > 0 || delayFrames > 0) {
+        fader->mState = 1;
         return;
     }
-    f->st = 2;
-    CriFaderSetValue(f, a);
+    fader->mState = 2;
+    CriFaderSetValue(fader, target);
 }
 
-void CriFaderSkipToEnd(CriFader *f) {
-    CriFaderSetValue(f, f->i24);
-    f->st = 0;
-    CriFaderCallEndCallback(f);
+void CriFaderSkipToEnd(CriFader *fader) {
+    CriFaderSetValue(fader, fader->mTargetValue);
+    fader->mState = 0;
+    CriFaderCallEndCallback(fader);
 }
 
-void CriFaderAdvance(CriFader *f) {
-    int st = CriFaderGetState(f);
-    if (st == 0) {
+void CriFaderAdvance(CriFader *fader) {
+    int state = CriFaderGetState(fader);
+    if (state == 0) {
         return;
     }
-    f->i8++;
-    if (f->i8 < f->i10) {
+    fader->mElapsedFrames++;
+    if (fader->mElapsedFrames < fader->mDelayFrameCount) {
         return;
     }
-    if (st == 1) {
-        st = 2;
-        f->st = 2;
-        CriFaderCallRampStartCallback(f);
+    if (state == 1) {
+        state = 2;
+        fader->mState = 2;
+        CriFaderCallRampStartCallback(fader);
     }
-    if (st == 2) {
-        int v = f->i20 + f->i4;
-        f->i20 = v;
-        if (v <= 0) {
-            v = 0;
+    if (state == 2) {
+        int linear = fader->mLinearValue + fader->mIncrement;
+        fader->mLinearValue = linear;
+        if (linear <= 0) {
+            linear = 0;
         }
-        f->i20 = v;
-        if (v >= 0x316938) {
-            v = 0x316938;
+        fader->mLinearValue = linear;
+        if (linear >= 0x316938) {
+            linear = 0x316938;
         }
-        f->i20 = v;
-        f->i1c = CriFaderLinearToValue(f, v);
-        if ((f->i4 > 0 && f->i1c >= f->i24) || (f->i4 < 0 && f->i1c <= f->i24) || f->i4 == 0) {
-            CriFaderSetValue(f, f->i24);
-            f->ic = f->i8;
-            st = 3;
-            f->st = 3;
+        fader->mLinearValue = linear;
+        fader->mValue = CriFaderLinearToValue(fader, linear);
+        if ((fader->mIncrement > 0 && fader->mValue >= fader->mTargetValue) ||
+            (fader->mIncrement < 0 && fader->mValue <= fader->mTargetValue) || fader->mIncrement == 0) {
+            CriFaderSetValue(fader, fader->mTargetValue);
+            fader->mTargetReachedFrame = fader->mElapsedFrames;
+            state = 3;
+            fader->mState = 3;
         }
     }
-    if (st == 3) {
-        if (f->i8 - f->ic >= f->i14) {
-            f->st = 0;
-            CriFaderCallEndCallback(f);
+    if (state == 3) {
+        if (fader->mElapsedFrames - fader->mTargetReachedFrame >= fader->mHoldFrameCount) {
+            fader->mState = 0;
+            CriFaderCallEndCallback(fader);
         }
     }
 }
 
 /* The callback runs when CriFaderAdvance moves state 1 to 2; a CriFaderStart without ramp and delay (b, c <= 0)
    enters state 2 at once and never calls it. */
-void CriFaderSetRampStartCallback(CriFader *f, PoolObjCb cb, PoolObj *a, int b) {
-    f->cb1 = cb;
-    f->a1 = a;
-    f->b1 = b;
+void CriFaderSetRampStartCallback(CriFader *fader, PoolObjCb callback, PoolObj *obj, int event) {
+    fader->mRampStartCallback = callback;
+    fader->mRampStartObj = obj;
+    fader->mRampStartEvent = event;
 }
 
-void CriFaderSetEndCallback(CriFader *f, PoolObjCb cb, PoolObj *a, int b) {
-    f->cb2 = cb;
-    f->a2 = a;
-    f->b2 = b;
+void CriFaderSetEndCallback(CriFader *fader, PoolObjCb callback, PoolObj *obj, int event) {
+    fader->mEndCallback = callback;
+    fader->mEndObj = obj;
+    fader->mEndEvent = event;
 }
 
-void CriFaderReset(CriFader *f) {
-    unsigned char *p;
-    f->st = 0;
-    f->i4 = 0;
-    f->i8 = 0;
-    f->ic = 0;
-    f->i10 = 0;
-    f->i14 = 0;
-    f->curve = 0;
-    f->i1c = -960;
-    f->i20 = 0;
-    f->i24 = -960;
-    f->i28 = -960;
-    p = (unsigned char *) &f->cb1;
-    p[0] = 0;
-    p[1] = 0;
-    p[2] = 0;
-    p[3] = 0;
-    p[4] = 0;
-    p[5] = 0;
-    p[6] = 0;
-    p[7] = 0;
-    p[8] = 0;
-    p[9] = 0;
-    p[10] = 0;
-    p[11] = 0;
-    p[12] = 0;
-    p[13] = 0;
-    p[14] = 0;
-    p[15] = 0;
-    p[16] = 0;
-    p[17] = 0;
-    p[18] = 0;
-    p[19] = 0;
-    p[20] = 0;
-    p[21] = 0;
-    p[22] = 0;
-    p[23] = 0;
+void CriFaderReset(CriFader *fader) {
+    unsigned char *bytes;
+    fader->mState = 0;
+    fader->mIncrement = 0;
+    fader->mElapsedFrames = 0;
+    fader->mTargetReachedFrame = 0;
+    fader->mDelayFrameCount = 0;
+    fader->mHoldFrameCount = 0;
+    fader->curve = 0;
+    fader->mValue = -960;
+    fader->mLinearValue = 0;
+    fader->mTargetValue = -960;
+    fader->mPrevTargetValue = -960;
+    bytes = (unsigned char *) &fader->mRampStartCallback;
+    bytes[0] = 0;
+    bytes[1] = 0;
+    bytes[2] = 0;
+    bytes[3] = 0;
+    bytes[4] = 0;
+    bytes[5] = 0;
+    bytes[6] = 0;
+    bytes[7] = 0;
+    bytes[8] = 0;
+    bytes[9] = 0;
+    bytes[10] = 0;
+    bytes[11] = 0;
+    bytes[12] = 0;
+    bytes[13] = 0;
+    bytes[14] = 0;
+    bytes[15] = 0;
+    bytes[16] = 0;
+    bytes[17] = 0;
+    bytes[18] = 0;
+    bytes[19] = 0;
+    bytes[20] = 0;
+    bytes[21] = 0;
+    bytes[22] = 0;
+    bytes[23] = 0;
 }
 
-int CriFaderComputeIncrement(CriFader *f, int a, int b, int c) {
-    if (c <= 0) {
+int CriFaderComputeIncrement(CriFader *fader, int from, int target, int frames) {
+    if (frames <= 0) {
         return 0x316938;
     }
-    return (CriFaderValueToLinear(f, b) - CriFaderValueToLinear(f, a)) / c;
+    return (CriFaderValueToLinear(fader, target) - CriFaderValueToLinear(fader, from)) / frames;
 }
 
-int CriFaderLinearToValue(CriFader *f, int x) {
-    float t;
-    float s;
-    if (x == 0) {
+int CriFaderLinearToValue(CriFader *fader, int linear) {
+    float value;
+    float factor;
+    if (linear == 0) {
         return -960;
     }
-    if (x == 0x316938) {
+    if (linear == 0x316938) {
         return 0;
     }
-    switch (f->curve) {
+    switch (fader->curve) {
         case 0:
         default:
-            t = (float) (200.0 * log10((double) ((float) x / 3238200.0f)));
+            value = (float) (200.0 * log10((double) ((float) linear / 3238200.0f)));
             break;
         case 1:
-            t = -960.0f + 960.0f * ((float) x / 3238200.0f);
+            value = -960.0f + 960.0f * ((float) linear / 3238200.0f);
             break;
         case 2:
-            s = (float) sin((double) (1.5707964f * (float) x / 3238200.0f));
-            t = (float) (200.0 * log10((double) (3238200.0f * s / 3238200.0f)));
+            factor = (float) sin((double) (1.5707964f * (float) linear / 3238200.0f));
+            value = (float) (200.0 * log10((double) (3238200.0f * factor / 3238200.0f)));
             break;
         case 3:
-            s = (float) cos((double) (1.5707964f * (float) x / 3238200.0f));
-            t = (float) (200.0 * log10((double) (3238200.0f * (1.0f - s) / 3238200.0f)));
+            factor = (float) cos((double) (1.5707964f * (float) linear / 3238200.0f));
+            value = (float) (200.0 * log10((double) (3238200.0f * (1.0f - factor) / 3238200.0f)));
             break;
         case 4:
-            s = (float) log10(960.0);
-            t = 0.0f - (float) pow(10.0, (double) (s * (float) (0x316938 - x) / 3238200.0f));
+            factor = (float) log10(960.0);
+            value = 0.0f - (float) pow(10.0, (double) (factor * (float) (0x316938 - linear) / 3238200.0f));
             break;
     }
-    if (!(t > -960.0f)) {
-        t = -960.0f;
+    if (!(value > -960.0f)) {
+        value = -960.0f;
     }
-    if (!(t < 0.0f)) {
-        t = 0.0f;
+    if (!(value < 0.0f)) {
+        value = 0.0f;
     }
-    return (int) t;
+    return (int) value;
 }
 
-int CriFaderValueToLinear(CriFader *f, int x) {
-    float t;
-    float q;
-    float L;
-    if (x == 0) {
+int CriFaderValueToLinear(CriFader *fader, int value) {
+    float linear;
+    float ratio;
+    float logMax;
+    if (value == 0) {
         return 0x316938;
     }
-    if (x == -960) {
+    if (value == -960) {
         return 0;
     }
-    switch (f->curve) {
+    switch (fader->curve) {
         case 0:
         default:
-            t = 3238200.0f * (float) pow(10.0, (double) ((float) x / 200.0f));
+            linear = 3238200.0f * (float) pow(10.0, (double) ((float) value / 200.0f));
             break;
         case 1:
-            t = 3238200.0f * ((float) (x + 960) / 960.0f);
+            linear = 3238200.0f * ((float) (value + 960) / 960.0f);
             break;
         case 2:
-            t = 3238200.0f * (float) pow(10.0, (double) ((float) x / 200.0f));
-            q = t / 3238200.0f;
-            t = 3238200.0f * ((float) asin((double) q) / 1.5707964f);
+            linear = 3238200.0f * (float) pow(10.0, (double) ((float) value / 200.0f));
+            ratio = linear / 3238200.0f;
+            linear = 3238200.0f * ((float) asin((double) ratio) / 1.5707964f);
             break;
         case 3:
-            t = 3238200.0f * (float) pow(10.0, (double) ((float) x / 200.0f));
-            q = t / 3238200.0f;
-            t = 3238200.0f * ((float) acos((double) (1.0f - q)) / 1.5707964f);
+            linear = 3238200.0f * (float) pow(10.0, (double) ((float) value / 200.0f));
+            ratio = linear / 3238200.0f;
+            linear = 3238200.0f * ((float) acos((double) (1.0f - ratio)) / 1.5707964f);
             break;
         case 4:
-            L = (float) log10(960.0);
-            t = 3238200.0f * (float) log10((double) -x) / L;
+            logMax = (float) log10(960.0);
+            linear = 3238200.0f * (float) log10((double) -value) / logMax;
             break;
     }
-    if (!(t > 0.0f)) {
-        t = 0.0f;
+    if (!(linear > 0.0f)) {
+        linear = 0.0f;
     }
-    if (!(t < 3238200.0f)) {
-        t = 3238200.0f;
+    if (!(linear < 3238200.0f)) {
+        linear = 3238200.0f;
     }
-    return (int) t;
+    return (int) linear;
 }
 
-int CriFaderCallRampStartCallback(CriFader *f) {
-    if (f->cb1 == 0) {
+int CriFaderCallRampStartCallback(CriFader *fader) {
+    if (fader->mRampStartCallback == 0) {
         return 0;
     }
-    f->cb1(f->a1, f->b1);
+    fader->mRampStartCallback(fader->mRampStartObj, fader->mRampStartEvent);
     return 1;
 }
 
-int CriFaderCallEndCallback(CriFader *f) {
-    if (f->cb2 == 0) {
+int CriFaderCallEndCallback(CriFader *fader) {
+    if (fader->mEndCallback == 0) {
         return 0;
     }
-    f->cb2(f->a2, f->b2);
+    fader->mEndCallback(fader->mEndObj, fader->mEndEvent);
     return 1;
 }

@@ -42,7 +42,7 @@ int AdxExecTsvr(void) {
 }
 
 int AdxExecFssvr(void) {
-    func_0204035c();
+    CriExecFsServer();
     return 0;
 }
 
@@ -51,28 +51,28 @@ void CriInit(void) {
     gAdxVersionPtr = (char *) gAdxVersion;
     CriSetCrwVersionPtr();
     if (gAdxInitData[3] == 0) {
-        func_0203ed54();
-        func_0203eda4();
-        func_02045f78();
+        CriAdxLockAddRef();
+        CriAdxLockEnter();
+        CriPool3AddRef();
         CriRingPoolAddRef();
         CriBufPoolAddRef();
         CriErrInit();
         StmPoolAddRef();
         CriStmAddRef();
-        func_02051508();
+        CriNopInitHookBeforeRna();
         RnaAddRef();
-        func_0205151c();
+        CriNopInitHookAfterRna();
         CriSvmAddRef();
-        RnaSetMsgCallback(func_0204043c, 0);
-        CriNopSetMsgCallback(func_0204044c, 0);
+        RnaSetMsgCallback(CriForwardRnaErr, 0);
+        CriNopSetMsgCallback(CriForwardErr, 0);
         __clear(gCriDrv, sizeof(gCriDrv));
         CriFuncTableSet(2, 1, (void *) AdxExecTsvr, 0, "adxt_exec_tsvr");
         gAdxInitData[4] = CriFuncTableAdd(4, (void *) AdxExecFssvr, 0, "adxt_exec_fssvr");
-        gAdxInitData[1] = CriFuncTableAdd(5, (void *) func_0204045c, 0, "adxt_exec_main_thrd");
+        gAdxInitData[1] = CriFuncTableAdd(5, (void *) AdxExecMainThrdCallback, 0, "adxt_exec_main_thrd");
         gAdxInitData[0] = 0;
         gCriSys = 0;
         AdxSetExecRate(0x3c);
-        func_0203edb0();
+        CriAdxLockLeave();
     }
     gAdxInitData[3]++;
 }
@@ -90,10 +90,10 @@ void CriExit(void) {
     }
     AdxDeallocAll();
     RnaReleaseRef();
-    func_0205150c();
+    CriNopFinishHookBeforePool();
     StmPoolReleaseRef();
-    func_02051520();
-    func_0203eda4();
+    CriNopFinishHookAfterPool();
+    CriAdxLockEnter();
     CriFuncTableRemove(2, 1);
     CriFuncTableRemove(4, gAdxInitData[4]);
     CriFuncTableRemove(5, gAdxInitData[1]);
@@ -103,8 +103,8 @@ void CriExit(void) {
     CriBufPoolReleaseRef();
     CriRingPoolReleaseRef();
     CriPool3ReleaseRef();
-    func_0203edb0();
-    func_0203ed7c();
+    CriAdxLockLeave();
+    CriAdxLockReleaseRef();
     adx = gCriDrv;
     for (i = 0; i < 4; i++) {
         if (adx->used != 0) {
@@ -116,9 +116,9 @@ void CriExit(void) {
 }
 
 void AdxExecMainThrd(void) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxExecMainThrdInner();
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxExecMainThrdInner(void) {

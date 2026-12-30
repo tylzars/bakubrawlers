@@ -39,7 +39,7 @@ struct CriObj {
     short mKeySeed, mKeyMul, mKeyAdd, mSavedKeySeed, mSavedKeyMul, mSavedKeyAdd;
     short mSavedHistory[2];                     /* 0xac */
     short mSavedHistory2[2];                     /* 0xb0 */
-    CriPlay *mAhx;                     /* 0xb4, the AHX player attached by func_0204bdfc */
+    CriPlay *mAhx;                     /* 0xb4, the AHX player attached by AdxAttachAhx */
     int mMaxSamples;
     int nstep;                        /* 0xbc */
     int mAinfLength;

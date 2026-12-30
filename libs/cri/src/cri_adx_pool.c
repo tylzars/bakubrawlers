@@ -13,88 +13,88 @@
 
                    /* 0xe0 */
 
-Pool data_02218f40;
-Pool *gGlobalPool = &data_02218f40;
+Pool gGlobalPoolStorage;
+Pool *gGlobalPool = &gGlobalPoolStorage;
 char gCriAdxcsVersion[] = "\nADXCS/NITRO Ver.1.24 Build:Apr 28 2008 14:12:48\n";
 
-int func_0204ecf0(PoolObj *a) {
-    return PoolObjGetAdxCount(a);
+int GlobalPoolGetObjAdxCountInner(PoolObj *obj) {
+    return PoolObjGetAdxCount(obj);
 }
 
-void func_0204ecfc(void) {
-    func_0204ed44();
-    func_0204ed10();
-    func_0204ed48();
+void GlobalPoolDisableDuck(void) {
+    GlobalPoolApiEnter();
+    GlobalPoolDisableDuckInner();
+    GlobalPoolApiLeave();
 }
 
-void func_0204ed10(void) {
-    CriDuckDisable(func_0204f2e4(gGlobalPool));
+void GlobalPoolDisableDuckInner(void) {
+    CriDuckDisable(PoolGetDuck(gGlobalPool));
 }
 
-void func_0204ed2c(void) {
+void PoolLockEnter(void) {
     CriLockEnter3();
 }
-void func_0204ed38(void) {
+void PoolLockLeave(void) {
     CriLockLeave3();
 }
-void func_0204ed44(void) {}
-void func_0204ed48(void) {}
+void GlobalPoolApiEnter(void) {}
+void GlobalPoolApiLeave(void) {}
 
-int PoolAddRef(Pool *p, const void *ver) {
-    if (PoolHasRef(p) == 0 && p->mInitializing == 0) {
-        PoolClear(p);
-        p->mInitializing = 1;
+int PoolAddRef(Pool *pool, const void *version) {
+    if (PoolHasRef(pool) == 0 && pool->mInitializing == 0) {
+        PoolClear(pool);
+        pool->mInitializing = 1;
         CriInit();
-        CriFuncTableSet(2, 4, func_0204f338, p, "adxcs_exec_svr");
-        p->mDuck = CriDuckCreate(&p->mDuckBuf, 0x60);
-        if (CriDuckInit(p->mDuck) == 0) {
+        CriFuncTableSet(2, 4, PoolExecServer, pool, "adxcs_exec_svr");
+        pool->mDuck = CriDuckCreate(&pool->mDuckBuf, 0x60);
+        if (CriDuckInit(pool->mDuck) == 0) {
             SendErrWrapper("E2003053001 ACSSVR_Init : Failed to initialize VHL.");
-            PoolReleaseRef(p);
+            PoolReleaseRef(pool);
             return 0;
         }
-        CriDuckSetPool(p->mDuck, p);
-        p->mInitializing = 0;
+        CriDuckSetPool(pool->mDuck, pool);
+        pool->mInitializing = 0;
     }
-    p->cnt++;
+    pool->cnt++;
     return 1;
 }
 
-void PoolReleaseRef(Pool *p) {
+void PoolReleaseRef(Pool *pool) {
     int i;
-    if (p->mInitializing == 0) {
-        p->cnt--;
+    if (pool->mInitializing == 0) {
+        pool->cnt--;
     }
-    if (p->cnt < 0) {
+    if (pool->cnt < 0) {
         SendErrWrapper("E2003090800 ACSSVR_Finish : Too many Finish was called.");
         return;
     }
-    if (p->cnt != 0 && p->mInitializing != 1) {
+    if (pool->cnt != 0 && pool->mInitializing != 1) {
         return;
     }
     for (i = 0; i < 4; i++) {
-        PoolDeallocObj(p, p->slot[i]);
+        PoolDeallocObj(pool, pool->slot[i]);
     }
-    if (p->mDuck != 0) {
-        CriDuckRelease(p->mDuck);
-        CriDuckDestroy(p->mDuck);
-        p->mDuck = 0;
+    if (pool->mDuck != 0) {
+        CriDuckRelease(pool->mDuck);
+        CriDuckDestroy(pool->mDuck);
+        pool->mDuck = 0;
     }
     CriFuncTableRemove(2, 4);
-    CriFuncTableRemove(5, p->mExecMainId);
+    CriFuncTableRemove(5, pool->mExecMainId);
     CriExit();
-    p->mInitializing = 0;
+    pool->mInitializing = 0;
 }
 
-PoolObj *PoolAllocObj(Pool *p, PoolCfg *cfg, char *buf, int size) {
+PoolObj *PoolAllocObj(Pool *pool, PoolCfg *cfg, char *buf, int size) {
     int i;
-    PoolObj *o = 0;
-    if (PoolHasRef(p) == 0) {
+    PoolObj *obj = 0;
+    if (PoolHasRef(pool) == 0) {
         SendErrWrapper("E2003053002 ACSSVR_CreatSnd : Not initialized.");
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        if (p->slot[i] == 0) {
-            o = p->slot[i] = PoolObjCreate(buf, size);
+        if (pool->slot[i] == 0) {
+            obj = pool->slot[i] = PoolObjCreate(buf, size);
             buf += 0xe0;
             size -= 0xe0;
             break;
@@ -102,152 +102,155 @@ PoolObj *PoolAllocObj(Pool *p, PoolCfg *cfg, char *buf, int size) {
     }
     if (i == 4) {
         SendErrWrapper("E2003053003 ACSSVR_CreatSnd : Can't create sound any more.");
-        PoolDeallocObj(p, o);
+        PoolDeallocObj(pool, obj);
         return 0;
     }
-    if (PoolObjInit(o, cfg, buf, size) != 0) {
-        return o;
+    if (PoolObjInit(obj, cfg, buf, size) != 0) {
+        return obj;
     }
     SendErrWrapper("E2003053004 ACSSVR_CreatSnd : Failed to create sound.");
-    PoolDeallocObj(p, o);
+    PoolDeallocObj(pool, obj);
     return 0;
 }
 
-void PoolDeallocObj(Pool *p, PoolObj *o) {
+void PoolDeallocObj(Pool *pool, PoolObj *obj) {
     int i;
-    if (o == 0) {
+    if (obj == 0) {
         return;
     }
-    PoolObjReleaseParts(o);
+    PoolObjReleaseParts(obj);
     for (i = 0; i < 4; i++) {
-        if (p->slot[i] == o) {
-            func_0204f3b4(p->slot[i]);
-            p->slot[i] = 0;
+        if (pool->slot[i] == obj) {
+            PoolObjDestroy(pool->slot[i]);
+            pool->slot[i] = 0;
             return;
         }
     }
 }
 
-int PoolComputeWorkSize(Pool *unused, PoolCfg *c) {
-    int base = 0;
-    int r0 = 0;
-    int has = c->mUseAix;
-    r0 += 0xe0;
-    if (has != 0) {
-        base += 0x10;
-        if (c->mForceMono != 0) {
-            base += c->mTrackCount *
-                        (((((c->w8 / 1000) * 2500) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24 + 0x28c0u) +
-                    0x40;
-        } else {
-            base +=
-                c->mTrackCount * (((((c->w8 / 1000) * (c->mNch * 2500)) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 +
-                                  0x24 + ((c->mNch * 0x1460) << 1)) +
+int PoolComputeWorkSize(Pool *unused, PoolCfg *cfg) {
+    int partsSize = 0;
+    int size = 0;
+    int useAix = cfg->mUseAix;
+    size += 0xe0;
+    if (useAix != 0) {
+        partsSize += 0x10;
+        if (cfg->mForceMono != 0) {
+            partsSize +=
+                cfg->mTrackCount *
+                    (((((cfg->w8 / 1000) * 2500) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24 + 0x28c0u) +
                 0x40;
+        } else {
+            partsSize += cfg->mTrackCount *
+                             (((((cfg->w8 / 1000) * (cfg->mNch * 2500)) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 +
+                              0x24 + ((cfg->mNch * 0x1460) << 1)) +
+                         0x40;
         }
     } else {
-        base += 0xc;
-        if (c->mForceMono != 0) {
-            base += c->w10 * (((((c->w8 / 1000) * 2500) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) + 0x2900;
+        partsSize += 0xc;
+        if (cfg->mForceMono != 0) {
+            partsSize +=
+                cfg->w10 * (((((cfg->w8 / 1000) * 2500) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) + 0x2900;
         } else {
-            base +=
-                c->w10 * (((((c->w8 / 1000) * (c->mNch * 2500)) / 16 * (c->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) +
-                ((c->mNch * 0x1460) << 1) + 0x40;
+            partsSize +=
+                cfg->w10 *
+                    (((((cfg->w8 / 1000) * (cfg->mNch * 2500)) / 16 * (cfg->w0 + 1) + 0x800) / 0x800) * 0x800 + 0x24) +
+                ((cfg->mNch * 0x1460) << 1) + 0x40;
         }
     }
-    if (c->mUseAhx != 0) {
-        base += 0x1800;
+    if (cfg->mUseAhx != 0) {
+        partsSize += 0x1800;
     }
-    base += 0x44;
-    if (c->mUseCrossFade != 0) {
-        base <<= 1;
+    partsSize += 0x44;
+    if (cfg->mUseCrossFade != 0) {
+        partsSize <<= 1;
     }
-    r0 += base;
-    r0 += 0x100;
-    if (has != 0) {
-        r0 += c->mTrackCount * 4;
+    size += partsSize;
+    size += 0x100;
+    if (useAix != 0) {
+        size += cfg->mTrackCount * 4;
     }
-    return r0;
+    return size;
 }
 
-void PoolAdvance(Pool *p) {
+void PoolAdvance(Pool *pool) {
     int i;
-    if (PoolHasRef(p) == 0) {
+    if (PoolHasRef(pool) == 0) {
         return;
     }
-    if (p->mBeforeCallback != 0) {
-        p->mBeforeCallback(p->mBeforeArg);
+    if (pool->mBeforeCallback != 0) {
+        pool->mBeforeCallback(pool->mBeforeArg);
     }
-    if (CriDuckIsEnabled(p->mDuck) != 0) {
-        CriDuckAdvance(p->mDuck);
+    if (CriDuckIsEnabled(pool->mDuck) != 0) {
+        CriDuckAdvance(pool->mDuck);
     }
     for (i = 0; i < 4; i++) {
-        if (p->slot[i] != 0) {
-            PoolAdvanceObj(p, p->slot[i]);
+        if (pool->slot[i] != 0) {
+            PoolAdvanceObj(pool, pool->slot[i]);
         }
     }
-    if (p->mAfterCallback != 0) {
-        p->mAfterCallback(p->mAfterArg);
+    if (pool->mAfterCallback != 0) {
+        pool->mAfterCallback(pool->mAfterArg);
     }
 }
 
-void PoolAdvanceObj(Pool *p, PoolObj *o) {
-    if (PoolHasRef(p) == 0) {
+void PoolAdvanceObj(Pool *pool, PoolObj *obj) {
+    if (PoolHasRef(pool) == 0) {
         return;
     }
-    if (PoolObjIsInit(o) == 0) {
+    if (PoolObjIsInit(obj) == 0) {
         return;
     }
-    func_0204fc7c(o);
-    if (CriDuckIsEnabled(p->mDuck) != 0 && CriDuckGetState(p->mDuck) != 0 && PoolObjGetDuckRole(o) == 1) {
-        func_0204fc64(o, CriDuckGetVolume(p->mDuck));
+    CriFadeGrpClearVolumeOffset(obj);
+    if (CriDuckIsEnabled(pool->mDuck) != 0 && CriDuckGetState(pool->mDuck) != 0 && PoolObjGetDuckRole(obj) == 1) {
+        CriFadeGrpAddVolumeOffset(obj, CriDuckGetVolume(pool->mDuck));
     }
-    CriFadeGrpAdvance(o);
+    CriFadeGrpAdvance(obj);
 }
 
-CriDuck *func_0204f2e4(Pool *p) {
-    return p->mDuck;
+CriDuck *PoolGetDuck(Pool *pool) {
+    return pool->mDuck;
 }
 
 /* Zeroes every member except mDuck and mDuckBuf. */
-void PoolClear(Pool *p) {
+void PoolClear(Pool *pool) {
     int i;
     for (i = 0; i < 4; i++) {
-        p->slot[i] = 0;
+        pool->slot[i] = 0;
     }
-    p->cnt = 0;
-    p->mInitializing = 0;
-    p->mExecMainId = 0;
-    p->mBeforeCallback = 0;
-    p->mBeforeArg = 0;
-    p->mAfterCallback = 0;
-    p->mAfterArg = 0;
+    pool->cnt = 0;
+    pool->mInitializing = 0;
+    pool->mExecMainId = 0;
+    pool->mBeforeCallback = 0;
+    pool->mBeforeArg = 0;
+    pool->mAfterCallback = 0;
+    pool->mAfterArg = 0;
 }
 
-int PoolHasRef(Pool *p) {
-    if (p->cnt > 0) {
+int PoolHasRef(Pool *pool) {
+    if (pool->cnt > 0) {
         return 1;
     }
     return 0;
 }
 
-int func_0204f338(Pool *p) {
-    if (p == 0) {
+int PoolExecServer(Pool *pool) {
+    if (pool == 0) {
         return 0;
     }
-    func_0204ed44();
-    PoolAdvance(p);
-    func_0204ed48();
+    GlobalPoolApiEnter();
+    PoolAdvance(pool);
+    GlobalPoolApiLeave();
     return 0;
 }
 
-void SendErrWrapper(const char *s) {
-    SendErr(s);
+void SendErrWrapper(const char *msg) {
+    SendErr(msg);
 }
 
 PoolObj *PoolObjCreate(char *buf, unsigned size) {
-    PoolObj *o = (PoolObj *) buf;
-    if (o == 0) {
+    PoolObj *obj = (PoolObj *) buf;
+    if (obj == 0) {
         SendErrWrapper("E2003091205 ACSSND_Create : Work pointor is NULL.");
         return 0;
     }
@@ -255,14 +258,13 @@ PoolObj *PoolObjCreate(char *buf, unsigned size) {
         SendErrWrapper("E2003091206 ACSSND_Create : Work size is too small.");
         return 0;
     }
-    CriFadeGrpReset(o);
-    return o;
+    CriFadeGrpReset(obj);
+    return obj;
 }
 
-void func_0204f3b4(PoolObj *o) {
-    if (o == 0) {
+void PoolObjDestroy(PoolObj *obj) {
+    if (obj == 0) {
         return;
     }
-    CriFadeGrpReset(o);
+    CriFadeGrpReset(obj);
 }
-

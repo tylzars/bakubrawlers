@@ -324,19 +324,19 @@ int StmSetReadLimitsInner(Stm *stm, int threshold, int maxBytes) {
     return 1;
 }
 
-/* The shared CRI lock: func_0203eda4 / func_0203edb0 are CriLockEnter1 / CriLockLeave1 (cri_adx_buf.c). */
+/* The shared CRI lock: CriAdxLockEnter / CriAdxLockLeave are CriLockEnter1 / CriLockLeave1 (cri_adx_buf.c). */
 void StmLockEnter(void) {
-    func_0203eda4();
+    CriAdxLockEnter();
 }
 void StmLockLeave(void) {
-    func_0203edb0();
+    CriAdxLockLeave();
 }
 int StmTrySetFlag(void *flag) {
     return CriTrySetFlag(flag);
 }
 void StmEnterApi(void) {
-    func_0203edbc();
+    CriAdxApiEnter();
 }
 void StmLeaveApi(void) {
-    func_0203edc0();
+    CriAdxApiLeave();
 }

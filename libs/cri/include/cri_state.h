@@ -18,26 +18,26 @@ typedef struct CriHook {
 typedef struct Ch {
     signed char used;
     unsigned char flags;
-    signed char nch, ncnt, b4;
-    unsigned char b5, b6;
-    signed char b7;
+    signed char nch, ncnt, mMonoToStereo;
+    unsigned char mResizePercent, mState;
+    signed char mRateCode;
     int pad8;
-    short s0c, s0e;
+    short mSampleRate, mOutputBits;
     CriVObj *src[2];      /* 0x10 */
-    short s18;
-    short s1a[2];
+    short mVolume;
+    short mPan[2];
     short pad1e;
     SndOut *pl[2];        /* 0x20 */
-    short *buf;           /* 0x28 */
-    unsigned short s2c, s2e, s30, s32;
+    short *mResizeBuf;           /* 0x28 */
+    unsigned short mBufferedBytes, mBufReadPos, mBufWritePos, mResizeSamples;
 } Ch;
 typedef struct ChGlob {
     Ch ch[4];
     short *tmp;           /* 0xd0 */
-    int n;                /* 0xd4 */
+    int mNumChannelIds;                /* 0xd4 */
     unsigned char ids[8]; /* 0xd8 */
     unsigned char use[8]; /* 0xe0 */
-    void (*cb)(unsigned char *); /* 0xe8 */
+    void (*mAllocIdCallback)(unsigned char *); /* 0xe8 */
 } ChGlob;
 typedef struct CriLockCtl {
     int pad0, pad4;

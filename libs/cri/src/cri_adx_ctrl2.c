@@ -40,16 +40,16 @@ void AdxTrapChain(void *arg) {
     }
     secondOffset = 0;
     firstOffset = 0;
-    func_0203eda4();
+    CriAdxLockEnter();
     source->vt->get(source, 1, 0x7fffffff, &first);
     source->vt->get(source, 1, 0x7fffffff, &second);
     secondConsumed = 0;
     consumed = 0;
-    if (CriStmGetFormat(decoder) == 0 && func_0203f69c(first.ptr, first.len, &firstOffset) != 0) {
+    if (CriStmGetFormat(decoder) == 0 && CriAdxReadFooterSize(first.ptr, first.len, &firstOffset) != 0) {
         AdxSetChainFlag(adx, secondConsumed);
         source->vt->put(source, 1, &second);
         source->vt->put(source, 1, &first);
-        func_0203edb0();
+        CriAdxLockLeave();
         return;
     }
     consumed += firstOffset;
@@ -74,7 +74,7 @@ void AdxTrapChain(void *arg) {
         source->vt->put(source, 1, &second);
         source->vt->put(source, 1, &first);
         AdxSetChainFlag(adx, 0);
-        func_0203edb0();
+        CriAdxLockLeave();
         return;
     }
     if (firstResult == 0) {
@@ -90,7 +90,7 @@ void AdxTrapChain(void *arg) {
         source->vt->commit(source, 0, &second);
         source->vt->put(source, 1, &secondRest);
     }
-    func_0203edb0();
+    CriAdxLockLeave();
     adx->mChainedSamples += CriStmGetDecodedSamples(decoder);
     CriStmStop(decoder);
     CriStmStart(decoder);
@@ -281,10 +281,10 @@ void AdxCheckError(Adx *adx) {
         *(short *) ((char *) adx + 0x60) = -1;
         adx->state = 6;
     }
-    if (adx->p94 == 0) {
+    if (adx->mStmHook == 0) {
         return;
     }
-    if (AdxNopGetStmHookState(adx->p94) != 3) {
+    if (AdxNopGetStmHookState(adx->mStmHook) != 3) {
         return;
     }
     *(short *) ((char *) adx + 0x60) = -1;

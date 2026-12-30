@@ -21,28 +21,30 @@ typedef struct Bytes8 {
 typedef struct SbInfo {
     union {
         struct {
-            int i0;                /* 0x00, the information is set */
+            int mHasHdrInfo;           /* 0x00 */
             int nch;               /* 0x04 */
         };
         u8 b[8];
     };
-    int i8;                        /* 0x08, sample rate */
-    int ic;                        /* 0x0c, total samples */
+    int mSampleRate;               /* 0x08 */
+    int mTotalSamples;             /* 0x0c */
     int sblimit;                   /* 0x10 */
     int bound;                     /* 0x14 */
     QEnt (*alloc)[16];             /* 0x18 */
     Pair16 p1c, p20, p24, p28, p2c, p30;
     union {
-        Bytes8 tail;               /* 0x34 */
-        short sel[4];
+        Bytes8 mKeyBytes;               /* 0x34 */
+        short mKeyMasks[4];
     };
 } SbInfo;                          /* 0x3c */
 
-void func_0204b314(void *p, void *key);
-int func_0204b344(CriBits *bs, FrameHdr *h);
-void func_0204b44c(FrameHdr *h, SbInfo *si);
-void func_0204b4f8(CriBits *bs, SbInfo *si, int (*out)[32]);
-void func_0204b5f4(CriBits *bs, SbInfo *si, int (*alloc)[32], int (*sfsel)[32], int (*scf)[3][32]);
-void func_0204b880(CriBits *bs, SbInfo *si, int (*alloc)[32], int (*scf)[3][32], long part, short (*out)[3][32], int *mtab);
+void SndPlayerSetKey(void *p, void *key);
+int CriMpaReadFrameHdr(CriBits *reader, FrameHdr *hdr);
+void CriMpaSetSbInfo(FrameHdr *hdr, SbInfo *info);
+void CriMpaReadAlloc(CriBits *reader, SbInfo *info, int (*alloc)[32]);
+void CriMpaReadScaleFactors(CriBits *reader, SbInfo *info, int (*alloc)[32], int (*scaleSelect)[32],
+                            int (*scaleFactors)[3][32]);
+void CriMpaDecodeSamples(CriBits *reader, SbInfo *info, int (*alloc)[32], int (*scaleFactors)[3][32], long part,
+                         short (*samples)[3][32], int *scaleTable);
 
 #endif

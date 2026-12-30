@@ -102,9 +102,9 @@ void CriStmDealloc(CriStm *stm) {
         stm->obj = 0;
         CriObjDealloc(obj);
     }
-    func_0203eda4();
+    CriAdxLockEnter();
     memset(stm, 0, 0xb4);
-    func_0203edb0();
+    CriAdxLockLeave();
 }
 
 int CriStmGetState(CriStm *stm) {
@@ -113,16 +113,16 @@ int CriStmGetState(CriStm *stm) {
 
 void CriStmSetSrc(CriStm *stm, CriVObj *source) {
     stm->src = source;
-    func_0203de40(stm->obj, source);
+    CriObjSetAhxSrc(stm->obj, source);
 }
 
 void CriStmSetMaxDecodeSamples(CriStm *stm, int samples) {
     stm->mMaxDecodeSamples = samples;
-    func_0203de64(stm->obj, samples);
+    CriObjSetMaxSamples(stm->obj, samples);
 }
 
 void CriStmSetInputEnd(CriStm *stm) {
-    func_0203dec4(stm->obj);
+    CriObjSetAhxInputEnd(stm->obj);
 }
 
 void CriStmStart(CriStm *stm) {
@@ -263,7 +263,7 @@ void CriStmStartDecode(CriStm *stm) {
         swapped = ((word >> 8) & 0xff) | ((word << 8) & 0xff00);
         if ((unsigned short) swapped == 0x8001) {
             stm->state = 3;
-            if (func_0203f69c(stm->in.ptr, stm->in.len, &headerLength) == 0) {
+            if (CriAdxReadFooterSize(stm->in.ptr, stm->in.len, &headerLength) == 0) {
                 if (headerLength > stm->in.len) {
                     src->vt->put(src, 1, &stm->in);
                     return;
@@ -413,9 +413,9 @@ void CriStmAdvanceState2(CriStm *stm) {
 
 void CriStmAdvance(CriStm *stm) {
     if (stm->mSilenceSamples > 0) {
-        func_0203eda4();
+        CriAdxLockEnter();
         CriStmInsertSilence(stm);
-        func_0203edb0();
+        CriAdxLockLeave();
     }
     if (stm->state == 2) {
         CriStmAdvanceState2(stm);
@@ -423,9 +423,9 @@ void CriStmAdvance(CriStm *stm) {
         CriStmAdvanceState1(stm);
     }
     if (stm->mSkipSamples > 0) {
-        func_0203eda4();
+        CriAdxLockEnter();
         CriStmSkipSamples(stm);
-        func_0203edb0();
+        CriAdxLockLeave();
     }
 }
 

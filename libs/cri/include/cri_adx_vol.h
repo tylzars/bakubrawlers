@@ -30,11 +30,11 @@ void AdxNopStartHook(void *o);
 void AdxNopStopHook(void *o);
 void AdxNopRateHook(void *o, int rate);
 void AdxNopDeallocHook(void *o);
-void func_02051508(void);
-void func_0205150c(void);
-void func_02051510(void);
-void func_0205151c(void);
-void func_02051520(void);
-void *func_02051524(void *o);
+void CriNopInitHookBeforeRna(void);
+void CriNopFinishHookBeforePool(void);
+void CriNopFsServerHook(void);
+void CriNopInitHookAfterRna(void);
+void CriNopFinishHookAfterPool(void);
+void *AdxNopCreateStmHook(void *o);
 
 #endif

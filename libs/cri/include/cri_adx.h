@@ -34,7 +34,7 @@ typedef struct Adx {
     CriVObj *p78[2];
     CriVObj *p80[2];
     int i88, mLoopEndSector, mEndSample;
-    void *p94;
+    void *mStmHook;
     signed char mChainFlag, b99, b9a, b9b;
     int i9c, ia0, mChainedSamples;
     signed char mOpenPending, mUseHeaderLevels, baa, bab;

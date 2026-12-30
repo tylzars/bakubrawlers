@@ -6,20 +6,20 @@
 
 typedef struct SndGlob {
     int i00;
-    int cnt;        /* 0x04: table init done */
+    int mKeyInitCount; /* 0x04 */
     int i08;
-    int *i0c;       /* 0x0c, the multiplier table */
-    int users;      /* 0x10: init refcount */
+    int *mScaleTable;  /* 0x0c */
+    int mRefCount;     /* 0x10 */
 } SndGlob;
 
-int func_0204ab20(int unused, QEnt (**out)[16]);
-int func_0204acac(s16 *a, s16 *b, s16 *c);
-void func_0204ab10(QEnt (*tbl)[16]);
-void func_0204ad00(QEnt (*tbl)[16]);
-void func_0204ad0c(int *tbl, int size);
-void func_0204ad1c(char *tbl, int size);
-void func_0204ad28(char *tbl, int size);
-void func_0204ad34(void);
-void func_0204ad64(void);
+int CriSndGetAllocTable(int unused, QEnt (**out)[16]);
+int CriSndKeyGenerateDefault(s16 *key1, s16 *key2, s16 *key3);
+void CriSndSetAllocTableInner(QEnt (*tbl)[16]);
+void CriSndSetAllocTable(QEnt (*tbl)[16]);
+void CriSndSetScaleTable(int *tbl, int size);
+void CriSndSetCosTable(char *tbl, int size);
+void CriSndSetWindowTable(char *tbl, int size);
+void CriSndAddRef(void);
+void CriSndReleaseRef(void);
 
 #endif

@@ -45,9 +45,9 @@ void AdxSetUseHeaderLevels(Adx *adx, int useHeader) {
 }
 
 void AdxSetExecRate(int rate) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxSetExecRateInner(rate);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxSetExecRateInner(int rate) {
@@ -56,21 +56,21 @@ void AdxSetExecRateInner(int rate) {
 }
 
 void AdxAdvanceAll(void) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxAdvanceAllInner();
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxAdvanceAllInner(void) {
     int i;
     Adx *adx;
-    func_0203eda4();
+    CriAdxLockEnter();
     if (gAdxServer.mStage != 0) {
-        func_0203edb0();
+        CriAdxLockLeave();
         return;
     }
     gAdxServer.mStage = 1;
-    func_0203edb0();
+    CriAdxLockLeave();
     if (gAdxServer.mStartCallback != 0) {
         gAdxServer.mStartCallback(gAdxServer.mStartArg);
     }
@@ -98,9 +98,9 @@ void AdxAdvanceAllInner(void) {
 }
 
 void AdxSetLoopFlag(Adx *adx, int loop) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxSetLoopFlagInner(adx, loop);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxSetLoopFlagInner(Adx *adx, int loop) {
@@ -128,9 +128,9 @@ void AdxSetLoopFlagInner(Adx *adx, int loop) {
 }
 
 void AdxPause(Adx *adx, int paused) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxPauseInner(adx, paused);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxPauseInner(Adx *adx, int paused) {
@@ -139,9 +139,9 @@ void AdxPauseInner(Adx *adx, int paused) {
 
 int AdxGetStatePause(Adx *adx) {
     int paused;
-    func_0203edbc();
+    CriAdxApiEnter();
     paused = AdxGetStatePauseInner(adx);
-    func_0203edc0();
+    CriAdxApiLeave();
     return paused;
 }
 
@@ -154,24 +154,24 @@ int AdxGetStatePauseInner(Adx *adx) {
 }
 
 void AdxNopSetPair(Adx *adx, int first, int second) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxNopSetPairInner(adx, first, second);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxNopGetPair(Adx *adx, int *first, int *second) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxNopGetPairInner(adx, first, second);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxNopSetPairInner(Adx *adx, int first, int second) {}
 void AdxNopGetPairInner(Adx *adx, int *first, int *second) {}
 
 void AdxSetChainFlag(Adx *adx, int chain) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxSetChainFlagInner(adx, chain);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxSetChainFlagInner(Adx *adx, int chain) {
@@ -183,9 +183,9 @@ void AdxSetChainFlagInner(Adx *adx, int chain) {
 }
 
 void AdxStartAfs(Adx *adx, int part, int fileNo) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxStartAfsInner(adx, part, fileNo);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxStartAfsInner(Adx *adx, int part, int fileNo) {
@@ -217,9 +217,9 @@ void AdxStartAfsInner(Adx *adx, int part, int fileNo) {
 }
 
 void AdxRequestStartFileRange(Adx *adx, const char *name, int startSector, int sectorCount) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxRequestStartFileRangeInner(adx, name, startSector, sectorCount);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxRequestStartFileRangeInner(Adx *adx, const char *name, int startSector, int sectorCount) {
@@ -240,9 +240,9 @@ void AdxRequestStartFileRangeInner(Adx *adx, const char *name, int startSector, 
 }
 
 void AdxRequestStartFile(Adx *adx, const char *name) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxRequestStartFileInner(adx, name);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxRequestStartFileInner(Adx *adx, const char *name) {
@@ -250,9 +250,9 @@ void AdxRequestStartFileInner(Adx *adx, const char *name) {
 }
 
 void AdxStartBuf(Adx *adx, char *buf, int size) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxStartBufInner(adx, buf, size);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxStartBufInner(Adx *adx, char *buf, int size) {
@@ -262,23 +262,23 @@ void AdxStartBufInner(Adx *adx, char *buf, int size) {
         return;
     }
     AdxStop(adx);
-    func_0203eda4();
+    CriAdxLockEnter();
     source = CriBufAlloc(buf, size);
     if (source == 0) {
-        func_0203edb0();
+        CriAdxLockLeave();
         SendErr("E8101207: can't create sj (adxt_StartMem)");
         return;
     }
     adx->mode = 2;
     AdxStart(adx, source);
     AdxSetChainFlag(adx, 0);
-    func_0203edb0();
+    CriAdxLockLeave();
 }
 
 void AdxStartHdrEntry(Adx *adx, Hdr *header, int index) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxStartHdrEntryInner(adx, header, index);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 #define BSWAP(x) ((((x) >> 24) & 0xff) | (((x) >> 8) & 0xff00) | (((x) << 8) & 0xff0000) | ((x) << 24))
@@ -297,18 +297,18 @@ void AdxStartHdrEntryInner(Adx *adx, Hdr *header, int index) {
     if (index < 0) {
         return;
     }
-    func_0203eda4();
+    CriAdxLockEnter();
     offset = header->mEntries[index].mOffset;
     source = CriBufAlloc((char *) header + BSWAP(offset), 0x40000000);
     if (source == 0) {
-        func_0203edb0();
+        CriAdxLockLeave();
         SendErr("E8101207: can't create sj (adxt_StartMemIdx)");
         return;
     }
     adx->mode = 2;
     AdxStart(adx, source);
     AdxSetChainFlag(adx, 0);
-    func_0203edb0();
+    CriAdxLockLeave();
 }
 
 void AdxTrapLoopStart(void *arg) {

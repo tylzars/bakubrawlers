@@ -7,7 +7,7 @@
 #include "cri_thread.h"
 #pragma dont_inline on
 
-short data_020ae4b4[0x820] = {
+short gCriMpaCosTable[0x820] = {
     2896,  -2896, -2896, 2896,  2896,  -2896, -2896, 2896,  2896,  -2896, -2896, 2896,  2896,  -2896, -2896, 2896,
     2896,  -2896, -2896, 2896,  2896,  -2896, -2896, 2896,  2896,  -2896, -2896, 2896,  2896,  -2896, -2896, 2896,
     2750,  -3289, -2105, 3702,  1379,  -3973, -601,  4091,  -200,  -4051, 995,   3856,  -1751, -3513, 2439,  3034,
@@ -142,120 +142,120 @@ short data_020ae4b4[0x820] = {
 struct {
     short *table;
     int size;
-} data_020ae4ac = {data_020ae4b4, 0x1040};
+} gCriMpaCosTableRef = {gCriMpaCosTable, 0x1040};
 extern void (*gAdxDetachAhxCallback)(Adx *);
 extern void (*gCriDecGlobals)(CriPlay *, short *);
 
-void func_0204bf3c(Adx *);
-void func_0204bf98(CriPlay *, int);
-void func_0204bfa4(CriPlay *);
-void func_0204bfb0(CriObj *);
+void AdxDetachAhxInner(Adx *);
+void CriAhxSetMaxSamples(CriPlay *, int);
+void CriAhxSetInputEnd(CriPlay *);
+void CriObjAdvanceAhxInner(CriObj *);
 
-void func_0204bdd4(void **a, int *b) {
-    if (a != 0) {
-        *a = data_020ae4ac.table;
+void CriMpaGetCosTable(void **table, int *size) {
+    if (table != 0) {
+        *table = gCriMpaCosTableRef.table;
     }
-    if (b != 0) {
-        *b = data_020ae4ac.size;
+    if (size != 0) {
+        *size = gCriMpaCosTableRef.size;
     }
 }
 
-void func_0204bdfc(Adx *o, void *buf, int size) {
-    CriStm *ctx;
-    CriObj *x;
-    CriVObj *h;
-    CriPlay *r;
-    if (o == 0 || buf == 0) {
+void AdxAttachAhx(Adx *adx, void *work, int workSize) {
+    CriStm *stm;
+    CriObj *obj;
+    CriVObj *stream;
+    CriPlay *play;
+    if (adx == 0 || work == 0) {
         SendErr("E2005092203 : NULL pointer is passed.");
         return;
     }
-    if (size < 0x1800) {
+    if (workSize < 0x1800) {
         SendErr("E2005092204 : Work area size is too short.");
         return;
     }
-    AdxStop(o);
-    func_0204bf1c(o);
-    func_0204d98c();
-    ctx = o->mDecoder;
-    h = o->mStreamRing;
-    x = ctx->obj;
+    AdxStop(adx);
+    AdxDetachAhx(adx);
+    CriAhxAddRef();
+    stm = adx->mDecoder;
+    stream = adx->mStreamRing;
+    obj = stm->obj;
     CriThreadLockEnter();
-    r = CriPlayCreate(h, 1, o->ch, buf, size);
-    if (r == 0) {
+    play = CriPlayCreate(stream, 1, adx->ch, work, workSize);
+    if (play == 0) {
         SendErr("E2005092202 : AHXSJD_Create function failed.");
         return;
     }
-    x->mAhx = r;
-    gAdxDetachAhxCallback = func_0204bf3c;
-    data_0221589c = func_0204bfb0;
-    data_02215890 = func_0204bfa4;
-    data_02215894 = func_0204bf98;
-    data_02215898 = CriPlaySetSrc;
-    gCriDecGlobals = func_0204dfa8;
-    func_0204df7c(r, ctx->mPcmCallback, ctx->mPcmArg);
+    obj->mAhx = play;
+    gAdxDetachAhxCallback = AdxDetachAhxInner;
+    gCriAhxAdvanceCallback = CriObjAdvanceAhxInner;
+    gCriAhxSetInputEndCallback = CriAhxSetInputEnd;
+    gCriAhxSetMaxSamplesCallback = CriAhxSetMaxSamples;
+    gCriAhxSetSrcCallback = CriPlaySetSrc;
+    gCriDecGlobals = CriPlaySetKey;
+    CriPlaySetPcmCallback(play, stm->mPcmCallback, stm->mPcmArg);
     CriThreadLockLeave();
 }
 
-void func_0204bf1c(Adx *o) {
+void AdxDetachAhx(Adx *adx) {
     if (gAdxDetachAhxCallback != 0) {
-        gAdxDetachAhxCallback(o);
+        gAdxDetachAhxCallback(adx);
     }
 }
 
-void func_0204bf3c(Adx *o) {
-    CriObj *x;
-    CriPlay *h;
-    if (o == 0) {
+void AdxDetachAhxInner(Adx *adx) {
+    CriObj *obj;
+    CriPlay *play;
+    if (adx == 0) {
         SendErr("E2005092205 : NULL pointer is passed.");
         return;
     }
-    AdxStop(o);
-    x = o->mDecoder->obj;
-    h = x->mAhx;
-    if (h == 0) {
+    AdxStop(adx);
+    obj = adx->mDecoder->obj;
+    play = obj->mAhx;
+    if (play == 0) {
         return;
     }
     CriThreadLockEnter();
-    CriPlayStop(h);
-    CriPlayRelease(h);
-    x->mAhx = 0;
+    CriPlayStop(play);
+    CriPlayRelease(play);
+    obj->mAhx = 0;
     CriThreadLockLeave();
-    func_0204da34();
+    CriAhxReleaseRef();
 }
 
-void func_0204bf98(CriPlay *o, int v) {
-    func_0204dfb8(o, v);
+void CriAhxSetMaxSamples(CriPlay *play, int maxSamples) {
+    CriPlaySetMaxSamples(play, maxSamples);
 }
-void func_0204bfa4(CriPlay *o) {
-    func_0204dfc0(o);
+void CriAhxSetInputEnd(CriPlay *play) {
+    CriPlaySetInputEnd(play);
 }
 
-void func_0204bfb0(CriObj *x) {
-    CriPlay *h = x->mAhx;
-    int i;
-    if (CriPlayGetState(h) == 0) {
-        x->mDecodedSamples = 0;
-        x->mDecodedTotal = 0;
-        CriPlayStop(h);
+void CriObjAdvanceAhxInner(CriObj *obj) {
+    CriPlay *play = obj->mAhx;
+    int step;
+    if (CriPlayGetState(play) == 0) {
+        obj->mDecodedSamples = 0;
+        obj->mDecodedTotal = 0;
+        CriPlayStop(play);
     }
-    if (x->state == 1) {
-        x->mDecodedTotal = 0;
-        CriPlayStart(h);
-        x->state = 2;
+    if (obj->state == 1) {
+        obj->mDecodedTotal = 0;
+        CriPlayStart(play);
+        obj->state = 2;
         return;
     }
-    if (x->state != 2) {
+    if (obj->state != 2) {
         return;
     }
-    for (i = 0; i < x->nstep; i++) {
-        CriPlayAdvance(h);
+    for (step = 0; step < obj->nstep; step++) {
+        CriPlayAdvance(play);
     }
-    x->mDecodedSamples = func_0204df74(h) - x->mDecodedTotal;
-    x->mDecodedTotal = x->mDecodedTotal + x->mDecodedSamples;
-    x->mDecodedBytes = func_0204df6c(h);
-    if (CriPlayGetState(h) == 3) {
-        CriPlayStop(h);
-        x->state = 0;
+    obj->mDecodedSamples = CriPlayGetOutputSamples(play) - obj->mDecodedTotal;
+    obj->mDecodedTotal = obj->mDecodedTotal + obj->mDecodedSamples;
+    obj->mDecodedBytes = CriPlayGetConsumedBytes(play);
+    if (CriPlayGetState(play) == 3) {
+        CriPlayStop(play);
+        obj->state = 0;
     }
 }
 
@@ -271,7 +271,7 @@ void func_0204bfb0(CriObj *x) {
 // shift first and then use smlabb or mla, halfword arrays load with ldrsh, and names such as `__smlatt` compile as
 // calls to external functions.
 // clang-format off
-asm void func_0204c088(const short *coef, const short *samples, short *out) {
+asm void CriMpSynTransform(const short *input, const short *cosTable, short *out) {
     stmfd sp!, {r4, r5, r6, r7, r8, r9, r10, r11, lr}
     sub sp, sp, #12
     add r3, r2, #32

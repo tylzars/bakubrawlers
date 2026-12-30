@@ -3,26 +3,26 @@
 
 #include "cri_adx_vobj.h"
 
-int func_0204ecf0(PoolObj *a);
-void func_0204ecfc(void);
-void func_0204ed10(void);
-void func_0204ed2c(void);
-void func_0204ed38(void);
-void func_0204ed44(void);
-void func_0204ed48(void);
-int PoolAddRef(Pool *p, const void *ver);
-void PoolReleaseRef(Pool *p);
-PoolObj *PoolAllocObj(Pool *p, PoolCfg *cfg, char *buf, int size);
-void PoolDeallocObj(Pool *p, PoolObj *o);
-int PoolComputeWorkSize(Pool *unused, PoolCfg *c);
-void PoolAdvance(Pool *p);
-void PoolAdvanceObj(Pool *p, PoolObj *o);
-CriDuck *func_0204f2e4(Pool *p);
-void PoolClear(Pool *p);
-int PoolHasRef(Pool *p);
-int func_0204f338(Pool *p);
-void SendErrWrapper(const char *s);
+int GlobalPoolGetObjAdxCountInner(PoolObj *obj);
+void GlobalPoolDisableDuck(void);
+void GlobalPoolDisableDuckInner(void);
+void PoolLockEnter(void);
+void PoolLockLeave(void);
+void GlobalPoolApiEnter(void);
+void GlobalPoolApiLeave(void);
+int PoolAddRef(Pool *pool, const void *version);
+void PoolReleaseRef(Pool *pool);
+PoolObj *PoolAllocObj(Pool *pool, PoolCfg *cfg, char *buf, int size);
+void PoolDeallocObj(Pool *pool, PoolObj *obj);
+int PoolComputeWorkSize(Pool *unused, PoolCfg *cfg);
+void PoolAdvance(Pool *pool);
+void PoolAdvanceObj(Pool *pool, PoolObj *obj);
+CriDuck *PoolGetDuck(Pool *pool);
+void PoolClear(Pool *pool);
+int PoolHasRef(Pool *pool);
+int PoolExecServer(Pool *pool);
+void SendErrWrapper(const char *msg);
 PoolObj *PoolObjCreate(char *buf, unsigned size);
-void func_0204f3b4(PoolObj *o);
+void PoolObjDestroy(PoolObj *obj);
 
 #endif

@@ -3,7 +3,9 @@
 
 #include "cri_adx_player.h"
 
-int func_0203f714(unsigned char *src, int nblk, short *out, short *hist, short c0, short c1, short *rnd, short mul, short add);
-int func_0204006c(unsigned char *src, int n, short *out1, short *hist1, short *out2, short *hist2, short c0, short c1, short *rnd, short mul, short add);
+int CriAdxDecodeMono(unsigned char *src, int numBlocks, short *out, short *hist, short coef1, short coef2,
+                     short *keySeed, short keyMul, short keyAdd);
+int CriAdxDecodeStereo(unsigned char *src, int numBlocks, short *outL, short *histL, short *outR, short *histR,
+                       short coef1, short coef2, short *keySeed, short keyMul, short keyAdd);
 
 #endif

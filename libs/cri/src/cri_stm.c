@@ -16,7 +16,7 @@ typedef struct StmCfg {
 extern StmGlob gStmGlob;
 extern Stm gStmPool[10];
 StmCfg gStmPoolRanges = {4, 6, 6};
-extern int data_02215db4;
+extern int gCriFsServerStage;
 
 extern void *memset(void *, int, int);
 extern void OS_Sleep(u32 ms);
@@ -240,8 +240,8 @@ void StmCloseFileAndWaitInner(Stm *stm) {
         if (stm->mFileOpened == 0 && stm->mCloseRequested == 0) {
             return;
         }
-        func_0204035c();
-        if (data_02215db4 != 0) {
+        CriExecFsServer();
+        if (gCriFsServerStage != 0) {
             OS_Sleep(1);
         }
     }
@@ -327,15 +327,16 @@ void StmStopAndWait(Stm *stm) {
     StmLeaveApi();
 }
 
-/* Stops, then waits for state 1 with no span held, stepping func_0204035c (and OS_Sleep(1) while data_02215db4). */
+/* Stops, then waits for state 1 with no span held, stepping CriExecFsServer (and OS_Sleep(1) while gCriFsServerStage).
+ */
 void StmStopAndWaitInner(Stm *stm) {
     StmStop(stm);
     for (;;) {
         if (stm->state == 1 && stm->span.ptr == 0) {
             return;
         }
-        func_0204035c();
-        if (data_02215db4 != 0) {
+        CriExecFsServer();
+        if (gCriFsServerStage != 0) {
             OS_Sleep(1);
         }
     }

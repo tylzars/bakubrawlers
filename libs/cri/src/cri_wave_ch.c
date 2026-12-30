@@ -8,80 +8,80 @@
 #include "cri_file_obj.h"
 #include "cri_misc_tail.h"
 
-ChGlob data_02218450;
-int data_0221844c;
-extern void *data_020ae094;
-const char data_0209e3d4[] = "\nNITRORNA/NITRO Ver.1.03 Build:Apr 28 2008 14:12:44\n\0Append: MW4020\n";
+ChGlob gChGlob;
+int gChRefCount;
+extern void *gCriRnaVersionPtr;
+const char gCriRnaVersion[] = "\nNITRORNA/NITRO Ver.1.03 Build:Apr 28 2008 14:12:44\n\0Append: MW4020\n";
 
 extern void CopyBytes(void *, void *, int);
 
-extern void func_02048940(Ch *);
+extern void ChTransferData(Ch *);
 
-int func_020487e8(Ch *c);
-int ChIsSndOutStarted(Ch *c);
-void func_02048940(Ch *c);
-void ChClearSpace(Ch *c);
-void ChAdvance(Ch *c);
+int ChGetTransfer(Ch *chan);
+int ChIsSndOutStarted(Ch *chan);
+void ChTransferData(Ch *chan);
+void ChClearSpace(Ch *chan);
+void ChAdvance(Ch *chan);
 
-void func_02048304(void) {
-    data_020ae094 = (void *) data_0209e3d4;
-    if (data_0221844c == 0) {
+void ChAddRef(void) {
+    gCriRnaVersionPtr = (void *) gCriRnaVersion;
+    if (gChRefCount == 0) {
         CriMsgInit();
-        __clear(&data_02218450, sizeof(ChGlob));
+        __clear(&gChGlob, sizeof(ChGlob));
         SndOutInitAll();
-        data_02218450.n = 2;
-        data_02218450.ids[0] = 4;
-        data_02218450.ids[1] = 5;
+        gChGlob.mNumChannelIds = 2;
+        gChGlob.ids[0] = 4;
+        gChGlob.ids[1] = 5;
     }
-    data_0221844c++;
+    gChRefCount++;
 }
 
-void func_02048398(void) {
+void ChReleaseRef(void) {
     int i;
-    if (--data_0221844c != 0) {
+    if (--gChRefCount != 0) {
         return;
     }
     for (i = 0; i < 4; i++) {
-        if (data_02218450.ch[i].used == 1) {
-            ChDealloc(&data_02218450.ch[i]);
+        if (gChGlob.ch[i].used == 1) {
+            ChDealloc(&gChGlob.ch[i]);
         }
     }
     SndOutNopExitAll();
     CriMsgExit();
 }
 
-void ChSetChannelIds(void *p, int n) {
-    if (n > 8) {
+void ChSetChannelIds(void *ids, int count) {
+    if (count > 8) {
         return;
     }
-    data_02218450.n = n;
-    if (n <= 0) {
+    gChGlob.mNumChannelIds = count;
+    if (count <= 0) {
         return;
     }
-    if (p == 0) {
+    if (ids == 0) {
         return;
     }
-    CopyBytes(data_02218450.ids, p, n);
+    CopyBytes(gChGlob.ids, ids, count);
 }
 
-Ch *ChAlloc(CriVObj **srcs, int n, char *a2) {
-    Ch *c;
+Ch *ChAlloc(CriVObj **srcs, int numSources, char *work) {
+    Ch *chan;
     int i, j;
     unsigned char id;
-    SndOut *p;
-    if (n <= 0) {
+    SndOut *sndOut;
+    if (numSources <= 0) {
         return 0;
     }
     if (srcs == 0) {
         return 0;
     }
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < numSources; i++) {
         if (srcs[i] == 0) {
             return 0;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (data_02218450.ch[i].used == 0) {
+        if (gChGlob.ch[i].used == 0) {
             break;
         }
     }
@@ -89,80 +89,80 @@ Ch *ChAlloc(CriVObj **srcs, int n, char *a2) {
         CriMsgSendText("E04051004:Not enough RNA handle.\n");
         return 0;
     }
-    c = &data_02218450.ch[i];
-    c->ncnt = n;
-    c->nch = c->ncnt;
-    for (i = 0; i < c->nch; i++) {
-        c->src[i] = srcs[i];
+    chan = &gChGlob.ch[i];
+    chan->ncnt = numSources;
+    chan->nch = chan->ncnt;
+    for (i = 0; i < chan->nch; i++) {
+        chan->src[i] = srcs[i];
     }
-    c->s18 = 0;
-    for (j = 0; j < n; j++) {
+    chan->mVolume = 0;
+    for (j = 0; j < numSources; j++) {
         id = 0xff;
-        if (data_02218450.cb != 0) {
-            data_02218450.cb(&id);
+        if (gChGlob.mAllocIdCallback != 0) {
+            gChGlob.mAllocIdCallback(&id);
         } else {
-            for (i = 0; i < data_02218450.n; i++) {
-                if (data_02218450.use[i] == 0) {
-                    data_02218450.use[i] = 1;
-                    id = data_02218450.ids[i];
+            for (i = 0; i < gChGlob.mNumChannelIds; i++) {
+                if (gChGlob.use[i] == 0) {
+                    gChGlob.use[i] = 1;
+                    id = gChGlob.ids[i];
                     break;
                 }
             }
         }
         if (id == 0xff) {
-            ChDealloc(c);
+            ChDealloc(chan);
             return 0;
         }
-        p = SndOutAlloc(j, a2, id);
-        if (p == 0) {
-            ChDealloc(c);
+        sndOut = SndOutAlloc(j, work, id);
+        if (sndOut == 0) {
+            ChDealloc(chan);
             return 0;
         }
-        c->pl[j] = p;
+        chan->pl[j] = sndOut;
     }
-    func_02048f2c(c, c->ncnt);
-    func_02048f38(c, 0x7fd8);
-    func_02049118(c, 0x10);
-    ChSetVolume(c, 0);
-    if (c->nch == 2) {
-        func_02049088(c, 0, -15);
-        func_02049088(c, 1, 15);
+    ChSetNumChannels(chan, chan->ncnt);
+    ChSetSampleRate(chan, 0x7fd8);
+    ChSetOutputBits(chan, 0x10);
+    ChSetVolume(chan, 0);
+    if (chan->nch == 2) {
+        ChSetPan(chan, 0, -15);
+        ChSetPan(chan, 1, 15);
     } else {
-        func_02049088(c, 0, 0);
+        ChSetPan(chan, 0, 0);
     }
-    c->flags = 0;
-    c->used = 1;
-    c->b4 = 0;
-    c->b5 = 0;
-    c->b6 = 0;
-    c->b7 = 0;
-    return c;
+    chan->flags = 0;
+    chan->used = 1;
+    chan->mMonoToStereo = 0;
+    chan->mResizePercent = 0;
+    chan->mState = 0;
+    chan->mRateCode = 0;
+    return chan;
 }
 
-void ChDealloc(Ch *c) {
+void ChDealloc(Ch *chan) {
     int i, j;
-    if (c == 0) {
+    if (chan == 0) {
         return;
     }
-    ChSetSndOutStarted(c, 0);
-    func_0204871c(c, 0);
-    for (i = 0; i < c->nch; i++) {
-        for (j = 0; j < data_02218450.n; j++) {
-            if (data_02218450.ids[j] == c->pl[i]->id) {
-                data_02218450.use[j] = 0;
+    ChSetSndOutStarted(chan, 0);
+    ChSetTransfer(chan, 0);
+    for (i = 0; i < chan->nch; i++) {
+        for (j = 0; j < gChGlob.mNumChannelIds; j++) {
+            if (gChGlob.ids[j] == chan->pl[i]->id) {
+                gChGlob.use[j] = 0;
                 break;
             }
         }
-        SndOutDealloc(c->pl[i]);
+        SndOutDealloc(chan->pl[i]);
     }
-    c->used = 0;
+    chan->used = 0;
 }
 
-void func_02048718(Ch *a) {}
+void ChNopDeallocHook(Ch *a) {}
 
 static inline int nplay(Ch *c) {
     int n;
-    if (c->b4 >= 1 && c->ncnt == 1 && c->nch == 2) {
+    if (c->mMonoToStereo >= 1 && c->ncnt == 1 && c->nch == 2) {
         n = 2;
     } else {
         n = c->ncnt;
@@ -170,364 +170,364 @@ static inline int nplay(Ch *c) {
     return n;
 }
 
-void func_0204871c(Ch *c, int m) {
-    int n, i;
-    if (c == 0) {
+void ChSetTransfer(Ch *chan, int enable) {
+    int numOutputs, i;
+    if (chan == 0) {
         return;
     }
-    if (m == func_020487e8(c)) {
+    if (enable == ChGetTransfer(chan)) {
         return;
     }
-    if (m == 1) {
+    if (enable == 1) {
         ChLockEnter();
-        n = nplay(c);
-        for (i = 0; i < n; i++) {
-            SndOutStop(c->pl[i]);
-            c->pl[i]->i14 = 0;
-            SndOutSetup(c->pl[i]);
+        numOutputs = nplay(chan);
+        for (i = 0; i < numOutputs; i++) {
+            SndOutStop(chan->pl[i]);
+            chan->pl[i]->mPlayedSamples = 0;
+            SndOutSetup(chan->pl[i]);
         }
-        c->b6 = 2;
-        c->flags |= 1;
+        chan->mState = 2;
+        chan->flags |= 1;
         ChLockLeave();
-        c->s2e = 0;
-        c->s30 = 0;
-        c->s2c = 0;
-    } else if (m == 0) {
-        c->flags ^= 1;
+        chan->mBufReadPos = 0;
+        chan->mBufWritePos = 0;
+        chan->mBufferedBytes = 0;
+    } else if (enable == 0) {
+        chan->flags ^= 1;
     }
 }
 
-int func_020487e8(Ch *c) {
-    int r;
-    if (c == 0) {
+int ChGetTransfer(Ch *chan) {
+    int enabled;
+    if (chan == 0) {
         return -1;
     }
-    if (c->flags & 1) {
-        r = 1;
+    if (chan->flags & 1) {
+        enabled = 1;
     } else {
-        r = 0;
+        enabled = 0;
     }
-    return r;
+    return enabled;
 }
 
-void ChSetSndOutStarted(Ch *c, int m) {
-    int n, i;
-    if (c == 0) {
+void ChSetSndOutStarted(Ch *chan, int started) {
+    int numOutputs, i;
+    if (chan == 0) {
         return;
     }
-    if (m == ChIsSndOutStarted(c)) {
+    if (started == ChIsSndOutStarted(chan)) {
         return;
     }
-    n = nplay(c);
-    if (m == 1) {
-        if ((c->flags & 8) == 8) {
+    numOutputs = nplay(chan);
+    if (started == 1) {
+        if ((chan->flags & 8) == 8) {
             return;
         }
-        for (i = 0; i < n; i++) {
-            SndOutStart(c->pl[i]);
+        for (i = 0; i < numOutputs; i++) {
+            SndOutStart(chan->pl[i]);
         }
-        c->flags = (c->flags | 2) & ~4;
-    } else if (m == 0) {
-        for (i = 0; i < n; i++) {
-            SndOutStop(c->pl[i]);
+        chan->flags = (chan->flags | 2) & ~4;
+    } else if (started == 0) {
+        for (i = 0; i < numOutputs; i++) {
+            SndOutStop(chan->pl[i]);
         }
-        c->flags ^= 2;
+        chan->flags ^= 2;
     }
 }
 
-int ChIsSndOutStarted(Ch *c) {
-    int r;
-    if (c == 0) {
+int ChIsSndOutStarted(Ch *chan) {
+    int started;
+    if (chan == 0) {
         return -1;
     }
-    if (c->flags & 2) {
-        r = 1;
+    if (chan->flags & 2) {
+        started = 1;
     } else {
-        r = 0;
+        started = 0;
     }
-    return r;
+    return started;
 }
 
-int ChGetFilledSamples(Ch *c) {
-    if (c == 0) {
+int ChGetFilledSamples(Ch *chan) {
+    if (chan == 0) {
         return -1;
     }
-    return SndOutGetFilledSamples(c->pl[0]);
+    return SndOutGetFilledSamples(chan->pl[0]);
 }
 
-int ChGetSpaceSamples(Ch *c) {
-    if (c == 0) {
+int ChGetSpaceSamples(Ch *chan) {
+    if (chan == 0) {
         return -1;
     }
-    return SndOutGetSpaceSamples(c->pl[0]);
+    return SndOutGetSpaceSamples(chan->pl[0]);
 }
 
-int func_02048930(Ch *c) {
-    if (c == 0) {
+int ChGetState(Ch *chan) {
+    if (chan == 0) {
         return -1;
     }
-    return c->b6;
+    return chan->mState;
 }
 
-void func_02048940(Ch *c) {
-    unsigned short so;
-    unsigned short k;
-    int r4;
-    short *r5;
-    CriSpan sp[2];
-    unsigned t7;
-    unsigned short s2;
-    unsigned short s0;
-    int r7;
-    int r6;
-    long r8;
+void ChTransferData(Ch *chan) {
+    unsigned short writeSize;
+    unsigned short channel;
+    int avail;
+    short *data;
+    CriSpan spans[2];
+    unsigned otherSize;
+    unsigned short sizeL;
+    unsigned short sizeR;
+    int used;
+    int count;
+    long samples;
     int zero;
-    CriSpan tm[2];
-    if (c->ncnt == 1) {
-        if (c->s2c >= 6) {
-            sp[0].ptr = 0;
-            r4 = c->s2c;
-            r5 = c->buf + c->s2e;
+    CriSpan rests[2];
+    if (chan->ncnt == 1) {
+        if (chan->mBufferedBytes >= 6) {
+            spans[0].ptr = 0;
+            avail = chan->mBufferedBytes;
+            data = chan->mResizeBuf + chan->mBufReadPos;
         } else {
-            r6 = c->src[0]->vt->size(c->src[0], 1);
-            if (r6 > 0 || r6 > 0) {
-                c->src[0]->vt->get(c->src[0], 1, r6, &sp[0]);
-                r5 = sp[0].ptr;
-                r4 = sp[0].len;
-                if (c->b5 != 0) {
-                    if (r6 >= c->s32 * 2) {
-                        r8 = c->s32;
-                        if (r4 >= c->s32 * 2) {
-                            r7 = (unsigned short) (c->s32 * 2);
+            count = chan->src[0]->vt->size(chan->src[0], 1);
+            if (count > 0 || count > 0) {
+                chan->src[0]->vt->get(chan->src[0], 1, count, &spans[0]);
+                data = spans[0].ptr;
+                avail = spans[0].len;
+                if (chan->mResizePercent != 0) {
+                    if (count >= chan->mResizeSamples * 2) {
+                        samples = chan->mResizeSamples;
+                        if (avail >= chan->mResizeSamples * 2) {
+                            used = (unsigned short) (chan->mResizeSamples * 2);
                         } else {
-                            CopyBytes(data_02218450.tmp, r5, r4);
-                            c->src[0]->vt->commit(c->src[0], 0, &sp[0]);
-                            r7 = (unsigned short) (r8 * 2 - r4);
-                            c->src[0]->vt->get(c->src[0], 1, r7, &sp[0]);
-                            CopyBytes(data_02218450.tmp + r4 / 2, sp[0].ptr, sp[0].len);
-                            r4 = sp[0].len;
-                            r5 = data_02218450.tmp;
+                            CopyBytes(gChGlob.tmp, data, avail);
+                            chan->src[0]->vt->commit(chan->src[0], 0, &spans[0]);
+                            used = (unsigned short) (samples * 2 - avail);
+                            chan->src[0]->vt->get(chan->src[0], 1, used, &spans[0]);
+                            CopyBytes(gChGlob.tmp + avail / 2, spans[0].ptr, spans[0].len);
+                            avail = spans[0].len;
+                            data = gChGlob.tmp;
                         }
-                    } else if (c->flags & 4) {
-                        r8 = r4 / 2;
-                        r7 = (unsigned short) r4;
+                    } else if (chan->flags & 4) {
+                        samples = avail / 2;
+                        used = (unsigned short) avail;
                     } else {
-                        r5 = 0;
-                        r4 = 0;
-                        r7 = 0;
+                        data = 0;
+                        avail = 0;
+                        used = 0;
                     }
-                    if (r4 != 0) {
-                        r6 = (r8 * c->b5 / 100) & ~3;
-                        r4 = r6 * 2;
-                        CriCrossFadeResizeSamples(r5, r8, c->buf + c->s30, r6);
-                        c->s30 += r6;
-                        r5 = c->buf + c->s2e;
-                        c->s2c += (unsigned short) r4;
+                    if (avail != 0) {
+                        count = (samples * chan->mResizePercent / 100) & ~3;
+                        avail = count * 2;
+                        CriCrossFadeResizeSamples(data, samples, chan->mResizeBuf + chan->mBufWritePos, count);
+                        chan->mBufWritePos += count;
+                        data = chan->mResizeBuf + chan->mBufReadPos;
+                        chan->mBufferedBytes += (unsigned short) avail;
                     }
                 }
             } else {
-                r4 = c->s2c;
-                if (r4 == 0) {
+                avail = chan->mBufferedBytes;
+                if (avail == 0) {
                     return;
                 }
-                r5 = c->buf + c->s2e;
-                sp[0].ptr = 0;
+                data = chan->mResizeBuf + chan->mBufReadPos;
+                spans[0].ptr = 0;
             }
         }
-        if (c->nch == 2 && c->b4 >= 1) {
-            r6 = func_0204a05c(c->pl[0], r4, &s2);
-            t7 = func_0204a05c(c->pl[1], r4, &s0);
-            if ((unsigned) r6 > t7) {
-                r6 = t7;
-                so = s0;
+        if (chan->nch == 2 && chan->mMonoToStereo >= 1) {
+            count = SndOutComputeWriteSize(chan->pl[0], avail, &sizeL);
+            otherSize = SndOutComputeWriteSize(chan->pl[1], avail, &sizeR);
+            if ((unsigned) count > otherSize) {
+                count = otherSize;
+                writeSize = sizeR;
             } else {
-                so = s2;
+                writeSize = sizeL;
             }
-            if (so != 0 && c->b4 != 2) {
-                func_0204a244(c->pl[0], r5, so);
-                func_0204a244(c->pl[1], r5, so);
+            if (writeSize != 0 && chan->mMonoToStereo != 2) {
+                SndOutWrite(chan->pl[0], data, writeSize);
+                SndOutWrite(chan->pl[1], data, writeSize);
             }
         } else {
-            r6 = func_0204a05c(c->pl[0], r4, &so);
-            if (so != 0) {
-                func_0204a244(c->pl[0], r5, so);
+            count = SndOutComputeWriteSize(chan->pl[0], avail, &writeSize);
+            if (writeSize != 0) {
+                SndOutWrite(chan->pl[0], data, writeSize);
             }
         }
-        if (c->b5 != 0) {
-            if (c->s2c != 0) {
-                c->s2e += (unsigned) r6 >> 1;
-                c->s2c -= r6;
-                if (c->s2c < 6) {
-                    if (c->s2c != 0) {
-                        CopyBytes(c->buf, c->buf + c->s2e, c->s2c);
+        if (chan->mResizePercent != 0) {
+            if (chan->mBufferedBytes != 0) {
+                chan->mBufReadPos += (unsigned) count >> 1;
+                chan->mBufferedBytes -= count;
+                if (chan->mBufferedBytes < 6) {
+                    if (chan->mBufferedBytes != 0) {
+                        CopyBytes(chan->mResizeBuf, chan->mResizeBuf + chan->mBufReadPos, chan->mBufferedBytes);
                     }
-                    c->s30 = (unsigned) c->s2c >> 1;
-                    c->s2e = 0;
+                    chan->mBufWritePos = (unsigned) chan->mBufferedBytes >> 1;
+                    chan->mBufReadPos = 0;
                 }
             }
         } else {
-            r7 = r6;
+            used = count;
         }
     } else {
-        int a = c->src[0]->vt->size(c->src[0], 1);
-        int b = c->src[1]->vt->size(c->src[1], 1);
-        c->src[0]->vt->get(c->src[0], 1, a, &sp[0]);
-        c->src[1]->vt->get(c->src[1], 1, b, &sp[1]);
-        r4 = func_0204a05c(c->pl[0], sp[0].len, &s2);
-        r7 = func_0204a05c(c->pl[1], sp[1].len, &s0);
-        if ((unsigned) r4 > (unsigned) r7) {
-            so = s0;
+        int availL = chan->src[0]->vt->size(chan->src[0], 1);
+        int availR = chan->src[1]->vt->size(chan->src[1], 1);
+        chan->src[0]->vt->get(chan->src[0], 1, availL, &spans[0]);
+        chan->src[1]->vt->get(chan->src[1], 1, availR, &spans[1]);
+        avail = SndOutComputeWriteSize(chan->pl[0], spans[0].len, &sizeL);
+        used = SndOutComputeWriteSize(chan->pl[1], spans[1].len, &sizeR);
+        if ((unsigned) avail > (unsigned) used) {
+            writeSize = sizeR;
         } else {
-            r7 = r4;
-            so = s2;
+            used = avail;
+            writeSize = sizeL;
         }
-        if (so != 0) {
-            func_0204a244(c->pl[0], sp[0].ptr, so);
-            func_0204a244(c->pl[1], sp[1].ptr, so);
+        if (writeSize != 0) {
+            SndOutWrite(chan->pl[0], spans[0].ptr, writeSize);
+            SndOutWrite(chan->pl[1], spans[1].ptr, writeSize);
         }
     }
-    if (sp[0].ptr == 0) {
+    if (spans[0].ptr == 0) {
         return;
     }
     zero = 0;
-    for (k = zero; c->ncnt > k; k++) {
-        if (r7 == sp[k].len) {
-            c->src[k]->vt->commit(c->src[k], zero, &sp[k]);
-        } else if (r7 == 0) {
-            c->src[k]->vt->put(c->src[k], 1, &sp[k]);
+    for (channel = zero; chan->ncnt > channel; channel++) {
+        if (used == spans[channel].len) {
+            chan->src[channel]->vt->commit(chan->src[channel], zero, &spans[channel]);
+        } else if (used == 0) {
+            chan->src[channel]->vt->put(chan->src[channel], 1, &spans[channel]);
         } else {
-            CriSplitSpan(&sp[k], r7, &sp[k], &tm[k]);
-            c->src[k]->vt->commit(c->src[k], zero, &sp[k]);
-            c->src[k]->vt->put(c->src[k], 1, &tm[k]);
+            CriSplitSpan(&spans[channel], used, &spans[channel], &rests[channel]);
+            chan->src[channel]->vt->commit(chan->src[channel], zero, &spans[channel]);
+            chan->src[channel]->vt->put(chan->src[channel], 1, &rests[channel]);
         }
     }
 }
 
-void ChClearSpace(Ch *c) {
-    int n, i;
-    n = nplay(c);
-    for (i = 0; i < n; i++) {
-        SndOutClearSpace(c->pl[i]);
+void ChClearSpace(Ch *chan) {
+    int numOutputs, i;
+    numOutputs = nplay(chan);
+    for (i = 0; i < numOutputs; i++) {
+        SndOutClearSpace(chan->pl[i]);
     }
 }
 
-void ChAdvance(Ch *c) {
-    if (func_020487e8(c) == 1) {
-        func_02048940(c);
+void ChAdvance(Ch *chan) {
+    if (ChGetTransfer(chan) == 1) {
+        ChTransferData(chan);
         return;
     }
-    if (ChIsSndOutStarted(c) != 1) {
+    if (ChIsSndOutStarted(chan) != 1) {
         return;
     }
-    if (c->s2c != 0) {
-        func_02048940(c);
+    if (chan->mBufferedBytes != 0) {
+        ChTransferData(chan);
     } else {
-        ChClearSpace(c);
+        ChClearSpace(chan);
     }
-    if (SndOutGetFilledSamples(c->pl[0]) != 0) {
+    if (SndOutGetFilledSamples(chan->pl[0]) != 0) {
         return;
     }
-    c->b6 = 0;
-    ChSetSndOutStarted(c, 0);
+    chan->mState = 0;
+    ChSetSndOutStarted(chan, 0);
 }
 
 void ChAdvanceAll(void) {
     int i;
     for (i = 0; i < 4; i++) {
-        if (data_02218450.ch[i].used == 1) {
-            ChAdvance(&data_02218450.ch[i]);
+        if (gChGlob.ch[i].used == 1) {
+            ChAdvance(&gChGlob.ch[i]);
         }
     }
 }
 
-void func_02048f2c(Ch *c, int v) {
-    if (c != 0) {
-        c->ncnt = v;
+void ChSetNumChannels(Ch *chan, int numChannels) {
+    if (chan != 0) {
+        chan->ncnt = numChannels;
     }
 }
 
-void func_02048f38(Ch *c, int rate) {
+void ChSetSampleRate(Ch *chan, int rate) {
     int i;
-    if (c == 0) {
+    if (chan == 0) {
         return;
     }
-    if (SndOutGetResample(c->pl[0]) == 0) {
-        c->b7 = 0;
+    if (SndOutGetResample(chan->pl[0]) == 0) {
+        chan->mRateCode = 0;
     } else if (rate == 0x7fd8) {
-        c->b7 = 0;
+        chan->mRateCode = 0;
     } else if (rate == 0x7fd8 / 8 || rate == 0x7fd8 / 4 || rate == 0x7fd8 / 2 || rate == 0x2ff1 || rate == 0x2ff1 * 2 ||
                rate == 0x4fe7) {
-        c->b7 = rate / 4091;
+        chan->mRateCode = rate / 4091;
     } else if (rate == 0x553a) {
-        c->b7 = 9;
+        chan->mRateCode = 9;
     } else {
-        c->b7 = 0;
+        chan->mRateCode = 0;
         CriMsgSendText("E06110200:Inaccurate frequency.\n");
     }
-    for (i = 0; i < c->nch; i++) {
-        c->s0c = func_02049e08(c->pl[i], rate);
+    for (i = 0; i < chan->nch; i++) {
+        chan->mSampleRate = SndOutSetSampleRate(chan->pl[i], rate);
     }
 }
 
-void ChSetVolume(Ch *c, int v) {
-    short x;
+void ChSetVolume(Ch *chan, int volume) {
+    short clamped;
     int i;
-    if (c == 0) {
+    if (chan == 0) {
         return;
     }
-    if (v >= 0) {
-        v = 0;
+    if (volume >= 0) {
+        volume = 0;
     }
-    x = v;
-    if (x <= -999) {
-        x = -999;
+    clamped = volume;
+    if (clamped <= -999) {
+        clamped = -999;
     }
-    c->s18 = x;
-    for (i = 0; i < c->nch; i++) {
-        SndOutSetVolume(c->pl[i], c->s18);
+    chan->mVolume = clamped;
+    for (i = 0; i < chan->nch; i++) {
+        SndOutSetVolume(chan->pl[i], chan->mVolume);
     }
 }
 
-void func_02049088(Ch *c, int idx, int v) {
-    short t;
-    if (c == 0) {
+void ChSetPan(Ch *chan, int channel, int pan) {
+    short clamped;
+    if (chan == 0) {
         return;
     }
-    if (idx >= c->nch) {
+    if (channel >= chan->nch) {
         return;
     }
-    if (v >= 15) {
-        v = 15;
+    if (pan >= 15) {
+        pan = 15;
     }
-    t = v;
-    if (t <= -15) {
-        t = -15;
+    clamped = pan;
+    if (clamped <= -15) {
+        clamped = -15;
     }
-    c->s1a[idx] = t;
-    if (c->b4 >= 1 && c->ncnt == 1 && c->nch == 2) {
-        func_0204aab0(c->pl[0], -15);
-        func_0204aab0(c->pl[1], 15);
+    chan->mPan[channel] = clamped;
+    if (chan->mMonoToStereo >= 1 && chan->ncnt == 1 && chan->nch == 2) {
+        SndOutSetPan(chan->pl[0], -15);
+        SndOutSetPan(chan->pl[1], 15);
     } else {
-        func_0204aab0(c->pl[idx], c->s1a[idx]);
+        SndOutSetPan(chan->pl[channel], chan->mPan[channel]);
     }
 }
 
-void func_02049118(Ch *c, int v) {
-    if (c != 0) {
-        c->s0e = v;
+void ChSetOutputBits(Ch *chan, int bits) {
+    if (chan != 0) {
+        chan->mOutputBits = bits;
     }
 }
 
-void func_02049124(Ch *c) {
-    if (c != 0) {
-        c->flags |= 4;
+void ChSetEndOfData(Ch *chan) {
+    if (chan != 0) {
+        chan->flags |= 4;
     }
 }
 
-int func_02049138(Ch *c) {
-    return (c->flags & 8) == 8 ? 1 : 0;
+int ChGetStatePause(Ch *chan) {
+    return (chan->flags & 8) == 8 ? 1 : 0;
 }
 
 #pragma explicit_zero_data on
-void *data_020ae094 = 0;
+void *gCriRnaVersionPtr = 0;
 #pragma explicit_zero_data reset

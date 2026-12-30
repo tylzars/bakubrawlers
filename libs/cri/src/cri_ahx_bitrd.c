@@ -1,7 +1,7 @@
 /* CRI MPEG bit reader */
 #include "cri_sj.h"
 #include "cri_ahx_bitrd.h"
-const int data_0209e424[33] = {
+const int gCriBitsMasks[33] = {
     0x0,       0x1,       0x3,        0x7,        0xf,        0x1f,       0x3f,     0x7f,      0xff,
     0x1ff,     0x3ff,     0x7ff,      0xfff,      0x1fff,     0x3fff,     0x7fff,   0xffff,    0x1ffff,
     0x3ffff,   0x7ffff,   0xfffff,    0x1fffff,   0x3fffff,   0x7fffff,   0xffffff, 0x1ffffff, 0x3ffffff,
@@ -9,185 +9,201 @@ const int data_0209e424[33] = {
 };
 
 extern void *memset(void *, int, int);
-extern const int data_0209e424[];
+extern const int gCriBitsMasks[];
 extern void CriBitsRefill(CriBits *);
-extern void func_0204e67c(CriSpan *, int, CriSpan *, CriSpan *);
+extern void CriBitsSplitSpan(CriSpan *, int, CriSpan *, CriSpan *);
 
 CriBits *CriBitsCreate(CriVObj *src, char *buf, int size)
 {
-    CriBits *r;
-    int a, b;
+    CriBits *reader;
+    int dataSize, freeSize;
     if ((unsigned)size < 0x34) return 0;
-    r = (CriBits *)(((unsigned)buf + 7) & ~7);
-    memset(r, 0, 0x2c);
-    r->src = src;
-    r->pos = 0;
-    a = src->vt->size(src, 1);
-    b = src->vt->size(src, 0);
-    r->total = a + b;
-    r->chunk = r->total / 4;
-    r->avail = 0;
-    r->base = 0;
-    r->len = 0;
-    r->cur = 0;
-    r->used = 1;
-    return r;
+    reader = (CriBits *) (((unsigned) buf + 7) & ~7);
+    memset(reader, 0, 0x2c);
+    reader->src = src;
+    reader->pos = 0;
+    dataSize = src->vt->size(src, 1);
+    freeSize = src->vt->size(src, 0);
+    reader->total = dataSize + freeSize;
+    reader->chunk = reader->total / 4;
+    reader->avail = 0;
+    reader->base = 0;
+    reader->len = 0;
+    reader->cur = 0;
+    reader->used = 1;
+    return reader;
 }
 
-void CriBitsClear(CriBits *r)
-{
-    if (r == 0) return;
-    memset(r, 0, 0x2c);
+void CriBitsClear(CriBits *reader) {
+    if (reader == 0) {
+        return;
+    }
+    memset(reader, 0, 0x2c);
 }
 
-void CriBitsReset(CriBits *r, CriVObj *src)
-{
-    int a, b;
-    if (r == 0) return;
-    memset(r, 0, 0x2c);
-    r->src = src;
-    r->pos = 0;
-    a = src->vt->size(src, 1);
-    b = src->vt->size(src, 0);
-    r->total = a + b;
-    r->chunk = r->total / 4;
-    r->avail = 0;
-    r->base = 0;
-    r->len = 0;
-    r->cur = 0;
-    r->used = 1;
+void CriBitsReset(CriBits *reader, CriVObj *src) {
+    int dataSize, freeSize;
+    if (reader == 0) {
+        return;
+    }
+    memset(reader, 0, 0x2c);
+    reader->src = src;
+    reader->pos = 0;
+    dataSize = src->vt->size(src, 1);
+    freeSize = src->vt->size(src, 0);
+    reader->total = dataSize + freeSize;
+    reader->chunk = reader->total / 4;
+    reader->avail = 0;
+    reader->base = 0;
+    reader->len = 0;
+    reader->cur = 0;
+    reader->used = 1;
 }
 
-void CriBitsRefill(CriBits *r)
-{
-    CriSpan pa;
-    CriSpan pb;
-    int n = (0x20 - r->bits) / 8;
-    unsigned char *p;
-    int a;
-    if (r->avail < 4) {
-        int len = r->len;
-        CriSpan *pp = &pa;
-        pa.ptr = r->base;
-        pa.len = len;
+void CriBitsRefill(CriBits *reader) {
+    CriSpan span;
+    CriSpan rest;
+    int count = (0x20 - reader->bits) / 8;
+    unsigned char *data;
+    int acc;
+    if (reader->avail < 4) {
+        int len = reader->len;
+        CriSpan *spanPtr = &span;
+        span.ptr = reader->base;
+        span.len = len;
         if (len != 0) {
-            func_0204e67c(pp, len - r->avail, pp, &pb);
-            r->src->vt->commit(r->src, 0, &pa);
-            r->src->vt->put(r->src, 1, &pb);
+            CriBitsSplitSpan(spanPtr, len - reader->avail, spanPtr, &rest);
+            reader->src->vt->commit(reader->src, 0, &span);
+            reader->src->vt->put(reader->src, 1, &rest);
         }
-        r->src->vt->get(r->src, 1, r->chunk, (CriSpan *)&r->base);
-        r->cur = r->base;
-        r->avail = r->len;
+        reader->src->vt->get(reader->src, 1, reader->chunk, (CriSpan *) &reader->base);
+        reader->cur = reader->base;
+        reader->avail = reader->len;
     }
-    if (n >= r->avail) n = r->avail;
-    if (n == 3) {
-        p = r->cur;
-        a = r->acc;
-        a = (a << 8) | *p++;
-        a = (a << 8) | *p++;
-        a = (a << 8) | *p++;
-        r->cur = p;
-        r->acc = a;
-        r->bits += 0x18;
-        r->avail -= 3;
-    } else if (n == 2) {
-        p = r->cur;
-        a = r->acc;
-        a = (a << 8) | *p++;
-        a = (a << 8) | *p++;
-        r->cur = p;
-        r->acc = a;
-        r->bits += 0x10;
-        r->avail -= 2;
-    } else if (n == 1) {
-        p = r->cur;
-        a = r->acc;
-        a = (a << 8) | *p++;
-        r->cur = p;
-        r->acc = a;
-        r->bits += 8;
-        r->avail -= 1;
-    } else if (n == 4) {
-        p = r->cur;
-        a = r->acc;
-        a = (a << 8) | *p++;
-        a = (a << 8) | *p++;
-        a = (a << 8) | *p++;
-        a = (a << 8) | *p++;
-        r->cur = p;
-        r->acc = a;
-        r->bits += 0x20;
-        r->avail -= 4;
+    if (count >= reader->avail) {
+        count = reader->avail;
+    }
+    if (count == 3) {
+        data = reader->cur;
+        acc = reader->acc;
+        acc = (acc << 8) | *data++;
+        acc = (acc << 8) | *data++;
+        acc = (acc << 8) | *data++;
+        reader->cur = data;
+        reader->acc = acc;
+        reader->bits += 0x18;
+        reader->avail -= 3;
+    } else if (count == 2) {
+        data = reader->cur;
+        acc = reader->acc;
+        acc = (acc << 8) | *data++;
+        acc = (acc << 8) | *data++;
+        reader->cur = data;
+        reader->acc = acc;
+        reader->bits += 0x10;
+        reader->avail -= 2;
+    } else if (count == 1) {
+        data = reader->cur;
+        acc = reader->acc;
+        acc = (acc << 8) | *data++;
+        reader->cur = data;
+        reader->acc = acc;
+        reader->bits += 8;
+        reader->avail -= 1;
+    } else if (count == 4) {
+        data = reader->cur;
+        acc = reader->acc;
+        acc = (acc << 8) | *data++;
+        acc = (acc << 8) | *data++;
+        acc = (acc << 8) | *data++;
+        acc = (acc << 8) | *data++;
+        reader->cur = data;
+        reader->acc = acc;
+        reader->bits += 0x20;
+        reader->avail -= 4;
     }
 }
 
-/* Same body as CriSplitSpan (cri_err.c) and func_0204df00 (cri_ahx_play.c), on CriSpan. */
-void func_0204e67c(CriSpan *src, int limit, CriSpan *a, CriSpan *b)
-{
+/* Same body as CriSplitSpan (cri_err.c) and CriPlaySplitSpan (cri_ahx_play.c), on CriSpan. */
+void CriBitsSplitSpan(CriSpan *src, int limit, CriSpan *head, CriSpan *tail) {
     int len = src->len;
     char *p = src->ptr;
-    a->ptr = p;
-    a->len = len;
-    b->len = len;
-    if (a->len > limit) a->len = limit;
-    b->len = b->len - a->len;
-    if (b->len == 0) {
-        b->ptr = 0;
+    head->ptr = p;
+    head->len = len;
+    tail->len = len;
+    if (head->len > limit) {
+        head->len = limit;
+    }
+    tail->len = tail->len - head->len;
+    if (tail->len == 0) {
+        tail->ptr = 0;
     } else {
-        b->ptr = (char *)a->ptr + a->len;
+        tail->ptr = (char *) head->ptr + head->len;
     }
 }
 
 /* Tops acc up first (CriBitsRefill), as CriBitsRead does; 1 when CriBitsRead(r, n) would take n bits. */
-int CriBitsCanRead(CriBits *r, int n)
-{
-    if (r->bits < n) CriBitsRefill(r);
-    if (n > r->bits) return 0;
+int CriBitsCanRead(CriBits *reader, int count) {
+    if (reader->bits < count) {
+        CriBitsRefill(reader);
+    }
+    if (count > reader->bits) {
+        return 0;
+    }
     return 1;
 }
 
 /* When fewer than n bits are left it drops them (pos still advances) and returns 0. */
-int CriBitsRead(CriBits *r, int n)
-{
-    int sh, v, a;
-    if (r->bits < n) CriBitsRefill(r);
-    if (n > r->bits) {
-        r->pos += r->bits;
-        r->bits = 0;
+int CriBitsRead(CriBits *reader, int count) {
+    int shift, value, acc;
+    if (reader->bits < count) {
+        CriBitsRefill(reader);
+    }
+    if (count > reader->bits) {
+        reader->pos += reader->bits;
+        reader->bits = 0;
         return 0;
     }
-    a = r->acc;
-    sh = r->bits - n;
-    v = data_0209e424[n];
-    r->bits = sh;
-    v &= a >> sh;
-    r->pos += n;
-    return v;
+    acc = reader->acc;
+    shift = reader->bits - count;
+    value = gCriBitsMasks[count];
+    reader->bits = shift;
+    value &= acc >> shift;
+    reader->pos += count;
+    return value;
 }
 
-int CriBitsGetPos(CriBits *r) { return r->pos; }   /* in bits, taken or dropped */
+int CriBitsGetPos(CriBits *reader) {
+    return reader->pos;
+}   /* in bits, taken or dropped */
 
-int CriBitsIsEmpty(CriBits *r)
-{
-    if (r->src->vt->size(r->src, 1) == 0 && r->bits == 0 && r->avail == 0) return 1;
+int CriBitsIsEmpty(CriBits *reader) {
+    if (reader->src->vt->size(reader->src, 1) == 0 && reader->bits == 0 && reader->avail == 0) {
+        return 1;
+    }
     return 0;
 }
 
-int func_0204e7a0(CriBits *r)
-{
-    int rem;
-    int v;
+int CriBitsFindSync(CriBits *reader) {
+    int misalign;
+    int code;
     int mask;
-    mask = data_0209e424[12];
-    rem = CriBitsGetPos(r) & 7;
-    if (rem) CriBitsRead(r, 8 - rem);
-    v = CriBitsRead(r, 12);
-    if (CriBitsIsEmpty(r) == 0) {
+    mask = gCriBitsMasks[12];
+    misalign = CriBitsGetPos(reader) & 7;
+    if (misalign) {
+        CriBitsRead(reader, 8 - misalign);
+    }
+    code = CriBitsRead(reader, 12);
+    if (CriBitsIsEmpty(reader) == 0) {
         do {
-            if ((v & mask) == 0xfff) return 1;
-            if (v == 0x8001000c) return 2;
-            v = CriBitsRead(r, 4) | (v << 4);
-        } while (CriBitsIsEmpty(r) == 0);
+            if ((code & mask) == 0xfff) {
+                return 1;
+            }
+            if (code == 0x8001000c) {
+                return 2;
+            }
+            code = CriBitsRead(reader, 4) | (code << 4);
+        } while (CriBitsIsEmpty(reader) == 0);
     }
     return -1;
 }

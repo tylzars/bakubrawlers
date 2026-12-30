@@ -1,9 +1,9 @@
 #include "cri_obj_b.h"
 #include "cri_adx_dec.h"
 
-extern long data_02215c78;           /* decode bias (dither) */
-extern int data_02218f3c;     /* decoder variant: 0 = stereo split, else mono downmix */
-extern const int data_0209e2e4[16];  /* signed nibble table */
+extern long gCriAdxDecodeBias;
+extern int gCriAdxStereoDownmix;     /* decoder variant: 0 = stereo split, else mono downmix */
+extern const int gCriAdxNibbleTable[16];
 
 #define SW16(x) ((((x) >> 8) & 0xff) | (((x) << 8) & 0xff00))
 #define S16(p) (*(short *) (p))
@@ -26,211 +26,211 @@ static inline int clip16(int v) {
     return v;
 }
 
-int func_0203f714(unsigned char *src, int nblk, short *out, short *hist, short c0, short c1, short *rnd, short mul,
-                  short add) {
+int CriAdxDecodeMono(unsigned char *src, int numBlocks, short *out, short *hist, short coef1, short coef2,
+                     short *keySeed, short keyMul, short keyAdd) {
     int scale = 0;
-    int y2 = 0;
+    int hist2 = 0;
     int i;
-    int y1;
-    int b;
+    int hist1;
+    int code;
     int j;
-    y1 = hist[0];
-    y2 = hist[1];
+    hist1 = hist[0];
+    hist2 = hist[1];
     i = 0;
-    if (nblk > 0) {
+    if (numBlocks > 0) {
         do {
-            int k;
+            int scaleWord;
             scale = (short) SW16(S16(src));
             if (scale & 0x8000) {
                 return i;
             }
-            k = scale ^ *rnd;
-            *rnd = *rnd * mul + add;
-            *rnd &= 0x7fff;
+            scaleWord = scale ^ *keySeed;
+            *keySeed = *keySeed * keyMul + keyAdd;
+            *keySeed &= 0x7fff;
             src += 2;
             for (j = 0; j < 0x20; j += 2) {
-                scale = (short) ((k & 0x1fff) + 1);
-                b = *(signed char *) src++;
-                y2 = (b >> 4) * scale + ((c0 * y1 + c1 * y2) >> 12);
-                y2 += data_02215c78;
-                y2 = clip16(y2);
-                *out++ = y2;
-                b = data_0209e2e4[b & 0xf];
-                y1 = b * scale + ((c0 * y2 + c1 * y1) >> 12);
-                y1 += data_02215c78;
-                y1 = clip16(y1);
-                *out++ = y1;
+                scale = (short) ((scaleWord & 0x1fff) + 1);
+                code = *(signed char *) src++;
+                hist2 = (code >> 4) * scale + ((coef1 * hist1 + coef2 * hist2) >> 12);
+                hist2 += gCriAdxDecodeBias;
+                hist2 = clip16(hist2);
+                *out++ = hist2;
+                code = gCriAdxNibbleTable[code & 0xf];
+                hist1 = code * scale + ((coef1 * hist2 + coef2 * hist1) >> 12);
+                hist1 += gCriAdxDecodeBias;
+                hist1 = clip16(hist1);
+                *out++ = hist1;
             }
             i++;
-        } while (i < nblk);
+        } while (i < numBlocks);
     }
-    hist[0] = y1;
-    hist[1] = y2;
-    return nblk;
+    hist[0] = hist1;
+    hist[1] = hist2;
+    return numBlocks;
 }
 
-int func_0203f8c4(unsigned char *src, int n, short *out1, short *hist1, short *out2, short *hist2, short c0, short c1,
-                  short *rnd, short mul, short add) {
-    int j;
+int CriAdxDecodeStereoDownmix(unsigned char *src, int numBlocks, short *outL, short *histL, short *outR, short *histR,
+                              short coef1, short coef2, short *keySeed, short keyMul, short keyAdd) {
+    int sample;
     int i;
-    int b1;
-    int b2;
-    int nb;
-    int y2a;
-    int y1b;
-    int y1a;
+    int codeL;
+    int codeR;
+    int numPairs;
+    int hist2L;
+    int hist1R;
+    int hist1L;
     int mix;
-    int y2b;
-    int scale1;
-    int scale2;
-    int k;
-    nb = n / 2;
-    y1a = hist1[0];
-    y2a = hist1[1];
-    y1b = hist2[0];
-    y2b = hist2[1];
+    int hist2R;
+    int scaleL;
+    int scaleR;
+    int scaleWord;
+    numPairs = numBlocks / 2;
+    hist1L = histL[0];
+    hist2L = histL[1];
+    hist1R = histR[0];
+    hist2R = histR[1];
     i = 0;
-    if (nb > 0) {
+    if (numPairs > 0) {
         do {
-            scale1 = (short) SW16(S16(src));
-            if (scale1 & 0x8000) {
+            scaleL = (short) SW16(S16(src));
+            if (scaleL & 0x8000) {
                 return i << 1;
             }
-            k = scale1 ^ *rnd;
-            scale1 = (short) ((k & 0x1fff) + 1);
-            *rnd = *rnd * mul + add;
-            *rnd &= 0x7fff;
-            scale2 = (short) SW16(S16(src + 0x12));
-            if (scale2 & 0x8000) {
+            scaleWord = scaleL ^ *keySeed;
+            scaleL = (short) ((scaleWord & 0x1fff) + 1);
+            *keySeed = *keySeed * keyMul + keyAdd;
+            *keySeed &= 0x7fff;
+            scaleR = (short) SW16(S16(src + 0x12));
+            if (scaleR & 0x8000) {
                 return i << 1;
             }
-            k = scale2 ^ *rnd;
+            scaleWord = scaleR ^ *keySeed;
             src += 2;
-            *rnd = *rnd * mul + add;
-            scale2 = (short) ((k & 0x1fff) + 1);
-            *rnd &= 0x7fff;
-            for (j = 0; j < 0x20; j += 2) {
-                b1 = *(signed char *) src;
-                b2 = *(signed char *) (src + 0x12);
+            *keySeed = *keySeed * keyMul + keyAdd;
+            scaleR = (short) ((scaleWord & 0x1fff) + 1);
+            *keySeed &= 0x7fff;
+            for (sample = 0; sample < 0x20; sample += 2) {
+                codeL = *(signed char *) src;
+                codeR = *(signed char *) (src + 0x12);
                 src++;
-                y2a = (b1 >> 4) * scale1 + ((c0 * y1a + c1 * y2a) >> 12);
-                CLIP(y2a);
-                y2b = (b2 >> 4) * scale2 + ((c0 * y1b + c1 * y2b) >> 12);
-                CLIP(y2b);
-                mix = (y2a + y2b) * 7 / 10;
+                hist2L = (codeL >> 4) * scaleL + ((coef1 * hist1L + coef2 * hist2L) >> 12);
+                CLIP(hist2L);
+                hist2R = (codeR >> 4) * scaleR + ((coef1 * hist1R + coef2 * hist2R) >> 12);
+                CLIP(hist2R);
+                mix = (hist2L + hist2R) * 7 / 10;
                 CLIP(mix);
-                b1 = data_0209e2e4[b1 & 0xf];
-                b2 = data_0209e2e4[b2 & 0xf];
-                *out1++ = *out2++ = mix;
-                y1a = b1 * scale1 + ((c0 * y2a + c1 * y1a) >> 12);
-                CLIP(y1a);
-                y1b = b2 * scale2 + ((c0 * y2b + c1 * y1b) >> 12);
-                CLIP(y1b);
-                mix = (y1a + y1b) * 7 / 10;
-                mix += data_02215c78;
+                codeL = gCriAdxNibbleTable[codeL & 0xf];
+                codeR = gCriAdxNibbleTable[codeR & 0xf];
+                *outL++ = *outR++ = mix;
+                hist1L = codeL * scaleL + ((coef1 * hist2L + coef2 * hist1L) >> 12);
+                CLIP(hist1L);
+                hist1R = codeR * scaleR + ((coef1 * hist2R + coef2 * hist1R) >> 12);
+                CLIP(hist1R);
+                mix = (hist1L + hist1R) * 7 / 10;
+                mix += gCriAdxDecodeBias;
                 CLIP(mix);
-                *out1++ = *out2++ = mix;
+                *outL++ = *outR++ = mix;
             }
             src += 0x12;
             i++;
-        } while (i < nb);
+        } while (i < numPairs);
     }
-    hist1[0] = y1a;
-    hist1[1] = y2a;
-    hist2[0] = y1b;
-    hist2[1] = y2b;
-    return n;
+    histL[0] = hist1L;
+    histL[1] = hist2L;
+    histR[0] = hist1R;
+    histR[1] = hist2R;
+    return numBlocks;
 }
 
-int func_0203fcd8(unsigned char *src, int n, short *out1, short *hist1, short *out2, short *hist2, short c0, short c1,
-                  short *rnd, short mul, short add) {
-    int scale1 = 0;
-    int scale2 = 0;
-    int d = 0;
-    int j;
+int CriAdxDecodeStereoSplit(unsigned char *src, int numBlocks, short *outL, short *histL, short *outR, short *histR,
+                            short coef1, short coef2, short *keySeed, short keyMul, short keyAdd) {
+    int scaleL = 0;
+    int scaleR = 0;
+    int temp = 0;
+    int sample;
     int i = 0;
-    int b1;
-    int b2;
-    int nb;
-    int y2a = 0;
-    int y1b = 0;
-    int y1a = 0;
-    int y2b;
-    int k;
-    y1a = hist1[0];
-    y2a = hist1[1];
-    y1b = hist2[0];
-    y2b = hist2[1];
-    nb = n / 2;
-    if (nb > 0) {
+    int codeL;
+    int codeR;
+    int numPairs;
+    int hist2L = 0;
+    int hist1R = 0;
+    int hist1L = 0;
+    int hist2R;
+    int scaleWord;
+    hist1L = histL[0];
+    hist2L = histL[1];
+    hist1R = histR[0];
+    hist2R = histR[1];
+    numPairs = numBlocks / 2;
+    if (numPairs > 0) {
         do {
-            scale1 = (short) SW16(S16(src));
-            if (scale1 & 0x8000) {
+            scaleL = (short) SW16(S16(src));
+            if (scaleL & 0x8000) {
                 return i << 1;
             }
-            d = *rnd;
-            k = scale1 ^ d;
-            scale1 = (short) ((k & 0x1fff) + 1);
-            *rnd = d * mul + add;
-            *rnd &= 0x7fff;
-            scale2 = (short) SW16(S16(src + 0x12));
-            if (scale2 & 0x8000) {
+            temp = *keySeed;
+            scaleWord = scaleL ^ temp;
+            scaleL = (short) ((scaleWord & 0x1fff) + 1);
+            *keySeed = temp * keyMul + keyAdd;
+            *keySeed &= 0x7fff;
+            scaleR = (short) SW16(S16(src + 0x12));
+            if (scaleR & 0x8000) {
                 return i << 1;
             }
-            d = *rnd;
-            k = scale2 ^ d;
+            temp = *keySeed;
+            scaleWord = scaleR ^ temp;
             src += 2;
-            *rnd = d * mul + add;
-            scale2 = (short) ((k & 0x1fff) + 1);
-            *rnd &= 0x7fff;
-            for (j = 0; j < 0x20; j += 2) {
-                b1 = *(signed char *) src;
-                b2 = *(signed char *) (src + 0x12);
+            *keySeed = temp * keyMul + keyAdd;
+            scaleR = (short) ((scaleWord & 0x1fff) + 1);
+            *keySeed &= 0x7fff;
+            for (sample = 0; sample < 0x20; sample += 2) {
+                codeL = *(signed char *) src;
+                codeR = *(signed char *) (src + 0x12);
                 src++;
-                y2a = (b1 >> 4) * scale1 + ((c0 * y1a + c1 * y2a) >> 12);
-                d = data_02215c78;
-                y2a += d;
-                y2a = clip16(y2a);
-                y2b = (b2 >> 4) * scale2 + ((c0 * y1b + c1 * y2b) >> 12);
-                y2b += d;
-                y2b = clip16(y2b);
-                out1[0] = y2a;
-                b1 = data_0209e2e4[b1 & 0xf];
-                out2[0] = y2b;
-                b2 = data_0209e2e4[b2 & 0xf];
-                y1a = b1 * scale1 + ((c0 * y2a + c1 * y1a) >> 12);
-                d = data_02215c78;
-                y1a += d;
-                y1a = clip16(y1a);
-                y1b = b2 * scale2 + ((c0 * y2b + c1 * y1b) >> 12);
-                y1b += d;
-                y1b = clip16(y1b);
-                out1[1] = y1a;
-                out2[1] = y1b;
-                out1 += 2;
-                out2 += 2;
+                hist2L = (codeL >> 4) * scaleL + ((coef1 * hist1L + coef2 * hist2L) >> 12);
+                temp = gCriAdxDecodeBias;
+                hist2L += temp;
+                hist2L = clip16(hist2L);
+                hist2R = (codeR >> 4) * scaleR + ((coef1 * hist1R + coef2 * hist2R) >> 12);
+                hist2R += temp;
+                hist2R = clip16(hist2R);
+                outL[0] = hist2L;
+                codeL = gCriAdxNibbleTable[codeL & 0xf];
+                outR[0] = hist2R;
+                codeR = gCriAdxNibbleTable[codeR & 0xf];
+                hist1L = codeL * scaleL + ((coef1 * hist2L + coef2 * hist1L) >> 12);
+                temp = gCriAdxDecodeBias;
+                hist1L += temp;
+                hist1L = clip16(hist1L);
+                hist1R = codeR * scaleR + ((coef1 * hist2R + coef2 * hist1R) >> 12);
+                hist1R += temp;
+                hist1R = clip16(hist1R);
+                outL[1] = hist1L;
+                outR[1] = hist1R;
+                outL += 2;
+                outR += 2;
             }
             src += 0x12;
             i++;
-        } while (i < nb);
+        } while (i < numPairs);
     }
-    hist1[0] = y1a;
-    hist1[1] = y2a;
-    hist2[0] = y1b;
-    hist2[1] = y2b;
-    return n;
+    histL[0] = hist1L;
+    histL[1] = hist2L;
+    histR[0] = hist1R;
+    histR[1] = hist2R;
+    return numBlocks;
 }
 
-int func_0204006c(unsigned char *src, int n, short *out1, short *hist1, short *out2, short *hist2, short c0, short c1,
-                  short *rnd, short mul, short add) {
-    if (data_02218f3c == 0) {
-        return func_0203fcd8(src, n, out1, hist1, out2, hist2, c0, c1, rnd, mul, add);
+int CriAdxDecodeStereo(unsigned char *src, int numBlocks, short *outL, short *histL, short *outR, short *histR,
+                       short coef1, short coef2, short *keySeed, short keyMul, short keyAdd) {
+    if (gCriAdxStereoDownmix == 0) {
+        return CriAdxDecodeStereoSplit(src, numBlocks, outL, histL, outR, histR, coef1, coef2, keySeed, keyMul, keyAdd);
     }
-    return func_0203f8c4(src, n, out1, hist1, out2, hist2, c0, c1, rnd, mul, add);
+    return CriAdxDecodeStereoDownmix(src, numBlocks, outL, histL, outR, histR, coef1, coef2, keySeed, keyMul, keyAdd);
 }
 
-const int data_0209e2e4[16] = {
+const int gCriAdxNibbleTable[16] = {
     0, 1, 2, 3, 4, 5, 6, 7, -8, -7, -6, -5, -4, -3, -2, -1,
-};   /* signed nibble table */
+};
 
-long data_02215c78;
+long gCriAdxDecodeBias;

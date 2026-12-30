@@ -3,12 +3,12 @@
 
 #include "cri_adx_player.h"
 
-void CriObjAdvance(CriObj *o);
-void func_0203ed54(void);
-void func_0203ed7c(void);
-void func_0203eda4(void);
-void func_0203edb0(void);
-void func_0203edbc(void);
-void func_0203edc0(void);
+void CriObjAdvance(CriObj *obj);
+void CriAdxLockAddRef(void);
+void CriAdxLockReleaseRef(void);
+void CriAdxLockEnter(void);
+void CriAdxLockLeave(void);
+void CriAdxApiEnter(void);
+void CriAdxApiLeave(void);
 
 #endif

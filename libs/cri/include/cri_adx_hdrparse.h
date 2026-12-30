@@ -3,28 +3,28 @@
 
 #include "cri_types.h"
 
-typedef struct CriHdrA {           /* 0x14 bytes */
+typedef struct CriHdrLoop {           /* 0x14 bytes */
     short w0, w2;
-    int i4, i8, ic, i10;
-} CriHdrA;
+    int mStartSample, mStartByte, mEndSample, mEndByte;
+} CriHdrLoop;
 
-typedef struct CriHdrB {           /* 0xc bytes */
+typedef struct CriHdrChannel {           /* 0xc bytes */
     short w0, w2;
     signed char b4, b5, b6, b7, b8, b9, ba, bb;
-} CriHdrB;
+} CriHdrChannel;
 
 typedef struct CriHdr {
-    signed char b0, b1, b2, nb;    /* 0x00 */
-    int i4;
-    int i8;
-    unsigned short wc;
-    short na;                      /* 0x0e */
-    CriHdrA a[1];                  /* 0x10 */
+    signed char mEncodingType, mBlockSize, mBitsPerSample, mNumChannels;    /* 0x00 */
+    int mSampleRate;
+    int mTotalSamples;
+    unsigned short mCutoffHz;
+    short mNumLoops;                      /* 0x0e */
+    CriHdrLoop mLoops[1];                  /* 0x10 */
     union {
-        CriHdrB b[2];              /* 0x24 */
+        CriHdrChannel b[2];              /* 0x24 */
         Pair16 pairs[6];           /* the same bytes, copied by pairs into the player */
     } u;
-    signed char b3c, b3d;
+    signed char mVersion, mKeyType;
     short pad3e;
 } CriHdr;
 

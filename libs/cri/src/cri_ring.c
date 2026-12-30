@@ -9,59 +9,67 @@ extern void *memset(void *, int, int);
 
 typedef struct CriRingVt {
     void *unk00[3];
-    void (*unk0c)(CriRing *);
-    int (*unk10)(CriRing *);
-    void (*unk14)(CriRing *);
-    void (*unk18)(CriRing *, int, int, CriSpan *);
-    void (*unk1c)(CriRing *, int, CriSpan *);
-    void (*unk20)(CriRing *, int, CriSpan *);
-    int (*unk24)(CriRing *, int);
-    int (*unk28)(CriRing *, int, int, int *);
-    void (*unk2c)(CriRing *, void (*)(void *, int), void *);
+    void (*mDealloc)(CriRing *);
+    int (*mGetUuid)(CriRing *);
+    void (*mReset)(CriRing *);
+    void (*mGetSpan)(CriRing *, int, int, CriSpan *);
+    void (*mPutBackSpan)(CriRing *, int, CriSpan *);
+    void (*mCommitSpan)(CriRing *, int, CriSpan *);
+    int (*mGetSideBytes)(CriRing *, int);
+    int (*mCanGet)(CriRing *, int, int, int *);
+    void (*mSetCallback)(CriRing *, void (*)(void *, int), void *);
 } CriRingVt;
-void CriRingDealloc(CriRing *r);
-int func_02044c94(CriRing *r);
-void CriRingReset(CriRing *r);
-void CriRingGetSpan(CriRing *r, int a, int b, CriSpan *s);
-void func_02045098(CriRing *, int, CriSpan *);
-int CriRingGetSideBytes(CriRing *r, int w);
-void CriRingSetCallback(CriRing *r, void (*cb)(void *, int), void *arg);
+void CriRingDealloc(CriRing *ring);
+int CriRingGetUuid(CriRing *ring);
+void CriRingReset(CriRing *ring);
+void CriRingGetSpan(CriRing *ring, int mode, int max, CriSpan *span);
+void CriRingCommitSpanWrapper(CriRing *, int, CriSpan *);
+int CriRingGetSideBytes(CriRing *ring, int side);
+void CriRingSetCallback(CriRing *ring, void (*callback)(void *, int), void *callbackArg);
 
-CriRingVt data_020ad02c = {
-    {0},           CriRingDealloc,      func_02044c94, CriRingReset,       CriRingGetSpan, CriRingPutBackSpan,
-    func_02045098, CriRingGetSideBytes, CriRingCanGet, CriRingSetCallback,
+CriRingVt gCriRingVt = {
+    {0},
+    CriRingDealloc,
+    CriRingGetUuid,
+    CriRingReset,
+    CriRingGetSpan,
+    CriRingPutBackSpan,
+    CriRingCommitSpanWrapper,
+    CriRingGetSideBytes,
+    CriRingCanGet,
+    CriRingSetCallback,
 };
 
 CriRing gRings[24];
 int gRingCount;
-const CriUuid data_0209e368 = {0x3b9a9e81, 0x0dbb, 0x11d2, {0xa6, 0xbf, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
+const CriUuid gCriRingUuid = {0x3b9a9e81, 0x0dbb, 0x11d2, {0xa6, 0xbf, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
 
 extern void CriRingPoolAddRefNoLock(void);
 extern void CriRingPoolReleaseRefNoLock(void);
 extern CriRing *CriRingAllocNoLock(char *, int, int);
 extern void CriRingDeallocNoLock(CriRing *);
-extern int func_02044cb8(CriRing *);
+extern int CriRingGetUuidNoLock(CriRing *);
 extern void CriRingSetCallbackNoLock(CriRing *, void (*)(void *, int), void *);
 extern void CriRingResetNoLock(CriRing *);
 extern int CriRingGetSideBytesNoLock(CriRing *, int);
 extern void CriRingGetSpanNoLock(CriRing *, int, int, CriSpan *);
 
 void CriRingDefaultCallback(void) {
-    func_0204568c("SJRBF Error");
+    CriSjSendText("SJRBF Error");
 }
 
-void CriRingSendJoinedText(const char *a, const char *b) {
-    char buf[64];
-    CriCopyString(buf, 64, a);
-    CriAppendString(buf, 64, b);
-    func_0204568c(buf);
+void CriRingSendJoinedText(const char *code, const char *msg) {
+    char text[64];
+    CriCopyString(text, 64, code);
+    CriAppendString(text, 64, msg);
+    CriSjSendText(text);
 }
 
 void CriRingPoolAddRef(void) {
-    func_02045f10();
-    func_02045f60();
+    CriSjLockAddRef();
+    CriSjLockEnter();
     CriRingPoolAddRefNoLock();
-    func_02045f6c();
+    CriSjLockLeave();
 }
 
 void CriRingPoolAddRefNoLock(void) {
@@ -72,10 +80,10 @@ void CriRingPoolAddRefNoLock(void) {
 }
 
 void CriRingPoolReleaseRef(void) {
-    func_02045f60();
+    CriSjLockEnter();
     CriRingPoolReleaseRefNoLock();
-    func_02045f6c();
-    func_02045f38();
+    CriSjLockLeave();
+    CriSjLockReleaseRef();
 }
 
 void CriRingPoolReleaseRefNoLock(void) {
@@ -84,212 +92,211 @@ void CriRingPoolReleaseRefNoLock(void) {
     }
 }
 
-void *CriRingAlloc(char *a, int b, int c) {
-    CriRing *r;
-    func_02045f60();
-    r = CriRingAllocNoLock(a, b, c);
-    func_02045f6c();
-    return r;
+void *CriRingAlloc(char *buf, int size, int extra) {
+    CriRing *ring;
+    CriSjLockEnter();
+    ring = CriRingAllocNoLock(buf, size, extra);
+    CriSjLockLeave();
+    return ring;
 }
 
-CriRing *CriRingAllocNoLock(char *a, int b, int c) {
+CriRing *CriRingAllocNoLock(char *buf, int size, int extra) {
     int i;
-    CriRing *r;
+    CriRing *ring;
     for (i = 0; i < 24; i++) {
         if (gRings[i].used == 0) {
             break;
         }
     }
     if (i == 24) {
-        r = 0;
+        ring = 0;
     } else {
-        r = &gRings[i];
-        r->used = 1;
-        r->vt = &data_020ad02c;
-        r->buf = a;
-        r->size = b;
-        r->extra = c;
-        r->p8 = (void *) &data_0209e368;
-        r->cb = (void (*)(void *, int)) CriRingDefaultCallback;
-        r->cbarg = r;
-        r->peek = 0;
-        r->peekarg = 0;
-        CriRingResetNoLock(r);
+        ring = &gRings[i];
+        ring->used = 1;
+        ring->vt = &gCriRingVt;
+        ring->buf = buf;
+        ring->size = size;
+        ring->extra = extra;
+        ring->mUuid = (void *) &gCriRingUuid;
+        ring->mErrorCallback = (void (*)(void *, int)) CriRingDefaultCallback;
+        ring->mErrorArg = ring;
+        ring->mCommitCallback = 0;
+        ring->mCommitArg = 0;
+        CriRingResetNoLock(ring);
     }
-    return r;
+    return ring;
 }
 
-void CriRingDealloc(CriRing *r) {
-    func_02045f60();
-    CriRingDeallocNoLock(r);
-    func_02045f6c();
+void CriRingDealloc(CriRing *ring) {
+    CriSjLockEnter();
+    CriRingDeallocNoLock(ring);
+    CriSjLockLeave();
 }
 
-void CriRingDeallocNoLock(CriRing *r) {
-    if (r == 0) {
+void CriRingDeallocNoLock(CriRing *ring) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090201", " : NULL pointer is passed.");
         return;
     }
-    if (r->used == 0) {
+    if (ring->used == 0) {
         CriRingSendJoinedText("E2004090202", " : Specified handle is invalid.");
         return;
     }
-    memset(r, 0, 0x48);
-    r->used = 0;
+    memset(ring, 0, 0x48);
+    ring->used = 0;
 }
 
-int func_02044c94(CriRing *r) {
-    int v;
-    func_02045f60();
-    v = func_02044cb8(r);
-    func_02045f6c();
-    return v;
+int CriRingGetUuid(CriRing *ring) {
+    int uuid;
+    CriSjLockEnter();
+    uuid = CriRingGetUuidNoLock(ring);
+    CriSjLockLeave();
+    return uuid;
 }
 
-int func_02044cb8(CriRing *r) {
-    if (r == 0) {
+int CriRingGetUuidNoLock(CriRing *ring) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090203", " : NULL pointer is passed.");
         return 0;
     }
-    if (r->used != 0) {
-        return (int) r->p8;
+    if (ring->used != 0) {
+        return (int) ring->mUuid;
     }
     CriRingSendJoinedText("E2004090204", " : Specified handle is invalid.");
     return 0;
 }
 
-void CriRingSetCallback(CriRing *r, void (*cb)(void *, int), void *arg) {
-    func_02045f60();
-    CriRingSetCallbackNoLock(r, cb, arg);
-    func_02045f6c();
+void CriRingSetCallback(CriRing *ring, void (*callback)(void *, int), void *callbackArg) {
+    CriSjLockEnter();
+    CriRingSetCallbackNoLock(ring, callback, callbackArg);
+    CriSjLockLeave();
 }
 
-void CriRingSetCallbackNoLock(CriRing *r, void (*cb)(void *, int), void *arg) {
-    if (r == 0) {
+void CriRingSetCallbackNoLock(CriRing *ring, void (*callback)(void *, int), void *arg) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090205", " : NULL pointer is passed.");
         return;
     }
-    if (r->used != 0) {
-        r->cb = cb;
-        r->cbarg = arg;
+    if (ring->used != 0) {
+        ring->mErrorCallback = callback;
+        ring->mErrorArg = arg;
         return;
     }
     CriRingSendJoinedText("E2004090206", " : Specified handle is invalid.");
 }
 
-void CriRingReset(CriRing *r) {
-    func_02045f60();
-    CriRingResetNoLock(r);
-    func_02045f6c();
+void CriRingReset(CriRing *ring) {
+    CriSjLockEnter();
+    CriRingResetNoLock(ring);
+    CriSjLockLeave();
 }
 
-void CriRingResetNoLock(CriRing *r) {
-    if (r == 0) {
+void CriRingResetNoLock(CriRing *ring) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090207", " : NULL pointer is passed.");
         return;
     }
-    if (r->used == 0) {
+    if (ring->used == 0) {
         CriRingSendJoinedText("E2004090208", " : Specified handle is invalid.");
         return;
     }
-    r->c = 0;
-    r->d10 = r->size;
-    r->rd = 0;
-    r->wr = 0;
-    r->tot28 = 0;
-    r->tot2c = 0;
-    r->tot30 = 0;
-    r->tot34 = 0;
+    ring->mDataBytes = 0;
+    ring->mFreeBytes = ring->size;
+    ring->mFreePos = 0;
+    ring->mDataPos = 0;
+    ring->mTotalFreeTaken = 0;
+    ring->mTotalFreeCommitted = 0;
+    ring->mTotalDataTaken = 0;
+    ring->mTotalDataCommitted = 0;
 }
 
-int CriRingGetSideBytes(CriRing *r, int w) {
-    int v;
-    func_02045f60();
-    v = CriRingGetSideBytesNoLock(r, w);
-    func_02045f6c();
-    return v;
+int CriRingGetSideBytes(CriRing *ring, int side) {
+    int bytes;
+    CriSjLockEnter();
+    bytes = CriRingGetSideBytesNoLock(ring, side);
+    CriSjLockLeave();
+    return bytes;
 }
 
-int CriRingGetSideBytesNoLock(CriRing *r, int w) {
-    if (r == 0) {
+int CriRingGetSideBytesNoLock(CriRing *ring, int side) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090209", " : NULL pointer is passed.");
         return 0;
     }
-    if (r->used == 0) {
+    if (ring->used == 0) {
         CriRingSendJoinedText("E2004090210", " : Specified handle is invalid.");
         return 0;
     }
-    if (w == 1) {
-        return r->c;
+    if (side == 1) {
+        return ring->mDataBytes;
     }
-    if (w == 0) {
-        return r->d10;
+    if (side == 0) {
+        return ring->mFreeBytes;
     }
-    if (r->cb != 0) {
-        r->cb(r->cbarg, -3);
+    if (ring->mErrorCallback != 0) {
+        ring->mErrorCallback(ring->mErrorArg, -3);
     }
     return 0;
 }
 
-void CriRingGetSpan(CriRing *r, int a, int b, CriSpan *s) {
-    func_02045f60();
-    CriRingGetSpanNoLock(r, a, b, s);
-    func_02045f6c();
+void CriRingGetSpan(CriRing *ring, int mode, int max, CriSpan *span) {
+    CriSjLockEnter();
+    CriRingGetSpanNoLock(ring, mode, max, span);
+    CriSjLockLeave();
 }
 
-void CriRingGetSpanNoLock(CriRing *r, int mode, int max, CriSpan *s) {
-    if (r == 0) {
+void CriRingGetSpanNoLock(CriRing *ring, int mode, int max, CriSpan *span) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090211", " : NULL pointer is passed.");
         return;
     }
-    if (r->used == 0) {
+    if (ring->used == 0) {
         CriRingSendJoinedText("E2004090212", " : Specified handle is invalid.");
         return;
     }
-    if (r->size == 0) {
+    if (ring->size == 0) {
         CriRingSendJoinedText("E2004090219", " : Illegal buffer size.");
         return;
     }
     if (mode == 0) {
-        int lim = r->extra + (r->size - r->rd);
-        int n = r->d10;
-        if (n >= lim) {
-            n = lim;
+        int limit = ring->extra + (ring->size - ring->mFreePos);
+        int len = ring->mFreeBytes;
+        if (len >= limit) {
+            len = limit;
         }
-        s->len = n;
-        if (n >= max) {
-            n = max;
+        span->len = len;
+        if (len >= max) {
+            len = max;
         }
-        s->len = n;
-        s->ptr = r->buf + r->rd;
-        r->rd = (r->rd + s->len) % r->size;
-        r->d10 = r->d10 - s->len;
-        r->tot28 = r->tot28 + s->len;
+        span->len = len;
+        span->ptr = ring->buf + ring->mFreePos;
+        ring->mFreePos = (ring->mFreePos + span->len) % ring->size;
+        ring->mFreeBytes = ring->mFreeBytes - span->len;
+        ring->mTotalFreeTaken = ring->mTotalFreeTaken + span->len;
     } else if (mode == 1) {
-        int lim = r->extra + (r->size - r->wr);
-        int n = r->c;
-        if (n >= lim) {
-            n = lim;
+        int limit = ring->extra + (ring->size - ring->mDataPos);
+        int len = ring->mDataBytes;
+        if (len >= limit) {
+            len = limit;
         }
-        s->len = n;
-        if (n >= max) {
-            n = max;
+        span->len = len;
+        if (len >= max) {
+            len = max;
         }
-        s->len = n;
-        s->ptr = r->buf + r->wr;
-        r->wr = (r->wr + s->len) % r->size;
-        r->c = r->c - s->len;
-        r->tot30 = r->tot30 + s->len;
+        span->len = len;
+        span->ptr = ring->buf + ring->mDataPos;
+        ring->mDataPos = (ring->mDataPos + span->len) % ring->size;
+        ring->mDataBytes = ring->mDataBytes - span->len;
+        ring->mTotalDataTaken = ring->mTotalDataTaken + span->len;
     } else {
-        s->len = 0;
-        s->ptr = 0;
-        if (r->cb != 0) {
-            r->cb(r->cbarg, -3);
+        span->len = 0;
+        span->ptr = 0;
+        if (ring->mErrorCallback != 0) {
+            ring->mErrorCallback(ring->mErrorArg, -3);
         }
     }
 }
 
-void func_02045098(CriRing *r, int id, CriSpan *s) {
-    CriRingCommitSpan(r, id, s);
+void CriRingCommitSpanWrapper(CriRing *ring, int mode, CriSpan *span) {
+    CriRingCommitSpan(ring, mode, span);
 }
-

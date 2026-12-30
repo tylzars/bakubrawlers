@@ -8,21 +8,21 @@
 
 /* 0x24-byte object (6-entry pool) */
 
-const CriUuid data_0209e378 = {0xdd9eee41, 0x1679, 0x11d2, {0x93, 0x6c, 0x00, 0x60, 0x08, 0x94, 0x48, 0xbc}};
+const CriUuid gCriBufUuid = {0xdd9eee41, 0x1679, 0x11d2, {0x93, 0x6c, 0x00, 0x60, 0x08, 0x94, 0x48, 0xbc}};
 
 typedef struct CriBufVt {
     void *unk00[3];
-    void (*unk0c)(CriBuf *);
-    void *(*unk10)(CriBuf *);
-    void (*unk14)(CriBuf *);
-    void (*unk18)(CriBuf *, int, int, CriSpan *);
-    void (*unk1c)(CriBuf *, int, CriSpan *);
-    void (*unk20)(CriBuf *, int, CriSpan *);
-    int (*unk24)(CriBuf *, int);
-    int (*unk28)(CriBuf *, int, int, int *);
-    void (*unk2c)(CriBuf *, void (*)(void *, int), void *);
+    void (*mDealloc)(CriBuf *);
+    void *(*mGetUuid)(CriBuf *);
+    void (*mReset)(CriBuf *);
+    void (*mGetSpan)(CriBuf *, int, int, CriSpan *);
+    void (*mPutBackSpan)(CriBuf *, int, CriSpan *);
+    void (*mCommitSpan)(CriBuf *, int, CriSpan *);
+    int (*mGetSideBytes)(CriBuf *, int);
+    int (*mCanGet)(CriBuf *, int, int, int *);
+    void (*mSetCallback)(CriBuf *, void (*)(void *, int), void *);
 } CriBufVt;
-extern CriBufVt data_020ad4a0;
+extern CriBufVt gCriBufVt;
 extern void *CopyBytes(void *, void *, int);
 extern void *memset(void *, int, int);
 
@@ -37,12 +37,12 @@ extern void CriBufPoolAddRefNoLock(void);
 extern void CriBufPoolReleaseRefNoLock(void);
 extern CriBuf *CriBufAllocNoLock(char *, int);
 extern void CriBufDeallocNoLock(CriBuf *);
-extern void *func_02045928(CriBuf *);
+extern void *CriBufGetUuidNoLock(CriBuf *);
 extern void CriBufSetCallbackNoLock(CriBuf *, void (*)(void *, int), void *);
 extern void CriBufResetNoLock(CriBuf *);
 extern int CriBufGetSideBytesNoLock(CriBuf *, int);
 extern void CriBufGetSpanNoLock(CriBuf *, int, int, CriSpan *);
-extern void func_02045c58(CriBuf *, int, CriSpan *);
+extern void CriBufCommitSpanNoLock(CriBuf *, int, CriSpan *);
 extern void CriBufPutBackSpanNoLock(CriBuf *, int, CriSpan *);
 extern int CriBufCanGetNoLock(CriBuf *, int, int, int *);
 
@@ -50,263 +50,264 @@ CriLock gLock;
 CriBuf gBufs[6];
 int gBufCount;
 
-/* mode 1 adds s->len to c (what CriRingCanGet mode 1 offers, after mirroring the span into the extra area), mode 0
-   to d10 (mode 0); any other mode clears s. */
-void CriRingCommitSpan(CriRing *r, int mode, CriSpan *s) {
-    if (r == 0) {
+/* mode 1 adds s->len to mDataBytes (what CriRingCanGet mode 1 offers, after mirroring the span into the extra area), mode 0
+   to mFreeBytes (mode 0); any other mode clears s. */
+void CriRingCommitSpan(CriRing *ring, int mode, CriSpan *span) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090213", " : NULL pointer is passed.");
         return;
     }
-    if (r->used == 0) {
+    if (ring->used == 0) {
         CriRingSendJoinedText("E2004090214", " : Specified handle is invalid.");
         return;
     }
-    if (s->len <= 0) {
+    if (span->len <= 0) {
         return;
     }
-    if (s->ptr == 0) {
+    if (span->ptr == 0) {
         return;
     }
     if (mode == 1) {
-        int off, lim;
-        if (r->peek != 0) {
-            r->peek(r->peekarg, s);
+        int offset, limit;
+        if (ring->mCommitCallback != 0) {
+            ring->mCommitCallback(ring->mCommitArg, span);
         }
-        off = (int) s->ptr - (int) r->buf;
-        lim = r->extra;
-        if (off < lim) {
-            int n = s->len;
-            if (n >= lim - off) {
-                n = lim - off;
+        offset = (int) span->ptr - (int) ring->buf;
+        limit = ring->extra;
+        if (offset < limit) {
+            int len = span->len;
+            if (len >= limit - offset) {
+                len = limit - offset;
             }
-            CopyBytes(r->buf + (r->size + off), s->ptr, n);
+            CopyBytes(ring->buf + (ring->size + offset), span->ptr, len);
         }
-        off = (int) s->ptr - (int) r->buf + s->len;
-        if (off > (int) r->size) {
-            int n = s->len;
-            int ex = off - (int) r->size;
-            if (n >= ex) {
-                n = ex;
+        offset = (int) span->ptr - (int) ring->buf + span->len;
+        if (offset > (int) ring->size) {
+            int len = span->len;
+            int excess = offset - (int) ring->size;
+            if (len >= excess) {
+                len = excess;
             }
-            CopyBytes(r->buf, r->buf + (off - n), n);
+            CopyBytes(ring->buf, ring->buf + (offset - len), len);
         }
-        func_02045f60();
-        r->c = r->c + s->len;
-        r->tot34 = r->tot34 + s->len;
-        func_02045f6c();
+        CriSjLockEnter();
+        ring->mDataBytes = ring->mDataBytes + span->len;
+        ring->mTotalDataCommitted = ring->mTotalDataCommitted + span->len;
+        CriSjLockLeave();
     } else if (mode == 0) {
-        func_02045f60();
-        r->d10 = r->d10 + s->len;
-        r->tot2c = r->tot2c + s->len;
-        func_02045f6c();
+        CriSjLockEnter();
+        ring->mFreeBytes = ring->mFreeBytes + span->len;
+        ring->mTotalFreeCommitted = ring->mTotalFreeCommitted + span->len;
+        CriSjLockLeave();
     } else {
-        func_02045f60();
-        s->len = 0;
-        s->ptr = 0;
-        func_02045f6c();
-        if (r->cb != 0) {
-            r->cb(r->cbarg, -3);
+        CriSjLockEnter();
+        span->len = 0;
+        span->ptr = 0;
+        CriSjLockLeave();
+        if (ring->mErrorCallback != 0) {
+            ring->mErrorCallback(ring->mErrorArg, -3);
         }
     }
 }
 
-void CriRingPutBackSpan(CriRing *r, int mode, CriSpan *s) {
-    func_02045f60();
-    CriRingPutBackSpanNoLock(r, mode, s);
-    func_02045f6c();
+void CriRingPutBackSpan(CriRing *ring, int mode, CriSpan *span) {
+    CriSjLockEnter();
+    CriRingPutBackSpanNoLock(ring, mode, span);
+    CriSjLockLeave();
 }
 
-void CriRingPutBackSpanNoLock(CriRing *r, int mode, CriSpan *s) {
-    char *ptr;
+void CriRingPutBackSpanNoLock(CriRing *ring, int mode, CriSpan *span) {
+    char *data;
     int size;
-    if (r == 0) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090215", " : NULL pointer is passed.");
         return;
     }
-    if (r->used == 0) {
+    if (ring->used == 0) {
         CriRingSendJoinedText("E2004090216", " : Specified handle is invalid.");
         return;
     }
-    size = r->size;
+    size = ring->size;
     if (size == 0) {
         CriRingSendJoinedText("E2004090220", " : Illegal buffer size.");
         return;
     }
-    if (s->len <= 0) {
+    if (span->len <= 0) {
         return;
     }
-    ptr = s->ptr;
-    if (ptr == 0) {
+    data = span->ptr;
+    if (data == 0) {
         return;
     }
     if (mode == 0) {
-        unsigned a = (r->rd + size - s->len) % size;
-        unsigned b = (ptr - r->buf) % size;
-        if (a == b) {
-            r->rd = a;
-            r->d10 = r->d10 + s->len;
-        } else if (r->cb != 0) {
-            r->cb(r->cbarg, -3);
+        unsigned newPos = (ring->mFreePos + size - span->len) % size;
+        unsigned spanPos = (data - ring->buf) % size;
+        if (newPos == spanPos) {
+            ring->mFreePos = newPos;
+            ring->mFreeBytes = ring->mFreeBytes + span->len;
+        } else if (ring->mErrorCallback != 0) {
+            ring->mErrorCallback(ring->mErrorArg, -3);
         }
-        r->tot28 = r->tot28 - s->len;
+        ring->mTotalFreeTaken = ring->mTotalFreeTaken - span->len;
     } else if (mode == 1) {
-        unsigned a = (r->wr + size - s->len) % size;
-        unsigned b = (ptr - r->buf) % size;
-        if (a == b) {
-            r->wr = a;
-            r->c = r->c + s->len;
-        } else if (r->cb != 0) {
-            r->cb(r->cbarg, -3);
+        unsigned newPos = (ring->mDataPos + size - span->len) % size;
+        unsigned spanPos = (data - ring->buf) % size;
+        if (newPos == spanPos) {
+            ring->mDataPos = newPos;
+            ring->mDataBytes = ring->mDataBytes + span->len;
+        } else if (ring->mErrorCallback != 0) {
+            ring->mErrorCallback(ring->mErrorArg, -3);
         }
-        r->tot30 = r->tot30 - s->len;
+        ring->mTotalDataTaken = ring->mTotalDataTaken - span->len;
     } else {
-        s->len = 0;
-        s->ptr = 0;
-        if (r->cb != 0) {
-            r->cb(r->cbarg, -3);
+        span->len = 0;
+        span->ptr = 0;
+        if (ring->mErrorCallback != 0) {
+            ring->mErrorCallback(ring->mErrorArg, -3);
         }
     }
 }
 
 /* *out = the count available for mode, at most max; returns TRUE when that is max. */
-int CriRingCanGet(CriRing *r, int mode, int max, int *out) {
-    int v;
-    func_02045f60();
-    v = CriRingCanGetNoLock(r, mode, max, out);
-    func_02045f6c();
-    return v;
+int CriRingCanGet(CriRing *ring, int mode, int max, int *out) {
+    int full;
+    CriSjLockEnter();
+    full = CriRingCanGetNoLock(ring, mode, max, out);
+    CriSjLockLeave();
+    return full;
 }
 
-int CriRingCanGetNoLock(CriRing *r, int mode, int max, int *out) {
-    int n;
-    if (r == 0) {
+int CriRingCanGetNoLock(CriRing *ring, int mode, int max, int *out) {
+    int count;
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090217", " : NULL pointer is passed.");
         return 0;
     }
-    if (r->used == 0) {
+    if (ring->used == 0) {
         CriRingSendJoinedText("E2004090218", " : Specified handle is invalid.");
         return 0;
     }
     if (mode == 0) {
-        n = r->d10;
-        if (n >= r->extra + (r->size - r->rd)) {
-            n = r->extra + (r->size - r->rd);
+        count = ring->mFreeBytes;
+        if (count >= ring->extra + (ring->size - ring->mFreePos)) {
+            count = ring->extra + (ring->size - ring->mFreePos);
         }
-        if (n >= max) {
-            n = max;
+        if (count >= max) {
+            count = max;
         }
     } else if (mode == 1) {
-        n = r->c;
-        if (n >= r->extra + (r->size - r->wr)) {
-            n = r->extra + (r->size - r->wr);
+        count = ring->mDataBytes;
+        if (count >= ring->extra + (ring->size - ring->mDataPos)) {
+            count = ring->extra + (ring->size - ring->mDataPos);
         }
-        if (n >= max) {
-            n = max;
+        if (count >= max) {
+            count = max;
         }
     } else {
-        n = 0;
-        if (r->cb != 0) {
-            r->cb(r->cbarg, -3);
+        count = 0;
+        if (ring->mErrorCallback != 0) {
+            ring->mErrorCallback(ring->mErrorArg, -3);
         }
     }
-    *out = n;
-    return n == max;
+    *out = count;
+    return count == max;
 }
 
-void *CriRingGetBuf(void *sj) {
-    void *v;
-    func_02045f60();
-    v = CriRingGetBufNoLock(sj);
-    func_02045f6c();
-    return v;
+void *CriRingGetBuf(void *ring) {
+    void *buf;
+    CriSjLockEnter();
+    buf = CriRingGetBufNoLock(ring);
+    CriSjLockLeave();
+    return buf;
 }
 
-void *CriRingGetBufNoLock(CriRing *r) {
-    if (r == 0) {
+void *CriRingGetBufNoLock(CriRing *ring) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090221", " : NULL pointer is passed.");
         return 0;
     }
-    if (r->used != 0) {
-        return r->buf;
+    if (ring->used != 0) {
+        return ring->buf;
     }
     CriRingSendJoinedText("E2004090222", " : Specified handle is invalid.");
     return 0;
 }
 
-int CriRingGetSize(void *sj) {
-    int v;
-    func_02045f60();
-    v = CriRingGetSizeNoLock(sj);
-    func_02045f6c();
-    return v;
+int CriRingGetSize(void *ring) {
+    int size;
+    CriSjLockEnter();
+    size = CriRingGetSizeNoLock(ring);
+    CriSjLockLeave();
+    return size;
 }
 
-int CriRingGetSizeNoLock(CriRing *r) {
-    if (r == 0) {
+int CriRingGetSizeNoLock(CriRing *ring) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090223", " : NULL pointer is passed.");
         return 0;
     }
-    if (r->used != 0) {
-        return r->size;
+    if (ring->used != 0) {
+        return ring->size;
     }
     CriRingSendJoinedText("E2004090224", " : Specified handle is invalid.");
     return 0;
 }
 
-int CriRingGetExtra(void *sj) {
-    int v;
-    func_02045f60();
-    v = CriRingGetExtraNoLock(sj);
-    func_02045f6c();
-    return v;
+int CriRingGetExtra(void *ring) {
+    int extra;
+    CriSjLockEnter();
+    extra = CriRingGetExtraNoLock(ring);
+    CriSjLockLeave();
+    return extra;
 }
 
-int CriRingGetExtraNoLock(CriRing *r) {
-    if (r == 0) {
+int CriRingGetExtraNoLock(CriRing *ring) {
+    if (ring == 0) {
         CriRingSendJoinedText("E2004090225", " : NULL pointer is passed.");
         return 0;
     }
-    if (r->used != 0) {
-        return r->extra;
+    if (ring->used != 0) {
+        return ring->extra;
     }
     CriRingSendJoinedText("E2004090226", " : Specified handle is invalid.");
     return 0;
 }
 
-void CriBufDealloc(CriBuf *b);
-void *func_02045904(CriBuf *b);
-void CriBufReset(CriBuf *b);
-void CriBufGetSpan(CriBuf *b, int mode, int max, CriSpan *s);
-void CriBufPutBackSpan(CriBuf *b, int mode, CriSpan *s);
-void func_02045c2c(CriBuf *b, int mode, CriSpan *s);
-int CriBufGetSideBytes(CriBuf *b, int w);
-int CriBufCanGet(CriBuf *b, int mode, int max, int *out);
-void CriBufSetCallback(CriBuf *b, void (*cb)(void *, int), void *arg);
-CriBufVt data_020ad4a0 = {
-    {0},           CriBufDealloc,      func_02045904, CriBufReset,       CriBufGetSpan, CriBufPutBackSpan,
-    func_02045c2c, CriBufGetSideBytes, CriBufCanGet,  CriBufSetCallback,
+void CriBufDealloc(CriBuf *mem);
+void *CriBufGetUuid(CriBuf *mem);
+void CriBufReset(CriBuf *mem);
+void CriBufGetSpan(CriBuf *mem, int mode, int max, CriSpan *span);
+void CriBufPutBackSpan(CriBuf *mem, int mode, CriSpan *span);
+void CriBufCommitSpan(CriBuf *mem, int mode, CriSpan *span);
+int CriBufGetSideBytes(CriBuf *mem, int side);
+int CriBufCanGet(CriBuf *mem, int mode, int max, int *out);
+void CriBufSetCallback(CriBuf *mem, void (*callback)(void *, int), void *callbackArg);
+CriBufVt gCriBufVt = {
+    {0},           CriBufDealloc,     CriBufGetUuid,    CriBufReset,
+    CriBufGetSpan, CriBufPutBackSpan, CriBufCommitSpan, CriBufGetSideBytes,
+    CriBufCanGet,  CriBufSetCallback,
 };
 
-void func_0204568c(const char *s) {
-    CriSendText(s);
+void CriSjSendText(const char *msg) {
+    CriSendText(msg);
 }
 
 void CriBufDefaultCallback(void) {
-    func_0204568c("SJMEM Error");
+    CriSjSendText("SJMEM Error");
 }
 
-void CriBufSendJoinedText(const char *a, const char *b) {
+void CriBufSendJoinedText(const char *code, const char *msg) {
     char buf[64];
-    CriCopyString(buf, 64, a);
-    CriAppendString(buf, 64, b);
-    func_0204568c(buf);
+    CriCopyString(buf, 64, code);
+    CriAppendString(buf, 64, msg);
+    CriSjSendText(buf);
 }
 
 void CriBufPoolAddRef(void) {
-    func_02045f10();
-    func_02045f60();
+    CriSjLockAddRef();
+    CriSjLockEnter();
     CriBufPoolAddRefNoLock();
-    func_02045f6c();
+    CriSjLockLeave();
 }
 
 void CriBufPoolAddRefNoLock(void) {
@@ -317,10 +318,10 @@ void CriBufPoolAddRefNoLock(void) {
 }
 
 void CriBufPoolReleaseRef(void) {
-    func_02045f60();
+    CriSjLockEnter();
     CriBufPoolReleaseRefNoLock();
-    func_02045f6c();
-    func_02045f38();
+    CriSjLockLeave();
+    CriSjLockReleaseRef();
 }
 
 void CriBufPoolReleaseRefNoLock(void) {
@@ -330,16 +331,16 @@ void CriBufPoolReleaseRefNoLock(void) {
 }
 
 void *CriBufAlloc(char *buf, int size) {
-    CriBuf *b;
-    func_02045f60();
-    b = CriBufAllocNoLock(buf, size);
-    func_02045f6c();
-    return b;
+    CriBuf *mem;
+    CriSjLockEnter();
+    mem = CriBufAllocNoLock(buf, size);
+    CriSjLockLeave();
+    return mem;
 }
 
 CriBuf *CriBufAllocNoLock(char *buf, int size) {
     int i;
-    CriBuf *b;
+    CriBuf *mem;
     for (i = 0; i < 6; i++) {
         if (gBufs[i].used == 0) {
             break;
@@ -348,301 +349,301 @@ CriBuf *CriBufAllocNoLock(char *buf, int size) {
     if (i == 6) {
         return 0;
     }
-    b = &gBufs[i];
-    b->used = 1;
-    b->vt = &data_020ad4a0;
-    b->buf = buf;
-    b->size = size;
-    b->p8 = (void *) &data_0209e378;
-    b->cb = (void (*)(void *, int)) CriBufDefaultCallback;
-    b->cbarg = b;
-    CriBufResetNoLock(b);
-    return b;
+    mem = &gBufs[i];
+    mem->used = 1;
+    mem->vt = &gCriBufVt;
+    mem->buf = buf;
+    mem->size = size;
+    mem->mUuid = (void *) &gCriBufUuid;
+    mem->mErrorCallback = (void (*)(void *, int)) CriBufDefaultCallback;
+    mem->mErrorArg = mem;
+    CriBufResetNoLock(mem);
+    return mem;
 }
 
-void CriBufDealloc(CriBuf *b) {
-    func_02045f60();
-    CriBufDeallocNoLock(b);
-    func_02045f6c();
+void CriBufDealloc(CriBuf *mem) {
+    CriSjLockEnter();
+    CriBufDeallocNoLock(mem);
+    CriSjLockLeave();
 }
 
-void CriBufDeallocNoLock(CriBuf *b) {
-    if (b == 0) {
+void CriBufDeallocNoLock(CriBuf *mem) {
+    if (mem == 0) {
         CriBufSendJoinedText("E2004090231", " : NULL pointer is passed.");
         return;
     }
-    if (b->used == 0) {
+    if (mem->used == 0) {
         CriBufSendJoinedText("E2004090232", " : Specified handle is invalid.");
         return;
     }
-    memset(b, 0, 0x24);
-    b->used = 0;
+    memset(mem, 0, 0x24);
+    mem->used = 0;
 }
 
-void *func_02045904(CriBuf *b) {
-    void *v;
-    func_02045f60();
-    v = func_02045928(b);
-    func_02045f6c();
-    return v;
+void *CriBufGetUuid(CriBuf *mem) {
+    void *uuid;
+    CriSjLockEnter();
+    uuid = CriBufGetUuidNoLock(mem);
+    CriSjLockLeave();
+    return uuid;
 }
 
-void *func_02045928(CriBuf *b) {
-    if (b == 0) {
+void *CriBufGetUuidNoLock(CriBuf *mem) {
+    if (mem == 0) {
         CriBufSendJoinedText("E2004090233", " : NULL pointer is passed.");
         return 0;
     }
-    if (b->used != 0) {
-        return b->p8;
+    if (mem->used != 0) {
+        return mem->mUuid;
     }
     CriBufSendJoinedText("E2004090234", " : Specified handle is invalid.");
     return 0;
 }
 
-void CriBufSetCallback(CriBuf *b, void (*cb)(void *, int), void *arg) {
-    func_02045f60();
-    CriBufSetCallbackNoLock(b, cb, arg);
-    func_02045f6c();
+void CriBufSetCallback(CriBuf *mem, void (*callback)(void *, int), void *callbackArg) {
+    CriSjLockEnter();
+    CriBufSetCallbackNoLock(mem, callback, callbackArg);
+    CriSjLockLeave();
 }
 
-void CriBufSetCallbackNoLock(CriBuf *b, void (*cb)(void *, int), void *arg) {
-    if (b == 0) {
+void CriBufSetCallbackNoLock(CriBuf *mem, void (*callback)(void *, int), void *callbackArg) {
+    if (mem == 0) {
         CriBufSendJoinedText("E2004090235", " : NULL pointer is passed.");
         return;
     }
-    if (b->used != 0) {
-        b->cb = cb;
-        b->cbarg = arg;
+    if (mem->used != 0) {
+        mem->mErrorCallback = callback;
+        mem->mErrorArg = callbackArg;
         return;
     }
     CriBufSendJoinedText("E2004090236", " : Specified handle is invalid.");
 }
 
-void CriBufReset(CriBuf *b) {
-    func_02045f60();
-    CriBufResetNoLock(b);
-    func_02045f6c();
+void CriBufReset(CriBuf *mem) {
+    CriSjLockEnter();
+    CriBufResetNoLock(mem);
+    CriSjLockLeave();
 }
 
-void CriBufResetNoLock(CriBuf *b) {
-    if (b == 0) {
+void CriBufResetNoLock(CriBuf *mem) {
+    if (mem == 0) {
         CriBufSendJoinedText("E2004090237", " : NULL pointer is passed.");
         return;
     }
-    if (b->used == 0) {
+    if (mem->used == 0) {
         CriBufSendJoinedText("E2004090238", " : Specified handle is invalid.");
         return;
     }
-    b->c = b->size;
-    b->d10 = 0;
+    mem->mDataBytes = mem->size;
+    mem->mReadPos = 0;
 }
 
-int CriBufGetSideBytes(CriBuf *b, int w) {
-    int v;
-    func_02045f60();
-    v = CriBufGetSideBytesNoLock(b, w);
-    func_02045f6c();
-    return v;
+int CriBufGetSideBytes(CriBuf *mem, int side) {
+    int bytes;
+    CriSjLockEnter();
+    bytes = CriBufGetSideBytesNoLock(mem, side);
+    CriSjLockLeave();
+    return bytes;
 }
 
-int CriBufGetSideBytesNoLock(CriBuf *b, int w) {
-    if (b == 0) {
+int CriBufGetSideBytesNoLock(CriBuf *mem, int side) {
+    if (mem == 0) {
         CriBufSendJoinedText("E2004090239", " : NULL pointer is passed.");
         return 0;
     }
-    if (b->used == 0) {
+    if (mem->used == 0) {
         CriBufSendJoinedText("E2004090240", " : Specified handle is invalid.");
         return 0;
     }
-    if (w == 1) {
-        return b->c;
+    if (side == 1) {
+        return mem->mDataBytes;
     }
-    if (w == 0) {
+    if (side == 0) {
         return 0;
     }
-    if (b->cb != 0) {
-        b->cb(b->cbarg, -3);
+    if (mem->mErrorCallback != 0) {
+        mem->mErrorCallback(mem->mErrorArg, -3);
     }
     return 0;
 }
 
-void CriBufGetSpan(CriBuf *b, int mode, int max, CriSpan *s) {
-    func_02045f60();
-    CriBufGetSpanNoLock(b, mode, max, s);
-    func_02045f6c();
+void CriBufGetSpan(CriBuf *mem, int mode, int max, CriSpan *span) {
+    CriSjLockEnter();
+    CriBufGetSpanNoLock(mem, mode, max, span);
+    CriSjLockLeave();
 }
 
-void CriBufGetSpanNoLock(CriBuf *b, int mode, int max, CriSpan *s) {
-    if (b == 0) {
+void CriBufGetSpanNoLock(CriBuf *mem, int mode, int max, CriSpan *span) {
+    if (mem == 0) {
         CriBufSendJoinedText("E2004090241", " : NULL pointer is passed.");
         return;
     }
-    if (b->used == 0) {
+    if (mem->used == 0) {
         CriBufSendJoinedText("E2004090242", " : Specified handle is invalid.");
         return;
     }
     if (mode == 0) {
-        s->len = 0;
-        s->ptr = 0;
+        span->len = 0;
+        span->ptr = 0;
         return;
     }
     if (mode == 1) {
-        int n = b->c;
-        if (n >= max) {
-            n = max;
+        int len = mem->mDataBytes;
+        if (len >= max) {
+            len = max;
         }
-        s->len = n;
-        s->ptr = b->buf + b->d10;
-        b->d10 = b->d10 + s->len;
-        b->c = b->c - s->len;
+        span->len = len;
+        span->ptr = mem->buf + mem->mReadPos;
+        mem->mReadPos = mem->mReadPos + span->len;
+        mem->mDataBytes = mem->mDataBytes - span->len;
         return;
     }
-    s->len = 0;
-    s->ptr = 0;
-    if (b->cb != 0) {
-        b->cb(b->cbarg, -3);
+    span->len = 0;
+    span->ptr = 0;
+    if (mem->mErrorCallback != 0) {
+        mem->mErrorCallback(mem->mErrorArg, -3);
     }
 }
 
-void func_02045c2c(CriBuf *b, int mode, CriSpan *s) {
-    func_02045f60();
-    func_02045c58(b, mode, s);
-    func_02045f6c();
+void CriBufCommitSpan(CriBuf *mem, int mode, CriSpan *span) {
+    CriSjLockEnter();
+    CriBufCommitSpanNoLock(mem, mode, span);
+    CriSjLockLeave();
 }
 
-void func_02045c58(CriBuf *b, int mode, CriSpan *s) {
-    if (b == 0) {
+void CriBufCommitSpanNoLock(CriBuf *mem, int mode, CriSpan *span) {
+    if (mem == 0) {
         CriBufSendJoinedText("E2004090243", " : NULL pointer is passed.");
         return;
     }
-    if (b->used == 0) {
+    if (mem->used == 0) {
         CriBufSendJoinedText("E2004090244", " : Specified handle is invalid.");
         return;
     }
-    if (s->len <= 0) {
+    if (span->len <= 0) {
         return;
     }
-    if (s->ptr == 0) {
+    if (span->ptr == 0) {
         return;
     }
     if (!(mode != 0 && mode != 1)) {
         return;
     }
-    s->len = 0;
-    s->ptr = 0;
-    if (b->cb != 0) {
-        b->cb(b->cbarg, -3);
+    span->len = 0;
+    span->ptr = 0;
+    if (mem->mErrorCallback != 0) {
+        mem->mErrorCallback(mem->mErrorArg, -3);
     }
 }
 
-void CriBufPutBackSpan(CriBuf *b, int mode, CriSpan *s) {
-    func_02045f60();
-    CriBufPutBackSpanNoLock(b, mode, s);
-    func_02045f6c();
+void CriBufPutBackSpan(CriBuf *mem, int mode, CriSpan *span) {
+    CriSjLockEnter();
+    CriBufPutBackSpanNoLock(mem, mode, span);
+    CriSjLockLeave();
 }
 
-void CriBufPutBackSpanNoLock(CriBuf *b, int mode, CriSpan *s) {
-    int d;
-    if (b == 0) {
+void CriBufPutBackSpanNoLock(CriBuf *mem, int mode, CriSpan *span) {
+    int pos;
+    if (mem == 0) {
         CriBufSendJoinedText("E2004090245", " : NULL pointer is passed.");
         return;
     }
-    if (b->used == 0) {
+    if (mem->used == 0) {
         CriBufSendJoinedText("E2004090246", " : Specified handle is invalid.");
         return;
     }
-    if (s->len <= 0) {
+    if (span->len <= 0) {
         return;
     }
-    if (s->ptr == 0) {
+    if (span->ptr == 0) {
         return;
     }
     if (mode == 0) {
-        if (b->cb != 0) {
-            b->cb(b->cbarg, -3);
+        if (mem->mErrorCallback != 0) {
+            mem->mErrorCallback(mem->mErrorArg, -3);
         }
         return;
     }
     if (mode == 1) {
-        d = b->d10 - s->len;
-        if (d <= 0) {
-            d = 0;
+        pos = mem->mReadPos - span->len;
+        if (pos <= 0) {
+            pos = 0;
         }
-        b->d10 = d;
-        b->c = b->size < b->c + s->len ? b->size : b->c + s->len;
-        if (d != (int) s->ptr - (int) b->buf && b->cb != 0) {
-            b->cb(b->cbarg, -3);
+        mem->mReadPos = pos;
+        mem->mDataBytes = mem->size < mem->mDataBytes + span->len ? mem->size : mem->mDataBytes + span->len;
+        if (pos != (int) span->ptr - (int) mem->buf && mem->mErrorCallback != 0) {
+            mem->mErrorCallback(mem->mErrorArg, -3);
         }
         return;
     }
-    s->len = 0;
-    s->ptr = 0;
-    if (b->cb != 0) {
-        b->cb(b->cbarg, -3);
+    span->len = 0;
+    span->ptr = 0;
+    if (mem->mErrorCallback != 0) {
+        mem->mErrorCallback(mem->mErrorArg, -3);
     }
 }
 
 /* *out = the count available for mode, at most max; returns TRUE when that is max. */
-int CriBufCanGet(CriBuf *b, int mode, int max, int *out) {
-    int v;
-    func_02045f60();
-    v = CriBufCanGetNoLock(b, mode, max, out);
-    func_02045f6c();
-    return v;
+int CriBufCanGet(CriBuf *mem, int mode, int max, int *out) {
+    int full;
+    CriSjLockEnter();
+    full = CriBufCanGetNoLock(mem, mode, max, out);
+    CriSjLockLeave();
+    return full;
 }
 
-int CriBufCanGetNoLock(CriBuf *b, int mode, int max, int *out) {
-    int n;
-    if (b == 0) {
+int CriBufCanGetNoLock(CriBuf *mem, int mode, int max, int *out) {
+    int count;
+    if (mem == 0) {
         CriBufSendJoinedText("E2004090247", " : NULL pointer is passed.");
         return 0;
     }
-    if (b->used == 0) {
+    if (mem->used == 0) {
         CriBufSendJoinedText("E2004090248", " : Specified handle is invalid.");
         return 0;
     }
     if (mode == 0) {
-        n = 0;
+        count = 0;
     } else if (mode == 1) {
-        n = b->c;
-        if (n >= max) {
-            n = max;
+        count = mem->mDataBytes;
+        if (count >= max) {
+            count = max;
         }
     } else {
-        n = 0;
-        if (b->cb != 0) {
-            b->cb(b->cbarg, -3);
+        count = 0;
+        if (mem->mErrorCallback != 0) {
+            mem->mErrorCallback(mem->mErrorArg, -3);
         }
     }
-    *out = n;
-    return n == max;
+    *out = count;
+    return count == max;
 }
 
-void func_02045f10(void) {
+void CriSjLockAddRef(void) {
     gLock.cnt++;
     if (gLock.cnt == 1) {
         gLock.f4 = 0;
     }
 }
 
-void func_02045f38(void) {
+void CriSjLockReleaseRef(void) {
     gLock.cnt--;
     if (gLock.cnt == 0) {
         gLock.f4 = 0;
     }
 }
 
-void func_02045f60(void) {
+void CriSjLockEnter(void) {
     CriLockEnter1();
 }
 
-void func_02045f6c(void) {
+void CriSjLockLeave(void) {
     CriLockLeave1();
 }
 
-void func_02045f78(void) {
-    func_02045f10();
-    func_02045f60();
+void CriPool3AddRef(void) {
+    CriSjLockAddRef();
+    CriSjLockEnter();
     CriPool3AddRefNoLock();
-    func_02045f6c();
+    CriSjLockLeave();
 }

@@ -6,181 +6,182 @@
 #include "cri_err.h"
 
 extern void CopyShorts(short *, short *, int);
-extern void func_0203e9dc(CriObj *);
+extern void CriObjStartDecodeJob(CriObj *);
 
-void func_0203e954(CriObj *o, int n) {
-    CriSlot *h = o->mSlot;
-    short *p = o->mJobPcm;
-    p += o->mWritePos;
-    CriSlotSetupMode1(h, o->mInput, n, p, 0);
-    CriSlotStart(h);
+void CriObjStartMonoJob(CriObj *obj, int blocks) {
+    CriSlot *slot = obj->mSlot;
+    short *pcm = obj->mJobPcm;
+    pcm += obj->mWritePos;
+    CriSlotSetupMode1(slot, obj->mInput, blocks, pcm, 0);
+    CriSlotStart(slot);
 }
 
-void func_0203e994(CriObj *o, int n) {
-    short *p = o->mJobPcm + o->mWritePos;
-    CriSlot *h = o->mSlot;
-    CriSlotSetupMode2(h, o->mInput, n * 2, p, p + o->mJobPcmStride);
-    CriSlotStart(h);
+void CriObjStartStereoJob(CriObj *obj, int blocks) {
+    short *pcm = obj->mJobPcm + obj->mWritePos;
+    CriSlot *slot = obj->mSlot;
+    CriSlotSetupMode2(slot, obj->mInput, blocks * 2, pcm, pcm + obj->mJobPcmStride);
+    CriSlotStart(slot);
 }
 
-void func_0203e9dc(CriObj *o) {
-    int pos, lim, f, x, u, r5, y, base, t, a, b, yb;
-    f = o->mJobChannels;
-    a = o->mInputBlocks / f;
-    pos = o->mSamplesRemaining;
-    b = o->mJobBlockSamples;
-    t = pos + b - 1;
-    base = o->mWritePos;
-    r5 = o->mWriteSpace;
-    x = t / b;
-    u = b - 1 - (t % b);
-    lim = o->mJobPcmSamples;
-    y = (lim - base + b - 1) / b;
-    yb = y * b;
-    if (x < y) {
-        if (base + yb - u < lim) {
-            y++;
+void CriObjStartDecodeJob(CriObj *obj) {
+    int samplesLeft, pcmSamples, channels, blocksLeft, padding, space, blocksFit, writePos, endSample, blocks,
+        blockSamples, samplesFit;
+    channels = obj->mJobChannels;
+    blocks = obj->mInputBlocks / channels;
+    samplesLeft = obj->mSamplesRemaining;
+    blockSamples = obj->mJobBlockSamples;
+    endSample = samplesLeft + blockSamples - 1;
+    writePos = obj->mWritePos;
+    space = obj->mWriteSpace;
+    blocksLeft = endSample / blockSamples;
+    padding = blockSamples - 1 - (endSample % blockSamples);
+    pcmSamples = obj->mJobPcmSamples;
+    blocksFit = (pcmSamples - writePos + blockSamples - 1) / blockSamples;
+    samplesFit = blocksFit * blockSamples;
+    if (blocksLeft < blocksFit) {
+        if (writePos + samplesFit - padding < pcmSamples) {
+            blocksFit++;
         }
     }
-    if (pos < r5) {
-        r5 += u;
+    if (samplesLeft < space) {
+        space += padding;
     }
-    r5 = r5 / b;
-    if (a > r5) {
-        a = r5;
+    space = space / blockSamples;
+    if (blocks > space) {
+        blocks = space;
     }
-    if (a > x) {
-        a = x;
+    if (blocks > blocksLeft) {
+        blocks = blocksLeft;
     }
-    if (a > y) {
-        a = y;
+    if (blocks > blocksFit) {
+        blocks = blocksFit;
     }
-    if (f == 2) {
-        func_0203e994(o, a);
+    if (channels == 2) {
+        CriObjStartStereoJob(obj, blocks);
     } else {
-        func_0203e954(o, a);
+        CriObjStartMonoJob(obj, blocks);
     }
 }
 
-void CopyShorts(short *dst, short *src, int n) {
-    while (n > 0) {
+void CopyShorts(short *dst, short *src, int count) {
+    while (count > 0) {
         *dst++ = *src++;
-        n--;
+        count--;
     }
 }
 
-void func_0203eb00(short *base, int a, int b, int n) {
-    CopyShorts(base, base + a, n);
-    CopyShorts(base + b, base + (b + a), n);
+void CriPcmWrapStereo(short *pcm, int wrapOffset, int channelStride, int count) {
+    CopyShorts(pcm, pcm + wrapOffset, count);
+    CopyShorts(pcm + channelStride, pcm + (channelStride + wrapOffset), count);
 }
 
-void func_0203eb38(short *base, int a, int b, int n) {
-    CopyShorts(base, base + a, n);
+void CriPcmWrapMono(short *pcm, int wrapOffset, int channelStride, int count) {
+    CopyShorts(pcm, pcm + wrapOffset, count);
 }
 
-extern void func_0203eb38(short *, int, int, int);
-extern void func_0203eb00(short *, int, int, int);
+extern void CriPcmWrapMono(short *, int, int, int);
+extern void CriPcmWrapStereo(short *, int, int, int);
 
-void func_0203eb4c(CriObj *o) {
-    int c = o->mJobBlockSize;
-    int b = o->mJobBlockSamples;
-    int base = o->mWritePos;
-    short *buf = o->mJobPcm;
-    int lim = o->mPcmBufSamples;
-    int gap = o->mPcmStride;
-    int v, f, q, r, n, d;
-    int t = o->mSamplesRemaining + b - 1;
-    int rem = b - 1 - (t % b);
-    v = CriSlotGetResult(o->mSlot);
-    f = o->mJobChannels;
-    q = (v * b) / f;
-    r = t / b;
-    if (r * f <= v) {
-        q -= rem;
+void CriObjFinishDecodeJob(CriObj *obj) {
+    int blockBytes = obj->mJobBlockSize;
+    int blockSamples = obj->mJobBlockSamples;
+    int writePos = obj->mWritePos;
+    short *pcm = obj->mJobPcm;
+    int pcmSize = obj->mPcmBufSamples;
+    int pcmStride = obj->mPcmStride;
+    int blocks, channels, samples, blocksLeft, end, over;
+    int endSample = obj->mSamplesRemaining + blockSamples - 1;
+    int padding = blockSamples - 1 - (endSample % blockSamples);
+    blocks = CriSlotGetResult(obj->mSlot);
+    channels = obj->mJobChannels;
+    samples = (blocks * blockSamples) / channels;
+    blocksLeft = endSample / blockSamples;
+    if (blocksLeft * channels <= blocks) {
+        samples -= padding;
     }
-    n = base + q;
-    o->mDecodedSamples = q;
-    o->mDecodedBytes = v * c;
-    if (n < lim) {
+    end = writePos + samples;
+    obj->mDecodedSamples = samples;
+    obj->mDecodedBytes = blocks * blockBytes;
+    if (end < pcmSize) {
         return;
     }
-    d = n - lim;
-    if (o->mJobChannels == 2) {
-        func_0203eb00(buf, lim, gap, d);
+    over = end - pcmSize;
+    if (obj->mJobChannels == 2) {
+        CriPcmWrapStereo(pcm, pcmSize, pcmStride, over);
     } else {
-        func_0203eb38(buf, lim, gap, d);
+        CriPcmWrapMono(pcm, pcmSize, pcmStride, over);
     }
 }
 
-void func_0203ec2c(CriObj *o) {
-    if (o->state == 1 && CriSlotGetState(o->mSlot) == 0) {
-        o->mPrepareCallback(o->mPrepareArg, &o->mWritePos, &o->mWriteSpace, &o->mSamplesRemaining);
-        func_0203e9dc(o);
-        o->state = 2;
+void CriObjAdvanceAdx(CriObj *obj) {
+    if (obj->state == 1 && CriSlotGetState(obj->mSlot) == 0) {
+        obj->mPrepareCallback(obj->mPrepareArg, &obj->mWritePos, &obj->mWriteSpace, &obj->mSamplesRemaining);
+        CriObjStartDecodeJob(obj);
+        obj->state = 2;
     }
-    if (o->state != 2) {
+    if (obj->state != 2) {
         return;
     }
-    CriSlotRun(o->mSlot);
-    if (CriSlotGetState(o->mSlot) != 3) {
+    CriSlotRun(obj->mSlot);
+    if (CriSlotGetState(obj->mSlot) != 3) {
         return;
     }
-    func_0203eb4c(o);
-    func_020448fc(o->mSlot);
-    o->mDoneCallback(o->mDoneArg, o->mDecodedBytes, o->mDecodedSamples);
-    o->state = 3;
+    CriObjFinishDecodeJob(obj);
+    CriSlotClearDone(obj->mSlot);
+    obj->mDoneCallback(obj->mDoneArg, obj->mDecodedBytes, obj->mDecodedSamples);
+    obj->state = 3;
 }
 
-extern void func_0203ed0c(CriObj *);
+extern void CriObjReportProgress(CriObj *);
 
-void CriObjAdvance(CriObj *o) {
-    int m = o->mFormat;
-    if (m == 0) {
-        func_0203ec2c(o);
-    } else if (m == 10) {
-        func_0203deac(o);
+void CriObjAdvance(CriObj *obj) {
+    int format = obj->mFormat;
+    if (format == 0) {
+        CriObjAdvanceAdx(obj);
+    } else if (format == 10) {
+        CriObjAdvanceAhx(obj);
     }
-    if (o->mProgressCallback != 0) {
-        func_0203ed0c(o);
-    }
-}
-
-void func_0203ed0c(CriObj *o) {
-    int c = o->mDecodedSamples;
-    int d = o->mDecodedBytes - o->mReportedBytes;
-    if (d < 0) {
-        d = 0x7fffffff - o->mReportedBytes + o->mDecodedBytes;
-    }
-    o->mProgressCallback(o->mProgressArg, d, o->mChannelCount * (c << 1));
-    o->mReportedBytes = o->mDecodedBytes;
-}
-
-volatile CriLock data_02215c6c;
-
-void func_0203ed54(void) {
-    data_02215c6c.cnt++;
-    if (data_02215c6c.cnt == 1) {
-        data_02215c6c.f4 = 0;
+    if (obj->mProgressCallback != 0) {
+        CriObjReportProgress(obj);
     }
 }
 
-void func_0203ed7c(void) {
-    data_02215c6c.cnt--;
-    if (data_02215c6c.cnt == 0) {
-        data_02215c6c.f4 = 0;
+void CriObjReportProgress(CriObj *obj) {
+    int samples = obj->mDecodedSamples;
+    int bytes = obj->mDecodedBytes - obj->mReportedBytes;
+    if (bytes < 0) {
+        bytes = 0x7fffffff - obj->mReportedBytes + obj->mDecodedBytes;
+    }
+    obj->mProgressCallback(obj->mProgressArg, bytes, obj->mChannelCount * (samples << 1));
+    obj->mReportedBytes = obj->mDecodedBytes;
+}
+
+volatile CriLock gCriAdxLock;
+
+void CriAdxLockAddRef(void) {
+    gCriAdxLock.cnt++;
+    if (gCriAdxLock.cnt == 1) {
+        gCriAdxLock.f4 = 0;
     }
 }
 
-void func_0203eda4(void) {
+void CriAdxLockReleaseRef(void) {
+    gCriAdxLock.cnt--;
+    if (gCriAdxLock.cnt == 0) {
+        gCriAdxLock.f4 = 0;
+    }
+}
+
+void CriAdxLockEnter(void) {
     CriLockEnter1();
 }
 
-void func_0203edb0(void) {
+void CriAdxLockLeave(void) {
     CriLockLeave1();
 }
 
 /* Empty in this build: the outer API functions (AdxAlloc, AdxGetState, ..., StmEnterApi / StmLeaveApi)
-   bracket their inner calls with func_0203edbc / func_0203edc0. */
-void func_0203edbc(void) {}
+   bracket their inner calls with CriAdxApiEnter / CriAdxApiLeave. */
+void CriAdxApiEnter(void) {}
 
-void func_0203edc0(void) {}
+void CriAdxApiLeave(void) {}

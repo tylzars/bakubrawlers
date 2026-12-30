@@ -101,135 +101,135 @@ void GlobalPoolReleaseRef(void) {
 }   /* PoolReleaseRef is void: no result */
 PoolObj *GlobalPoolAllocObj(PoolCfg *cfg, char *buf, int size) {
     PoolObj *obj;
-    func_0204ed44();
+    GlobalPoolApiEnter();
     obj = GlobalPoolAllocObjInner(cfg, buf, size);
-    func_0204ed48();
+    GlobalPoolApiLeave();
     return obj;
 }
 PoolObj *GlobalPoolAllocObjInner(PoolCfg *cfg, char *buf, int size) {
     return PoolAllocObj(gGlobalPool, cfg, buf, size);
 }
 void GlobalPoolDeallocObj(PoolObj *obj) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolDeallocObjInner(obj);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolDeallocObjInner(PoolObj *obj) {
     PoolDeallocObj(gGlobalPool, obj);
 }
 int GlobalPoolComputeWorkSize(PoolCfg *cfg) {
     int size;
-    func_0204ed44();
+    GlobalPoolApiEnter();
     size = GlobalPoolComputeWorkSizeInner(cfg);
-    func_0204ed48();
+    GlobalPoolApiLeave();
     return size;
 }
 int GlobalPoolComputeWorkSizeInner(PoolCfg *cfg) {
     return PoolComputeWorkSize(gGlobalPool, cfg);
 }
 void GlobalPoolStartObj(PoolObj *obj, const char *fileName) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolStartObjInner(obj, fileName);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolStartObjInner(PoolObj *obj, const char *fileName) {
     PoolObjStart(obj, fileName);
 }
 void GlobalPoolStopObj(PoolObj *obj) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolStopObjInner(obj);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolStopObjInner(PoolObj *obj) {
     PoolObjStop(obj);
 }
 void GlobalPoolPauseObj(PoolObj *obj, int paused) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolPauseObjInner(obj, paused);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolPauseObjInner(PoolObj *obj, int paused) {
     PoolObjPause(obj, paused);
 }
 int GlobalPoolGetObjState(PoolObj *obj) {
     int state;
-    func_0204ed44();
+    GlobalPoolApiEnter();
     state = GlobalPoolGetObjStateInner(obj);
-    func_0204ed48();
+    GlobalPoolApiLeave();
     return state;
 }
 int GlobalPoolGetObjStateInner(PoolObj *obj) {
     return PoolObjGetState(obj);
 }
 void GlobalPoolSetObjVolume(PoolObj *obj, int volume) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolSetObjVolumeInner(obj, volume);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolSetObjVolumeInner(PoolObj *obj, int volume) {
     PoolObjSetVolume(obj, volume);
 }
 void GlobalPoolSetObjFadeOutFrames(PoolObj *obj, int frames) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolSetObjFadeOutFramesInner(obj, frames);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolSetObjFadeOutFramesInner(PoolObj *obj, int frames) {
     PoolObjSetFadeOutFrames(obj, frames);
 }
 void GlobalPoolSetObjFadeInFrames(PoolObj *obj, int frames) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolSetObjFadeInFramesInner(obj, frames);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolSetObjFadeInFramesInner(PoolObj *obj, int frames) {
     PoolObjSetFadeInFrames(obj, frames);
 }
 void GlobalPoolSetObjVolumeFrames(PoolObj *obj, int frames) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolSetObjVolumeFramesInner(obj, frames);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolSetObjVolumeFramesInner(PoolObj *obj, int frames) {
     PoolObjSetVolumeFrames(obj, frames);
 }
 void GlobalPoolSetObjFadeDelay(PoolObj *obj, int delay) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolSetObjFadeDelayInner(obj, delay);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolSetObjFadeDelayInner(PoolObj *obj, int delay) {
     PoolObjSetFadeDelay(obj, delay);
 }
 void GlobalPoolSetObjFadeHoldFrames(PoolObj *obj, int frames) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolSetObjFadeHoldFramesInner(obj, frames);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolSetObjFadeHoldFramesInner(PoolObj *obj, int frames) {
     PoolObjSetFadeHoldFrames(obj, frames);
 }
 void GlobalPoolAttachObjAhx(PoolObj *obj) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolAttachObjAhxInner(obj);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolAttachObjAhxInner(PoolObj *obj) {
     PoolObjAttachAhx(obj);
 }
 void GlobalPoolDetachObjAhx(PoolObj *obj) {
-    func_0204ed44();
+    GlobalPoolApiEnter();
     GlobalPoolDetachObjAhxInner(obj);
-    func_0204ed48();
+    GlobalPoolApiLeave();
 }
 void GlobalPoolDetachObjAhxInner(PoolObj *obj) {
     PoolObjDetachAhx(obj);
 }
 void *GlobalPoolGetObjAdx(PoolObj *obj, int index) {
     void *adx;
-    func_0204ed44();
+    GlobalPoolApiEnter();
     adx = GlobalPoolGetObjAdxInner(obj, index);
-    func_0204ed48();
+    GlobalPoolApiLeave();
     return adx;
 }
 void *GlobalPoolGetObjAdxInner(PoolObj *obj, int index) {
@@ -237,8 +237,8 @@ void *GlobalPoolGetObjAdxInner(PoolObj *obj, int index) {
 }
 int GlobalPoolGetObjAdxCount(PoolObj *obj) {
     int count;
-    func_0204ed44();
-    count = func_0204ecf0(obj);
-    func_0204ed48();
+    GlobalPoolApiEnter();
+    count = GlobalPoolGetObjAdxCountInner(obj);
+    GlobalPoolApiLeave();
     return count;
 }

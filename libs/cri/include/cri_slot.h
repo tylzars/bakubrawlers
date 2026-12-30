@@ -10,33 +10,33 @@ typedef struct CriSlot {
     int state; /* 0x0c */
     int result; /* 0x10 */
     int mode; /* 0x14 */
-    unsigned char *a18;
-    int a1c;
-    short *a20, *a24;
+    unsigned char *mInput;
+    int mNumBlocks;
+    short *mOutput, *mOutput2;
     union {
         short s[4];
         signed char b[8];
-    } u28; /* 0x28 */
-    short s30, s32, s34, s36, s38;
+    } mHistory; /* 0x28 */
+    short mCoef1, mCoef2, mKeySeed, mKeyMul, mKeyAdd;
     short pad3a;
 } CriSlot;
 
-void AdxAdvance(Adx *p);
+void AdxAdvance(Adx *adx);
 void CriSlotClearAll(void);
 CriSlot *CriSlotAlloc(void);
-void func_02044790(CriSlot *p, int a, int b);
-void func_020447ac(CriSlot *p, short *a, short *b);
-void func_020447d0(CriSlot *p, short *a, short *b);
-void func_020447f4(CriSlot *p, int a, int b, int c);
-void func_02044804(CriSlot *p, short *a, short *b, short *c);
-void CriSlotDealloc(CriSlot *p);
-int CriSlotGetState(CriSlot *p);
-int CriSlotSetupMode1(CriSlot *p, unsigned char *a, int b, short *c, short *d);
-int CriSlotSetupMode2(CriSlot *p, unsigned char *a, int b, short *c, short *d);
-void CriSlotStart(CriSlot *p);
-void CriSlotStop(CriSlot *p);
-void func_020448fc(CriSlot *p);
-int CriSlotGetResult(CriSlot *p);
-void CriSlotRun(CriSlot *p);
+void CriSlotSetCutoff(CriSlot *slot, int sampleRate, int cutoffHz);
+void CriSlotSetHistory(CriSlot *slot, short *hist1, short *hist2);
+void CriSlotGetHistory(CriSlot *slot, short *hist1, short *hist2);
+void CriSlotSetKey(CriSlot *slot, int keySeed, int keyMul, int keyAdd);
+void CriSlotGetKey(CriSlot *slot, short *keySeed, short *keyMul, short *keyAdd);
+void CriSlotDealloc(CriSlot *slot);
+int CriSlotGetState(CriSlot *slot);
+int CriSlotSetupMode1(CriSlot *slot, unsigned char *input, int numBlocks, short *output, short *output2);
+int CriSlotSetupMode2(CriSlot *slot, unsigned char *input, int numBlocks, short *output, short *output2);
+void CriSlotStart(CriSlot *slot);
+void CriSlotStop(CriSlot *slot);
+void CriSlotClearDone(CriSlot *slot);
+int CriSlotGetResult(CriSlot *slot);
+void CriSlotRun(CriSlot *slot);
 
 #endif

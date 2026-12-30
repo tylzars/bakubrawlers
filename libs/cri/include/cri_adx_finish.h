@@ -3,9 +3,9 @@
 
 #include "cri_state.h"
 
-void func_0204035c(void);
-void func_0204043c(int unused, char *msg);
-void func_0204044c(int unused, const char *msg);
-int func_0204045c(void);
+void CriExecFsServer(void);
+void CriForwardRnaErr(int unused, char *msg);
+void CriForwardErr(int unused, const char *msg);
+int AdxExecMainThrdCallback(void);
 
 #endif

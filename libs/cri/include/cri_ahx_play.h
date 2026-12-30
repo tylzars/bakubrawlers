@@ -9,32 +9,32 @@ typedef struct CriPlay {
     signed char used;          /* 0x08 */
     signed char state;         /* 0x09 */
     signed char nch;           /* 0x0a */
-    signed char f0b;           /* 0x0b */
-    int i0c;
+    signed char mEndOnDrain;           /* 0x0b */
+    int mInputEnd;
     CriVObj *src;              /* 0x10 */
     CriVObj *ch[2];            /* 0x14 */
-    int i1c, i20, i24, i28, i2c;
-    int i30, i34, i38, i3c, i40;
-    void (*cb44)(int);
-    int arg48;
-    void (*cb4c)(int, int, void *, int);
-    int arg50;
+    int i1c, mDecodedSamples, mConsumedBytes, mOutputSamples, i2c;
+    int mMaxSamples, mNotifySampleLimit, mNotifySampleCount, i3c, i40;
+    void (*mNotifyCallback)(int);
+    int mNotifyArg;
+    void (*mPcmCallback)(int, int, void *, int);
+    int mPcmArg;
 } CriPlay;
 
-void func_0204d98c(void);
-void func_0204da34(void);
-CriPlay *CriPlayCreate(CriVObj *h, int n, CriVObj **arr, char *buf, int size);
-void CriPlayRelease(CriPlay *o);
-int CriPlayGetState(CriPlay *o);
-void CriPlaySetSrc(CriPlay *o, CriVObj *s);
-void CriPlayStart(CriPlay *o);
-void CriPlayStop(CriPlay *o);
-void CriPlayAdvance(CriPlay *o);
-int func_0204df6c(CriPlay *o);
-int func_0204df74(CriPlay *o);
-void func_0204df7c(CriPlay *o, void (*cb)(int, int, void *, int), int arg);
-void func_0204dfa8(CriPlay *o, short *key);
-void func_0204dfb8(CriPlay *o, int v);
-void func_0204dfc0(CriPlay *o);
+void CriAhxAddRef(void);
+void CriAhxReleaseRef(void);
+CriPlay *CriPlayCreate(CriVObj *src, int numChannels, CriVObj **outputs, char *buf, int size);
+void CriPlayRelease(CriPlay *play);
+int CriPlayGetState(CriPlay *play);
+void CriPlaySetSrc(CriPlay *play, CriVObj *src);
+void CriPlayStart(CriPlay *play);
+void CriPlayStop(CriPlay *play);
+void CriPlayAdvance(CriPlay *play);
+int CriPlayGetConsumedBytes(CriPlay *play);
+int CriPlayGetOutputSamples(CriPlay *play);
+void CriPlaySetPcmCallback(CriPlay *play, void (*callback)(int, int, void *, int), int callbackArg);
+void CriPlaySetKey(CriPlay *play, short *key);
+void CriPlaySetMaxSamples(CriPlay *play, int maxSamples);
+void CriPlaySetInputEnd(CriPlay *play);
 
 #endif

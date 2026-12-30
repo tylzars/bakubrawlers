@@ -10,292 +10,292 @@
 #include "cri_snd_tbl.h"
 
 extern void *memset(void *, int, int);
-extern int data_02218f38;
-extern const char *volatile const data_0209e420;
-extern short data_020af618[0x220];
+extern int gCriAhxRefCount;
+extern const char *volatile const gCriAhxVersion;
+extern short gCriMpaWindowTable[0x220];
 struct CriTblRef {
     short *table;
     int size;
 };
-extern struct CriTblRef data_020af610;
+extern struct CriTblRef gCriMpaWindowTableRef;
 
 extern void CriPlayReset(CriPlay *);
-extern void func_0204df00(CriSpan *, int, CriSpan *, CriSpan *);
+extern void CriPlaySplitSpan(CriSpan *, int, CriSpan *, CriSpan *);
 extern void CriPlayAdvanceState2(CriPlay *);
 extern void CriPlayAdvanceState1(CriPlay *);
-extern int func_0204df88(CriPlay *);
-extern int func_0204df98(CriPlay *);
-void func_0204dfcc(void **a, int *b);
+extern int CriPlayGetBitsPerSample(CriPlay *);
+extern int CriPlayGetBlockSamples(CriPlay *);
+void CriMpaGetWindowTable(void **table, int *size);
 
-int data_02218f3c; /* decoder variant, read by cri_adx_dec.c */
-int data_02218f38;
+int gCriAdxStereoDownmix; /* decoder variant, read by cri_adx_dec.c */
+int gCriAhxRefCount;
 
-void func_0204d968(int *a, int b) {
-    func_0204ad0c(a, b);
+void CriAhxSetScaleTable(int *table, int size) {
+    CriSndSetScaleTable(table, size);
 }
-void func_0204d974(char *a, int b) {
-    func_0204ad1c(a, b);
+void CriAhxSetCosTable(char *table, int size) {
+    CriSndSetCosTable(table, size);
 }
-void func_0204d980(char *a, int b) {
-    func_0204ad28(a, b);
+void CriAhxSetWindowTable(char *table, int size) {
+    CriSndSetWindowTable(table, size);
 }
 
-void func_0204d98c(void) {
-    void *a;
-    int b;
-    data_0209e420;
-    data_0209e420;
-    if (data_02218f38 == 0) {
-        CriMpaGetAllocTable(&a, &b);
-        func_0204d95c(a, b);
-        CriMpaGetScaleTable(&a, &b);
-        func_0204d968(a, b);
-        func_0204bdd4(&a, &b);
-        func_0204d974(a, b);
-        func_0204dfcc(&a, &b);
-        func_0204d980(a, b);
-        func_0204ad34();
+void CriAhxAddRef(void) {
+    void *table;
+    int size;
+    gCriAhxVersion;
+    gCriAhxVersion;
+    if (gCriAhxRefCount == 0) {
+        CriMpaGetAllocTable(&table, &size);
+        CriAhxSetAllocTable(table, size);
+        CriMpaGetScaleTable(&table, &size);
+        CriAhxSetScaleTable(table, size);
+        CriMpaGetCosTable(&table, &size);
+        CriAhxSetCosTable(table, size);
+        CriMpaGetWindowTable(&table, &size);
+        CriAhxSetWindowTable(table, size);
+        CriSndAddRef();
     }
-    data_02218f38++;
+    gCriAhxRefCount++;
 }
 
-void func_0204da34(void) {
-    if (data_02218f38 == 1) {
-        func_0204ad64();
+void CriAhxReleaseRef(void) {
+    if (gCriAhxRefCount == 1) {
+        CriSndReleaseRef();
     }
-    data_02218f38--;
+    gCriAhxRefCount--;
 }
 
-void CriPlayReset(CriPlay *o) {
-    o->i0c = 0;
-    o->i1c = 0;
-    o->i20 = 0;
-    o->i24 = 0;
-    o->i28 = 0;
-    o->i2c = 0;
-    o->i30 = 0x7fffffff;
-    o->i34 = -1;
-    o->i38 = 0;
-    o->i3c = 0;
-    o->f0b = 0;
+void CriPlayReset(CriPlay *play) {
+    play->mInputEnd = 0;
+    play->i1c = 0;
+    play->mDecodedSamples = 0;
+    play->mConsumedBytes = 0;
+    play->mOutputSamples = 0;
+    play->i2c = 0;
+    play->mMaxSamples = 0x7fffffff;
+    play->mNotifySampleLimit = -1;
+    play->mNotifySampleCount = 0;
+    play->i3c = 0;
+    play->mEndOnDrain = 0;
 }
 
-CriPlay *CriPlayCreate(CriVObj *h, int n, CriVObj **arr, char *buf, int size) {
+CriPlay *CriPlayCreate(CriVObj *src, int numChannels, CriVObj **outputs, char *buf, int size) {
     char *end;
-    CriPlay *o = (CriPlay *) (((unsigned) buf + 7) & ~7);
-    char *p;
-    char *q;
-    int i;
+    CriPlay *play = (CriPlay *) (((unsigned) buf + 7) & ~7);
+    char *bitsWork;
+    char *decWork;
+    int channel;
     end = buf + size;
-    memset(o, 0, 0x54);
-    p = (char *) ((((unsigned) o + 0x5b)) & ~7);
-    q = p + 0x34;
-    if (q > end) {
+    memset(play, 0, 0x54);
+    bitsWork = (char *) ((((unsigned) play + 0x5b)) & ~7);
+    decWork = bitsWork + 0x34;
+    if (decWork > end) {
         return 0;
     }
-    o->bits = CriBitsCreate(h, p, 0x34);
-    if (o->bits == 0) {
+    play->bits = CriBitsCreate(src, bitsWork, 0x34);
+    if (play->bits == 0) {
         return 0;
     }
-    q = (char *) (((unsigned) q + 7) & ~7);
-    if (q + 0x250 + 0x1000 > end) {
-        CriBitsClear(o->bits);
+    decWork = (char *) (((unsigned) decWork + 7) & ~7);
+    if (decWork + 0x250 + 0x1000 > end) {
+        CriBitsClear(play->bits);
         return 0;
     }
-    o->dec = SndPlayerCreate(q, 0x1250);
-    if (o->dec == 0) {
-        CriBitsClear(o->bits);
+    play->dec = SndPlayerCreate(decWork, 0x1250);
+    if (play->dec == 0) {
+        CriBitsClear(play->bits);
         return 0;
     }
-    o->nch = n;
-    o->src = h;
-    for (i = 0; i < n; i++) {
-        o->ch[i] = arr[i];
+    play->nch = numChannels;
+    play->src = src;
+    for (channel = 0; channel < numChannels; channel++) {
+        play->ch[channel] = outputs[channel];
     }
-    o->state = 0;
-    CriPlayReset(o);
-    o->cb44 = 0;
-    o->arg48 = 0;
-    o->cb4c = 0;
-    o->arg50 = 0;
-    o->used = 1;
-    return o;
+    play->state = 0;
+    CriPlayReset(play);
+    play->mNotifyCallback = 0;
+    play->mNotifyArg = 0;
+    play->mPcmCallback = 0;
+    play->mPcmArg = 0;
+    play->used = 1;
+    return play;
 }
 
-void CriPlayRelease(CriPlay *o) {
-    if (o == 0) {
+void CriPlayRelease(CriPlay *play) {
+    if (play == 0) {
         return;
     }
-    if (o->bits) {
-        void *b = o->bits;
-        o->bits = 0;
-        CriBitsClear(b);
+    if (play->bits) {
+        void *bits = play->bits;
+        play->bits = 0;
+        CriBitsClear(bits);
     }
-    if (o->dec) {
-        CriSndPlayer *d = o->dec;
-        o->dec = 0;
-        SndPlayerRelease(d);
+    if (play->dec) {
+        CriSndPlayer *dec = play->dec;
+        play->dec = 0;
+        SndPlayerRelease(dec);
     }
-    memset(o, 0, 0x54);
+    memset(play, 0, 0x54);
 }
 
-int CriPlayGetState(CriPlay *o) {
-    return o->state;
+int CriPlayGetState(CriPlay *play) {
+    return play->state;
 }
-void CriPlaySetSrc(CriPlay *o, CriVObj *s) {
-    o->src = s;
-}
-
-void CriPlayStart(CriPlay *o) {
-    CriPlayReset(o);
-    CriBitsReset(o->bits, o->src);
-    SndPlayerResetAndSetSrc(o->dec, o->bits);
-    o->state = 1;
+void CriPlaySetSrc(CriPlay *play, CriVObj *src) {
+    play->src = src;
 }
 
-/* Also called by cri_mpa_dec.c's func_0204bfb0 on every poll while CriPlayGetState is 0, and once it is 3. */
-void CriPlayStop(CriPlay *o) {
-    SndPlayerReset(o->dec);
-    o->state = 0;
+void CriPlayStart(CriPlay *play) {
+    CriPlayReset(play);
+    CriBitsReset(play->bits, play->src);
+    SndPlayerResetAndSetSrc(play->dec, play->bits);
+    play->state = 1;
 }
 
-void CriPlayAdvanceState1(CriPlay *o) {
-    if (o->src->vt->size(o->src, 1) < 0x24) {
+/* Also called by cri_mpa_dec.c's CriObjAdvanceAhxInner on every poll while CriPlayGetState is 0, and once it is 3. */
+void CriPlayStop(CriPlay *play) {
+    SndPlayerReset(play->dec);
+    play->state = 0;
+}
+
+void CriPlayAdvanceState1(CriPlay *play) {
+    if (play->src->vt->size(play->src, 1) < 0x24) {
         return;
     }
-    SndPlayerReadHdr(o->dec);
-    func_0204b150(o->dec);
-    o->state = 2;
+    SndPlayerReadHdr(play->dec);
+    SndPlayerReadFrame(play->dec);
+    play->state = 2;
 }
 
-void CriPlayAdvanceState2(CriPlay *o) {
+void CriPlayAdvanceState2(CriPlay *play) {
     CriSpan in;
     CriSpan out;
-    int c = o->f0b;
-    CriSndPlayer *dec = o->dec;
-    CriVObj *src = o->src;
-    int unit, blk, n, take, lim;
+    int endOnDrain = play->mEndOnDrain;
+    CriSndPlayer *dec = play->dec;
+    CriVObj *src = play->src;
+    int unit, blockSamples, numSamples, take, lim;
     void (*cb)(int, int, void *, int);
 
-    if (c == 1 && src->vt->size(src, 1) == 0 && CriBitsIsEmpty(o->bits) == 1) {
-        o->state = 3;
+    if (endOnDrain == 1 && src->vt->size(src, 1) == 0 && CriBitsIsEmpty(play->bits) == 1) {
+        play->state = 3;
         return;
     }
-    blk = func_0204df98(o);
-    unit = func_0204df88(o) / 8;
-    if ((int) (o->ch[0]->vt->size(o->ch[0], 0) / unit) < blk) {
+    blockSamples = CriPlayGetBlockSamples(play);
+    unit = CriPlayGetBitsPerSample(play) / 8;
+    if ((int) (play->ch[0]->vt->size(play->ch[0], 0) / unit) < blockSamples) {
         return;
     }
-    if (func_0204b224(dec) != 0) {
-        int r = func_0204b150(dec);
+    if (SndPlayerIsFrameDone(dec) != 0) {
+        int r = SndPlayerReadFrame(dec);
         if (r == 1) {
-            o->state = 3;
+            play->state = 3;
             return;
         }
         if (r == -1) {
             return;
         }
     }
-    o->ch[0]->vt->get(o->ch[0], 0, blk * unit, &in);
-    if (blk != (int) (in.len / unit)) {
-        o->ch[0]->vt->put(o->ch[0], 0, &in);
+    play->ch[0]->vt->get(play->ch[0], 0, blockSamples * unit, &in);
+    if (blockSamples != (int) (in.len / unit)) {
+        play->ch[0]->vt->put(play->ch[0], 0, &in);
         return;
     }
-    n = func_0204b238(dec, in.ptr, 0, blk);
-    if (o->i20 < 0x1e0) {
+    numSamples = SndPlayerDecodeBlock(dec, in.ptr, 0, blockSamples);
+    if (play->mDecodedSamples < 0x1e0) {
         take = 0;
     } else {
-        take = n;
+        take = numSamples;
     }
-    lim = func_0204b2f4(o->dec);
-    if (take + o->i28 > lim) {
-        take = lim - o->i28;
+    lim = SndPlayerGetTotalSamples(play->dec);
+    if (take + play->mOutputSamples > lim) {
+        take = lim - play->mOutputSamples;
     }
-    func_0204df00(&in, take * unit, &in, &out);
-    cb = o->cb4c;
+    CriPlaySplitSpan(&in, take * unit, &in, &out);
+    cb = play->mPcmCallback;
     if (cb && take > 0) {
-        cb(o->arg50, 0, in.ptr, in.len);
+        cb(play->mPcmArg, 0, in.ptr, in.len);
     }
-    o->ch[0]->vt->commit(o->ch[0], 1, &in);
-    o->ch[0]->vt->put(o->ch[0], 0, &out);
-    o->i20 += n;
-    o->i24 = (CriBitsGetPos(o->bits) + 7) / 8;
-    o->i28 += take;
-    o->i2c += n;
-    o->i38 += n;
-    if (o->i34 >= 0 && o->i38 >= o->i34) {
-        if (o->cb44) {
-            o->cb44(o->arg48);
+    play->ch[0]->vt->commit(play->ch[0], 1, &in);
+    play->ch[0]->vt->put(play->ch[0], 0, &out);
+    play->mDecodedSamples += numSamples;
+    play->mConsumedBytes = (CriBitsGetPos(play->bits) + 7) / 8;
+    play->mOutputSamples += take;
+    play->i2c += numSamples;
+    play->mNotifySampleCount += numSamples;
+    if (play->mNotifySampleLimit >= 0 && play->mNotifySampleCount >= play->mNotifySampleLimit) {
+        if (play->mNotifyCallback) {
+            play->mNotifyCallback(play->mNotifyArg);
         }
     }
-    if (o->i28 >= lim) {
-        o->state = 3;
+    if (play->mOutputSamples >= lim) {
+        play->state = 3;
     }
 }
 
-/* Same body as CriSplitSpan (cri_err.c) and func_0204e67c (cri_ahx_bitrd.c), on CriSpan. */
-void func_0204df00(CriSpan *src, int limit, CriSpan *a, CriSpan *b) {
+/* Same body as CriSplitSpan (cri_err.c) and CriBitsSplitSpan (cri_ahx_bitrd.c), on CriSpan. */
+void CriPlaySplitSpan(CriSpan *src, int limit, CriSpan *head, CriSpan *tail) {
     int len = src->len;
     char *p = src->ptr;
-    a->ptr = p;
-    a->len = len;
-    b->len = len;
-    if (a->len > limit) {
-        a->len = limit;
+    head->ptr = p;
+    head->len = len;
+    tail->len = len;
+    if (head->len > limit) {
+        head->len = limit;
     }
-    b->len = b->len - a->len;
-    if (b->len == 0) {
-        b->ptr = 0;
+    tail->len = tail->len - head->len;
+    if (tail->len == 0) {
+        tail->ptr = 0;
     } else {
-        b->ptr = (char *) a->ptr + a->len;
+        tail->ptr = (char *) head->ptr + head->len;
     }
 }
 
-void CriPlayAdvance(CriPlay *o) {
-    int s = o->state;
-    if (s == 2) {
-        CriPlayAdvanceState2(o);
-    } else if (s == 1) {
-        CriPlayAdvanceState1(o);
+void CriPlayAdvance(CriPlay *play) {
+    int state = play->state;
+    if (state == 2) {
+        CriPlayAdvanceState2(play);
+    } else if (state == 1) {
+        CriPlayAdvanceState1(play);
     }
 }
-int func_0204df6c(CriPlay *o) {
-    return o->i24;
+int CriPlayGetConsumedBytes(CriPlay *play) {
+    return play->mConsumedBytes;
 }
-int func_0204df74(CriPlay *o) {
-    return o->i28;
+int CriPlayGetOutputSamples(CriPlay *play) {
+    return play->mOutputSamples;
 }
-void func_0204df7c(CriPlay *o, void (*cb)(int, int, void *, int), int arg) {
-    o->cb4c = cb;
-    o->arg50 = arg;
+void CriPlaySetPcmCallback(CriPlay *play, void (*callback)(int, int, void *, int), int callbackArg) {
+    play->mPcmCallback = callback;
+    play->mPcmArg = callbackArg;
 }
-int func_0204df88(CriPlay *o) {
-    return func_0204b2dc(o->dec);
+int CriPlayGetBitsPerSample(CriPlay *play) {
+    return SndPlayerGetBitsPerSample(play->dec);
 }
-int func_0204df98(CriPlay *o) {
-    return func_0204b2e8(o->dec);
+int CriPlayGetBlockSamples(CriPlay *play) {
+    return SndPlayerGetBlockSamples(play->dec);
 }
-void func_0204dfa8(CriPlay *o, short *key) {
-    func_0204b314(o->dec, key);
+void CriPlaySetKey(CriPlay *play, short *key) {
+    SndPlayerSetKey(play->dec, key);
 }
-void func_0204dfb8(CriPlay *o, int v) {
-    o->i30 = v;
+void CriPlaySetMaxSamples(CriPlay *play, int maxSamples) {
+    play->mMaxSamples = maxSamples;
 }
-void func_0204dfc0(CriPlay *o) {
-    o->i0c = 1;
+void CriPlaySetInputEnd(CriPlay *play) {
+    play->mInputEnd = 1;
 }
-void func_0204dfcc(void **a, int *b) {
-    if (a) {
-        *a = data_020af610.table;
+void CriMpaGetWindowTable(void **table, int *size) {
+    if (table) {
+        *table = gCriMpaWindowTableRef.table;
     }
-    if (b) {
-        *b = data_020af610.size;
+    if (size) {
+        *size = gCriMpaWindowTableRef.size;
     }
 }
 
-const char *volatile const data_0209e420 = "\nAHX/NITRO Ver.1.85 Build:Apr 28 2008 14:12:47\n";
-struct CriTblRef data_020af610 = {data_020af618, 0x440};
-short data_020af618[0x220] = {
+const char *volatile const gCriAhxVersion = "\nAHX/NITRO Ver.1.85 Build:Apr 28 2008 14:12:47\n";
+struct CriTblRef gCriMpaWindowTableRef = {gCriMpaWindowTable, 0x440};
+short gCriMpaWindowTable[0x220] = {
     0,  -1,  13,  -28,  127,  -322, 410,   -2343, 4689, 2343, 410, 322,  127, 28,  13, 1,
     0,  -1,  13,  -32,  125,  -344, 372,   -2458, 4686, 2227, 445, 299,  128, 25,  12, 1,
     0,  -2,  13,  -36,  122,  -367, 330,   -2573, 4678, 2111, 477, 276,  130, 21,  12, 1,

@@ -18,12 +18,12 @@ typedef struct CriBits {
 } CriBits;
 
 CriBits *CriBitsCreate(CriVObj *src, char *buf, int size);
-void CriBitsClear(CriBits *r);
-void CriBitsReset(CriBits *r, CriVObj *src);
-int CriBitsCanRead(CriBits *r, int n);
-int CriBitsRead(CriBits *r, int n);
-int CriBitsGetPos(CriBits *r);
-int CriBitsIsEmpty(CriBits *r);
-int func_0204e7a0(CriBits *r);
+void CriBitsClear(CriBits *reader);
+void CriBitsReset(CriBits *reader, CriVObj *src);
+int CriBitsCanRead(CriBits *reader, int count);
+int CriBitsRead(CriBits *reader, int count);
+int CriBitsGetPos(CriBits *reader);
+int CriBitsIsEmpty(CriBits *reader);
+int CriBitsFindSync(CriBits *reader);
 
 #endif

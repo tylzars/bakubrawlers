@@ -6,29 +6,29 @@
 typedef struct CriRing {
     void *vt;           /* 0x00 */
     int used;           /* 0x04 */
-    void *p8;           /* 0x08 */
-    int c, d10;         /* 0x0c, 0x10 */
-    int rd, wr;         /* 0x14, 0x18 */
+    void *mUuid;           /* 0x08 */
+    int mDataBytes, mFreeBytes;         /* 0x0c, 0x10 */
+    int mFreePos, mDataPos;         /* 0x14, 0x18 */
     char *buf;          /* 0x1c */
     int size;           /* 0x20 */
     int extra;          /* 0x24 */
-    int tot28, tot2c, tot30, tot34;
-    void (*cb)(void *, int);   /* 0x38 */
-    void *cbarg;        /* 0x3c */
-    void (*peek)(void *, void *);  /* 0x40 */
-    void *peekarg;      /* 0x44 */
+    int mTotalFreeTaken, mTotalFreeCommitted, mTotalDataTaken, mTotalDataCommitted;
+    void (*mErrorCallback)(void *, int);   /* 0x38 */
+    void *mErrorArg;        /* 0x3c */
+    void (*mCommitCallback)(void *, void *);  /* 0x40 */
+    void *mCommitArg;      /* 0x44 */
 } CriRing;
 
 /* 0x24-byte object (6-entry pool) */
 typedef struct CriBuf {
     void *vt;           /* 0x00 */
     int used;           /* 0x04 */
-    void *p8;           /* 0x08 */
-    int c, d10;         /* 0x0c, 0x10 */
+    void *mUuid;           /* 0x08 */
+    int mDataBytes, mReadPos;         /* 0x0c, 0x10 */
     char *buf;          /* 0x14 */
     int size;           /* 0x18 */
-    void (*cb)(void *, int);   /* 0x1c */
-    void *cbarg;        /* 0x20 */
+    void (*mErrorCallback)(void *, int);   /* 0x1c */
+    void *mErrorArg;        /* 0x20 */
 } CriBuf;
 
 typedef struct CriUuid {
@@ -37,9 +37,9 @@ typedef struct CriUuid {
     unsigned char d4[8];
 } CriUuid;
 
-void CriRingSendJoinedText(const char *a, const char *b);
+void CriRingSendJoinedText(const char *code, const char *msg);
 void CriRingPoolAddRef(void);
 void CriRingPoolReleaseRef(void);
-void *CriRingAlloc(char *a, int b, int c);
+void *CriRingAlloc(char *buf, int size, int extra);
 
 #endif

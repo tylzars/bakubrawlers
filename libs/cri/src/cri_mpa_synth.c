@@ -4,115 +4,115 @@
 #include "cri_snd_tbl.h"
 #pragma dont_inline on
 
-extern MpTab data_02218f20;
-extern char *data_02218f30;
-extern char *data_02218f34;
-extern void (*data_020af5a0[16])(short *, short *, short *);
+extern MpTab gCriMpSynTables;
+extern char *gCriMpSynWindowSrc;
+extern char *gCriMpSynCosTableSrc;
+extern void (*gCriMpSynWindowFuncs[16])(short *, short *, short *);
 
 extern void memset(void *, int, int);
 
-asm void func_0204c088(const short *coef, const short *samples, short *out);
+asm void CriMpSynTransform(const short *input, const short *cosTable, short *out);
 
-void func_0204d864(void);
+void CriMpSynCopyTables(void);
 
-void func_0204d78c(MpSyn *s, short *in, int ch, short *out) {
-    short *dst;
-    short *win;
+void CriMpSynSynthesize(MpSyn *synth, short *input, int channel, short *output) {
+    short *history;
+    short *cosTable;
     int pos;
-    s->pos[ch] = (s->pos[ch] - 0x40) & 0x3ff;
-    pos = s->pos[ch];
-    dst = &s->buf[ch][pos];
-    win = s->win;
-    if (((unsigned) in & 0x1f) != 0 || ((unsigned) win & 0x1f) != 0) {
+    synth->pos[channel] = (synth->pos[channel] - 0x40) & 0x3ff;
+    pos = synth->pos[channel];
+    history = &synth->buf[channel][pos];
+    cosTable = synth->mCosTable;
+    if (((unsigned) input & 0x1f) != 0 || ((unsigned) cosTable & 0x1f) != 0) {
         for (;;) {
         }
     }
-    func_0204c088(in, win, dst);
-    pos = s->pos[ch];
-    data_020af5a0[pos >> 6](&s->buf[ch][pos], s->coef, out);
+    CriMpSynTransform(input, cosTable, history);
+    pos = synth->pos[channel];
+    gCriMpSynWindowFuncs[pos >> 6](&synth->buf[channel][pos], synth->mWindow, output);
 }
 
-void func_0204d814(char *p) {
-    data_02218f34 = p;
+void CriMpSynSetCosTableSrc(char *table) {
+    gCriMpSynCosTableSrc = table;
 }
-void func_0204d824(char *p) {
-    data_02218f30 = p;
+void CriMpSynSetWindowSrc(char *table) {
+    gCriMpSynWindowSrc = table;
 }
 
-void func_0204d834(void) {
-    if (data_02218f20.count == 0) {
-        func_0204d864();
+void CriMpSynAddRef(void) {
+    if (gCriMpSynTables.count == 0) {
+        CriMpSynCopyTables();
     }
-    data_02218f20.count++;
+    gCriMpSynTables.count++;
 }
 
-void func_0204d864(void) {
+void CriMpSynCopyTables(void) {
     int i;
     const char *src;
     char *dst;
-    if (data_02218f20.ready != 0) {
+    if (gCriMpSynTables.ready != 0) {
         return;
     }
-    src = data_02218f30;
+    src = gCriMpSynWindowSrc;
     dst = (char *) (((unsigned) src + 0x1f) & ~0x1f);
-    data_02218f20.coefCopy = dst;
+    gCriMpSynTables.mWindowCopy = dst;
     for (i = 0x400; i >= 0; i--) {
         dst[i] = src[i];
     }
-    src = data_02218f34;
+    src = gCriMpSynCosTableSrc;
     dst = (char *) (((unsigned) src + 0x1f) & ~0x1f);
-    data_02218f20.winCopy = dst;
+    gCriMpSynTables.mCosTableCopy = dst;
     for (i = 0x1000; i >= 0; i--) {
         dst[i] = src[i];
     }
-    data_02218f20.ready = 1;
+    gCriMpSynTables.ready = 1;
 }
 
-void func_0204d8e4(void) {
-    data_02218f20.count--;
+void CriMpSynReleaseRef(void) {
+    gCriMpSynTables.count--;
 }
 
-MpSyn *func_0204d8fc(void *work, int size) {
-    MpSyn *o = work;
-    memset(o, 0, size);
-    o->pos[0] = o->pos[1] = 0x40;
-    o->coef = (short *) data_02218f20.coefCopy;
-    o->win = (short *) data_02218f20.winCopy;
-    o->used = 1;
-    return o;
+MpSyn *CriMpSynCreate(void *work, int size) {
+    MpSyn *synth = work;
+    memset(synth, 0, size);
+    synth->pos[0] = synth->pos[1] = 0x40;
+    synth->mWindow = (short *) gCriMpSynTables.mWindowCopy;
+    synth->mCosTable = (short *) gCriMpSynTables.mCosTableCopy;
+    synth->used = 1;
+    return synth;
 }
 
-void func_0204d944(MpSyn *o) {
-    memset(o, 0, 0x814);
+void CriMpSynDestroy(MpSyn *synth) {
+    memset(synth, 0, 0x814);
 }
 
-void func_0204d95c(QEnt (*v)[16], int size) {
-    func_0204ad00(v);
+void CriAhxSetAllocTable(QEnt (*table)[16], int size) {
+    CriSndSetAllocTable(table);
 }
 
-extern void func_0204c40c(short *, short *, short *);
-extern void func_0204c544(short *, short *, short *);
-extern void func_0204c67c(short *, short *, short *);
-extern void func_0204c7b4(short *, short *, short *);
-extern void func_0204c8ec(short *, short *, short *);
-extern void func_0204ca24(short *, short *, short *);
-extern void func_0204cb5c(short *, short *, short *);
-extern void func_0204cc94(short *, short *, short *);
-extern void func_0204cdcc(short *, short *, short *);
-extern void func_0204cf04(short *, short *, short *);
-extern void func_0204d03c(short *, short *, short *);
-extern void func_0204d174(short *, short *, short *);
-extern void func_0204d2ac(short *, short *, short *);
-extern void func_0204d3e4(short *, short *, short *);
-extern void func_0204d51c(short *, short *, short *);
-extern void func_0204d654(short *, short *, short *);
+extern void CriMpSynWindow0(short *, short *, short *);
+extern void CriMpSynWindow1(short *, short *, short *);
+extern void CriMpSynWindow2(short *, short *, short *);
+extern void CriMpSynWindow3(short *, short *, short *);
+extern void CriMpSynWindow4(short *, short *, short *);
+extern void CriMpSynWindow5(short *, short *, short *);
+extern void CriMpSynWindow6(short *, short *, short *);
+extern void CriMpSynWindow7(short *, short *, short *);
+extern void CriMpSynWindow8(short *, short *, short *);
+extern void CriMpSynWindow9(short *, short *, short *);
+extern void CriMpSynWindow10(short *, short *, short *);
+extern void CriMpSynWindow11(short *, short *, short *);
+extern void CriMpSynWindow12(short *, short *, short *);
+extern void CriMpSynWindow13(short *, short *, short *);
+extern void CriMpSynWindow14(short *, short *, short *);
+extern void CriMpSynWindow15(short *, short *, short *);
 
-void (*data_020af5a0[16])(short *, short *, short *) = {
-    func_0204c40c, func_0204c544, func_0204c67c, func_0204c7b4, func_0204c8ec, func_0204ca24,
-    func_0204cb5c, func_0204cc94, func_0204cdcc, func_0204cf04, func_0204d03c, func_0204d174,
-    func_0204d2ac, func_0204d3e4, func_0204d51c, func_0204d654,
+void (*gCriMpSynWindowFuncs[16])(short *, short *, short *) = {
+    CriMpSynWindow0,  CriMpSynWindow1,  CriMpSynWindow2,  CriMpSynWindow3,  CriMpSynWindow4,  CriMpSynWindow5,
+    CriMpSynWindow6,  CriMpSynWindow7,  CriMpSynWindow8,  CriMpSynWindow9,  CriMpSynWindow10, CriMpSynWindow11,
+    CriMpSynWindow12, CriMpSynWindow13, CriMpSynWindow14, CriMpSynWindow15,
 };
 
-char *data_02218f34;
-char *data_02218f30;
-MpTab data_02218f20;
+char *gCriMpSynCosTableSrc;
+char *gCriMpSynWindowSrc;
+MpTab gCriMpSynTables;

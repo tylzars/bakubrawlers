@@ -9,39 +9,39 @@
 #include "cri_adx_ctrl2.h"
 
 CriSlot gSlots[4];
-int gFlag;
+int gCriSlotOddResult;
 
 extern void *memset(void *, int, int);
 
-void AdxAdvanceInner(Adx *p);
+void AdxAdvanceInner(Adx *adx);
 
-void AdxAdvance(Adx *p) {
-    func_0203edbc();
-    AdxAdvanceInner(p);
-    func_0203edc0();
+void AdxAdvance(Adx *adx) {
+    CriAdxApiEnter();
+    AdxAdvanceInner(adx);
+    CriAdxApiLeave();
 }
 
-void AdxAdvanceInner(Adx *p) {
-    if (p == 0) {
+void AdxAdvanceInner(Adx *adx) {
+    if (adx == 0) {
         SendErr("E02080842 adxt_ExecHndl: parameter error");
         return;
     }
     {
-        int t = p->state;
-        if (t == 3) {
-            AdxAdvanceState3(p);
-        } else if (t == 1) {
-            AdxAdvanceState1(p);
-        } else if (t == 2) {
-            AdxAdvanceState2(p);
-        } else if (t == 4) {
-            AdxAdvanceState4(p);
-        } else if (t == 5) {
-            AdxAdvanceState5(p);
+        int state = adx->state;
+        if (state == 3) {
+            AdxAdvanceState3(adx);
+        } else if (state == 1) {
+            AdxAdvanceState1(adx);
+        } else if (state == 2) {
+            AdxAdvanceState2(adx);
+        } else if (state == 4) {
+            AdxAdvanceState4(adx);
+        } else if (state == 5) {
+            AdxAdvanceState5(adx);
         }
     }
-    AdxCheckInputEnd(p);
-    AdxCheckError(p);
+    AdxCheckInputEnd(adx);
+    AdxCheckError(adx);
 }
 
 void CriSlotClearAll(void) {
@@ -49,151 +49,152 @@ void CriSlotClearAll(void) {
 }
 
 CriSlot *CriSlotAlloc(void) {
-    int i;
-    CriSlot *p;
-    for (i = 0; i < 4; i++) {
-        if (gSlots[i].used == 0) {
+    int index;
+    CriSlot *slot;
+    for (index = 0; index < 4; index++) {
+        if (gSlots[index].used == 0) {
             break;
         }
     }
-    if (i == 4) {
+    if (index == 4) {
         return 0;
     }
-    p = &gSlots[i];
-    memset(p, 0, 0x3c);
-    p->used = 1;
-    p->idx = i;
-    p->i8 = 0;
-    p->state = 0;
-    func_0203edc4(0x1f4, 0xac44, &p->s30, &p->s32);
-    p->u28.b[0] = 0;
-    p->u28.b[1] = 0;
-    p->u28.b[2] = 0;
-    p->u28.b[3] = 0;
-    p->u28.b[4] = 0;
-    p->u28.b[5] = 0;
-    p->u28.b[6] = 0;
-    p->u28.b[7] = 0;
-    return p;
+    slot = &gSlots[index];
+    memset(slot, 0, 0x3c);
+    slot->used = 1;
+    slot->idx = index;
+    slot->i8 = 0;
+    slot->state = 0;
+    CriAdxComputeCoefs(0x1f4, 0xac44, &slot->mCoef1, &slot->mCoef2);
+    slot->mHistory.b[0] = 0;
+    slot->mHistory.b[1] = 0;
+    slot->mHistory.b[2] = 0;
+    slot->mHistory.b[3] = 0;
+    slot->mHistory.b[4] = 0;
+    slot->mHistory.b[5] = 0;
+    slot->mHistory.b[6] = 0;
+    slot->mHistory.b[7] = 0;
+    return slot;
 }
 
-void func_02044790(CriSlot *p, int a, int b) {
-    func_0203edc4(b, a, &p->s30, &p->s32);
+void CriSlotSetCutoff(CriSlot *slot, int sampleRate, int cutoffHz) {
+    CriAdxComputeCoefs(cutoffHz, sampleRate, &slot->mCoef1, &slot->mCoef2);
 }
 
-void func_020447ac(CriSlot *p, short *a, short *b) {
-    p->u28.s[0] = a[0];
-    p->u28.s[1] = b[0];
-    p->u28.s[2] = a[1];
-    p->u28.s[3] = b[1];
+void CriSlotSetHistory(CriSlot *slot, short *hist1, short *hist2) {
+    slot->mHistory.s[0] = hist1[0];
+    slot->mHistory.s[1] = hist2[0];
+    slot->mHistory.s[2] = hist1[1];
+    slot->mHistory.s[3] = hist2[1];
 }
 
-void func_020447d0(CriSlot *p, short *a, short *b) {
-    a[0] = p->u28.s[0];
-    b[0] = p->u28.s[1];
-    a[1] = p->u28.s[2];
-    b[1] = p->u28.s[3];
+void CriSlotGetHistory(CriSlot *slot, short *hist1, short *hist2) {
+    hist1[0] = slot->mHistory.s[0];
+    hist2[0] = slot->mHistory.s[1];
+    hist1[1] = slot->mHistory.s[2];
+    hist2[1] = slot->mHistory.s[3];
 }
 
-void func_020447f4(CriSlot *p, int a, int b, int c) {
-    p->s34 = a;
-    p->s36 = b;
-    p->s38 = c;
+void CriSlotSetKey(CriSlot *slot, int keySeed, int keyMul, int keyAdd) {
+    slot->mKeySeed = keySeed;
+    slot->mKeyMul = keyMul;
+    slot->mKeyAdd = keyAdd;
 }
 
-void func_02044804(CriSlot *p, short *a, short *b, short *c) {
-    *a = p->s34;
-    *b = p->s36;
-    *c = p->s38;
+void CriSlotGetKey(CriSlot *slot, short *keySeed, short *keyMul, short *keyAdd) {
+    *keySeed = slot->mKeySeed;
+    *keyMul = slot->mKeyMul;
+    *keyAdd = slot->mKeyAdd;
 }
 
-void CriSlotDealloc(CriSlot *p) {
-    if (p == 0) {
+void CriSlotDealloc(CriSlot *slot) {
+    if (slot == 0) {
         return;
     }
-    p->used = 0;
-    memset(p, 0, 0x3c);
+    slot->used = 0;
+    memset(slot, 0, 0x3c);
 }
 
-int CriSlotGetState(CriSlot *p) {
-    return p->state;
+int CriSlotGetState(CriSlot *slot) {
+    return slot->state;
 }
 
-int CriSlotSetupMode1(CriSlot *p, unsigned char *a, int b, short *c, short *d) {
-    if (p->state != 0) {
+int CriSlotSetupMode1(CriSlot *slot, unsigned char *input, int numBlocks, short *output, short *output2) {
+    if (slot->state != 0) {
         return 0;
     }
-    p->mode = 1;
-    p->a18 = a;
-    p->a1c = b;
-    p->a20 = c;
-    p->a24 = d;
+    slot->mode = 1;
+    slot->mInput = input;
+    slot->mNumBlocks = numBlocks;
+    slot->mOutput = output;
+    slot->mOutput2 = output2;
     return 1;
 }
 
-int CriSlotSetupMode2(CriSlot *p, unsigned char *a, int b, short *c, short *d) {
-    if (p->state != 0) {
+int CriSlotSetupMode2(CriSlot *slot, unsigned char *input, int numBlocks, short *output, short *output2) {
+    if (slot->state != 0) {
         return 0;
     }
-    p->mode = 2;
-    p->a18 = a;
-    p->a1c = b;
-    p->a20 = c;
-    p->a24 = d;
+    slot->mode = 2;
+    slot->mInput = input;
+    slot->mNumBlocks = numBlocks;
+    slot->mOutput = output;
+    slot->mOutput2 = output2;
     return 1;
 }
 
-void CriSlotStart(CriSlot *p) {
-    if (p->state != 0) {
+void CriSlotStart(CriSlot *slot) {
+    if (slot->state != 0) {
         return;
     }
-    p->result = 0;
-    p->state = 1;
+    slot->result = 0;
+    slot->state = 1;
 }
 
-void CriSlotStop(CriSlot *p) {
-    p->state = 0;
-    p->u28.b[0] = 0;
-    p->u28.b[1] = 0;
-    p->u28.b[2] = 0;
-    p->u28.b[3] = 0;
-    p->u28.b[4] = 0;
-    p->u28.b[5] = 0;
-    p->u28.b[6] = 0;
-    p->u28.b[7] = 0;
+void CriSlotStop(CriSlot *slot) {
+    slot->state = 0;
+    slot->mHistory.b[0] = 0;
+    slot->mHistory.b[1] = 0;
+    slot->mHistory.b[2] = 0;
+    slot->mHistory.b[3] = 0;
+    slot->mHistory.b[4] = 0;
+    slot->mHistory.b[5] = 0;
+    slot->mHistory.b[6] = 0;
+    slot->mHistory.b[7] = 0;
 }
 
-void func_020448fc(CriSlot *p) {
-    if (p->state == 3) {
-        p->state = 0;
+void CriSlotClearDone(CriSlot *slot) {
+    if (slot->state == 3) {
+        slot->state = 0;
     }
 }
 
-int CriSlotGetResult(CriSlot *p) {
-    return p->result;
+int CriSlotGetResult(CriSlot *slot) {
+    return slot->result;
 }
 
-void func_02044918(void) {
-    gFlag = 1;
+void CriSlotSetOddResult(void) {
+    gCriSlotOddResult = 1;
 }
 
-void CriSlotRun(CriSlot *p) {
-    if (p->state == 1) {
-        p->state = 2;
+void CriSlotRun(CriSlot *slot) {
+    if (slot->state == 1) {
+        slot->state = 2;
     }
-    if (p->state != 2) {
+    if (slot->state != 2) {
         return;
     }
-    if (p->mode == 1) {
-        p->result = func_0203f714(p->a18, p->a1c, p->a20, &p->u28.s[0], p->s30, p->s32, &p->s34, p->s36, p->s38);
+    if (slot->mode == 1) {
+        slot->result = CriAdxDecodeMono(slot->mInput, slot->mNumBlocks, slot->mOutput, &slot->mHistory.s[0],
+                                        slot->mCoef1, slot->mCoef2, &slot->mKeySeed, slot->mKeyMul, slot->mKeyAdd);
     } else {
-        int r = func_0204006c(p->a18, p->a1c, p->a20, &p->u28.s[0], p->a24, &p->u28.s[2], p->s30, p->s32, &p->s34,
-                              p->s36, p->s38);
-        p->result = r;
-        if (r % 2 == 1) {
-            func_02044918();
+        int result = CriAdxDecodeStereo(slot->mInput, slot->mNumBlocks, slot->mOutput, &slot->mHistory.s[0],
+                                        slot->mOutput2, &slot->mHistory.s[2], slot->mCoef1, slot->mCoef2,
+                                        &slot->mKeySeed, slot->mKeyMul, slot->mKeyAdd);
+        slot->result = result;
+        if (result % 2 == 1) {
+            CriSlotSetOddResult();
         }
     }
-    p->state = 3;
+    slot->state = 3;
 }
-

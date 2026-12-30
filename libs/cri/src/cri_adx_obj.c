@@ -40,9 +40,9 @@ extern void AdxSetVolumeInner(Adx *, int);
 
 Adx *AdxAlloc(int nch, char *buf, int size) {
     Adx *adx;
-    func_0203edbc();
+    CriAdxApiEnter();
     adx = AdxAllocInner(nch, buf, size);
-    func_0203edc0();
+    CriAdxApiLeave();
     return adx;
 }
 
@@ -114,13 +114,13 @@ Adx *AdxAllocInner(int nch, char *buf, int size) {
         AdxDeallocInner(adx);
         return 0;
     }
-    adx->p94 = func_02051524(adx->mStreamRing);
-    if (adx->p94 == 0) {
+    adx->mStmHook = AdxNopCreateStmHook(adx->mStreamRing);
+    if (adx->mStmHook == 0) {
         AdxDeallocInner(adx);
         return 0;
     }
-    AdxNopAttachHookStm(adx->p94, adx->stm);
-    func_0203eda4();
+    AdxNopAttachHookStm(adx->mStmHook, adx->stm);
+    CriAdxLockEnter();
     adx->mExecRate = gAdxServer.mExecRate;
     adx->mStreamBufSectors = adx->mStreamBufSize / 2048;
     adx->mReadThresholdSectors = 0.85f * (float) adx->mStreamBufSectors;
@@ -143,15 +143,15 @@ Adx *AdxAllocInner(int nch, char *buf, int size) {
     AdxSetChainFlagInner(adx, 0);
     AdxSetUseHeaderLevels(adx, 1);
     adx->used = 1;
-    func_0203edb0();
+    CriAdxLockLeave();
     return adx;
 }
 
 Adx *AdxAllocNch1(char *buf, int size) {
     Adx *adx;
-    func_0203edbc();
+    CriAdxApiEnter();
     adx = AdxAllocNch1Inner(buf, size);
-    func_0203edc0();
+    CriAdxApiLeave();
     return adx;
 }
 
@@ -170,9 +170,9 @@ void AdxCallDeallocCallback(Adx *adx) {
 }
 
 void AdxDealloc(Adx *adx) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxDeallocInner(adx);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxDeallocInner(Adx *adx) {
@@ -203,12 +203,12 @@ void AdxDeallocInner(Adx *adx) {
         StmSetReadEndCallback(handle, 0, 0);
         StmDealloc(handle);
     }
-    if (adx->p94) {
-        handle = adx->p94;
-        adx->p94 = 0;
+    if (adx->mStmHook) {
+        handle = adx->mStmHook;
+        adx->mStmHook = 0;
         AdxNopDeallocStmHook(handle);
     }
-    func_0203eda4();
+    CriAdxLockEnter();
     stream = adx->mStreamRing;
     if (stream) {
         adx->mStreamRing = 0;
@@ -238,13 +238,13 @@ void AdxDeallocInner(Adx *adx) {
     }
     memset(adx, 0, 0xc4);
     adx->used = 0;
-    func_0203edb0();
+    CriAdxLockLeave();
 }
 
 void AdxDeallocAll(void) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxDeallocAllInner();
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxDeallocAllInner(void) {
@@ -297,7 +297,7 @@ void AdxStartFile(Adx *adx, char *name, int openArg, int startSector, int sector
 }
 
 void AdxStopPlayback(Adx *adx) {
-    func_0203eda4();
+    CriAdxLockEnter();
     RnaSetTransfer(adx->mOutput, 0);
     RnaSetSndOutStarted(adx->mOutput, 0);
     CriStmStop(adx->mDecoder);
@@ -312,13 +312,13 @@ void AdxStopPlayback(Adx *adx) {
     adx->mSource = 0;
     adx->state = 0;
     adx->mOpenPending = 0;
-    func_0203edb0();
+    CriAdxLockLeave();
 }
 
 void AdxStop(Adx *adx) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxStopInner(adx);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxStopInner(Adx *adx) {
@@ -330,7 +330,7 @@ void AdxStopInner(Adx *adx) {
         StmCloseFile(adx->stm);
     }
     if (adx->mode == 4) {
-        AdxNopStopStmHook(adx->p94);
+        AdxNopStopStmHook(adx->mStmHook);
         if (adx->mSource) {
             adx->mSource->vt->reset(adx->mSource);
         }
@@ -340,9 +340,9 @@ void AdxStopInner(Adx *adx) {
 
 int AdxGetState(Adx *adx) {
     int state;
-    func_0203edbc();
+    CriAdxApiEnter();
     state = AdxGetStateInner(adx);
-    func_0203edc0();
+    CriAdxApiLeave();
     return state;
 }
 
@@ -357,9 +357,9 @@ int AdxGetStateInner(Adx *adx) {
 
 int AdxGetNumChannels(Adx *adx) {
     int count;
-    func_0203edbc();
+    CriAdxApiEnter();
     count = AdxGetNumChannelsInner(adx);
-    func_0203edc0();
+    CriAdxApiLeave();
     return count;
 }
 
@@ -375,9 +375,9 @@ int AdxGetNumChannelsInner(Adx *adx) {
 }
 
 void AdxSetPan(Adx *adx, int channel, int pan) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxSetPanInner(adx, channel, pan);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxSetPanInner(Adx *adx, int channel, int pan) {
@@ -428,9 +428,9 @@ void AdxSetPanInner(Adx *adx, int channel, int pan) {
 }
 
 void AdxSetVolume(Adx *adx, int volume) {
-    func_0203edbc();
+    CriAdxApiEnter();
     AdxSetVolumeInner(adx, volume);
-    func_0203edc0();
+    CriAdxApiLeave();
 }
 
 void AdxSetVolumeInner(Adx *adx, int volume) {
@@ -450,8 +450,8 @@ void AdxSetVolumeInner(Adx *adx, int volume) {
 
 int AdxGetVolume(Adx *adx) {
     int volume;
-    func_0203edbc();
+    CriAdxApiEnter();
     volume = AdxGetVolumeInner(adx);
-    func_0203edc0();
+    CriAdxApiLeave();
     return volume;
 }

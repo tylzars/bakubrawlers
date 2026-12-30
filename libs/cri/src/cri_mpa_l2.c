@@ -4,20 +4,20 @@
 #include "cri_snd_tbl.h"
 #pragma dont_inline on
 
-void func_0204b314(void *o, void *s) {
-    unsigned i;
-    unsigned char *q = (unsigned char *) s;
-    unsigned char *d = (unsigned char *) o + 0xa24;
-    for (i = 4; i != 0; i--) {
-        unsigned char x = q[0], y = q[1];
-        q += 2;
-        d[0] = x;
-        d[1] = y;
-        d += 2;
+void SndPlayerSetKey(void *player, void *key) {
+    unsigned count;
+    unsigned char *src = (unsigned char *) key;
+    unsigned char *dst = (unsigned char *) player + 0xa24;
+    for (count = 4; count != 0; count--) {
+        unsigned char first = src[0], second = src[1];
+        src += 2;
+        dst[0] = first;
+        dst[1] = second;
+        dst += 2;
     }
 }
 
-int data_020ae2d0[2][4] = {
+int gCriMpaSampleRates[2][4] = {
     {
         22050,
         24000,
@@ -139,7 +139,7 @@ int data_020ae2f0[2][3][15] = {
         },
     },
 };
-int data_020ae458[3][4] = {
+int gCriMpaJointBounds[3][4] = {
     {
         4,
         8,
@@ -160,254 +160,259 @@ int data_020ae458[3][4] = {
     },
 };
 
-int func_0204b344(CriBits *bs, FrameHdr *h) {
-    h->id = CriBitsRead(bs, 1);
-    h->layer = 4 - CriBitsRead(bs, 2);
-    h->nocrc = CriBitsRead(bs, 1) == 0;
-    h->bitrate = CriBitsRead(bs, 4);
-    h->freq = CriBitsRead(bs, 2);
-    h->pad = CriBitsRead(bs, 1);
-    h->priv = CriBitsRead(bs, 1);
-    h->mode = CriBitsRead(bs, 2);
-    h->modeext = CriBitsRead(bs, 2);
-    h->copy = CriBitsRead(bs, 1);
-    h->orig = CriBitsRead(bs, 1);
-    h->emph = CriBitsRead(bs, 2);
-    if (h->mode != 3 || h->modeext != 0) {
+int CriMpaReadFrameHdr(CriBits *reader, FrameHdr *hdr) {
+    hdr->id = CriBitsRead(reader, 1);
+    hdr->layer = 4 - CriBitsRead(reader, 2);
+    hdr->nocrc = CriBitsRead(reader, 1) == 0;
+    hdr->bitrate = CriBitsRead(reader, 4);
+    hdr->freq = CriBitsRead(reader, 2);
+    hdr->pad = CriBitsRead(reader, 1);
+    hdr->priv = CriBitsRead(reader, 1);
+    hdr->mode = CriBitsRead(reader, 2);
+    hdr->modeext = CriBitsRead(reader, 2);
+    hdr->copy = CriBitsRead(reader, 1);
+    hdr->orig = CriBitsRead(reader, 1);
+    hdr->emph = CriBitsRead(reader, 2);
+    if (hdr->mode != 3 || hdr->modeext != 0) {
         return -1;
     }
     return 0;
 }
 
-int func_0204b438(FrameHdr *h, int b, QEnt (**c)[16]) {
-    return func_0204ab20(0, c);
+int CriMpaLookupAllocTable(FrameHdr *hdr, int numChannels, QEnt (**table)[16]) {
+    return CriSndGetAllocTable(0, table);
 }
 
-void func_0204b44c(FrameHdr *h, SbInfo *si) {
-    int r;
-    if (si->i0 == 0) {
-        if (h->mode == 3) {
-            si->nch = 1;
+void CriMpaSetSbInfo(FrameHdr *hdr, SbInfo *info) {
+    int limit;
+    if (info->mHasHdrInfo == 0) {
+        if (hdr->mode == 3) {
+            info->nch = 1;
         } else {
-            si->nch = 2;
+            info->nch = 2;
         }
     }
-    if (h->layer != 2) {
-        r = 0x20;
+    if (hdr->layer != 2) {
+        limit = 0x20;
     } else {
-        r = func_0204b438(h, si->nch, &si->alloc);
+        limit = CriMpaLookupAllocTable(hdr, info->nch, &info->alloc);
     }
-    si->sblimit = r;
-    if (h->mode == 1) {
-        r = data_020ae458[h->layer][h->modeext];
+    info->sblimit = limit;
+    if (hdr->mode == 1) {
+        limit = gCriMpaJointBounds[hdr->layer][hdr->modeext];
     } else {
-        r = si->sblimit;
+        limit = info->sblimit;
     }
-    si->bound = r;
-    if (si->i0 == 0) {
-        si->i8 = data_020ae2d0[h->id][h->freq];
+    info->bound = limit;
+    if (info->mHasHdrInfo == 0) {
+        info->mSampleRate = gCriMpaSampleRates[hdr->id][hdr->freq];
     }
 }
 
-void func_0204b4f8(CriBits *bs, SbInfo *si, int (*out)[32]) {
-    int i, ch;
-    QEnt(*tab)[16] = si->alloc;
-    int bound = si->bound, sblimit = si->sblimit, nch = si->nch;
-    for (i = 0; i < bound; i++) {
-        for (ch = 0; ch < nch; ch++) {
-            out[ch][i] = CriBitsRead(bs, tab[i][0].bits);
+void CriMpaReadAlloc(CriBits *reader, SbInfo *info, int (*alloc)[32]) {
+    int subband, channel;
+    QEnt(*table)[16] = info->alloc;
+    int bound = info->bound, sblimit = info->sblimit, nch = info->nch;
+    for (subband = 0; subband < bound; subband++) {
+        for (channel = 0; channel < nch; channel++) {
+            alloc[channel][subband] = CriBitsRead(reader, table[subband][0].bits);
         }
     }
-    for (i = bound; i < sblimit; i++) {
-        int v = CriBitsRead(bs, tab[i][0].bits);
-        out[1][i] = v;
-        out[0][i] = v;
+    for (subband = bound; subband < sblimit; subband++) {
+        int value = CriBitsRead(reader, table[subband][0].bits);
+        alloc[1][subband] = value;
+        alloc[0][subband] = value;
     }
-    for (i = sblimit; i < 32; i++) {
-        for (ch = 0; ch < nch; ch++) {
-            out[ch][i] = 0;
+    for (subband = sblimit; subband < 32; subband++) {
+        for (channel = 0; channel < nch; channel++) {
+            alloc[channel][subband] = 0;
         }
     }
 }
 
-void func_0204b5f4(CriBits *bs, SbInfo *si, int (*alloc)[32], int (*sfsel)[32], int (*scf)[3][32]) {
-    int sblimit = si->sblimit;
-    int nch = si->nch;
-    int sb, ch;
-    short m;
+void CriMpaReadScaleFactors(CriBits *reader, SbInfo *info, int (*alloc)[32], int (*scaleSelect)[32],
+                            int (*scaleFactors)[3][32]) {
+    int sblimit = info->sblimit;
+    int nch = info->nch;
+    int subband, channel;
+    short mask;
     if (alloc[0][0] != 0) {
-        sfsel[0][0] = CriBitsRead(bs, 2);
+        scaleSelect[0][0] = CriBitsRead(reader, 2);
     } else {
-        sfsel[0][0] = 0;
+        scaleSelect[0][0] = 0;
     }
-    m = si->sel[sfsel[0][0]];
-    for (sb = 1; sb < sblimit; sb++) {
-        if (alloc[0][sb] != 0) {
-            sfsel[0][sb] = CriBitsRead(bs, 2);
-            sfsel[0][sb] ^= m & 3;
+    mask = info->mKeyMasks[scaleSelect[0][0]];
+    for (subband = 1; subband < sblimit; subband++) {
+        if (alloc[0][subband] != 0) {
+            scaleSelect[0][subband] = CriBitsRead(reader, 2);
+            scaleSelect[0][subband] ^= mask & 3;
         }
-        m >>= 2;
+        mask >>= 2;
     }
-    for (sb = sblimit; sb < 32; sb++) {
-        for (ch = 0; ch < nch; ch++) {
-            sfsel[ch][sb] = 0;
+    for (subband = sblimit; subband < 32; subband++) {
+        for (channel = 0; channel < nch; channel++) {
+            scaleSelect[channel][subband] = 0;
         }
     }
-    for (sb = 0; sb < sblimit; sb++) {
-        for (ch = 0; ch < nch; ch++) {
-            if (alloc[ch][sb] != 0) {
-                switch (sfsel[ch][sb]) {
+    for (subband = 0; subband < sblimit; subband++) {
+        for (channel = 0; channel < nch; channel++) {
+            if (alloc[channel][subband] != 0) {
+                switch (scaleSelect[channel][subband]) {
                     case 0:
-                        scf[ch][0][sb] = CriBitsRead(bs, 6);
-                        scf[ch][1][sb] = CriBitsRead(bs, 6);
-                        scf[ch][2][sb] = CriBitsRead(bs, 6);
+                        scaleFactors[channel][0][subband] = CriBitsRead(reader, 6);
+                        scaleFactors[channel][1][subband] = CriBitsRead(reader, 6);
+                        scaleFactors[channel][2][subband] = CriBitsRead(reader, 6);
                         break;
                     case 1:
-                        scf[ch][0][sb] = scf[ch][1][sb] = CriBitsRead(bs, 6);
-                        scf[ch][2][sb] = CriBitsRead(bs, 6);
+                        scaleFactors[channel][0][subband] = scaleFactors[channel][1][subband] = CriBitsRead(reader, 6);
+                        scaleFactors[channel][2][subband] = CriBitsRead(reader, 6);
                         break;
                     case 3:
-                        scf[ch][0][sb] = CriBitsRead(bs, 6);
-                        scf[ch][1][sb] = scf[ch][2][sb] = CriBitsRead(bs, 6);
+                        scaleFactors[channel][0][subband] = CriBitsRead(reader, 6);
+                        scaleFactors[channel][1][subband] = scaleFactors[channel][2][subband] = CriBitsRead(reader, 6);
                         break;
                     case 2:
-                        scf[ch][0][sb] = scf[ch][1][sb] = scf[ch][2][sb] = CriBitsRead(bs, 6);
+                        scaleFactors[channel][0][subband] = scaleFactors[channel][1][subband] =
+                            scaleFactors[channel][2][subband] = CriBitsRead(reader, 6);
                         break;
                 }
             } else {
-                scf[ch][0][sb] = scf[ch][1][sb] = scf[ch][2][sb] = 0x3f;
+                scaleFactors[channel][0][subband] = scaleFactors[channel][1][subband] =
+                    scaleFactors[channel][2][subband] = 0x3f;
             }
         }
     }
     for (; sblimit < 32; sblimit++) {
-        for (ch = 0; ch < nch; ch++) {
-            scf[ch][0][sblimit] = scf[ch][1][sblimit] = scf[ch][2][sblimit] = 0x3f;
+        for (channel = 0; channel < nch; channel++) {
+            scaleFactors[channel][0][sblimit] = scaleFactors[channel][1][sblimit] = scaleFactors[channel][2][sblimit] =
+                0x3f;
         }
     }
 }
 
-int data_020ae488[9] = {0, 1, 3, 7, 0xf, 0x1f, 0x3f, 0x7f, 0xff};
+int gCriMpaBitMasks[9] = {0, 1, 3, 7, 0xf, 0x1f, 0x3f, 0x7f, 0xff};
 
-// `long` part/sb/ch/nch/bound fix the stack frame. The generic grouping loop counts with `a` (the allocation
+// `long` part/subband/channel/numChannels/bound fix the stack frame. The generic grouping loop counts with `code` (the allocation
 // value, dead by then); a separate counter variable takes a different callee-saved register.
-void func_0204b880(CriBits *bs, SbInfo *si, int (*alloc)[32], int (*scf)[3][32], long part, short (*out)[3][32], int *mtab) {
-    long sb, ch, nch, bound;
-    QEnt(*tab)[16];
+void CriMpaDecodeSamples(CriBits *reader, SbInfo *info, int (*alloc)[32], int (*scaleFactors)[3][32], long part,
+                         short (*samples)[3][32], int *scaleTable) {
+    long subband, channel, numChannels, bound;
+    QEnt(*table)[16];
     int sblimit;
-    sblimit = si->sblimit;
-    nch = si->nch;
-    bound = si->bound;
-    tab = si->alloc;
-    for (sb = 0; sb < sblimit; sb++) {
-        for (ch = 0; ch < (sb < bound ? nch : 1); ch++) {
-            int a = alloc[ch][sb];
-            if (a != 0) {
-                QEnt *e = &tab[sb][a];
-                int mul, add;
-                int g;
-                int t;
-                add = e->add;
-                mul = e->mul;
-                g = mtab[scf[ch][part][sb]];
-                if (e->cls == 3) {
-                    int nb = e->bits;
-                    if (nb <= 8) {
-                        int v = CriBitsRead(bs, nb * 3);
-                        int m = data_020ae488[nb];
-                        int x0 = v & m;
-                        int x1 = (v >> nb) & m;
-                        int x2 = (v >> nb) >> nb;
-                        t = (mul * x0 + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][2][sb] = t;
-                        t = (mul * x1 + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][1][sb] = t;
-                        t = (x2 * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][0][sb] = t;
+    sblimit = info->sblimit;
+    numChannels = info->nch;
+    bound = info->bound;
+    table = info->alloc;
+    for (subband = 0; subband < sblimit; subband++) {
+        for (channel = 0; channel < (subband < bound ? numChannels : 1); channel++) {
+            int code = alloc[channel][subband];
+            if (code != 0) {
+                QEnt *quant = &table[subband][code];
+                int scale, offset;
+                int factor;
+                int sample;
+                offset = quant->add;
+                scale = quant->mul;
+                factor = scaleTable[scaleFactors[channel][part][subband]];
+                if (quant->cls == 3) {
+                    int width = quant->bits;
+                    if (width <= 8) {
+                        int packed = CriBitsRead(reader, width * 3);
+                        int mask = gCriMpaBitMasks[width];
+                        int first = packed & mask;
+                        int second = (packed >> width) & mask;
+                        int third = (packed >> width) >> width;
+                        sample = (scale * first + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][2][subband] = sample;
+                        sample = (scale * second + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][1][subband] = sample;
+                        sample = (third * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][0][subband] = sample;
                     } else {
-                        t = CriBitsRead(bs, nb);
-                        t = (t * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][0][sb] = t;
-                        t = CriBitsRead(bs, nb);
-                        t = (t * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][1][sb] = t;
-                        t = CriBitsRead(bs, nb);
-                        t = (t * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][2][sb] = t;
+                        sample = CriBitsRead(reader, width);
+                        sample = (sample * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][0][subband] = sample;
+                        sample = CriBitsRead(reader, width);
+                        sample = (sample * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][1][subband] = sample;
+                        sample = CriBitsRead(reader, width);
+                        sample = (sample * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][2][subband] = sample;
                     }
                 } else {
-                    int grp = e->grp;
-                    int v = CriBitsRead(bs, e->bits);
-                    if (grp == 3) {
-                        t = (v % 3 * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][0][sb] = t;
-                        v /= 3;
-                        t = (v % 3 * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][1][sb] = t;
-                        v /= 3;
-                        t = (v % 3 * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][2][sb] = t;
-                    } else if (grp == 5) {
-                        t = v % 5;
-                        v /= 5;
-                        t = (t * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][0][sb] = t;
-                        t = (v % 5 * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][1][sb] = t;
-                        v /= 5;
-                        t = (v % 5 * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][2][sb] = t;
-                    } else if (grp == 9) {
-                        t = v % 9;
-                        v /= 9;
-                        t = (t * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][0][sb] = t;
-                        t = (v % 9 * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][1][sb] = t;
-                        v /= 9;
-                        t = (v % 9 * mul + add) >> 2;
-                        t = (t * g) >> 16;
-                        out[ch][2][sb] = t;
+                    int levels = quant->grp;
+                    int packed = CriBitsRead(reader, quant->bits);
+                    if (levels == 3) {
+                        sample = (packed % 3 * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][0][subband] = sample;
+                        packed /= 3;
+                        sample = (packed % 3 * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][1][subband] = sample;
+                        packed /= 3;
+                        sample = (packed % 3 * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][2][subband] = sample;
+                    } else if (levels == 5) {
+                        sample = packed % 5;
+                        packed /= 5;
+                        sample = (sample * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][0][subband] = sample;
+                        sample = (packed % 5 * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][1][subband] = sample;
+                        packed /= 5;
+                        sample = (packed % 5 * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][2][subband] = sample;
+                    } else if (levels == 9) {
+                        sample = packed % 9;
+                        packed /= 9;
+                        sample = (sample * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][0][subband] = sample;
+                        sample = (packed % 9 * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][1][subband] = sample;
+                        packed /= 9;
+                        sample = (packed % 9 * scale + offset) >> 2;
+                        sample = (sample * factor) >> 16;
+                        samples[channel][2][subband] = sample;
                     } else {
-                        for (a = 0; a < 3; a++) {
-                            t = v % grp;
-                            t = (t * mul + add) >> 2;
-                            t = (t * g) >> 16;
-                            out[ch][a][sb] = t;
-                            v /= grp;
+                        for (code = 0; code < 3; code++) {
+                            sample = packed % levels;
+                            sample = (sample * scale + offset) >> 2;
+                            sample = (sample * factor) >> 16;
+                            samples[channel][code][subband] = sample;
+                            packed /= levels;
                         }
                     }
                 }
             } else {
-                out[ch][0][sb] = 0;
-                out[ch][1][sb] = 0;
-                out[ch][2][sb] = 0;
+                samples[channel][0][subband] = 0;
+                samples[channel][1][subband] = 0;
+                samples[channel][2][subband] = 0;
             }
-            if (nch == 2 && sb >= bound) {
-                int i;
-                for (i = 0; i < 3; i++) {
-                    out[1][i][sb] = out[0][i][sb];
+            if (numChannels == 2 && subband >= bound) {
+                int sampleIndex;
+                for (sampleIndex = 0; sampleIndex < 3; sampleIndex++) {
+                    samples[1][sampleIndex][subband] = samples[0][sampleIndex][subband];
                 }
             }
         }
     }
     for (; sblimit < 32; sblimit++) {
-        for (sb = 0; sb < nch; sb++) {
-            for (ch = 0; ch < 3; ch++) {
-                out[sb][ch][sblimit] = 0;
+        for (subband = 0; subband < numChannels; subband++) {
+            for (channel = 0; channel < 3; channel++) {
+                samples[subband][channel][sblimit] = 0;
             }
         }
     }

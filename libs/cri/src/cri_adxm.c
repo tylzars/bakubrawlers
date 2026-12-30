@@ -125,7 +125,7 @@ void CriGlobInit(CriMemCfg *cfg, int idCount, const void *ids, void (*errCallbac
     }
     CriInit();
     GlobalPoolAddRef();
-    func_0204ecfc();
+    GlobalPoolDisableDuck();
     CriThreadSetTextCallback(CriGlobTextCallback, 0);
     ChSetChannelIds(ids, idCount);
     gCriGlob.ch = 2;
@@ -325,8 +325,8 @@ void CriHdlStart(CriHdl *hdl, const char *path) {
     GlobalPoolStartObj(elem->mObj, path);
 }
 
-/* Through PoolObjStop and func_0205012c: when the voice reports state 2 (and the object's mPaused is 0) it fades out
-   first, else it stops at once. */
+/* Through PoolObjStop and CriFadeGrpStartFadeOut: when the voice reports state 2 (and the object's mPaused is 0) it
+   fades out first, else it stops at once. */
 void CriHdlStop(CriHdl *hdl) {
     if (gCriGlobRefCount == 0) {
         CriGlobSendErr(sFnStop, sMsgNotInitialized);

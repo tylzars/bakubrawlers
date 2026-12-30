@@ -4,23 +4,23 @@
 #include "cri_adx_vobj.h"
 
 /* the fades of a PoolObj (cri_fade_grp.c) */
-Adx *func_0204fc00(PoolObj *g, int i);
-void func_0204fc64(PoolObj *g, int v);
-void func_0204fc7c(PoolObj *g);
-void CriFadeGrpAdvance(PoolObj *g);
-void CriFadeGrpReset(PoolObj *g);
-void func_0204fe20(PoolObj *g, CriStartReq *req);
-void func_0204ffc8(PoolObj *g, CriStartReq *req);
-void func_02050080(PoolObj *g, PoolEnt *s, int a, int b);
-void func_0205012c(PoolObj *g, PoolEnt *s, int a, int b);
-void func_02050268(PoolObj *g, PoolEnt *s, int a, int b, int t);
-void CriFadeGrpSetState(PoolObj *g, int v);
-void func_020502f0(PoolObj *g, PoolEnt *s);
-void func_02050390(PoolObj *g);
-void func_02050414(PoolObj *g);
-void func_020504c4(PoolObj *g);
-void CriFadeGrpSendValue(PoolObj *g, PoolEnt *s);
-int CriFadeGrpNoFaderRunning(PoolObj *g);
-void CriFadeGrpCallCallback(PoolObj *g, int ev);
+Adx *PoolObjGetAixp(PoolObj *obj, int track);
+void CriFadeGrpAddVolumeOffset(PoolObj *obj, int offset);
+void CriFadeGrpClearVolumeOffset(PoolObj *obj);
+void CriFadeGrpAdvance(PoolObj *obj);
+void CriFadeGrpReset(PoolObj *obj);
+void CriFadeGrpStart(PoolObj *obj, CriStartReq *req);
+void CriFadeGrpStartCurrent(PoolObj *obj, CriStartReq *req);
+void CriFadeGrpStartFadeIn(PoolObj *obj, PoolEnt *entry, int delay, int endAction);
+void CriFadeGrpStartFadeOut(PoolObj *obj, PoolEnt *entry, int delay, int endAction);
+void CriFadeGrpStartVolumeFade(PoolObj *obj, PoolEnt *entry, int delay, int endAction, int volume);
+void CriFadeGrpSetState(PoolObj *obj, int state);
+void CriFadeGrpRunEndAction(PoolObj *obj, PoolEnt *entry);
+void CriFadeGrpSwitchCurrent(PoolObj *obj);
+void CriFadeGrpAdvanceFaders(PoolObj *obj);
+void CriFadeGrpCheckFadeEnd(PoolObj *obj);
+void CriFadeGrpSendValue(PoolObj *obj, PoolEnt *entry);
+int CriFadeGrpNoFaderRunning(PoolObj *obj);
+void CriFadeGrpCallCallback(PoolObj *obj, int event);
 
 #endif

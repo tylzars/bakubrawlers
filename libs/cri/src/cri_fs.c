@@ -112,10 +112,10 @@ void CriCallIdleEndHook(void) {
 }
 
 void RnaAddRef(void) {
-    func_02048304();
+    ChAddRef();
 }
 void RnaReleaseRef(void) {
-    func_02048398();
+    ChReleaseRef();
 }
 void RnaSetMsgCallback(void (*fn)(int, char *), int arg) {
     ChSetMsgCallback(fn, arg);
@@ -125,12 +125,12 @@ Ch *RnaAlloc(CriVObj **srcs, int count, char *buf) {
 }
 
 void RnaDealloc(Ch *rna) {
-    func_02048718(rna);
+    ChNopDeallocHook(rna);
     ChDealloc(rna);
 }
 
 void RnaSetTransfer(Ch *rna, int enabled) {
-    func_0204871c(rna, enabled);
+    ChSetTransfer(rna, enabled);
 }
 void RnaSetSndOutStarted(Ch *rna, int started) {
     ChSetSndOutStarted(rna, started);
@@ -142,31 +142,31 @@ int RnaGetSpaceSamples(Ch *rna) {
     return ChGetSpaceSamples(rna);
 }
 int RnaGetState(Ch *rna) {
-    return func_02048930(rna);
+    return ChGetState(rna);
 }
 void RnaAdvanceAll(void) {
     ChAdvanceAll();
 }
 void RnaSetNumChannels(Ch *rna, int numChannels) {
-    func_02048f2c(rna, numChannels);
+    ChSetNumChannels(rna, numChannels);
 }
 void RnaSetSampleRate(Ch *rna, int rate) {
-    func_02048f38(rna, rate);
+    ChSetSampleRate(rna, rate);
 }
 void RnaSetVolume(Ch *rna, int volume) {
     ChSetVolume(rna, volume);
 }
 void RnaSetPan(Ch *rna, int idx, int pan) {
-    func_02049088(rna, idx, pan);
+    ChSetPan(rna, idx, pan);
 }
 void RnaSetOutputBits(Ch *rna, int outputBits) {
-    func_02049118(rna, outputBits);
+    ChSetOutputBits(rna, outputBits);
 }
 void RnaSetEndOfData(Ch *rna) {
-    func_02049124(rna);
+    ChSetEndOfData(rna);
 }
 int RnaGetStatePause(Ch *rna) {
-    return func_02049138(rna);
+    return ChGetStatePause(rna);
 }
 void RnaSetPause(Ch *rna, int paused) {
     ChSetPause(rna, paused);

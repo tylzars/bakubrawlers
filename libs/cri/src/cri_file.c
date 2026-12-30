@@ -18,7 +18,7 @@ extern unsigned strtoul(char *, char **, int);
 extern void CopyBytes(void *, int, int);
 
 SndOut gSndOuts[8];
-int data_02218884;
+void (*gCriSndOutShortCallback)(SndOut *, void *);
 CriFil gCriFils[10];
 CriErrCb gCriFilErrCallback;
 CriNameEnt *gCriNameTable;
@@ -51,13 +51,13 @@ void ChSetPause(Ch *rna, int paused) {
     if (rna == 0) {
         return;
     }
-    state = rna->b6;
+    state = rna->mState;
     if (paused == ((rna->flags & 8) == 8 ? 1 : 0)) {
         return;
     }
-    func_0203eda4();
+    CriAdxLockEnter();
     rna->flags = (rna->flags & ~8) | (paused << 3);
-    func_0203edb0();
+    CriAdxLockLeave();
     if (state != 2) {
         return;
     }
@@ -479,7 +479,7 @@ int CriFilControl(CriFil *file, int code) {
 
 void SndOutInitAll(void) {
     __clear(gSndOuts, sizeof(gSndOuts));
-    data_02218884 = 0;
+    gCriSndOutShortCallback = 0;
     SndOutSetResample(0, 1);
     SndOutSetAllStrmFrames(2);
 }
@@ -489,7 +489,7 @@ void SndOutNopExitAll(void) {}
 void SndOutSetAllStrmFrames(short frames) {
     int i;
     for (i = 0; i < 8; i++) {
-        gSndOuts[i].s2c = frames;
+        gSndOuts[i].mStrmFrames = frames;
     }
 }
 
@@ -529,7 +529,7 @@ SndOut *SndOutAlloc(int index, char *buffers, unsigned char channelNo, ...) {
     }
     buf = (unsigned char *) (index * 0x1800 + buffers);
     gSndOuts[i].buf = buf;
-    gSndOuts[i].i08 = 16;
+    gSndOuts[i].mTimerPeriod = 16;
     gSndOuts[i].size = 0x1800;
     gSndOuts[i].flags = 1;
     gSndOuts[i].id = channelNo;

@@ -237,8 +237,8 @@ int CriObjDecodeHeaderAdx(CriObj *obj, unsigned char *input, int length) {
         return -1;
     }
     obj->s2 = 1;
-    if (func_0203ef70(input, length, &headerLength, &obj->mEncodingType, &obj->mBitsPerSample, &obj->mBlockSize,
-                      &obj->mChannelCount, &obj->mSampleRate, &obj->mTotalSamples, &obj->mBlockSamples) < 0) {
+    if (CriAdxReadBasicInfo(input, length, &headerLength, &obj->mEncodingType, &obj->mBitsPerSample, &obj->mBlockSize,
+                            &obj->mChannelCount, &obj->mSampleRate, &obj->mTotalSamples, &obj->mBlockSamples) < 0) {
         return 0;
     }
     if (obj->mEncodingType > 4) {
@@ -259,7 +259,7 @@ int CriObjDecodeHeaderAdx(CriObj *obj, unsigned char *input, int length) {
         obj->mLoopEndSample = 0;
         obj->mLoopEndByte = 0;
         obj->mDecodedTotal = 0;
-        if (func_0203f0f0(input, length, &version, &flags) < 0) {
+        if (CriAdxReadVersionAndKeyType(input, length, &version, &flags) < 0) {
             return 0;
         }
         ahxKey = 0;
@@ -270,24 +270,24 @@ int CriObjDecodeHeaderAdx(CriObj *obj, unsigned char *input, int length) {
             gCriDecGlobals.mAhxKeyCallback(obj->mAhx, &ahxKey);
         }
     } else {
-        if (func_0203f0f0(input, length, &version, &flags) < 0) {
+        if (CriAdxReadVersionAndKeyType(input, length, &version, &flags) < 0) {
             return 0;
         }
         if (CriObjGetDecodeKey(obj, version, flags, obj->mTotalSamples, &seed, &mul, &add) < 0) {
             return -1;
         }
-        func_020447f4(obj->mSlot, seed, mul, add);
-        if (func_0203f060(input, length, &obj->mCutoffHz) < 0) {
+        CriSlotSetKey(obj->mSlot, seed, mul, add);
+        if (CriAdxReadCutoffHz(input, length, &obj->mCutoffHz) < 0) {
             return 0;
         }
-        if (func_0203f174(input, length, &history[2], &history[0]) < 0) {
+        if (CriAdxReadHistory(input, length, &history[2], &history[0]) < 0) {
             return 0;
         }
-        func_02044790(obj->mSlot, obj->mSampleRate, obj->mCutoffHz);
-        func_020447ac(obj->mSlot, &history[2], &history[0]);
-        func_0203f2a8(input, length, &obj->i20, &obj->mLoopCount, &obj->s26, &obj->mLoopStartSample,
-                      &obj->mLoopStartByte, &obj->mLoopEndSample, &obj->mLoopEndByte);
-        func_0203f4a0(input, length, &obj->mAinfLength, obj->mAinfData, &obj->mDefaultVolume, &obj->mDefaultPan);
+        CriSlotSetCutoff(obj->mSlot, obj->mSampleRate, obj->mCutoffHz);
+        CriSlotSetHistory(obj->mSlot, &history[2], &history[0]);
+        CriAdxReadLoopInfo(input, length, &obj->i20, &obj->mLoopCount, &obj->s26, &obj->mLoopStartSample,
+                           &obj->mLoopStartByte, &obj->mLoopEndSample, &obj->mLoopEndByte);
+        CriAdxReadAinf(input, length, &obj->mAinfLength, obj->mAinfData, &obj->mDefaultVolume, &obj->mDefaultPan);
         obj->mFormat = 0;
     }
     obj->mJobChannels = obj->mChannelCount;
@@ -395,15 +395,15 @@ int CriObjGetDefaultPan(CriObj *obj, int channel) {
     return (&obj->mDefaultPan)[channel];
 }
 
-/* u28.s[0..3] and s34 / s36 / s38 only (not s30 / s32). */
+/* mHistory and mKeySeed / mKeyMul / mKeyAdd only (not mCoef1 / mCoef2). */
 void CriObjSaveSlotValues(CriObj *obj) {
-    func_020447d0(obj->mSlot, obj->mSavedHistory, obj->mSavedHistory2);
-    func_02044804(obj->mSlot, &obj->mSavedKeySeed, &obj->mSavedKeyMul, &obj->mSavedKeyAdd);
+    CriSlotGetHistory(obj->mSlot, obj->mSavedHistory, obj->mSavedHistory2);
+    CriSlotGetKey(obj->mSlot, &obj->mSavedKeySeed, &obj->mSavedKeyMul, &obj->mSavedKeyAdd);
 }
 
 void CriObjRestoreSlotValues(CriObj *obj) {
-    func_020447ac(obj->mSlot, obj->mSavedHistory, obj->mSavedHistory2);
-    func_020447f4(obj->mSlot, obj->mSavedKeySeed, obj->mSavedKeyMul, obj->mSavedKeyAdd);
+    CriSlotSetHistory(obj->mSlot, obj->mSavedHistory, obj->mSavedHistory2);
+    CriSlotSetKey(obj->mSlot, obj->mSavedKeySeed, obj->mSavedKeyMul, obj->mSavedKeyAdd);
 }
 
 int CriObjGetDecodeKey(CriObj *obj, unsigned version, unsigned flags, int total, short *outSeed, short *outMul,
@@ -459,7 +459,7 @@ void StartCriObj(CriObj *obj) {
     }
 }   /* nothing unless state is 0 */
 
-/* CriSlotStop also zeroes the slot's state and u28 values (the ones CriObjSaveSlotValues copies). */
+/* CriSlotStop also zeroes the slot's state and mHistory values (the ones CriObjSaveSlotValues copies). */
 void StopCriObj(CriObj *obj) {
     CriSlotStop(obj->mSlot);
     obj->state = 0;
@@ -469,7 +469,7 @@ void CriObjClearDecodeDone(CriObj *obj) {
     if (obj->state != 3) {
         return;
     }
-    func_020448fc(obj->mSlot);
+    CriSlotClearDone(obj->mSlot);
     obj->mNextWritePos = 0;
     obj->state = 0;
 }

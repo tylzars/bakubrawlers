@@ -3,9 +3,9 @@
 #include "cri_adx_ctrl.h"
 #include "cri_adx_pool.h"
 #include "cri_adx_vol.h"
-char data_020b0078[] = "E2003052800 ACSSBADX_Create : Work pointor is NULL.";
-char data_020b00ac[] = "E2003091200 ACSSBADX_Create : Work size is too small.";
-char data_020b00e4[] = "E2003052802 ACSSBADX_CreateHndl : Failed to create handle.";
+char gCriMemBlkNullWorkMsg[] = "E2003052800 ACSSBADX_Create : Work pointor is NULL.";
+char gCriMemBlkSmallWorkMsg[] = "E2003091200 ACSSBADX_Create : Work size is too small.";
+char gCriMemBlkCreateHndlMsg[] = "E2003052802 ACSSBADX_CreateHndl : Failed to create handle.";
 
 /* CRI audio: CriMemBlk, a 0xc-byte object with a vtable around one Adx object (its other functions are in
    cri_adx_vol.c) */
@@ -13,55 +13,55 @@ char data_020b00e4[] = "E2003052802 ACSSBADX_CreateHndl : Failed to create handl
 /* vtable gCriMemBlkVt: CriMemBlkAllocAdx, CriMemBlkDeallocAdx, CriMemBlkRequestStartFile,
    CriMemBlkRequestStartFileRange here, then CriMemBlkStartAfs.. CriMemBlkGetAdx (cri_adx_vol.c) */
 
-extern char data_020b0078[], data_020b00ac[], data_020b00e4[];
+extern char gCriMemBlkNullWorkMsg[], gCriMemBlkSmallWorkMsg[], gCriMemBlkCreateHndlMsg[];
 
 CriMemBlk *CriMemBlkCreate(void *work, unsigned size) {
-    CriMemBlk *m = work;
-    if (m == 0) {
-        SendErrWrapper(data_020b0078);
+    CriMemBlk *blk = work;
+    if (blk == 0) {
+        SendErrWrapper(gCriMemBlkNullWorkMsg);
         return 0;
     }
     if (size < 0xc) {
-        SendErrWrapper(data_020b00ac);
+        SendErrWrapper(gCriMemBlkSmallWorkMsg);
         return 0;
     }
-    CriMemBlkReset(m);
-    return m;
+    CriMemBlkReset(blk);
+    return blk;
 }
 
-void func_02050ea8(CriMemBlk *m) {
-    if (m == 0) {
+void CriMemBlkDestroy(CriMemBlk *blk) {
+    if (blk == 0) {
         return;
     }
-    CriMemBlkReset(m);
+    CriMemBlkReset(blk);
 }
 
-int CriMemBlkAllocAdx(CriMemBlk *m, CriMemSrc *s, void *work, int size) {
-    if (s->c != 0) {
-        m->adx = AdxAllocNch1(work, size - 0xc);
+int CriMemBlkAllocAdx(CriMemBlk *blk, CriMemSrc *cfg, void *work, int size) {
+    if (cfg->mForceMono != 0) {
+        blk->adx = AdxAllocNch1(work, size - 0xc);
     } else {
-        m->adx = AdxAlloc(s->a, work, size - 0xc);
+        blk->adx = AdxAlloc(cfg->mNch, work, size - 0xc);
     }
-    if (m->adx == 0) {
-        SendErrWrapper(data_020b00e4);
+    if (blk->adx == 0) {
+        SendErrWrapper(gCriMemBlkCreateHndlMsg);
         return 0;
     }
-    m->src = s->a;
+    blk->mNch = cfg->mNch;
     return 1;
 }
 
-void CriMemBlkDeallocAdx(CriMemBlk *m) {
-    if (m->adx == 0) {
+void CriMemBlkDeallocAdx(CriMemBlk *blk) {
+    if (blk->adx == 0) {
         return;
     }
-    AdxDealloc(m->adx);
-    m->adx = 0;
+    AdxDealloc(blk->adx);
+    blk->adx = 0;
 }
 
-void CriMemBlkRequestStartFile(CriMemBlk *m, const char *name) {
-    AdxRequestStartFile(m->adx, name);
+void CriMemBlkRequestStartFile(CriMemBlk *blk, const char *name) {
+    AdxRequestStartFile(blk->adx, name);
 }
 
-void CriMemBlkRequestStartFileRange(CriMemBlk *m, const char *name, int off, int len) {
-    AdxRequestStartFileRange(m->adx, name, off, len);
+void CriMemBlkRequestStartFileRange(CriMemBlk *blk, const char *name, int offset, int length) {
+    AdxRequestStartFileRange(blk->adx, name, offset, length);
 }

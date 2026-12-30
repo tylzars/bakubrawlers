@@ -3,14 +3,18 @@
 
 #include "cri_adx_player.h"
 
-void func_0203edc4(int a, int b, short *o0, short *o1);
-int FindHalfword0x80(unsigned char *p, int n, short *out);
-int func_0203ef70(unsigned char *p, int len, short *hdr, signed char *c, signed char *d, signed char *f, signed char *e, int *rate, int *total, int *spb);
-int func_0203f060(unsigned char *p, int len, short *out);
-int func_0203f0f0(unsigned char *p, int len, unsigned char *o0, unsigned char *o1);
-int func_0203f174(unsigned char *p, int len, short *a, short *b);
-int func_0203f2a8(unsigned char *p, int len, int *r0, short *r1, short *r2, int *r3, int *r4, int *r5, int *r6);
-int func_0203f4a0(unsigned char *p, int len, int *total, signed char *tbl, short *s0, short *s1);
-int func_0203f69c(unsigned char *p, int len, short *out);
+void CriAdxComputeCoefs(int cutoffHz, int sampleRate, short *coef1, short *coef2);
+int FindHalfword0x80(unsigned char *data, int len, short *out);
+int CriAdxReadBasicInfo(unsigned char *data, int len, short *dataOffset, signed char *encodingType,
+                        signed char *bitsPerSample, signed char *blockSize, signed char *numChannels, int *rate,
+                        int *total, int *blockSamples);
+int CriAdxReadCutoffHz(unsigned char *data, int len, short *cutoffHz);
+int CriAdxReadVersionAndKeyType(unsigned char *data, int len, unsigned char *version, unsigned char *keyType);
+int CriAdxReadHistory(unsigned char *data, int len, short *hist1, short *hist2);
+int CriAdxReadLoopInfo(unsigned char *data, int len, int *loopWord, short *numLoops, short *entryWord,
+                       int *loopStartSample, int *loopStartByte, int *loopEndSample, int *loopEndByte);
+int CriAdxReadAinf(unsigned char *data, int len, int *ainfLength, signed char *ainfData, short *defaultVolume,
+                   short *defaultPan);
+int CriAdxReadFooterSize(unsigned char *data, int len, short *size);
 
 #endif

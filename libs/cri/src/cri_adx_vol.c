@@ -96,7 +96,7 @@ Adx *CriMemBlkGetAdx(CriMemBlk *blk) {
 void CriMemBlkReset(CriMemBlk *blk) {
     blk->vt = &gCriMemBlkVt;
     blk->adx = 0;
-    blk->src = 0;
+    blk->mNch = 0;
 }
 
 CriDuck *CriDuckCreate(CriDuck *duck, unsigned size) {
@@ -137,7 +137,7 @@ void CriDuckRelease(CriDuck *duck) {
     if (duck->mFader == 0) {
         return;
     }
-    func_020506e0(duck->mFader);
+    CriFaderDestroy(duck->mFader);
     duck->mFader = 0;
 }
 
@@ -265,15 +265,15 @@ void AdxNopStartHook(void *o) {}
 void AdxNopStopHook(void *o) {}
 void AdxNopRateHook(void *o, int rate) {}
 void AdxNopDeallocHook(void *o) {}
-void func_02051508(void) {}
-void func_0205150c(void) {}
-void func_02051510(void) {}
+void CriNopInitHookBeforeRna(void) {}
+void CriNopFinishHookBeforePool(void) {}
+void CriNopFsServerHook(void) {}
 int CriAfsGetFileRange(int part, int fileNo, char *name, int *openArg, int *startSector, int *sectorCount) {
     return 0;
 }
-void func_0205151c(void) {}
-void func_02051520(void) {}
-void *func_02051524(void *o) {
+void CriNopInitHookAfterRna(void) {}
+void CriNopFinishHookAfterPool(void) {}
+void *AdxNopCreateStmHook(void *o) {
     return o;
 }
 

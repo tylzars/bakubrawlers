@@ -8,287 +8,288 @@
 #define PACK2(lo, hi) (((u32) (u16) (hi) << 16) | ((u32) (u16) (lo)))
 
 extern void MIi_CpuClearFast(u32, void *, u32);
-extern void (*data_02218884)(SndOut *, void *);
-extern char data_020ae2bc[];
+extern void (*gCriSndOutShortCallback)(SndOut *, void *);
+extern char gCriSndOutShortMsg[];
 
 extern void SndOutResetCounters(SndOut *);
 extern void SndOutStrmCallback(int, int, void **, u32, int, void *);
 extern void SndOutGetSpaceAndFilled(SndOut *, u16 *, u16 *);
 extern void SndOutMoveSpaceToFilled(SndOut *, int);
 extern u16 SndOutSplitSpace(SndOut *, u16 *, u16 *);
-extern s16 *func_0204a320(SndOut *, s16 *, u32);
+extern s16 *SndOutWriteResampled(SndOut *, s16 *, u32);
 
-char data_020ae2bc[12] = {'N', 'N', 'S', ':', 's', 'h', 'o', 'r', 't', '.', 0xa, 0};
+char gCriSndOutShortMsg[12] = {'N', 'N', 'S', ':', 's', 'h', 'o', 'r', 't', '.', 0xa, 0};
 
-int SndOutSetup(SndOut *o) {
-    int r;
-    if (o->flags & 8) {
+int SndOutSetup(SndOut *sndOut) {
+    int result;
+    if (sndOut->flags & 8) {
         return 0;
     }
-    MIi_CpuClearFast(0, o->buf, o->size);
-    SndOutResetCounters(o);
-    r = SetupSndStrm(&o->strm, 1, o->buf, o->size, o->i08, o->s2c, SndOutStrmCallback, o);
-    SetStrmChannelPan(&o->strm, 0, o->u20);
-    NNS_SndStrmSetVolume(&o->strm, o->pan);
-    SetSndStrmChannelVolume(&o->strm, 0, 0);
-    o->prev = 0;
-    o->flags |= 8;
-    return r;
+    MIi_CpuClearFast(0, sndOut->buf, sndOut->size);
+    SndOutResetCounters(sndOut);
+    result = SetupSndStrm(&sndOut->strm, 1, sndOut->buf, sndOut->size, sndOut->mTimerPeriod, sndOut->mStrmFrames,
+                          SndOutStrmCallback, sndOut);
+    SetStrmChannelPan(&sndOut->strm, 0, sndOut->mChannelPan);
+    NNS_SndStrmSetVolume(&sndOut->strm, sndOut->mVolume);
+    SetSndStrmChannelVolume(&sndOut->strm, 0, 0);
+    sndOut->prev = 0;
+    sndOut->flags |= 8;
+    return result;
 }
 
-void SndOutStrmCallback(int type, int b, void **c, u32 n, int d, void *arg) {
-    SndOut *o = arg;
-    int hit = 0;
+void SndOutStrmCallback(int type, int chCount, void **bufs, u32 n, int format, void *arg) {
+    SndOut *sndOut = arg;
+    int passed = 0;
     if (type == 1) {
-        o->played += n;
-        if (o->filled != 0) {
-            if (n > o->filled) {
-                n = o->filled;
+        sndOut->played += n;
+        if (sndOut->filled != 0) {
+            if (n > sndOut->filled) {
+                n = sndOut->filled;
             }
-            o->filled -= n;
-            o->i14 += n >> 1;
+            sndOut->filled -= n;
+            sndOut->mPlayedSamples += n >> 1;
         }
-        if (!(o->flags & 2)) {
-            u32 t = o->mark;
-            u32 q = o->played;
-            if (q > t) {
-                if (q - t < 0x80000000) {
-                    hit = 1;
+        if (!(sndOut->flags & 2)) {
+            u32 written = sndOut->mWrittenBytes;
+            u32 played = sndOut->played;
+            if (played > written) {
+                if (played - written < 0x80000000) {
+                    passed = 1;
                 }
             } else {
-                if (t - q >= 0x80000000) {
-                    hit = 1;
+                if (written - played >= 0x80000000) {
+                    passed = 1;
                 }
             }
-            if (hit) {
-                if (data_02218884 != 0) {
-                    data_02218884(o, data_020ae2bc);
+            if (passed) {
+                if (gCriSndOutShortCallback != 0) {
+                    gCriSndOutShortCallback(sndOut, gCriSndOutShortMsg);
                 }
-                o->wpos = o->played % 0x1800;
-                o->mark = o->played;
+                sndOut->wpos = sndOut->played % 0x1800;
+                sndOut->mWrittenBytes = sndOut->played;
             }
         }
     } else {
-        o->played += n;
-        o->wpos = o->played % 0x1800;
-        o->mark = o->played;
+        sndOut->played += n;
+        sndOut->wpos = sndOut->played % 0x1800;
+        sndOut->mWrittenBytes = sndOut->played;
     }
-    o->space = 0x1800 - o->filled;
+    sndOut->space = 0x1800 - sndOut->filled;
 }
 
-int func_02049e08(SndOut *o, int rate) {
-    if (o == 0) {
+int SndOutSetSampleRate(SndOut *sndOut, int rate) {
+    if (sndOut == 0) {
         return 0;
     }
-    if (o->resample != 0) {
+    if (sndOut->resample != 0) {
         if (rate == 0xffb) {
-            o->mode = 1;
+            sndOut->mode = 1;
             rate = 0xffb << 3;
         } else if (rate == 0xffb * 2) {
-            o->mode = 2;
+            sndOut->mode = 2;
             rate = 0xffb << 3;
         } else if (rate == 0x2ff1) {
-            o->mode = 3;
+            sndOut->mode = 3;
             rate = 0xffb << 3;
         } else if (rate == 0xffb * 4) {
-            o->mode = 4;
+            sndOut->mode = 4;
             rate = 0xffb << 3;
         } else if (rate == 0x4fe7) {
-            o->mode = 5;
+            sndOut->mode = 5;
             rate = 0xffb << 3;
         } else if (rate == 0x2ff1 * 2) {
-            o->mode = 6;
+            sndOut->mode = 6;
             rate = 0xffb << 3;
         } else {
-            o->mode = 8;
+            sndOut->mode = 8;
         }
     } else {
-        o->mode = 8;
+        sndOut->mode = 8;
     }
-    o->i08 = (int) (0.5f + 523655.0f / (float) rate);
-    if (o->flags & 8) {
-        SndOutStop(o);
-        SndOutSetup(o);
+    sndOut->mTimerPeriod = (int) (0.5f + 523655.0f / (float) rate);
+    if (sndOut->flags & 8) {
+        SndOutStop(sndOut);
+        SndOutSetup(sndOut);
     }
     return rate;
 }
 
-void SndOutStart(SndOut *o) {
-    SndOutSetup(o);
-    NNS_SndStrmStart(&o->strm);
+void SndOutStart(SndOut *sndOut) {
+    SndOutSetup(sndOut);
+    NNS_SndStrmStart(&sndOut->strm);
 }
 
-void SndOutStop(SndOut *o) {
-    u16 a, b;
-    if (!(o->flags & 8)) {
+void SndOutStop(SndOut *sndOut) {
+    u16 space, filled;
+    if (!(sndOut->flags & 8)) {
         return;
     }
-    NNS_SndStrmStop(&o->strm);
-    o->flags &= ~8;
-    SndOutGetSpaceAndFilled(o, &a, &b);
-    if (b != 0) {
-        o->i14 += (u32) b >> 1;
+    NNS_SndStrmStop(&sndOut->strm);
+    sndOut->flags &= ~8;
+    SndOutGetSpaceAndFilled(sndOut, &space, &filled);
+    if (filled != 0) {
+        sndOut->mPlayedSamples += (u32) filled >> 1;
     }
-    o->level = 0;
+    sndOut->level = 0;
 }
 
-void SndOutGetSpaceAndFilled(SndOut *o, u16 *sp, u16 *fp) {
+void SndOutGetSpaceAndFilled(SndOut *sndOut, u16 *space, u16 *filled) {
     u16 old = REG_IME;
     REG_IME = 0;
-    *sp = o->space;
-    *fp = o->filled;
+    *space = sndOut->space;
+    *filled = sndOut->filled;
     REG_IME;
     REG_IME = old;
 }
 
-void SndOutMoveSpaceToFilled(SndOut *o, int n) {
+void SndOutMoveSpaceToFilled(SndOut *sndOut, int count) {
     u16 old = REG_IME;
     REG_IME = 0;
-    o->space -= n;
-    o->filled += n;
+    sndOut->space -= count;
+    sndOut->filled += count;
     REG_IME;
     REG_IME = old;
 }
 
-void SndOutResetCounters(SndOut *o) {
+void SndOutResetCounters(SndOut *sndOut) {
     u16 old = REG_IME;
     REG_IME = 0;
-    o->wpos = 0;
-    o->space = 0x1800;
-    o->filled = 0;
-    o->played = 0;
-    o->mark = 0;
-    o->flags &= ~2;
+    sndOut->wpos = 0;
+    sndOut->space = 0x1800;
+    sndOut->filled = 0;
+    sndOut->played = 0;
+    sndOut->mWrittenBytes = 0;
+    sndOut->flags &= ~2;
     REG_IME;
     REG_IME = old;
 }
 
-u16 func_0204a05c(SndOut *o, u32 n, u16 *out) {
-    u16 a, b;
-    u16 first;
-    u16 m;
-    u16 cnt;
-    u16 unit;
-    if (n == 0) {
-        *out = 0;
+u16 SndOutComputeWriteSize(SndOut *sndOut, u32 inSize, u16 *outSize) {
+    u16 first, second;
+    u16 space;
+    u16 take;
+    u16 size;
+    u16 ratio;
+    if (inSize == 0) {
+        *outSize = 0;
         return 0;
     }
-    SndOutSplitSpace(o, &a, &b);
-    first = a;
-    if (first == 0) {
-        *out = 0;
+    SndOutSplitSpace(sndOut, &first, &second);
+    space = first;
+    if (space == 0) {
+        *outSize = 0;
         return 0;
     }
-    m = n;
-    if (m > 0xc00) {
-        m = 0xc00;
+    take = inSize;
+    if (take > 0xc00) {
+        take = 0xc00;
     }
-    if (m > first) {
-        m = first;
+    if (take > space) {
+        take = space;
     }
-    if (o->mode != 8) {
-        if (o->mode == 5) {
-            if (m < 10) {
-                *out = 0;
-                return m;
+    if (sndOut->mode != 8) {
+        if (sndOut->mode == 5) {
+            if (take < 10) {
+                *outSize = 0;
+                return take;
             }
-            m = (m / 10) * 10;
-            unit = 0;
-            cnt = (m / o->mode) << 3;
-        } else if (o->mode == 3 || o->mode == 6) {
-            if (m < 6) {
-                *out = 0;
-                return m;
+            take = (take / 10) * 10;
+            ratio = 0;
+            size = (take / sndOut->mode) << 3;
+        } else if (sndOut->mode == 3 || sndOut->mode == 6) {
+            if (take < 6) {
+                *outSize = 0;
+                return take;
             }
-            m = (m / 6) * 6;
-            unit = 0;
-            cnt = (m / o->mode) << 3;
+            take = (take / 6) * 6;
+            ratio = 0;
+            size = (take / sndOut->mode) << 3;
         } else {
-            unit = 8 / o->mode;
-            cnt = m * unit;
+            ratio = 8 / sndOut->mode;
+            size = take * ratio;
         }
     } else {
-        cnt = m;
-        unit = 1;
+        size = take;
+        ratio = 1;
     }
-    if (cnt > first) {
-        if (o->mode == 3 || o->mode == 5 || o->mode == 6) {
-            m = (o->mode * first) / 8;
-            *out = (m / o->mode) << 3;
+    if (size > space) {
+        if (sndOut->mode == 3 || sndOut->mode == 5 || sndOut->mode == 6) {
+            take = (sndOut->mode * space) / 8;
+            *outSize = (take / sndOut->mode) << 3;
         } else {
-            m = m - (cnt - first) / unit;
-            *out = m * unit;
+            take = take - (size - space) / ratio;
+            *outSize = take * ratio;
         }
     } else {
-        *out = cnt;
+        *outSize = size;
     }
-    return m;
+    return take;
 }
 
-u32 func_0204a244(SndOut *o, s16 *src, u32 n) {
-    SndOutMoveSpaceToFilled(o, n);
-    src = func_0204a320(o, src, n);
-    if ((o->flags & 4) && n >= 2) {
+u32 SndOutWrite(SndOut *sndOut, s16 *src, u32 size) {
+    SndOutMoveSpaceToFilled(sndOut, size);
+    src = SndOutWriteResampled(sndOut, src, size);
+    if ((sndOut->flags & 4) && size >= 2) {
         u32 sum = 0;
         u32 i;
-        for (i = 0; i < n; i++) {
-            int v = src[i];
-            if (v < 0) {
-                v = -v;
+        for (i = 0; i < size; i++) {
+            int sample = src[i];
+            if (sample < 0) {
+                sample = -sample;
             }
-            sum += v;
+            sum += sample;
         }
-        o->level = sum / (n >> 1);
+        sndOut->level = sum / (size >> 1);
     }
-    return n;
+    return size;
 }
 
-u16 SndOutSplitSpace(SndOut *o, u16 *first, u16 *second) {
-    u16 a, b;
+u16 SndOutSplitSpace(SndOut *sndOut, u16 *first, u16 *second) {
+    u16 space, filled;
     int end;
-    SndOutGetSpaceAndFilled(o, &a, &b);
-    end = o->wpos + a;
+    SndOutGetSpaceAndFilled(sndOut, &space, &filled);
+    end = sndOut->wpos + space;
     if (end > 0x1800) {
-        *first = 0x1800 - o->wpos;
+        *first = 0x1800 - sndOut->wpos;
         *second = end - 0x1800;
     } else {
-        *first = a;
+        *first = space;
         *second = 0;
     }
-    return a;
+    return space;
 }
 
-s16 *func_0204a320(SndOut *o, s16 *src, u32 n) {
-    u16 wp = o->wpos;
-    u8 *dst = o->buf + wp;
-    u16 e = wp + n;
+s16 *SndOutWriteResampled(SndOut *sndOut, s16 *src, u32 size) {
+    u16 writePos = sndOut->wpos;
+    u8 *dst = sndOut->buf + writePos;
+    u16 end = writePos + size;
     u16 mode;
-    if (e >= 0x1800) {
-        e -= 0x1800;
+    if (end >= 0x1800) {
+        end -= 0x1800;
     }
-    o->flags |= 2;
-    o->mark += n;
-    o->wpos = e;
-    o->flags &= ~2;
-    mode = o->mode;
+    sndOut->flags |= 2;
+    sndOut->mWrittenBytes += size;
+    sndOut->wpos = end;
+    sndOut->flags &= ~2;
+    mode = sndOut->mode;
     if (mode != 8) {
         if (mode == 5) {
             int i;
-            int cnt = (int) (n >> 1) / 8;
+            int cnt = (int) (size >> 1) / 8;
             for (i = 0; i < cnt; i++) {
                 s16 s0 = *src++, s1 = *src++, s2 = *src++, s3 = *src++, s4 = *src++;
-                s16 a0 = AVG(o->prev, s0);
+                s16 a0 = AVG(sndOut->prev, s0);
                 s16 a1 = AVG(s1, s2);
                 s16 a2 = AVG(s3, s4);
                 ((u32 *) dst)[0] = PACK(a0, s0);
                 ((u32 *) dst)[1] = PACK(s1, a1);
                 ((u32 *) dst)[2] = PACK(s2, s3);
                 ((u32 *) dst)[3] = PACK(a2, s4);
-                o->prev = s4;
+                sndOut->prev = s4;
                 dst += 16;
             }
         } else if (mode == 6) {
-            int cnt = (int) (n >> 1) / 4;
+            int cnt = (int) (size >> 1) / 4;
             int i;
             for (i = 0; i < cnt; i++) {
                 s16 s0 = *src++, s1 = *src++, s2 = *src++;
@@ -296,17 +297,17 @@ s16 *func_0204a320(SndOut *o, s16 *src, u32 n) {
                 ((s16 *) dst)[1] = (s0 + s1 * 2) / 3;
                 ((s16 *) dst)[2] = (s2 + s1 * 2) / 3;
                 ((s16 *) dst)[3] = s2;
-                o->prev = s2;
+                sndOut->prev = s2;
                 dst += 8;
             }
         } else if (mode == 3) {
-            int cnt = (int) (n >> 1) / 8;
+            int cnt = (int) (size >> 1) / 8;
             int i;
             for (i = 0; i < cnt; i++) {
                 s16 s0 = *src++, s1 = *src++, s2 = *src++;
                 s16 q1 = (s0 + s1 * 2) / 3;
                 s16 q2 = (s2 + s1 * 2) / 3;
-                ((s16 *) dst)[0] = (o->prev + s0) / 2;
+                ((s16 *) dst)[0] = (sndOut->prev + s0) / 2;
                 ((s16 *) dst)[1] = s0;
                 ((s16 *) dst)[2] = (s0 + q1) / 2;
                 ((s16 *) dst)[3] = q1;
@@ -314,12 +315,12 @@ s16 *func_0204a320(SndOut *o, s16 *src, u32 n) {
                 ((s16 *) dst)[5] = q2;
                 ((s16 *) dst)[6] = (s2 + q2) / 2;
                 ((s16 *) dst)[7] = s2;
-                o->prev = s2;
+                sndOut->prev = s2;
                 dst += 16;
             }
         } else if (mode == 4) {
-            s16 prev = o->prev;
-            int cnt = n >> 2;
+            s16 prev = sndOut->prev;
+            int cnt = size >> 2;
             while (cnt > 0) {
                 int w = *(int *) src;
                 s16 s0 = w << 16 >> 16;
@@ -333,10 +334,10 @@ s16 *func_0204a320(SndOut *o, s16 *src, u32 n) {
                 ((u32 *) dst)[1] = PACK2(a1, prev);
                 dst += 8;
             }
-            o->prev = prev;
+            sndOut->prev = prev;
         } else if (mode == 2) {
-            s16 prev = o->prev;
-            int cnt = n >> 3;
+            s16 prev = sndOut->prev;
+            int cnt = size >> 3;
             while (cnt > 0) {
                 int w = *(int *) src;
                 s16 s0, s1, a, b, c, v1, v2, v3;
@@ -357,14 +358,14 @@ s16 *func_0204a320(SndOut *o, s16 *src, u32 n) {
                 prev = s1;
                 dst += 16;
             }
-            o->prev = prev;
+            sndOut->prev = prev;
         } else if (mode == 1) {
-            s16 prev = o->prev;
-            int cnt = (int) (n >> 1) / 8;
+            s16 prev = sndOut->prev;
+            int cnt = (int) (size >> 1) / 8;
             int i;
             for (i = 0; i < cnt; i++) {
                 int w;
-                s16 s0, s1, a, b, d, c, e, f;
+                s16 s0, s1, a, b, d, c, end, f;
                 s16 v0, v1, v2, v3, v4, v5, v6, v7;
                 w = *(int *) src;
                 src += 2;
@@ -382,10 +383,10 @@ s16 *func_0204a320(SndOut *o, s16 *src, u32 n) {
                 ((u32 *) dst)[3] = PACK(v3, s0);
                 s1 = w >> 16;
                 c = AVG(s0, s1);
-                e = AVG(s0, c);
-                v4 = AVG(s0, e);
-                ((u32 *) dst)[4] = PACK(v4, e);
-                v5 = AVG(e, c);
+                end = AVG(s0, c);
+                v4 = AVG(s0, end);
+                ((u32 *) dst)[4] = PACK(v4, end);
+                v5 = AVG(end, c);
                 ((u32 *) dst)[5] = PACK(v5, c);
                 f = AVG(c, s1);
                 v6 = AVG(c, f);
@@ -395,78 +396,78 @@ s16 *func_0204a320(SndOut *o, s16 *src, u32 n) {
                 prev = s1;
                 dst += 32;
             }
-            o->prev = prev;
+            sndOut->prev = prev;
         }
     } else {
-        MI_CpuCopy8(src, dst, n);
-        src += (int) (n >> 1);
+        MI_CpuCopy8(src, dst, size);
+        src += (int) (size >> 1);
     }
-    if (o->cb != 0) {
-        o->cb(o->id, o->buf + wp, n);
+    if (sndOut->cb != 0) {
+        sndOut->cb(sndOut->id, sndOut->buf + writePos, size);
     }
     return src;
 }
 
-u32 SndOutClearSpace(SndOut *o) {
-    u16 a, b;
-    u16 n, tail, head;
-    int wp;
-    if (o == 0) {
+u32 SndOutClearSpace(SndOut *sndOut) {
+    u16 space, filled;
+    u16 size, tail, head;
+    int writePos;
+    if (sndOut == 0) {
         return 0;
     }
-    SndOutGetSpaceAndFilled(o, &a, &b);
-    n = a;
-    if (n == 0) {
+    SndOutGetSpaceAndFilled(sndOut, &space, &filled);
+    size = space;
+    if (size == 0) {
         return 0;
     }
-    wp = o->wpos;
-    if ((int) (wp + n) <= 0x1800) {
-        head = n;
+    writePos = sndOut->wpos;
+    if ((int) (writePos + size) <= 0x1800) {
+        head = size;
         tail = 0;
     } else {
-        head = 0x1800 - wp;
-        tail = wp + n - 0x1800;
+        head = 0x1800 - writePos;
+        tail = writePos + size - 0x1800;
     }
-    MI_CpuFill8(o->buf + wp, 0, head);
+    MI_CpuFill8(sndOut->buf + writePos, 0, head);
     if (tail != 0) {
-        MI_CpuFill8(o->buf, 0, tail);
+        MI_CpuFill8(sndOut->buf, 0, tail);
     }
-    o->prev = 0;
-    return n;
+    sndOut->prev = 0;
+    return size;
 }
 
-u32 SndOutGetFilledSamples(SndOut *o) {
-    if (o == 0) {
+u32 SndOutGetFilledSamples(SndOut *sndOut) {
+    if (sndOut == 0) {
         return 0;
     }
-    return (u32) o->filled >> 1;
+    return (u32) sndOut->filled >> 1;
 }
 
-u32 SndOutGetSpaceSamples(SndOut *o) {
-    if (o == 0) {
+u32 SndOutGetSpaceSamples(SndOut *sndOut) {
+    if (sndOut == 0) {
         return 0;
     }
-    return (u32) o->space >> 1;
+    return (u32) sndOut->space >> 1;
 }
 
-int SndOutSetVolume(SndOut *o, int pan) {
-    o->pan = pan;
-    NNS_SndStrmSetVolume(&o->strm, pan);
-    SetSndStrmChannelVolume(&o->strm, 0, 0);
-    return pan;
+int SndOutSetVolume(SndOut *sndOut, int volume) {
+    sndOut->mVolume = volume;
+    NNS_SndStrmSetVolume(&sndOut->strm, volume);
+    SetSndStrmChannelVolume(&sndOut->strm, 0, 0);
+    return volume;
 }
 
-void func_0204aab0(SndOut *o, int v) {
-    int r;
-    if (v == 0) {
-        r = 0x40;
-    } else if (v == -15) {
-        r = 0;
-    } else if (v == 15) {
-        r = 0x7f;
+void SndOutSetPan(SndOut *sndOut, int pan) {
+    int value;
+    if (pan == 0) {
+        value = 0x40;
+    } else if (pan == -15) {
+        value = 0;
+    } else if (pan == 15) {
+        value = 0x7f;
     } else {
-        r = ((v + 15) << 7) / 30;
+        value = ((pan + 15) << 7) / 30;
     }
-    o->u20 = r;
-    SetStrmChannelPan(&o->strm, 0, r);
+    sndOut->mChannelPan = value;
+    SetStrmChannelPan(&sndOut->strm, 0, value);
 }

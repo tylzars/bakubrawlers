@@ -79,10 +79,10 @@ void CriPool3AddRefNoLock(void) {
 }
 
 void CriPool3ReleaseRef(void) {
-    func_02045f60();
+    CriSjLockEnter();
     CriPool3ReleaseRefNoLock();
-    func_02045f6c();
-    func_02045f38();
+    CriSjLockLeave();
+    CriSjLockReleaseRef();
 }
 
 void CriPool3ReleaseRefNoLock(void) {

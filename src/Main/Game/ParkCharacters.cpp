@@ -28,7 +28,255 @@ struct ParkCategory {
     /* 04 */ ParkGroup *mGroups;
 };
 
-extern ParkCategory gParkCategories[];
+extern const ParkEntry data_020a42c4[3] = {
+    {0, 0, 0, 0xff, 0, 5, 2, 0},
+    {1, 0, 0, 0xff, 0, 5, 2, 0x201},
+    {2, 0, 0, 0xff, 0, 4, 2, 0x908},
+};
+extern const ParkEntry data_020a4348[4] = {
+    {0, 0, 0, 0xff, 0, 6, 0, 0},
+    {1, 0, 0, 0xff, 0, 4, 1, 0xc0b},
+    {2, 0, 0, 0xff, 0, 5, 1, 0x100d},
+    {3, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4448[5] = {
+    {0, 0, 0, 0xff, 0, 6, 1, 0},      {1, 0, 0, 0xff, 0, 3, 1, 0x1003}, {2, 0, 0, 0xff, 0, 1, 1, 0xf0e},
+    {1, 0, 0, 4, 0x11, 3, 0, 0x100f}, {3, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4484[5] = {
+    {0, 0, 0, 0xff, 0, 4, 0, 0},     {1, 0, 0, 0xff, 0, 2, 0, 0xe0d}, {2, 0, 0, 0xff, 0, 5, 0, 0xe02},
+    {2, 0, 0, 0xff, 0, 2, 1, 0xa01}, {3, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4840[6] = {
+    {0, 0, 0, 0xff, 0, 3, 2, 0},        {1, 0, 0, 0xff, 0, 6, 2, 6},    {2, 0, 0, 0xff, 0, 1, 2, 0xa00},
+    {2, 0, 0, 0x18, 0x1b, 6, 2, 0x306}, {0, 0, 0, 0x19, 0x1b, 6, 2, 0}, {3, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4888[6] = {
+    {0, 0, 0, 0xff, 0, 3, 1, 0},     {1, 0, 0, 0xff, 0, 2, 1, 0x300}, {2, 0, 0, 0xff, 0, 1, 2, 0x204},
+    {2, 0, 0, 0xff, 0, 1, 2, 0x107}, {3, 0, 0, 0xff, 0, 0, 0, 0},     {4, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a48d0[6] = {
+    {0, 0, 0, 0xff, 0, 5, 2, 0}, {1, 0, 0, 0xff, 0, 1, 2, 0xf09}, {2, 0, 0, 0xff, 0, 3, 2, 0xe0d},
+    {3, 0, 0, 0xff, 0, 0, 0, 0}, {4, 0, 0, 0xff, 0, 0, 0, 0},     {5, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4918[6] = {
+    {0, 0, 0, 0xff, 0, 0, 0, 0},     {1, 0, 0, 0xff, 0, 4, 0, 0x100f}, {2, 0, 0, 0xff, 0, 3, 0, 0x1008},
+    {1, 0, 0, 0xff, 0, 4, 2, 0x600}, {2, 0, 0, 0, 0x11, 4, 0, 0x100e}, {3, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4960[6] = {
+    {0, 0, 0, 0xff, 0, 0, 0, 0},     {1, 0, 0, 0xff, 0, 0, 1, 0x80c}, {2, 0, 0, 0xff, 0, 4, 1, 0xb09},
+    {1, 0, 0, 0xff, 0, 4, 1, 0x607}, {0, 0, 0, 2, 0x11, 4, 1, 0},     {3, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a49a8[7] = {
+    {0, 0, 0, 0xff, 0, 5, 2, 0},     {1, 0, 0, 0xff, 0, 6, 2, 0x20a}, {2, 0, 0, 0xff, 0, 6, 2, 0x700},
+    {1, 0, 0, 0xff, 0, 6, 2, 0x300}, {0, 0, 0, 0xf, 0x1b, 6, 2, 0},   {2, 0, 0, 0x15, 0x1b, 6, 2, 0xd0b},
+    {3, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a49fc[8] = {
+    {0, 0, 0, 0xff, 0, 1, 0, 0},     {1, 0, 0, 0xff, 0, 4, 0, 0xe0f}, {2, 0, 0, 0xff, 0, 2, 0, 0xc02},
+    {1, 0, 0, 0xff, 0, 4, 1, 0x80c}, {2, 0, 0, 0xff, 0, 1, 1, 0xd09}, {3, 0, 0, 0xff, 0, 0, 0, 0},
+    {4, 0, 0, 0xff, 0, 0, 0, 0},     {0, 0, 0, 5, 0x11, 2, 1, 0},
+};
+extern const ParkEntry data_020a4a5c[9] = {
+    {0, 0, 0, 0xff, 0, 3, 2, 0},         {1, 0, 0, 0xff, 0, 2, 1, 0x80b}, {2, 0, 0, 0xff, 0, 4, 0, 0xc0e},
+    {1, 0, 0, 1, 0x11, 1, 0, 0xd0a},     {1, 0, 0, 7, 0x15, 1, 1, 0xa09}, {0, 0, 0, 0xc, 0x1b, 2, 2, 0},
+    {2, 0, 0, 0x13, 0x1b, 2, 2, 0x1009}, {3, 0, 0, 0xff, 0, 0, 0, 0},     {4, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4ac8[10] = {
+    {0, 0, 0, 0xff, 0, 2, 0, 0},     {1, 0, 0, 0xff, 0, 3, 0, 0x108},    {2, 0, 0, 0xff, 0, 5, 0, 0x204},
+    {1, 0, 0, 0xff, 0, 3, 0, 0x407}, {2, 0, 0, 0xff, 0, 1, 0, 0xf06},    {1, 0, 0, 0xa, 0x15, 4, 0, 0x80c},
+    {0, 0, 0, 0x10, 0x1b, 3, 2, 0},  {2, 0, 0, 0x16, 0x1b, 3, 2, 0x80c}, {3, 0, 0, 0xff, 0, 0, 0, 0},
+    {4, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4b40[10] = {
+    {0, 0, 0, 0xff, 0, 1, 0, 0},        {1, 0, 0, 0xff, 0, 4, 0, 0x908}, {2, 0, 0, 0xff, 0, 6, 0, 0x103},
+    {1, 0, 0, 0xff, 0, 2, 0, 0xa0d},    {1, 0, 0, 8, 0x15, 3, 0, 0xc08}, {0, 0, 0, 0xd, 0x1b, 4, 2, 0},
+    {2, 0, 0, 0x14, 0x1b, 4, 2, 0xc08}, {3, 0, 0, 0xff, 0, 0, 0, 0},     {4, 0, 0, 0xff, 0, 0, 0, 0},
+    {5, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4bb8[11] = {
+    {0, 0, 0, 0xff, 0, 1, 1, 0},     {1, 0, 0, 0xff, 0, 5, 1, 0xb03},    {2, 0, 0, 0xff, 0, 2, 1, 0xc0b},
+    {1, 0, 0, 0xff, 0, 4, 1, 0x40a}, {2, 0, 0, 3, 0x11, 5, 0, 0xf10},    {1, 0, 0, 9, 0x15, 6, 1, 0xd0b},
+    {0, 0, 0, 0xe, 0x1b, 5, 2, 0},   {2, 0, 0, 0x12, 0x1b, 5, 2, 0x60b}, {3, 0, 0, 0xff, 0, 0, 0, 0},
+    {4, 0, 0, 0xff, 0, 0, 0, 0},     {5, 0, 0, 0xff, 0, 0, 0, 0},
+};
+extern const ParkEntry data_020a4c3c[12] = {
+    {0, 0, 0, 0xff, 0, 5, 2, 0},        {1, 0, 0, 0xff, 0, 1, 2, 0x20c},    {2, 0, 0, 0xff, 0, 2, 2, 0x302},
+    {1, 0, 0, 0xff, 0, 6, 2, 0x607},    {1, 0, 0, 6, 0x15, 2, 2, 0x90a},    {0, 0, 0, 0xb, 0x1b, 1, 2, 0},
+    {2, 0, 0, 0x11, 0x1b, 1, 2, 0x90a}, {1, 0, 0, 0x17, 0x1b, 0, 2, 0x607}, {3, 0, 0, 0xff, 0, 0, 0, 0},
+    {4, 0, 0, 0xff, 0, 0, 0, 0},        {6, 0, 0, 0xff, 0, 0, 0, 0},        {6, 0, 0, 0xff, 0, 0, 1, 0},
+};
+extern const ParkGroup data_020a41ec[3] = {
+    {16, 5, 8, (ParkEntry *) data_020a49fc},
+    {14, 0, 6, (ParkEntry *) data_020a4960},
+    {13, 0, 6, (ParkEntry *) data_020a4918},
+};
+extern const ParkGroup data_020a4204[3] = {
+    {16, 5, 8, (ParkEntry *) data_020a49fc},
+    {14, 0, 6, (ParkEntry *) data_020a4960},
+    {13, 0, 6, (ParkEntry *) data_020a4918},
+};
+extern const ParkGroup data_020a421c[3] = {
+    {8, 3, 4, (ParkEntry *) data_020a4348},
+    {13, 1, 6, (ParkEntry *) data_020a4918},
+    {16, 0, 8, (ParkEntry *) data_020a49fc},
+};
+extern const ParkGroup data_020a4234[3] = {
+    {0, 10, 12, (ParkEntry *) data_020a4c3c},
+    {13, 5, 6, (ParkEntry *) data_020a4918},
+    {14, 0, 6, (ParkEntry *) data_020a4960},
+};
+extern const ParkGroup data_020a424c[3] = {
+    {0, 10, 12, (ParkEntry *) data_020a4c3c},
+    {1, 8, 11, (ParkEntry *) data_020a4bb8},
+    {14, 0, 6, (ParkEntry *) data_020a4960},
+};
+extern const ParkGroup data_020a4264[4] = {
+    {14, 5, 6, (ParkEntry *) data_020a4960},
+    {15, 0, 5, (ParkEntry *) data_020a4484},
+    {16, 3, 8, (ParkEntry *) data_020a49fc},
+    {12, 0, 5, (ParkEntry *) data_020a4448},
+};
+extern const ParkGroup data_020a4284[4] = {
+    {0, 10, 12, (ParkEntry *) data_020a4c3c},
+    {2, 7, 9, (ParkEntry *) data_020a4a5c},
+    {13, 0, 6, (ParkEntry *) data_020a4918},
+    {14, 0, 6, (ParkEntry *) data_020a4960},
+};
+extern const ParkGroup data_020a42a4[4] = {
+    {14, 5, 6, (ParkEntry *) data_020a4960},
+    {15, 0, 5, (ParkEntry *) data_020a4484},
+    {16, 3, 8, (ParkEntry *) data_020a49fc},
+    {12, 0, 5, (ParkEntry *) data_020a4448},
+};
+extern const ParkGroup data_020a42e8[6] = {
+    {10, 3, 6, (ParkEntry *) data_020a48d0}, {14, 0, 6, (ParkEntry *) data_020a4960},
+    {15, 1, 5, (ParkEntry *) data_020a4484}, {12, 0, 5, (ParkEntry *) data_020a4448},
+    {13, 0, 6, (ParkEntry *) data_020a4918}, {16, 0, 8, (ParkEntry *) data_020a49fc},
+};
+extern const ParkGroup data_020a4318[6] = {
+    {1, 9, 11, (ParkEntry *) data_020a4bb8}, {13, 0, 6, (ParkEntry *) data_020a4918},
+    {16, 1, 8, (ParkEntry *) data_020a49fc}, {8, 0, 4, (ParkEntry *) data_020a4348},
+    {11, 0, 3, (ParkEntry *) data_020a42c4}, {14, 1, 6, (ParkEntry *) data_020a4960},
+};
+extern const ParkGroup data_020a4378[6] = {
+    {4, 7, 10, (ParkEntry *) data_020a4b40}, {16, 0, 8, (ParkEntry *) data_020a49fc},
+    {12, 0, 5, (ParkEntry *) data_020a4448}, {10, 1, 6, (ParkEntry *) data_020a48d0},
+    {13, 2, 6, (ParkEntry *) data_020a4918}, {15, 0, 5, (ParkEntry *) data_020a4484},
+};
+extern const ParkGroup data_020a43a8[6] = {
+    {9, 4, 6, (ParkEntry *) data_020a4888},  {14, 1, 6, (ParkEntry *) data_020a4960},
+    {13, 0, 6, (ParkEntry *) data_020a4918}, {8, 2, 4, (ParkEntry *) data_020a4348},
+    {15, 0, 5, (ParkEntry *) data_020a4484}, {12, 2, 5, (ParkEntry *) data_020a4448},
+};
+extern const ParkGroup data_020a43d8[7] = {
+    {16, 6, 8, (ParkEntry *) data_020a49fc}, {1, 0, 11, (ParkEntry *) data_020a4bb8},
+    {2, 1, 9, (ParkEntry *) data_020a4a5c},  {9, 0, 6, (ParkEntry *) data_020a4888},
+    {14, 2, 6, (ParkEntry *) data_020a4960}, {11, 1, 3, (ParkEntry *) data_020a42c4},
+    {8, 0, 4, (ParkEntry *) data_020a4348},
+};
+extern const ParkGroup data_020a4410[7] = {
+    {15, 4, 5, (ParkEntry *) data_020a4484}, {1, 0, 11, (ParkEntry *) data_020a4bb8},
+    {2, 1, 9, (ParkEntry *) data_020a4a5c},  {11, 0, 3, (ParkEntry *) data_020a42c4},
+    {14, 2, 6, (ParkEntry *) data_020a4960}, {16, 2, 8, (ParkEntry *) data_020a49fc},
+    {8, 0, 4, (ParkEntry *) data_020a4348},
+};
+extern const ParkGroup data_020a44c0[8] = {
+    {3, 8, 10, (ParkEntry *) data_020a4ac8}, {4, 1, 10, (ParkEntry *) data_020a4b40},
+    {2, 2, 9, (ParkEntry *) data_020a4a5c},  {14, 0, 6, (ParkEntry *) data_020a4960},
+    {1, 0, 11, (ParkEntry *) data_020a4bb8}, {11, 0, 3, (ParkEntry *) data_020a42c4},
+    {13, 2, 6, (ParkEntry *) data_020a4918}, {0, 1, 12, (ParkEntry *) data_020a4c3c},
+};
+extern const ParkGroup data_020a4500[8] = {
+    {12, 4, 5, (ParkEntry *) data_020a4448}, {3, 1, 10, (ParkEntry *) data_020a4ac8},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {15, 0, 5, (ParkEntry *) data_020a4484},
+    {4, 0, 10, (ParkEntry *) data_020a4b40}, {1, 1, 11, (ParkEntry *) data_020a4bb8},
+    {11, 0, 3, (ParkEntry *) data_020a42c4}, {8, 2, 4, (ParkEntry *) data_020a4348},
+};
+extern const ParkGroup data_020a4540[8] = {
+    {3, 9, 10, (ParkEntry *) data_020a4ac8}, {14, 2, 6, (ParkEntry *) data_020a4960},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {1, 3, 11, (ParkEntry *) data_020a4bb8},
+    {15, 0, 5, (ParkEntry *) data_020a4484}, {4, 2, 10, (ParkEntry *) data_020a4b40},
+    {8, 0, 4, (ParkEntry *) data_020a4348},  {13, 0, 6, (ParkEntry *) data_020a4918},
+};
+extern const ParkGroup data_020a4580[8] = {
+    {10, 5, 6, (ParkEntry *) data_020a48d0}, {4, 0, 10, (ParkEntry *) data_020a4b40},
+    {1, 1, 11, (ParkEntry *) data_020a4bb8}, {11, 0, 3, (ParkEntry *) data_020a42c4},
+    {16, 0, 8, (ParkEntry *) data_020a49fc}, {12, 1, 5, (ParkEntry *) data_020a4448},
+    {3, 2, 10, (ParkEntry *) data_020a4ac8}, {8, 0, 4, (ParkEntry *) data_020a4348},
+};
+extern const ParkGroup data_020a45c0[8] = {
+    {9, 5, 6, (ParkEntry *) data_020a4888},  {13, 0, 6, (ParkEntry *) data_020a4918},
+    {12, 1, 5, (ParkEntry *) data_020a4448}, {8, 0, 4, (ParkEntry *) data_020a4348},
+    {1, 0, 11, (ParkEntry *) data_020a4bb8}, {3, 0, 10, (ParkEntry *) data_020a4ac8},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {11, 0, 3, (ParkEntry *) data_020a42c4},
+};
+extern const ParkGroup data_020a4600[8] = {
+    {0, 9, 12, (ParkEntry *) data_020a4c3c}, {13, 0, 6, (ParkEntry *) data_020a4918},
+    {3, 2, 10, (ParkEntry *) data_020a4ac8}, {12, 1, 5, (ParkEntry *) data_020a4448},
+    {4, 0, 10, (ParkEntry *) data_020a4b40}, {2, 0, 9, (ParkEntry *) data_020a4a5c},
+    {1, 2, 11, (ParkEntry *) data_020a4bb8}, {9, 0, 6, (ParkEntry *) data_020a4888},
+};
+extern const ParkGroup data_020a4640[8] = {
+    {6, 6, 7, (ParkEntry *) data_020a49a8},  {1, 2, 11, (ParkEntry *) data_020a4bb8},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {9, 1, 6, (ParkEntry *) data_020a4888},
+    {3, 2, 10, (ParkEntry *) data_020a4ac8}, {13, 0, 6, (ParkEntry *) data_020a4918},
+    {4, 2, 10, (ParkEntry *) data_020a4b40}, {0, 0, 12, (ParkEntry *) data_020a4c3c},
+};
+extern const ParkGroup data_020a4680[8] = {
+    {0, 8, 12, (ParkEntry *) data_020a4c3c}, {14, 1, 6, (ParkEntry *) data_020a4960},
+    {3, 0, 10, (ParkEntry *) data_020a4ac8}, {15, 2, 5, (ParkEntry *) data_020a4484},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {11, 1, 3, (ParkEntry *) data_020a42c4},
+    {4, 0, 10, (ParkEntry *) data_020a4b40}, {1, 0, 11, (ParkEntry *) data_020a4bb8},
+};
+extern const ParkGroup data_020a46c0[8] = {
+    {2, 8, 9, (ParkEntry *) data_020a4a5c},  {16, 4, 8, (ParkEntry *) data_020a49fc},
+    {8, 1, 4, (ParkEntry *) data_020a4348},  {10, 0, 6, (ParkEntry *) data_020a48d0},
+    {15, 0, 5, (ParkEntry *) data_020a4484}, {11, 0, 3, (ParkEntry *) data_020a42c4},
+    {12, 2, 5, (ParkEntry *) data_020a4448}, {9, 0, 6, (ParkEntry *) data_020a4888},
+};
+extern const ParkGroup data_020a4700[8] = {
+    {4, 9, 10, (ParkEntry *) data_020a4b40}, {15, 1, 5, (ParkEntry *) data_020a4484},
+    {2, 2, 9, (ParkEntry *) data_020a4a5c},  {9, 0, 6, (ParkEntry *) data_020a4888},
+    {16, 0, 8, (ParkEntry *) data_020a49fc}, {14, 0, 6, (ParkEntry *) data_020a4960},
+    {8, 0, 4, (ParkEntry *) data_020a4348},  {10, 2, 6, (ParkEntry *) data_020a48d0},
+};
+extern const ParkGroup data_020a4740[8] = {
+    {7, 5, 6, (ParkEntry *) data_020a4840},  {0, 2, 12, (ParkEntry *) data_020a4c3c},
+    {3, 1, 10, (ParkEntry *) data_020a4ac8}, {4, 0, 10, (ParkEntry *) data_020a4b40},
+    {1, 2, 11, (ParkEntry *) data_020a4bb8}, {13, 0, 6, (ParkEntry *) data_020a4918},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {10, 0, 6, (ParkEntry *) data_020a48d0},
+};
+extern const ParkGroup data_020a4780[8] = {
+    {10, 4, 6, (ParkEntry *) data_020a48d0}, {1, 2, 11, (ParkEntry *) data_020a4bb8},
+    {8, 0, 4, (ParkEntry *) data_020a4348},  {0, 1, 12, (ParkEntry *) data_020a4c3c},
+    {12, 0, 5, (ParkEntry *) data_020a4448}, {13, 0, 6, (ParkEntry *) data_020a4918},
+    {11, 2, 3, (ParkEntry *) data_020a42c4}, {14, 1, 6, (ParkEntry *) data_020a4960},
+};
+extern const ParkGroup data_020a47c0[8] = {
+    {4, 8, 10, (ParkEntry *) data_020a4b40}, {1, 2, 11, (ParkEntry *) data_020a4bb8},
+    {16, 0, 8, (ParkEntry *) data_020a49fc}, {0, 1, 12, (ParkEntry *) data_020a4c3c},
+    {8, 0, 4, (ParkEntry *) data_020a4348},  {15, 2, 5, (ParkEntry *) data_020a4484},
+    {2, 0, 9, (ParkEntry *) data_020a4a5c},  {9, 0, 6, (ParkEntry *) data_020a4888},
+};
+extern const ParkGroup data_020a4800[8] = {
+    {1, 10, 11, (ParkEntry *) data_020a4bb8}, {16, 0, 8, (ParkEntry *) data_020a49fc},
+    {8, 2, 4, (ParkEntry *) data_020a4348},   {4, 1, 10, (ParkEntry *) data_020a4b40},
+    {13, 2, 6, (ParkEntry *) data_020a4918},  {11, 0, 3, (ParkEntry *) data_020a42c4},
+    {12, 0, 5, (ParkEntry *) data_020a4448},  {9, 2, 6, (ParkEntry *) data_020a4888},
+};
+extern const ParkCategory gParkCategories[28] = {
+    {3, (ParkGroup *) data_020a4234}, {3, (ParkGroup *) data_020a424c}, {4, (ParkGroup *) data_020a4284},
+    {3, (ParkGroup *) data_020a4204}, {3, (ParkGroup *) data_020a41ec}, {3, (ParkGroup *) data_020a421c},
+    {6, (ParkGroup *) data_020a42e8}, {6, (ParkGroup *) data_020a4318}, {4, (ParkGroup *) data_020a42a4},
+    {4, (ParkGroup *) data_020a4264}, {6, (ParkGroup *) data_020a43a8}, {6, (ParkGroup *) data_020a4378},
+    {7, (ParkGroup *) data_020a43d8}, {7, (ParkGroup *) data_020a4410}, {8, (ParkGroup *) data_020a4780},
+    {8, (ParkGroup *) data_020a47c0}, {8, (ParkGroup *) data_020a44c0}, {8, (ParkGroup *) data_020a4500},
+    {8, (ParkGroup *) data_020a4580}, {8, (ParkGroup *) data_020a45c0}, {8, (ParkGroup *) data_020a4680},
+    {8, (ParkGroup *) data_020a46c0}, {8, (ParkGroup *) data_020a4700}, {8, (ParkGroup *) data_020a4800},
+    {8, (ParkGroup *) data_020a4540}, {8, (ParkGroup *) data_020a4600}, {8, (ParkGroup *) data_020a4640},
+    {8, (ParkGroup *) data_020a4740},
+};
 extern BOOL IsProgressEntryUnlocked(u32 index);
 void GetParkEntry(u32 index, void *out);
 BOOL CanUnlockProgressEntry(u32 id);
@@ -165,14 +413,14 @@ void FillParkSlots() {
     if (gSaveData[0].mCreditsDone) {
         ParkPick picks[26] = {0};
         count = 0;
-        cat   = 0;
+        cat = 0;
         do {
-            g        = 0;
-            category = &gParkCategories[cat];
-            group    = category->mGroups;
+            g = 0;
+            category = (ParkCategory *) &gParkCategories[cat];
+            group = category->mGroups;
             do {
                 entry = group->mEntries;
-                e     = 0;
+                e = 0;
                 do {
                     if (entry->mProgressEntryIndex != 0xff && CanUnlockProgressEntry(entry->mProgressEntryIndex)) {
                         flag = FALSE;
@@ -185,13 +433,13 @@ void FillParkSlots() {
                         if (!flag) {
                             ParkPick *pick = &picks[count];
                             pick->mCategory = cat;
-                            pick->mGroup    = g;
-                            pick->mId       = group->mId;
+                            pick->mGroup = g;
+                            pick->mId = group->mId;
                             count++;
                             pick->mValue = entry->mProgressEntryIndex;
                             if (count >= 0x1a) {
                                 cat = 0x1c;
-                                g   = category->mCount;
+                                g = category->mCount;
                                 break;
                             }
                         }
@@ -213,14 +461,14 @@ void FillParkSlots() {
                         u8 a = picks[j].mCategory;
                         u8 b = picks[j].mGroup;
                         u8 c = picks[j].mId;
-                        picks[j].mCategory     = picks[j - 1].mCategory;
-                        picks[j].mGroup        = picks[j - 1].mGroup;
-                        picks[j].mId           = picks[j - 1].mId;
-                        picks[j].mValue        = picks[j - 1].mValue;
+                        picks[j].mCategory = picks[j - 1].mCategory;
+                        picks[j].mGroup = picks[j - 1].mGroup;
+                        picks[j].mId = picks[j - 1].mId;
+                        picks[j].mValue = picks[j - 1].mValue;
                         picks[j - 1].mCategory = a;
-                        picks[j - 1].mGroup    = b;
-                        picks[j - 1].mId       = c;
-                        picks[j - 1].mValue    = d;
+                        picks[j - 1].mGroup = b;
+                        picks[j - 1].mId = c;
+                        picks[j - 1].mValue = d;
                     }
                 }
             }
@@ -230,12 +478,12 @@ void FillParkSlots() {
         }
         for (i = 0; i < count; i++) {
             gSaveData[0].mParkSlots[i].mCategory = picks[i].mCategory;
-            gSaveData[0].mParkSlots[i].mGroup    = picks[i].mGroup;
+            gSaveData[0].mParkSlots[i].mGroup = picks[i].mGroup;
         }
         if (count < 8) {
-            u8 pool[16]   = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+            u8 pool[16] = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
             u8 chosen[16] = {0};
-            u8 used       = 0;
+            u8 used = 0;
             u8 n;
             i = 0;
             do {
@@ -262,19 +510,19 @@ void FillParkSlots() {
             do {
                 cat = 0;
                 do {
-                    category = &gParkCategories[cat];
-                    group    = category->mGroups;
-                    g        = 0;
+                    category = (ParkCategory *) &gParkCategories[cat];
+                    group = category->mGroups;
+                    g = 0;
                     do {
                         if (chosen[j] == group->mId) {
                             entry = group->mEntries;
-                            n     = 0;
+                            n = 0;
                             do {
                                 if (entry->mType <= PARK_ENTRY_TYPE_BATTLE_ROYALE) { // one of the three battle types
                                     gSaveData[0].mParkSlots[count].mCategory = cat;
-                                    gSaveData[0].mParkSlots[count].mGroup    = g;
+                                    gSaveData[0].mParkSlots[count].mGroup = g;
                                     count++;
-                                    g   = category->mCount;
+                                    g = category->mCount;
                                     cat = 0x1c;
                                     if (count >= 8) {
                                         j = used;
@@ -300,9 +548,9 @@ void FillParkSlots() {
             u8 t0 = gSaveData[0].mParkSlots[i].mCategory;
             u8 t1 = gSaveData[0].mParkSlots[i].mGroup;
             gSaveData[0].mParkSlots[i].mCategory = gSaveData[0].mParkSlots[r].mCategory;
-            gSaveData[0].mParkSlots[i].mGroup    = gSaveData[0].mParkSlots[r].mGroup;
+            gSaveData[0].mParkSlots[i].mGroup = gSaveData[0].mParkSlots[r].mGroup;
             gSaveData[0].mParkSlots[r].mCategory = t0;
-            gSaveData[0].mParkSlots[r].mGroup    = t1;
+            gSaveData[0].mParkSlots[r].mGroup = t1;
             i++;
         } while (i < gSaveData[0].mParkSlotCount);
         // Entry types to pick from (BATTLE twice); after the shuffle perm[0] is the type looked for.
@@ -311,8 +559,8 @@ void FillParkSlots() {
         g = 0;
         do {
             u8 grp;
-            cat   = gSaveData[0].mParkSlots[g].mCategory;
-            grp   = gSaveData[0].mParkSlots[g].mGroup;
+            cat = gSaveData[0].mParkSlots[g].mCategory;
+            grp = gSaveData[0].mParkSlots[g].mGroup;
             entry = gParkCategories[cat].mGroups[grp].mEntries;
             j = 0;
             do {
@@ -337,14 +585,14 @@ void FillParkSlots() {
         ParkGroup *stageGroup;
         ParkEntry *stageEntry;
         u8 stage;
-        stage      = GetStageParkCategory();
-        category   = &gParkCategories[stage];
+        stage = GetStageParkCategory();
+        category = (ParkCategory *) &gParkCategories[stage];
         stageGroup = category->mGroups;
-        count      = 0;
-        g          = 0;
+        count = 0;
+        g = 0;
         do {
             stageEntry = &stageGroup->mEntries[stageGroup->mDefault];
-            flag       = FALSE;
+            flag = FALSE;
             if (stageEntry->mType == PARK_ENTRY_TYPE_TUTORIAL) {
                 if (stageEntry->mUnk_0a == 0) {
                     if ((gSaveData[0].mTutorialBits & 8) && (gSaveData[0].mTutorialBits & 0x10)) {
@@ -356,7 +604,7 @@ void FillParkSlots() {
             }
             if (!flag) {
                 gSaveData[0].mParkSlots[count].mCategory = stage;
-                gSaveData[0].mParkSlots[count].mGroup    = g;
+                gSaveData[0].mParkSlots[count].mGroup = g;
                 count++;
             }
             g++;
@@ -373,21 +621,23 @@ void GetParkEntry(u32 index, void *out) {
     BOOL found;
     u8 i;
     u8 category;
-    category          = gSaveData[0].mParkSlots[index].mCategory;
-    ParkCategory *cat = &gParkCategories[category];
-    group             = gSaveData[0].mParkSlots[index].mGroup;
-    groups            = cat->mGroups;
-    found             = FALSE;
-    u32 type          = groups[group].mEntries[groups[group].mDefault].mType;
-    if ((type != PARK_ENTRY_TYPE_MES_ONLY_1 && type != PARK_ENTRY_TYPE_MES_ONLY_2 && type != PARK_ENTRY_TYPE_MES_ONLY_3) ||
+    category = gSaveData[0].mParkSlots[index].mCategory;
+    ParkCategory *cat = (ParkCategory *) &gParkCategories[category];
+    group = gSaveData[0].mParkSlots[index].mGroup;
+    groups = cat->mGroups;
+    found = FALSE;
+    u32 type = groups[group].mEntries[groups[group].mDefault].mType;
+    if ((type != PARK_ENTRY_TYPE_MES_ONLY_1 && type != PARK_ENTRY_TYPE_MES_ONLY_2 &&
+         type != PARK_ENTRY_TYPE_MES_ONLY_3) ||
         gSaveData[0].mCreditsDone) {
         ParkEntry *entries = groups[group].mEntries;
-        i                  = 0;
+        i = 0;
         if (gSaveData[0].mCreditsDone) {
             category = 0xff;
         }
         do {
-            if (entries->mProgressEntryIndex != 0xff && category >= entries->mMinCategory && CanUnlockProgressEntry(entries->mProgressEntryIndex)) {
+            if (entries->mProgressEntryIndex != 0xff && category >= entries->mMinCategory &&
+                CanUnlockProgressEntry(entries->mProgressEntryIndex)) {
                 MIi_CpuCopyFast(entries, out, 12);
                 found = TRUE;
                 break;
@@ -408,7 +658,7 @@ void GetParkEntry(u32 index, void *out) {
 }
 
 u8 GetParkGroupId(u32 index) {
-    ParkCategory *category = &gParkCategories[gSaveData[0].mParkSlots[index].mCategory];
+    ParkCategory *category = (ParkCategory *) &gParkCategories[gSaveData[0].mParkSlots[index].mCategory];
     return (u8) category->mGroups[gSaveData[0].mParkSlots[index].mGroup].mId;
 }
 
@@ -442,7 +692,7 @@ void func_02089a9c(u32 index) {
             i = 4;
             do {
                 gSaveData[0].mParkSlots[i].mCategory = gSaveData[0].mParkSlots[i + 1].mCategory;
-                gSaveData[0].mParkSlots[i].mGroup    = gSaveData[0].mParkSlots[i + 1].mGroup;
+                gSaveData[0].mParkSlots[i].mGroup = gSaveData[0].mParkSlots[i + 1].mGroup;
                 if (gSaveData[0].mCreditsDone) {
                     gGameData.mParkGroupEntryIndices[i] = gGameData.mParkGroupEntryIndices[i + 1];
                 }
@@ -461,7 +711,7 @@ void func_02089a9c(u32 index) {
             }
             do {
                 gSaveData[0].mParkSlots[index].mCategory = gSaveData[0].mParkSlots[index + 1].mCategory;
-                gSaveData[0].mParkSlots[index].mGroup    = gSaveData[0].mParkSlots[index + 1].mGroup;
+                gSaveData[0].mParkSlots[index].mGroup = gSaveData[0].mParkSlots[index + 1].mGroup;
                 index = (index + 1) & 0xff;
             } while (index < gSaveData[0].mParkSlotCount);
             gSaveData[0].mParkSlotCount--;
@@ -506,12 +756,14 @@ BOOL CanUnlockProgressEntry(u32 id) {
             }
             break;
         case 19:
-            if (!(((u8 *) gSaveData)[0x586] & 0x10) || !AreProgressEntries6To10Unlocked() || gSaveData[0].mUnk_5b8 < 5) {
+            if (!(((u8 *) gSaveData)[0x586] & 0x10) || !AreProgressEntries6To10Unlocked() ||
+                gSaveData[0].mUnk_5b8 < 5) {
                 result = FALSE;
             }
             break;
         case 20:
-            if (!(((u8 *) gSaveData)[0x586] & 0x80) || !AreProgressEntries6To10Unlocked() || gSaveData[0].mUnk_5b8 < 5) {
+            if (!(((u8 *) gSaveData)[0x586] & 0x80) || !AreProgressEntries6To10Unlocked() ||
+                gSaveData[0].mUnk_5b8 < 5) {
                 result = FALSE;
             }
             break;
@@ -547,15 +799,16 @@ BOOL CanUnlockProgressEntry(u32 id) {
 }
 
 BOOL AreProgressEntries6To10Unlocked() {
-    if (!IsProgressEntryUnlocked(6) || !IsProgressEntryUnlocked(7) || !IsProgressEntryUnlocked(8) || !IsProgressEntryUnlocked(9) || !IsProgressEntryUnlocked(10)) {
+    if (!IsProgressEntryUnlocked(6) || !IsProgressEntryUnlocked(7) || !IsProgressEntryUnlocked(8) ||
+        !IsProgressEntryUnlocked(9) || !IsProgressEntryUnlocked(10)) {
         return FALSE;
     }
     return TRUE;
 }
 
 BOOL AreProgressEntries11To15Unlocked() {
-    if (!IsProgressEntryUnlocked(11) || !IsProgressEntryUnlocked(12) || !IsProgressEntryUnlocked(13) || !IsProgressEntryUnlocked(14) ||
-        !IsProgressEntryUnlocked(15)) {
+    if (!IsProgressEntryUnlocked(11) || !IsProgressEntryUnlocked(12) || !IsProgressEntryUnlocked(13) ||
+        !IsProgressEntryUnlocked(14) || !IsProgressEntryUnlocked(15)) {
         return FALSE;
     }
     return TRUE;

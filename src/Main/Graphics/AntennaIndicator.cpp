@@ -19,11 +19,16 @@ struct AntennaPos {
     /* 00 */ u8 mX;
     /* 01 */ u8 mY;
 };
-extern const AntennaLayout gAntennaLayouts[];
-extern const AntennaPos gAntennaPositions[];
+extern const AntennaLayout gAntennaLayouts[14] = {
+    {0x10000, 1, 15}, {0x1fe00, 1, 15}, {0x1ee00, 1, 15}, {0x1fe00, 1, 15}, {0x1fe00, 1, 15},
+    {0x1fe00, 1, 15}, {0x1fe00, 1, 15}, {0x1fe00, 1, 15}, {0x1ee00, 1, 15}, {0x1fe00, 1, 15},
+    {0x1ee00, 1, 15}, {0x3e00, 1, 15},  {0x1fe00, 1, 15}, {0x7000, 1, 15},
+};
+extern const AntennaPos gAntennaPositions[14] = {
+    {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2}, {0, 2},
+};
 
-AntennaIndicator::AntennaIndicator(u32 unk1) :
-    SceneBase(0x384, 0) {
+AntennaIndicator::AntennaIndicator(u32 unk1) : SceneBase(0x384, 0) {
     mFirstCellAnim = NULL;
     mSecondCellAnim = NULL;
     mLayoutIndex = unk1;
@@ -57,7 +62,8 @@ void AntennaIndicator::Update() {
         screen = gAntennaLayouts[mLayoutIndex].mScreen;
     }
     WirelessManager::Get();
-    mFirstCellAnim->DrawFrame(screen, data_020c4030.mUnk_24d, gAntennaPositions[mLayoutIndex].mX, gAntennaPositions[mLayoutIndex].mY, 0);
+    mFirstCellAnim->DrawFrame(screen, data_020c4030.mUnk_24d, gAntennaPositions[mLayoutIndex].mX,
+                              gAntennaPositions[mLayoutIndex].mY, 0);
     if (mSecondVisible) {
         mSecondCellAnim->Draw(screen, gAntennaPositions[mLayoutIndex].mX, gAntennaPositions[mLayoutIndex].mY, 0);
     }
@@ -73,7 +79,7 @@ void AntennaIndicator::SetupLayout(u32 unk1) {
     CameraMode modeA = (CameraMode) camA.mMode;
     if ((modeB == CAMERA_MODE_2) | (modeA == CAMERA_MODE_3)) {
         screen = 0;
-        width  = 0x20;
+        width = 0x20;
     } else {
         screen = gAntennaLayouts[mLayoutIndex].mScreen;
     }
@@ -84,10 +90,10 @@ void AntennaIndicator::SetupLayout(u32 unk1) {
     delete mSecondCellAnim;
     mFirstCellAnim = new CellAnimation("/Game/2D/antenna/antenna_nce.bin", 0, width, 0x80);
     mFirstCellAnim->mCharBase = sprites.GetCharBase(gAntennaLayouts[mLayoutIndex].mCharOffset);
-    mFirstCellAnim->mPaletteBase   = gAntennaLayouts[mLayoutIndex].mPalette;
+    mFirstCellAnim->mPaletteBase = gAntennaLayouts[mLayoutIndex].mPalette;
     mSecondCellAnim = new CellAnimation("/Game/2D/antenna/antenna_nce.bin", 1, width, 0x80);
     mSecondCellAnim->mCharBase = sprites.GetCharBase(gAntennaLayouts[mLayoutIndex].mCharOffset);
-    mSecondCellAnim->mPaletteBase   = gAntennaLayouts[mLayoutIndex].mPalette;
+    mSecondCellAnim->mPaletteBase = gAntennaLayouts[mLayoutIndex].mPalette;
 }
 
 // The 8-byte character look (gCharacterLook, CharacterIcons.cpp:63) as LoadEditedIcon / LoadEditedIconPalette read it:
@@ -122,11 +128,11 @@ void LoadEditedIcon(u8 screen, u32 offset, u32 palette, const void *lookData, u3
     ChangeDir("/Game/Character/EditedIcon/");
     u32 size;
     file = (u8 *) LoadFile("icon_ch_edit.nce_ncg1D.bin", 0, 0, 0, &size, 0);
-    u8 a     = look->mFaceKind;
-    u8 b     = look->mHairKind;
-    u8 c     = look->mCapHandle;
-    u8 d     = look->mGlasseHandle;
-    u8 e     = look->mUnk_02_9;
+    u8 a = look->mFaceKind;
+    u8 b = look->mHairKind;
+    u8 c = look->mCapHandle;
+    u8 d = look->mGlasseHandle;
+    u8 e = look->mUnk_02_9;
     MI_CpuCopy8(file + a * 0x200, buffer, 0x200);
     if (d != 0) {
         if (e != 0) {
@@ -178,14 +184,14 @@ void LoadEditedIconPalette(u8 screen, u32 palette, const EditedIconLook *look, u
     u8 pos;
     u16 *extra;
     buffer = (u16 *) OS_Alloc(0x20);
-    j16    = look->mSkinPalette << 4;
-    b      = look->mFaceVariant;
-    d      = look->mHairVariant;
-    f      = look->mCapPalette;
-    i      = look->mUnk_02_9;
-    h      = look->mGlassePalette;
-    extra  = NULL;
-    pos    = 1;
+    j16 = look->mSkinPalette << 4;
+    b = look->mFaceVariant;
+    d = look->mHairVariant;
+    f = look->mCapPalette;
+    i = look->mUnk_02_9;
+    h = look->mGlassePalette;
+    extra = NULL;
+    pos = 1;
     ChangeDir("/Game/Character/EditedIcon/");
     if (unk4 == 0) {
         file = (u16 *) LoadFile("icon_ch_edit_ncl.bin", 0, 0, 0, &size, 0);

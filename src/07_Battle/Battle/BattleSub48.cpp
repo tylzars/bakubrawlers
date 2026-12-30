@@ -20,8 +20,25 @@ void NormalizeXY(float x, float y, float *out);
 // register pair for the first entries[] access; the real source form is not known.
 enum EntryIndex { ENTRY_INDEX_0 };
 
-BattleSub48::BattleSub48(BattleData *data, u8 mode)
-    : SceneBase(2, 0) {
+const u8 gSideTargetX[4] = {8, 0xdc, 0, 0};
+const u8 gCircleSlots[8] = {0, 4, 1, 2, 3, 5, 0, 0};
+const s32 data_ov007_022790c8[6][6] = {
+    {0x1333, 0xccd, 0x1000, 0x1000, 0x1000, 0x1000}, {0xccd, 0x1333, 0x1000, 0x1000, 0x1000, 0x1000},
+    {0x1000, 0x1000, 0xccd, 0x1000, 0x1000, 0x1333}, {0x1000, 0x1000, 0x1333, 0x1000, 0x1000, 0xccd},
+    {0x1000, 0x1000, 0x1000, 0x1333, 0xccd, 0x1000}, {0x1000, 0x1000, 0x1000, 0xccd, 0x1333, 0x1000}};
+
+extern const s8 data_ov007_02279158[4] = {0xe, 0, 0, 0};
+extern const u8 gHalfPushPercent = 0x32;
+extern const u8 gSideY = 0x5a;
+extern const u8 gLargeCardTouchHeight = 0x64;
+extern const u8 gLargeCardTouchWidth = 0x32;
+extern const u8 gSmallCardTouchY = 0x20;
+extern const u8 gFullPushPercent = 0x64;
+extern const s16 gLargeCardTouchX = 0x62;
+extern const u8 gSmallCardX[2] = {0x60, 0x8f};
+extern const s16 gLargeCardTouchY[4] = {0x5f, 0, 0x26, 0xd2};
+
+BattleSub48::BattleSub48(BattleData *data, u8 mode) : SceneBase(2, 0) {
     mState = 0;
     mMoveStep = 0;
     mUnk_0e_0 = 0;
@@ -416,7 +433,7 @@ void BattleSub48::DrawAbilitiesAndSides() {
                         mCellAnims[2]->Draw(0, xs[i], y, 1);
                     }
                     EntryIndex k = (EntryIndex) i;
-                    x            = xs[k];
+                    x = xs[k];
                     mCellAnims[3]->Draw(0, x, y, 1);
                     mCellAnims[0]->Draw(0, x, y, 1);
                     if (i == 0) {

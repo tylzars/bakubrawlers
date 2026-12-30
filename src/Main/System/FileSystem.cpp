@@ -33,6 +33,10 @@ struct FSFileLike { // gFsFile
 
 extern FileLoadState gFileLoad;
 
+u8 gLoadFileUncompContext[20];
+u32 gAsyncLoadHeader;
+u8 gAsyncUncompContext[52];
+
 static inline BOOL IsBusy(const FSFileLike *file) {
     if (file->mFlags & 1) {
         return TRUE;
@@ -80,10 +84,10 @@ void InitFileSystem() {
 }
 
 void *LoadFile(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32 unk6) {
-    void *buffer      = (void *) unk2;
-    u32 offset        = unk3;
-    u32 size          = unk4;
-    u32 mode          = unk6;
+    void *buffer = (void *) unk2;
+    u32 offset = unk3;
+    u32 size = unk4;
+    u32 mode = unk6;
     void *p;
     if (mode == 0) {
         mode = (offset | size) != 0 ? 1 : 2;
@@ -146,10 +150,10 @@ void *LoadFile(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32
 
 void *LoadFileAsync(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize, u32 unk6) {
     void *buffer = (void *) unk2;
-    u32 offset   = unk3;
-    u32 size     = unk4;
+    u32 offset = unk3;
+    u32 size = unk4;
     u32 compressed;
-    u32 mode     = unk6;
+    u32 mode = unk6;
     switch (mode) {
         case 2:
             compressed = 1;
@@ -191,12 +195,12 @@ void *LoadFileAsync(const char *path, u32 unk2, u32 unk3, u32 unk4, u32 *outSize
         FS_ReadFileAsync(&gFsFile, &gAsyncLoadHeader, 4);
         gFileLoad.mOwnsBuffer = 0;
     }
-    gFileLoad.mMode      = compressed;
-    gFileLoad.mBuffer    = buffer;
-    gFileLoad.mOutSize   = outSize;
-    gFileLoad.mSize      = size;
-    gFileLoad.mActive    = 1;
-    gFileLoad.mTemp      = NULL;
+    gFileLoad.mMode = compressed;
+    gFileLoad.mBuffer = buffer;
+    gFileLoad.mOutSize = outSize;
+    gFileLoad.mSize = size;
+    gFileLoad.mActive = 1;
+    gFileLoad.mTemp = NULL;
     return buffer;
 }
 
@@ -224,7 +228,7 @@ void UpdateAsyncLoad() {
     if (gFileLoad.mMode == 1) {
         u32 unpacked = gFileLoad.mAsyncHeader >> 8;
         if (gFileLoad.mBuffer == NULL) {
-            gFileLoad.mBuffer     = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, unpacked);
+            gFileLoad.mBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, unpacked);
             gFileLoad.mOwnsBuffer = 1;
         }
         gFileLoad.mTemp = OS_AllocFromHeap(OS_ARENA_MAIN, OS_CURRENT_HEAP_HANDLE, 0x2000);

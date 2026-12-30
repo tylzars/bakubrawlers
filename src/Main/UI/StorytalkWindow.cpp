@@ -26,8 +26,10 @@ void DrawStorytalkTextAndCell1(StorytalkWindow *self);
 
 void DrawStorytalkCells0And2(StorytalkWindow *self);
 
-StorytalkWindow::StorytalkWindow() :
-    SceneBase(0x3e8, 0) {
+const s8 gStorytalkTextYOffsets[4] = {0, 0, -3, 0};
+const u8 gStorytalkTextOam[12] = {0, 0x40, 0, 0x80, 0, 0, 0, 0, 0, 0, 0, 0};
+
+StorytalkWindow::StorytalkWindow() : SceneBase(0x3e8, 0) {
     mMessages = NULL;
     mStoryCharaNameMessages = NULL;
     mState = 0;
@@ -134,11 +136,9 @@ void StorytalkWindow::Update() {
 
 extern u16 gTextManagerLineStarts[];
 
-
 extern const u8 gStorytalkTextOam[];
 
 extern const s8 gStorytalkTextYOffsets[];
-
 
 void ReplaceStorytalkMessages(StorytalkWindow *self, void *data);
 void LoadStorytalkText(StorytalkWindow *self);
@@ -203,9 +203,9 @@ void StorytalkWindow::LoadGraphics() {
     screen.LoadPalette(path, 0x180, 0);
     for (u8 i = 0; i <= 2; i++) {
         delete mCellAnims[i];
-        mCellAnims[i]            = new CellAnimation("storytalk_ob_nce.bin", 0, 1, 1);
+        mCellAnims[i] = new CellAnimation("storytalk_ob_nce.bin", 0, 1, 1);
         mCellAnims[i]->mCharBase = 0x200;
-        mCellAnims[i]->mPaletteBase   = 12;
+        mCellAnims[i]->mPaletteBase = 12;
     }
     mCellAnims[0]->SetAnimation(0);
     mCellAnims[1]->SetAnimation(1);
@@ -247,13 +247,14 @@ void SetStorytalkMessageIndex(StorytalkWindow *self, s32 unk1) {
     s16 x;
     x = 0;
     y = 0x20;
-    u16 index         = self->mMessageIndex;
+    u16 index = self->mMessageIndex;
     MessageFile *file;
     void *buffer = self->mTextBuffers[0];
-    file         = (MessageFile *) self->mMessages;
+    file = (MessageFile *) self->mMessages;
     MI_CpuClear16(gTextManagerLineStarts, 0x20);
     text.mLineStartCount = 1;
-    text.Print(file->GetText(index), file->GetLength(index), buffer, 0x20, 6, &y, &x, NULL, 0, 0, 0x21, 0x10, 0, 1, 0, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), buffer, 0x20, 6, &y, &x, NULL, 0, 0, 0x21, 0x10, 0, 1, 0,
+               1, 1);
     for (u8 i = 1; i < 0x10; i++) {
         if (text.mLineStarts[i] == 0) {
             text.mLineStarts[i] = text.mUnk_36[i];
@@ -282,18 +283,17 @@ void PrintStorytalkText(StorytalkWindow *self) {
         TextManager &t1 = TextManager::Get();
         TextManager &text = first;
 
-
         s16 y;
         s16 x;
         x = -(self->mTextPage * 0x30);
         y = 0x20;
-        void *buffer      = self->mTextBuffers[0];
-        u16 count         = t1.GetLineStart((u8) ((self->mTextPage + 1) * 3));
+        void *buffer = self->mTextBuffers[0];
+        u16 count = t1.GetLineStart((u8) ((self->mTextPage + 1) * 3));
         MessageFile *file = (MessageFile *) self->mMessages;
-        u16 index         = self->mMessageIndex;
-        u16 len           = file->GetLength(index);
-        const u8 *str     = file->GetText(index);
-        u16 n             = count;
+        u16 index = self->mMessageIndex;
+        u16 len = file->GetLength(index);
+        const u8 *str = file->GetText(index);
+        u16 n = count;
         if (len < count * 2) {
             n = len >> 1;
         }
@@ -307,8 +307,9 @@ void PrintStorytalkText(StorytalkWindow *self) {
         x = -(self->mTextPage * 0x30);
         y = 0x20;
         MessageFile *file = (MessageFile *) self->mMessages;
-        u16 index         = self->mMessageIndex;
-        text.Print(file->GetText(index), file->GetLength(index), self->mTextBuffers[0], 0x20, 6, &y, &x, NULL, 0, 2, 0x21, 0x10, 0, 0, 1, 1, 1);
+        u16 index = self->mMessageIndex;
+        text.Print(file->GetText(index), file->GetLength(index), self->mTextBuffers[0], 0x20, 6, &y, &x, NULL, 0, 2,
+                   0x21, 0x10, 0, 0, 1, 1, 1);
         s32 w = ((u16) x - 0x10) / 16;
         if (w <= 0) {
             w = 0;
@@ -320,10 +321,10 @@ void PrintStorytalkText(StorytalkWindow *self) {
     if (self->mTextPage != 0) {
         TextManager &first = TextManager::Get();
         TextManager &text = TextManager::Get();
-        u16 a2            = first.GetLineStart((u8) ((self->mTextPage + 1) * 3));
+        u16 a2 = first.GetLineStart((u8) ((self->mTextPage + 1) * 3));
 
-        u16 b2            = text.GetLineStart((u8) (self->mTextPage * 3));
-        self->mPageTextTimer     = a2 - b2;
+        u16 b2 = text.GetLineStart((u8) (self->mTextPage * 3));
+        self->mPageTextTimer = a2 - b2;
     } else {
         self->mPageTextTimer = TextManager::Get().GetLineStart((u8) ((self->mTextPage + 1) * 3));
     }
@@ -335,7 +336,8 @@ void PrintStorytalkText(StorytalkWindow *self) {
     if (self->mCharacterId == 0x15) {
         h = 0;
         w = 0;
-        TextManager::Get().Print(data_020d441a, 0x18, self->mTextBuffers[1], 0x20, 2, &h, &w, NULL, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+        TextManager::Get().Print(data_020d441a, 0x18, self->mTextBuffers[1], 0x20, 2, &h, &w, NULL, 0, 2, 0x21, 0, 0, 0,
+                                 0, 1, 1);
     } else {
         TextManager &text = TextManager::Get();
         s16 y;
@@ -344,12 +346,13 @@ void PrintStorytalkText(StorytalkWindow *self) {
         y = 0;
 
         MessageFile *file = (MessageFile *) self->mStoryCharaNameMessages;
-        u16 index         = self->mCharacterId;
-        text.Print(
-file->GetText(index), file->GetLength(index), self->mTextBuffers[1], 0x20, 2, &y, &x, NULL, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+        u16 index = self->mCharacterId;
+        text.Print(file->GetText(index), file->GetLength(index), self->mTextBuffers[1], 0x20, 2, &y, &x, NULL, 0, 2,
+                   0x21, 0, 0, 0, 0, 1, 1);
     }
     TextManager::Get().mUse4bppFont = 0;
-    QueueUpload(SpriteManager::Get().mScreens[0].mBgIndex, UPLOAD_KIND_OBJ, 0x7800, self->mTextBuffers[1], self->mTextBufferSizes[1], 0);
+    QueueUpload(SpriteManager::Get().mScreens[0].mBgIndex, UPLOAD_KIND_OBJ, 0x7800, self->mTextBuffers[1],
+                self->mTextBufferSizes[1], 0);
 }
 
 void SetStorytalkCharacter(StorytalkWindow *self, s32 unk1) {
@@ -375,7 +378,8 @@ void DrawStorytalkName(StorytalkWindow *self) {
     }
     u8 i = 0;
     do {
-        SpriteManager::Get().Screen(0).AddOam((void *) gStorytalkTextOam, 1, (s16) (i % 8 * 0x20 + 0x12), 0x82, 0, (u16) (i * 8 + 0x3c0), 0xf, 0);
+        SpriteManager::Get().Screen(0).AddOam((void *) gStorytalkTextOam, 1, (s16) (i % 8 * 0x20 + 0x12), 0x82, 0,
+                                              (u16) (i * 8 + 0x3c0), 0xf, 0);
         i++;
     } while (i < 8);
 }
@@ -397,7 +401,8 @@ void DrawStorytalkTextAndCell1(StorytalkWindow *self) {
     }
     i = 0;
     do {
-        SpriteManager::Get().Screen(0).AddOam((void *) gStorytalkTextOam, 1, (s16) (x + i % 8 * 0x20 - 0x20), (s16) (y + i / 8 * 12 + shift), 0, (u16) (i * 8 + 0x300), 0xf, 0);
+        SpriteManager::Get().Screen(0).AddOam((void *) gStorytalkTextOam, 1, (s16) (x + i % 8 * 0x20 - 0x20),
+                                              (s16) (y + i / 8 * 12 + shift), 0, (u16) (i * 8 + 0x300), 0xf, 0);
         i++;
     } while (i < 0x18);
     if (self->mCell1Visible == 0) {

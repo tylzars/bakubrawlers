@@ -4,8 +4,11 @@
 #include <nitro/os.h>
 #include <stdio.h>
 
+MtxFx43 gHeadNodeMtx;
+
 // the original passes a pointer here (the declaration in FileSystem.hpp takes u32)
-const char *gCharacterPartNames[6] = {"head", "up", "down", "hair", "glasse", "cap"}; // part names, .data 0x020b24bc-0x020b24fc
+const char *gCharacterPartNames[6] = {"head", "up",     "down",
+                                      "hair", "glasse", "cap"}; // part names, .data 0x020b24bc-0x020b24fc
 extern MtxFx43 gIdentityMtx43;
 extern MtxFx43 gHeadNodeMtx; // rotated in place (Y 0x8000, Z 0x4000) before parts 3-5 are drawn with it
 extern "C" void func_02031838(void *renderObj, void (*callback)(NNSG3dRS *));
@@ -78,7 +81,7 @@ void CharacterModel::LoadPart(u32 part, u32 motionKind) {
             TextureFile *texture = new NitroTexture(buf);
             sprintf(buf, "edit_%s_M%02d.nsbmd", gCharacterPartNames[1], mPartFileNumbers[1]);
             NitroModel *model = new NitroModel(buf, texture);
-            mParts[1]         = model->CreateInstance(NULL);
+            mParts[1] = model->CreateInstance(NULL);
             LoadPartTextures(1);
             texture->FreeFile();
             if (mUnk_60 != NULL) {
@@ -94,7 +97,7 @@ void CharacterModel::LoadPart(u32 part, u32 motionKind) {
             TextureFile *texture = new NitroTexture(buf);
             sprintf(buf, "edit_%s_M%02d.nsbmd", gCharacterPartNames[2], mPartFileNumbers[2]);
             NitroModel *model = new NitroModel(buf, texture);
-            mParts[2]         = model->CreateInstance(NULL);
+            mParts[2] = model->CreateInstance(NULL);
             LoadPartTextures(2);
             texture->FreeFile();
             if (mUnk_60 != NULL) {
@@ -110,7 +113,7 @@ void CharacterModel::LoadPart(u32 part, u32 motionKind) {
             TextureFile *texture = new NitroTexture(buf);
             sprintf(buf, "edit_%s_M%02d.nsbmd", gCharacterPartNames[3], mPartFileNumbers[3]);
             NitroModel *model = new NitroModel(buf, texture);
-            mParts[3]         = model->CreateInstance(NULL);
+            mParts[3] = model->CreateInstance(NULL);
             LoadPartTextures(3);
             texture->FreeFile();
             mParts[3]->mUseBoxTest = 0;
@@ -124,7 +127,7 @@ void CharacterModel::LoadPart(u32 part, u32 motionKind) {
                 TextureFile *texture = new NitroTexture(buf);
                 sprintf(buf, "edit_%s_MF%02d.nsbmd", gCharacterPartNames[4], mPartFileNumbers[4] - 1);
                 NitroModel *model = new NitroModel(buf, texture);
-                mParts[4]         = model->CreateInstance(NULL);
+                mParts[4] = model->CreateInstance(NULL);
                 LoadPartTextures(4);
                 texture->FreeFile();
                 mParts[4]->mUseBoxTest = 0;
@@ -139,7 +142,7 @@ void CharacterModel::LoadPart(u32 part, u32 motionKind) {
                 TextureFile *texture = new NitroTexture(buf);
                 sprintf(buf, "edit_%s_M%02d.nsbmd", gCharacterPartNames[5], mPartFileNumbers[5] - 1);
                 NitroModel *model = new NitroModel(buf, texture);
-                mParts[5]         = model->CreateInstance(NULL);
+                mParts[5] = model->CreateInstance(NULL);
                 LoadPartTextures(5);
                 texture->FreeFile();
                 mParts[5]->mUseBoxTest = 0;
@@ -161,7 +164,7 @@ BOOL CharacterModel::UpdateLoad() {
     if (mUnk_7a == 0) {
         if (LoadHeadFiles(1)) {
             mHeadLoadStep = 0;
-            result  = TRUE;
+            result = TRUE;
         }
     }
     return result;
@@ -219,7 +222,7 @@ BOOL CharacterModel::LoadHeadFiles(u32 async) {
                     LoadFileAsync(buf, 0, 0, 0, 0, 0);
                 } else {
                     mMotionData = LoadFile(buf, 0, 0, 0, 0, 0);
-                    result  = TRUE;
+                    result = TRUE;
                 }
                 ChangeDir("/");
                 mHeadLoadStep++;
@@ -228,7 +231,7 @@ BOOL CharacterModel::LoadHeadFiles(u32 async) {
         case 3:
             if (IsAsyncLoadActive() == 0) {
                 mMotionData = GetAsyncLoadBuffer();
-                result  = TRUE;
+                result = TRUE;
             }
             break;
     }
@@ -237,24 +240,23 @@ BOOL CharacterModel::LoadHeadFiles(u32 async) {
 
 void CharacterModel::CreateHead() {
     TextureFile *texture = new NitroTextureData(mHeadTextureData);
-    NitroModel *model           = new NitroModelData(mHeadModelData, texture);
-    ModelAnimData *animData     = new ModelAnimData(mMotionData);
-    ModelAnim *anim             = new ModelAnim(animData, model);
-    mParts[0]                   = model->CreateInstance(anim);
+    NitroModel *model = new NitroModelData(mHeadModelData, texture);
+    ModelAnimData *animData = new ModelAnimData(mMotionData);
+    ModelAnim *anim = new ModelAnim(animData, model);
+    mParts[0] = model->CreateInstance(anim);
     LoadPartTextures(0);
     texture->FreeFile();
     OS_Free(mHeadTextureData);
     mHeadTextureData = NULL;
     if (mUnk_60 == NULL) {
         s16 count = *(u8 *) (*(u8 **) ((u8 *) mParts[0] + 8) + 0x17);
-        mUnk_60   = OS_Alloc(count * 0x58);
+        mUnk_60 = OS_Alloc(count * 0x58);
     }
     if (mUnk_60 != NULL) {
         mParts[0]->mUnk_38 = mUnk_60;
     }
     mParts[0]->mUseBoxTest = 0;
 }
-
 
 void CharacterModel::FreeParts() {
     for (u8 i = 0; i < 6; i++) {
@@ -473,8 +475,8 @@ void CharacterModel::SetExtraAnimEnabled(u32 flag) {
     mExtraAnimEnabled = flag;
     if (!(flag & 0xff)) {
         ModelAnim *anim = mParts[0]->mAnim;
-        u8 channel      = GetSet(mParts[0]);
-        u32 loop        = anim->mLoop;
+        u8 channel = GetSet(mParts[0]);
+        u32 loop = anim->mLoop;
         NNSG3dAnmObj *obj;
         s32 frame;
         obj = anim->GetAnimObj(0);
@@ -505,7 +507,7 @@ void CharacterModel::SetHeadFrame(u32 frame) {
 
 void InstallHeadNodeMtxCallback(NNSG3dRS *rs) {
     rs->mCallback = StoreHeadNodeMtx;
-    rs->mCallbackStage   = 3;
+    rs->mCallbackStage = 3;
 }
 
 // Node 0x10 only: gHeadNodeMtx = func_02032cc8's matrix concatenated with func_020323b8()'s.

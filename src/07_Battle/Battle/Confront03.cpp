@@ -185,17 +185,19 @@ int ConfrontEmblem03::GetSlotIfIdle() {
     return -1;
 }
 
-extern ConfrontRow gConfrontRows[]; // only the first row is read: mConfrontRow is set to it and never moved
+extern const ConfrontRow gConfrontRows[5] = {
+ // only the first row is read: mConfrontRow is set to it and never moved
+    {0x3c, 1, 2, 4}, {0x78, 1, 2, 4}, {0x78, 1, 2, 4}, {0xb4, 1, 2, 4}, {0x78, 1, 2, 4},
+};
 
-Confront03::Confront03()
-    : BattleBase() {
+Confront03::Confront03() : BattleBase() {
     mPenFrames = 0;
     mPenEmblemIndex = 0;
     mLongHold = 0;
     mUsedSlotMask = 1;
     mDelay = 0;
-    mData   = 0;
-    mConfrontRow = gConfrontRows;
+    mData = 0;
+    mConfrontRow = (ConfrontRow *) gConfrontRows;
     for (u8 i = 0; i < 4; i++) {
         mEmblems[i] = 0;
     }
@@ -358,8 +360,7 @@ u8 Confront03::UpdateTouch(int a) {
     return result;
 }
 
-void Confront03::vfunc_44(int index, u16 count) {
-}
+void Confront03::vfunc_44(int index, u16 count) {}
 
 BOOL Confront03::CountDownDelay() {
     BOOL result = FALSE;

@@ -25,14 +25,14 @@ public:
 // row) and to each BattleSlot (BattleSlot::mMode). BattleConfrontCard creates the battle screen class of the mode.
 #define BATTLE_MODE_CONFRONT_BG01 0 // ConfrontBg01
 #define BATTLE_MODE_CONFRONT_BG02 1 // ConfrontBg02
-#define BATTLE_MODE_CONFRONT_03   2 // Confront03
+#define BATTLE_MODE_CONFRONT_03 2 // Confront03
 #define BATTLE_MODE_CONFRONT_BG04 3 // ConfrontBg04
 #define BATTLE_MODE_CONFRONT_BG05 4 // ConfrontBg05
 #define BATTLE_MODE_CONFRONT_BG06 5 // ConfrontBg06
 // Not a screen: BattleBase::Init stores it in mMode (after choosing mParam) when BattlePlayerList::mLocalPlayer is
 // neither entry's player (mEntries[0/1].mPlayer), the case where IsSpectator() holds; only BattleHud::StartObject
 // reads it.
-#define BATTLE_MODE_SPECTATOR     7
+#define BATTLE_MODE_SPECTATOR 7
 
 // Per-player helper object (0x38 bytes, created by func_ov007_022227e4).
 class BattleSlot : public BattleObject {
@@ -114,8 +114,8 @@ public:
     /* 0c */ virtual void RollHelpersForCard(u16 *a, u16 *b, u16 *c) = 0;
     /* 10 */ virtual void ApplySidePlayersFromMessages(u16 *a, u16 *b) = 0;
     /* 14 */ virtual int UpdateSlotsFromMessages(u16 *a, u16 *b, u16 *c, u8 *d) = 0;
-    // Slot 18: forwards to TryStartCardSequence with the array ApplyNetMessages built (UpdateSlotsFromMessages runs first
-    // and its CPU slots can also set entries of it).
+    // Slot 18: forwards to TryStartCardSequence with the array ApplyNetMessages built (UpdateSlotsFromMessages runs
+    // first and its CPU slots can also set entries of it).
     /* 18 */ virtual void TryStartCardSequenceFromMessages(u16 *p) = 0;
     /* 1c */ virtual void PushSideFromMessages(u8 a, u16 *counts) = 0;
 };
@@ -164,7 +164,9 @@ struct BattleData {
 
     BattleData();
     virtual ~BattleData();
-    BattleEntry *Entries() { return mEntries; }
+    BattleEntry *Entries() {
+        return mEntries;
+    }
     void Load();
     void DrawCharacterIcons(u8 side, s16 x, s16 y); // icon_ch_base cells; mCharacterIcons only gets the position here
     BOOL func_ov007_0223dd6c();
@@ -189,7 +191,7 @@ struct BattleParam {
     /* 0b */ u8 mTouchObjectFrameCount;
     /* 0c */
 };
-extern BattleParam gBattleParams[];
+extern const BattleParam gBattleParams[];
 
 class CellAnimation;
 class BattleObj01;
@@ -198,7 +200,8 @@ class BattleObj01;
 class BattleSub48 : public SceneBase {
 public:
     /* 00 SceneBase */
-    /* 0c */ u8 mState; // 0 nothing drawn, 1 DrawCircleAndSides, 2 the abilities slide up (0xc0 to 0x8c), 3 DrawAbilitiesAndSides, 4 finished
+    /* 0c */ u8 mState; // 0 nothing drawn, 1 DrawCircleAndSides, 2 the abilities slide up (0xc0 to 0x8c), 3
+                        // DrawAbilitiesAndSides, 4 finished
     /* 0d */ u8 mMoveStep; // step of UpdateCircleAndSidesMove; never reset
     union {
         /* 0e */ u8 mUnk_0e;
@@ -250,11 +253,11 @@ struct BattleMapObjTable;
 
 // Kinds of a BattleMapObj with their own branch in Load (mKind). Other kinds load the row mKind of gMapObjKindTables
 // (BattleCommandMap passes its mKind, which its constructors set to gGameData.mFieldId).
-#define MAP_OBJ_KIND_THROWFIELD00    9  // "throwfield00" model; Draw places it with gThrowfield00Scale / Offset
-#define MAP_OBJ_KIND_FIELD_TABLE     10 // the row gGameData.mFieldId of gMapObjFieldTables
-#define MAP_OBJ_KIND_THROWFIELD01    11 // "throwfield01" model
-#define MAP_OBJ_KIND_REALPOP         12 // "realpop" model
-#define MAP_OBJ_KIND_COMMANDFILED0   13 // "commandfiled0" model
+#define MAP_OBJ_KIND_THROWFIELD00 9 // "throwfield00" model; Draw places it with gThrowfield00Scale / Offset
+#define MAP_OBJ_KIND_FIELD_TABLE 10 // the row gGameData.mFieldId of gMapObjFieldTables
+#define MAP_OBJ_KIND_THROWFIELD01 11 // "throwfield01" model
+#define MAP_OBJ_KIND_REALPOP 12 // "realpop" model
+#define MAP_OBJ_KIND_COMMANDFILED0 13 // "commandfiled0" model
 
 // Helper of the battle map scene (0x24 bytes): ctor 0x0224916c, destructor 0x02249198 (non-virtual).
 // Loads the 3D model parts of the map field of the given kind (MAP_OBJ_KIND_*; other
@@ -263,7 +266,7 @@ class BattleMapObj {
 public:
     /* 00 */ BattleMapObjPart *mParts[8];
     /* 20 */ u8 mKind; // kind
-    /* 21 */ u8 mCount;  // used entries of mParts
+    /* 21 */ u8 mCount; // used entries of mParts
     /* 22 */ PAD(0x22, 0x24);
     /* 24 */
 
@@ -350,20 +353,22 @@ public:
 
 // Arguments of SetHudSequence (BattleHud.cpp): each starts a run of BattleHud::mState steps that ends back at mState 0
 // (IsHudSequenceRunning reads mState != 0). The argument is not the mState value it sets (0, 1, 4, 6, 8).
-#define HUD_SEQUENCE_NONE               0 // mState 0: Update runs no step, only Draw
-#define HUD_SEQUENCE_BAR_FILL_COUNTDOWN 1 // mState 1: tutorial pages in some tutorials, then SetupCountdown, and each
-                                          // frame mBarFillPerFrame added to mBarFill with the countdown animation
-                                          // (UpdateBarFillCountdown)
-#define HUD_SEQUENCE_SWAP               2 // mState 4: StartSwap / UpdateSwap
-#define HUD_SEQUENCE_BAR_SLIDE          3 // mState 6: StartBarSlide / UpdateBarSlide
-#define HUD_SEQUENCE_COUNTDOWN          4 // mState 8: StartCountdown / UpdateCountdown, the countdown animation only
+#define HUD_SEQUENCE_NONE 0 // mState 0: Update runs no step, only Draw
+#define HUD_SEQUENCE_BAR_FILL_COUNTDOWN                                                                                \
+    1 // mState 1: tutorial pages in some tutorials, then SetupCountdown, and each
+      // frame mBarFillPerFrame added to mBarFill with the countdown animation
+      // (UpdateBarFillCountdown)
+#define HUD_SEQUENCE_SWAP 2 // mState 4: StartSwap / UpdateSwap
+#define HUD_SEQUENCE_BAR_SLIDE 3 // mState 6: StartBarSlide / UpdateBarSlide
+#define HUD_SEQUENCE_COUNTDOWN 4 // mState 8: StartCountdown / UpdateCountdown, the countdown animation only
 
 // Battle HUD scene on the sub screen (0x130 bytes, formerly BattleHud): the power gauge that tugs between the two
 // players, the countdown, the small card images and the cut-in animations.
 class BattleHud : public SceneBase {
 public:
     /* 00 SceneBase */
-    /* 0c */ int mLocalSide; // 0/1: this console plays entry 0/1; 2: spectator with no side; 3/4: partner on side 0/1 (>= 2: spectator)
+    /* 0c */ int mLocalSide; // 0/1: this console plays entry 0/1; 2: spectator with no side; 3/4: partner on side 0/1
+                             // (>= 2: spectator)
     /* 10 */ u16 mSlideSidesOutDistance;
     /* 12 */ u8 mUnk_12;
     /* 13 */ u8 mPushPercent; // gauge position in percent
@@ -569,8 +574,8 @@ public:
     /* 34 */ virtual void UpdateEmblems() = 0; // state 7 only; empty for ConfrontBg01 / ConfrontBg04 (no emblems)
     /* 38 */ virtual BOOL func_ov007_0221bfa4();
     /* 3c */ virtual void Draw() = 0; // skipped while mSkipDraw; ConfrontBg01 / ConfrontBg04 draw no cells
-    // The side's amount (0 = none); called for the local player's side (mLocalSide, from BattlePlayerList::mLocalPlayer) while
-    // its c[] is 0; low: that side's push percent is below 0x32.
+    // The side's amount (0 = none); called for the local player's side (mLocalSide, from
+    // BattlePlayerList::mLocalPlayer) while its c[] is 0; low: that side's push percent is below 0x32.
     /* 40 */ virtual u8 UpdateTouch(int low) = 0;
     /* 44 */ virtual void vfunc_44(int index, u16 count) = 0;
 

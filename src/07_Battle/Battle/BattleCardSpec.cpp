@@ -14,31 +14,28 @@
 
 BOOL SetMessageType0x19AndCheckAny(BattlePlayerList *list, u32 flag);
 BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
-extern const VecFx32 gCardSpecModelScale;
-
 
 // Copies the active camera into the 3D engine state and the camera manager's snapshot of it.
 static inline void SnapshotCamera() {
-    CameraManager &manager        = CameraManager::Get();
-    Camera *camera                = manager.mCameras[manager.mCameraIndex];
+    CameraManager &manager = CameraManager::Get();
+    Camera *camera = manager.mCameras[manager.mCameraIndex];
     data_02211374.mCameraPosition = camera->mPosition;
-    data_02211374.mCameraUp       = camera->mUp;
-    data_02211374.mCameraTarget   = camera->mTarget;
+    data_02211374.mCameraUp = camera->mUp;
+    data_02211374.mCameraTarget = camera->mTarget;
     MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
     data_02211374.mFlags &= ~0xe8;
     manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-    manager.mView[manager.mCameraIndex]       = data_02211374.mView;
-    manager.mMtxA[manager.mCameraIndex]       = *func_02032710();
-    manager.mMtxB[manager.mCameraIndex]       = *func_02032604();
-    manager.mMtxC[manager.mCameraIndex]       = *func_020323b8();
+    manager.mView[manager.mCameraIndex] = data_02211374.mView;
+    manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+    manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+    manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
 }
 
-BattleCardSpec::BattleCardSpec(u32 a, u32 b, u32 c, u8 d)
-    : SceneBase(0x3e8, 0) {
+BattleCardSpec::BattleCardSpec(u32 a, u32 b, u32 c, u8 d) : SceneBase(0x3e8, 0) {
     mCardModel = 0;
     mRealbaseModel = 0;
     mRealnormalModel = 0;
-    mState  = 0;
+    mState = 0;
     mCloseEnabled = 0;
     mUnk_1e = 0;
     mUseRealb20 = d;
@@ -79,7 +76,8 @@ void BattleCardSpec::Update() {
             GX_SetVisiblePlane(0x11);
             G2_SetBG0Priority(0);
             LoadModels();
-            mCardModel = new BattleCardModel(gGameData.mEffects, gGameData.mBattlePlayers->mCamera, mCardModelType, mBakuganId, mVariant, mUseRealb20);
+            mCardModel = new BattleCardModel(gGameData.mEffects, gGameData.mBattlePlayers->mCamera, mCardModelType,
+                                             mBakuganId, mVariant, mUseRealb20);
             mContext->mRequest = 0;
             mState++;
             break;
@@ -133,8 +131,8 @@ void BattleCardSpec::Update() {
     }
     if (mState > 1) {
         SnapshotCamera();
-        MtxFx43 mtx   = gIdentityMtx43;
-        VecFx32 scale = gCardSpecModelScale;
+        MtxFx43 mtx = gIdentityMtx43;
+        VecFx32 scale = {0x1000, 0x1000, 0x1000};
         mRealbaseModel->Draw(&mtx, &scale);
         mRealnormalModel->AdvanceAnim();
         mRealnormalModel->Draw(&mtx, &scale);
@@ -144,16 +142,16 @@ void BattleCardSpec::Update() {
 void BattleCardSpec::LoadModels() {
     ChangeDir("/Game/Battle/3d/Map/");
     TextureFile *texture = new NitroTexture("realbase_00.nsbtx");
-    NitroModel *model           = new NitroModel("realbase_00.nsbmd", texture);
-    mRealbaseModel                     = model->CreateInstance(NULL);
-    mRealbaseModel->mUseBoxTest            = 0;
+    NitroModel *model = new NitroModel("realbase_00.nsbmd", texture);
+    mRealbaseModel = model->CreateInstance(NULL);
+    mRealbaseModel->mUseBoxTest = 0;
     texture->FreeFile();
     TextureFile *texture2 = new NitroTexture("realnormal_99.nsbtx");
-    NitroModel *model2           = new NitroModel("realnormal_99.nsbmd", texture2);
+    NitroModel *model2 = new NitroModel("realnormal_99.nsbmd", texture2);
     texture2->FreeFile();
     ModelAnimData *data = new ModelAnimData("realnormal_99_data.bin");
-    ModelAnim *anim     = new ModelAnim(data, model2);
-    mRealnormalModel             = model2->CreateInstance(anim);
+    ModelAnim *anim = new ModelAnim(data, model2);
+    mRealnormalModel = model2->CreateInstance(anim);
     mRealnormalModel->StartAnim(0, 1);
     mRealnormalModel->mUseBoxTest = 0;
     ChangeDir("/");

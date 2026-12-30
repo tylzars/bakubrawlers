@@ -9,11 +9,23 @@
 #include <nitro/os.h>
 #include <stdio.h>
 
-extern BattleCamRow gRealBakuPositions[];
-extern const u8 gField3DLights[];
-extern const VecFx32 gAuraCreatePosition;
-extern const VecFx32 gAuraFollowPosition;
-extern const VecFx32 gRealBakuScale;
+extern const BattleCamRow gRealBakuPositions[40] = {
+    {-0x3f2a, -0xf802, 0x253000},  {-0xa429, -0xe83a, 0x25370c},  {-0x3117, -0x60d3, 0x251cc8},
+    {-0x605e, -0xadc5, 0x253886},  {-0x4197, -0x959f, 0x2531a6},  {-0x42a2, -0xa715, 0x253cb1},
+    {-0x3f89, -0x8421, 0x252556},  {-0x77c9, -0x17cc8, 0x24e000}, {-0x82cf, -0x192cb, 0x24f2e3},
+    {-0x8268, -0xe40e, 0x24b73d},  {-0x9249, -0xda9d, 0x24fa18},  {-0xd58c, -0x8421, 0x253627},
+    {-0x7751, -0xce9a, 0x253a28},  {-0x2c0e, -0xc5cb, 0x254491},  {-0x3967, -0xef6f, 0x2546f8},
+    {-0x311f, -0xf771, 0x2536f4},  {-0x4dad, -0xb9c8, 0x25308c},  {-0x3c10, -0x70e9, 0x25355a},
+    {-0x3dad, -0x9024, 0x253627},  {-0x7f25, -0x68d3, 0x253000},  {-0x3a75, -0xbe96, 0x2533c0},
+    {-0x5f33, -0x8a69, 0x253000},  {-0x80ed, -0x7e86, 0x25422a},  {-0x47fe, -0xb20f, 0x2531ae},
+    {-0xca99, -0x8354, 0x247b92},  {-0x1284a, -0x7b52, 0x243c4f}, {-0x5415, -0xc698, 0x2523bc},
+    {-0x7350, -0xc364, 0x248dfd},  {-0x55af, -0x89bc, 0x254e2d},  {-0x4344, -0x99c0, 0x254892},
+    {-0x8354, -0x9358, 0x24af9f},  {-0x6018, -0x8755, 0x253ef6},  {-0xb072, -0x5a7d, 0x2522ef},
+    {-0x5415, -0xc765, 0x252bbe},  {-0x4453, -0xd69c, 0x2527bd},  {-0x362a, -0x90f1, 0x253bc2},
+    {-0x928a, -0xdd04, 0x252957},  {-0x6e80, -0xe506, 0x251c87},  {-0x71b6, -0x1277d, 0x252623},
+    {-0xa42c, -0x13de9, 0x2512eb},
+};
+extern const ModelLightEntry gField3DLights[];
 extern "C" void MTX_ApplyRotY43(MtxFx43 *mtx, u16 angle);
 void FreeAuras(BattleField3D *obj);
 
@@ -25,20 +37,27 @@ u16 StartEffect(EffectManager *manager, u32 a, u32 b, u32 c, u32 d);
 void FreeEffect(EffectManager *manager, u16 handle);
 void SetEffectPosition(EffectManager *manager, u16 handle, VecFx32 *position);
 
+const ModelLightEntry gField3DLights[4] = {
+    {1, {0}, 0x4a52, {0, 0, -0x1000}},
+    {0, {0}, 0, {0, 0, 0}},
+    {0, {0}, 0, {0, 0, 0}},
+    {0, {0}, 0, {0, 0, 0}},
+};
+
 // Copies the active camera into the 3D engine state and the camera manager's snapshot of it.
 static inline void SnapshotCamera() {
-    CameraManager &manager        = CameraManager::Get();
-    Camera *camera                = manager.mCameras[manager.mCameraIndex];
+    CameraManager &manager = CameraManager::Get();
+    Camera *camera = manager.mCameras[manager.mCameraIndex];
     data_02211374.mCameraPosition = camera->mPosition;
-    data_02211374.mCameraUp       = camera->mUp;
-    data_02211374.mCameraTarget   = camera->mTarget;
+    data_02211374.mCameraUp = camera->mUp;
+    data_02211374.mCameraTarget = camera->mTarget;
     MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
     data_02211374.mFlags &= ~0xe8;
     manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-    manager.mView[manager.mCameraIndex]       = data_02211374.mView;
-    manager.mMtxA[manager.mCameraIndex]       = *func_02032710();
-    manager.mMtxB[manager.mCameraIndex]       = *func_02032604();
-    manager.mMtxC[manager.mCameraIndex]       = *func_020323b8();
+    manager.mView[manager.mCameraIndex] = data_02211374.mView;
+    manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+    manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+    manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
 }
 
 BattleField3D::BattleField3D(BattleData *data, int unk2) {
@@ -70,9 +89,11 @@ BattleField3D::BattleField3D(BattleData *data, int unk2) {
     SnapshotCamera();
     mLights = new ModelLightGroup(gField3DLights);
     BattleEntry *entries = data->mEntries;
-    mSide0RealBaku = new BattleRealBaku(entries[0].mBakuganId, 0xb, entries[0].mAttribute, 1, 0, 0, entries[0].mCharacterId == 0x15);
-    mSide1RealBaku = new BattleRealBaku(entries[1].mBakuganId, 0xb, entries[1].mAttribute, 1, 0, 0, entries[1].mCharacterId == 0x15);
-    BattleCamRow *row = &gRealBakuPositions[entries[0].mBakuganId];
+    mSide0RealBaku =
+        new BattleRealBaku(entries[0].mBakuganId, 0xb, entries[0].mAttribute, 1, 0, 0, entries[0].mCharacterId == 0x15);
+    mSide1RealBaku =
+        new BattleRealBaku(entries[1].mBakuganId, 0xb, entries[1].mAttribute, 1, 0, 0, entries[1].mCharacterId == 0x15);
+    const BattleCamRow *row = &gRealBakuPositions[entries[0].mBakuganId];
     s32 z0 = row->mZ;
     s32 y0 = row->mY;
     mPos[0].x = -0x1a000;
@@ -198,7 +219,7 @@ void BattleField3D::MoveModels(float a, float b) {
 void BattleField3D::CreateAuras() {
     mAura[0] = StartEffect(mEffects, 0, 0, 0, 0);
     mAura[1] = StartEffect(mEffects, 1, 1, 0, 0);
-    VecFx32 pos = gAuraCreatePosition;
+    VecFx32 pos = {0, 0, 0x260000};
     pos.x = mAuraX;
     SetEffectPosition(mEffects, mAura[0], &pos);
     pos.x = mAuraX + 0xccd;
@@ -235,7 +256,7 @@ void BattleField3D::FollowPushPercent(u32 percent) {
     mPos[0].x += delta;
     mPos[1].x += delta;
     mAuraX += delta / 4;
-    VecFx32 pos = gAuraFollowPosition;
+    VecFx32 pos = {0, 0, 0x260000};
     pos.x = mAuraX;
     if (mAura[0] != -1) {
         SetEffectPosition(mEffects, mAura[0], &pos);
@@ -248,7 +269,7 @@ void BattleField3D::FollowPushPercent(u32 percent) {
 }
 
 void BattleField3D::Draw(u32 percent) {
-    VecFx32 scale = gRealBakuScale;
+    VecFx32 scale = {0x1000, 0x1000, 0x1000};
     MtxFx43 mtx = gIdentityMtx43;
     if (mFollowEnabled) {
         FollowPushPercent(percent);

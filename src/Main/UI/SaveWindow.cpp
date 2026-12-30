@@ -11,6 +11,9 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
+const u32 gBgScrUploadKinds[4] = {7, 8, 9, 0xa};
+const u32 gBgCharUploadKinds[4] = {0xb, 0xc, 0xd, 0xe};
+
 static WindowCellRecord sSaveWindowCells[4] = {
     {"/Game/2D/union_b/union_b_obj_window_nce.bin", 3, 0, 0, 0, 1, {3, 5, 4, 0}},
     {"/Game/2D/union_b/union_b_obj_window_nce.bin", 7, 0, 0, 0, 1, {6, 8, 7, 0}},
@@ -20,9 +23,8 @@ static WindowCellRecord sSaveWindowCells[4] = {
 
 #include "System/FrameTask.hpp"
 
-SaveWindow::SaveWindow(u32 unk1, u32 unk2, u32 unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7, u32 unk8,
-                                       u32 unk9) :
-    SceneBase(2, 0) {
+SaveWindow::SaveWindow(u32 unk1, u32 unk2, u32 unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7, u32 unk8, u32 unk9)
+    : SceneBase(2, 0) {
     mWindow = NULL;
     mMessages = NULL;
     mTextBuffer = NULL;
@@ -75,8 +77,7 @@ static inline void SetCellPos(SelectWindow *window, int index, s16 x, s16 y) {
 // Writes the save data (vtable 0x020a54a8; defined in FileLoader.cpp). Created once the save dialog is done.
 class SaveWriter : public SceneBase {
 public:
-    SaveWriter() :
-        SceneBase(0xffdc, 0) {
+    SaveWriter() : SceneBase(0xffdc, 0) {
         ((u8 *) mContext)[0x23] = 0;
     }
     virtual ~SaveWriter();
@@ -156,7 +157,12 @@ void SaveWindow::Update() {
 }
 
 extern const u32 gBgScrUploadKinds[]; // [bg] = UPLOAD_KIND_BG0_SCR..BG3_SCR (7..10)
-extern const WindowItemRecord gSaveWindowItems[];
+extern const WindowItemRecord gSaveWindowItems[4] = {
+    {0, 0x1, 45, 136, 78, 20, 0x0, {-1, -1, 1, 1}, 0, 2},
+    {1, 0x1, 133, 136, 78, 20, 0x0, {-1, -1, 0, 0}, 0, 2},
+    {2, 0x8000, 120, 35, 78, 20, 0x0, {-1, -1, -1, -1}, 0, 0},
+    {3, 0x8000, 256, 192, 0, 0, 0x0, {-1, -1, -1, -1}, 0, 0},
+};
 
 // Loads the window files, creates the SelectWindow, and sets the BG offsets/priorities, visible planes, blend
 // brightness and SpriteManager::sFade/sBrightness (:259-266, :321-328).
@@ -168,7 +174,7 @@ void SaveWindow::Load() {
     u16 *tiles = (u16 *) LoadFile("union_b_bg_window_a_nsc.bin", 0, 0, 0, &size, 0);
     size >>= 1;
     u16 tileAdd = mWindowCharOffset >> 6;
-    u16 palAdd  = (mWindowPaletteOffset & 0x1fff) / 0x200;
+    u16 palAdd = (mWindowPaletteOffset & 0x1fff) / 0x200;
     if ((palAdd | tileAdd) != 0) {
         u16 i = 0;
         do {
@@ -189,7 +195,8 @@ void SaveWindow::Load() {
     TextManager::Get();
     u16 *buffer = (u16 *) OS_Alloc(0x600);
     MIi_CpuClear16((u16) ((mTextCharOffset >> 5) | ((mTextPaletteOffset >> 5) << 12)), buffer, 0x600);
-    TextManager::Get().FillScrChars(0, buffer, (mTextPaletteOffset >> 5) & 0xff, (u16) mTextCharOffset, 0x18, 0x18, 0x20);
+    TextManager::Get().FillScrChars(0, buffer, (mTextPaletteOffset >> 5) & 0xff, (u16) mTextCharOffset, 0x18, 0x18,
+                                    0x20);
     QueueUpload(mScreen, gBgScrUploadKinds[mTextBg], 0, buffer, 0x600, 1);
     TextManager::Get();
     mTextBufferSize = 0x4000;
@@ -262,10 +269,10 @@ void SaveWindow::Load() {
         mask |= 0x10;
         G2_SetBlendBrightness(mask ^ 0x3f, -8);
         SpriteManager::Get();
-        SpriteManager::sFade[0]       = FADE_MODE_HOLD;
+        SpriteManager::sFade[0] = FADE_MODE_HOLD;
         SpriteManager::sBrightness[0] = 0;
-        SpriteManager::sFade[1]        = FADE_MODE_HOLD;
-        SpriteManager::sBrightness[1]  = -8;
+        SpriteManager::sFade[1] = FADE_MODE_HOLD;
+        SpriteManager::sBrightness[1] = -8;
     } else {
         u16 plane = (reg_GXS_DB_DISPCNT & GX_DISPCNT_PLANE_MASK) >> GX_DISPCNT_PLANE_SHIFT;
         switch (mWindowBg) {
@@ -324,10 +331,10 @@ void SaveWindow::Load() {
         mask |= 0x10;
         G2S_SetBlendBrightness(mask ^ 0x3f, -8);
         SpriteManager::Get();
-        SpriteManager::sFade[0]       = FADE_MODE_HOLD;
+        SpriteManager::sFade[0] = FADE_MODE_HOLD;
         SpriteManager::sBrightness[0] = -8;
-        SpriteManager::sFade[1]        = FADE_MODE_HOLD;
-        SpriteManager::sBrightness[1]  = 0;
+        SpriteManager::sFade[1] = FADE_MODE_HOLD;
+        SpriteManager::sBrightness[1] = 0;
     }
 }
 
@@ -338,10 +345,10 @@ void SaveWindow::PrintMessage(u32 index) {
     s16 width;
     s16 height;
     height = 0x38;
-    width  = 0;
+    width = 0;
     MessageFile *file = mMessages;
-    text.Print(file->GetText(index), file->GetLength(index), mTextBuffer, 0x18, 0x10, &width, &height, &pixelWidth, 0, 2, 0,
-               0x10, 0, 0, 1, 1, 1);
+    text.Print(file->GetText(index), file->GetLength(index), mTextBuffer, 0x18, 0x10, &width, &height, &pixelWidth, 0,
+               2, 0, 0x10, 0, 0, 1, 1, 1);
     QueueUpload(mScreen, gBgCharUploadKinds[mTextBg], mTextCharOffset, mTextBuffer, mTextBufferSize, 0);
     s16 offset = (pixelWidth - 0x100) / 2;
     switch (mTextBg) {

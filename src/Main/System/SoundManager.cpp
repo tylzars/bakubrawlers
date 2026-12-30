@@ -28,6 +28,8 @@ extern u32 gSeqArcPlayerIndex;
 extern SoundEntry gSeqTable[];
 extern SoundEntry gSeqArcTable[];
 
+u32 gSoundHeapBuffer[0x139000 / sizeof(u32)];
+
 void SoundManager::Init() {
     InitSnd();
     func_020245c4(0x32);

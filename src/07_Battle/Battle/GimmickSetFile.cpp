@@ -4,7 +4,7 @@
 #include <nitro/mi.h>
 #include <stdio.h>
 
-extern const char *data_ov007_0228abc0; // "/Game/Collision/atari_%02d.bin"
+const char *data_ov007_0228abc0 = "/Game/Collision/atari_%02d.bin"; // "/Game/Collision/atari_%02d.bin"
 
 int LoadGimmickSetFile(GimmickSetFile *file, const char *path);
 

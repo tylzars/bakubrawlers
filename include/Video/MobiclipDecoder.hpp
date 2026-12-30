@@ -1,9 +1,18 @@
 #pragma once
 // Mobiclip player internals shared by MobiclipDecoder.cpp and MobiclipFile.cpp.
 #include "types.h"
+#include "Video/MobiclipCodeTable.hpp"
+
 extern "C" {
 struct Src;
-struct Src { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual int read(u8 *, u32); virtual void adv(); };
+struct Src {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int read(u8 *, u32);
+    virtual void adv();
+};
 struct Ctx {
     u8 *ptr;            // 0x00
     int pad4[2];
@@ -12,7 +21,9 @@ struct Ctx {
     u8 pad3c[0x3b4 - 0x3c];
     void *o3b4;
 };
-struct Chan { u8 d[0x14f8]; };
+struct Chan {
+    u8 d[0x14f8];
+};
 struct P {
     Src *src;
     int pad4;
@@ -29,7 +40,9 @@ struct P {
     u8 pad24[0x34 - 0x24];
     Ctx *ctx;           // 0x34
     int (*fn38)(Ctx *);
-    void *o3c, *o40, *o44; u32 o48; u32 o4c, o50, o54;
+    void *o3c, *o40, *o44;
+    u32 o48;
+    u32 o4c, o50, o54;
     u8 *o58;
     void **o5c, **o60, **o64;
     void *o68, *o6c;

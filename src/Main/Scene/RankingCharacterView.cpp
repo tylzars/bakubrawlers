@@ -13,10 +13,8 @@
 #include <stdio.h>
 
 extern const u8 gRankingCellPositions[][2];
-extern const VecFx32 data_020a2fd8;
-extern const VecFx32 data_020a2fe4;
 extern const u8 gRankingDigitCellPositions[][2];
-extern const u8 data_020a3004[];
+extern const ModelLightEntry data_020a3004[];
 extern const s8 gRankingCharacterModelZ[]; // indexed by character id; whole units, << 12 to fx32
 extern const s8 gRankingCharacterModelY[]; // as gRankingCharacterModelZ
 extern char data_020d441a[];
@@ -28,6 +26,20 @@ struct UnkStruct_ModelPos {
     /* 10 */
 };
 
+const u8 gRankingCellPositions[4][2] = {{0x80, 0x60}, {0x80, 0x60}, {0x80, 0x60}, {0x80, 0x60}};
+const u8 gRankingDigitCellPositions[10][2] = {{0xe9, 0x5c}, {0xe1, 0x5c}, {0xd9, 0x5c}, {0xe9, 0x80}, {0xe1, 0x80},
+                                              {0xd9, 0x80}, {0xd1, 0x80}, {0xc9, 0x80}, {0xc1, 0x80}, {0xb9, 0x80}};
+const ModelLightEntry data_020a3004[4] = {
+    {1, {0}, 0x7fff, {-0x452, -0x6e1, -0xdc3}},
+    {0, {0}, 0, {0, 0, 0}},
+    {0, {0}, 0, {0, 0, 0}},
+    {0, {0}, 0, {0, 0, 0}},
+};
+const s8 gRankingCharacterModelZ[24] = {0,   0,   -5, -10, 0, 0, -25, 0, 0, 0, 5, -40,
+                                        -10, -10, 0,  0,   0, 0, 0,   0, 0, 0, 0, 0};
+const s8 gRankingCharacterModelY[24] = {0,   0,   0x19, -10, 0, 0, -10, -10, 0, -10, 0, -40,
+                                        0xf, -10, 0x14, 0,   0, 0, 0,   0,   0, 0,   0, 0};
+
 // Sets the position of a model object; the pointer is the first argument so the three values are computed before it.
 static inline void SetModelPos(UnkStruct_ModelPos *model, fx32 x, fx32 y, fx32 z) {
     model->mPosition.x = x;
@@ -35,8 +47,7 @@ static inline void SetModelPos(UnkStruct_ModelPos *model, fx32 x, fx32 y, fx32 z
     model->mPosition.z = z;
 }
 
-RankingCharacterView::RankingCharacterView(u8 unk1, u16 unk2, u32 unk3, u32 unk4) :
-    SceneBase(0x3e8, 0) {
+RankingCharacterView::RankingCharacterView(u8 unk1, u16 unk2, u32 unk3, u32 unk4) : SceneBase(0x3e8, 0) {
     mMyroombgModel = NULL;
     mCamera = NULL;
     mLights = NULL;
@@ -151,7 +162,7 @@ void RankingCharacterView::Update() {
             break;
         case 6:
             mFinished = run;
-            run       = 0;
+            run = 0;
             break;
     }
     if (run != 0) {
@@ -200,17 +211,17 @@ void RankingCharacterView::Load() {
     CameraManager::Get().mCameraIndex = 0;
     CameraManager::Get().SetCamerasAndRequestMode(1, mCamera, 0);
     CameraManager &manager = CameraManager::Get();
-    Camera *camera         = manager.mCameras[manager.mCameraIndex];
+    Camera *camera = manager.mCameras[manager.mCameraIndex];
     data_02211374.mCameraPosition = camera->mPosition;
-    data_02211374.mCameraUp       = camera->mUp;
-    data_02211374.mCameraTarget   = camera->mTarget;
+    data_02211374.mCameraUp = camera->mUp;
+    data_02211374.mCameraTarget = camera->mTarget;
     MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
     data_02211374.mFlags &= ~0xe8;
     manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-    manager.mView[manager.mCameraIndex]       = data_02211374.mView;
-    manager.mMtxA[manager.mCameraIndex]       = *func_02032710();
-    manager.mMtxB[manager.mCameraIndex]       = *func_02032604();
-    manager.mMtxC[manager.mCameraIndex]       = *func_020323b8();
+    manager.mView[manager.mCameraIndex] = data_02211374.mView;
+    manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+    manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+    manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
     mLights = new ModelLightGroup(data_020a3004);
     SpriteScreen &screen = SpriteManager::Get().Screen(0);
     screen.SetObjVramMode(1);
@@ -218,9 +229,9 @@ void RankingCharacterView::Load() {
     screen.LoadCharacters("myroom_ranking_u_obj_00.nce_ncg1D.bin", 0, 0);
     screen.LoadPalette("myroom_ranking_u_obj_00_ncl.bin", 0, 0);
     for (u8 i = 0; i < 4; i++) {
-        mRankingCellAnims[i]            = new CellAnimation("myroom_ranking_u_obj_00_nce.bin", 0, 1, 1);
+        mRankingCellAnims[i] = new CellAnimation("myroom_ranking_u_obj_00_nce.bin", 0, 1, 1);
         mRankingCellAnims[i]->mCharBase = screen.GetCharBase(0);
-        mRankingCellAnims[i]->mPaletteBase   = 0;
+        mRankingCellAnims[i]->mPaletteBase = 0;
     }
     switch (mKind) {
         case 0:
@@ -238,9 +249,9 @@ void RankingCharacterView::Load() {
     screen.LoadCharacters("union_u_obj_number_32k.nce_ncg1D.bin", 0x5000, 0);
     screen.LoadPalette("union_u_obj_number_32k_ncl.bin", 0xa0, 0);
     for (u8 i = 0; i < 10; i++) {
-        mDigitCellAnims[i]            = new CellAnimation("union_u_obj_number_32k_nce.bin", 0, 1, 1);
+        mDigitCellAnims[i] = new CellAnimation("union_u_obj_number_32k_nce.bin", 0, 1, 1);
         mDigitCellAnims[i]->mCharBase = screen.GetCharBase(0x5000);
-        mDigitCellAnims[i]->mPaletteBase   = 5;
+        mDigitCellAnims[i]->mPaletteBase = 5;
         mDigitCellAnims[i]->SetAnimation(0);
     }
     ChangeDir("/");
@@ -256,7 +267,7 @@ void RankingCharacterView::Load() {
     TextManager::Get().SetColor(0, 0, 0xf);
     PrintName();
     ChangeDir("/Game/Myroom/Map/");
-    NitroModel *model     = new NitroModel;
+    NitroModel *model = new NitroModel;
     NitroTexture *texture = new NitroTexture("myroombg.nsbtx");
     model->Load("myroombg.nsbmd", texture);
     texture->FreeFile();
@@ -269,9 +280,9 @@ void RankingCharacterView::Load() {
 void RankingCharacterView::Draw() {
     DrawSprites();
     MtxFx43 *camera = func_020323b8();
-    MtxFx43 mtx     = gIdentityMtx43;
-    VecFx32 scale   = data_020a2fd8;
-    VecFx32 offset  = data_020a2fe4;
+    MtxFx43 mtx = gIdentityMtx43;
+    VecFx32 scale = {0x1000, 0x1000, 0x1000};
+    VecFx32 offset = {0, 0, -0xe6000};
     MTX_SetTranslation43(&mtx, &offset);
     MTX_Concat43(&mtx, camera, &mtx);
     mMyroombgModel->AdvanceAnim();
@@ -281,18 +292,18 @@ void RankingCharacterView::Draw() {
 
 void RankingCharacterView::DrawSprites() {
     for (u8 i = 0; i < 4; i++) {
-        SpriteManager::Get().Screen(0).AddOam(mGlyphBuffer, 1, (s16) (i * 0x20 + 0x6a), 0x36, 0,
-                                                     (u16) (i * 8 + 0x300), 0xf, 0);
+        SpriteManager::Get().Screen(0).AddOam(mGlyphBuffer, 1, (s16) (i * 0x20 + 0x6a), 0x36, 0, (u16) (i * 8 + 0x300),
+                                              0xf, 0);
     }
     u32 high = mRank;
-    u32 low  = mScore;
+    u32 low = mScore;
     for (u8 i = 0; i < 10; i++) {
         CellAnimation *cell = mDigitCellAnims[i];
         if (cell == NULL) {
             continue;
         }
         u32 special = 0;
-        u8 digit    = 0;
+        u8 digit = 0;
         if (i < 3) {
             if (high != 0) {
                 digit = high % 10;
@@ -321,7 +332,8 @@ void RankingCharacterView::DrawSprites() {
             cell->ResetAnimation();
             mDigitCellAnims[i]->SetMode(CELL_ANIM_MODE_STOP);
             mDigitCellAnims[i]->Update();
-            mDigitCellAnims[i]->DrawFrame(0, digit, gRankingDigitCellPositions[i][0], gRankingDigitCellPositions[i][1], 0);
+            mDigitCellAnims[i]->DrawFrame(0, digit, gRankingDigitCellPositions[i][0], gRankingDigitCellPositions[i][1],
+                                          0);
         }
     }
     for (u8 i = 0; i < 2; i++) {
@@ -336,18 +348,20 @@ void RankingCharacterView::PrintName() {
     MI_CpuClear16(mTextBuffer, mTextBufferSize);
     TextManager::Get().mUse4bppFont = 1;
     if (mCharacterId == 0x15) {
-        s16 width  = 0;
+        s16 width = 0;
         s16 height = 0;
-        TextManager::Get().Print(data_020d441a, 0x18, mTextBuffer, 0x10, 2, &width, &height, 0, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+        TextManager::Get().Print(data_020d441a, 0x18, mTextBuffer, 0x10, 2, &width, &height, 0, 0, 2, 0x21, 0, 0, 0, 0,
+                                 1, 1);
     } else {
         TextManager &text = TextManager::Get();
         s16 height;
         s16 width;
-        width  = 0;
+        width = 0;
         height = 0;
-        u32 kind          = mCharacterId;
+        u32 kind = mCharacterId;
         MessageFile *file = mStoryCharaNameMessages;
-        text.Print(file->GetText(kind), file->GetLength(kind), mTextBuffer, 0x10, 2, &height, &width, 0, 0, 2, 0x21, 0, 0, 0, 0, 1, 1);
+        text.Print(file->GetText(kind), file->GetLength(kind), mTextBuffer, 0x10, 2, &height, &width, 0, 0, 2, 0x21, 0,
+                   0, 0, 0, 1, 1);
     }
     TextManager::Get().mUse4bppFont = 0;
     QueueUpload(SpriteManager::Get().Screen(0).mBgIndex, UPLOAD_KIND_OBJ, 0x6000, mTextBuffer, mTextBufferSize, 0);
@@ -394,7 +408,8 @@ BOOL RankingCharacterView::SlideTo(s32 target) {
         }
     }
     u8 kind = mCharacterId;
-    SetModelPos(mCharacterId == 0x15 ? (UnkStruct_ModelPos *) mCharacterModel->mCharacter : (UnkStruct_ModelPos *) mCharacterModel->mStoryCharacter, mModelX,
-                gRankingCharacterModelY[kind] << 12, gRankingCharacterModelZ[kind] << 12);
+    SetModelPos(mCharacterId == 0x15 ? (UnkStruct_ModelPos *) mCharacterModel->mCharacter
+                                     : (UnkStruct_ModelPos *) mCharacterModel->mStoryCharacter,
+                mModelX, gRankingCharacterModelY[kind] << 12, gRankingCharacterModelZ[kind] << 12);
     return FALSE;
 }

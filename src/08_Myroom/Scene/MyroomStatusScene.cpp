@@ -12,19 +12,31 @@
 #include <nitro/mi.h>
 #include <nitro/os.h>
 
-extern const u16 gMyroomStatusLightData[];
-extern const VecFx32 gMyroomStatusBgOffset;
-extern const VecFx32 gMyroomStatusBgScale;
+extern const ModelLightEntry gMyroomStatusLightData[];
 
-extern const u8 gMyroomStatusLineTextPos[5][3];
+extern const u8 gMyroomStatusLineTextPos[36][3] = {
+    {0x6a, 0x37, 0},   {0xdc, 0x5b, 0},   {0xc4, 0x6d, 0},   {0xc4, 0x7f, 0},   {0xb8, 0x91, 0},   {0x0, 0x0, 0},
+    {0x0, 0x0, 0},     {0x3e, 0x37, 0},   {0xdc, 0x49, 0},   {0xdc, 0x5b, 0},   {0xca, 0x6d, 0},   {0xd0, 0x7f, 0},
+    {0xd0, 0x91, 0},   {0xd0, 0xa3, 0},   {0xd0, 0x7f, 0},   {0xd0, 0x91, 0},   {0xd0, 0xa3, 0},   {0x0, 0x0, 0},
+    {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x12, 0x37, 208}, {0x12, 0x49, 208}, {0x12, 0x5b, 208},
+    {0x12, 0x6d, 208}, {0x12, 0x7f, 208}, {0x12, 0x91, 208}, {0x12, 0xa3, 208}, {0x0, 0x0, 0},     {0x0, 0x0, 0},
+    {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x0, 0x0, 0},     {0x0, 0x0, 0},
+};
 extern const u32 gMyroomStatusLineVramOffsets[5];
 
-MyroomStatusScene::MyroomStatusScene(u32 unk) :
-    SceneBase(2, 0) {
+const u32 gMyroomStatusLineVramOffsets[5] = {0x3000, 0x4000, 0x5000, 0x6000, 0x7000};
+const ModelLightEntry gMyroomStatusLightData[4] = {
+    {1, {0}, 0x7fff, {-0x99a, -0xa14, -0x7d7}},
+    {0, {0}, 0, {0, 0, 0}},
+    {0, {0}, 0, {0, 0, 0}},
+    {0, {0}, 0, {0, 0, 0}},
+};
+
+MyroomStatusScene::MyroomStatusScene(u32 unk) : SceneBase(2, 0) {
     mMyroombgModel = NULL;
     mCamera = NULL;
-    mReady  = 0;
-    mState  = 0;
+    mReady = 0;
+    mState = 0;
     mUnk_4c = unk;
     mRanking = NULL;
     mCellAnim = NULL;
@@ -38,7 +50,7 @@ MyroomStatusScene::MyroomStatusScene(u32 unk) :
     mLights = new ModelLightGroup(gMyroomStatusLightData);
     mRanking = new Ranking();
     u32 frames = gSaveData[0].mPlayFrames;
-    mHours     = frames / 216000;
+    mHours = frames / 216000;
     frames -= mHours * 216000;
     mMinutes = frames / 3600;
     frames -= mMinutes * 3600;
@@ -136,20 +148,20 @@ void MyroomStatusScene::Setup3D() {
     CameraManager::Get().mCameraIndex = 0;
     CameraManager::Get().SetCamerasAndRequestMode(1, mCamera, 0);
     CameraManager &manager = CameraManager::Get();
-    Camera *camera    = manager.mCameras[manager.mCameraIndex];
+    Camera *camera = manager.mCameras[manager.mCameraIndex];
     data_02211374.mCameraPosition = camera->mPosition;
-    data_02211374.mCameraUp       = camera->mUp;
-    data_02211374.mCameraTarget   = camera->mTarget;
+    data_02211374.mCameraUp = camera->mUp;
+    data_02211374.mCameraTarget = camera->mTarget;
     MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
     data_02211374.mFlags &= ~0xe8;
     manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-    manager.mView[manager.mCameraIndex]       = data_02211374.mView;
-    manager.mMtxA[manager.mCameraIndex]       = *func_02032710();
-    manager.mMtxB[manager.mCameraIndex]       = *func_02032604();
-    manager.mMtxC[manager.mCameraIndex]       = *func_020323b8();
+    manager.mView[manager.mCameraIndex] = data_02211374.mView;
+    manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+    manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+    manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
     ChangeDir("/Game/Myroom/Map/");
     NitroTexture *texture = new NitroTexture("myroombg.nsbtx");
-    NitroModel *model     = new NitroModel("myroombg.nsbmd", texture);
+    NitroModel *model = new NitroModel("myroombg.nsbmd", texture);
     texture->FreeFile();
     mMyroombgModel = model->CreateInstance(0);
     SpriteScreen &screen = SpriteManager::Get().Screen(0);
@@ -159,7 +171,7 @@ void MyroomStatusScene::Setup3D() {
     screen.LoadPalette("myroom_status_u_obj_32k_ncl.bin", 0, 0);
     mCellAnim = new CellAnimation("myroom_status_u_obj_32k_nce.bin", 0, 1, 1);
     mCellAnim->mCharBase = screen.GetCharBase(0);
-    mCellAnim->mPaletteBase   = 0;
+    mCellAnim->mPaletteBase = 0;
     mCellAnim->SetAnimation(0);
     LoadText();
     ChangeDir("/");
@@ -169,9 +181,9 @@ void MyroomStatusScene::Draw3D() {
     DrawLines();
     DrawCell();
     MtxFx43 *view = func_020323b8();
-    MtxFx43 mtx   = gIdentityMtx43;
-    VecFx32 b      = gMyroomStatusBgScale;
-    VecFx32 a      = gMyroomStatusBgOffset;
+    MtxFx43 mtx = gIdentityMtx43;
+    VecFx32 b = {0x1000, 0x1000, 0x1000};
+    VecFx32 a = {0, 0, -0xe6000};
     MTX_SetTranslation43(&mtx, &a);
     MTX_Concat43(&mtx, view, &mtx);
     mMyroombgModel->AdvanceAnim();
@@ -195,7 +207,7 @@ void MyroomStatusScene::LoadText() {
         mTextBuffers[i] = OS_Alloc(mTextBufferSize);
         MI_CpuClear16(mTextBuffers[i], mTextBufferSize);
     }
-    mGlyphCount  = TextManager::Get().GlyphCount(8);
+    mGlyphCount = TextManager::Get().GlyphCount(8);
     mGlyphBuffer = OS_Alloc((s16) mGlyphCount * (s16) 0xc);
     TextManager::Get().Init(mGlyphBuffer, 0, 0, 0x20, 2, 0x21);
     TextManager::Get().SetColor(0, 0, 0xf);
@@ -225,32 +237,34 @@ void MyroomStatusScene::PrintLine(u8 line) {
     switch (line) {
         case MYROOM_STATUS_LINE_NAME:
             TextManager::Get().mUse4bppFont = 1;
-            TextManager::Get().Print(gSaveData[0].mName, 0x18, mTextBuffers[line], 0x20, 2, &x, &y, 0, 0, 2, 0x21, 0,
-                                     0, 0, 0, 1, 1);
+            TextManager::Get().Print(gSaveData[0].mName, 0x18, mTextBuffers[line], 0x20, 2, &x, &y, 0, 0, 2, 0x21, 0, 0,
+                                     0, 0, 1, 1);
             TextManager::Get().mUse4bppFont = 0;
             break;
         case MYROOM_STATUS_LINE_RANK:
-            TextManager::Get().PrintNumber(info->mPlayerRank, 3, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21, 0, 0, 1, 1);
+            TextManager::Get().PrintNumber(info->mPlayerRank, 3, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21, 0,
+                                           0, 1, 1);
             break;
         case MYROOM_STATUS_LINE_MONEY:
-            TextManager::Get().PrintNumber(gSaveData[0].mMoney, 7, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2,
-                                           0x21, 0, 0, 1, 1);
+            TextManager::Get().PrintNumber(gSaveData[0].mMoney, 7, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21,
+                                           0, 0, 1, 1);
             break;
         case MYROOM_STATUS_LINE_SCORE:
-            TextManager::Get().PrintNumber(info->mPlayerScore, 7, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21, 0, 0,
-                                           1, 1);
+            TextManager::Get().PrintNumber(info->mPlayerScore, 7, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21, 0,
+                                           0, 1, 1);
             break;
         case MYROOM_STATUS_LINE_PLAY_TIME:
             if (mHours == 0) {
                 x += 0x18;
             } else {
-                TextManager::Get().PrintNumber(mHours, 3, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21, 0, 0, 1, 1);
+                TextManager::Get().PrintNumber(mHours, 3, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21, 0, 0, 1,
+                                               1);
                 TextManager &text = TextManager::Get();
                 hoursH = y;
                 hoursW = x;
                 MessageFile *file = mMessages;
-                text.Print(file->GetText(0), file->GetLength(0), mTextBuffers[line], 0x20, 2, &hoursW, &hoursH, 0, 0, 2, 0x21, 0, 0, 0,
-                           0, 1, 1);
+                text.Print(file->GetText(0), file->GetLength(0), mTextBuffers[line], 0x20, 2, &hoursW, &hoursH, 0, 0, 2,
+                           0x21, 0, 0, 0, 0, 1, 1);
                 x += 6;
             }
             if (mHours == 0 && mMinutes == 0) {
@@ -258,33 +272,37 @@ void MyroomStatusScene::PrintLine(u8 line) {
             } else {
                 if (mHours != 0 && mMinutes < 10) {
                     zeroMin = x;
-                    TextManager::Get().PrintNumber(0, 1, 0, mTextBuffers[line], 0x20, 2, &zeroMin, &y, 0, 2, 0x21, 0, 0, 1, 1);
+                    TextManager::Get().PrintNumber(0, 1, 0, mTextBuffers[line], 0x20, 2, &zeroMin, &y, 0, 2, 0x21, 0, 0,
+                                                   1, 1);
                 }
-                TextManager::Get().PrintNumber(mMinutes, 2, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21, 0, 0, 1, 1);
+                TextManager::Get().PrintNumber(mMinutes, 2, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21, 0, 0, 1,
+                                               1);
                 TextManager &text = TextManager::Get();
                 minH = y;
                 minW = x;
                 MessageFile *file = mMessages;
-                text.Print(file->GetText(0), file->GetLength(0), mTextBuffers[line], 0x20, 2, &minW, &minH, 0, 0, 2, 0x21, 0, 0, 0,
-                           0, 1, 1);
+                text.Print(file->GetText(0), file->GetLength(0), mTextBuffers[line], 0x20, 2, &minW, &minH, 0, 0, 2,
+                           0x21, 0, 0, 0, 0, 1, 1);
                 x += 6;
             }
             if ((mHours != 0 || mMinutes != 0) && mSeconds < 10) {
                 zeroSec = x;
-                TextManager::Get().PrintNumber(0, 1, 0, mTextBuffers[line], 0x20, 2, &zeroSec, &y, 0, 2, 0x21, 0, 0, 1, 1);
+                TextManager::Get().PrintNumber(0, 1, 0, mTextBuffers[line], 0x20, 2, &zeroSec, &y, 0, 2, 0x21, 0, 0, 1,
+                                               1);
             }
             TextManager::Get().PrintNumber(mSeconds, 2, 0, mTextBuffers[line], 0x20, 2, &x, &y, 0, 2, 0x21, 0, 0, 1, 1);
             break;
     }
     SpriteManager &sprites = SpriteManager::Get();
-    QueueUpload(sprites.Screen(0).mBgIndex, UPLOAD_KIND_OBJ, gMyroomStatusLineVramOffsets[line], mTextBuffers[line], mTextBufferSize, 0);
+    QueueUpload(sprites.Screen(0).mBgIndex, UPLOAD_KIND_OBJ, gMyroomStatusLineVramOffsets[line], mTextBuffers[line],
+                mTextBufferSize, 0);
 }
 
 void MyroomStatusScene::DrawLines() {
     for (u8 i = 0; i < 5; i++) {
         SpriteManager::Get().Screen(0).AddOam(mGlyphBuffer, mGlyphCount, gMyroomStatusLineTextPos[i][0],
-                                                     gMyroomStatusLineTextPos[i][1], 0,
-                                                     (gMyroomStatusLineVramOffsets[i] << 11) >> 16, 0xf, 0);
+                                              gMyroomStatusLineTextPos[i][1], 0,
+                                              (gMyroomStatusLineVramOffsets[i] << 11) >> 16, 0xf, 0);
     }
 }
 

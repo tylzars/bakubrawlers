@@ -26,22 +26,25 @@
 // Wait kinds (mWaitKind): set by ExecuteCommand, run by UpdateWait while mState is 4; RunCommands goes on to the
 // next command at once only for SCRIPT_WAIT_KIND_NONE. Kind 8 (command 234: until mUnk_14e7 is 0 again) stays a
 // literal.
-#define SCRIPT_WAIT_KIND_NONE                  0  // UpdateWait ends the wait at once
-#define SCRIPT_WAIT_KIND_TIMER                 1  // until mWaitTimer has counted down to 0 (commands 3 and 13)
-#define SCRIPT_WAIT_KIND_MESSAGES              2  // until mMessagePos reaches mMessageCount (command 2)
-#define SCRIPT_WAIT_KIND_BRIGHTNESS            3  // until mBrightnessFrameCount is 0 (commands 25-27)
-#define SCRIPT_WAIT_KIND_LERP                  4  // steps mLerpFrames up to mLerpFrameCount, interpolating every slot
+#define SCRIPT_WAIT_KIND_NONE 0  // UpdateWait ends the wait at once
+#define SCRIPT_WAIT_KIND_TIMER 1  // until mWaitTimer has counted down to 0 (commands 3 and 13)
+#define SCRIPT_WAIT_KIND_MESSAGES 2  // until mMessagePos reaches mMessageCount (command 2)
+#define SCRIPT_WAIT_KIND_BRIGHTNESS 3  // until mBrightnessFrameCount is 0 (commands 25-27)
+#define SCRIPT_WAIT_KIND_LERP                                                                                          \
+    4  // steps mLerpFrames up to mLerpFrameCount, interpolating every slot
                                                   // (commands 16, 17)
-#define SCRIPT_WAIT_KIND_CHARACTER_ANIM        5  // commands 74 / 97, one frame later: func_02067f30 sets the slot's
-                                                  // mTargetAnimTableIndex and switches the character the slot has to
-                                                  // it (UpdateCharacterAnimation); a slot with no character goes on
-                                                  // to SCRIPT_WAIT_KIND_LOAD (LoadCharacter). Value < 0 releases the
-                                                  // character; -2 releases it and loads it again with the stored index
-#define SCRIPT_WAIT_KIND_LOAD                  6  // the command's LoadCharacter / LoadMap / LoadModel /
-                                                  // LoadNextModelFiles / LoadSphere until TRUE (the mWaitTimer
-                                                  // countdown before it never runs: every kind-6 wait starts at 0)
-#define SCRIPT_WAIT_KIND_STOP                  7  // StopWithResult: holds mState at 4, never ends
-#define SCRIPT_WAIT_KIND_LOAD_GRAPHICS         9  // LoadGraphics, sets mGraphicsLoaded, then kind 10 (command 232)
+#define SCRIPT_WAIT_KIND_CHARACTER_ANIM                                                                                \
+    5  // commands 74 / 97, one frame later: func_02067f30 sets the slot's
+      // mTargetAnimTableIndex and switches the character the slot has to
+      // it (UpdateCharacterAnimation); a slot with no character goes on
+      // to SCRIPT_WAIT_KIND_LOAD (LoadCharacter). Value < 0 releases the
+      // character; -2 releases it and loads it again with the stored index
+#define SCRIPT_WAIT_KIND_LOAD                                                                                          \
+    6 // the command's LoadCharacter / LoadMap / LoadModel /
+      // LoadNextModelFiles / LoadSphere until TRUE (the mWaitTimer
+      // countdown before it never runs: every kind-6 wait starts at 0)
+#define SCRIPT_WAIT_KIND_STOP 7 // StopWithResult: holds mState at 4, never ends
+#define SCRIPT_WAIT_KIND_LOAD_GRAPHICS 9 // LoadGraphics, sets mGraphicsLoaded, then kind 10 (command 232)
 #define SCRIPT_WAIT_KIND_CLEAR_GRAPHICS_LOADED 10 // until mGraphicsLoaded is 0 again (the scene's ClearGraphicsLoaded)
 
 // Fade kind (mFadeKind), set by commands 25-27. UpdateBrightnessFade, its only reader, calls G2_SetBlendBrightness
@@ -61,20 +64,23 @@ extern "C" void MI_CpuCopy8(const void *src, void *dest, u32 size);
 extern "C" void DC_FlushRange(void *buffer, u32 size);
 void SetNoStorytalkMessage(StorytalkWindow *object);
 extern "C" void MIi_CpuCopy32(const void *src, void *dest, u32 size);
-extern const u32 gScriptSpriteSlots[8][6]; // the first six words of each slot SetupSpriteSlots passes to SetSlot
+extern const u32 gScriptSpriteSlots[8][6];
 extern "C" void SaveTexSlotRanges(TexSlotRanges *slot);
 extern "C" void RestoreSndHeapState(u32 a, u32 b);
 
 void FillParkSlots();
 
-extern const u8 data_020a1c34[];
+extern const u8 data_020a1c34[4] = {
+    0,
+    0x13,
+    0,
+    0,
+};
 
 struct UnkStruct_Pair {
     u8 mUnk_0;
     u8 mUnk_1;
 };
-
-extern const UnkStruct_Pair data_020a26a4[][5][10][3];
 
 void UnlockStoreItems();
 
@@ -84,7 +90,12 @@ BOOL UnlockFields();
 
 BOOL UnlockTips();
 
-extern const u8 data_020a2118[];
+extern const ScriptCommand data_020a2118[32] = {
+    {0xa, 0xe},    {0x10, 0xf}, {0, 0x19},    {8, 0x3b},    {0x32, 0x2f}, {0, 0xa9}, {-0x1f, 0xae}, {0x12, 0xaf},
+    {-0x58, 0xb0}, {0, 0xac},   {0, 0x49},    {0, 0x4a},    {0, 0x50},    {0, 0x51}, {-0x14, 0x52}, {0, 0x4e},
+    {0, 0x1c},     {0, 0x1d},   {0, 0x1e},    {0, 0x22},    {0, 0x23},    {0, 0x24}, {0, 0xf},      {0, 0x19},
+    {0xa, 0xd},    {0xa, 0xe},  {0x28, 0x30}, {0x10, 0xd9}, {0, 0x10},    {0, 0xd7}, {0, 8},        {0, 1},
+};
 
 struct UnkStruct_020a1b12 {
     /* 0 */ s16 mUnk_0;
@@ -93,10 +104,11 @@ struct UnkStruct_020a1b12 {
     /* 4 */
 };
 
-extern const UnkStruct_020a1b12 data_020a1b12[];
+extern const UnkStruct_020a1b12 data_020a1b12[6] = {
+    {-0x1e, 0, 0}, {-0xf, 1, 3}, {-0xa, 2, 1}, {-0x28, 4, 2}, {-0x1e, 5, -1}, {-0x2d, 3, 5},
+};
 
-ScriptPlayer::ScriptPlayer(u32 unk1, u32 unk2, u32 unk3) :
-    SceneBase(0x3e8, 0) {
+ScriptPlayer::ScriptPlayer(u32 unk1, u32 unk2, u32 unk3) : SceneBase(0x3e8, 0) {
     mShadowModel = NULL;
     mLights = NULL;
     mStorytalkWindow = NULL;
@@ -241,8 +253,6 @@ void ScriptPlayer::SetupSpriteSlots() {
     }
 }
 
-
-
 struct UnkStruct_020b4324_entry {
     UnkStruct_Pair mPairs[3];
     u8 mUnk_06;
@@ -259,7 +269,172 @@ struct UnkStruct_020b4324 {
     u8 mUnk_79;
 };
 
-extern UnkStruct_020b4324 *data_020b4324[11];
+extern const UnkStruct_020b4324 data_020a1c40 = {
+    {
+        {{{0, 0}, {0, 0}, {0, 0}}, 1, 0, 0, 1, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 1, 0, 0, 2, 0, 0},
+        {{{0xd, 0}, {0, 0}, {0, 0}}, 2, 0, 3, 3, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+    },
+    0,
+    0,
+};
+extern const UnkStruct_020b4324 data_020a1cbc = {
+    {
+        {{{0xd, 0}, {0, 0}, {0, 0}}, 2, 0, 0, 0, 0, 0},
+        {{{1, 0}, {0, 0}, {0, 0}}, 2, 0, 0, 0, 0, 0},
+        {{{2, 0}, {0, 0}, {0, 0}}, 2, 0, 1, 5, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+    },
+    3,
+    4,
+};
+extern const UnkStruct_020b4324 data_020a1d38 = {
+    {
+        {{{0, 0}, {0xe, 0}, {0xd, 0}}, 3, 0, 0, 0x65, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+    },
+    2,
+    100,
+};
+extern const UnkStruct_020b4324 data_020a1db4 = {
+    {
+        {{{0, 0}, {0x10, 0}, {0xf, 0}}, 3, 2, 0, 0, 0, 0},
+        {{{0, 0}, {8, 0}, {0xc, 0}}, 3, 2, 1, 0, 0, 0},
+        {{{0, 0}, {0xa, 0}, {0xb, 0}}, 3, 2, 1, 0, 0, 0},
+        {{{0, 0}, {1, 1}, {2, 1}}, 3, 2, 2, 9, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+    },
+    3,
+    8,
+};
+extern const UnkStruct_020b4324 data_020a1e30 = {
+    {
+        {{{0xd, 0}, {0x10, 0}, {0xf, 0}}, 5, 0, 0, 0x67, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+    },
+    2,
+    102,
+};
+extern const UnkStruct_020b4324 data_020a1eac = {
+    {
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+    },
+    8,
+    255,
+};
+extern const UnkStruct_020b4324 data_020a1f28 = {
+    {
+        {{{8, 1}, {0xd, 1}, {0xe, 1}}, 5, 4, 0, 0, 0, 0},
+        {{{0xb, 1}, {0xa, 1}, {9, 1}}, 5, 4, 1, 0, 0, 0},
+        {{{4, 1}, {2, 1}, {1, 1}}, 5, 4, 1, 0xd, 1, 1},
+        {{{7, 0}, {0, 0}, {0, 0}}, 2, 4, 2, 0xe, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+    },
+    3,
+    12,
+};
+extern const UnkStruct_020b4324 data_020a1fa4 = {
+    {
+        {{{0x10, 1}, {0, 0}, {0, 0}}, 2, 3, 0, 0, 0, 0},
+        {{{0xf, 1}, {0, 0}, {0, 0}}, 2, 3, 0, 0, 0, 0},
+        {{{0xa, 1}, {0, 0}, {0, 0}}, 2, 3, 1, 0, 0, 0},
+        {{{4, 1}, {0, 0}, {0, 0}}, 2, 3, 1, 0, 0, 0},
+        {{{3, 1}, {0, 0}, {0, 0}}, 2, 3, 2, 0x10, 1, 1},
+        {{{6, 1}, {0, 0}, {0, 0}}, 2, 3, 2, 0x11, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+    },
+    3,
+    15,
+};
+extern const UnkStruct_020b4324 data_020a2020 = {
+    {
+        {{{0xc, 1}, {0, 0}, {0, 0}}, 2, 1, 0, 0, 0, 0},
+        {{{0xa, 2}, {0, 0}, {0, 0}}, 2, 1, 1, 0, 0, 0},
+        {{{9, 2}, {0, 0}, {0, 0}}, 2, 1, 1, 0, 0, 0},
+        {{{0, 1}, {0, 0}, {0, 0}}, 2, 1, 2, 0x15, 0, 1},
+        {{{0, 0}, {0, 0}, {0, 0}}, 1, 0, 0, 0x16, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+        {{{0, 0}, {0, 0}, {0, 0}}, 0, 0, 0, 0, 0, 0},
+    },
+    3,
+    19,
+};
+extern const UnkStruct_020b4324 data_020a209c = {
+    {
+        {{{2, 2}, {0, 0}, {0, 0}}, 2, 5, 0, 0, 0, 0},
+        {{{4, 2}, {0, 0}, {0, 0}}, 2, 5, 0, 0, 0, 0},
+        {{{1, 2}, {0, 0}, {0, 0}}, 2, 5, 1, 0, 0, 0},
+        {{{3, 2}, {0, 0}, {0, 0}}, 2, 5, 1, 0, 0, 0},
+        {{{0, 2}, {0, 0}, {0, 0}}, 2, 5, 1, 0, 0, 0},
+        {{{6, 2}, {0, 0}, {0, 0}}, 2, 5, 2, 0x18, 0, 0},
+        {{{7, 0}, {0, 0}, {0, 0}}, 2, 5, 2, 0x19, 1, 1},
+        {{{0, 0}, {0, 0}, {0, 0}}, 1, 0, 0, 0x1a, 1, 1},
+        {{{7, 1}, {0, 0}, {0, 0}}, 2, 6, 3, 0x1b, 1, 1},
+        {{{0, 0}, {0, 0}, {0, 0}}, 1, 0, 0, 0x1c, 0, 0},
+    },
+    3,
+    23,
+};
+UnkStruct_020b4324 *data_020b4324[11] = {
+    (UnkStruct_020b4324 *) &data_020a1c40, (UnkStruct_020b4324 *) &data_020a1cbc, (UnkStruct_020b4324 *) &data_020a1d38,
+    (UnkStruct_020b4324 *) &data_020a1db4, (UnkStruct_020b4324 *) &data_020a1e30, (UnkStruct_020b4324 *) &data_020a1eac,
+    (UnkStruct_020b4324 *) &data_020a1f28, (UnkStruct_020b4324 *) &data_020a1fa4, (UnkStruct_020b4324 *) &data_020a2020,
+    (UnkStruct_020b4324 *) &data_020a209c, (UnkStruct_020b4324 *) &data_020a1eac,
+};
 extern const u8 data_020a1c38[];
 
 u32 ScriptPlayer::func_020667ec() {
@@ -275,7 +450,7 @@ u32 ScriptPlayer::func_020667ec() {
 s32 ScriptPlayer::func_02066814(u32 unk1) {
     s32 pending;
     s16 result = -1;
-    u8 type    = gSaveData[0].mUnk_42;
+    u8 type = gSaveData[0].mUnk_42;
     if (type >= 10) {
         return result;
     }
@@ -287,7 +462,7 @@ s32 ScriptPlayer::func_02066814(u32 unk1) {
             gGameData.mUnk_7d = 1;
         }
         u8 position = gSaveData[0].mUnk_43;
-        u8 index    = position % 10;
+        u8 index = position % 10;
         if ((index == 0) & (saved == 0)) {
             result = data_020b4324[type]->mUnk_79;
         } else {
@@ -310,7 +485,8 @@ s32 ScriptPlayer::func_02066814(u32 unk1) {
                         s32 next = index + 1;
                         if (next < 10) {
                             SetupBattle(type, (u8) next);
-                            if (data_020b4324[type]->mEntries[index].mUnk_0a != 0 && data_020b4324[type]->mEntries[next].mUnk_06 != 1) {
+                            if (data_020b4324[type]->mEntries[index].mUnk_0a != 0 &&
+                                data_020b4324[type]->mEntries[next].mUnk_06 != 1) {
                                 mBattlePending = 1;
                             }
                         }
@@ -329,7 +505,8 @@ s32 ScriptPlayer::func_02066814(u32 unk1) {
                         if (next < 10) {
                             SetupBattle(type, (u8) next);
                             if (unk1 != 0) {
-                                if (data_020b4324[type]->mEntries[index].mUnk_0a != 0 && data_020b4324[type]->mEntries[next].mUnk_06 != 1) {
+                                if (data_020b4324[type]->mEntries[index].mUnk_0a != 0 &&
+                                    data_020b4324[type]->mEntries[next].mUnk_06 != 1) {
                                     mBattlePending = 1;
                                 }
                             }
@@ -445,7 +622,7 @@ void ScriptPlayer::SetupBattle(u32 unk1, u32 unk2) {
             gGameData.mNextScene = SCENE_MAP;
             break;
     }
-    gGameData.mRules   = 0x11;
+    gGameData.mRules = 0x11;
     gGameData.mMicEnabled = gSaveData[0].mMicEnabled;
     for (u8 j = 0; j < 3; j++) {
         gGameData.mCharacterIds[j + 1] = func_02067120(unk1, unk2, (u8) (j + 1), 0);
@@ -485,7 +662,7 @@ void ScriptPlayer::SetupBattle(u32 unk1, u32 unk2) {
         gGameData.mLastBattle = 0;
     }
     BOOL reached = unk2 >= func_02067240(unk1);
-    BOOL known   = func_020670b4(type) != 0;
+    BOOL known = func_020670b4(type) != 0;
     if (reached & known) {
         gGameData.mUnk_8a_4 = 1;
     } else {
@@ -536,12 +713,18 @@ u32 ScriptPlayer::func_02066f60() {
 
 u32 ScriptPlayer::func_020670b4(u32 id) {
     switch (id) {
-        case 1: return 1;
-        case 3: return 2;
-        case 6: return 3;
-        case 7: return 4;
-        case 8: return 5;
-        case 9: return 6;
+        case 1:
+            return 1;
+        case 3:
+            return 2;
+        case 6:
+            return 3;
+        case 7:
+            return 4;
+        case 8:
+            return 5;
+        case 9:
+            return 6;
     }
     return 0;
 }
@@ -557,10 +740,384 @@ u8 ScriptPlayer::func_02067120(u32 unk1, u32 unk2, u32 unk3, u32 unk4) {
             u8 group = gSaveData[0].mUnk_25;
             u8 row = group % 5;
             u8 flag = *(u8 *) &unk4;
+            static const UnkStruct_Pair sStoryPairs[6][5][10][3] = {
+                {
+                    {
+                        {{8, 2}, {0, 0}, {0, 0}},
+                        {{0xc, 2}, {0, 0}, {0, 0}},
+                        {{2, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xd, 2}, {0, 0}, {0, 0}},
+                        {{1, 2}, {0, 0}, {0, 0}},
+                        {{9, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{4, 2}, {0, 0}, {0, 0}},
+                        {{3, 2}, {0, 0}, {0, 0}},
+                        {{6, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xe, 2}, {0, 0}, {0, 0}},
+                        {{0xa, 2}, {0, 0}, {0, 0}},
+                        {{7, 1}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0x10, 2}, {0, 0}, {0, 0}},
+                        {{0xb, 2}, {0, 0}, {0, 0}},
+                        {{0, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                },
+                {
+                    {
+                        {{0, 2}, {8, 2}, {0xc, 2}},
+                        {{0, 2}, {0xb, 2}, {4, 2}},
+                        {{0, 2}, {1, 2}, {2, 2}},
+                        {{0, 2}, {0xa, 2}, {3, 2}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xd, 2}, {0x10, 2}, {0xf, 2}},
+                        {{0xd, 2}, {0xb, 2}, {0xc, 2}},
+                        {{0xd, 2}, {4, 2}, {3, 2}},
+                        {{0xd, 2}, {6, 2}, {7, 1}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{7, 1}, {0xd, 2}, {0xe, 2}},
+                        {{7, 1}, {2, 2}, {1, 2}},
+                        {{7, 1}, {0xa, 2}, {9, 2}},
+                        {{7, 1}, {0, 2}, {6, 2}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{1, 2}, {0x10, 2}, {0xf, 2}},
+                        {{1, 2}, {4, 2}, {8, 2}},
+                        {{1, 2}, {0, 2}, {3, 2}},
+                        {{1, 2}, {7, 1}, {6, 2}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{6, 2}, {0xe, 2}, {0xd, 2}},
+                        {{6, 2}, {2, 2}, {0xa, 2}},
+                        {{6, 2}, {9, 2}, {3, 2}},
+                        {{6, 2}, {0, 2}, {7, 1}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                },
+                {
+                    {
+                        {{2, 2}, {1, 2}, {0x10, 2}},
+                        {{3, 2}, {0xa, 2}, {9, 2}},
+                        {{0, 2}, {6, 2}, {7, 1}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{8, 2}, {0xc, 2}, {0xe, 2}},
+                        {{0xb, 2}, {0xa, 2}, {4, 2}},
+                        {{9, 2}, {3, 2}, {7, 1}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0x10, 2}, {0xf, 2}, {0xd, 2}},
+                        {{2, 2}, {1, 2}, {4, 2}},
+                        {{0, 2}, {3, 2}, {6, 2}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xf, 2}, {0xd, 2}, {0xe, 2}},
+                        {{0xb, 2}, {0xa, 2}, {0xc, 2}},
+                        {{0, 2}, {3, 2}, {9, 2}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{8, 2}, {0xc, 2}, {2, 2}},
+                        {{1, 2}, {9, 2}, {4, 2}},
+                        {{0, 2}, {6, 2}, {7, 1}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                },
+                {
+                    {
+                        {{0xf, 2}, {0, 0}, {0, 0}},
+                        {{0xc, 2}, {0, 0}, {0, 0}},
+                        {{0xb, 2}, {0, 0}, {0, 0}},
+                        {{0xa, 2}, {0, 0}, {0, 0}},
+                        {{9, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0x10, 2}, {0, 0}, {0, 0}},
+                        {{0xf, 2}, {0, 0}, {0, 0}},
+                        {{4, 2}, {0, 0}, {0, 0}},
+                        {{0xa, 2}, {0, 0}, {0, 0}},
+                        {{1, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xe, 2}, {0, 0}, {0, 0}},
+                        {{0x10, 2}, {0, 0}, {0, 0}},
+                        {{0xb, 2}, {0, 0}, {0, 0}},
+                        {{0, 2}, {0, 0}, {0, 0}},
+                        {{6, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xd, 2}, {0, 0}, {0, 0}},
+                        {{2, 2}, {0, 0}, {0, 0}},
+                        {{1, 2}, {0, 0}, {0, 0}},
+                        {{9, 2}, {0, 0}, {0, 0}},
+                        {{0, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xe, 2}, {0, 0}, {0, 0}},
+                        {{0xd, 2}, {0, 0}, {0, 0}},
+                        {{8, 2}, {0, 0}, {0, 0}},
+                        {{3, 2}, {0, 0}, {0, 0}},
+                        {{7, 1}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                },
+                {
+                    {
+                        {{0xe, 2}, {0, 0}, {0, 0}},
+                        {{0xb, 2}, {0, 0}, {0, 0}},
+                        {{0xa, 2}, {0, 0}, {0, 0}},
+                        {{9, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xf, 2}, {0, 0}, {0, 0}},
+                        {{0xc, 2}, {0, 0}, {0, 0}},
+                        {{4, 2}, {0, 0}, {0, 0}},
+                        {{0, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0x10, 2}, {0, 0}, {0, 0}},
+                        {{1, 2}, {0, 0}, {0, 0}},
+                        {{0xa, 2}, {0, 0}, {0, 0}},
+                        {{3, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xd, 2}, {0, 0}, {0, 0}},
+                        {{8, 2}, {0, 0}, {0, 0}},
+                        {{2, 2}, {0, 0}, {0, 0}},
+                        {{6, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{3, 2}, {0, 0}, {0, 0}},
+                        {{0, 2}, {0, 0}, {0, 0}},
+                        {{6, 2}, {0, 0}, {0, 0}},
+                        {{7, 1}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                },
+                {
+                    {
+                        {{0x10, 2}, {0, 0}, {0, 0}},
+                        {{8, 2}, {0, 0}, {0, 0}},
+                        {{4, 2}, {0, 0}, {0, 0}},
+                        {{2, 2}, {0, 0}, {0, 0}},
+                        {{0, 2}, {0, 0}, {0, 0}},
+                        {{6, 2}, {0, 0}, {0, 0}},
+                        {{7, 1}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xd, 2}, {0, 0}, {0, 0}},
+                        {{0xc, 2}, {0, 0}, {0, 0}},
+                        {{0xb, 2}, {0, 0}, {0, 0}},
+                        {{1, 2}, {0, 0}, {0, 0}},
+                        {{9, 2}, {0, 0}, {0, 0}},
+                        {{3, 2}, {0, 0}, {0, 0}},
+                        {{6, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xe, 2}, {0, 0}, {0, 0}},
+                        {{0x10, 2}, {0, 0}, {0, 0}},
+                        {{8, 2}, {0, 0}, {0, 0}},
+                        {{0xa, 2}, {0, 0}, {0, 0}},
+                        {{3, 2}, {0, 0}, {0, 0}},
+                        {{0, 2}, {0, 0}, {0, 0}},
+                        {{7, 1}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xd, 2}, {0, 0}, {0, 0}},
+                        {{0xf, 2}, {0, 0}, {0, 0}},
+                        {{2, 2}, {0, 0}, {0, 0}},
+                        {{0xb, 2}, {0, 0}, {0, 0}},
+                        {{0xa, 2}, {0, 0}, {0, 0}},
+                        {{9, 2}, {0, 0}, {0, 0}},
+                        {{6, 2}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                    {
+                        {{0xe, 2}, {0, 0}, {0, 0}},
+                        {{4, 2}, {0, 0}, {0, 0}},
+                        {{1, 2}, {0, 0}, {0, 0}},
+                        {{9, 2}, {0, 0}, {0, 0}},
+                        {{3, 2}, {0, 0}, {0, 0}},
+                        {{0, 2}, {0, 0}, {0, 0}},
+                        {{7, 1}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                        {{0, 0}, {0, 0}, {0, 0}},
+                    },
+                },
+            };
             if (flag == 0) {
-                return data_020a26a4[kind - 1][row][unk2][slot].mUnk_0;
+                return sStoryPairs[kind - 1][row][unk2][slot].mUnk_0;
             }
-            return data_020a26a4[kind - 1][row][unk2][slot].mUnk_1;
+            return sStoryPairs[kind - 1][row][unk2][slot].mUnk_1;
         }
         if (*(u8 *) &unk4 == 0) {
             return data_020b4324[unk1]->mEntries[unk2].mPairs[slot].mUnk_0;
@@ -585,17 +1142,17 @@ void ScriptPlayer::Update() {
     ApplyPendingSwaps();
     UpdateCameraAndLight();
     CameraManager &manager = CameraManager::Get();
-    Camera *camera         = manager.mCameras[manager.mCameraIndex];
+    Camera *camera = manager.mCameras[manager.mCameraIndex];
     data_02211374.mCameraPosition = camera->mPosition;
-    data_02211374.mCameraUp       = camera->mUp;
-    data_02211374.mCameraTarget   = camera->mTarget;
+    data_02211374.mCameraUp = camera->mUp;
+    data_02211374.mCameraTarget = camera->mTarget;
     MTX_LookAt(&camera->mPosition, &camera->mUp, &camera->mTarget, &data_02211374.mView);
     data_02211374.mFlags &= ~0xe8;
     manager.mProjection[manager.mCameraIndex] = data_02211374.mProjection;
-    manager.mView[manager.mCameraIndex]       = data_02211374.mView;
-    manager.mMtxA[manager.mCameraIndex]       = *func_02032710();
-    manager.mMtxB[manager.mCameraIndex]       = *func_02032604();
-    manager.mMtxC[manager.mCameraIndex]       = *func_020323b8();
+    manager.mView[manager.mCameraIndex] = data_02211374.mView;
+    manager.mMtxA[manager.mCameraIndex] = *func_02032710();
+    manager.mMtxB[manager.mCameraIndex] = *func_02032604();
+    manager.mMtxC[manager.mCameraIndex] = *func_020323b8();
     UpdateBrightness();
     UpdateMessages();
     UpdateCutsceneAndStorytalkCell2();
@@ -698,7 +1255,7 @@ void ScriptPlayer::ReleaseModels(u32 unk1) {
             delete model;
         }
         mCharacters[i].mCharacter = NULL;
-        model                = mCharacters[i].mNextCharacter;
+        model = mCharacters[i].mNextCharacter;
         if (model != NULL) {
             model->Release();
             delete model;
@@ -709,7 +1266,7 @@ void ScriptPlayer::ReleaseModels(u32 unk1) {
             delete object;
         }
         mSpheres[i].mSphere = NULL;
-        object               = mSpheres[i].mNextSphere;
+        object = mSpheres[i].mNextSphere;
         if (object != NULL) {
             delete object;
         }
@@ -786,12 +1343,35 @@ void ScriptPlayer::ClearUnlockPopupHandle() {
     mUnlockPopupHandle = 0;
 }
 
-extern const s8 data_020a1b2a[][5];
-extern const s8 data_020a1ac6[][5];
-extern const s8 data_020a1ad5[][5];
-extern const s8 data_020a1ae4[][5];
-extern const s8 data_020a1af3[][5];
-extern const s8 data_020a1b02[][5];
+extern const s8 data_020a1b2a[6][5] = {
+    {0, 0, 0, 0xa, 0}, {8, 7, 9, 0xb, 0},         {2, 1, 3, 0xc, 0},
+    {5, 4, 6, 0xd, 0}, {0x10, 0xf, 0x11, 0xe, 0}, {0x12, -1, -1, 0xa, 1},
+};
+extern const s8 data_020a1ac6[3][5] = {
+    {0x14, 0x13, -1, 0xb, 0},
+    {0x16, 0x15, -1, 0xb, 1},
+    {0, 0, 0, 0, 0},
+};
+extern const s8 data_020a1ad5[3][5] = {
+    {0x14, 0x13, -1, 0xa, 0},
+    {0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0},
+};
+extern const s8 data_020a1ae4[3][5] = {
+    {0x13, 0x14, -1, 0xb, 0},
+    {0x15, -1, -1, 0xb, 1},
+    {0x12, -1, -1, 0xa, 0},
+};
+extern const s8 data_020a1af3[3][5] = {
+    {0x13, 0x12, -1, 0xa, 0},
+    {0x15, 0x14, -1, 0xa, 0},
+    {0, 0, 0, 0, 0},
+};
+extern const s8 data_020a1b02[3][5] = {
+    {0x14, 0x13, 0x15, 0xd, 0},
+    {0x16, -1, 0x17, 0xd, 0},
+    {0x18, -1, -1, 0xc, 0},
+};
 
 void ScriptPlayer::SetMapExtraAnim(u8 unk1) {
     if (unk1) {
@@ -831,7 +1411,7 @@ void ScriptPlayer::UpdateBrightnessFade() {
     }
     mBrightnessFrames = t;
     s8 from = mBrightnessFrom;
-    s8 to   = mBrightnessTo;
+    s8 to = mBrightnessTo;
     s8 d = to - from;
     int v = from + d * mBrightnessFrames / mBrightnessFrameCount;
     if (v > 16) {
@@ -851,7 +1431,12 @@ void ScriptPlayer::UpdateBrightnessFade() {
     }
 }
 
-extern const u8 data_020a1bae[];
+extern const ModelLightEntry data_020a1bae[4] = {
+    {1, {0}, 0x7fff, {-0x452, -0x6e1, -0xdc3}},
+    {0, {0}, 0, {0, 0, 0}},
+    {0, {0}, 0, {0, 0, 0}},
+    {0, {0}, 0, {0, 0, 0}},
+};
 #define REG_G3_DISP3DCNT (*(vu16 *) 0x4000060)
 
 void ScriptPlayer::LoadGraphics() {
@@ -875,7 +1460,7 @@ void ScriptPlayer::LoadGraphics() {
         mCutsceneAnimIndex = 0;
         mCutsceneCellAnim = new CellAnimation("cutscene_b_obj_nce.bin", mCutsceneAnimIndex, 1, 1);
         mCutsceneCellAnim->mCharBase = 0x1a0;
-        mCutsceneCellAnim->mPaletteBase   = 0;
+        mCutsceneCellAnim->mPaletteBase = 0;
         if (mKind == SCRIPT_KIND_MYROOM_TIPS) {
             mUnk_14f1 = 0;
             mSkipDisabled = 1;
@@ -885,7 +1470,7 @@ void ScriptPlayer::LoadGraphics() {
     if (mShadowModel == NULL) {
         SpriteManager::Get().RestoreSlot(7);
         NitroTexture *texture = new NitroTexture("story/mdl/cut_shadow.nsbtx");
-        NitroModel *model     = new NitroModel;
+        NitroModel *model = new NitroModel;
         model->Load("story/mdl/cut_shadow.nsbmd", texture);
         texture->FreeFile();
         mShadowModel = model->CreateInstance(NULL);
@@ -984,11 +1569,11 @@ BOOL ScriptPlayer::LoadCharacter(u32 index, u32 flag) {
     if (flag) {
         tableIndex = mCharacters[index].mNextAnimTableIndex;
         characterId = mCharacters[index].mNextCharacterId;
-        slot    = &mCharacters[index].mNextCharacter;
+        slot = &mCharacters[index].mNextCharacter;
     } else {
         tableIndex = mCharacters[index].mTargetAnimTableIndex;
         characterId = mCharacters[index].mCharacterId;
-        slot    = &mCharacters[index].mCharacter;
+        slot = &mCharacters[index].mCharacter;
     }
     if (characterId < 0) {
         return TRUE;
@@ -1036,7 +1621,13 @@ struct ScriptMapEntry {
     /* 6 */ s16 mZ;
     /* 8 */
 };
-extern const ScriptMapEntry gScriptMapEntries[18];
+extern const ScriptMapEntry gScriptMapEntries[18] = {
+    {"cut_room", -100, -512},  {"cut_shop", -100, -256},  {"cut_park", -100, -960},  {"cut_rouka", -100, 0},
+    {"cut_hikae", -100, -256}, {"cut_naga", -100, -512},  {"cut_naga2", -100, -512}, {"cut_town", -100, -256},
+    {"cut_tips", -164, -176},  {"cut_tips2", -164, -176}, {"cut_des", -100, 0},      {"cut_standard", -100, 0},
+    {"cut_pyrus", -100, 0},    {"cut_aquos", -100, 0},    {"cut_subterra", -100, 0}, {"cut_haos", -100, 0},
+    {"cut_darkus", -100, 0},   {"cut_ventus", -100, 0},
+};
 
 static inline fx32 FxRound(s32 v) {
     s32 t = v;
@@ -1044,7 +1635,6 @@ static inline fx32 FxRound(s32 v) {
 }
 
 #define FX_FROM_INT_ROUND(x) ((fx32) (((x) > 0) ? (((x) << 12) + 0.5f) : (((x) << 12) - 0.5f)))
-
 
 struct ScriptModelEntry {
     /* 0 */ const char *mName;
@@ -1054,8 +1644,23 @@ struct ScriptModelEntry {
     /* 7 */ PAD(0x07, 0x08);
     /* 8 */
 };
-extern const ScriptModelEntry gScriptModelEntries[42];
-extern const char *gScriptModelDirs[];
+extern const ScriptModelEntry gScriptModelEntries[42] = {
+    {"cut_mail", 0, 1, 0},         {"cut_gogai", 0, 1, 0},        {"cut_silent_orb", 0, 1, 1},
+    {"cut_card", 0, 1, 0},         {"cut_ef_a01", 0, 1, 1},       {"cut_ef_a02", 0, 1, 1},
+    {"cut_ef_a03", 0, 1, 1},       {"cut_ef_a04", 0, 1, 1},       {"cut_ef_a05", 0, 1, 1},
+    {"cut_ef_a06", 0, 1, 1},       {"cut_ef_a07", 0, 1, 1},       {"cut_ef_a08", 0, 1, 1},
+    {"cut_ef_a09", 0, 1, 1},       {"cut_ef_b01", 0, 1, 1},       {"cut_ef_b02", 0, 1, 1},
+    {"cut_ef_b03", 0, 1, 1},       {"cut_ef_b04", 0, 1, 1},       {"cut_ef_b05", 0, 1, 1},
+    {"cut_ef_b06", 0, 1, 1},       {"cut_ef_b07", 0, 1, 1},       {"cut_ef_b08", 0, 1, 1},
+    {"cut_ef_b11", 0, 1, 1},       {"cut_ef_b12", 0, 1, 1},       {"cut_ef_b13", 0, 1, 1},
+    {"cut_ef_b14", 0, 1, 1},       {"cut_ef_b15", 0, 1, 1},       {"cut_ef_b16", 0, 1, 1},
+    {"cut_ef_b17", 0, 1, 1},       {"realb63", 1, 16, 1},         {"realb62", 1, 16, 1},
+    {"realb65", 1, 16, 1},         {"realb64", 1, 16, 1},         {"cut_townobj_room", 0, 1, 0},
+    {"cut_townobj_shop", 0, 1, 0}, {"cut_townobj_park", 0, 1, 0}, {"cut_townobj_arena", 0, 1, 0},
+    {"cut_tips_fire", 0, 1, 0},    {"cut_tips_water", 0, 1, 0},   {"cut_tips_earth", 0, 1, 0},
+    {"cut_tips_light", 0, 1, 0},   {"cut_tips_dark", 0, 1, 0},    {"cut_tips_wind", 0, 1, 0},
+};
+const char *gScriptModelDirs[2] = {"Story/Mdl/", "Game/Realbaku/Mdl/"};
 
 struct ScriptSphereEntry {
     /* 0 */ u8 mBakuganId;
@@ -1063,7 +1668,11 @@ struct ScriptSphereEntry {
     /* 2 */ u8 mCharacterId;
     /* 3 */
 };
-extern const ScriptSphereEntry gScriptSphereEntries[];
+extern const ScriptSphereEntry gScriptSphereEntries[15] = {
+    {1, 0, 0x18},   {0, 0, 0x18},    {3, 3, 0x1c},    {2, 3, 0x1c},    {5, 1, 0x19},
+    {4, 1, 0x19},   {8, 2, 0x1c},    {7, 2, 0x1c},    {0xa, 5, 0x1c},  {9, 5, 0x1c},
+    {0xb, 4, 0x1c}, {0x25, 0, 0x16}, {0x24, 0, 0x16}, {0x27, 4, 0x17}, {0x26, 4, 0x17},
+};
 
 void ScriptPlayer::ResetCharacterParams(u32 index) {
     switch (mCharacters[index].mCharacterId) {
@@ -1127,9 +1736,9 @@ void ScriptPlayer::SwapCharacter(u32 index) {
     RestoreCharacterSpriteSlot(index, characterId);
     mCharacters[index].mCharacter->FinishLoad();
     u8 tableIndexU8 = tableIndex;
-    u8 id        = characterId;
-    u8 a         = GetAnimTableValue(id, tableIndexU8, 0);
-    u8 b         = GetAnimTableValue(id, tableIndexU8, 3);
+    u8 id = characterId;
+    u8 a = GetAnimTableValue(id, tableIndexU8, 0);
+    u8 b = GetAnimTableValue(id, tableIndexU8, 3);
     mCharacters[index].mCharacter->SetExtraAnimSetAndStartAnim(b, a);
     if (characterId == 0x15) {
         ((CharacterModel *) mCharacters[index].mCharacter->mCharacter)->mParts[0]->mAnim->mLoop = 1;
@@ -1244,8 +1853,8 @@ BOOL ScriptPlayer::LoadMap() {
     if ((id != 8) & (id != 9)) {
         sprintf(path, "%s_data.bin", gScriptMapEntries[id].mName);
         ModelAnimData *animData = new ModelAnimData(path);
-        ModelAnim *anim         = new ModelAnim(animData, model);
-        mMaps[0].mModel    = model->CreateInstance(anim);
+        ModelAnim *anim = new ModelAnim(animData, model);
+        mMaps[0].mModel = model->CreateInstance(anim);
         mMaps[0].mModel->StartAnimWithIncrement(0, 1, 0x1000);
     } else {
         mMaps[0].mModel = model->CreateInstance(NULL);
@@ -1267,7 +1876,6 @@ BOOL ScriptPlayer::LoadMap() {
     mMaps[0].mHoldAnims = 0;
     return TRUE;
 }
-
 
 BOOL ScriptPlayer::func_02068c54(u32 index, s32 value) {
     if (value == mModels[index].mModelId) {
@@ -1304,7 +1912,7 @@ void ScriptPlayer::LoadRealbakuPalettes(TextureFile *texture, u32 id) {
         ChangeDir("/Game/Realbaku/Tex");
         u8 i;
         const char *prefix = gScriptModelEntries[id].mName;
-        u8 variant         = gSaveData[0].mAttribute;
+        u8 variant = gSaveData[0].mAttribute;
         for (i = 0; i < 11; i++) {
             sprintf(name, "%s_%02d", prefix, i);
             sprintf(file, "%s_%02d_%02d", prefix, i, variant);
@@ -1331,7 +1939,7 @@ BOOL ScriptPlayer::LoadModel(u32 index) {
     u8 dir;
     NitroTexture *texture;
     NitroModel *model;
-    id  = value;
+    id = value;
     dir = gScriptModelEntries[id].mDir;
     ChangeDir(gScriptModelDirs[dir]);
     sprintf(path, "%s.nsbtx", gScriptModelEntries[id].mName);
@@ -1347,7 +1955,7 @@ BOOL ScriptPlayer::LoadModel(u32 index) {
     if (gScriptModelEntries[id].mData != 0) {
         sprintf(path, "%s_data.bin", gScriptModelEntries[id].mName);
         ModelAnimData *animData = new ModelAnimData(path);
-        ModelAnim *anim         = new ModelAnim(animData, model);
+        ModelAnim *anim = new ModelAnim(animData, model);
         mModels[index].mModel = model->CreateInstance(anim);
         mModels[index].mModel->StartAnimWithIncrement(0, 1, 0x1000);
     } else {
@@ -1392,13 +2000,16 @@ BOOL ScriptPlayer::LoadNextModelFiles(u32 index) {
         ChangeDir("/");
         switch (mModelLoadStep) {
             case 0:
-                sprintf(path, "%s%s.nsbtx", gScriptModelDirs[gScriptModelEntries[id].mDir], gScriptModelEntries[id].mName);
+                sprintf(path, "%s%s.nsbtx", gScriptModelDirs[gScriptModelEntries[id].mDir],
+                        gScriptModelEntries[id].mName);
                 break;
             case 1:
-                sprintf(path, "%s%s.nsbmd", gScriptModelDirs[gScriptModelEntries[id].mDir], gScriptModelEntries[id].mName);
+                sprintf(path, "%s%s.nsbmd", gScriptModelDirs[gScriptModelEntries[id].mDir],
+                        gScriptModelEntries[id].mName);
                 break;
             case 2:
-                sprintf(path, "%s%s_data.bin", gScriptModelDirs[gScriptModelEntries[id].mDir], gScriptModelEntries[id].mName);
+                sprintf(path, "%s%s_data.bin", gScriptModelDirs[gScriptModelEntries[id].mDir],
+                        gScriptModelEntries[id].mName);
                 break;
         }
         LoadFileAsync(path, 0, 0, 0, 0, 0);
@@ -1425,7 +2036,7 @@ void ScriptPlayer::SwapModel(u32 index) {
     }
     if (gScriptModelEntries[id].mData != 0) {
         ModelAnimData *animData = new ModelAnimData(mModels[index].mNextFiles[2]);
-        ModelAnim *anim         = new ModelAnim(animData, model);
+        ModelAnim *anim = new ModelAnim(animData, model);
         mModels[index].mModel = model->CreateInstance(anim);
         mModels[index].mModel->StartAnimWithIncrement(0, 1, 0x1000);
     } else {
@@ -1484,8 +2095,7 @@ void ScriptPlayer::CreateNextSphere(u32 index) {
     }
     mSpheres[index].mNextSphere = new BakuganModel();
     u8 value = GetSphereVariant(kind);
-    mSpheres[index].mNextSphere->StoreSetup(gScriptSphereEntries[kind].mBakuganId, value,
-                                            BAKUGAN_MODEL_MODE_H_NO_LOOP);
+    mSpheres[index].mNextSphere->StoreSetup(gScriptSphereEntries[kind].mBakuganId, value, BAKUGAN_MODEL_MODE_H_NO_LOOP);
 }
 
 u8 ScriptPlayer::GetSphereVariant(u32 index) {
@@ -1509,7 +2119,7 @@ static inline fx32 CosIdx(int idx) {
 // The mode passed to Setup is an enum local: as `u32 mode = c ? 5 : 1;` it colours differently (r6/r7 swapped). It
 // holds BAKUGAN_MODEL_MODE_* values.
 enum UnkStruct_02065c40_ModelMode {
-    UNK_02065C40_MODEL_MODE_M         = BAKUGAN_MODEL_MODE_M,
+    UNK_02065C40_MODEL_MODE_M = BAKUGAN_MODEL_MODE_M,
     UNK_02065C40_MODEL_MODE_H_NO_LOOP = BAKUGAN_MODEL_MODE_H_NO_LOOP
 };
 
@@ -1601,7 +2211,7 @@ void ScriptPlayer::ResetCamera() {
     mFov[0] = 0x3c;
     mFov[1] = 0x3c;
     mFov[2] = 0x3c;
-    mCameraMode    = SCRIPT_CAMERA_MODE_TARGET;
+    mCameraMode = SCRIPT_CAMERA_MODE_TARGET;
     ApplyFov();
 }
 
@@ -1673,7 +2283,8 @@ void ScriptPlayer::SetCameraMode(u32 mode) {
         mCameraPoints[1].mZTo = mCameraPoints[1].mZFrom;
         mCameraPoints[1].mY = mCameraPoints[0].mY + SinIdx(mCameraAngles.mPitch) * 100;
     } else {
-        mCameraAngles.mYaw = FX_Atan2Idx(mCameraPoints[1].mX - mCameraPoints[0].mX, -(mCameraPoints[1].mZ - mCameraPoints[0].mZ));
+        mCameraAngles.mYaw =
+            FX_Atan2Idx(mCameraPoints[1].mX - mCameraPoints[0].mX, -(mCameraPoints[1].mZ - mCameraPoints[0].mZ));
         VecFx32 delta = {0, 0, 0};
         delta.x = mCameraPoints[1].mX - mCameraPoints[0].mX;
         delta.z = mCameraPoints[1].mZ - mCameraPoints[0].mZ;
@@ -1691,7 +2302,7 @@ void ScriptPlayer::UpdateCutsceneAndStorytalkCell2() {
     if (mUnk_14e4 != 0 && mUnk_14e5 != 0) {
         return;
     }
-    u32 first  = 0;
+    u32 first = 0;
     u32 second = 0;
     s32 current = mStorytalkWindow->mCharacterId;
     if (current >= 0) {
@@ -1701,14 +2312,14 @@ void ScriptPlayer::UpdateCutsceneAndStorytalkCell2() {
             for (u8 i = 0; i < 2; i++) {
                 if (mCharacters[i].mCharacter != NULL && current == mCharacters[i].mCharacterId) {
                     second = mCharacters[i].mStorytalkCell2X;
-                    first  = mCharacters[i].mStorytalkCell2Frame;
+                    first = mCharacters[i].mStorytalkCell2Frame;
                     break;
                 }
                 if (mSpheres[i].mSphere != NULL) {
                     s32 kind = mSpheres[i].mTableIndex;
                     if (kind >= 0 && current == gScriptSphereEntries[kind].mCharacterId) {
                         second = mSpheres[i].mStorytalkCell2X;
-                        first  = mSpheres[i].mStorytalkCell2Frame;
+                        first = mSpheres[i].mStorytalkCell2Frame;
                         break;
                     }
                 }
@@ -1731,7 +2342,7 @@ void ScriptPlayer::UpdateCutsceneAndStorytalkCell2() {
                     }
                     if (match) {
                         second = mModels[i].mStorytalkCell2X;
-                        first  = mModels[i].mStorytalkCell2Frame;
+                        first = mModels[i].mStorytalkCell2Frame;
                         break;
                     }
                 }
@@ -1771,7 +2382,8 @@ void ScriptPlayer::UpdateMessages() {
             if (mKind == SCRIPT_KIND_MYROOM_TIPS) {
                 flag = 1;
             }
-            mStorytalkWindow->SetMessage(mMessageIndices[mMessagePos], mMessageCharacterIds[mMessagePos], flag, mTextOnly);
+            mStorytalkWindow->SetMessage(mMessageIndices[mMessagePos], mMessageCharacterIds[mMessagePos], flag,
+                                         mTextOnly);
             mMessageState = 1;
             break;
         case 1:
@@ -1782,7 +2394,7 @@ void ScriptPlayer::UpdateMessages() {
                 mMessageState = 3;
             } else if (mMessageMode == 3) {
                 mStorytalkWindow->mKeepLastPage = 1;
-                u8 r      = mStorytalkWindow->HasMorePages();
+                u8 r = mStorytalkWindow->HasMorePages();
                 mUnk_14f1 = r;
                 if (r) {
                     mStorytalkWindow->SetCell1Visible(1);
@@ -1902,8 +2514,27 @@ void ScriptPlayer::UpdateMessages() {
     }
 }
 
-extern const s16 data_020a248c[][9];
-extern const s16 data_020a233c[][12];
+extern const s16 data_020a248c[11][9] = {
+    {0x1c1, 0x1c3, 0x1c1, 0x1c1, 0x1c2, 0x1c0, 0x1bf, -1, -1},
+    {0x1cb, 0x1cc, 0x1cb, 0x1ca, 0x1cc, 0x1cb, 0x1cb, -1, -1},
+    {0x18b, 0x18c, 0x18a, 0x18b, 0x18b, 0x18b, 0x18b, 0x18b, -1},
+    {0x1b0, 0x1af, 0x1b0, 0x1b0, 0x1b0, 0x1ae, 0x1b0, 0x1ae, -1},
+    {0x18f, 0x18d, 0x18f, 0x18e, 0x18f, 0x18f, 0x18f, 0x18f, 0x18f},
+    {0x1ac, 0x1ab, 0x1ac, 0x1ac, 0x1ac, 0x1ac, 0x1ac, 0x1ac, 0x1ac},
+    {0x1b4, 0x1b2, 0x1b3, 0x1b3, 0x1b1, 0x1b1, 0x1b4, -1, -1},
+    {0x1d1, 0x1d3, 0x1d0, 0x1d0, 0x1d2, 0x1d1, 0x1d3, -1, -1},
+    {0x186, 0x184, 0x186, 0x186, 0x185, 0x185, 0x185, -1, -1},
+    {0x1a6, 0x1a5, 0x1a4, 0x1a6, 0x1a4, 0x1a4, 0x1a6, -1, -1},
+    {0x1a3, 0x1a1, 0x1a3, 0x1a2, 0x1a3, 0x1a3, 0x1a3, 0x1a3, -1},
+};
+extern const s16 data_020a233c[6][12] = {
+    {0x191, 0x190, 0x191, 0x191, 0x191, 0x192, 0x192, 0x192, 0x192, 0x191, 0x191, 0x192},
+    {0x1ce, 0x1cf, 0x1cf, 0x1ce, 0x1cf, 0x1cf, 0x1ce, 0x1cf, 0x1ce, -1, 0x1ce, 0x1cf},
+    {0x1bd, 0x1be, 0x1bc, 0x1bc, 0x1bd, 0x1bd, 0x1bd, 0x1bd, -1, -1, 0x1bd, 0x1bc},
+    {0x1d7, 0x1d4, 0x1d5, 0x1d6, 0x1d6, 0x1d6, 0x1d4, 0x1d7, -1, -1, 0x1d7, 0x1d6},
+    {0x1a9, 0x1a7, 0x1a8, 0x1a9, 0x1a9, 0x1a7, 0x1a8, 0x1a9, 0x1a9, -1, 0x1a9, 0x1a9},
+    {0x188, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0x188, 0x188},
+};
 void AddHBlankHook(void (*callback)());
 void RemoveHBlankHook(void (*callback)());
 extern "C" void Bg0WaveCallback();
@@ -1970,14 +2601,14 @@ void ScriptPlayer::DrawCharacters() {
             pos.z = z;
             if (mCharacters[i].mCharacterId == 0x15) {
                 ModelTransform *transform = (ModelTransform *) mCharacters[i].mCharacter->mCharacter;
-                transform->mPosition.x    = pos.x;
-                transform->mPosition.y    = pos.y;
-                transform->mPosition.z    = pos.z;
+                transform->mPosition.x = pos.x;
+                transform->mPosition.y = pos.y;
+                transform->mPosition.z = pos.z;
             } else {
                 ModelTransform *transform = (ModelTransform *) mCharacters[i].mCharacter->mStoryCharacter;
-                transform->mPosition.x    = pos.x;
-                transform->mPosition.y    = pos.y;
-                transform->mPosition.z    = pos.z;
+                transform->mPosition.x = pos.x;
+                transform->mPosition.y = pos.y;
+                transform->mPosition.z = pos.z;
             }
             if (mCharacters[i].mVisible != 0) {
                 ApplyCharacterRotation(i);
@@ -1986,7 +2617,7 @@ void ScriptPlayer::DrawCharacters() {
                 u8 shadow = mCharacters[i].mShadowScale;
                 if (shadow != 0 && mShadowModel != NULL) {
                     MtxFx43 mtx = gIdentityMtx43;
-                    s32 scale   = shadow * 0x19a;
+                    s32 scale = shadow * 0x19a;
                     VecFx32 size;
                     size.x = scale;
                     size.y = scale;
@@ -2087,7 +2718,7 @@ void ScriptPlayer::DrawModels() {
     for (u8 i = 0; i < 2; i++) {
         if (mModels[i].mModel != NULL && mModels[i].mVisible != 0) {
             MtxFx43 mtx = gIdentityMtx43;
-            s32 scale   = FX_FROM_INT_ROUND(mModels[i].mScale);
+            s32 scale = FX_FROM_INT_ROUND(mModels[i].mScale);
             VecFx32 size;
             size.x = scale;
             size.y = scale;
@@ -2139,8 +2770,18 @@ struct UnkStruct_020a1c04 {
     /* 6 */ u16 mLightColor;
     /* 8 */
 };
-extern const UnkStruct_020a2198 data_020a2198[];
-extern const UnkStruct_020a1c04 data_020a1c04[];
+extern const UnkStruct_020a2198 data_020a2198[6] = {
+    {-0x19b, 4, -0x7ef, -0x157, 0xb, -0x838, -0x2da, -0xa, -0xfa6, 0x14d, 0x32},
+    {0x113, 8, -0x1f9, 0xbd, -4, -0x22b, 0x12c, -0x1e, -0x320, 0x50, 0x32},
+    {0xcc, 0, 0, 0xcc, 0, -0x50, 0x190, 0, 0, 0, 0x80},
+    {-0x3e, 0x14, -0x15, -0xd, 7, -0x6c, 0, 0, 0, 0x14a, 0x80},
+    {-0x60, 0x2c, 0x9a, -0x14, 0x1b, 0x5a, -0x32, 0x28, 0x15e, 0x148, 0x32},
+    {0, 0, 0, 0, 0, -0x50, 0, 0, 0, 0, 0x80},
+};
+extern const UnkStruct_020a1c04 data_020a1c04[6] = {
+    {0x32b8, 0x6e1, -0x26e1, 0x7fff}, {-0x3666, 0x6e1, -0x2171, 0x7fff}, {0x1ab8, 0x6e1, -0x3a14, 0x7fff},
+    {0xa14, 0x6e1, -0x3f0a, 0x7fff},  {0x7ae, 0x6e1, -0x3f85, 0x7fff},   {0x452, 0x6e1, 0xdc3, 0x7fff},
+};
 
 UnkStruct_02065c40_Kind ScriptPlayer::GetCommandSlot(u32 id) {
     if (id < 0x60) {
@@ -2160,8 +2801,6 @@ UnkStruct_02065c40_Kind ScriptPlayer::GetCommandSlot(u32 id) {
     }
     return UNK_02065C40_KIND_1;
 }
-
-
 
 void ScriptPlayer::RunCommands() {
     mState = 3;
@@ -2192,7 +2831,7 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
     mCurrentCommand = command;
     mCurrentValue = value;
     s16 angle = (mCurrentValue << 16) / 360;
-    u32 idx   = GetCommandSlot(mCurrentCommand);
+    u32 idx = GetCommandSlot(mCurrentCommand);
     mWaitKind = SCRIPT_WAIT_KIND_NONE;
     switch (mCurrentCommand) {
         case 1:
@@ -2215,15 +2854,14 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
         case 2:
             mWaitKind = SCRIPT_WAIT_KIND_MESSAGES;
             break;
-        case 9:
-            {
-                s32 limit = mCurrentValue;
-                if (limit > 3) {
-                    limit = 3;
-                }
-                mMessageMode = limit;
-                break;
+        case 9: {
+            s32 limit = mCurrentValue;
+            if (limit > 3) {
+                limit = 3;
             }
+            mMessageMode = limit;
+            break;
+        }
         case 10:
             mTextOnly = mCurrentValue;
             break;
@@ -2237,27 +2875,25 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
             mWaitTimer = mCurrentValue;
             mWaitKind = SCRIPT_WAIT_KIND_TIMER;
             break;
-        case 14:
-            {
-                s32 v = mCurrentValue;
-                if (v < 1) {
-                    v = 1;
-                }
-                mFrameCount = v;
-                break;
+        case 14: {
+            s32 v = mCurrentValue;
+            if (v < 1) {
+                v = 1;
             }
-        case 15:
-            {
-                s32 v = mCurrentValue;
-                if (v > 0x10) {
-                    v = 0x10;
-                } else if (v < -0x10) {
-                    v = -0x10;
-                }
-                mBrightnessTo = v;
-                mBrightnessFrom = mBrightness;
-                break;
+            mFrameCount = v;
+            break;
+        }
+        case 15: {
+            s32 v = mCurrentValue;
+            if (v > 0x10) {
+                v = 0x10;
+            } else if (v < -0x10) {
+                v = -0x10;
             }
+            mBrightnessTo = v;
+            mBrightnessFrom = mBrightness;
+            break;
+        }
         case 25:
         case 26:
         case 27:
@@ -2634,35 +3270,33 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
             mCharacters[1].mPosTo[2] = mCurrentValue;
             break;
         case 73:
-        case 96:
-            {
-                UnkStruct_0205401c *model = mCharacters[idx].mCharacter;
-                if (model != NULL) {
-                    model->Release();
-                    delete model;
-                }
-                mCharacters[idx].mCharacter = NULL;
-                s32 v = mCurrentValue;
-                if (v == -2) {
-                    v = mCharacters[idx].mCharacterId;
-                }
-                if (v >= 0) {
-                    mCharacters[idx].mCharacterId = v;
-                }
-                break;
+        case 96: {
+            UnkStruct_0205401c *model = mCharacters[idx].mCharacter;
+            if (model != NULL) {
+                model->Release();
+                delete model;
             }
+            mCharacters[idx].mCharacter = NULL;
+            s32 v = mCurrentValue;
+            if (v == -2) {
+                v = mCharacters[idx].mCharacterId;
+            }
+            if (v >= 0) {
+                mCharacters[idx].mCharacterId = v;
+            }
+            break;
+        }
         case 75:
-        case 98:
-            {
-                UnkStruct_0205401c *model = mCharacters[idx].mNextCharacter;
-                if (model != NULL) {
-                    model->Release();
-                    delete model;
-                }
-                mCharacters[idx].mNextCharacter = NULL;
-                mCharacters[idx].mNextCharacterId = mCurrentValue;
-                break;
+        case 98: {
+            UnkStruct_0205401c *model = mCharacters[idx].mNextCharacter;
+            if (model != NULL) {
+                model->Release();
+                delete model;
             }
+            mCharacters[idx].mNextCharacter = NULL;
+            mCharacters[idx].mNextCharacterId = mCurrentValue;
+            break;
+        }
         case 76:
         case 99:
             CreateNextCharacter(idx);
@@ -2719,47 +3353,45 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
         case 119:
         case 120:
         case 144:
-        case 145:
-            {
-                mSpheres[idx].mVisible = 0;
-                s32 v = mCurrentValue;
-                if (v != -2) {
-                    mSpheres[idx].mTableIndex = v;
-                    switch (mCurrentCommand) {
-                        case 0x78:
-                        case 0x91:
-                            mSpheres[idx].mUnk_36 = 1;
-                            break;
-                        default:
-                            mSpheres[idx].mUnk_36 = 0;
-                            break;
-                    }
+        case 145: {
+            mSpheres[idx].mVisible = 0;
+            s32 v = mCurrentValue;
+            if (v != -2) {
+                mSpheres[idx].mTableIndex = v;
+                switch (mCurrentCommand) {
+                    case 0x78:
+                    case 0x91:
+                        mSpheres[idx].mUnk_36 = 1;
+                        break;
+                    default:
+                        mSpheres[idx].mUnk_36 = 0;
+                        break;
                 }
-                BakuganModel *pose = mSpheres[idx].mSphere;
-                if (pose != NULL) {
-                    delete pose;
-                }
-                mSpheres[idx].mSphere = NULL;
-                if (func_02069680(idx)) {
-                    mWaitTimer = 0;
-                    mWaitKind = SCRIPT_WAIT_KIND_LOAD;
-                }
-                break;
             }
-        case 121:
-        case 146:
-            {
-                BakuganModel *pose = mSpheres[idx].mNextSphere;
-                if (pose != NULL) {
-                    delete pose;
-                }
-                mSpheres[idx].mNextSphere = NULL;
-                mSpheres[idx].mNextTableIndex = mCurrentValue;
-                CreateNextSphere(idx);
+            BakuganModel *pose = mSpheres[idx].mSphere;
+            if (pose != NULL) {
+                delete pose;
+            }
+            mSpheres[idx].mSphere = NULL;
+            if (func_02069680(idx)) {
                 mWaitTimer = 0;
                 mWaitKind = SCRIPT_WAIT_KIND_LOAD;
-                break;
             }
+            break;
+        }
+        case 121:
+        case 146: {
+            BakuganModel *pose = mSpheres[idx].mNextSphere;
+            if (pose != NULL) {
+                delete pose;
+            }
+            mSpheres[idx].mNextSphere = NULL;
+            mSpheres[idx].mNextTableIndex = mCurrentValue;
+            CreateNextSphere(idx);
+            mWaitTimer = 0;
+            mWaitKind = SCRIPT_WAIT_KIND_LOAD;
+            break;
+        }
         case 122:
         case 147:
             mSpheres[idx].mSwapPending = 1;
@@ -2914,64 +3546,58 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
         case 216:
             FrameTask::Get().StopChannel(1);
             break;
-        case 217:
-            {
-                if (mCurrentValue <= -1) {
-                    break;
-                }
-                s32 id = (u16) mCurrentValue;
-                if (id < 0x11) {
-                    SoundManager::Get().StartSeqArc(id + 0x12);
-                } else {
-                    SoundManager::Get().StartSeqArc((u16) (id - 0x11) + 0x44);
-                }
+        case 217: {
+            if (mCurrentValue <= -1) {
                 break;
             }
+            s32 id = (u16) mCurrentValue;
+            if (id < 0x11) {
+                SoundManager::Get().StartSeqArc(id + 0x12);
+            } else {
+                SoundManager::Get().StartSeqArc((u16) (id - 0x11) + 0x44);
+            }
+            break;
+        }
         case 218:
             SoundManager::Get().StopSeqArcPlayerSounds(1);
             break;
         case 219:
             gGameData.mPlayerCount = 2;
             break;
-        case 220:
-            {
-                s32 v = mCurrentValue;
-                if (v > 4) {
-                    v = 4;
-                } else if (v < 2) {
-                    v = 2;
-                }
-                gGameData.mPlayerCount = v;
-                break;
+        case 220: {
+            s32 v = mCurrentValue;
+            if (v > 4) {
+                v = 4;
+            } else if (v < 2) {
+                v = 2;
             }
-        case 221:
-            {
-                s32 v = mCurrentValue;
-                if (v < 0) {
-                    v = -v;
-                }
-                gGameData.mFieldId = v % 8;
-                gGameData.mFieldVariant = 0;
-                break;
+            gGameData.mPlayerCount = v;
+            break;
+        }
+        case 221: {
+            s32 v = mCurrentValue;
+            if (v < 0) {
+                v = -v;
             }
-        case 222:
-            {
-                s32 v = mCurrentValue;
-                gGameData.mCharacterIds[1] = v % 22;
-                break;
-            }
-        case 223:
-            {
-                s32 v = mCurrentValue;
-                gGameData.mCharacterIds[2] = v % 22;
-                break;
-            }
-        case 224:
-            {
-                s32 v = mCurrentValue;
-                gGameData.mCharacterIds[3] = v % 22;
-                break;
-            }
+            gGameData.mFieldId = v % 8;
+            gGameData.mFieldVariant = 0;
+            break;
+        }
+        case 222: {
+            s32 v = mCurrentValue;
+            gGameData.mCharacterIds[1] = v % 22;
+            break;
+        }
+        case 223: {
+            s32 v = mCurrentValue;
+            gGameData.mCharacterIds[2] = v % 22;
+            break;
+        }
+        case 224: {
+            s32 v = mCurrentValue;
+            gGameData.mCharacterIds[3] = v % 22;
+            break;
+        }
         case 225:
             StopWithResult(SCRIPT_RESULT_MYROOM);
             break;
@@ -3032,7 +3658,12 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
 
 // FX32_CONST with an integer scale: the original converts after the shift.
 #define FXC(x) ((fx32) (((x) > 0) ? ((x) * 4096 + 0.5f) : ((x) * 4096 - 0.5f)))
-#define LERP_FX(dst, a, b) do { s32 av = (a); s32 v = av + (mLerpFrames * ((b) - av)) / mLerpFrameCount; dst = FXC(v); } while (0)
+#define LERP_FX(dst, a, b)                                                                                             \
+    do {                                                                                                               \
+        s32 av = (a);                                                                                                  \
+        s32 v = av + (mLerpFrames * ((b) - av)) / mLerpFrameCount;                                                     \
+        dst = FXC(v);                                                                                                  \
+    } while (0)
 #define LERP_S(dst, a, b) dst = (a) + (mLerpFrames * (s16) ((b) - (a))) / mLerpFrameCount
 #define LERP_N(dst, a, b) dst = (a) + (mLerpFrames * ((b) - (a))) / mLerpFrameCount
 
@@ -3134,7 +3765,8 @@ void ScriptPlayer::UpdateWait() {
                 LERP_FX(mModels[i].mX, mModels[i].mPosFrom[0], mModels[i].mPosTo[0]);
                 LERP_FX(mModels[i].mY, mModels[i].mPosFrom[1], mModels[i].mPosTo[1]);
                 LERP_FX(mModels[i].mZ, mModels[i].mPosFrom[2], mModels[i].mPosTo[2]);
-                LERP_N(mCharacters[i].mStorytalkCell2X, mCharacters[i].mStorytalkCell2XFrom, mCharacters[i].mStorytalkCell2XTo);
+                LERP_N(mCharacters[i].mStorytalkCell2X, mCharacters[i].mStorytalkCell2XFrom,
+                       mCharacters[i].mStorytalkCell2XTo);
                 LERP_N(mSpheres[i].mStorytalkCell2X, mSpheres[i].mStorytalkCell2XFrom, mSpheres[i].mStorytalkCell2XTo);
                 LERP_S(mCharacters[i].mRot[0], mCharacters[i].mRotFrom[0], mCharacters[i].mRotTo[0]);
                 LERP_S(mCharacters[i].mRot[1], mCharacters[i].mRotFrom[1], mCharacters[i].mRotTo[1]);
@@ -3326,8 +3958,8 @@ extern "C" void Bg0WaveCallback() {
     ScriptPlayer *event = gScriptPlayer;
     u16 angle = (time << 16) / 192;
     u16 frameCount = event->mLerpFrameCount;
-    u16 frames     = event->mLerpFrames;
-    u16 third      = frameCount / 3;
+    u16 frames = event->mLerpFrames;
+    u16 third = frameCount / 3;
     u16 span;
     if (frames >= frameCount - third) {
         span = frameCount - frames;
@@ -3340,8 +3972,6 @@ extern "C" void Bg0WaveCallback() {
     s32 offset = span * (SinIdx(angle) << 5) / third;
     WriteBG0Offset((offset << 4) >> 16);
 }
-
-
 
 BOOL ScriptPlayer::StartScript(const char *path) {
     char file[0x80];
@@ -3395,7 +4025,6 @@ BOOL ScriptPlayer::StartScript(const char *path) {
     return TRUE;
 }
 
-
 BOOL ScriptPlayer::ReadScript() {
     if (IsAsyncLoadActive() != 0) {
         return FALSE;
@@ -3424,7 +4053,7 @@ BOOL ScriptPlayer::ReadScript() {
     } while (i < mCommandCount);
     do {
         mCommands[i].mCommand = 0;
-        mCommands[i].mValue   = 0;
+        mCommands[i].mValue = 0;
         i++;
     } while (i < 0x400);
     ChangeDir("/");
@@ -3437,8 +4066,6 @@ BOOL ScriptPlayer::ReadScript() {
     return TRUE;
 }
 
-
-
 BOOL ScriptPlayer::ReadMessages() {
     if (IsAsyncLoadActive() != 0) {
         return FALSE;
@@ -3449,165 +4076,162 @@ BOOL ScriptPlayer::ReadMessages() {
     return TRUE;
 }
 
-
-
-
-
-
 BOOL ScriptPlayer::func_0206ef4c(const char *name, u32 unk2, u32 unk3, u32 unk4, s32 unk5) {
     BOOL isTwo = mMessageMode == 2;
     BOOL isNine = mState == 9;
     BOOL done = mCommandIndex == mCommandCount;
     if (isTwo | (isNine & done)) {
-    u8 mode = mKind;
-    if (mode >= 6) {
-        mode = 0;
-    }
-    u8 n = 0;
-    mCommands[n].mCommand = 9;
-    mCommands[n].mValue = 2;
-    n++;
-    mCommands[n].mCommand = 0xe;
-    mCommands[n].mValue = 1;
-    n++;
-    mCommands[n].mCommand = 0xf;
-    mCommands[n].mValue = -16;
-    n++;
-    mCommands[n].mCommand = 0x19;
-    mCommands[n].mValue = 0;
-    n++;
-    s16 extra = *(s16 *) &unk4;
-    if (extra >= 0) {
-        mCommands[n].mCommand = 0x3b;
-        mCommands[n].mValue = extra;
+        u8 mode = mKind;
+        if (mode >= 6) {
+            mode = 0;
+        }
+        u8 n = 0;
+        mCommands[n].mCommand = 9;
+        mCommands[n].mValue = 2;
         n++;
-    }
-    mCommands[n].mCommand = 0x49;
-    mCommands[n].mValue = unk5;
-    n++;
-    if (unk5 >= 0) {
-        mCommands[n].mCommand = 0x4a;
+        mCommands[n].mCommand = 0xe;
+        mCommands[n].mValue = 1;
+        n++;
+        mCommands[n].mCommand = 0xf;
+        mCommands[n].mValue = -16;
+        n++;
+        mCommands[n].mCommand = 0x19;
         mCommands[n].mValue = 0;
         n++;
-        mCommands[n].mCommand = 0x50;
-        mCommands[n].mValue = data_020a2198[mode].mCharacterX;
+        s16 extra = *(s16 *) &unk4;
+        if (extra >= 0) {
+            mCommands[n].mCommand = 0x3b;
+            mCommands[n].mValue = extra;
+            n++;
+        }
+        mCommands[n].mCommand = 0x49;
+        mCommands[n].mValue = unk5;
         n++;
-        mCommands[n].mCommand = 0x51;
-        mCommands[n].mValue = data_020a2198[mode].mCharacterY;
+        if (unk5 >= 0) {
+            mCommands[n].mCommand = 0x4a;
+            mCommands[n].mValue = 0;
+            n++;
+            mCommands[n].mCommand = 0x50;
+            mCommands[n].mValue = data_020a2198[mode].mCharacterX;
+            n++;
+            mCommands[n].mCommand = 0x51;
+            mCommands[n].mValue = data_020a2198[mode].mCharacterY;
+            n++;
+            mCommands[n].mCommand = 0x52;
+            mCommands[n].mValue = data_020a2198[mode].mCharacterZ;
+            n++;
+            mCommands[n].mCommand = 0x57;
+            mCommands[n].mValue = data_020a2198[mode].mCharacterRotY;
+            n++;
+            mCommands[n].mCommand = 0x5c;
+            mCommands[n].mValue = data_020a2198[mode].mCharacterStorytalkCell2X;
+            n++;
+            mCommands[n].mCommand = 0x4e;
+            mCommands[n].mValue = 0;
+            n++;
+        }
+        mCommands[n].mCommand = 0x31;
+        mCommands[n].mValue = data_020a1c04[mode].mLightDirX;
         n++;
-        mCommands[n].mCommand = 0x52;
-        mCommands[n].mValue = data_020a2198[mode].mCharacterZ;
+        mCommands[n].mCommand = 0x33;
+        mCommands[n].mValue = data_020a1c04[mode].mLightDirY;
         n++;
-        mCommands[n].mCommand = 0x57;
-        mCommands[n].mValue = data_020a2198[mode].mCharacterRotY;
+        mCommands[n].mCommand = 0x35;
+        mCommands[n].mValue = data_020a1c04[mode].mLightDirZ;
         n++;
-        mCommands[n].mCommand = 0x5c;
-        mCommands[n].mValue = data_020a2198[mode].mCharacterStorytalkCell2X;
+        mCommands[n].mCommand = 0x3a;
+        mLightColor = data_020a1c04[mode].mLightColor;
         n++;
-        mCommands[n].mCommand = 0x4e;
-        mCommands[n].mValue = 0;
+        mCommands[n].mCommand = 0x1c;
+        mCommands[n].mValue = data_020a2198[mode].mCameraPositionX;
         n++;
-    }
-    mCommands[n].mCommand = 0x31;
-    mCommands[n].mValue = data_020a1c04[mode].mLightDirX;
-    n++;
-    mCommands[n].mCommand = 0x33;
-    mCommands[n].mValue = data_020a1c04[mode].mLightDirY;
-    n++;
-    mCommands[n].mCommand = 0x35;
-    mCommands[n].mValue = data_020a1c04[mode].mLightDirZ;
-    n++;
-    mCommands[n].mCommand = 0x3a;
-    mLightColor = data_020a1c04[mode].mLightColor;
-    n++;
-    mCommands[n].mCommand = 0x1c;
-    mCommands[n].mValue = data_020a2198[mode].mCameraPositionX;
-    n++;
-    mCommands[n].mCommand = 0x1d;
-    mCommands[n].mValue = data_020a2198[mode].mCameraPositionY;
-    n++;
-    mCommands[n].mCommand = 0x1e;
-    mCommands[n].mValue = data_020a2198[mode].mCameraPositionZ;
-    n++;
-    mCommands[n].mCommand = 0x22;
-    mCommands[n].mValue = data_020a2198[mode].mCameraTargetX;
-    n++;
-    mCommands[n].mCommand = 0x23;
-    mCommands[n].mValue = data_020a2198[mode].mCameraTargetY;
-    n++;
-    mCommands[n].mCommand = 0x24;
-    mCommands[n].mValue = data_020a2198[mode].mCameraTargetZ;
-    n++;
-    mCommands[n].mCommand = 8;
-    mCommands[n].mValue = unk5;
-    n++;
-    mCommands[n].mCommand = 0xe;
-    mCommands[n].mValue = 10;
-    n++;
-    mCommands[n].mCommand = 0xf;
-    mCommands[n].mValue = 0;
-    n++;
-    mCommands[n].mCommand = 0x19;
-    mCommands[n].mValue = 0;
-    n++;
-    mChannel1CommandIndex = n;
-    mCommands[n].mCommand = 0xd7;
-    mCommands[n].mValue = LookupChannel1CommandValue((s8) unk5, unk3);
-    n++;
-    mCommands[n].mCommand = 1;
-    mCommands[n].mValue = unk2;
-    n++;
-    mModelCommandIndex = n;
-    if (mKind == SCRIPT_KIND_MAP) {
-        mCommands[n].mCommand = 0xa9;
-        mCommands[n].mValue = gGameData.mMapTab + 0x20;
-        n++;
-        mCommands[n].mCommand = 0xae;
-        mCommands[n].mValue = -0x13b;
-        n++;
-        mCommands[n].mCommand = 0xaf;
-        mCommands[n].mValue = data_020a2198[mode].mCharacterY;
-        n++;
-        mCommands[n].mCommand = 0xb0;
-        mCommands[n].mValue = -0x834;
-        n++;
-        mCommands[n].mCommand = 0xb5;
-        mCommands[n].mValue = 0x140;
-        n++;
-        mCommands[n].mCommand = 0xb2;
+        mCommands[n].mCommand = 0x1d;
         mCommands[n].mValue = data_020a2198[mode].mCameraPositionY;
         n++;
-        mCommands[n].mCommand = 0xac;
+        mCommands[n].mCommand = 0x1e;
+        mCommands[n].mValue = data_020a2198[mode].mCameraPositionZ;
         n++;
-        mCommands[n].mCommand = 0x10;
+        mCommands[n].mCommand = 0x22;
+        mCommands[n].mValue = data_020a2198[mode].mCameraTargetX;
+        n++;
+        mCommands[n].mCommand = 0x23;
+        mCommands[n].mValue = data_020a2198[mode].mCameraTargetY;
+        n++;
+        mCommands[n].mCommand = 0x24;
+        mCommands[n].mValue = data_020a2198[mode].mCameraTargetZ;
+        n++;
+        mCommands[n].mCommand = 8;
+        mCommands[n].mValue = unk5;
+        n++;
+        mCommands[n].mCommand = 0xe;
+        mCommands[n].mValue = 10;
+        n++;
+        mCommands[n].mCommand = 0xf;
         mCommands[n].mValue = 0;
         n++;
-    }
-    mMaps[0].mHoldAnims = 0;
-    mCommandIndex = 0;
-    mCommandCount = n;
-    ChangeDir("/");
-    char file[0x80];
-    sprintf(file, "/font/%s.mes", name);
-    LoadFileAsync(file, 0, 0, 0, &mFileSize, 0);
-    mStorytalkWindow->SetCell1Visible(0);
-    mMessageState = 0;
-    SetNoStorytalkMessage(mStorytalkWindow);
-    mMessagePos = 0;
-    mMessageCount = 0;
-    mState = 2;
-    mUnk_14e8 = 0;
-    return TRUE;
+        mCommands[n].mCommand = 0x19;
+        mCommands[n].mValue = 0;
+        n++;
+        mChannel1CommandIndex = n;
+        mCommands[n].mCommand = 0xd7;
+        mCommands[n].mValue = LookupChannel1CommandValue((s8) unk5, unk3);
+        n++;
+        mCommands[n].mCommand = 1;
+        mCommands[n].mValue = unk2;
+        n++;
+        mModelCommandIndex = n;
+        if (mKind == SCRIPT_KIND_MAP) {
+            mCommands[n].mCommand = 0xa9;
+            mCommands[n].mValue = gGameData.mMapTab + 0x20;
+            n++;
+            mCommands[n].mCommand = 0xae;
+            mCommands[n].mValue = -0x13b;
+            n++;
+            mCommands[n].mCommand = 0xaf;
+            mCommands[n].mValue = data_020a2198[mode].mCharacterY;
+            n++;
+            mCommands[n].mCommand = 0xb0;
+            mCommands[n].mValue = -0x834;
+            n++;
+            mCommands[n].mCommand = 0xb5;
+            mCommands[n].mValue = 0x140;
+            n++;
+            mCommands[n].mCommand = 0xb2;
+            mCommands[n].mValue = data_020a2198[mode].mCameraPositionY;
+            n++;
+            mCommands[n].mCommand = 0xac;
+            n++;
+            mCommands[n].mCommand = 0x10;
+            mCommands[n].mValue = 0;
+            n++;
+        }
+        mMaps[0].mHoldAnims = 0;
+        mCommandIndex = 0;
+        mCommandCount = n;
+        ChangeDir("/");
+        char file[0x80];
+        sprintf(file, "/font/%s.mes", name);
+        LoadFileAsync(file, 0, 0, 0, &mFileSize, 0);
+        mStorytalkWindow->SetCell1Visible(0);
+        mMessageState = 0;
+        SetNoStorytalkMessage(mStorytalkWindow);
+        mMessagePos = 0;
+        mMessageCount = 0;
+        mState = 2;
+        mUnk_14e8 = 0;
+        return TRUE;
     }
     return FALSE;
 }
 
-extern const u8 data_020a1b8a[];
+extern const ScriptCommand data_020a1b8a[9] = {
+    {0, 0x1f}, {0, 0x20}, {0, 0x21}, {0, 0x25}, {0, 0x26}, {0, 0x27}, {0x2d, 0xe}, {0, 0x10}, {0, 0xd},
+};
 extern "C" void MI_CpuCopy8(const void *src, void *dest, u32 size);
 void SetNoStorytalkMessage(StorytalkWindow *object);
 
 void ScriptPlayer::func_0206f564(s32 unk1, u32 unk2, s32 unk3) {
-    BOOL isTwo   = mMessageMode == 2;
+    BOOL isTwo = mMessageMode == 2;
     BOOL isThree = mMessageMode == 3;
     if (!(isTwo | isThree)) {
         return;
@@ -3615,14 +4239,15 @@ void ScriptPlayer::func_0206f564(s32 unk1, u32 unk2, s32 unk3) {
     if (mCommandIndex < mCommandCount - 1) {
         return;
     }
-    if (!(((mMessageState == 6) | ((mMessageState == 5) | (mMessageState == 7))) & (unk1 != mStorytalkWindow->mMessageIndex))) {
+    if (!(((mMessageState == 6) | ((mMessageState == 5) | (mMessageState == 7))) &
+          (unk1 != mStorytalkWindow->mMessageIndex))) {
         return;
     }
     if (mKind == SCRIPT_KIND_MYROOM_TIPS) {
         mMessageState = 0;
         SetNoStorytalkMessage(mStorytalkWindow);
         mMessageIndices[0] = unk1;
-        mCommandIndex    = mChannel1CommandIndex;
+        mCommandIndex = mChannel1CommandIndex;
         mCommands[mChannel1CommandIndex].mValue = LookupChannel1CommandValue(mCharacters[0].mCharacterId, unk2);
         mState = 3;
         return;
@@ -3640,9 +4265,9 @@ void ScriptPlayer::func_0206f564(s32 unk1, u32 unk2, s32 unk3) {
         return;
     }
     mCommands[mModelCommandIndex].mValue = value;
-    mCommandIndex                 = mModelCommandIndex;
+    mCommandIndex = mModelCommandIndex;
     mCommands[mChannel1CommandIndex].mValue = -1;
-    mState                 = 3;
+    mState = 3;
 }
 
 // The four computed entries of the script below (FxScale, Identity16) are filled at run time on the first call, under a
@@ -3660,9 +4285,9 @@ inline s16 Identity16(s16 v) {
 // initializer the compiler's init addresses it through the section symbol and the copy through its own (two pool
 // words). The hand-written guard and the init are stand-ins for the original's form.
 #pragma section npdata begin
-ScriptCommand gMessageScriptCommands[17] = {
-    {1, 0xe}, {-16, 0xf}, {0, 0x19}, {3, 9}, {9, 0x3b}, {0, 0x3c}, {0x2d, 0x2f}, {0, 0x31},
-    {0, 0x33}, {0, 0x35}, {0, 0x3a}, {10, 0xe}, {0, 0xf}, {0, 0x19}, {0, 0xd7}, {0, 8}, {0, 1}};
+ScriptCommand gMessageScriptCommands[17] = {{1, 0xe},     {-16, 0xf}, {0, 0x19}, {3, 9},    {9, 0x3b}, {0, 0x3c},
+                                            {0x2d, 0x2f}, {0, 0x31},  {0, 0x33}, {0, 0x35}, {0, 0x3a}, {10, 0xe},
+                                            {0, 0xf},     {0, 0x19},  {0, 0xd7}, {0, 8},    {0, 1}};
 #pragma section npdata end
 static u32 sScriptGuard;
 
@@ -3671,14 +4296,14 @@ extern "C" BOOL StartMessageScript(ScriptPlayer *event, const char *name, u32 id
     BOOL nine = event->mState == 9;
     if (nine & idle) {
         if (!(sScriptGuard & 1)) {
-            gMessageScriptCommands[7].mValue  = FxScale(0.27f);
-            gMessageScriptCommands[8].mValue  = FxScale(0.43f);
-            gMessageScriptCommands[9].mValue  = FxScale(0.86f);
+            gMessageScriptCommands[7].mValue = FxScale(0.27f);
+            gMessageScriptCommands[8].mValue = FxScale(0.43f);
+            gMessageScriptCommands[9].mValue = FxScale(0.86f);
             gMessageScriptCommands[10].mValue = Identity16(0x7fff);
             sScriptGuard |= 1;
         }
         MIi_CpuCopy32(gMessageScriptCommands, event->mCommands, 0x44);
-        event->mCommands[14].mValue = event->LookupChannel1CommandValue((s8) *(s16 *) &unk4, unk3);
+        event->mCommands[14].mValue = event->LookupChannel1CommandValue((s8) * (s16 *) &unk4, unk3);
         event->mCommands[15].mValue = *(s16 *) &unk4;
         event->mCommands[16].mValue = id;
         event->mCommandIndex = 0;
@@ -3699,7 +4324,7 @@ extern "C" BOOL StartMessageScript(ScriptPlayer *event, const char *name, u32 id
 }
 
 extern "C" void func_0206f88c(ScriptPlayer *event, u32 category, s32 value, u32 unk4) {
-    BOOL idle    = event->mCommandIndex >= event->mCommandCount;
+    BOOL idle = event->mCommandIndex >= event->mCommandCount;
     BOOL waiting = event->mMessageMode == 3;
     BOOL changed = value != event->mStorytalkWindow->mMessageIndex;
     if (!(idle & (waiting & changed))) {
@@ -3712,8 +4337,8 @@ extern "C" void func_0206f88c(ScriptPlayer *event, u32 category, s32 value, u32 
     } else {
         event->mCommands[5].mValue = offset + 0x24;
     }
-    u8 kind                  = data_020a1b12[category].mUnk_2;
-    s16 extra                = data_020a1b12[category].mUnk_0;
+    u8 kind = data_020a1b12[category].mUnk_2;
+    s16 extra = data_020a1b12[category].mUnk_0;
     event->mCommands[10].mValue = kind;
     event->mCommands[13].mValue = extra;
     event->mCommands[29].mValue = event->LookupChannel1CommandValue((s8) kind, unk4);
@@ -3739,22 +4364,30 @@ struct UnkStruct_s16x4 {
     /* 4 */ s16 mZ;
     /* 6 */ s16 mRotY;
 };
-extern const UnkStruct_s8x2 data_020a1b68[];
+extern const UnkStruct_s8x2 data_020a1b68[17] = {
+    {0xf, -0xa},  {0xa, 0}, {0x14, 0},     {0xa, -0xa}, {0x14, 0},  {0, 0},    {0, -0x14}, {0, 0},    {0xf, -0x19},
+    {0x14, 0x19}, {0, 0xf}, {0x14, -0x46}, {0, 0},      {-0x14, 0}, {0x1e, 0}, {0, 0},     {0, 0x14},
+};
 extern const UnkStruct_s16x4 data_020a22a4;
-extern const UnkStruct_s16x4 data_020a221c[];
+extern const UnkStruct_s16x4 data_020a221c[17] = {
+    {0x50, 0, 0xa, -0x1e},     {0x50, 0, 0, -0x1e},      {0x50, 0, 0, -0x1e},
+    {0x50, 5, 0, -0x2d},       {0x46, 0, 0x14, -0x1e},   {0, 0, 0, 0},
+    {0x50, -0xa, -0xa, -0x1e}, {0x50, 0xa, 0xa, -0x28},  {0x46, 0, 0x14, -0x1e},
+    {0x50, 0x23, 0x14, -0x1e}, {0x41, 0xa, 0x14, -0x1e}, {0x64, 0x28, -0x50, -0x1e},
+    {0x50, -0x14, 0, -0x1e},   {0x46, -5, -0xa, -0x1e},  {0x46, 0x14, 0x1e, -0x1e},
+    {0x50, 0, 0, -0x28},       {0x50, -0xa, 0xa, -0x28},
+};
 
 u32 ScriptPlayer::func_0206f9b4(const char *name, u32 unk2, u32 unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7) {
     u16 shorts[2] = {unk2, 0};
-    u8 bytes[2]   = {unk3, 0};
+    u8 bytes[2] = {unk3, 0};
     return func_0206fa20(name, shorts, bytes, 1, *(u16 *) &unk4, unk5, *(u8 *) &unk6, unk7, 0);
 }
 
-
-
 extern "C" void MIi_CpuCopy32(const void *src, void *dest, u32 size);
 
-u8 ScriptPlayer::func_0206fa20(const char *name, const u16 *unk2, const u8 *unk3, u32 unk4, u32 unk5, u32 unk6, u32 unk7,
-                                     u32 unk8, u32 unk9) {
+u8 ScriptPlayer::func_0206fa20(const char *name, const u16 *unk2, const u8 *unk3, u32 unk4, u32 unk5, u32 unk6,
+                               u32 unk7, u32 unk8, u32 unk9) {
     if (mState != 9 || mCommandIndex != mCommandCount) {
         return FALSE;
     }
@@ -3783,164 +4416,164 @@ u8 ScriptPlayer::func_0206fa20(const char *name, const u16 *unk2, const u8 *unk3
     n++;
     switch (unk6) {
         case 2:
-        if (*(u8 *) &unk7 != 2) {
-            if (unk2[0] == 0x10) {
-                mCommands[n].mCommand = 80;
-                mCommands[n].mValue = 0;
-                n++;
-            }
-        }
-        mCommands[n].mCommand = 81;
-        mCommands[n].mValue = data_020a1b68[unk2[0]].mY;
-        n++;
-        mCommands[n].mCommand = 82;
-        mCommands[n].mValue = data_020a1b68[unk2[0]].mZ;
-        n++;
-        mCommands[n].mCommand = 28;
-        mCommands[n].mValue = 0;
-        n++;
-        mCommands[n].mCommand = 29;
-        mCommands[n].mValue = 12;
-        n++;
-        mCommands[n].mCommand = 30;
-        mCommands[n].mValue = -1;
-        n++;
-        mCommands[n].mCommand = 34;
-        mCommands[n].mValue = -3;
-        n++;
-        mCommands[n].mCommand = 35;
-        mCommands[n].mValue = 7;
-        n++;
-        mCommands[n].mCommand = 36;
-        mCommands[n].mValue = -101;
-        n++;
-            break;
-        case 0xa:
-        mCommands[n].mCommand = 80;
-        mCommands[n].mValue = 0;
-        n++;
-        mCommands[n].mCommand = 81;
-        mCommands[n].mValue = 0;
-        n++;
-        mCommands[n].mCommand = 82;
-        mCommands[n].mValue = 0;
-        n++;
-        mCommands[n].mCommand = 87;
-        mCommands[n].mValue = 330;
-        n++;
-        mCommands[n].mCommand = 92;
-        mCommands[n].mValue = 128;
-        n++;
-        mCommands[n].mCommand = 78;
-        mCommands[n].mValue = 0;
-        n++;
-        mCommands[n].mCommand = 49;
-        mCommands[n].mValue = 2580;
-        n++;
-        mCommands[n].mCommand = 51;
-        mCommands[n].mValue = 1761;
-        n++;
-        mCommands[n].mCommand = 53;
-        mCommands[n].mValue = (s16) 0xc0f6;
-        n++;
-        mCommands[n].mCommand = 58;
-        n++;
-        mLightColor = 0x7fff;
-        mCommands[n].mCommand = 28;
-        mCommands[n].mValue = -62;
-        n++;
-        mCommands[n].mCommand = 29;
-        mCommands[n].mValue = 20;
-        n++;
-        mCommands[n].mCommand = 30;
-        mCommands[n].mValue = -21;
-        n++;
-        mCommands[n].mCommand = 34;
-        mCommands[n].mValue = -13;
-        n++;
-        mCommands[n].mCommand = 35;
-        mCommands[n].mValue = 7;
-        n++;
-        mCommands[n].mCommand = 36;
-        mCommands[n].mValue = -108;
-        n++;
-            break;
-        default:
-        if (*(u8 *) &unk4 == 1) {
-            if (*(u8 *) &unk7 == 2) {
-                if (unk2[0] == 6) {
-                    mCommands[n].mCommand = 81;
-                    mCommands[n].mValue = -20;
-                    n++;
-                } else if (unk2[0] == 0xe) {
+            if (*(u8 *) &unk7 != 2) {
+                if (unk2[0] == 0x10) {
                     mCommands[n].mCommand = 80;
-                    mCommands[n].mValue = 15;
-                    n++;
-                    mCommands[n].mCommand = 81;
-                    mCommands[n].mValue = 20;
+                    mCommands[n].mValue = 0;
                     n++;
                 }
             }
-        } else if (*(u8 *) &unk4 == 2) {
-            mCommands[n].mCommand = 80;
-            mCommands[n].mValue = data_020a22a4.mX;
+            mCommands[n].mCommand = 81;
+            mCommands[n].mValue = data_020a1b68[unk2[0]].mY;
             n++;
             mCommands[n].mCommand = 82;
-            mCommands[n].mValue = data_020a22a4.mZ;
+            mCommands[n].mValue = data_020a1b68[unk2[0]].mZ;
             n++;
-            mCommands[n].mCommand = 87;
-            mCommands[n].mValue = data_020a22a4.mRotY;
-            n++;
-            const UnkStruct_s16x4 *e = data_020a221c;
-            u16 id = unk2[1];
-            mCommands[n].mCommand = 96;
-            mCommands[n].mValue = unk2[1] % 22;
-            n++;
-            mCommands[n].mCommand = 97;
-            mCommands[n].mValue = unk3[1];
-            n++;
-            mCommands[n].mCommand = 101;
-            n++;
-            mCommands[n].mCommand = 103;
-            mCommands[n].mValue = e[id].mX;
-            e += id;
-            n++;
-            mCommands[n].mCommand = 104;
-            mCommands[n].mValue = e->mY;
-            n++;
-            mCommands[n].mCommand = 105;
-            mCommands[n].mValue = e->mZ;
-            n++;
-            mCommands[n].mCommand = 110;
-            mCommands[n].mValue = e->mRotY;
-            n++;
-            mCommands[n].mCommand = 117;
-            mCommands[n].mValue = 1;
-            n++;
-            mCommands[n].mCommand = 115;
-            mCommands[n].mValue = 148;
-            n++;
-        }
-        if (unk9 != 0) {
             mCommands[n].mCommand = 28;
-            mCommands[n].mValue = -11;
-            n++;
-            mCommands[n].mCommand = 29;
-            mCommands[n].mValue = 16;
-            n++;
-            mCommands[n].mCommand = 30;
             mCommands[n].mValue = 0;
             n++;
-            mCommands[n].mCommand = 34;
+            mCommands[n].mCommand = 29;
+            mCommands[n].mValue = 12;
+            n++;
+            mCommands[n].mCommand = 30;
             mCommands[n].mValue = -1;
             n++;
+            mCommands[n].mCommand = 34;
+            mCommands[n].mValue = -3;
+            n++;
             mCommands[n].mCommand = 35;
-            mCommands[n].mValue = 10;
+            mCommands[n].mValue = 7;
             n++;
             mCommands[n].mCommand = 36;
-            mCommands[n].mValue = -100;
+            mCommands[n].mValue = -101;
             n++;
-        }
+            break;
+        case 0xa:
+            mCommands[n].mCommand = 80;
+            mCommands[n].mValue = 0;
+            n++;
+            mCommands[n].mCommand = 81;
+            mCommands[n].mValue = 0;
+            n++;
+            mCommands[n].mCommand = 82;
+            mCommands[n].mValue = 0;
+            n++;
+            mCommands[n].mCommand = 87;
+            mCommands[n].mValue = 330;
+            n++;
+            mCommands[n].mCommand = 92;
+            mCommands[n].mValue = 128;
+            n++;
+            mCommands[n].mCommand = 78;
+            mCommands[n].mValue = 0;
+            n++;
+            mCommands[n].mCommand = 49;
+            mCommands[n].mValue = 2580;
+            n++;
+            mCommands[n].mCommand = 51;
+            mCommands[n].mValue = 1761;
+            n++;
+            mCommands[n].mCommand = 53;
+            mCommands[n].mValue = (s16) 0xc0f6;
+            n++;
+            mCommands[n].mCommand = 58;
+            n++;
+            mLightColor = 0x7fff;
+            mCommands[n].mCommand = 28;
+            mCommands[n].mValue = -62;
+            n++;
+            mCommands[n].mCommand = 29;
+            mCommands[n].mValue = 20;
+            n++;
+            mCommands[n].mCommand = 30;
+            mCommands[n].mValue = -21;
+            n++;
+            mCommands[n].mCommand = 34;
+            mCommands[n].mValue = -13;
+            n++;
+            mCommands[n].mCommand = 35;
+            mCommands[n].mValue = 7;
+            n++;
+            mCommands[n].mCommand = 36;
+            mCommands[n].mValue = -108;
+            n++;
+            break;
+        default:
+            if (*(u8 *) &unk4 == 1) {
+                if (*(u8 *) &unk7 == 2) {
+                    if (unk2[0] == 6) {
+                        mCommands[n].mCommand = 81;
+                        mCommands[n].mValue = -20;
+                        n++;
+                    } else if (unk2[0] == 0xe) {
+                        mCommands[n].mCommand = 80;
+                        mCommands[n].mValue = 15;
+                        n++;
+                        mCommands[n].mCommand = 81;
+                        mCommands[n].mValue = 20;
+                        n++;
+                    }
+                }
+            } else if (*(u8 *) &unk4 == 2) {
+                mCommands[n].mCommand = 80;
+                mCommands[n].mValue = data_020a22a4.mX;
+                n++;
+                mCommands[n].mCommand = 82;
+                mCommands[n].mValue = data_020a22a4.mZ;
+                n++;
+                mCommands[n].mCommand = 87;
+                mCommands[n].mValue = data_020a22a4.mRotY;
+                n++;
+                const UnkStruct_s16x4 *e = data_020a221c;
+                u16 id = unk2[1];
+                mCommands[n].mCommand = 96;
+                mCommands[n].mValue = unk2[1] % 22;
+                n++;
+                mCommands[n].mCommand = 97;
+                mCommands[n].mValue = unk3[1];
+                n++;
+                mCommands[n].mCommand = 101;
+                n++;
+                mCommands[n].mCommand = 103;
+                mCommands[n].mValue = e[id].mX;
+                e += id;
+                n++;
+                mCommands[n].mCommand = 104;
+                mCommands[n].mValue = e->mY;
+                n++;
+                mCommands[n].mCommand = 105;
+                mCommands[n].mValue = e->mZ;
+                n++;
+                mCommands[n].mCommand = 110;
+                mCommands[n].mValue = e->mRotY;
+                n++;
+                mCommands[n].mCommand = 117;
+                mCommands[n].mValue = 1;
+                n++;
+                mCommands[n].mCommand = 115;
+                mCommands[n].mValue = 148;
+                n++;
+            }
+            if (unk9 != 0) {
+                mCommands[n].mCommand = 28;
+                mCommands[n].mValue = -11;
+                n++;
+                mCommands[n].mCommand = 29;
+                mCommands[n].mValue = 16;
+                n++;
+                mCommands[n].mCommand = 30;
+                mCommands[n].mValue = 0;
+                n++;
+                mCommands[n].mCommand = 34;
+                mCommands[n].mValue = -1;
+                n++;
+                mCommands[n].mCommand = 35;
+                mCommands[n].mValue = 10;
+                n++;
+                mCommands[n].mCommand = 36;
+                mCommands[n].mValue = -100;
+                n++;
+            }
     }
     mCommands[n].mCommand = 14;
     mCommands[n].mValue = 10;
@@ -4002,23 +4635,25 @@ BOOL ScriptPlayer::func_020702e0(s32 unk1, s32 unk2, s32 unk3, s32 unk4, s32 unk
     mCommands[3].mValue = *(s16 *) &unk4;
     mCommands[4].mValue = *(s16 *) &unk5;
     mCommands[5].mValue = *(s16 *) &unk6;
-    mCommandIndex  = 0;
-    u16 count  = mCommandCount = 9;
-    mMessageState  = 0;
-    mMessageCount  = 0;
-    mMessagePos  = 0;
-    mMessageIndices[0] = count - 10;   // -1 derived from the count, as the original computes it
+    mCommandIndex = 0;
+    u16 count = mCommandCount = 9;
+    mMessageState = 0;
+    mMessageCount = 0;
+    mMessagePos = 0;
+    mMessageIndices[0] = count - 10; // -1 derived from the count, as the original computes it
     SetNoStorytalkMessage(mStorytalkWindow);
     mMaps[0].mHoldAnims = 1;
-    mState            = 3;
+    mState = 3;
     return TRUE;
 }
 
-extern const u8 data_020a1b48[];
+extern const ScriptCommand data_020a1b48[8] = {
+    {8, 0xe}, {-0x10, 0xf}, {0, 0x19}, {0, 0}, {0, 9}, {0, 0}, {0, 0xda}, {0, 0},
+};
 
 void ScriptPlayer::SkipScript() {
     s32 target = -2;
-    s32 flag   = 0;
+    s32 flag = 0;
     while (mCommandIndex < mCommandCount) {
         switch (mCommands[mCommandIndex].mCommand) {
             case 0xd5:
@@ -4044,7 +4679,7 @@ void ScriptPlayer::SkipScript() {
             mCommands[5].mCommand = 0xd6;
         } else {
             mCommands[5].mCommand = 0xd5;
-            mCommands[5].mValue   = target;
+            mCommands[5].mValue = target;
         }
     } else {
         mCommands[5].mCommand = 0;
@@ -4088,9 +4723,26 @@ s32 ScriptPlayer::LookupChannel1CommandValue(s32 kind, s32 index) {
     return result;
 }
 
-
 extern "C" void InvalidateStorytalkMessageIndex(ScriptPlayer *event) {
     if (event->mStorytalkWindow != NULL) {
         event->mStorytalkWindow->mMessageIndex = -1;
     }
 }
+
+extern const u8 data_020a1c38[];
+
+extern const u32 gScriptSpriteSlots[8][6] = {
+    // the first six words of each slot SetupSpriteSlots passes to SetSlot
+    {0, 0x14000, 0, 0xa000, 0, 0},
+    {0x14000, 0x1a000, 0xa000, 0xd000, 0, 0},
+    {0x1a000, 0x20000, 0xd000, 0x10000, 0, 0},
+    {0, 0, 0, 0, 0x8800, 0x10000},
+    {0, 0, 0, 0, 0x7800, 0x8000},
+    {0, 0, 0, 0, 0x7000, 0x7800},
+    {0, 0, 0, 0, 0, 0x7000},
+    {0, 0, 0, 0, 0x8000, 0x8800},
+};
+
+extern const u8 data_020a1c38[8] = {
+    0, 3, 4, 3, 5, 4, 7, 0,
+};

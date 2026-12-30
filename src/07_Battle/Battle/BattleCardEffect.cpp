@@ -7,16 +7,24 @@
 #include <stdio.h>
 
 extern const u8 gCardEffectMiddleFrameCounts[];
-extern const BattleCardEffectInfo gCardEffectInfos[];
+extern const BattleCardEffectInfo gCardEffectInfos[19] = {
+    {"cutin_battle", 0},        {"cutin_critical_ko", 0}, {"cutin_doublestand", 0}, {"cutin_game_start", 0},
+    {"cutin_gate_card_get", 0}, {"cutin_lose", 0},        {"cutin_p1_win", 0},      {"cutin_p2_win", 0},
+    {"cutin_p3_win", 0},        {"cutin_p4_win", 0},      {"cutin_stand", 0},       {"cutin_win", 0},
+    {"cutin_you_lost", 0},      {"cutin_you_won", 0},     {"cutin_stay", 0},        {"cutin_stay_success", 0},
+    {"cutin_no_count", 0},      {"cutin_playerturn", 1},  {"cutin_turnend", 1},
+};
 
-BattleCardEffect::BattleCardEffect(u32 a, u32 b, u32 c, u32 d)
-    : SceneBase(0x3f2, 0) {
-    mCellAnim   = 0;
-    mState  = 0;
+const u8 gCardEffectMiddleFrameCounts[20] = {0x32, 0x78, 0x78, 0xb4, 0x78, 0x78, 0x78, 0x78, 0x78, 0x78,
+                                             0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0,    0,    0};
+
+BattleCardEffect::BattleCardEffect(u32 a, u32 b, u32 c, u32 d) : SceneBase(0x3f2, 0) {
+    mCellAnim = 0;
+    mState = 0;
     mCharOffset = a;
     mPalette = b;
-    mKind    = c;
-    mSetNextScene  = d;
+    mKind = c;
+    mSetNextScene = d;
     LoadAnimation();
     if (mKind >= 0x11) {
         BattlePlayerList *list = gGameData.mBattlePlayers;
@@ -109,7 +117,7 @@ void BattleCardEffect::LoadAnimation() {
     sprintf(path, "%s_nce.bin", gCardEffectInfos[mKind].mName);
     mCellAnim = new CellAnimation(path, 0, 1, 1);
     mCellAnim->mCharBase = screen.GetCharBase(mCharOffset);
-    mCellAnim->mPaletteBase   = mPalette;
+    mCellAnim->mPaletteBase = mPalette;
     mCellAnim->SetAnimation(0);
     ChangeDir("/");
 }

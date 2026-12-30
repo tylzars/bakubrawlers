@@ -13,6 +13,9 @@
 #include <stdio.h>
 #include "Battle/BattleBase.hpp"
 
+extern const ConfrontEmblemStep gConfrontEmblemSteps[5] = {
+    {0x3c, 0xf, 0x19}, {0x78, 0xf, 0x19}, {0xb4, 0xf, 0x19}, {0xb4, 0xf, 0x19}, {0x3c, 0xf, 0x19}};
+
 ConfrontEmblem02::ConfrontEmblem02(u8 emblem) {
     char path[0x80];
     mState = 2;
@@ -116,26 +119,22 @@ void ConfrontEmblem02::StartShrink() {
 
 void ConfrontEmblem02::Draw() {
     switch (mState) {
-        case 0:
-            {
-                float a = mScale > 0.0f ? 0.5f + 4096.0f * mScale : 4096.0f * mScale - 0.5f;
-                float b = mScale > 0.0f ? 0.5f + 4096.0f * mScale : 4096.0f * mScale - 0.5f;
-                s32 x = (s32) mX;
-                s32 sy = (s32) b;
-                s32 sx = (s32) a;
-                mCellAnim->DrawTransformed(1, x, 0x7b, 2, sy, sx, 0);
-            }
-            break;
-        case 1:
-            {
-                float a = mScale > 0.0f ? 0.5f + 4096.0f * mScale : 4096.0f * mScale - 0.5f;
-                float b = mScale > 0.0f ? 0.5f + 4096.0f * mScale : 4096.0f * mScale - 0.5f;
-                s32 x = (s32) mX;
-                s32 sy = (s32) b;
-                s32 sx = (s32) a;
-                mCellAnim->DrawTransformed(1, x, 0x7b, 2, sy, sx, 0);
-            }
-            break;
+        case 0: {
+            float a = mScale > 0.0f ? 0.5f + 4096.0f * mScale : 4096.0f * mScale - 0.5f;
+            float b = mScale > 0.0f ? 0.5f + 4096.0f * mScale : 4096.0f * mScale - 0.5f;
+            s32 x = (s32) mX;
+            s32 sy = (s32) b;
+            s32 sx = (s32) a;
+            mCellAnim->DrawTransformed(1, x, 0x7b, 2, sy, sx, 0);
+        } break;
+        case 1: {
+            float a = mScale > 0.0f ? 0.5f + 4096.0f * mScale : 4096.0f * mScale - 0.5f;
+            float b = mScale > 0.0f ? 0.5f + 4096.0f * mScale : 4096.0f * mScale - 0.5f;
+            s32 x = (s32) mX;
+            s32 sy = (s32) b;
+            s32 sx = (s32) a;
+            mCellAnim->DrawTransformed(1, x, 0x7b, 2, sy, sx, 0);
+        } break;
         case 2:
             break;
     }
@@ -191,12 +190,11 @@ int ConfrontEmblem02::func_ov007_0221e268(u8 flag) {
     return result;
 }
 
-ConfrontBg02::ConfrontBg02()
-    : BattleBase() {
+ConfrontBg02::ConfrontBg02() : BattleBase() {
     mDelay = 0;
-    mPushBelowHalf  = 0;
-    mData  = 0;
-    mEmblemStep = gConfrontEmblemSteps;
+    mPushBelowHalf = 0;
+    mData = 0;
+    mEmblemStep = (ConfrontEmblemStep *) gConfrontEmblemSteps;
     for (u8 i = 0; i < 3; i++) {
         mCellAnims[i] = 0;
     }
@@ -395,13 +393,12 @@ u8 ConfrontBg02::UpdateTouch(int a) {
     return result;
 }
 
-void ConfrontBg02::vfunc_44(int index, u16 count) {
-}
+void ConfrontBg02::vfunc_44(int index, u16 count) {}
 
 void ConfrontBg02::UpdateEmblemStep() {
     u8 i = 0;
     u16 total = 0;
-    ConfrontEmblemStep *step = gConfrontEmblemSteps;
+    ConfrontEmblemStep *step = (ConfrontEmblemStep *) gConfrontEmblemSteps;
     for (; i < 5; i++) {
         total += step->mUntil;
         if (mElapsedFrames < total) {

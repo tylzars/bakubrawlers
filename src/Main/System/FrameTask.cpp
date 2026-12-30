@@ -11,11 +11,8 @@ struct GameData {
 };
 extern GameData gGameData;
 
-extern const u16 data_020ac92c[];
-extern const char *const data_020ac934[];
-extern const char *const data_020ac940[];
-extern const char gChannelPathFormat[];
-extern const float gVolumeScales[];
+char gChannelPathFormat[24] = "/cridata/%s%03d%d.%s";
+extern const float gVolumeScales[10] = {0.0f, 0.1f, 0.3f, 0.5f, 0.7f, 0.8f, 0.85f, 0.9f, 0.95f, 1.0f};
 
 void FrameTask::Init() {
     mVolume0 = 1.0f;
@@ -55,7 +52,10 @@ void FrameTask::StartChannel(u32 unk1, u32 unk2) {
     if (unk1 == 1) {
         variant = gGameData.mLanguage;
     }
-    sprintf(path, gChannelPathFormat, data_020ac934[unk1], unk2 - data_020ac92c[unk1], variant, data_020ac940[unk1]);
+    static u16 sNumberBase[4] = {0, 0xa8, 0x1b, 0};
+    static const char *sDirectory[3] = {"bgm", "vo", "se"};
+    static const char *sExtension[3] = {"adx", "ahx", "ahx"};
+    sprintf(path, gChannelPathFormat, sDirectory[unk1], unk2 - sNumberBase[unk1], variant, sExtension[unk1]);
     switch (unk1) {
         case 0:
             Start0(path);

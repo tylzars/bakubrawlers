@@ -24,7 +24,7 @@ extern const u8 gLargeCardTouchWidth;
 extern const u8 gSmallCardTouchY;
 extern const s16 gLargeCardTouchX;
 extern const u8 gSmallCardX[];
-extern const s16 gLargeCardTouchY;
+extern const s16 gLargeCardTouchY[];
 
 BOOL UpdateCameraPath(BattleField3D *field);
 
@@ -47,21 +47,24 @@ extern const u8 gFullPushPercent;
 struct BattleRow {
     s32 mRates[6];
 };
-extern const BattleRow gAttributeRates[];
-extern const s32 data_ov007_02278b74;
+extern const BattleRow gAttributeRates[6] = {
+    {{0x1333, 0xccd, 0x1000, 0x1000, 0x1000, 0x1000}}, {{0xccd, 0x1333, 0x1000, 0x1000, 0x1000, 0x1000}},
+    {{0x1000, 0x1000, 0xccd, 0x1000, 0x1000, 0x1333}}, {{0x1000, 0x1000, 0x1333, 0x1000, 0x1000, 0xccd}},
+    {{0x1000, 0x1000, 0x1000, 0x1333, 0xccd, 0x1000}}, {{0x1000, 0x1000, 0x1000, 0xccd, 0x1333, 0x1000}},
+};
+extern const BattleParam gBattleParams[6] = {
+    {0, 90, 300, 0xc, 1, 1, 5, 1}, {1, 90, 600, 0x6a, 0, 1, 5, 0}, {2, 10, 600, 0x6a, 0, 2, 5, 2},
+    {3, 90, 480, 0xc, 1, 1, 5, 1}, {4, 90, 600, 0x8, 1, 1, 5, 1},  {5, 90, 600, 0xcd, 10, 1, 15, 30},
+};
 void ApplyNetMessages(BattleBase *scene);
 void WriteNetMessage(BattleBase *scene, u16 *a, u16 *b, u16 *c, u8 flag);
 
 void CloseHud(void *);
 extern const s8 data_ov007_02279158[];
 extern const s8 gEntryNumberPaletteBase[];
-extern const s16 gEntryNumberX[];
+extern const s16 gEntryNumberX[2] = {8, 184};
 
-
-
-
-BattleBase::BattleBase()
-    : IBattle(), SceneBase(0x3e8, 0) {
+BattleBase::BattleBase() : IBattle(), SceneBase(0x3e8, 0) {
     mState = 0;
     mStep = 0;
     mLocalSide = 0;
@@ -112,20 +115,34 @@ BattleBase::BattleBase()
 }
 
 BattleBase::~BattleBase() {
-    if (mField3D) delete mField3D;
+    if (mField3D) {
+        delete mField3D;
+    }
     mSub48->mState = 4;
     CloseHud(mHud);
-    if (mSlots[3]) delete mSlots[3];
-    if (mSlots[2]) delete mSlots[2];
-    if (mSlots[1]) delete mSlots[1];
-    if (mSlots[0]) delete mSlots[0];
-    if (mHelpers[1]) delete mHelpers[1];
-    if (mHelpers[0]) delete mHelpers[0];
+    if (mSlots[3]) {
+        delete mSlots[3];
+    }
+    if (mSlots[2]) {
+        delete mSlots[2];
+    }
+    if (mSlots[1]) {
+        delete mSlots[1];
+    }
+    if (mSlots[0]) {
+        delete mSlots[0];
+    }
+    if (mHelpers[1]) {
+        delete mHelpers[1];
+    }
+    if (mHelpers[0]) {
+        delete mHelpers[0];
+    }
 }
 
 void BattleBase::Init(BattleData *data, u32 mode) {
     mBattleData = data;
-    mParam = &gBattleParams[mode];
+    mParam = (BattleParam *) &gBattleParams[mode];
     mMode = mode;
     BattlePlayerList *list = gGameData.mBattlePlayers;
     u8 sel = list->mLocalPlayer;
@@ -212,7 +229,7 @@ void BattleBase::Update() {
             }
             break;
         case 3: {
-            s8 i       = 1;
+            s8 i = 1;
             BOOL found = 0;
             do {
                 u32 v = 0xff;
@@ -221,15 +238,15 @@ void BattleBase::Update() {
                 }
                 if (v == 5) {
                     mCardSide = i;
-                    found   = 1;
+                    found = 1;
                     break;
                 }
                 i--;
             } while (i >= 0);
             if (found) {
                 mReturnPending = 1;
-                mReturnState   = 5;
-                mState   = 8;
+                mReturnState = 5;
+                mState = 8;
                 SetHudSequence(mHud, HUD_SEQUENCE_NONE);
             } else {
                 mState++;
@@ -237,14 +254,14 @@ void BattleBase::Update() {
             break;
         }
         case 4: {
-            s8 i       = 1;
+            s8 i = 1;
             BOOL found = 0;
             do {
                 if (entries[i].mCardId != 0) {
                     u8 idx = i;
                     if (func_ov007_02222764(idx, entries) == 5) {
                         mCardSide = idx;
-                        found   = 1;
+                        found = 1;
                         break;
                     }
                 }
@@ -252,8 +269,8 @@ void BattleBase::Update() {
             } while (i >= 0);
             if (found) {
                 mReturnPending = 1;
-                mReturnState   = 5;
-                mState   = 8;
+                mReturnState = 5;
+                mState = 8;
                 SetHudSequence(mHud, HUD_SEQUENCE_NONE);
             } else {
                 SetHudSequence(mHud, HUD_SEQUENCE_BAR_FILL_COUNTDOWN);
@@ -262,13 +279,13 @@ void BattleBase::Update() {
             break;
         }
         case 5: {
-            s8 i       = 1;
+            s8 i = 1;
             BOOL found = 0;
             do {
                 u16 card = entries[i].mCardId;
                 if (card >= 0x8e && card <= 0x91) {
                     mCardSide = i;
-                    found   = 1;
+                    found = 1;
                     break;
                 }
                 i--;
@@ -522,7 +539,7 @@ BOOL BattleBase::UpdateCardSequence() {
                     mCardStep = 8;
                 } else if (!mBothSides && mReturnPending && func_ov007_0221b9d0((int) this, mCardSide, entries)) {
                     mSlideDoneSoundPending = 1;
-                    mCardStep   = 8;
+                    mCardStep = 8;
                 } else if (mCardKind != 4 && func_ov007_0221ba38((int) this, mCardSide, mCardKind, entries)) {
                     mCardStep = 9;
                 }
@@ -540,15 +557,15 @@ BOOL BattleBase::UpdateCardSequence() {
                         if (entries[0].mUnk_00 == entries[1].mUnk_00) {
                             u8 idx = MATH_Rand32(&gRandom, 2);
                             BattleData *d = mBattleData;
-                            d->mEntries[idx].mUnk_10   = 1;
+                            d->mEntries[idx].mUnk_10 = 1;
                             d->mEntries[idx].mPushedToEnd = 0;
                         } else if (entries[0].mUnk_00 > entries[1].mUnk_00) {
                             BattleData *d = mBattleData;
-                            d->mEntries[0].mUnk_10   = 1;
+                            d->mEntries[0].mUnk_10 = 1;
                             d->mEntries[0].mPushedToEnd = 0;
                         } else {
                             BattleData *d = mBattleData;
-                            d->mEntries[1].mUnk_10   = 1;
+                            d->mEntries[1].mUnk_10 = 1;
                             d->mEntries[1].mPushedToEnd = 0;
                         }
                         mCardStep = 0x12;
@@ -583,23 +600,23 @@ BOOL BattleBase::UpdateCardSequence() {
         case 7:
             if (mContext->mRequest != 0) {
                 mContext->mRequest = 0;
-                mCardStep           = 10;
+                mCardStep = 10;
                 mBattleData->RemoveCard(mCardSide, mCardKind);
             }
             break;
         case 8:
             if (mContext->mRequest != 0) {
                 mContext->mRequest = 0;
-                mBothSides         = 1;
-                mCardStep           = 10;
+                mBothSides = 1;
+                mCardStep = 10;
                 mBattleData->RemoveCard(mCardSide, mCardKind);
             }
             break;
         case 9:
             if (mContext->mRequest != 0) {
                 mContext->mRequest = 0;
-                mSlideDoneSoundPending         = 1;
-                mCardStep           = 10;
+                mSlideDoneSoundPending = 1;
+                mCardStep = 10;
                 if (mCardKind == 3) {
                     mCardKind = 4;
                 }
@@ -609,10 +626,11 @@ BOOL BattleBase::UpdateCardSequence() {
         case 11: {
             InitMainScreen();
             u8 side = mCardSide;
-            mCardSpec = (u32) new BattleCardSpec(0xb, entries[(u8) (side ^ 1)].mBakuganId, entries[(u8) (side ^ 1)].mAttribute,
-                                               entries[(u8) (side ^ 1)].mCharacterId == 0x15 ? 1 : 0);
+            mCardSpec =
+                (u32) new BattleCardSpec(0xb, entries[(u8) (side ^ 1)].mBakuganId, entries[(u8) (side ^ 1)].mAttribute,
+                                         entries[(u8) (side ^ 1)].mCharacterId == 0x15 ? 1 : 0);
             mContext->mRequest = 0;
-            mUnk_2a           = 0x40;
+            mUnk_2a = 0x40;
             mCardStep++;
             break;
         }
@@ -637,13 +655,14 @@ BOOL BattleBase::UpdateCardSequence() {
         case 10:
             if (mHud->IsAbilitySlideDone()) {
                 s32 other = mCardSide ^ 1;
-                mCardSide   = other;
-                mCardId   = entries[other & 0xff].mCardId;
-                mPrevCardKind   = mCardKind;
-                mCardKind   = GetCardInfo(entries[mCardSide].mCardId, 3);
-                SetSlot6cFlag(gGameData.mBattlePlayers->mPlayers[entries[mCardSide].mPlayer], entries[mCardSide].mSlot6cIndex, 2);
+                mCardSide = other;
+                mCardId = entries[other & 0xff].mCardId;
+                mPrevCardKind = mCardKind;
+                mCardKind = GetCardInfo(entries[mCardSide].mCardId, 3);
+                SetSlot6cFlag(gGameData.mBattlePlayers->mPlayers[entries[mCardSide].mPlayer],
+                              entries[mCardSide].mSlot6cIndex, 2);
                 mHud->mUnk_118[mCardSide] = 0;
-                mCardStep                    = 2;
+                mCardStep = 2;
             }
             break;
         case 14:
@@ -657,12 +676,13 @@ BOOL BattleBase::UpdateCardSequence() {
                     if (mLocalSide >= 2) {
                         side = 0;
                     }
-                    mCardSpec = (u32) new BattleCardSpec(0xc, entries[side].mBakuganId, entries[side].mAttribute, entries[side].mCharacterId == 0x15 ? 1 : 0);
+                    mCardSpec = (u32) new BattleCardSpec(0xc, entries[side].mBakuganId, entries[side].mAttribute,
+                                                         entries[side].mCharacterId == 0x15 ? 1 : 0);
                     mBattleData->mEntries[0].mUnk_0a = entries[0].mUnk_06 + entries[0].mUnk_08;
                     mBattleData->mEntries[1].mUnk_0a = entries[1].mUnk_06 + entries[1].mUnk_08;
                     mBattleData->mEntries[0].mUnk_02 = entries[0].mUnk_04;
                     mBattleData->mEntries[1].mUnk_02 = entries[1].mUnk_04;
-                    mBothSides                    = 1;
+                    mBothSides = 1;
                     mBattleData->mCellAnims[4]->mFrameIndex = 1;
                     s8 v = data_ov007_02279158[0];
                     mBattleData->mCellAnims[4]->mPaletteBase = v;
@@ -671,7 +691,9 @@ BOOL BattleBase::UpdateCardSequence() {
                 }
                 case 0x8d: {
                     mCardSide ^= 1;
-                    mCardSpec = (u32) new BattleCardSpec(0xc, entries[mCardSide].mBakuganId, entries[mCardSide].mAttribute, entries[mCardSide].mCharacterId == 0x15 ? 1 : 0);
+                    mCardSpec =
+                        (u32) new BattleCardSpec(0xc, entries[mCardSide].mBakuganId, entries[mCardSide].mAttribute,
+                                                 entries[mCardSide].mCharacterId == 0x15 ? 1 : 0);
                     mBattleData->mEntries[mCardSide].mUnk_0a = entries[mCardSide].mUnk_06 + entries[mCardSide].mUnk_08;
                     mBattleData->mEntries[mCardSide].mUnk_02 = entries[mCardSide].mUnk_04;
                     s8 v = data_ov007_02279158[0];
@@ -684,12 +706,15 @@ BOOL BattleBase::UpdateCardSequence() {
                     if (mBothSides && mLocalSide != 1) {
                         mCardSide = 0;
                     }
-                    mCardSpec = (u32) new BattleCardSpec(5, entries[mCardSide].mBakuganId, entries[mCardSide].mAttribute, entries[mCardSide].mCharacterId == 0x15 ? 1 : 0);
+                    mCardSpec =
+                        (u32) new BattleCardSpec(5, entries[mCardSide].mBakuganId, entries[mCardSide].mAttribute,
+                                                 entries[mCardSide].mCharacterId == 0x15 ? 1 : 0);
                     if (mBothSides) {
                         mBattleData->mEntries[0].mUnk_02 = entries[0].mUnk_00 + entries[0].mUnk_0a;
                         mBattleData->mEntries[1].mUnk_02 = entries[1].mUnk_00 + entries[1].mUnk_0a;
                     } else {
-                        mBattleData->mEntries[mCardSide].mUnk_02 = entries[mCardSide].mUnk_00 + entries[mCardSide].mUnk_0a;
+                        mBattleData->mEntries[mCardSide].mUnk_02 =
+                            entries[mCardSide].mUnk_00 + entries[mCardSide].mUnk_0a;
                     }
                     mBattleData->mCellAnims[4]->mFrameIndex = 0;
                     s8 v = gEntryNumberPaletteBase[0];
@@ -699,7 +724,7 @@ BOOL BattleBase::UpdateCardSequence() {
                 }
             }
             mContext->mRequest = 0;
-            mUnk_2a           = 0x40;
+            mUnk_2a = 0x40;
             mCardStep++;
             break;
         case 15:
@@ -757,7 +782,7 @@ BOOL BattleBase::UpdateCardSequence() {
                 mContext->mRequest = 0;
                 SpriteManager::Get().ResetSlots();
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
-                mCardStep                      = 0x12;
+                mCardStep = 0x12;
                 mBattleData->mCellAnims[4]->mFrameIndex = 0;
                 s8 v = gEntryNumberPaletteBase[0];
                 mBattleData->mCellAnims[4]->mPaletteBase = v;
@@ -788,20 +813,20 @@ void BattleBase::UpdateCardSequenceReturn() {
         mState = mReturnState;
     } else {
         switch (mCardKind) {
-        case 0:
-            if (!IsHudSequenceRunning(mHud)) {
-                mState = 7;
-                done = 1;
-            }
-            break;
-        case 1:
-        case 3:
-        case 4:
-            if (!IsHudSequenceRunning(mHud)) {
-                mState = 7;
-                done = 1;
-            }
-            break;
+            case 0:
+                if (!IsHudSequenceRunning(mHud)) {
+                    mState = 7;
+                    done = 1;
+                }
+                break;
+            case 1:
+            case 3:
+            case 4:
+                if (!IsHudSequenceRunning(mHud)) {
+                    mState = 7;
+                    done = 1;
+                }
+                break;
         }
     }
     if (done) {
@@ -868,14 +893,30 @@ int GetNextBattleRequest(int a, int index, BattleEntry *entries) {
     int result = 0;
     if (GetCardInfo(entries[index].mCardId, 3) == 2) {
         switch (entries[index].mCardId) {
-        case 0x78: result = 1; break;
-        case 0x79: result = 2; break;
-        case 0x7a: result = 3; break;
-        case 0x7b: result = 4; break;
-        case 0x7c: result = 5; break;
-        case 0x7d: result = 6; break;
-        case 0x7e: result = 7; break;
-        case 0x7f: result = 8; break;
+            case 0x78:
+                result = 1;
+                break;
+            case 0x79:
+                result = 2;
+                break;
+            case 0x7a:
+                result = 3;
+                break;
+            case 0x7b:
+                result = 4;
+                break;
+            case 0x7c:
+                result = 5;
+                break;
+            case 0x7d:
+                result = 6;
+                break;
+            case 0x7e:
+                result = 7;
+                break;
+            case 0x7f:
+                result = 8;
+                break;
         }
     }
     return result;
@@ -949,42 +990,42 @@ BOOL BattleBase::CheckBattleEnd() {
 BOOL BattleBase::func_ov007_0221bd84() {
     BOOL done = 0;
     switch (mStep) {
-    case 0:
-        if (SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 0xf)) {
-            StartAbilitiesSlide(mSub48);
-            SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
-            mStep++;
-        }
-        break;
-    case 1:
-        mUnk_2a++;
-        if (mUnk_2a >= 0x3c) {
-            mUnk_2a = 0;
-            mStep++;
-        }
-        break;
-    case 2:
-        if (!IsHudSequenceRunning(mHud)) {
-            ShowModels(mField3D);
-            mStep++;
-        }
-        break;
-    case 3:
-        if (MoveToEndThenCreateAuras(mField3D)) {
-            SoundManager::Get().StartSeqArc(0x23);
-            SoundManager::Get().StartSeqArc(0x24);
-            mFlashEnabled = 1;
-            mHud->mUnk_22 |= 0x80;
-            mHud->mUnk_22 |= 0x10;
-            mStep++;
-        }
-        break;
-    case 4:
-        if (SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 0x10)) {
-            mStep = 0;
-            done = 1;
-        }
-        break;
+        case 0:
+            if (SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 0xf)) {
+                StartAbilitiesSlide(mSub48);
+                SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
+                mStep++;
+            }
+            break;
+        case 1:
+            mUnk_2a++;
+            if (mUnk_2a >= 0x3c) {
+                mUnk_2a = 0;
+                mStep++;
+            }
+            break;
+        case 2:
+            if (!IsHudSequenceRunning(mHud)) {
+                ShowModels(mField3D);
+                mStep++;
+            }
+            break;
+        case 3:
+            if (MoveToEndThenCreateAuras(mField3D)) {
+                SoundManager::Get().StartSeqArc(0x23);
+                SoundManager::Get().StartSeqArc(0x24);
+                mFlashEnabled = 1;
+                mHud->mUnk_22 |= 0x80;
+                mHud->mUnk_22 |= 0x10;
+                mStep++;
+            }
+            break;
+        case 4:
+            if (SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 0x10)) {
+                mStep = 0;
+                done = 1;
+            }
+            break;
     }
     return done;
 }
@@ -992,50 +1033,50 @@ BOOL BattleBase::func_ov007_0221bd84() {
 BOOL BattleBase::func_ov007_0221bfa4() {
     BOOL done = 0;
     switch (mStep) {
-    case 0:
-        SetHudSequence(mHud, HUD_SEQUENCE_BAR_SLIDE);
-        mFlashEnabled = 1;
-        mStep++;
-        break;
-    case 1:
-        if (!IsHudSequenceRunning(mHud)) {
-            if (MoveModelsThenHideOne(mField3D)) {
+        case 0:
+            SetHudSequence(mHud, HUD_SEQUENCE_BAR_SLIDE);
+            mFlashEnabled = 1;
+            mStep++;
+            break;
+        case 1:
+            if (!IsHudSequenceRunning(mHud)) {
+                if (MoveModelsThenHideOne(mField3D)) {
+                    mUnk_2a = 0;
+                    mStep++;
+                }
+            }
+            break;
+        case 2:
+            mUnk_2a++;
+            if (mUnk_2a >= 0x64) {
                 mUnk_2a = 0;
+                SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 mStep++;
             }
-        }
-        break;
-    case 2:
-        mUnk_2a++;
-        if (mUnk_2a >= 0x64) {
-            mUnk_2a = 0;
-            SpriteManager::Get().StartFade(FADE_MODE_DOWN);
-            mStep++;
-        }
-        break;
-    case 3:
-        if (!SpriteManager::Get().IsFading()) {
-            mStep++;
-        }
-        break;
-    case 4:
-        if (SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 0xf)) {
-            done = 1;
-        }
-        break;
+            break;
+        case 3:
+            if (!SpriteManager::Get().IsFading()) {
+                mStep++;
+            }
+            break;
+        case 4:
+            if (SetMessageTypeAndCheckAll(gGameData.mBattlePlayers, 0xf)) {
+                done = 1;
+            }
+            break;
     }
     return done;
 }
 
 int BattleBase::UpdateLocalPlayer(u16 *a, u16 *b, u16 *c, u8 *flag) {
     BattlePlayerList *list = gGameData.mBattlePlayers;
-    int result             = -1;
-    u8 side                = list->mLocalPlayer;
-    BattleEntry *entries   = mBattleData->mEntries;
+    int result = -1;
+    u8 side = list->mLocalPlayer;
+    BattleEntry *entries = mBattleData->mEntries;
     if (mLocalSide <= 1) {
         if (mLargeCardPressesRemaining != 0) {
-            if (TouchManager::Get().IsPressedIn(gLargeCardTouchX, gLargeCardTouchY, gLargeCardTouchWidth,
-                                                  gLargeCardTouchHeight)) {
+            if (TouchManager::Get().IsPressedIn(gLargeCardTouchX, gLargeCardTouchY[0], gLargeCardTouchWidth,
+                                                gLargeCardTouchHeight)) {
                 SoundManager::Get().StartSeqArc(0x31);
                 mHud->mShakesRemaining = 5;
                 mLargeCardPressesRemaining--;
@@ -1069,7 +1110,7 @@ int BattleBase::UpdateLocalPlayer(u16 *a, u16 *b, u16 *c, u8 *flag) {
                 }
             }
             if (c[mLocalSide] == 0) {
-                u8 n   = mHud->mPushPercent;
+                u8 n = mHud->mPushPercent;
                 u8 low = 0;
                 if (mLocalSide == 0 && n < 0x32) {
                     low = 1;
@@ -1167,7 +1208,7 @@ int BattleBase::UpdateSlots(u16 *a, u16 *b, u16 *c, u8 *d) {
     u8 i = 0;
     do {
         if (gGameData.mBattlePlayers->mPlayers[i]->IsCpu()) {
-            if (mSlots[i]->Update(a, b, c, (s8 (*)[2]) &mSide0FirstPlayer, mHud->mPushPercent, d) != -1) {
+            if (mSlots[i]->Update(a, b, c, (s8(*)[2]) & mSide0FirstPlayer, mHud->mPushPercent, d) != -1) {
                 break;
             }
         }
@@ -1302,9 +1343,6 @@ void BattleBase::UpdatePush() {
 }
 
 class Camera;
-
-
-
 
 void BattleBase::func_ov007_0221cebc(int a) {
     func_ov007_0223e214(mBattleData, a, 0);

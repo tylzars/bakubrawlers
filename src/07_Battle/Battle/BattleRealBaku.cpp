@@ -12,18 +12,39 @@ struct BattleRealBakuTexEntry { // 0xc bytes, table at 022858b8
     /* 00 */ u8 mCount;
     /* 01 */ u8 mIds[11];
 };
-extern BattleRealBakuTexEntry gRealBakuTexEntries[];
+extern const BattleRealBakuTexEntry gRealBakuTexEntries[40] = {
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {5, {0, 1, 2, 3, 4, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {4, {0, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {7, {0, 1, 2, 3, 4, 5, 6, 0, 0, 0, 0}},
+    {6, {0, 1, 2, 3, 4, 5, 0, 0, 0, 0, 0}},    {8, {0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0}},
+    {5, {0, 1, 2, 3, 4, 0, 0, 0, 0, 0, 0}},    {4, {0, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0}},
+    {7, {0, 1, 2, 3, 4, 5, 6, 0, 0, 0, 0}},    {7, {0, 1, 2, 3, 4, 5, 6, 0, 0, 0, 0}},
+    {3, {0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0}},    {5, {0, 1, 2, 3, 4, 0, 0, 0, 0, 0, 0}},
+    {6, {0, 1, 2, 3, 4, 5, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {4, {0, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0}},    {8, {0, 1, 2, 3, 4, 5, 6, 7, 0, 0, 0}},
+    {7, {0, 1, 2, 3, 4, 5, 6, 0, 0, 0, 0}},    {7, {0, 1, 2, 3, 4, 5, 6, 0, 0, 0, 0}},
+    {6, {0, 1, 2, 3, 4, 5, 0, 0, 0, 0, 0}},    {4, {0, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0}},
+    {11, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa}}, {11, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+};
 
 BattleRealBaku::BattleRealBaku(u8 id, int unk2, u8 unk3, int unk4, int unk5, int unk6, int unk7) {
-    mId       = id;
-    mAnimDataIndex   = unk2;
+    mId = id;
+    mAnimDataIndex = unk2;
     mVariant = unk3;
     mAnimLoop = unk4;
     mUseBoxTest = unk5;
     mUseCallbackMtx = unk6;
     mUseRealb20 = unk7;
-    mModel    = 0;
-    mAnim     = 0;
+    mModel = 0;
+    mAnim = 0;
     LoadModel();
 }
 
@@ -55,7 +76,7 @@ void BattleRealBaku::LoadModel() {
         tex = new NitroTexture(buf);
         sprintf(buf, "realb83.nsbmd", charId);
         model = new NitroModel(buf, tex);
-        flag  = 0;
+        flag = 0;
     } else {
         if (charId <= 0xe && mUseRealb20) {
             sprintf(buf, "realb%02d_20.nsbtx", charId);
@@ -72,8 +93,8 @@ void BattleRealBaku::LoadModel() {
     }
     sprintf(buf, "realb%02d_%02d_data.bin", charId, mAnimDataIndex);
     ModelAnimData *data = new ModelAnimData(buf);
-    mAnim               = new ModelAnim(data, model);
-    mModel              = model->CreateInstance(mAnim);
+    mAnim = new ModelAnim(data, model);
+    mModel = model->CreateInstance(mAnim);
     ChangeDir("/");
     mModel->mUseBoxTest = mUseBoxTest;
     mModel->StartAnim(0, mAnimLoop);
@@ -81,7 +102,7 @@ void BattleRealBaku::LoadModel() {
         mModel->EnableCallbackMtx();
     }
     if (flag) {
-        BattleRealBakuTexEntry *entry = &gRealBakuTexEntries[mId];
+        const BattleRealBakuTexEntry *entry = &gRealBakuTexEntries[mId];
         if (entry->mCount) {
             ChangeDir("/Game/Realbaku/Tex");
             u8 i = 0;

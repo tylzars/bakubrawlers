@@ -21,12 +21,12 @@ void BattleMapObjPart::LoadModel(TextureFile *texture, const char *nsbmd, const 
     NitroModel *model = new NitroModel(nsbmd, texture);
     if (data != 0) {
         ModelAnimData *animData = new ModelAnimData(data);
-        ModelAnim *anim         = new ModelAnim(animData, model);
-        mModel                  = model->CreateInstance(anim);
+        ModelAnim *anim = new ModelAnim(animData, model);
+        mModel = model->CreateInstance(anim);
         mModel->StartAnimWithIncrement(0, 1, 0x1000);
         mAnimEnabled = unk0;
     } else {
-        mModel  = model->CreateInstance(0);
+        mModel = model->CreateInstance(0);
         mAnimEnabled = 0;
     }
 }
@@ -73,7 +73,7 @@ void BattleMapObj::AddTableParts(const BattleMapObjTable *table) {
     char data[0x20];
     sprintf(path, "%s.nsbtx", table->mEntries[0].mName);
     NitroTexture *texture = new NitroTexture(path);
-    u8 i                  = 0;
+    u8 i = 0;
     do {
         sprintf(name, "%s.nsbmd", table->mEntries[i].mName);
         const BattleMapObjEntry *entry = &table->mEntries[i];
@@ -88,10 +88,73 @@ void BattleMapObj::AddTableParts(const BattleMapObjTable *table) {
     texture->FreeFile();
 }
 
-extern const BattleMapObjTable gMapObjFieldTables[];
-extern const BattleMapObjTable gMapObjKindTables[];
-extern const VecFx32 gThrowfield00Scale;
-extern const VecFx32 gThrowfield00Offset;
+extern const BattleMapObjEntry data_ov007_0227a114[1] = {
+    {"anime", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a11c[1] = {
+    {"00_Toy", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a124[1] = {
+    {"animethrow", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a12c[1] = {
+    {"Toythrow_00", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a134[1] = {
+    {"Darkusthrow_00", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a154[2] = {
+    {"ventusthrow_00", 0, 1},
+    {"ventus_skyth", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a164[2] = {
+    {"ventus", 0, 1},
+    {"ventus_sky", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a174[2] = {
+    {"Subtethrow_00", 0, 1},
+    {"subterra_majin", 1, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a184[2] = {
+    {"Pyrusthrow_00", 0, 1},
+    {"Pyrus_sky", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a194[2] = {
+    {"Haosthrow_00", 0, 1},
+    {"Haosthrow_tig", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a1a4[3] = {
+    {"aquosthrow_00", 0, 1},
+    {"aquosthrow_obj", 1, 1},
+    {"aqu_throwsky", 0, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a1bc[6] = {
+    {"Pyrus", 0, 1},       {"Pyrus_sky", 0, 1},   {"pyr_haichi0", 1, 1},
+    {"pyr_haichi1", 1, 1}, {"pyr_haichi2", 1, 1}, {"pyr_haichi3", 1, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a1ec[6] = {
+    {"aquos", 0, 1}, {"Aquos_sky", 0, 1}, {"Aqu_bg1", 1, 1}, {"Aqu_bg2", 1, 1}, {"Aqu_bg3", 1, 1}, {"Aqu_bg4", 1, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a21c[6] = {
+    {"subterra", 0, 1},     {"Subterra_fl", 1, 1},  {"Subterra_bg1", 1, 1},
+    {"Subterra_bg2", 1, 1}, {"Subterra_bg3", 1, 1}, {"Subterra_bg4", 1, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a24c[7] = {
+    {"Darkus", 0, 1},   {"Dark_uzu01", 1, 1}, {"Dark_uzu02", 1, 1}, {"Dark_bg1", 1, 1},
+    {"Dark_bg2", 1, 1}, {"Dark_bg3", 1, 1},   {"Dark_bg4", 1, 1},
+};
+extern const BattleMapObjEntry data_ov007_0227a284[7] = {
+    {"Haos", 0, 0},     {"haos_sky", 0, 1}, {"haos_cris", 0, 1}, {"haos_bg1", 1, 0},
+    {"haos_bg2", 1, 0}, {"haos_bg3", 1, 0}, {"haos_bg4", 1, 0},
+};
+extern const BattleMapObjTable gMapObjFieldTables[8] = {
+    {1, data_ov007_0227a12c}, {2, data_ov007_0227a184}, {3, data_ov007_0227a1a4}, {2, data_ov007_0227a154},
+    {2, data_ov007_0227a174}, {2, data_ov007_0227a194}, {1, data_ov007_0227a134}, {1, data_ov007_0227a124},
+};
+extern const BattleMapObjTable gMapObjKindTables[8] = {
+    {1, data_ov007_0227a11c}, {6, data_ov007_0227a1bc}, {6, data_ov007_0227a1ec}, {2, data_ov007_0227a164},
+    {6, data_ov007_0227a21c}, {7, data_ov007_0227a284}, {7, data_ov007_0227a24c}, {1, data_ov007_0227a114},
+};
 
 void BattleMapObj::Load() {
     ChangeDir("/Game/Battle/3d/Map");
@@ -121,10 +184,10 @@ void BattleMapObj::Load() {
 void BattleMapObj::Draw() {
     if (mKind == MAP_OBJ_KIND_THROWFIELD00) {
         MtxFx43 *camera = func_020323b8();
-        MtxFx43 mtx     = gIdentityMtx43;
-        VecFx32 scale   = gThrowfield00Scale;
-        VecFx32 offset  = gThrowfield00Offset;
-        mtx             = gIdentityMtx43;
+        MtxFx43 mtx = gIdentityMtx43;
+        VecFx32 scale = {0x1000, 0x1000, 0x1000};
+        VecFx32 offset = {0, 0, -0x12c000};
+        mtx = gIdentityMtx43;
         MTX_SetTranslation43(&mtx, &offset);
         MTX_Concat43(&mtx, camera, &mtx);
         mParts[0]->mModel->AdvanceAnim();

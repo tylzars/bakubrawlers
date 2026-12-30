@@ -93,7 +93,6 @@ struct ShootWords3 {
     u32 mUnk_08;
 };
 
-
 struct ShootMsg32 {
     u8 mUnk_00;
     u8 mUnk_01;
@@ -101,6 +100,13 @@ struct ShootMsg32 {
     u8 mUnk_03;
     u32 mUnk_04[7];
 };
+
+const u8 gPlayerEffectIds[4] = {0, 1, 2, 3};
+const s32 gNonCpuPushScales[3] = {0x1ccd, 0x1800, 0x14cd};
+const s32 gCpuPushScales[3] = {0x10, 0x14, 0x19};
+const u16 gFieldRotZAdjust[8] = {0x38e, 0x71c, 0x71c, 0x71c, 0xe38, 0x38e, 0x71c, 0xaaa};
+const s8 gDotOffsets[12][2] = {{-2, 0}, {2, 0}, {0, 2},   {0, -2}, {-1, 0}, {1, 0},
+                               {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
 
 // The shoot minigame (vtable 0228a5a8, 0x61b0 bytes).
 class BattleShoot : public SceneBase {
@@ -186,7 +192,8 @@ public:
     void Setup(); // once per object, from Update state 0 or 7
     void LoadGraphics(); // also loads the "jammer" effect group and sets mSpEnabled (mSpCellTargetX = 0xdc when set)
     void ClearBitmap(); // only for the local turn player (mTurnPlayer == mLocalPlayer); the upload needs mPlotEnabled
-    // also folds the mMicEvent flags into the turn player's mMicCharge / mOtherMicCharge and steps the other CPUs' offset entries
+    // also folds the mMicEvent flags into the turn player's mMicCharge / mOtherMicCharge and steps the other CPUs'
+    // offset entries
     void UpdatePushMessages();
     void UpdateTurnPlayerCpu();
     void StartPushEffect(u8 player, s32 x, s32 z);
@@ -221,8 +228,7 @@ extern const u16 gFieldRotZAdjust[];
 extern const s8 gDotOffsets[12][2];
 void ApplySubPlanes(void *arg);
 
-BattleShoot::BattleShoot(Camera *unk1, u8 unk2)
-    : SceneBase(0x3e8, 0) {
+BattleShoot::BattleShoot(Camera *unk1, u8 unk2) : SceneBase(0x3e8, 0) {
     Init(unk1);
     mShotRotX = 0;
     mShotRotY = 0x6000;
@@ -369,7 +375,8 @@ void BattleShoot::Update() {
                 u8 mode = gGameData.mTutorialId;
                 if (mode >= 3 && mode <= 12) {
                     gGameData.mBattlePlayers->mStorytalkWindow->LoadGraphics();
-                    gGameData.mBattlePlayers->mStorytalkWindow->SetMessage(gGameData.mBattlePlayers->mStorytalkMessageIndex, 0x64, 0, 0);
+                    gGameData.mBattlePlayers->mStorytalkWindow->SetMessage(
+                        gGameData.mBattlePlayers->mStorytalkMessageIndex, 0x64, 0, 0);
                     G2S_SetBlendBrightness(0x1f, -10);
                     mState = 2;
                 } else {
@@ -396,7 +403,8 @@ void BattleShoot::Update() {
                 if (gGameData.mBattlePlayers->mStorytalkMessageIndex > limit) {
                     mState = 3;
                 } else {
-                    gGameData.mBattlePlayers->mStorytalkWindow->SetMessage(gGameData.mBattlePlayers->mStorytalkMessageIndex, 0x64, 0, 0);
+                    gGameData.mBattlePlayers->mStorytalkWindow->SetMessage(
+                        gGameData.mBattlePlayers->mStorytalkMessageIndex, 0x64, 0, 0);
                 }
             }
             break;
@@ -450,14 +458,14 @@ void BattleShoot::Update() {
             break;
         case 6: {
             BattlePlayerList *list = gGameData.mBattlePlayers;
-            ((ShootPacket *) &gSendMessage)->mShotRotX     = mShotRotX;
-            ((ShootPacket *) &gSendMessage)->mShotRotY     = mShotRotY;
-            ((ShootPacket *) &gSendMessage)->mShotRotZ     = mShotRotZ;
-            ((ShootPacket *) &gSendMessage)->mRotYAdjust     = mRotYAdjust;
-            ((ShootPacket *) &gSendMessage)->mRotZAdjust     = mRotZAdjust;
-            ((ShootPacket *) &gSendMessage)->mShotSpeed     = mShotSpeed;
-            ((ShootPacket *) &gSendMessage)->mSpKind     = mSpKind;
-            ((ShootPacket *) &gSendMessage)->mRecord           = list->mPlayers[list->mTurnPlayer]->mRecord;
+            ((ShootPacket *) &gSendMessage)->mShotRotX = mShotRotX;
+            ((ShootPacket *) &gSendMessage)->mShotRotY = mShotRotY;
+            ((ShootPacket *) &gSendMessage)->mShotRotZ = mShotRotZ;
+            ((ShootPacket *) &gSendMessage)->mRotYAdjust = mRotYAdjust;
+            ((ShootPacket *) &gSendMessage)->mRotZAdjust = mRotZAdjust;
+            ((ShootPacket *) &gSendMessage)->mShotSpeed = mShotSpeed;
+            ((ShootPacket *) &gSendMessage)->mSpKind = mSpKind;
+            ((ShootPacket *) &gSendMessage)->mRecord = list->mPlayers[list->mTurnPlayer]->mRecord;
             if (SetMessageTypeAndCheckAll(list, 8)) {
                 mState = 10;
             }
@@ -478,14 +486,14 @@ void BattleShoot::Update() {
             break;
         case 9: {
             BattlePlayerList *list = gGameData.mBattlePlayers;
-            ((ShootPacket *) &gSendMessage)->mShotRotX     = mShotRotX;
-            ((ShootPacket *) &gSendMessage)->mShotRotY     = mShotRotY;
-            ((ShootPacket *) &gSendMessage)->mShotRotZ     = mShotRotZ;
-            ((ShootPacket *) &gSendMessage)->mRotYAdjust     = mRotYAdjust;
-            ((ShootPacket *) &gSendMessage)->mRotZAdjust     = mRotZAdjust;
-            ((ShootPacket *) &gSendMessage)->mShotSpeed     = mShotSpeed;
-            ((ShootPacket *) &gSendMessage)->mSpKind     = mSpKind;
-            ((ShootPacket *) &gSendMessage)->mRecord     = 0;
+            ((ShootPacket *) &gSendMessage)->mShotRotX = mShotRotX;
+            ((ShootPacket *) &gSendMessage)->mShotRotY = mShotRotY;
+            ((ShootPacket *) &gSendMessage)->mShotRotZ = mShotRotZ;
+            ((ShootPacket *) &gSendMessage)->mRotYAdjust = mRotYAdjust;
+            ((ShootPacket *) &gSendMessage)->mRotZAdjust = mRotZAdjust;
+            ((ShootPacket *) &gSendMessage)->mShotSpeed = mShotSpeed;
+            ((ShootPacket *) &gSendMessage)->mSpKind = mSpKind;
+            ((ShootPacket *) &gSendMessage)->mRecord = 0;
             if (SetMessageTypeAndCheckAll(list, 8)) {
                 mState++;
             }
@@ -513,10 +521,10 @@ void BattleShoot::Update() {
             p->mPushSumX = 0;
             p->mPushSumZ = 0;
             p = gGameData.mBattlePlayers->mPlayers[idx];
-            p->mShotRot[0]              = mShotRotX;
-            p->mShotRot[1]              = mShotRotY;
-            p->mShotRot[2]              = mShotRotZ;
-            mBattleTarget->mSpKind        = mSpKind;
+            p->mShotRot[0] = mShotRotX;
+            p->mShotRot[1] = mShotRotY;
+            p->mShotRot[2] = mShotRotZ;
+            mBattleTarget->mSpKind = mSpKind;
             mBattleTarget->StartShot();
             if (mSpKind == 0) {
                 mSpCellTargetX = 0x122;
@@ -682,7 +690,8 @@ static const WindowCellRecord sShootCells[1] = {
     {"/Game/2D/union_b/union_b_obj_cockpit_nce.bin", 2, 0x6000, 5, 0, 1, {2, 3, 3, 0}},
 };
 
-static const WindowItemRecord sShootItems[22] = { // only the first entry is used
+static const WindowItemRecord sShootItems[22] = {
+    // only the first entry is used
     {0, 2, 225, 170, 30, 20, 0, {-1, -1, -1, -1}, 0, WINDOW_TOUCH_RELEASE},
 };
 
@@ -693,11 +702,11 @@ void BattleShoot::Setup() {
     u8 player = gGameData.mBattlePlayers->mTurnPlayer;
     u8 record = gGameData.mBattlePlayers->mPlayers[player]->mRecord;
     delete mBattleTarget;
-    mBattleTarget                              = new BattleTarget(mCamera, player, record);
+    mBattleTarget = new BattleTarget(mCamera, player, record);
     gGameData.mBattlePlayers->mBattleTarget = mBattleTarget;
-    mContext->mRequest                      = 0;
-    mBattleTarget->mRotYAdjust                    = mRotYAdjust;
-    mBattleTarget->mRotZAdjust                    = mRotZAdjust;
+    mContext->mRequest = 0;
+    mBattleTarget->mRotYAdjust = mRotYAdjust;
+    mBattleTarget->mRotZAdjust = mRotZAdjust;
 }
 
 void BattleShoot::LoadGraphics() {
@@ -730,16 +739,16 @@ void BattleShoot::LoadGraphics() {
     QueueUpload(screen.mBgIndex, UPLOAD_KIND_OBJ_PLTT, 0, palette, 0x20, 1);
     mCells[0].mCellAnim = new CellAnimation("battle_shoot_b_ball_00_nce.bin", 1, 1, 1);
     mCells[0].mCellAnim->mCharBase = screen.GetCharBase(0);
-    mCells[0].mCellAnim->mPaletteBase   = 0;
-    mCells[0].mX               = 0x80;
-    mCells[0].mY               = -0x40;
-    mCells[0].mUnk_08          = 1;
+    mCells[0].mCellAnim->mPaletteBase = 0;
+    mCells[0].mX = 0x80;
+    mCells[0].mY = -0x40;
+    mCells[0].mUnk_08 = 1;
     mCells[1].mCellAnim = new CellAnimation("battle_shoot_b_ball_sp_nce.bin", 0, 1, 1);
     mCells[1].mCellAnim->mCharBase = screen.GetCharBase(0x2000);
-    mCells[1].mCellAnim->mPaletteBase   = 0;
-    mCells[1].mX               = 0x80;
-    mCells[1].mY               = -0x40;
-    mCells[1].mUnk_08          = 1;
+    mCells[1].mCellAnim->mPaletteBase = 0;
+    mCells[1].mX = 0x80;
+    mCells[1].mY = -0x40;
+    mCells[1].mUnk_08 = 1;
     ChangeDir("/Game/2D/union_b/");
     screen.LoadCharacters("union_b_obj_cockpit.nce_ncg1D.bin", 0x6000, 0);
     screen.LoadPalette("union_b_obj_cockpit_ncl.bin", 0xa0, 0);
@@ -747,10 +756,10 @@ void BattleShoot::LoadGraphics() {
     screen.LoadPalette("union_b_obj_mic_ncl.bin", 0xc0, 0);
     mCells[4].mCellAnim = new CellAnimation("union_b_obj_mic_nce.bin", 1, 1, 1);
     mCells[4].mCellAnim->mCharBase = screen.GetCharBase(0x7000);
-    mCells[4].mCellAnim->mPaletteBase   = 6;
-    mCells[4].mX               = 0x80;
-    mCells[4].mY               = 0x30;
-    mCells[4].mUnk_08          = 2;
+    mCells[4].mCellAnim->mPaletteBase = 6;
+    mCells[4].mX = 0x80;
+    mCells[4].mY = 0x30;
+    mCells[4].mUnk_08 = 2;
     if (gGameData.mMicEnabled && gGameData.mTutorialNumber == 0) {
         mCells[4].mCellAnim->SetAnimation(0);
     }
@@ -762,16 +771,16 @@ void BattleShoot::LoadGraphics() {
     do {
         mIcons[i].mCellAnim = new CellAnimation("battle_shoot_b_effect_nce.bin", 0, 1, 1);
         mIcons[i].mCellAnim->mCharBase = screen.GetCharBase(0xf000);
-        mIcons[i].mCellAnim->mPaletteBase   = 10;
-        mIcons[i].mTimer          = 0;
+        mIcons[i].mCellAnim->mPaletteBase = 10;
+        mIcons[i].mTimer = 0;
         i++;
     } while (i < 5);
     mCells[5].mCellAnim = new CellAnimation("battle_shoot_b_effect_nce.bin", 1, 1, 1);
     mCells[5].mCellAnim->mCharBase = screen.GetCharBase(0xf000);
-    mCells[5].mCellAnim->mPaletteBase   = 10;
+    mCells[5].mCellAnim->mPaletteBase = 10;
     mCells[6].mCellAnim = new CellAnimation("battle_shoot_b_effect_nce.bin", 2, 1, 1);
     mCells[6].mCellAnim->mCharBase = screen.GetCharBase(0xf000);
-    mCells[6].mCellAnim->mPaletteBase   = 10;
+    mCells[6].mCellAnim->mPaletteBase = 10;
     sprintf(buffer, "battle_shoot_b_obj_%02d.nce_ncg1D.bin", id);
     screen.LoadCharacters(buffer, 0x4000, 0);
     sprintf(buffer, "battle_shoot_b_obj_%02d_ncl.bin", id);
@@ -779,10 +788,10 @@ void BattleShoot::LoadGraphics() {
     sprintf(buffer, "battle_shoot_b_obj_%02d_nce.bin", id);
     mCells[2].mCellAnim = new CellAnimation(buffer, 0, 1, 1);
     mCells[2].mCellAnim->mCharBase = screen.GetCharBase(0x4000);
-    mCells[2].mCellAnim->mPaletteBase   = 1;
-    mCells[2].mX               = 0x122;
-    mCells[2].mY               = 0x18;
-    mCells[2].mUnk_08          = 1;
+    mCells[2].mCellAnim->mPaletteBase = 1;
+    mCells[2].mX = 0x122;
+    mCells[2].mY = 0x18;
+    mCells[2].mUnk_08 = 1;
     bool flag = false;
     if (gGameData.mBattlePlayers->Current()->mSpGauge >= 0xbe) {
         u8 kind = gGameData.mBattlePlayers->Current()->CurrentRecord()->mBakuganId;
@@ -807,10 +816,10 @@ void BattleShoot::LoadGraphics() {
     sprintf(buffer, "vs_b_obj_pen_nce.bin", id);
     mCells[3].mCellAnim = new CellAnimation(buffer, 4, 1, 1);
     mCells[3].mCellAnim->mCharBase = screen.GetCharBase(0xe000);
-    mCells[3].mCellAnim->mPaletteBase   = 9;
-    mCells[3].mX               = 0x80;
-    mCells[3].mY               = 0x60;
-    mCells[3].mUnk_08          = 1;
+    mCells[3].mCellAnim->mPaletteBase = 9;
+    mCells[3].mX = 0x80;
+    mCells[3].mY = 0x60;
+    mCells[3].mUnk_08 = 1;
     ChangeDir("/");
     mWindow = new SelectWindow(1, sShootItems, 0);
     mWindow->SetCells(1, sShootCells);
@@ -827,8 +836,8 @@ void BattleShoot::LoadGraphics() {
 
 void BattleShoot::LoadShootText() {
     MessageFile *file = (MessageFile *) LoadFile("/font/mes_shoot.mes", 0, 0, 0, 0, 0);
-    u32 size          = TextManager::Get().BufferSize(0x18, 0xa);
-    void *buffer      = OS_Alloc(size);
+    u32 size = TextManager::Get().BufferSize(0x18, 0xa);
+    void *buffer = OS_Alloc(size);
     MI_CpuClear16(buffer, size);
     mGlyphCount = TextManager::Get().GlyphCount(0x1e);
     mGlyphBuffer = OS_Alloc(mGlyphCount * (s16) 0xc);
@@ -838,9 +847,10 @@ void BattleShoot::LoadShootText() {
     TextManager &text = TextManager::Get();
     s16 height;
     s16 width;
-    width  = 0;
+    width = 0;
     height = 0;
-    text.Print(file->GetText(0), file->GetLength(0), buffer, 0x18, 0xa, &height, &width, &pixelWidth, 0, 2, 0x21, 0x10, 0, 0, 0, 1, 1);
+    text.Print(file->GetText(0), file->GetLength(0), buffer, 0x18, 0xa, &height, &width, &pixelWidth, 0, 2, 0x21, 0x10,
+               0, 0, 0, 1, 1);
     TextManager::Get().mUse4bppFont = 0;
     mTextWidth = pixelWidth;
     QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ, 0x14000, buffer, size, 0);
@@ -857,7 +867,8 @@ static inline u16 KeysReleased(InputManager &input, u16 keys) {
 }
 
 void BattleShoot::DrawShootText() { // this + 0x6038 below is mCells[3].mUnk_08
-    SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) (0x80 - ((u32) mTextWidth >> 1)), 0x50, *(u8 *) ((u8 *) this + 0x6038), 0x280, 0xf, 0);
+    SpriteManager::Get().Screen(1).AddOam(mGlyphBuffer, mGlyphCount, (s16) (0x80 - ((u32) mTextWidth >> 1)), 0x50,
+                                          *(u8 *) ((u8 *) this + 0x6038), 0x280, 0xf, 0);
 }
 
 void BattleShoot::UpdateTouch(BOOL canStart) {
@@ -956,7 +967,7 @@ struct BattleShootCurve { // pairs at gShootCurves
     u8 mNumerator;
     u8 mDenominator;
 };
-extern const BattleShootCurve gShootCurves[5];
+extern const BattleShootCurve gShootCurves[5] = {{1, 1}, {1, 2}, {1, 4}, {1, 6}, {1, 8}};
 
 BOOL BattleShoot::UpdateShotInput() {
     BOOL moving = FALSE;
@@ -984,57 +995,60 @@ BOOL BattleShoot::UpdateShotInput() {
                 ClearBitmap();
             }
         } else {
-          if (mStartTouchInCorner != 0) {
-            if (((mTouchX > 0xc8) & (mTouchY < 0x30)) && mSpEnabled != 0) {
-                u8 record = gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mTurnPlayer]->mRecords[gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mTurnPlayer]->mRecord].mAttribute;
-                if (mSpKind == 0) {
-                    mCells[2].mCellAnim->SetAnimation(0);
-                    mCells[0].mCellAnim->SetAnimation(2);
-                    mSpKind = record + 1;
-                    SoundManager::Get().StartSeqArc(0);
-                } else {
-                    mCells[2].mCellAnim->SetAnimation(2);
-                    mCells[0].mCellAnim->SetAnimation(1);
-                    mSpKind = 0;
-                    SoundManager::Get().StartSeqArc(1);
+            if (mStartTouchInCorner != 0) {
+                if (((mTouchX > 0xc8) & (mTouchY < 0x30)) && mSpEnabled != 0) {
+                    u8 record = gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mTurnPlayer]
+                                    ->mRecords[gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mTurnPlayer]
+                                                   ->mRecord]
+                                    .mAttribute;
+                    if (mSpKind == 0) {
+                        mCells[2].mCellAnim->SetAnimation(0);
+                        mCells[0].mCellAnim->SetAnimation(2);
+                        mSpKind = record + 1;
+                        SoundManager::Get().StartSeqArc(0);
+                    } else {
+                        mCells[2].mCellAnim->SetAnimation(2);
+                        mCells[0].mCellAnim->SetAnimation(1);
+                        mSpKind = 0;
+                        SoundManager::Get().StartSeqArc(1);
+                    }
+                    mBattleTarget->mSpKind = mSpKind;
+                    mTouchFrames = 0;
+                    return 0;
                 }
-                mBattleTarget->mSpKind = mSpKind;
-                mTouchFrames = 0;
-                return 0;
+            } else {
+                s32 dist = GetLengthXY((s16) (mStartTouchX - mTouchX), (s16) (mStartTouchY - mTouchY));
+                if (dist > 0x14 && mPrevTouchY >= mTouchY) {
+                    s32 dx = (mTouchX - mStartTouchX) / 8;
+                    if (dx > 8) {
+                        dx = 8;
+                    } else if (dx < -8) {
+                        dx = -8;
+                    }
+                    s32 dx2 = mTouchX - mPrevTouchX;
+                    if (dx2 > 8) {
+                        dx2 = 8;
+                    } else if (dx2 < -8) {
+                        dx2 = -8;
+                    }
+                    mBallXPerFrame = (dx2 + dx) / 2;
+                    s32 dy = (mTouchY - mStartTouchY) / 8;
+                    if (dy > -8) {
+                        dy = -8;
+                    } else if (dy < -16) {
+                        dy = -16;
+                    }
+                    s32 dy2 = mTouchY - mPrevTouchY;
+                    if (dy2 > -8) {
+                        dy2 = -8;
+                    } else if (dy2 < -16) {
+                        dy2 = -16;
+                    }
+                    mBallYPerFrame = (dy2 + dy) / 2;
+                    return 1;
+                }
             }
-          } else {
-            s32 dist = GetLengthXY((s16) (mStartTouchX - mTouchX), (s16) (mStartTouchY - mTouchY));
-            if (dist > 0x14 && mPrevTouchY >= mTouchY) {
-                s32 dx = (mTouchX - mStartTouchX) / 8;
-                if (dx > 8) {
-                    dx = 8;
-                } else if (dx < -8) {
-                    dx = -8;
-                }
-                s32 dx2 = mTouchX - mPrevTouchX;
-                if (dx2 > 8) {
-                    dx2 = 8;
-                } else if (dx2 < -8) {
-                    dx2 = -8;
-                }
-                mBallXPerFrame = (dx2 + dx) / 2;
-                s32 dy = (mTouchY - mStartTouchY) / 8;
-                if (dy > -8) {
-                    dy = -8;
-                } else if (dy < -16) {
-                    dy = -16;
-                }
-                s32 dy2 = mTouchY - mPrevTouchY;
-                if (dy2 > -8) {
-                    dy2 = -8;
-                } else if (dy2 < -16) {
-                    dy2 = -16;
-                }
-                mBallYPerFrame = (dy2 + dy) / 2;
-                return 1;
-            }
-          }
-          mTouchFrames = 0;
+            mTouchFrames = 0;
         }
     } else {
         UpdateRotAdjustKeys();
@@ -1050,7 +1064,7 @@ BOOL BattleShoot::UpdateShotInput() {
 
 void BattleShoot::UpdateCameraOffset() {
     if (mBattleTarget->mResetCameraOffset != 0) {
-        mUnk_6180               = 0;
+        mUnk_6180 = 0;
         mBattleTarget->mResetCameraOffset = 0;
     }
     if (InputManager::Get().IsDown(0x200) | InputManager::Get().IsDown(0x100)) {
@@ -1062,17 +1076,16 @@ void BattleShoot::UpdateCameraOffset() {
             mUnk_6180--;
         }
     }
-    u16 value            = mUnk_6180;
-    s32 spread           = value * 0x1800;
+    u16 value = mUnk_6180;
+    s32 spread = value * 0x1800;
     BattleTarget *target = mBattleTarget;
-    target->mCameraOffset.x   = spread;
-    target->mCameraOffset.y   = value << 12;
-    target->mCameraOffset.z   = spread;
+    target->mCameraOffset.x = spread;
+    target->mCameraOffset.y = value << 12;
+    target->mCameraOffset.z = spread;
 }
 
 extern "C" void MTX_ApplyRotZ43(MtxFx43 *mtx, s32 angle);
 extern const u8 gPlayerEffectIds[];
-extern const VecFx32 gAxisZ;
 
 BOOL BattleShoot::UpdateCameraRotKeys() {
     if (InputManager::Get().IsDown(0x200) | InputManager::Get().IsDown(0x100)) {
@@ -1126,7 +1139,7 @@ struct BattleShootRange { // at gCpuPushIntervalRanges
     u32 mLow;
     u32 mHigh;
 };
-extern const BattleShootRange gCpuPushIntervalRanges[3];
+extern const BattleShootRange gCpuPushIntervalRanges[3] = {{1, 5}, {2, 8}, {3, 10}};
 extern MtxFx33 gIdentityMtx33;
 extern "C" void MTX_ApplyRotY33(MtxFx33 *m, u16 angle);
 extern "C" void MTX_MultVec33(VecFx32 *v, MtxFx33 *m, VecFx32 *out);
@@ -1323,7 +1336,7 @@ void BattleShoot::UpdateIcons() {
                 mIcons[i].mYPerFrame = 0;
                 mIcons[i].mRotation = FX_Atan2Idx(-(mStartTouchX - mTouchX), mStartTouchY - mTouchY);
                 mIcons[i].mTimer = distance > 0x20 ? 0x20 : distance;
-                mStrokeIconStarted         = 1;
+                mStrokeIconStarted = 1;
                 break;
             }
             i++;
@@ -1336,8 +1349,8 @@ void BattleShoot::UpdateIcons() {
 
 u16 BattleShoot::GetAngleFromOriginToCpuPos() {
     BattlePlayerList *list = gGameData.mBattlePlayers;
-    u8 index               = list->mTurnPlayer;
-    VecFx32 cpuPos         = list->mPlayers[index]->mCpu->mPos;
+    u8 index = list->mTurnPlayer;
+    VecFx32 cpuPos = list->mPlayers[index]->mCpu->mPos;
     VecFx32 *pos = &mBattleTarget->mBakugan->mPosition;
     VecFx32 delta;
     VecFx32 offset = {0, 0, 0};
@@ -1351,7 +1364,7 @@ u16 BattleShoot::GetAngleFromOriginToCpuPos() {
 void BattleShoot::UpdateTurnPlayerCpu() {
     VecFx32 v;
     BattlePlayerList *list = gGameData.mBattlePlayers;
-    BattleCpu *cpu         = list->mPlayers[list->mTurnPlayer]->mCpu;
+    BattleCpu *cpu = list->mPlayers[list->mTurnPlayer]->mCpu;
     if (cpu == 0) {
         return;
     }
@@ -1384,7 +1397,7 @@ void BattleShoot::UpdateTurnPlayerCpu() {
         return;
     }
     BakuganModel *pose = target->mBakugan;
-    VecFx32 pos2             = cpu->mPos;
+    VecFx32 pos2 = cpu->mPos;
     VEC_Subtract(&pos2, &pose->mPosition, &v);
     VEC_Normalize(&v, &v);
     if (gGameData.mTutorialId != 0) {
@@ -1393,9 +1406,9 @@ void BattleShoot::UpdateTurnPlayerCpu() {
         v.z = 0;
     } else {
         s32 k = gCpuPushScales[cpu->mPushIndex];
-        v.x   = FX_Mul(v.x, k);
-        v.y   = FX_Mul(v.y, k);
-        v.z   = FX_Mul(v.z, k);
+        v.x = FX_Mul(v.x, k);
+        v.y = FX_Mul(v.y, k);
+        v.z = FX_Mul(v.z, k);
     }
     if (mBattleTarget->mCollided != 0) {
         MtxFx33 m = gIdentityMtx33;
@@ -1409,14 +1422,14 @@ void BattleShoot::UpdateTurnPlayerCpu() {
     if (mBattleTarget->mHitGimmickType == GIMMICK_TYPE_BLOCK) {
         if (VEC_Mag(&mBattleTarget->mVelocity) > 0) {
             BattleTarget *t = mBattleTarget;
-            v.x             = t->mVelocity.x;
-            v.y             = t->mVelocity.y;
-            v.z             = t->mVelocity.z;
+            v.x = t->mVelocity.x;
+            v.y = t->mVelocity.y;
+            v.z = t->mVelocity.z;
             VEC_Normalize(&v, &v);
             s32 k = gCpuPushScales[cpu->mPushIndex];
-            v.x   = FX_Mul(v.x, k);
-            v.y   = FX_Mul(v.y, k);
-            v.z   = FX_Mul(v.z, k);
+            v.x = FX_Mul(v.x, k);
+            v.y = FX_Mul(v.y, k);
+            v.z = FX_Mul(v.z, k);
         }
     }
     mBattleTarget->AddScaledPush(&v);
@@ -1425,14 +1438,17 @@ void BattleShoot::UpdateTurnPlayerCpu() {
         mBattleTarget->func_ov007_02255c04(&v, out);
         StartPushEffect(gGameData.mBattlePlayers->mTurnPlayer, out[0], out[1]);
     }
-    u8 roll = MATH_Rand32(&gRandom, (u8) (gCpuPushIntervalRanges[cpu->mPushIndex].mHigh - gCpuPushIntervalRanges[cpu->mPushIndex].mLow));
+    u8 roll = MATH_Rand32(
+        &gRandom, (u8) (gCpuPushIntervalRanges[cpu->mPushIndex].mHigh - gCpuPushIntervalRanges[cpu->mPushIndex].mLow));
     mCpuPushInterval = roll + gCpuPushIntervalRanges[cpu->mPushIndex].mLow;
     mCpuPushCount++;
 }
 
 extern "C" u16 FX_Atan2Idx(fx32 x, fx32 y);
 
-struct Bytes2 { u8 b[2]; };
+struct Bytes2 {
+    u8 b[2];
+};
 
 void BattleShoot::UpdatePushMessages() {
     s32 animState;
@@ -1443,11 +1459,11 @@ void BattleShoot::UpdatePushMessages() {
     u8 charged;
     u8 sent;
     BattlePlayerList *list = gGameData.mBattlePlayers;
-    u8 self                = list->mTurnPlayer;
-    gSendMessage.mType  = 9;
-    gSendMessage.mUnk_04  = 0;
+    u8 self = list->mTurnPlayer;
+    gSendMessage.mType = 9;
+    gSendMessage.mUnk_04 = 0;
     *(s32 *) &gSendMessage.mUnk_08 = 0;
-    gSendMessage.mUnk_0c  = 0;
+    gSendMessage.mUnk_0c = 0;
     if (MicManager::Get().mEvents != 0) {
         if (gGameData.mMicEnabled) {
             gSendMessage.mUnk_0c = 1;
@@ -1468,7 +1484,7 @@ void BattleShoot::UpdatePushMessages() {
             s32 distance = (u16) (dx + dy);
             if (distance >= 0x20) {
                 gSendMessage.mType = 9;
-                s32 idx               = FX_Atan2Idx(-mTouchSumX, mTouchSumY) >> 4;
+                s32 idx = FX_Atan2Idx(-mTouchSumX, mTouchSumY) >> 4;
                 gSendMessage.mUnk_04 = -FX_Mul(FX_SinCosTable_[idx * 2], 0x4cd);
                 *(s32 *) &gSendMessage.mUnk_08 = -FX_Mul(FX_SinCosTable_[idx * 2 + 1], 0x4cd);
             }
@@ -1479,9 +1495,9 @@ void BattleShoot::UpdatePushMessages() {
             u8 prevY;
             u8 curY;
             u8 curX;
-            curX  = mTouchX;
+            curX = mTouchX;
             prevX = mPrevTouchX;
-            curY  = mTouchY;
+            curY = mTouchY;
             prevY = mPrevTouchY;
             if ((prevX != curX) | (prevY != curY)) {
                 mTouchSumX += (s16) (curX - prevX);
@@ -1510,25 +1526,25 @@ void BattleShoot::UpdatePushMessages() {
             }
         } else {
             mMsgs[i].mType = ((u8 *) p + 0x100)[0];
-                mMsgs[i].mUnk_01 = ((u8 *) p + 0x100)[1];
-                *(Bytes2 *) &mMsgs[i].mUnk_02 = *(Bytes2 *) (((u8 *) p + 0x100) + 2);
-                mMsgs[i].mWords = *(ShootWords7 *) ((u8 *) p + 0x100 + 4);
+            mMsgs[i].mUnk_01 = ((u8 *) p + 0x100)[1];
+            *(Bytes2 *) &mMsgs[i].mUnk_02 = *(Bytes2 *) (((u8 *) p + 0x100) + 2);
+            mMsgs[i].mWords = *(ShootWords7 *) ((u8 *) p + 0x100 + 4);
         }
         i++;
     } while (i < gGameData.mPlayerCount);
     i = 0;
     do {
         BattlePlayer *p = gGameData.mBattlePlayers->mPlayers[i];
-        BattleCpu *cpu  = p->mCpu;
+        BattleCpu *cpu = p->mCpu;
         if (cpu != 0 && self != i && self != p->mPartner) {
             s32 outX = 0;
             s32 outZ = 0;
             if (mBattleTarget->mMoveFrames <= cpu->mUnk_5c) {
                 cpu->GetPushOffset(&outX, &outZ);
-                mMsgs[i].mType        = 9;
-                mMsgs[i].mPushX        = outX;
-                mMsgs[i].mPushZ        = outZ;
-                mMsgs[i].mMicEvent        = 0;
+                mMsgs[i].mType = 9;
+                mMsgs[i].mPushX = outX;
+                mMsgs[i].mPushZ = outZ;
+                mMsgs[i].mMicEvent = 0;
                 u16 limit = cpu->mPushOffsetFrameCounts[cpu->mPushOffsetEntryIndex];
                 cpu->mPushOffsetFrames++;
                 if (cpu->mPushOffsetFrames >= limit) {
@@ -1555,12 +1571,12 @@ void BattleShoot::UpdatePushMessages() {
             i++;
         } while (i < gGameData.mPlayerCount);
     }
-    sent    = 0;
-    sumX    = 0;
-    sumZ    = 0;
+    sent = 0;
+    sumX = 0;
+    sumZ = 0;
     charged = 0;
-    power   = gGameData.mBattlePlayers->mPlayers[self]->mMicCharge;
-    spread  = gGameData.mBattlePlayers->mPlayers[self]->mOtherMicCharge;
+    power = gGameData.mBattlePlayers->mPlayers[self]->mMicCharge;
+    spread = gGameData.mBattlePlayers->mPlayers[self]->mOtherMicCharge;
     if (!(mBattleTarget->mUnk_1dd == 4 && mBattleTarget->mAirFrames <= 0x1e)) {
         i = 0;
         do {
@@ -1576,7 +1592,7 @@ void BattleShoot::UpdatePushMessages() {
                     if (!(m->mMicEvent != 0 && mBattleTarget->mPushMode != 1)) {
                     } else {
                         animState = 1;
-                        charged   = 1;
+                        charged = 1;
                         power += 0x19a;
                     }
                 } else if (!(mBattleTarget->mSpKind == 5 || mBattleTarget->mPushMode == 1)) {
@@ -1651,15 +1667,15 @@ void BattleShoot::StartPushEffect(u8 player, s32 x, s32 z) {
     VecFx32 pos = mBattleTarget->mBakugan->mPosition;
     VecFx32 off;
     VecFx32 dir = {0, 0, 0};
-    VecFx32 ref = gAxisZ;
-    dir.x       = x;
-    dir.z       = z;
+    VecFx32 ref = {0, 0, 0x1000};
+    dir.x = x;
+    dir.z = z;
     VEC_Normalize(&dir, &dir);
-    fx32 dot    = VEC_DotProduct(&dir, &ref);
-    off.x       = 0;
-    off.y       = 0;
-    off.z       = 0xa000;
-    s32 angle   = z >= 0 ? 0xc000 : 0x4000;
+    fx32 dot = VEC_DotProduct(&dir, &ref);
+    off.x = 0;
+    off.y = 0;
+    off.z = 0xa000;
+    s32 angle = z >= 0 ? 0xc000 : 0x4000;
     if ((dot < 0x800) & (dot > -0x800)) {
         if (x > 0) {
             off.x = -0x5000;
@@ -1671,7 +1687,7 @@ void BattleShoot::StartPushEffect(u8 player, s32 x, s32 z) {
     }
     CameraManager::Get();
     MtxFx43 mtx = data_020c1cf4;
-    mtx._[9]  = 0;
+    mtx._[9] = 0;
     mtx._[10] = 0;
     mtx._[11] = 0;
     MTX_MultVec43(&off, &mtx, &off);
@@ -1852,4 +1868,3 @@ void BattleShoot::SetSubPlanes(u8 value) {
 void ApplySubPlanes(void *arg) {
     GXS_SetVisiblePlane(((BattleShoot *) arg)->mSubPlanes);
 }
-

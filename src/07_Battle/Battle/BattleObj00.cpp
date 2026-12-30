@@ -34,8 +34,8 @@ extern "C" void StartStartCamPath(BattleCommandMap *map);
 extern "C" void SetupF00gatModelsAndCamera(BattleCommandMap *map);
 extern "C" void SetCursorAndMarkerModelsVisible(BattleCommandMap *map, u32 a);
 
-extern const BattleObjPair gCornerCells[];
-extern const u8 data_ov007_0227a33d[];
+extern const BattleObjPair gCornerCells[10] = {{6, 0x4},  {7, 0x4}, {7, 0x5}, {6, 0x5}, {0, 0xa0},
+                                               {0, 0x80}, {0, 0x0}, {0, 0x0}, {0, 0x0}, {0, 0x0}};
 
 class BattleObj00 : public SceneBase {
 public:
@@ -64,7 +64,8 @@ public:
     /* 3c */ u8 mFlipped;
     /* 3d */ PAD(0x3d, 0x3e);
     /* 3e */ u8 mUnk_3e;
-    /* 3f */ u8 mOffsetX; // 0 or 4 by gSaveData mCommandItemXIndex; mUnk_2a is always 0, so the sub screen gets x -mOffsetX
+    /* 3f */ u8
+        mOffsetX; // 0 or 4 by gSaveData mCommandItemXIndex; mUnk_2a is always 0, so the sub screen gets x -mOffsetX
     /* 40 */
 
     BattleObj00(u8 flag);
@@ -73,8 +74,7 @@ public:
     void LoadGraphics(); // leaves the current directory at /Game/2D/union_b
 };
 
-BattleObj00::BattleObj00(u8 flag)
-    : SceneBase(0x3e8, 0) {
+BattleObj00::BattleObj00(u8 flag) : SceneBase(0x3e8, 0) {
     mAddMarkerFrames = 0;
     mScrollX = 0;
     mScrollY = 0;
@@ -108,7 +108,7 @@ BattleObj00::BattleObj00(u8 flag)
         mFlipped = 1;
     }
     mCornerCellX = gCornerCells[v].mCellX;
-    u8 b    = data_ov007_0227a33d[v * 2];
+    u8 b = gCornerCells[v].mCellY;
     mCornerCellY = b;
     BattlePlayerList *l = gGameData.mBattlePlayers;
     l->mCursorX = mCornerCellX;
@@ -143,7 +143,7 @@ void BattleObj00::Update() {
             u8 player = gGameData.mBattlePlayers->mLocalPlayer;
             new BattleCharaAct(mCamera, player, 0, 0, 0);
             mContext->mRequest = 0;
-            mState           = 1;
+            mState = 1;
             return;
         }
         case 1:
@@ -178,7 +178,7 @@ void BattleObj00::Update() {
                 return;
             }
             BattlePlayerList *list = gGameData.mBattlePlayers;
-            Camera *camera         = list->mCamera;
+            Camera *camera = list->mCamera;
             if (((camera->mFrameIndex + 1 >= camera->mFrameCount) & 0xffff) != 0) {
                 mState = 7;
                 return;
@@ -232,7 +232,7 @@ void BattleObj00::Update() {
             LoadCommandGraphics(mFlipped);
             if (gGameData.mUnk_9a_3) {
                 mContext->mRequest = 1;
-                mState           = 0x10;
+                mState = 0x10;
                 BattlePlayerList *list = gGameData.mBattlePlayers;
                 if (list->mPlayers[list->mLocalPlayer]->mSlots54Remaining == 0) {
                     mUnk_3e = 1;
@@ -248,7 +248,7 @@ void BattleObj00::Update() {
             LoadGraphics();
             if (gGameData.mUnk_9a_3) {
                 mContext->mRequest = 1;
-                mState           = 0x10;
+                mState = 0x10;
                 BattlePlayerList *list = gGameData.mBattlePlayers;
                 if (list->mPlayers[list->mLocalPlayer]->mSlots54Remaining == 0) {
                     mUnk_3e = 1;
@@ -271,7 +271,7 @@ void BattleObj00::Update() {
                     mPage = new BattleCommandPage(0, -1);
                     SetCommandPageCardHidden(mPage, 1);
                     func_02055738(mPage, 0x18000, 0xe, 0);
-                    mUnk_3e           = 1;
+                    mUnk_3e = 1;
                     mContext->mRequest = 1;
                 }
                 mState++;
@@ -282,7 +282,7 @@ void BattleObj00::Update() {
                     mPage = new BattleCommandPage(0, -1);
                     SetCommandPageCardHidden(mPage, 1);
                     func_02055738(mPage, 0x18000, 0xe, 0);
-                    mUnk_3e           = 1;
+                    mUnk_3e = 1;
                     mContext->mRequest = 1;
                 } else {
                     mPage = new BattleCommandPage(0, -1);
@@ -328,7 +328,7 @@ void BattleObj00::Update() {
             }
             CloseCommandPage(mPage, 1);
             mContext->mRequest = 0;
-            mState           = 0x10;
+            mState = 0x10;
             return;
         case 16: {
             if (mContext->mRequest == 0) {
@@ -370,7 +370,7 @@ void BattleObj00::Update() {
                 }
             } else {
                 gSendMessage.mUnk_04 = mSlot;
-                mState               = 0x12;
+                mState = 0x12;
             }
             return;
         case 18:
@@ -386,7 +386,7 @@ void BattleObj00::Update() {
             mMap->Init();
             SetupF00gatModelsAndCamera(mMap);
             gGameData.mGimmicks->mState = 0;
-            mState                         = 0x13;
+            mState = 0x13;
             SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
             return;
         case 19: {
@@ -409,25 +409,30 @@ void BattleObj00::Update() {
             GXS_SetVisibleWnd(0);
             if (gGameData.mLastBattle != 0) {
                 if (mUnk_3e != 0) {
-                    AddMarker(gGameData.mBattlePlayers, 6, 4, 1, PickUnflaggedSlot54(gGameData.mBattlePlayers->mPlayers[1]));
+                    AddMarker(gGameData.mBattlePlayers, 6, 4, 1,
+                              PickUnflaggedSlot54(gGameData.mBattlePlayers->mPlayers[1]));
                 } else {
                     AddMarker(gGameData.mBattlePlayers, 6, 4, 0, mSlot);
                 }
             } else {
-                u8 i = 0; 
-                BattlePlayer *p; 
-                u8 kind; 
+                u8 i = 0;
+                BattlePlayer *p;
+                u8 kind;
                 do {
                     p = gGameData.mBattlePlayers->mPlayers[i];
-                    kind         = p->mCorner;
+                    kind = p->mCorner;
                     if (p->mSlots54Remaining != 0) {
                         if (p->IsCpu() || gGameData.mUnk_9a_3) {
-                            AddMarker(gGameData.mBattlePlayers, gCornerCells[kind].mCellX, gCornerCells[kind].mCellY, i, PickUnflaggedSlot54(p));
+                            AddMarker(gGameData.mBattlePlayers, gCornerCells[kind].mCellX, gCornerCells[kind].mCellY, i,
+                                      PickUnflaggedSlot54(p));
                         } else {
                             if (IsWirelessMode((const u8 *) &WirelessManager::Get().mState)) {
-                                AddMarker(gGameData.mBattlePlayers, gCornerCells[kind].mCellX, gCornerCells[kind].mCellY, i, (u8) *(u32 *) ((u8 *) gGameData.mBattlePlayers->mPlayers[i] + 0x104));
+                                AddMarker(gGameData.mBattlePlayers, gCornerCells[kind].mCellX,
+                                          gCornerCells[kind].mCellY, i,
+                                          (u8) * (u32 *) ((u8 *) gGameData.mBattlePlayers->mPlayers[i] + 0x104));
                             } else {
-                                AddMarker(gGameData.mBattlePlayers, gCornerCells[kind].mCellX, gCornerCells[kind].mCellY, i, mSlot);
+                                AddMarker(gGameData.mBattlePlayers, gCornerCells[kind].mCellX,
+                                          gCornerCells[kind].mCellY, i, mSlot);
                             }
                         }
                     }
@@ -445,7 +450,7 @@ void BattleObj00::Update() {
             }
             CloseCommandMap(mMap);
             mContext->mRequest = 0;
-            mState           = 0x16;
+            mState = 0x16;
             return;
         }
         case 20:
@@ -461,12 +466,13 @@ void BattleObj00::Update() {
                 G2S_SetBlendBrightness(0x1f, 0);
                 return;
             }
-            gGameData.mBattlePlayers->mStorytalkWindow->SetMessage(gGameData.mBattlePlayers->mStorytalkMessageIndex, 0x64, 0, 0);
+            gGameData.mBattlePlayers->mStorytalkWindow->SetMessage(gGameData.mBattlePlayers->mStorytalkMessageIndex,
+                                                                   0x64, 0, 0);
             return;
         case 21:
             CloseCommandMap(mMap);
             mContext->mRequest = 0;
-            mState           = 0x16;
+            mState = 0x16;
             return;
         case 22:
             if (mContext->mRequest != 0) {

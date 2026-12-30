@@ -23,11 +23,13 @@ extern "C" void SleepUntilVBlank();
 extern "C" void func_02051a5c();
 extern const u8 data_0209e538[];
 
+const u8 data_0209e538[4] = {0, 1, 2, 0};
+
 TaskBase::TaskBase() {
-    mHandle0     = 0;
-    mHandle1     = 0;
-    mStatus0      = 0;
-    mStatus1      = 0;
+    mHandle0 = 0;
+    mHandle1 = 0;
+    mStatus0 = 0;
+    mStatus1 = 0;
     mInitialized = 0;
 }
 
@@ -44,7 +46,7 @@ void TaskBase::Init() {
         return;
     }
     config.mAlloc = CriAlloc;
-    config.mFree  = CriFree;
+    config.mFree = CriFree;
     CriGlobInitWithThreads(&config, 3, data_0209e538, func_02052518);
     mHandle0 = CriHdlAlloc(&config, 2, 0);
     mHandle1 = CriHdlAlloc(&config, 1, 0);

@@ -3006,12 +3006,11 @@ func_020914e4 kind:function(arm,size=0x4) addr:0x020914e4
 func_02091768 kind:function(arm,size=0x56c) addr:0x02091768
 func_02091d14 kind:function(arm,size=0x1cc) addr:0x02091d14
 func_02091ef0 kind:function(arm,size=0x1a0) addr:0x02091ef0
-func_02092890 kind:label(arm) addr:0x02092890
+data_02092890 kind:data(any) addr:0x02092890
 func_0209d02c kind:function(arm,size=0xe4) addr:0x0209d02c
 func_0209d15c kind:function(arm,size=0x138) addr:0x0209d15c
 func_0209d388 kind:function(arm,size=0x108) addr:0x0209d388
 sAdpcmIndexAdjust kind:data(any) addr:0x02090a60 local
-data_02090b24 kind:data(any) addr:0x02090b24
 data_02094990 kind:data(any) addr:0x02094990
 data_02096a90 kind:data(any) addr:0x02096a90
 data_0209d568 kind:data(any) addr:0x0209d568
@@ -3060,18 +3059,14 @@ sGroupButtonItems kind:data(any) addr:0x0209f5fc local
 sCharacterEditCursorItems kind:data(any) addr:0x0209f864 local
 sWindow2Items kind:data(any) addr:0x0209facc local
 data_0209fd34 kind:data(any) addr:0x0209fd34
-data_020a0000 kind:data(any) addr:0x020a0000
 data_020a0001 kind:data(any) addr:0x020a0001
 data_020a0101 kind:data(any) addr:0x020a0101
-data_020a0107 kind:data(any) addr:0x020a0107
-data_020a0202 kind:data(any) addr:0x020a0202
-data_020a0206 kind:data(any) addr:0x020a0206
-data_020a0209 kind:data(any) addr:0x020a0209
 gBakuganNumbers kind:data(any) addr:0x020a1074
 sMessageWindowOam kind:data(any) addr:0x020a10a0 local
 gCardNumbers kind:data(any) addr:0x020a10ac
 gCardInfo kind:data(any) addr:0x020a1258
 gCardAttributeValues kind:data(any) addr:0x020a15ac
+data_020a1aac kind:data(any) addr:0x020a1aac
 data_020a1ac6 kind:data(any) addr:0x020a1ac6
 data_020a1ad5 kind:data(any) addr:0x020a1ad5
 data_020a1ae4 kind:data(any) addr:0x020a1ae4
@@ -3128,7 +3123,7 @@ gScriptModelEntries kind:data(any) addr:0x020a2554
 data_020a2558 kind:data(any) addr:0x020a2558
 data_020a2559 kind:data(any) addr:0x020a2559
 data_020a255a kind:data(any) addr:0x020a255a
-data_020a26a4 kind:data(any) addr:0x020a26a4
+sStoryPairs$1657 kind:data(any) addr:0x020a26a4
 data_020a26a5 kind:data(any) addr:0x020a26a5
 gBgScrUploadKinds kind:data(any) addr:0x020a2dac
 gBgCharUploadKinds kind:data(any) addr:0x020a2dbc
@@ -3150,10 +3145,7 @@ sResultCellPositions kind:data(any) addr:0x020a308c local
 sResultCockpitItems kind:data(any) addr:0x020a30a4 local
 sResultCockpitCells kind:data(any) addr:0x020a30c0 local
 gAntennaPositions kind:data(any) addr:0x020a30dc
-data_020a30dd kind:data(any) addr:0x020a30dd
 gAntennaLayouts kind:data(any) addr:0x020a30f8
-data_020a30fc kind:data(any) addr:0x020a30fc
-data_020a30fd kind:data(any) addr:0x020a30fd
 @4091 kind:data(any) addr:0x020a3168 local
 @3313 kind:data(any) addr:0x020a316c local
 sPricePercents kind:data(any) addr:0x020a3174 local
@@ -3480,9 +3472,9 @@ data_020ac91c kind:data(any) addr:0x020ac91c
 data_020ac920 kind:data(any) addr:0x020ac920
 data_020ac924 kind:data(any) addr:0x020ac924
 data_020ac928 kind:data(any) addr:0x020ac928
-data_020ac92c kind:data(any) addr:0x020ac92c
-data_020ac934 kind:data(any) addr:0x020ac934
-data_020ac940 kind:data(any) addr:0x020ac940
+sNumberBase$63 kind:data(any) addr:0x020ac92c
+sDirectory$64 kind:data(any) addr:0x020ac934
+sExtension$68 kind:data(any) addr:0x020ac940
 _ZTV9FrameTask kind:data(any) addr:0x020ac94c
 gChannelPathFormat kind:data(any) addr:0x020ac960
 str_e kind:data(any) addr:0x020ac978
@@ -3750,7 +3742,6 @@ data_020afdc8 kind:data(any) addr:0x020afdc8
 data_020afdfc kind:data(any) addr:0x020afdfc
 data_020afe2c kind:data(any) addr:0x020afe2c
 data_020afe5c kind:data(any) addr:0x020afe5c
-data_020afe83 kind:data(any) addr:0x020afe83
 data_020afe8c kind:data(any) addr:0x020afe8c
 data_020afebc kind:data(any) addr:0x020afebc
 data_020afeec kind:data(any) addr:0x020afeec
@@ -3759,7 +3750,6 @@ data_020aff4c kind:data(any) addr:0x020aff4c
 data_020aff80 kind:data(any) addr:0x020aff80
 data_020affb0 kind:data(any) addr:0x020affb0
 data_020affe4 kind:data(any) addr:0x020affe4
-data_020b0000 kind:data(any) addr:0x020b0000
 data_020b0010 kind:data(any) addr:0x020b0010
 data_020b0044 kind:data(any) addr:0x020b0044
 data_020b0078 kind:data(any) addr:0x020b0078
@@ -3773,7 +3763,6 @@ data_020b01f0 kind:data(any) addr:0x020b01f0
 data_020b01f8 kind:data(any) addr:0x020b01f8
 data_020b01fc kind:data(any) addr:0x020b01fc
 data_020b020c kind:data(any) addr:0x020b020c
-data_020b020e kind:data(any) addr:0x020b020e
 data_020b0215 kind:data(any) addr:0x020b0215
 data_020b030c kind:data(any) addr:0x020b030c
 data_020b230c kind:data(any) addr:0x020b230c
@@ -4589,31 +4578,17 @@ data_020bfe60 kind:bss addr:0x020bfe60
 data_020bffff kind:bss addr:0x020bffff
 data_020c0000 kind:bss addr:0x020c0000
 data_020c0100 kind:bss addr:0x020c0100
-data_020c0106 kind:bss addr:0x020c0106
 data_020c0118 kind:bss addr:0x020c0118
-data_020c0201 kind:bss addr:0x020c0201
-data_020c0205 kind:bss addr:0x020c0205
-data_020c0208 kind:bss addr:0x020c0208
-data_020c020a kind:bss addr:0x020c020a
-data_020c020b kind:bss addr:0x020c020b
-data_020c0308 kind:bss addr:0x020c0308
-data_020c0402 kind:bss addr:0x020c0402
 data_020c0480 kind:bss addr:0x020c0480
 data_020c04a0 kind:bss addr:0x020c04a0
-data_020c0501 kind:bss addr:0x020c0501
-data_020c0504 kind:bss addr:0x020c0504
 data_020c06c0 kind:bss addr:0x020c06c0
 data_020c06e0 kind:bss addr:0x020c06e0
 data_020c06e8 kind:bss addr:0x020c06e8
-data_020c0703 kind:bss addr:0x020c0703
 data_020c0708 kind:bss addr:0x020c0708
 data_020c0730 kind:bss addr:0x020c0730
 data_020c0744 kind:bss addr:0x020c0744
 data_020c0754 kind:bss addr:0x020c0754
 data_020c0780 kind:bss addr:0x020c0780
-data_020c0902 kind:bss addr:0x020c0902
-data_020c0a01 kind:bss addr:0x020c0a01
-data_020c0b01 kind:bss addr:0x020c0b01
 data_020c1180 kind:bss addr:0x020c1180
 data_020c1184 kind:bss addr:0x020c1184
 data_020c11a0 kind:bss addr:0x020c11a0
@@ -4678,12 +4653,8 @@ data_020c4258 kind:bss addr:0x020c4258
 data_020c427e kind:bss addr:0x020c427e
 _ZZN12SceneManager3GetEvE8instance kind:bss addr:0x020c4288 weak
 data_020d0000 kind:bss addr:0x020d0000
-data_020d0107 kind:bss addr:0x020d0107
 data_020d0200 kind:bss addr:0x020d0200
-data_020d0203 kind:bss addr:0x020d0203
 data_020d020e kind:bss addr:0x020d020e
-data_020d020f kind:bss addr:0x020d020f
-data_020d090a kind:bss addr:0x020d090a
 data_020d42dc kind:bss addr:0x020d42dc
 gRandom kind:bss addr:0x020d42e8
 gGameHeap kind:bss addr:0x020d4300
@@ -4736,77 +4707,6 @@ gCurrentDir kind:bss addr:0x020d5488
 @100 kind:bss addr:0x020d5508 local
 data_020d5514 kind:bss addr:0x020d5514
 gSoundHeapBuffer kind:bss addr:0x020d5520
-data_020e0206 kind:bss addr:0x020e0206
-data_020e020d kind:bss addr:0x020e020d
-data_020e0fde kind:bss addr:0x020e0fde
-data_020ef022 kind:bss addr:0x020ef022
-data_020f0000 kind:bss addr:0x020f0000
-data_020f0210 kind:bss addr:0x020f0210
-data_02100000 kind:bss addr:0x02100000
-data_02100003 kind:bss addr:0x02100003
-data_02100201 kind:bss addr:0x02100201
-data_0210020a kind:bss addr:0x0210020a
-data_0210020d kind:bss addr:0x0210020d
-data_0210020f kind:bss addr:0x0210020f
-data_02104000 kind:bss addr:0x02104000
-data_02104080 kind:bss addr:0x02104080
-data_021040fc kind:bss addr:0x021040fc
-data_02108000 kind:bss addr:0x02108000
-data_02108008 kind:bss addr:0x02108008
-data_02108020 kind:bss addr:0x02108020
-data_021080c0 kind:bss addr:0x021080c0
-data_021080e0 kind:bss addr:0x021080e0
-data_02108210 kind:bss addr:0x02108210
-data_0210f800 kind:bss addr:0x0210f800
-data_0210f80f kind:bss addr:0x0210f80f
-data_0210f83f kind:bss addr:0x0210f83f
-data_0210fc00 kind:bss addr:0x0210fc00
-data_0210fe00 kind:bss addr:0x0210fe00
-data_0210fe03 kind:bss addr:0x0210fe03
-data_02110001 kind:bss addr:0x02110001
-data_02110080 kind:bss addr:0x02110080
-data_02114800 kind:bss addr:0x02114800
-data_02117000 kind:bss addr:0x02117000
-data_02118800 kind:bss addr:0x02118800
-data_02118840 kind:bss addr:0x02118840
-data_0211887f kind:bss addr:0x0211887f
-data_0211e40f kind:bss addr:0x0211e40f
-data_0211f800 kind:bss addr:0x0211f800
-data_02120080 kind:bss addr:0x02120080
-data_0212020e kind:bss addr:0x0212020e
-data_02120211 kind:bss addr:0x02120211
-data_02128840 kind:bss addr:0x02128840
-data_02129040 kind:bss addr:0x02129040
-data_02129080 kind:bss addr:0x02129080
-data_0212f0f3 kind:bss addr:0x0212f0f3
-data_0212fe8f kind:bss addr:0x0212fe8f
-data_02139840 kind:bss addr:0x02139840
-data_02140211 kind:bss addr:0x02140211
-data_02140213 kind:bss addr:0x02140213
-data_02140214 kind:bss addr:0x02140214
-data_02141081 kind:bss addr:0x02141081
-data_02144000 kind:bss addr:0x02144000
-data_0214a000 kind:bss addr:0x0214a000
-data_0214e000 kind:bss addr:0x0214e000
-data_0214f64d kind:bss addr:0x0214f64d
-data_02150215 kind:bss addr:0x02150215
-data_02150f4d kind:bss addr:0x02150f4d
-data_02150fdd kind:bss addr:0x02150fdd
-data_02154800 kind:bss addr:0x02154800
-data_0215987f kind:bss addr:0x0215987f
-data_0215f023 kind:bss addr:0x0215f023
-data_02168840 kind:bss addr:0x02168840
-data_021701db kind:bss addr:0x021701db
-data_021b02da kind:bss addr:0x021b02da
-data_021b0fdc kind:bss addr:0x021b0fdc
-data_021bf024 kind:bss addr:0x021bf024
-data_021c0303 kind:bss addr:0x021c0303
-data_021c8040 kind:bss addr:0x021c8040
-data_021d01fd kind:bss addr:0x021d01fd
-data_021f8000 kind:bss addr:0x021f8000
-data_02200001 kind:bss addr:0x02200001
-data_022001ee kind:bss addr:0x022001ee
-data_022018be kind:bss addr:0x022018be
 @564 kind:bss addr:0x0220e520 local
 @481 kind:bss addr:0x0220e52c local
 @361 kind:bss addr:0x0220e538 local

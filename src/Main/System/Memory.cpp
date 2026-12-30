@@ -19,14 +19,14 @@ struct GameHeap {
     u32 mSize;
 };
 
-extern GameHeap gGameHeap;
+GameHeap gGameHeap;
 
 static inline void CreateGameHeap() {
     void *lo = OS_GetArenaLo(0);
     void *hi = OS_GetArenaHi(0);
     OS_SetArenaLo(0, OS_InitAlloc(0, lo, hi, 1));
-    u8 *top        = (u8 *) OS_GetArenaHi(0);
-    u8 *bottom     = (u8 *) OS_GetArenaLo(0);
+    u8 *top = (u8 *) OS_GetArenaHi(0);
+    u8 *bottom = (u8 *) OS_GetArenaLo(0);
     gGameHeap.mSize = (u32) (top - bottom) & ~0xf;
     gGameHeap.mStart = (u8 *) OS_AllocFromArenaLo(0, gGameHeap.mSize, 0x20);
     s32 handle = OS_CreateHeap(0, gGameHeap.mStart, gGameHeap.mStart + gGameHeap.mSize);

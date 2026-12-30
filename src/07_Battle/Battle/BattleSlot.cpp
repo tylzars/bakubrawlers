@@ -2,19 +2,30 @@
 #include "Game/Random.hpp"
 #include "Game/GameData.hpp"
 
-extern u8 gMode1Rows[];
-extern u8 gMode2Rows[];
-extern u8 gMode5Rows[];
-extern u8 gMode0Rows[];
-extern u8 gMode3Rows[];
-extern u8 gMode4Rows[];
+extern const u8 gMode1Rows[10][4] = {{20, 30, 55, 45}, {20, 25, 60, 40}, {20, 20, 65, 35}, {20, 15, 70, 30},
+                                     {20, 15, 75, 25}, {20, 15, 80, 20}, {20, 15, 85, 15}, {20, 10, 90, 10},
+                                     {20, 10, 95, 5},  {20, 5, 100, 0}};
+extern const u8 gMode2Rows[10][4] = {{10, 50, 20, 80}, {10, 45, 30, 70}, {10, 40, 40, 60}, {10, 35, 50, 50},
+                                     {10, 30, 60, 40}, {10, 25, 70, 30}, {10, 20, 80, 20}, {10, 15, 90, 10},
+                                     {10, 13, 95, 5},  {10, 11, 100, 0}};
+extern const u8 gMode5Rows[10][4] = {{100, 23, 33, 10}, {100, 21, 30, 20}, {100, 19, 27, 30}, {100, 17, 24, 40},
+                                     {100, 15, 21, 50}, {100, 13, 18, 60}, {100, 11, 15, 70}, {100, 10, 12, 80},
+                                     {100, 10, 10, 90}, {100, 10, 8, 100}};
+extern const u8 gMode0Rows[10][4] = {{60, 1, 30, 30}, {65, 2, 30, 30}, {75, 2, 30, 20}, {80, 3, 30, 30},
+                                     {85, 3, 30, 20}, {90, 4, 30, 25}, {95, 4, 30, 20}, {95, 4, 20, 20},
+                                     {95, 4, 20, 15}, {95, 4, 20, 12}};
+extern const u8 gMode3Rows[10][4] = {{60, 1, 40, 15}, {65, 1, 35, 15}, {70, 1, 35, 15}, {75, 1, 30, 15},
+                                     {80, 1, 30, 15}, {85, 1, 25, 15}, {95, 1, 25, 15}, {95, 1, 20, 15},
+                                     {95, 1, 15, 15}, {95, 1, 10, 15}};
+extern const u8 gMode4Rows[10][4] = {{90, 30, 75, 100}, {90, 25, 55, 100}, {90, 20, 50, 100}, {90, 15, 33, 100},
+                                     {90, 10, 20, 100}, {90, 4, 7, 100},   {90, 2, 3, 50},    {90, 1, 1, 30},
+                                     {90, 1, 1, 25},    {90, 1, 1, 20}};
 
 // Per battle mode, its ten 4-byte rows (the ctor picks BattleSlot::mModeRow). Defined between the includes on purpose
 // (docs/decompiling.md, "Data layout within a section"): here, before the SoundManager and WirelessManager headers, it
 // gives the original's .bss order of their destructor nodes (WirelessManager's first).
 u8 *gModeRowTables[6] = {
-    gMode0Rows, gMode1Rows, gMode2Rows,
-    gMode3Rows, gMode4Rows, gMode5Rows,
+    (u8 *) gMode0Rows, (u8 *) gMode1Rows, (u8 *) gMode2Rows, (u8 *) gMode3Rows, (u8 *) gMode4Rows, (u8 *) gMode5Rows,
 };
 
 #include "System/SoundManager.hpp"
@@ -25,8 +36,8 @@ u8 GetCardInfo(u32 id, u32 kind);
 
 int func_ov007_02222764(int side, BattleEntry *entry) {
     int result = -1;
-    u16 *ids   = &entry->mCardId;
-    int off    = side * sizeof(BattleEntry);
+    u16 *ids = &entry->mCardId;
+    int off = side * sizeof(BattleEntry);
     if (GetCardInfo(*(u16 *) ((u8 *) ids + off), 3) == 4) {
         switch (*(u16 *) ((u8 *) ids + off)) {
             case 0x88:
@@ -52,23 +63,31 @@ int func_ov007_02222764(int side, BattleEntry *entry) {
 
 u32 BattleRand32(u32 max);
 
-extern u8 gIntervalRows[];
+extern const u8 gIntervalRows[16] = {50, 50, 45, 45, 40, 40, 35, 35, 30, 30, 25, 25, 20, 20, 15, 15};
 
-extern u8 gExtraRows[];
+extern const u8 gExtraRows[64] = {12, 20, 5, 150, 10, 0, 0, 0, 11, 20, 5, 150, 10, 0, 0, 0, 10, 20, 4, 140, 10, 0, 0, 0,
+                                  9,  20, 4, 140, 10, 0, 0, 0, 8,  20, 3, 130, 10, 0, 0, 0, 7,  20, 3, 130, 20, 0, 0, 0,
+                                  6,  20, 2, 120, 20, 0, 0, 0, 5,  20, 1, 110, 20, 0, 0, 0};
 
 // [character * 12 + mode] plus BattlePlayer::mCharacterLevel gives the ctor's mModeRow row (after its +1 / +2 cases, at
 // most 9) and func_ov007_022234f0's result (at most 7), which BattleConfrontCard multiplies a power by.
-extern u8 gCharacterModeBases[];
+extern const u8 gCharacterModeBases[6] = {4, 4, 4, 4, 4, 4};
 
-extern u8 gCharacterBg01ExtraRowBases[];
+extern const u8 gCharacterBg01ExtraRowBases[1] = {4};
 
-extern u8 gCharacterBg04ExtraRowBases[];
+extern const u8 gCharacterBg04ExtraRowBases[1] = {4};
 
-extern const u8 gCharacterIntervalRowBases[];
+extern const u8 gCharacterIntervalRowBases[1] = {5};
 
-extern const u8 gCharacterCardDelayFrameCounts[];
+extern const u8 gCharacterCardDelayFrameCounts[1] = {110};
 
-extern const u8 gCharacterCardDelayRandomRanges[];
+extern const u8 gCharacterCardDelayRandomRanges[194] = {
+    60, 0, 1, 3, 3, 1, 2, 2, 1, 1, 3, 150, 10, 0, 2, 1, 1, 2, 3, 4, 2, 2, 3, 120, 30, 0, 3, 4, 4, 3, 3, 4, 3, 3, 4, 100,
+    40, 0, 3, 2, 2, 3, 4, 2, 3, 3, 3, 120, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   0,  0, 4, 4, 4, 4, 3, 3, 4, 4, 5, 95,
+    30, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 70,  20, 0, 3, 2, 2, 3, 2, 2, 3, 3, 2, 120, 20, 0, 3, 3, 3, 4, 4, 4, 3, 4, 4, 100,
+    10, 0, 4, 3, 3, 3, 3, 3, 4, 3, 4, 80,  10, 0, 4, 2, 2, 4, 2, 4, 4, 4, 3, 120, 50, 0, 4, 4, 4, 2, 2, 2, 4, 2, 2, 100,
+    10, 0, 1, 2, 2, 1, 0, 0, 1, 1, 0, 150, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 140, 20, 0, 1, 3, 1, 1, 2, 2, 1, 1, 1, 100,
+    10, 0, 2, 1, 1, 2, 3, 1, 2, 2, 1, 120, 10, 0};
 
 BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8 unk6, BattleParam *param,
                        u8 sidePlayerValue) {
@@ -98,7 +117,7 @@ BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8
     int row = unk4 * 12;
     BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[index];
     u8 base = player->mCharacterLevel;
-    u8 *rowp = gCharacterModeBases + row;
+    const u8 *rowp = gCharacterModeBases + row;
     u32 a = rowp[mode];
     a = (u8) (a + base);
     u32 b = (u8) (gCharacterIntervalRowBases[row] + base);
@@ -122,7 +141,7 @@ BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8
         b = 7;
     }
     mModeRow = p + a * 4;
-    mIntervalRow = gIntervalRows + b * 2;
+    mIntervalRow = (u8 *) gIntervalRows + b * 2;
     if (mMode == BATTLE_MODE_CONFRONT_BG01 || mMode == BATTLE_MODE_CONFRONT_BG04) {
         u8 c;
         if (mMode == BATTLE_MODE_CONFRONT_BG01) {
@@ -134,7 +153,7 @@ BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8
         if (c >= 8) {
             c = 7;
         }
-        mExtraRow = gExtraRows + c * 8;
+        mExtraRow = (u8 *) gExtraRows + c * 8;
         mExtraEnabled = 1;
     }
     BattlePlayerList *list = gGameData.mBattlePlayers;
@@ -421,7 +440,7 @@ void BattleSlot::StartCardDelay(int sel) {
 }
 
 u32 func_ov007_022234f0(int player, u8 mode, u8 ch) {
-    u8 *rowp = gCharacterModeBases + ch * 12;
+    const u8 *rowp = gCharacterModeBases + ch * 12;
     u32 v = (u8) (gGameData.mBattlePlayers->mPlayers[player]->mCharacterLevel + rowp[mode]);
     if (v >= 8) {
         v = 7;

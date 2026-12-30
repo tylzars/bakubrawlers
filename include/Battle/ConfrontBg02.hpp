@@ -12,7 +12,7 @@ struct ConfrontEmblemStep {
     /* 03 */ u8 mMaxDelay;
     /* 04 */
 };
-extern ConfrontEmblemStep gConfrontEmblemSteps[];
+extern const ConfrontEmblemStep gConfrontEmblemSteps[];
 
 // Confrontation screen for field 02 (vs_b_bg_02_*, vs_emblem_NN_nce.bin, vs_b_obj_02_line / vs_b_obj_02_marker).
 class ConfrontBg02 : public BattleBase {
@@ -22,7 +22,8 @@ public:
     /* 6b */ PAD(0x6b, 0x6c);
     /* 6c */ ConfrontEmblemStep *mEmblemStep;
     /* 70 */ BattleData *mData;
-    /* 74 */ CellAnimation *mCellAnims[3]; // [0] emblem of the local player (0x1c000), [1] marker (0x1e000), [2] line (0x1d000)
+    /* 74 */ CellAnimation
+        *mCellAnims[3]; // [0] emblem of the local player (0x1c000), [1] marker (0x1e000), [2] line (0x1d000)
     /* 80 */ ConfrontEmblem02 *mEmblems[4];
     /* 90 */
 

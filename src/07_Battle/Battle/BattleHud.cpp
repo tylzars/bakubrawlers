@@ -1,8 +1,6 @@
 #include "System/TouchManager.hpp"
 #include "System/InputManager.hpp"
 
-
-
 #include "Battle/BattleBase.hpp"
 #include "UI/StorytalkWindow.hpp"
 #include "UI/MessageWindow.hpp"
@@ -24,13 +22,15 @@
 
 // Externals of other battle files.
 u32 BattleRand32(u32 max);
-// BattlePlayerList::mStorytalkWindow is a StorytalkWindow; BattleHud::Update and BattleObj00 drive it with SetMessage / NextPage.
+// BattlePlayerList::mStorytalkWindow is a StorytalkWindow; BattleHud::Update and BattleObj00 drive it with SetMessage /
+// NextPage.
 extern const u8 gSmallCardX[];
-extern const u32 gSmallCardCharBases[];
+extern const u32 gSmallCardCharBases[2] = {0x1a000, 0x1b000};
 extern const s32 gPushPercentScales[];
 
-BattleHud::BattleHud(BattleData *data, BattleParam *param, u8 mode, s8 *sidePlayers)
-    : SceneBase(2, 0) {
+const s32 gPushPercentScales[5] = {0x1000, 0x2000, 0x3000, 0x5000, 0x6000};
+
+BattleHud::BattleHud(BattleData *data, BattleParam *param, u8 mode, s8 *sidePlayers) : SceneBase(2, 0) {
     mLocalSide = mode;
     mSlideSidesOutDistance = 0;
     mUnk_12 = 0;
@@ -49,7 +49,7 @@ BattleHud::BattleHud(BattleData *data, BattleParam *param, u8 mode, s8 *sidePlay
     mClosed = 0;
     mTouched = 0;
     mPenToggleFrames = 0;
-    mSidePlayers = (s8 (*)[2]) sidePlayers;
+    mSidePlayers = (s8(*)[2]) sidePlayers;
     mCountdownFrames = 0;
     mCountdownFrameCount = 0;
     mStartPushPercent = 0;
@@ -393,7 +393,8 @@ void BattleHud::Update() {
             if (gGameData.mTutorialId == 0xe || (gGameData.mTutorialId >= 7 && gGameData.mTutorialId <= 10)) {
                 mState = 2;
                 gGameData.mBattlePlayers->mStorytalkWindow->LoadGraphics();
-                gGameData.mBattlePlayers->mStorytalkWindow->SetMessage(gGameData.mBattlePlayers->mStorytalkMessageIndex, 0x64, 0, 0);
+                gGameData.mBattlePlayers->mStorytalkWindow->SetMessage(gGameData.mBattlePlayers->mStorytalkMessageIndex,
+                                                                       0x64, 0, 0);
                 G2S_SetBlendBrightness(0x1f, -10);
             } else {
                 SetupCountdown();
@@ -834,7 +835,7 @@ void BattleHud::Draw() {
         pos[1] = mSide1X;
         i = 0;
         do {
-                        if (selected == mSidePlayers[i][0] || selected == mSidePlayers[i][1]) {
+            if (selected == mSidePlayers[i][0] || selected == mSidePlayers[i][1]) {
                 if (mShakeSign != 0) {
                     pos[i] += 4;
                 } else {
@@ -1268,7 +1269,11 @@ void BattleHud::DrawAbilitiesAndCards() {
         if (mLargeCardY < 0x5f) {
             mLargeCardY = 0x5f;
             if (mShakesRemaining) {
-                if (mShakeSign != 0) { y += 3; } else { y -= 3; }
+                if (mShakeSign != 0) {
+                    y += 3;
+                } else {
+                    y -= 3;
+                }
                 mShakeFrames++;
                 if (mShakeFrames >= 1) {
                     mShakeFrames = 0;

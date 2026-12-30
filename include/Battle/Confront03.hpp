@@ -9,6 +9,7 @@ struct ConfrontRow {
     /* 02 */ u8 mMinDelay;
     /* 03 */ u8 mMaxDelay;
     /* 04 */ u8 mUnk_04;
+    /* 05 */ PAD(0x05, 0x08);
 };
 
 // Confrontation screen with only emblems (no vs_b_bg file), vtables 02286078 / 022860c8.

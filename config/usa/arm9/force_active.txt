@@ -15,3 +15,4 @@ func_0201f768         # rt_soft_float_b.s: signed 64-bit remainder; nothing in t
 func_0201e7dc         # rt_float_nan.c: unreferenced, kept by the original link
 data_020be0a4         # 28 bss bytes between snd_main.c and snd_command.c: a gap unit nothing references, kept so its
                       # symbol (the end of sndMutex for dsd) is in the linked binary
+data_020a1aac         # MessageWindow: 13 unreferenced s16 after gCardAttributeValues

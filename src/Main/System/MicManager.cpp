@@ -13,6 +13,8 @@ struct MicAutoParam {
     /* 1c */
 };
 
+u8 gMicBuffer[1024];
+
 // Microphone input: starts sampling and turns the level into a blow flag with edge events.
 class MicManager {
 public:
@@ -53,17 +55,17 @@ u8 MicManager::StartSampling() {
     func_0200d2f0(1);
     func_0200d338(1);
     func_0200d338(2);
-    mParam.mType     = 2;
-    mParam.mBuffer   = gMicBuffer;
-    mParam.mSize     = 0x400;
-    mParam.mRate     = 0x105d;
-    mParam.mLoop     = 1;
+    mParam.mType = 2;
+    mParam.mBuffer = gMicBuffer;
+    mParam.mSize = 0x400;
+    mParam.mRate = 0x105d;
+    mParam.mLoop = 1;
     mParam.mCallback = NULL;
-    mParam.mArg      = NULL;
+    mParam.mArg = NULL;
     MIC_StartAutoSampling(&mParam);
     mActive = 1;
     SoundManager::Get().func_020245c4(0x32);
-    mTime        = GameSystem::Get().mFrame;
+    mTime = GameSystem::Get().mFrame;
     mHold = 0;
     mBlowing = mPrevBlowing = 0;
     mEvents = 0;
@@ -82,13 +84,13 @@ void MicManager::StopSampling() {
 }
 
 void MicManager::ResetTimeAndEvents() {
-    mTime   = GameSystem::Get().mFrame;
+    mTime = GameSystem::Get().mFrame;
     mEvents = 0;
 }
 
 void MicManager::Update() {
     s32 level = 0;
-    mEvents   = 0;
+    mEvents = 0;
     if (mActive == 1) {
         if (GameSystem::Get().mFrame - mTime >= 0xb4) {
             s8 *sample = func_0200c9ac();

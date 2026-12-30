@@ -21,6 +21,14 @@ public:
     void SetDirection(const s16 *direction);
 };
 
+struct ModelLightEntry {
+    /* 00 */ u8 mEnabled;
+    /* 01 */ PAD(0x01, 0x02);
+    /* 02 */ u16 mColor;
+    /* 04 */ s16 mDirection[3];
+    /* 0a */
+};
+
 // Four lights read from a 10 byte per light table (ctor 02029ca8, dtor 02029d18).
 class ModelLightGroup {
 public:
@@ -59,7 +67,8 @@ public:
     /* 10 */
 
     UnkStruct_0205401c();
-    UnkStruct_0205401c *Release(); // SpriteManager::RestoreSlot(0), then deletes the story character, character and shadow
+    UnkStruct_0205401c *
+    Release(); // SpriteManager::RestoreSlot(0), then deletes the story character, character and shadow
     void Create(u32 unk1, u32 unk2, u32 unk3, u32 unk4); // unk2 != 0 first calls SpriteManager::SaveSlot(0)
     void SetParams(const CharacterParams *params);
     void StartAnim(u32 unk1, u32 unk2);
@@ -145,7 +154,8 @@ public:
     void Init();
     BOOL Advance();
     void InitChannel(u32 channel, ModelAnimFile *anim, u8 *table);
-    void ResetFrames(); // clears mReachedEnd, every channel to frame 0 (channel 0 also func_020299ec, channel 2 func_02031518 per entry)
+    void ResetFrames(); // clears mReachedEnd, every channel to frame 0 (channel 0 also func_020299ec, channel 2
+ // func_02031518 per entry)
     s32 GetFrameCountForSet(u32 set);
     void StepAnimObjAndRecordEnd(NNSG3dAnmObj *obj);
     BOOL StepAnimObj(NNSG3dAnmObj *obj);
@@ -161,11 +171,11 @@ public:
 typedef ModelFile ModelInstanceData;
 
 // ModelInstance::mOwnFlags bits: what ~ModelInstance frees besides the instance (0 = nothing).
-#define MODEL_OWN_ANIM      1 // delete mAnim
-#define MODEL_OWN_FILE      2 // mModelFile->Release() and delete
-#define MODEL_OWN_TEXTURE   4 // mModelFile->mTexture->Release() and delete
+#define MODEL_OWN_ANIM 1 // delete mAnim
+#define MODEL_OWN_FILE 2 // mModelFile->Release() and delete
+#define MODEL_OWN_TEXTURE 4 // mModelFile->mTexture->Release() and delete
 #define MODEL_OWN_ANIM_DATA 8 // mAnim->FreeAnimData()
-#define MODEL_OWN_ALL       (MODEL_OWN_ANIM | MODEL_OWN_FILE | MODEL_OWN_TEXTURE | MODEL_OWN_ANIM_DATA)
+#define MODEL_OWN_ALL (MODEL_OWN_ANIM | MODEL_OWN_FILE | MODEL_OWN_TEXTURE | MODEL_OWN_ANIM_DATA)
 
 // A drawable instance of an NSBMD model; deleted through its virtual destructor.
 class ModelInstance {
@@ -180,7 +190,8 @@ public:
     /* 58 */ ModelFile *mModelFile;
     /* 5c */ ModelAnim *mAnim;
     /* 60 */ NNSG3dAnmObj *mExtraAnim;
-    /* 64 */ MtxFx43 *mCallbackMtx; // StoreCallbackMtx writes entry -1 (before the array) when rs->mFlags & 0x10 is clear
+    /* 64 */ MtxFx43
+        *mCallbackMtx; // StoreCallbackMtx writes entry -1 (before the array) when rs->mFlags & 0x10 is clear
     /* 68 */ u8 mOwnFlags;
     /* 69 */ u8 mUseBoxTest;
     /* 6a */ u8 mAnimStarted;

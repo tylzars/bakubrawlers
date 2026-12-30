@@ -10,11 +10,14 @@
 #include "System/FileSystem.hpp"
 
 // One 0x14-byte motion record of the table at 0x02279080.
-extern BattleObj01Motion gBattleObj01Motions[];
+extern const BattleObj01Motion gBattleObj01Motions[3] = {
+    {5.0f, 2.0f, 1.0f, 5.0f, 0.5f},
+    {5.0f, 2.0f, 1.0f, 8.0f, 0.2f},
+    {5.0f, 1.0f, 1.0f, 5.0f, 0.5f},
+};
 
 void NormalizeXY(float x, float y, float *out);
 int PointDistance(int x1, int y1, int x2, int y2);
-
 
 BattleObj01::BattleObj01(u8 layer, u32 charBase) {
     mMoving = 0;
@@ -47,7 +50,7 @@ BOOL BattleObj01::Start(u8 fast, int x, int y, s16 targetX, s16 targetY, u16 ang
     if (mMoving) {
         return 0;
     }
-    mMotion = &gBattleObj01Motions[motion];
+    mMotion = (BattleObj01Motion *) &gBattleObj01Motions[motion];
     u8 anim;
     if (fast != 0) {
         anim = 15;

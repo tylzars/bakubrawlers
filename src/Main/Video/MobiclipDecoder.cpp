@@ -2,7 +2,9 @@
 extern "C" {
 typedef void *(*F4)(void *, void *, u32);
 int PlayerNextFrame(P *p) {
-    if (p->o98 == p->frames) return 0;
+    if (p->o98 == p->frames) {
+        return 0;
+    }
     p->o98++;
     int old = p->cur;
     p->cur = (old + 1) % 2;
@@ -37,7 +39,9 @@ extern "C" void MIi_CpuCopy16(void *, u32, u32);
 extern const int data_0209d568[];
 
 int PlayerDecodeFrame(P *p) {
-    if (p->o9c > p->oa0) return 0;
+    if (p->o9c > p->oa0) {
+        return 0;
+    }
     int k;
     if (*(u16 *) p->ctx->ptr & 0x8000) {
         p->oa4 = 1;
@@ -56,23 +60,35 @@ int PlayerDecodeFrame(P *p) {
     p->od0 = 0;
     for (i = 0; i < 6; i++) {
         p->oac[i]++;
-        if (p->oa8 == p->oac[i]) p->oac[i] = 0;
+        if (p->oa8 == p->oac[i]) {
+            p->oac[i] = 0;
+        }
     }
     p->oa0++;
     return 1;
 }
 
-struct Conv { void *y, *u, *dst; u32 w; u32 a, b, c; };
+struct Conv {
+    void *y, *u, *dst;
+    u32 w;
+    u32 a, b, c;
+};
 int PlayerConvertFrame(P *p, u32 a, u32 b, int c) {
-    if (p->o9c >= p->oa0) return 0;
+    if (p->o9c >= p->oa0) {
+        return 0;
+    }
     if (c != 0) {
         if (p->o68 == 0) {
             p->o68 = MobiclipAlloc(p->o14 << 8);
-            if (p->o68 == 0) return 0;
+            if (p->o68 == 0) {
+                return 0;
+            }
         }
         if (p->o6c == 0) {
             p->o6c = MobiclipAlloc((p->o14 >> 1) << 8);
-            if (p->o6c == 0) return 0;
+            if (p->o6c == 0) {
+                return 0;
+            }
         }
         void *s[9];
         s[0] = p->o5c[p->oc4];
@@ -83,7 +99,11 @@ int PlayerConvertFrame(P *p, u32 a, u32 b, int c) {
         s[5] = (void *) p->o14;
         s[6] = p->o64[p->oc4];
         s[7] = func_0203bf80();
-        if (c == 2) { s[8] = 0; } else { s[8] = (void *) 1; }
+        if (c == 2) {
+            s[8] = 0;
+        } else {
+            s[8] = (void *) 1;
+        }
         func_0209d02c(s);
         p->o3c = p->o68;
         p->o40 = p->o6c;
@@ -96,26 +116,38 @@ int PlayerConvertFrame(P *p, u32 a, u32 b, int c) {
     ConvertPlanes(&p->o3c);
     p->o9c++;
     p->oc4++;
-    if (p->oc4 == p->oa8) p->oc4 = 0;
+    if (p->oc4 == p->oa8) {
+        p->oc4 = 0;
+    }
     return 1;
 }
 
 int PlayerSkipFrame(P *p) {
-    if (p->o9c >= p->oa0) return 0;
+    if (p->o9c >= p->oa0) {
+        return 0;
+    }
     p->o9c++;
     p->oc4++;
-    if (p->oc4 == p->oa8) p->oc4 = 0;
+    if (p->oc4 == p->oa8) {
+        p->oc4 = 0;
+    }
     return 1;
 }
 
 // blocks per channel in the current frame (oc8 = o1e channels times this)
-u32 PlayerGetAudioBlockCount(P *p) { return p->o88[p->cur]; }
+u32 PlayerGetAudioBlockCount(P *p) {
+    return p->o88[p->cur];
+}
 
 #define CH(p) ((Chan *) ((p)->o58 + (p)->od0 * 0x14f8))
 int PlayerReadAudioBlock(P *p, u32 v) {
-    if (p->occ == p->oc8) return 0;
+    if (p->occ == p->oc8) {
+        return 0;
+    }
     u32 t = p->o1c;
-    if (t == 0) return 0;
+    if (t == 0) {
+        return 0;
+    }
     if (t == 1) {
         *(u8 **) (p->o58 + p->od0 * 0x14f8) = p->ctx->ptr;
         ((u32 *) CH(p))[1] = v;
@@ -147,12 +179,16 @@ int PlayerReadAudioBlock(P *p, u32 v) {
 
 // Tests o20 == 0 where PlayerReadAudioBlock tests the type o1c == 0, so a type-0 stream with o20 != 0 skips 0x200.
 int PlayerSkipAudioBlock(P *p) {
-    if (p->occ == p->oc8) return 0;
-    if (p->o20 == 0) return 0;
+    if (p->occ == p->oc8) {
+        return 0;
+    }
+    if (p->o20 == 0) {
+        return 0;
+    }
     u32 t = p->o1c;
     if (t == 1) {
         u8 *q = p->ctx->ptr;
-        p->ctx->ptr = q + data_0209d568[((u32) *(u16 *) (q + 2) >> 12) & 3];
+        p->ctx->ptr = q + data_0209d568[((u32) * (u16 *) (q + 2) >> 12) & 3];
     } else if (t == 2) {
         p->ctx->ptr += 0x28;
     } else if (t == 3) {
@@ -178,8 +214,14 @@ int PlayerSkipAudioBlock(P *p) {
 struct Reader {
     static void *operator new(unsigned long size);
 };
-void *Reader::operator new(unsigned long n) { return MobiclipAlloc(n); }
+const int data_0209d568[4] = {0x14, 0xe, 0xc, 0xa};
+
+void *Reader::operator new(unsigned long n) {
+    return MobiclipAlloc(n);
+}
 
 extern "C" {
-void func_0203b64c(void *q) { MobiclipFree(q); }
+void func_0203b64c(void *q) {
+    MobiclipFree(q);
+}
 }

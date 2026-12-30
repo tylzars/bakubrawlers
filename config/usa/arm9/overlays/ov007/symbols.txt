@@ -947,7 +947,6 @@ _ZN20GimmickIkazuchiStart19func_ov007_022789e0Ei kind:function(arm,size=0x13c) a
 gEntryNumberX kind:data(any) addr:0x02278b1c
 gBattleParams kind:data(any) addr:0x02278b20
 gAttributeRates kind:data(any) addr:0x02278b68
-data_ov007_02278b74 kind:data(any) addr:0x02278b74
 gConfrontEmblemSteps kind:data(any) addr:0x02278bf8
 gConfrontRows kind:data(any) addr:0x02278c0c
 gIntervalRows kind:data(any) addr:0x02278c34
@@ -1139,7 +1138,6 @@ data_ov007_0227a284 kind:data(any) addr:0x0227a284
 gMapObjFieldTables kind:data(any) addr:0x0227a2bc
 gMapObjKindTables kind:data(any) addr:0x0227a2fc
 gCornerCells kind:data(any) addr:0x0227a33c
-data_ov007_0227a33d kind:data(any) addr:0x0227a33d
 sRewardRates kind:data(any) addr:0x0227a350 local
 sAnimPos kind:data(any) addr:0x0227a359 local
 sRankTable kind:data(any) addr:0x0227a37b local
@@ -1220,14 +1218,12 @@ _ZZ11LightSetupsvE7sLights kind:data(any) addr:0x0227af68 weak
 sPlayerTemplates kind:data(any) addr:0x0227b0a8 local
 gPlayerEffectIds kind:data(any) addr:0x0227bc9c
 gShootCurves kind:data(any) addr:0x0227bca0
-data_ov007_0227bca1 kind:data(any) addr:0x0227bca1
 gAxisZ kind:data(any) addr:0x0227bcac
 gNonCpuPushScales kind:data(any) addr:0x0227bcb8
 gCpuPushScales kind:data(any) addr:0x0227bcc4
 gFieldRotZAdjust kind:data(any) addr:0x0227bcd0
 gDotOffsets kind:data(any) addr:0x0227bce0
 gCpuPushIntervalRanges kind:data(any) addr:0x0227bcf8
-data_ov007_0227bcfc kind:data(any) addr:0x0227bcfc
 sShootCells kind:data(any) addr:0x0227bd10 local
 sShootItems kind:data(any) addr:0x0227bd2c local
 @1013 kind:data(any) addr:0x0227bf94 local

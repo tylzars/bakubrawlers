@@ -71,6 +71,7 @@ libs/cri/src/cri_adx_hdr.c:
     .text       start:0x0203edc4 end:0x0203f714
 
 libs/cri/src/cri_adx_dec.c:
+    complete
     .text       start:0x0203f714 end:0x02040110
     .rodata     start:0x0209e2e4 end:0x0209e324
     .bss        start:0x02215c78 end:0x02215c7c
@@ -127,7 +128,11 @@ libs/cri/src/cri_mem_blk.c:
     .data       start:0x020b0078 end:0x020b0120
 
 libs/cri/src/cri_ahx_play.c:
+    complete
     .text       start:0x0204d968 end:0x0204dff4
+    .rodata     start:0x0209e420 end:0x0209e424
+    .data       start:0x020af5e0 end:0x020afa58
+    .bss        start:0x02218f38 end:0x02218f40
 
 libs/cri/src/cri_adx_hdrparse.c:
     complete

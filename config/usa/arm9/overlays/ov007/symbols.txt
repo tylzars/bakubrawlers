@@ -1230,9 +1230,8 @@ sMarkerScale kind:data(any) addr:0x0227bfdc local
 @696 kind:data(any) addr:0x0227bff4 local
 @694 kind:data(any) addr:0x0227c000 local
 @599 kind:data(any) addr:0x0227c00c local
-gCardEffectMiddleFrameCounts kind:data(any) addr:0x0227c018
+gCardEffectMiddleFrameCounts kind:data(any) addr:0x0227c018 local
 gCardEffectInfos kind:data(any) addr:0x0227c02c
-data_ov007_0227c030 kind:data(any) addr:0x0227c030
 @996 kind:data(any) addr:0x0227c0c4 local
 data_ov007_0227c0d0 kind:data(any) addr:0x0227c0d0
 data_ov007_0227c0e4 kind:data(any) addr:0x0227c0e4
@@ -2193,31 +2192,31 @@ _ZTV11BattleShoot kind:data(any) addr:0x0228a5a0
 @4491 kind:data(any) addr:0x0228aa08 local
 @4492 kind:data(any) addr:0x0228aa0c local
 @4521 kind:data(any) addr:0x0228aa1c local
-data_ov007_0228aa30 kind:data(any) addr:0x0228aa30
-data_ov007_0228aa3c kind:data(any) addr:0x0228aa3c
-data_ov007_0228aa48 kind:data(any) addr:0x0228aa48
-data_ov007_0228aa54 kind:data(any) addr:0x0228aa54
-data_ov007_0228aa60 kind:data(any) addr:0x0228aa60
-data_ov007_0228aa70 kind:data(any) addr:0x0228aa70
-data_ov007_0228aa80 kind:data(any) addr:0x0228aa80
-data_ov007_0228aa90 kind:data(any) addr:0x0228aa90
-data_ov007_0228aaa0 kind:data(any) addr:0x0228aaa0
-data_ov007_0228aab0 kind:data(any) addr:0x0228aab0
-data_ov007_0228aac0 kind:data(any) addr:0x0228aac0
-data_ov007_0228aad0 kind:data(any) addr:0x0228aad0
-data_ov007_0228aae0 kind:data(any) addr:0x0228aae0
-data_ov007_0228aaf0 kind:data(any) addr:0x0228aaf0
-data_ov007_0228ab04 kind:data(any) addr:0x0228ab04
-data_ov007_0228ab18 kind:data(any) addr:0x0228ab18
-data_ov007_0228ab2c kind:data(any) addr:0x0228ab2c
-data_ov007_0228ab40 kind:data(any) addr:0x0228ab40
-data_ov007_0228ab54 kind:data(any) addr:0x0228ab54
+@446 kind:data(any) addr:0x0228aa30 local
+@440 kind:data(any) addr:0x0228aa3c local
+@449 kind:data(any) addr:0x0228aa48 local
+@445 kind:data(any) addr:0x0228aa54 local
+@435 kind:data(any) addr:0x0228aa60 local
+@442 kind:data(any) addr:0x0228aa70 local
+@441 kind:data(any) addr:0x0228aa80 local
+@443 kind:data(any) addr:0x0228aa90 local
+@444 kind:data(any) addr:0x0228aaa0 local
+@448 kind:data(any) addr:0x0228aab0 local
+@453 kind:data(any) addr:0x0228aac0 local
+@447 kind:data(any) addr:0x0228aad0 local
+@451 kind:data(any) addr:0x0228aae0 local
+@438 kind:data(any) addr:0x0228aaf0 local
+@452 kind:data(any) addr:0x0228ab04 local
+@436 kind:data(any) addr:0x0228ab18 local
+@437 kind:data(any) addr:0x0228ab2c local
+@450 kind:data(any) addr:0x0228ab40 local
+@439 kind:data(any) addr:0x0228ab54 local
 _ZTV16BattleCardEffect kind:data(any) addr:0x0228ab68
-@888 kind:data(any) addr:0x0228ab7c local
-@889 kind:data(any) addr:0x0228ab90 local
-@890 kind:data(any) addr:0x0228aba4 local
-@891 kind:data(any) addr:0x0228abb0 local
-@892 kind:data(any) addr:0x0228abbc local
+@907 kind:data(any) addr:0x0228ab7c local
+@908 kind:data(any) addr:0x0228ab90 local
+@909 kind:data(any) addr:0x0228aba4 local
+@910 kind:data(any) addr:0x0228abb0 local
+@911 kind:data(any) addr:0x0228abbc local
 data_ov007_0228abc0 kind:data(any) addr:0x0228abc0
 @645 kind:data(any) addr:0x0228abc4 local
 sTests kind:data(any) addr:0x0228abe4 local
@@ -2447,8 +2446,8 @@ sResources kind:bss addr:0x0228b800 local
 @566 kind:bss addr:0x0228bafc local
 @514 kind:bss addr:0x0228bb08 local
 @778 kind:bss addr:0x0228bb14 local
-@457 kind:bss addr:0x0228bb20 local
 @416 kind:bss addr:0x0228bb2c local
+@579 kind:bss addr:0x0228bb20 local
 @790 kind:bss addr:0x0228bb38 local
 @542 kind:bss addr:0x0228bb44 local
 @367 kind:bss addr:0x0228bb50 local

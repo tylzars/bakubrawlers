@@ -103,3 +103,7 @@ alias data_02217c40 data_02217a3c 516
 alias data_0221739c gPool3Count 688
 alias data_022173a0 gPool3Count 692
 alias data_022176b0 gPool3Count 1476
+alias data_0221888a data_02218544 838
+alias data_0221888c data_02218544 840
+alias data_02218890 data_02218544 844
+alias data_022188a0 data_02218544 860

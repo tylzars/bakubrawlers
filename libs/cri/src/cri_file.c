@@ -104,14 +104,14 @@ extern void UnreserveSndStrmChannels(void *);
 extern void SndOutStop(void *);
 extern void CopyBytes(void *, int, int);
 
-extern char data_02218544[0x100];
-extern CriMsgCb data_0221853c;
-extern int data_02218644;
-extern CriNameEnt *data_02218648;
-extern CriErrCb data_0221864c;
-extern CriFil data_02218654[10];
-extern int data_02218884;
-extern CriPool data_02218888[8];
+CriPool data_02218888[8];
+int data_02218884;
+CriFil data_02218654[10];
+CriErrCb data_0221864c;
+CriNameEnt *data_02218648;
+int data_02218644;
+struct { char text[0x100]; } data_02218544;
+CriMsgCb data_0221853c;
 const char *volatile const data_0209e41c = "\nMFCI/NITRO Ver.1.22 Build:Apr 28 2008 14:12:45\n";
 
 extern void CriFilCallErrorCallback(int, void *);
@@ -130,8 +130,6 @@ extern void func_02049460(CriFil *);
 extern CriNameEnt *CriNameTableFind(char *);
 extern void CriFilLockEnter(void);
 extern void CriFilLockLeave(void);
-
-char data_02218544[0x100];
 
 void func_02049150(CriFlagObj *p, int v) {
     int t;
@@ -160,13 +158,13 @@ void func_020491c4(CriFlagObj *p, int v) {
 }
 
 void func_020491d0(void) {
-    memset(data_02218544, 0, 0x100);
+    memset(data_02218544.text, 0, 0x100);
     data_0221853c.fn = 0;
     data_0221853c.arg = 0;
 }
 
 void func_02049200(void) {
-    memset(data_02218544, 0, 0x100);
+    memset(data_02218544.text, 0, 0x100);
     data_0221853c.fn = 0;
     data_0221853c.arg = 0;
 }
@@ -177,9 +175,9 @@ void CriMsgSetCallback(void (*fn)(int, char *), int arg) {
 }
 
 void CriMsgSendText(char *msg) {
-    strncpy(data_02218544, msg, 0xff);
+    strncpy(data_02218544.text, msg, 0xff);
     if (data_0221853c.fn) {
-        data_0221853c.fn(data_0221853c.arg, data_02218544);
+        data_0221853c.fn(data_0221853c.arg, data_02218544.text);
     }
 }
 
@@ -325,6 +323,38 @@ void CriFilInit(CriFil *f) {
     f->state = 0;
     f->used = 1;
 }
+
+void func_02049464(void);
+void CriFilSetErrorCallback(void (*fn)(int, int, int), int arg);
+CriFil *CriFilAlloc(char *name, int a1, int a2);
+void CriFilDealloc(CriFil *f);
+int CriFilSetPos(CriFil *f, int off, int whence);
+int CriFilGetPos(CriFil *f);
+int CriFilRead(CriFil *f, int n, char *buf);
+int CriFilGetState(CriFil *f);
+int CriFilGetBlockSize(CriFil *f);
+void CriFilSetBlockSize(CriFil *f, int ss);
+int func_02049960(CriFil *f, int id);
+CriFilVt data_020ae0cc = {
+    func_02049464,
+    CriFilSetErrorCallback,
+    CriParseHexPairSecond,
+    0,
+    CriFilAlloc,
+    CriFilDealloc,
+    CriFilSetPos,
+    CriFilGetPos,
+    CriFilRead,
+    0,
+    CriFilResetState,
+    CriFilGetState,
+    CriFilGetBlockSize,
+    CriFilSetBlockSize,
+    CriFilGetLastReadSize,
+    {0},
+    func_02049960,
+    0,
+};
 
 CriFil *CriFilAlloc(char *name, int a1, int a2) {
     CriFil *f;
@@ -601,27 +631,3 @@ void func_02049c04(CriPool *p) {
     p->used = 0;
 }
 
-CriFilVt data_020ae0cc = {
-    func_02049464,
-    CriFilSetErrorCallback,
-    CriParseHexPairSecond,
-    0,
-    CriFilAlloc,
-    CriFilDealloc,
-    CriFilSetPos,
-    CriFilGetPos,
-    CriFilRead,
-    0,
-    CriFilResetState,
-    CriFilGetState,
-    CriFilGetBlockSize,
-    CriFilSetBlockSize,
-    CriFilGetLastReadSize,
-    {0},
-    func_02049960,
-    0,
-};
-
-CriMsgCb data_0221853c;
-CriFil data_02218654[10];
-CriPool data_02218888[8];

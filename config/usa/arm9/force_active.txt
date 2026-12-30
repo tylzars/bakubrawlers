@@ -18,3 +18,4 @@ data_020be0a4         # 28 bss bytes between snd_main.c and snd_command.c: a gap
 data_020a1aac         # MessageWindow: 13 unreferenced s16 after gCardAttributeValues
 # Eight words of os_exception.c that no code reads or writes.
 data_020bdf78
+data_020aca40         # cri_adx_err.c: a word holding 1 after its strings; nothing in the program reads it

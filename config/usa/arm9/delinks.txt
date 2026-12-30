@@ -67,8 +67,10 @@ libs/cri/src/cri_adx_ctrl.c:
     .bss        start:0x022167d8 end:0x02216808
 
 libs/cri/src/cri_adx_ctrl2.c:
+    complete
     .text       start:0x02043c14 end:0x02044614
     .data       start:0x020acfc0 end:0x020ad000
+    .bss        start:0x02216808 end:0x0221684c
 
 libs/cri/src/cri_adx_buf.c:
     complete

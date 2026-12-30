@@ -24,6 +24,7 @@ typedef struct CriStmSlot {
 extern CriStmSys gCriStmSys;    /* 0x022160f4 */
 extern CriStmSlot gCriStm[4];   /* 0x02216108 */
 
+const char data_0209e324[] = "\nADXT/NITRO Ver.10.56 Build:Apr 28 2008 14:12:39\n\0Append: MW4020\n";
 #pragma explicit_zero_data on
 char *data_020aca44 = 0;
 #pragma explicit_zero_data reset
@@ -90,7 +91,7 @@ int func_0204047c(void) {
 
 /* Counted: the set-up runs on the first call only; the two lines before the refcnt test run on every call. */
 void CriInit(void) {
-    data_020aca44 = "\nADXT/NITRO Ver.10.56 Build:Apr 28 2008 14:12:39\n\0Append: MW4020\n";
+    data_020aca44 = (char *) data_0209e324;
     func_02051540();
     if (data_02215dc0[3] == 0) {
         func_0203ed54();

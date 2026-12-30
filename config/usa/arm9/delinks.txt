@@ -17,7 +17,11 @@ libs/cri/src/cri_stm.c:
     .data       start:0x020acb8c end:0x020acb98
 
 libs/cri/src/cri_init.c:
+    complete
     .text       start:0x0204046c end:0x020407bc
+    .rodata     start:0x0209e324 end:0x0209e368
+    .data       start:0x020aca44 end:0x020acaf4
+    .bss        start:0x02215dbc end:0x022160e4
 
 libs/cri/src/cri_stm_c.c:
     complete

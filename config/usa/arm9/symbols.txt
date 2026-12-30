@@ -3481,16 +3481,16 @@ gChannelPathFormat kind:data(any) addr:0x020ac960
 @413 kind:data(any) addr:0x020ac9d8 local
 @435 kind:data(any) addr:0x020ac9fc local
 @476 kind:data(any) addr:0x020aca24 local
-data_020aca2c kind:data(any) addr:0x020aca2c
-data_020aca34 kind:data(any) addr:0x020aca34
-data_020aca3c kind:data(any) addr:0x020aca3c
+@22 kind:data(any) addr:0x020aca2c local
+@39 kind:data(any) addr:0x020aca34 local
+@86 kind:data(any) addr:0x020aca3c local
 data_020aca40 kind:data(any) addr:0x020aca40
 data_020aca44 kind:data(any) addr:0x020aca44
-data_020aca48 kind:data(any) addr:0x020aca48
-data_020aca58 kind:data(any) addr:0x020aca58
-data_020aca68 kind:data(any) addr:0x020aca68
-data_020aca7c kind:data(any) addr:0x020aca7c
-data_020acac8 kind:data(any) addr:0x020acac8
+@17 kind:data(any) addr:0x020aca48 local
+@18 kind:data(any) addr:0x020aca58 local
+@19 kind:data(any) addr:0x020aca68 local
+@39 kind:data(any) addr:0x020aca7c local
+@40 kind:data(any) addr:0x020acac8 local
 data_020acaf4 kind:data(any) addr:0x020acaf4
 data_020acb14 kind:data(any) addr:0x020acb14
 data_020acb38 kind:data(any) addr:0x020acb38

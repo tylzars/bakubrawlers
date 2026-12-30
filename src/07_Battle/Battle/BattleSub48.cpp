@@ -193,7 +193,7 @@ void BattleSub48::LoadGraphics() {
                         }
                         break;
                 }
-                if (gGameData.mUnk_9a_2) {
+                if (gGameData.mAutoCardPick) {
                     mCellAnims[2]->SetAnimation(10);
                     mUnk_0e_0 = 1;
                 }

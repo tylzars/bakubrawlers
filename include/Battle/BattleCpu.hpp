@@ -15,9 +15,9 @@ public:
     /* 1c */ VecFx32 mTargets[4];
     /* 4c */ s32 mPushOffsetX;
     /* 50 */ s32 mPushOffsetZ;
-    /* 54 */ s32 mUnk_54;
-    /* 58 */ s32 mUnk_58;
-    /* 5c */ s32 mUnk_5c;
+    /* 54 */ s32 mTargetingFrameLimit;
+    /* 58 */ s32 mPushMoveFrameLimit;
+    /* 5c */ s32 mOpponentPushMoveFrameLimit;
     /* 60 */ u16 mPushOffsetFrameCounts[8];
     /* 70 */ u16 mPushOffsetFrames;
     /* 72 */ u16 mPushOffsetInterval;
@@ -27,9 +27,9 @@ public:
     /* 78 */ u8 mUnk_78;
     /* 79 */ u8 mPlayer;
     /* 7a */ u8 mRecord;
-    /* 7b */ u8 mUnk_7b;
+    /* 7b */ u8 mWinSituation;
     /* 7c */ PAD(0x7c, 0x7d);
-    /* 7d */ u8 mUnk_7d;
+    /* 7d */ u8 mTotalWinCount;
     /* 7e */ u8 mSpKind;
     /* 7f */ u8 mTargetNodeIndices[4];
     /* 83 */ u8 mTargetIndex; // (+ 1) % mJumpObjCount per target; set to 0 only by the ctor
@@ -40,7 +40,7 @@ public:
 
     BattleCpu(u32 player);
     virtual ~BattleCpu();
-    void func_ov007_02231038();
+    void RefreshWinSituation();
     u8 TryPickUnflaggedSlot54();
     u8 PickMarkerCell();
     u8 PickRecord();
@@ -53,7 +53,7 @@ public:
     void StopJumpObjTargets();
     void RandomizePushOffsets();
     void SetPushOffset();
-    bool func_ov007_02232e04(u32 a, u32 b, u32 c);
+    bool DoesCardSuitRecord(u32 a, u32 b, u32 c);
     // (0, 0) unless the player's mCharacterLevel != 0 and mPushOffsetFrames % mPushOffsetInterval == 0
     void GetPushOffset(s32 *x, s32 *z);
 };

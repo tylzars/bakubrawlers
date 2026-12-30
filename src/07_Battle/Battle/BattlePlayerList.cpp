@@ -83,7 +83,7 @@ BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
 void SetupTutorial(BattlePlayerList *list);
 void InitPlayerListDisplay();
 void RemoveMarker(BattlePlayerList *list, u8 index);
-extern "C" BOOL func_ov007_02263150(BattlePlayerList *list);
+extern "C" BOOL HasThreeWins(BattlePlayerList *list);
 void func_ov007_02269ee4(BattlePlayer *player, u32 reset);
 u32 GetTexVariant(u32 a, u32 b);
 extern u8 data_020d4444[];
@@ -97,7 +97,7 @@ BattlePlayerList::BattlePlayerList() : SceneBase(0x3e8, 0) {
     mRepeatTurn = 0;
     mSavedTutorialNumber = 0;
     mStorytalkMessageIndex = 0;
-    mUnk_2b0 = 0;
+    mTutorialGoalMet = 0;
     if (gGameData.mTutorialPart) {
         NNS_SndHeapLoadState(SoundManager::Get().mHeap, 2);
     } else {
@@ -368,13 +368,13 @@ void BattlePlayerList::Update() {
                     mState = 0x22;
                     SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                     if (result != 1) {
-                        if (gGameData.mTutorialId == 0xc && mUnk_2b0 == 0) {
-                            gGameData.mUnk_86++;
+                        if (gGameData.mTutorialId == 0xc && mTutorialGoalMet == 0) {
+                            gGameData.mTutorialFailCount++;
                         } else {
-                            gGameData.mUnk_86 = 0;
+                            gGameData.mTutorialFailCount = 0;
                         }
                     } else {
-                        gGameData.mUnk_86++;
+                        gGameData.mTutorialFailCount++;
                     }
                     return;
                 }
@@ -388,10 +388,10 @@ void BattlePlayerList::Update() {
                     if (result == 1) {
                         mState = 0x22;
                         SpriteManager::Get().StartFade(FADE_MODE_DOWN);
-                        gGameData.mUnk_86++;
+                        gGameData.mTutorialFailCount++;
                         return;
                     } else if (mLocalPlayer == mTurnPlayer) {
-                        gGameData.mUnk_86 = 0;
+                        gGameData.mTutorialFailCount = 0;
                         gGameData.mTutorialPart++;
                     }
                 } else {
@@ -431,8 +431,8 @@ void BattlePlayerList::Update() {
                         slot = mUnits[mUnitB].mRecord;
                     }
                     BattlePlayer *p = mPlayers[owner];
-                    p->mUnk_fe = 1;
-                    p->mUnk_ee++;
+                    p->mNewWinPending = 1;
+                    p->mWinCount++;
                     RemoveMarker(this, mUnits[mUnitA].mMarker);
                     BattleRecord *used = &mPlayers[owner]->mRecords[slot];
                     mTexVariant = GetTexVariant(used->mBakuganId, used->mAttribute);
@@ -473,8 +473,8 @@ void BattlePlayerList::Update() {
                     }
                     {
                         BattlePlayer *current = mPlayers[mTurnPlayer];
-                        current->mRecords[rec].mUnk_04 = current->mRecords[rec].mUnk_0b * 10;
-                        current->mRecords[rec].mUnk_06 = 0;
+                        current->mRecords[rec].mGp = current->mRecords[rec].mBaseGpTens * 10;
+                        current->mRecords[rec].mGpBonus = 0;
                     }
                     mState = 0x12;
                     break;
@@ -514,8 +514,8 @@ void BattlePlayerList::Update() {
                     }
                     if (ownerA == ownerB) {
                         BattlePlayer *p = mPlayers[ownerA];
-                        p->mUnk_fe = 1;
-                        p->mUnk_ee++;
+                        p->mNewWinPending = 1;
+                        p->mWinCount++;
                         mState = 0x14;
                         slot = mUnits[mUnitA].mRecord;
                         BattleRecord *recs = mPlayers[ownerA]->mRecords;
@@ -562,13 +562,13 @@ void BattlePlayerList::Update() {
                     u8 tp = mUnits[mUnitB].mPlayer;
                     u8 sp = mUnits[mUnitA].mPlayer;
                     BattlePlayer *p = mPlayers[tp];
-                    p->mUnk_fe = 1;
-                    p->mUnk_ee++;
+                    p->mNewWinPending = 1;
+                    p->mWinCount++;
                     mState = 0x16;
                     RemoveMarker(this, mUnits[mUnitA].mMarker);
                     slot = mUnits[mUnitA].mRecord;
                     BattleRecord *source = &mPlayers[sp]->mRecords[slot];
-                    mPlayers[tp]->PushHistory(source->mUnk_04, source->mAttribute);
+                    mPlayers[tp]->PushHistory(source->mGp, source->mAttribute);
                     BattlePlayer *holder = *(BattlePlayer *volatile *) &mPlayers[tp];
                     slot = *(volatile u8 *) &mUnits[mUnitB].mRecord;
                     BattleRecord *target = &holder->mRecords[slot];
@@ -660,13 +660,13 @@ void BattlePlayerList::Update() {
                 NNS_SndHeapSaveState(SoundManager::Get().mHeap);
                 mState = 0x22;
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
-                if (mUnk_2b0 != 0) {
-                    gGameData.mUnk_86 = 0;
+                if (mTutorialGoalMet != 0) {
+                    gGameData.mTutorialFailCount = 0;
                 } else {
-                    gGameData.mUnk_86++;
+                    gGameData.mTutorialFailCount++;
                 }
                 return;
-            } else if (func_ov007_02263150(this)) {
+            } else if (HasThreeWins(this)) {
                 mState = 0x1d;
             } else {
                 mState = 0x1a;
@@ -675,7 +675,7 @@ void BattlePlayerList::Update() {
         case 26: {
             mAddMarkerEnabled = 1;
             mUnk_291 = 1;
-            mUnk_293 = 0;
+            mTurnEffectShown = 0;
             u8 flag = 0;
             if (mRepeatTurn != 0) {
                 mRepeatTurn = 0;
@@ -713,8 +713,8 @@ void BattlePlayerList::Update() {
             u8 current = mTurnPlayer;
             u8 j = 0;
             do {
-                if (current == mUnits[j].mPlayer && mUnits[j].mUnk_12 != 0) {
-                    gGameData.mBattlePlayers->mUnk_292 = 2;
+                if (current == mUnits[j].mPlayer && mUnits[j].mClaimPending != 0) {
+                    gGameData.mBattlePlayers->mClaimStatus = 2;
                     return;
                 }
                 j++;
@@ -759,9 +759,9 @@ void BattlePlayerList::Update() {
             NNS_SndHeapSaveState(SoundManager::Get().mHeap);
             break;
         case 31:
-            gGameData.mUnk_87 = 1;
-            gGameData.mUnk_88_4 = 0;
-            gGameData.mUnk_88_0 = 0;
+            gGameData.mArenaSaveRequested = 1;
+            gGameData.mArenaExitToTitle = 0;
+            gGameData.mArenaBattleQuit = 0;
             if (mSavedTutorialNumber != 0) {
                 gGameData.mTutorialNumber = mSavedTutorialNumber;
                 RequestScene(SCENE_TUTORIAL);
@@ -771,13 +771,13 @@ void BattlePlayerList::Update() {
             WirelessManager::Get();
             if (IsWirelessMode(&data_020c4030.mUnk_228) || gGameData.mNextScene == SCENE_ARENA_WINDOW) {
                 if (mContext->mRequest == 1) {
-                    gGameData.mUnk_88_4 = 1;
+                    gGameData.mArenaExitToTitle = 1;
                 }
                 mState++;
             } else {
                 u8 next = gGameData.mNextScene;
                 if (next != 0) {
-                    if (gGameData.mScriptMode != 0 && next == SCENE_TOURNAMENT && gGameData.mUnk_7d == 3) {
+                    if (gGameData.mScriptMode != 0 && next == SCENE_TOURNAMENT && gGameData.mScriptOutcome == 3) {
                         RequestScene(SCENE_GAME_OVER);
                         mFinished = 1;
                         return;
@@ -796,11 +796,11 @@ void BattlePlayerList::Update() {
             switch (context->mRequest) {
                 case 1:
                     if (gGameData.mWireless) {
-                        gGameData.mUnk_89 = 1;
+                        gGameData.mArenaStartAtFieldSelect = 1;
                         WirelessManager::Get().Stop();
                         mState++;
                     } else {
-                        gGameData.mUnk_89 = 0;
+                        gGameData.mArenaStartAtFieldSelect = 0;
                         RequestScene(SCENE_ARENA_WINDOW);
                         mFinished = 1;
                     }
@@ -810,7 +810,7 @@ void BattlePlayerList::Update() {
                     mFinished = 1;
                     break;
                 case 3:
-                    gGameData.mUnk_89 = 1;
+                    gGameData.mArenaStartAtFieldSelect = 1;
                     RequestScene(SCENE_ARENA_WINDOW);
                     mFinished = 1;
                     break;
@@ -823,7 +823,7 @@ void BattlePlayerList::Update() {
                 return;
             }
             gGameData.mWireless = 0;
-            gGameData.mUnk_89 = 0;
+            gGameData.mArenaStartAtFieldSelect = 0;
             RequestScene(SCENE_ARENA_WINDOW);
             mFinished = 1;
             break;
@@ -843,9 +843,9 @@ void BattlePlayerList::Update() {
             WirelessManager::Get();
             if (IsWirelessMode(&data_020c4030.mUnk_228) || gGameData.mNextScene == SCENE_ARENA_WINDOW) {
                 mContext->mRequest = 1;
-                gGameData.mUnk_88_4 = 0;
-                gGameData.mUnk_88_0 = 1;
-                gGameData.mUnk_87 = 1;
+                gGameData.mArenaExitToTitle = 0;
+                gGameData.mArenaBattleQuit = 1;
+                gGameData.mArenaSaveRequested = 1;
                 mState = 0x20;
             } else {
                 RequestScene(SCENE_MAP);
@@ -983,15 +983,15 @@ void RemoveUnit(BattlePlayerList *list, u8 index, u8 value) {
     BattleRecord *rec = &p->mRecords[record];
     p->mRecords[record].mStatus = value;
     BattlePlayer *p2 = list->mPlayers[player];
-    p2->mRecords[record].mUnk_04 = p2->mRecords[record].mUnk_0b * 10;
-    p2->mRecords[record].mUnk_06 = 0;
+    p2->mRecords[record].mGp = p2->mRecords[record].mBaseGpTens * 10;
+    p2->mRecords[record].mGpBonus = 0;
     if (rec->mBakuganId == 4) {
         if (rec->mAttribute != 1) {
             rec->mAttribute = 1;
         }
     }
     list->mUnits[index].mStatus = 0;
-    list->mUnits[index].mUnk_12 = 0;
+    list->mUnits[index].mClaimPending = 0;
     u8 m = list->mUnits[index].mMarker;
     list->mMarkers[m].mUnitHandle = 0;
     list->mUnitHandles[list->mMarkers[m].mCellX][list->mMarkers[m].mCellY] = 0;
@@ -1031,8 +1031,8 @@ void ReplaceUnitRecord(BattlePlayerList *list, u8 index, u8 value) {
     BattlePlayer *p = list->mPlayers[player];
     p->mRecords[record].mStatus = 0;
     BattlePlayer *p2 = list->mPlayers[player];
-    p2->mRecords[record].mUnk_04 = p2->mRecords[record].mUnk_0b * 10;
-    p2->mRecords[record].mUnk_06 = 0;
+    p2->mRecords[record].mGp = p2->mRecords[record].mBaseGpTens * 10;
+    p2->mRecords[record].mGpBonus = 0;
     BattleRecord *rec = &list->mPlayers[player]->mRecords[record];
     if (rec->mBakuganId == 4) {
         rec->mAttribute = 1;
@@ -1070,7 +1070,7 @@ void SetupTutorial(BattlePlayerList *list) {
     MIi_CpuCopyFast(gCharacterLook, (u8 *) list->mPlayers[0] + 0xa8, 8);
     switch (gGameData.mTutorialId) {
         case 1:
-            if (gGameData.mUnk_82) {
+            if (gGameData.mTutorialFromGame) {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T001_ba.mes");
             } else {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T001_ba_Ali.mes");
@@ -1090,7 +1090,7 @@ void SetupTutorial(BattlePlayerList *list) {
             break;
         case 3:
         case 4:
-            if (gGameData.mUnk_82) {
+            if (gGameData.mTutorialFromGame) {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T001_ba.mes");
             } else {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T001_ba_Ali.mes");
@@ -1110,7 +1110,7 @@ void SetupTutorial(BattlePlayerList *list) {
             break;
         case 7: {
             list->mAddMarkerEnabled = 0;
-            if (gGameData.mUnk_82) {
+            if (gGameData.mTutorialFromGame) {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T002_ba.mes");
             } else {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T002_ba_Ali.mes");
@@ -1125,18 +1125,18 @@ void SetupTutorial(BattlePlayerList *list) {
             u8 i = 0;
             do {
                 BattlePlayer *a = list->mPlayers[0];
-                a->mUnk_fe = 1;
-                a->mUnk_ee++;
+                a->mNewWinPending = 1;
+                a->mWinCount++;
                 i++;
                 BattlePlayer *b = list->mPlayers[1];
-                b->mUnk_fe = 1;
-                b->mUnk_ee++;
+                b->mNewWinPending = 1;
+                b->mWinCount++;
             } while (i < 2);
             break;
         }
         case 8: {
             list->mAddMarkerEnabled = 0;
-            if (gGameData.mUnk_82) {
+            if (gGameData.mTutorialFromGame) {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T002_ba.mes");
             } else {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T002_ba_Ali.mes");
@@ -1153,18 +1153,18 @@ void SetupTutorial(BattlePlayerList *list) {
             u8 i = 0;
             do {
                 BattlePlayer *a = list->mPlayers[0];
-                a->mUnk_fe = 1;
-                a->mUnk_ee++;
+                a->mNewWinPending = 1;
+                a->mWinCount++;
                 i++;
                 BattlePlayer *b = list->mPlayers[1];
-                b->mUnk_fe = 1;
-                b->mUnk_ee++;
+                b->mNewWinPending = 1;
+                b->mWinCount++;
             } while (i < 2);
             break;
         }
         case 10: {
             list->mAddMarkerEnabled = 0;
-            if (gGameData.mUnk_82) {
+            if (gGameData.mTutorialFromGame) {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T002_ba.mes");
             } else {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T002_ba_Ali.mes");
@@ -1184,17 +1184,17 @@ void SetupTutorial(BattlePlayerList *list) {
             u8 i = 0;
             do {
                 BattlePlayer *a = list->mPlayers[0];
-                a->mUnk_fe = 1;
-                a->mUnk_ee++;
+                a->mNewWinPending = 1;
+                a->mWinCount++;
                 i++;
                 BattlePlayer *b = list->mPlayers[1];
-                b->mUnk_fe = 1;
-                b->mUnk_ee++;
+                b->mNewWinPending = 1;
+                b->mWinCount++;
             } while (i < 2);
             break;
         }
         case 12:
-            if (gGameData.mUnk_82) {
+            if (gGameData.mTutorialFromGame) {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T003_ba.mes");
             } else {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T003_ba_Ali.mes");
@@ -1206,7 +1206,7 @@ void SetupTutorial(BattlePlayerList *list) {
             AddMarker(list, 4, 5, 0, 0);
             break;
         case 14: {
-            if (gGameData.mUnk_82) {
+            if (gGameData.mTutorialFromGame) {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T004_ba.mes");
             } else {
                 list->mStorytalkWindow->LoadMessageFile("font/mes_T004_ba_Ali.mes");
@@ -1226,18 +1226,18 @@ void SetupTutorial(BattlePlayerList *list) {
             u8 i = 0;
             do {
                 BattlePlayer *a = list->mPlayers[0];
-                a->mUnk_fe = 1;
-                a->mUnk_ee++;
+                a->mNewWinPending = 1;
+                a->mWinCount++;
                 i++;
                 BattlePlayer *b = list->mPlayers[1];
-                b->mUnk_fe = 1;
-                b->mUnk_ee++;
+                b->mNewWinPending = 1;
+                b->mWinCount++;
             } while (i < 2);
             break;
         }
     }
 }
-extern "C" BOOL func_ov007_02263150(BattlePlayerList *list) {
+extern "C" BOOL HasThreeWins(BattlePlayerList *list) {
     BOOL result = FALSE;
     u8 i = 0;
     u8 value;
@@ -1246,9 +1246,9 @@ extern "C" BOOL func_ov007_02263150(BattlePlayerList *list) {
     BattlePlayer *p;
     do {
         p = list->mPlayers[i];
-        value = p->mUnk_ee;
+        value = p->mWinCount;
         if (mode) {
-            value = value + list->mPlayers[p->mPartner]->mUnk_ee;
+            value = value + list->mPlayers[p->mPartner]->mWinCount;
         }
         if (value >= 3) {
             result = TRUE;

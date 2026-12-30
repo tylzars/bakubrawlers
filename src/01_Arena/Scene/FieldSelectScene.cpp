@@ -307,9 +307,9 @@ FieldSelectScene::FieldSelectScene(u8 unk1) : SceneBase(1000, 0) {
     gGameData.mUnk_a7 = 0;
     gGameData.mRules = gSaveData[0].mRules;
     mUnk_25c[0] = gSaveData[0].mRuleFieldVariant;
-    mUnk_25c[2] = gGameData.mUnk_9a_3 == 0;
-    mUnk_25c[4] = gGameData.mUnk_9a_2 == 0;
-    mUnk_25c[6] = gGameData.mUnk_9a_4 == 0;
+    mUnk_25c[2] = gGameData.mAutoMarkerCardPick == 0;
+    mUnk_25c[4] = gGameData.mAutoCardPick == 0;
+    mUnk_25c[6] = gGameData.mDefaultFieldCollision == 0;
     mUnk_25c[8] = gGameData.mMicEnabled == 0;
     gGameData.mFieldVariant = mUnk_25c[0];
 }
@@ -1147,9 +1147,9 @@ BOOL FieldSelectScene::func_ov001_02221c0c() {
                     u8 b = p[0xe];
                     gGameData.mRules = b;
                     mUnk_25c[0] = ((u32) b << 25) >> 30;
-                    mUnk_25c[2] = gGameData.mUnk_9a_3 == 0;
-                    mUnk_25c[4] = gGameData.mUnk_9a_2 == 0;
-                    mUnk_25c[6] = gGameData.mUnk_9a_4 == 0;
+                    mUnk_25c[2] = gGameData.mAutoMarkerCardPick == 0;
+                    mUnk_25c[4] = gGameData.mAutoCardPick == 0;
+                    mUnk_25c[6] = gGameData.mDefaultFieldCollision == 0;
                     mUnk_25c[8] = gGameData.mMicEnabled == 0;
                     gGameData.mFieldVariant = mUnk_25c[0];
                 }
@@ -1931,9 +1931,9 @@ u32 FieldSelectScene::UpdateRulePage() {
     u32 result = 0;
     if (func_ov001_02223914()) {
         gGameData.mRuleFieldVariant = mUnk_25c[0];
-        gGameData.mUnk_9a_3 = (u8) ((mUnk_25c[2] == 0) ? 1 : 0);
-        gGameData.mUnk_9a_2 = (u8) ((mUnk_25c[4] == 0) ? 1 : 0);
-        gGameData.mUnk_9a_4 = (u8) ((mUnk_25c[6] == 0) ? 1 : 0);
+        gGameData.mAutoMarkerCardPick = (u8) ((mUnk_25c[2] == 0) ? 1 : 0);
+        gGameData.mAutoCardPick = (u8) ((mUnk_25c[4] == 0) ? 1 : 0);
+        gGameData.mDefaultFieldCollision = (u8) ((mUnk_25c[6] == 0) ? 1 : 0);
         gGameData.mMicEnabled = (u8) ((mUnk_25c[8] == 0) ? 1 : 0);
         gGameData.mFieldVariant = mUnk_25c[0];
         if (mLocalIsFirstSlot != 0) {

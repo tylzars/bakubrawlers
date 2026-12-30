@@ -14,7 +14,7 @@ class BakuganModel;
 struct BattleCellPair;
 
 // A value at 0x0c of BattleCommandList that UpdatePage steps towards its target by one per frame.
-struct UnkStruct_BattleCommandList_0c {
+struct BattleStatBar {
     /* 0 */ u8 mCur;
     /* 1 */ u8 mTarget;
     /* 2 */
@@ -23,8 +23,8 @@ struct UnkStruct_BattleCommandList_0c {
 // List page of the battle command screen (0x168 bytes, ctor 020575e0, vtable 020b3298).
 class BattleCommandList : public SceneBase {
 public:
-    /* 0c */ UnkStruct_BattleCommandList_0c mUnk_0c[5];
-    /* 16 */ u8 mUnk_16[5];
+    /* 0c */ BattleStatBar mStatBars[5];
+    /* 16 */ u8 mStats[5];
     /* 1b */ PAD(0x1b, 0x1c);
     /* 1c */ void *mNceData[4];
     /* 2c */ CellAnimFile *mCellFiles[4];
@@ -69,10 +69,10 @@ public:
     /* 15e */ u8 mCloseRequested;
     /* 15f */ u8 mBakuganHidden;
     /* 160 */ u8 mHideBakuganRequested;
-    /* 161 */ u8 mUnk_161;
+    /* 161 */ u8 mShowPlacedForm;
     /* 162 */ u8 mUnk_162;
     /* 163 */ u8 mFourItems; // always 0 in this build: every CreateCommandListWindow call passes g = 0
-    /* 164 */ u8 mUnk_164;
+    /* 164 */ u8 mLevel;
     /* 165 */ u8 mCountUpTimer; // frames left before the count-up starts (0x3c), counted down by UpdatePage
     /* 166 */ u16 mCountUpRemaining;
     /* 168 */
@@ -104,7 +104,7 @@ public:
     void SetValue(u32 index, u32 value);
     void StartCountUp(u32 value); // ignored while a count-up runs; UpdatePage advances it
     BOOL IsCountingUp();
-    void func_0205b0dc(const BattleCellPair *pair);
+    void SetStats(const BattleCellPair *pair);
 };
 
 // 4 byte record of a battle command cell: a 4 bit value and five 3 bit values.
@@ -112,17 +112,17 @@ struct BattleCellPair {
     union {
         /* 0 */ u16 mUnk_00;
         struct {
-            u16 mUnk_00_0 : 4;
+            u16 mLevel : 4;
             u16 mGauge : 12;
         };
     };
     union {
         /* 2 */ u16 mUnk_02;
         struct {
-            u16 mUnk_02_0 : 3;
-            u16 mUnk_02_3 : 3;
-            u16 mUnk_02_6 : 3;
-            u16 mUnk_02_9 : 3;
+            u16 mShotSpeedAdjustIndex : 3;
+            u16 mShootCurveIndex : 3;
+            u16 mPushTableIndex : 3;
+            u16 mRestLimitIndex : 3;
             u16 mUnk_02_12 : 3;
             u16 mUnk_02_15 : 1;
         };
@@ -134,7 +134,7 @@ void SetInitialEntryFields(u32 index, u32 unk2);
 
 void CloseCommandList(BattleCommandList *list); // asks the list to end (mCloseRequested)
 void SetCommandListBakuganHidden(BattleCommandList *list, u32 a);
-void func_02058248(BattleCommandList *list, u8 b);
+void SetCommandListAttribute(BattleCommandList *list, u8 b);
 // Also sets mPlayer = c % 4 (-1, with mUnk_16 cleared, when c < 0) and clears mHideBakuganRequested (and mBakuganHidden
 // in state 1 or when the ids are unchanged).
 void SetCommandListBakugan(BattleCommandList *list, u8 a, u8 b, s32 c);

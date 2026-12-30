@@ -206,7 +206,8 @@ public:
     void StartTouchShot(); // in wireless mode it only computes mShotRotY / mShotSpeed (state 6 sends them)
     BOOL UpdateShotInput();
     void UpdateRotAdjustKeys(); // also zeroes mCameraRotYFrames and mBattleTarget->mCameraMode first
-    // also sets BattleTarget camera mode 1 and its mUnk_17c blend; TRUE while 0x100 / 0x200 is held or easing out
+    // also sets BattleTarget camera mode 1 and its mCameraBlendTimer blend; TRUE while 0x100 / 0x200 is held or easing
+    // out
     BOOL UpdateCameraRotKeys();
     // with canStart and no touch, the direction-key masks (KEY_LEFT | 0x800, KEY_RIGHT | 1, ...) fake a stroke into the
     // same members
@@ -575,7 +576,7 @@ void BattleShoot::Update() {
                     mSpCellTargetX = 0x122;
                     mState = 15;
                 } else {
-                    if (mPenAndIconsVisible != 0 && mBattleTarget->mUnk_1d7 != 0) {
+                    if (mPenAndIconsVisible != 0 && mBattleTarget->mResultStarted != 0) {
                         u8 i = 0;
                         do {
                             mIcons[i].mTimer = 0;
@@ -642,7 +643,7 @@ void BattleShoot::Update() {
             break;
         case 16:
             if (!SpriteManager::Get().IsFading()) {
-                mBattleTarget->func_ov007_02253fbc();
+                mBattleTarget->QuitShot();
                 mState = 15;
                 gGameData.mFlags &= ~8;
             }
@@ -1129,7 +1130,7 @@ BOOL BattleShoot::UpdateCameraRotKeys() {
             mCameraRotYPerFrame = 0x5b;
         }
         mBattleTarget->mCameraRotY = mCameraRotY;
-        mBattleTarget->mUnk_17c = mUnk_617e - 1;
+        mBattleTarget->mCameraBlendTimer = mUnk_617e - 1;
         ClearBitmap();
         return 1;
     }
@@ -1346,8 +1347,8 @@ void BattleShoot::UpdateTurnPlayerCpu() {
     if (!(cpu->mPushIndex == 0 || cpu->mPushIndex == 1 || cpu->mPushIndex == 2)) {
         return;
     }
-    if (cpu->mUnk_58 != 0) {
-        if (cpu->mUnk_58 <= mBattleTarget->mMoveFrames) {
+    if (cpu->mPushMoveFrameLimit != 0) {
+        if (cpu->mPushMoveFrameLimit <= mBattleTarget->mMoveFrames) {
             return;
         }
     }
@@ -1357,15 +1358,15 @@ void BattleShoot::UpdateTurnPlayerCpu() {
     }
     if (cpu->mUsingTargets == 1) {
         BattleTarget *bt = mBattleTarget;
-        if (bt->mUnk_1dd == 4 && bt->mAirFrames == 0 && bt->mAirFramesBeforeIntegrate == 0) {
+        if (bt->mAction == 4 && bt->mAirFrames == 0 && bt->mAirFramesBeforeIntegrate == 0) {
             cpu->NextTarget();
         }
-        if (mBattleTarget->mMoveFrames == cpu->mUnk_54) {
+        if (mBattleTarget->mMoveFrames == cpu->mTargetingFrameLimit) {
             cpu->StopJumpObjTargets();
         }
     }
     BattleTarget *target = mBattleTarget;
-    if (target->mLanded == 0 || target->mUnk_1dd == 4) {
+    if (target->mLanded == 0 || target->mAction == 4) {
         return;
     }
     if (target->mMoveFrames % mCpuPushInterval != 0) {
@@ -1410,7 +1411,7 @@ void BattleShoot::UpdateTurnPlayerCpu() {
     mBattleTarget->AddScaledPush(&v);
     if (mCpuPushCount % 5 == 0) {
         s32 out[2];
-        mBattleTarget->func_ov007_02255c04(&v, out);
+        mBattleTarget->WorldToPushPair(&v, out);
         StartPushEffect(gGameData.mBattlePlayers->mTurnPlayer, out[0], out[1]);
     }
     u8 roll = MATH_Rand32(
@@ -1514,7 +1515,7 @@ void BattleShoot::UpdatePushMessages() {
         if (cpu != 0 && self != i && self != p->mPartner) {
             s32 outX = 0;
             s32 outZ = 0;
-            if (mBattleTarget->mMoveFrames <= cpu->mUnk_5c) {
+            if (mBattleTarget->mMoveFrames <= cpu->mOpponentPushMoveFrameLimit) {
                 cpu->GetPushOffset(&outX, &outZ);
                 mMsgs[i].mType = 9;
                 mMsgs[i].mPushX = outX;
@@ -1552,7 +1553,7 @@ void BattleShoot::UpdatePushMessages() {
     charged = 0;
     power = gGameData.mBattlePlayers->mPlayers[self]->mMicCharge;
     spread = gGameData.mBattlePlayers->mPlayers[self]->mOtherMicCharge;
-    if (!(mBattleTarget->mUnk_1dd == 4 && mBattleTarget->mAirFrames <= 0x1e)) {
+    if (!(mBattleTarget->mAction == 4 && mBattleTarget->mAirFrames <= 0x1e)) {
         i = 0;
         do {
             s32 msgX;

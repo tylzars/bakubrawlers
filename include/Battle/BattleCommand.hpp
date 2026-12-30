@@ -34,7 +34,7 @@ class BattleCommandPrompt;
 #define COMMAND_RESULT_NEXT_TURN 2
 #define COMMAND_RESULT_SHOOT_FROM_MSG 3
 #define COMMAND_RESULT_CPU_SHOOT 4
-#define COMMAND_RESULT_BATTLE_RESULT 5 // func_ov007_02263150 held; the list opens BattleResult
+#define COMMAND_RESULT_BATTLE_RESULT 5 // HasThreeWins held; the list opens BattleResult
 #define COMMAND_RESULT_NO_MARKERS 6 // no marker has a non-zero mStatus; the list opens BattleObj00(1)
 // 7 (state 50: BattlePopup returned 2 and gGameData.mWireless is 0) is left a literal: the list goes to
 // its state 36 (also entered from its state 17), which requests SCENE_MAP or, in wireless mode or when
@@ -46,8 +46,8 @@ class BattleCommand : public SceneBase {
 public:
     /* 00 SceneBase */
     /* 0c */ CellAnimation *mCursorAnim;
-    /* 10 */ CellAnimation *mUnk_10;
-    /* 14 */ CellAnimation *mUnk_14;
+    /* 10 */ CellAnimation *mCellHighlightAnim;
+    /* 14 */ CellAnimation *mNewMarkerAnim;
     /* 18 */ CellAnimation *mLocalPlayerCellAnim;
     /* 1c */ CellAnimation *mPartnerCellAnim;
     /* 20 */ CellAnimation *mTurnCellAnim;
@@ -66,7 +66,7 @@ public:
     /* 88 */ MessageWindow *mMessageWindow;
     /* 8c */ BattleCommandPrompt *mCommandPrompt; // ended with CloseCommandPrompt(obj, flag)
     /* 90 */ u8 mGridMask[14][10];
-    /* 11c */ u16 mUnk_11c;
+    /* 11c */ u16 mCpuWaitFrames;
     /* 11e */ u16 mAddMarkerFrames;
     /* 120 */ s16 mScrollX;
     /* 122 */ s16 mScrollY;
@@ -78,9 +78,9 @@ public:
     /* 12b */ u8 mNextMode; // COMMAND_MODE_* that OpenNextMode opens
     /* 12c */ u8 mCursorX;
     /* 12d */ u8 mCursorY;
-    /* 12e */ u8 mUnk_12e;
+    /* 12e */ u8 mNewMarkerEffectVisible;
     /* 12f */ u8 mBlendBrightness;
-    /* 130 */ u8 mUnk_130;
+    /* 130 */ u8 mMarkerAdded;
     /* 131 */ PAD(0x131, 0x132);
     /* 132 */ u8 mPickIndex;
     /* 133 */ u8 mPlayer;
@@ -90,7 +90,7 @@ public:
     /* 137 */ PAD(0x137, 0x138);
     /* 138 */ u8 mPromptStep;
     /* 139 */ u8 mOffsetX;
-    /* 13a */ u8 mUnk_13a;
+    /* 13a */ u8 mWindowItemTouched;
     /* 13b */ u8 mReleasedOnCursorCell;
     /* 13c */
 
@@ -111,9 +111,9 @@ public:
     void PollModeClosed(); // in COMMAND_MODE_CLOSING any non-zero mContext->mRequest ends the close
     void OpenNextMode(u32 flag);
     void Draw(); // the cell highlights and mCockpitWindow are drawn by the callers
-    void func_ov007_0223a734();
+    void InitObjects();
     void RefreshCommandPageOrList();
-    void func_ov007_0223b874();
+    void DrawCellHighlights();
     void InitGridMask();
     void LoadTurnGraphics();
     BOOL UpdatePrompt();
@@ -137,7 +137,7 @@ class BattleCommandMap : public SceneBase {
 public:
     /* 0c */ void *mStartCamFile;
     /* 10 */ BattleMapObj *mMapObj;
-    /* 14 */ BakuganModel *mUnk_14; // never allocated in this build
+    /* 14 */ BakuganModel *mBakugan; // never allocated in this build
     /* 18 */ void *mUnk_18[12];
     /* 48 */ BattleMapModel *mMarkerModel;
     /* 4c */ BattleMapModel *mCursorModel;
@@ -176,11 +176,11 @@ public:
     /* 14d */ u8 mUseMapModels;
     /* 14e */ PAD(0x14e, 0x14f);
     /* 14f */ u8 mPredictVisible;
-    /* 150 */ u8 mUnk_150;
+    /* 150 */ u8 mUseBakugan;
     /* 151 */ u8 mUseStatusPanels;
     /* 152 */ u8 mUnitBakugansVisible;
     /* 153 */ u8 mCursorAndMarkerModelsVisible;
-    /* 154 */ u8 mUnk_154;
+    /* 154 */ u8 mBakuganVisible;
     /* 155 */ u8 mMarkerSlideStep;
     /* 156 */ PAD(0x156, 0x158);
     /* 158 */
@@ -192,14 +192,14 @@ public:
     void FreeStartCamFile();
     void FreeF00gatModels(); // deletes and clears the four mF00gatModels
     void FreeTimedF00gatModel(u32 index);
-    void func_ov007_02245894();
-    void func_ov007_022458cc();
-    void func_ov007_022458f4();
+    void EnableModels();
+    void UpdateObjects();
+    void UpdateBakuganTiltWrapper();
     void UpdateStartCamPath();
     void UpdateCameraMove();
     void UpdatePredictPositions();
-    void func_ov007_02245f08();
-    void func_ov007_02246450();
+    void UpdateBakuganTilt();
+    void DrawObjects();
 };
 
 // Helpers of the map object implemented in BattleCommandMap.cpp (linkage as defined there).

@@ -28,7 +28,7 @@ static const u8 sShotRotYDegrees[5] = {95, 110, 125, 140, 155};
 
 static const u8 sShotTableChances[17] = {10, 60, 80, 40, 10, 10, 60, 20, 30, 70, 10, 10, 10, 5, 10, 50, 40};
 
-static const u8 data_ov007_022796f8[17] = {2, 4, 3, 0, 2, 0, 1, 0, 2, 0, 2, 4, 2, 2, 1, 2, 1};
+static const u8 sTargetStyles[17] = {2, 4, 3, 0, 2, 0, 1, 0, 2, 0, 2, 4, 2, 2, 1, 2, 1};
 
 static const u8 sSpKindChances[17] = {90, 60, 70, 75, 50, 30, 60, 100, 80, 40, 80, 90, 60, 30, 20, 90, 60};
 
@@ -41,7 +41,7 @@ static const u8 sShotRotYWeights[17][5] = {
 // Seven weights per row, one row per value of the player's mCharacterId, summed until they pass a random roll.
 typedef u8 RollWeightRow[7];
 inline const RollWeightRow *RollWeights() {
-    static const u8 data_ov007_02279804[17][7] = {
+    static const u8 sRollWeights[17][7] = {
         {10, 20, 20, 0, 20, 20, 10},  {0, 5, 5, 25, 30, 25, 10},    {20, 20, 0, 30, 20, 0, 10},
         {10, 10, 10, 20, 20, 20, 10}, {0, 20, 30, 0, 20, 20, 10},   {20, 20, 20, 10, 10, 10, 10},
         {10, 10, 20, 20, 20, 20, 0},  {20, 20, 20, 10, 10, 10, 10}, {10, 20, 30, 20, 10, 0, 10},
@@ -49,7 +49,7 @@ inline const RollWeightRow *RollWeights() {
         {10, 20, 15, 15, 20, 10, 10}, {30, 10, 0, 20, 10, 10, 20},  {10, 20, 0, 20, 10, 10, 30},
         {0, 0, 20, 10, 30, 30, 10},   {10, 10, 0, 30, 30, 10, 10},
     };
-    return data_ov007_02279804;
+    return sRollWeights;
 }
 
 typedef BattleCpuShot BattleCpuShotTable[8][4][3];
@@ -113,7 +113,7 @@ BattleCpu::BattleCpu(u32 player) {
     mUnk_78 = 0;
     mRecord = 0xff;
     mPlayer = player;
-    mUnk_54 = 0;
+    mTargetingFrameLimit = 0;
     mUsingTargets = 0;
     mPos.x = 0;
     mPos.y = 0;
@@ -134,8 +134,8 @@ BattleCpu::BattleCpu(u32 player) {
     mPushOffsetFrames = 0;
     mTargetIndex = 0;
     mJumpObjCount = 0;
-    mUnk_58 = 0;
-    mUnk_5c = 3000;
+    mPushMoveFrameLimit = 0;
+    mOpponentPushMoveFrameLimit = 3000;
     mTimer = 0;
     mPushOffsetX = 0;
     mPushOffsetZ = 0;
@@ -144,19 +144,19 @@ BattleCpu::BattleCpu(u32 player) {
 
 BattleCpu::~BattleCpu() {}
 
-void BattleCpu::func_ov007_02231038() {
-    mUnk_7b = 3;
-    mUnk_7d = 0;
+void BattleCpu::RefreshWinSituation() {
+    mWinSituation = 3;
+    mTotalWinCount = 0;
     if (gGameData.mHasPartners) {
         return;
     }
     u8 i = 0;
     u8 n = 0;
     do {
-        mUnk_7d += gGameData.mBattlePlayers->mPlayers[i]->mUnk_ee;
-        if (gGameData.mSlotsPerPlayer - 1 == gGameData.mBattlePlayers->mPlayers[i]->mUnk_ee) {
+        mTotalWinCount += gGameData.mBattlePlayers->mPlayers[i]->mWinCount;
+        if (gGameData.mSlotsPerPlayer - 1 == gGameData.mBattlePlayers->mPlayers[i]->mWinCount) {
             if (i == mPlayer) {
-                mUnk_7b = 0;
+                mWinSituation = 0;
             } else {
                 n++;
             }
@@ -166,10 +166,10 @@ void BattleCpu::func_ov007_02231038() {
     if (n == 0) {
         return;
     }
-    if (mUnk_7b == 0) {
-        mUnk_7b = 1;
+    if (mWinSituation == 0) {
+        mWinSituation = 1;
     } else {
-        mUnk_7b = 5;
+        mWinSituation = 5;
     }
 }
 
@@ -197,7 +197,7 @@ u8 BattleCpu::TryPickUnflaggedSlot54() {
             c = TRUE;
         }
     }
-    if (!gGameData.mUnk_9a_3) {
+    if (!gGameData.mAutoMarkerCardPick) {
         if (MATH_Rand32(&gRandom, 100) < 20) {
             c = TRUE;
         }
@@ -296,7 +296,7 @@ u8 BattleCpu::PickMarkerCell() {
 
 enum RecordIndex { RECORD_INDEX_0 };
 
-extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
+extern "C" void PickTargetMarkerAndSpKind(BattleCpu *cpu) {
     cpu->mPos.x = 0;
     cpu->mPos.y = 0;
     cpu->mPos.z = 0;
@@ -340,14 +340,14 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
     BattlePlayer *pl = list2->mPlayers[cpu->mPlayer];
     if ((s32) pl->mRecords[cpu->mRecord].mLevel >= 2 && pl->mSpGauge == 0xbe) {
         u8 roll = MATH_Rand32(&gRandom, 100);
-        if (cpu->mUnk_7b == 0) {
+        if (cpu->mWinSituation == 0) {
             roll = 99;
-        } else if (cpu->mUnk_7b == 1) {
+        } else if (cpu->mWinSituation == 1) {
             roll = 0;
             if (type == 0 || type == 2) {
                 roll = 99;
             }
-        } else if (cpu->mUnk_7b == 5) {
+        } else if (cpu->mWinSituation == 5) {
             roll = 0;
         }
         if (list2->mPlayers[cpu->mPlayer]->mCharacterLevel == 2) {
@@ -372,14 +372,14 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
         }
     }
     u8 state = 4;
-    switch (data_ov007_022796f8[kind]) {
+    switch (sTargetStyles[kind]) {
         case 0:
-            if (cpu->mUnk_7b != 0) {
+            if (cpu->mWinSituation != 0) {
                 state = 0;
             }
             break;
         case 1:
-            if (cpu->mUnk_7b == 3 || cpu->mUnk_7b == 0) {
+            if (cpu->mWinSituation == 3 || cpu->mWinSituation == 0) {
                 state = 4;
             } else {
                 state = 0;
@@ -389,7 +389,7 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
             state = 2;
             break;
         case 3:
-            if (cpu->mUnk_7b == 3 || cpu->mUnk_7b == 0) {
+            if (cpu->mWinSituation == 3 || cpu->mWinSituation == 0) {
                 state = 1;
             } else {
                 state = 0;
@@ -495,7 +495,7 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
                 RecordIndex index = (RecordIndex) cpu->mRecord;
                 BattleRecord *rec = &gGameData.mBattlePlayers->mPlayers[cpu->mPlayer]->mRecords[index];
                 u32 recKind = rec->mBakuganId;
-                u16 recValue = rec->mUnk_04;
+                u16 recValue = rec->mGp;
                 j = 0;
                 do {
                     BattlePlayerList *l = gGameData.mBattlePlayers;
@@ -505,7 +505,7 @@ extern "C" void func_ov007_022314bc(BattleCpu *cpu) {
                         u8 owner = m->mPlayer;
                         u16 val = l->mPlayers[owner]->Slot54(m->mSlot);
                         if (cpu->mPlayer == owner || owner == l->mPlayers[cpu->mPlayer]->Partner()) {
-                            ok = cpu->func_ov007_02232e04(val, recValue, recKind);
+                            ok = cpu->DoesCardSuitRecord(val, recValue, recKind);
                         }
                         if (ok == 1) {
                             pick = j;
@@ -827,8 +827,8 @@ void BattleCpu::StartJumpObjTargets(int limit) {
     mUsingTargets = 1;
     mSavedPos = mPos;
     mPos = mTargets[mTargetIndex];
-    mUnk_54 = MATH_Rand32(&gRandom, 301) + 0x47e;
-    mUnk_58 = 0xe10;
+    mTargetingFrameLimit = MATH_Rand32(&gRandom, 301) + 0x47e;
+    mPushMoveFrameLimit = 0xe10;
 }
 
 void BattleCpu::NextTarget() {
@@ -845,7 +845,7 @@ void BattleCpu::NextTarget() {
 void BattleCpu::StopJumpObjTargets() {
     mUsingTargets = 0;
     mPos = mSavedPos;
-    mUnk_54 = 0;
+    mTargetingFrameLimit = 0;
     mJumpObjCount = 0;
 }
 
@@ -876,7 +876,7 @@ void BattleCpu::SetPushOffset() {
     mPushOffsetZ = offsets[mPushOffsetEntries[mPushOffsetEntryIndex]][1];
 }
 
-bool BattleCpu::func_ov007_02232e04(u32 a, u32 b, u32 c) {
+bool BattleCpu::DoesCardSuitRecord(u32 a, u32 b, u32 c) {
     bool result = false;
     if (GetCardInfo(a, 3) == 1) {
         u8 t = a - 1;
@@ -1065,7 +1065,7 @@ void GetVelocityTowardXZ(VecFx32 *a, VecFx32 *b, VecFx32 *speed, VecFx32 *out) {
     out->z = d.z;
 }
 
-void func_ov007_022337ec(VecFx32 *A, VecFx32 *B, VecFx32 *C, VecFx32 *D, VecFx32 *E, fx32 F, fx32 G, int flag) {
+void ReflectVelocities(VecFx32 *A, VecFx32 *B, VecFx32 *C, VecFx32 *D, VecFx32 *E, fx32 F, fx32 G, int flag) {
     if (flag) {
         fx32 len = VEC_Mag(B);
         B->x = FX_Mul(E->x, len);

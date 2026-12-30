@@ -101,7 +101,7 @@ void GimmickHaosWall::Update() {
             h->mPosition.y = c.y;
             h->mPosition.z = c.z;
             mTimer = 0x1e;
-            func_ov007_0225ca18(gGameData.mBattlePlayers->mBattleTarget, 7, 0);
+            StartTargetAction(gGameData.mBattlePlayers->mBattleTarget, 7, 0);
             SoundManager::Get().StartSeqArc(0x5b);
             mState++;
             break;

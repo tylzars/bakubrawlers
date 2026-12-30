@@ -1297,7 +1297,7 @@ void BattleHud::DrawAbilitiesAndCards() {
             if (mUnk_118[side] != 0xff) {
                 u8 x = gSmallCardX[side];
                 mCellAnims[17 + side]->Draw(1, x, 0x20, mUnk_118[side]);
-                if (!gGameData.mUnk_9a_2 && mLocalSide == side) {
+                if (!gGameData.mAutoCardPick && mLocalSide == side) {
                     if (!mUnk_117_1 && !mCardSequenceRunning && mUnk_118[side] == 1) {
                         if (!entries[(u8) (side ^ 1)].mUnk_0f_3) {
                             mCellAnims[16]->Draw(1, x, 0x17, 0);

@@ -230,7 +230,7 @@ void BattleObj00::Update() {
             }
             InitCommandSubScreen((s16) (mScrollX - mOffsetX), mScrollY);
             LoadCommandGraphics(mFlipped);
-            if (gGameData.mUnk_9a_3) {
+            if (gGameData.mAutoMarkerCardPick) {
                 mContext->mRequest = 1;
                 mState = 0x10;
                 BattlePlayerList *list = gGameData.mBattlePlayers;
@@ -246,7 +246,7 @@ void BattleObj00::Update() {
             InitCommandSubScreen((s16) (mScrollX - mOffsetX), mScrollY);
             LoadCommandGraphics(mFlipped);
             LoadGraphics();
-            if (gGameData.mUnk_9a_3) {
+            if (gGameData.mAutoMarkerCardPick) {
                 mContext->mRequest = 1;
                 mState = 0x10;
                 BattlePlayerList *list = gGameData.mBattlePlayers;
@@ -261,16 +261,16 @@ void BattleObj00::Update() {
         case 12:
             if (gGameData.mLastBattle != 0) {
                 BattlePlayerList *list = gGameData.mBattlePlayers;
-                if ((u8) (list->mPlayers[0]->mUnk_ee + list->mPlayers[1]->mUnk_ee) % 2 == 0) {
+                if ((u8) (list->mPlayers[0]->mWinCount + list->mPlayers[1]->mWinCount) % 2 == 0) {
                     mPage = new BattleCommandPage(0, -1);
                     SetCommandPageCardHidden(mPage, 1);
-                    func_02055738(mPage, 0x18000, 0xe, 0);
+                    CreateCommandPageWindowDefault(mPage, 0x18000, 0xe, 0);
                     new BattleCommandPrompt(0, mPage, 0, 0, 0);
                     mContext->mRequest = 0;
                 } else {
                     mPage = new BattleCommandPage(0, -1);
                     SetCommandPageCardHidden(mPage, 1);
-                    func_02055738(mPage, 0x18000, 0xe, 0);
+                    CreateCommandPageWindowDefault(mPage, 0x18000, 0xe, 0);
                     mUnk_3e = 1;
                     mContext->mRequest = 1;
                 }
@@ -281,14 +281,14 @@ void BattleObj00::Update() {
                 if (list->mPlayers[list->mLocalPlayer]->mSlots54Remaining == 0) {
                     mPage = new BattleCommandPage(0, -1);
                     SetCommandPageCardHidden(mPage, 1);
-                    func_02055738(mPage, 0x18000, 0xe, 0);
+                    CreateCommandPageWindowDefault(mPage, 0x18000, 0xe, 0);
                     mUnk_3e = 1;
                     mContext->mRequest = 1;
                 } else {
                     mPage = new BattleCommandPage(0, -1);
                     SetCommandPageCardHidden(mPage, 1);
-                    func_02055738(mPage, 0x18000, 0xe, 0);
-                    if (gGameData.mUnk_9a_3) {
+                    CreateCommandPageWindowDefault(mPage, 0x18000, 0xe, 0);
+                    if (gGameData.mAutoMarkerCardPick) {
                         mContext->mRequest = 1;
                     } else {
                         new BattleCommandPrompt(0, mPage, 0, 0, 0);
@@ -422,7 +422,7 @@ void BattleObj00::Update() {
                     p = gGameData.mBattlePlayers->mPlayers[i];
                     kind = p->mCorner;
                     if (p->mSlots54Remaining != 0) {
-                        if (p->IsCpu() || gGameData.mUnk_9a_3) {
+                        if (p->IsCpu() || gGameData.mAutoMarkerCardPick) {
                             AddMarker(gGameData.mBattlePlayers, gCornerCells[kind].mCellX, gCornerCells[kind].mCellY, i,
                                       PickUnflaggedSlot54(p));
                         } else {

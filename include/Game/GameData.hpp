@@ -17,7 +17,8 @@ struct BattlePlayerMessage {
     /* 00 */ u8 mType; // 0xe = a battle message is pending
     /* 01 */ PAD(0x01, 0x04);
     union {
-        /* 04 */ u16 mUnk_04[2]; // message 0xe: a u16 per player (side 0's push), [2] / [3] running into the next two
+        /* 04 */ u16
+            mSide0PushOrPick[2]; // message 0xe: a u16 per player (side 0's push), [2] / [3] running into the next two
  // bytes; message 7: the picked slot or card
         struct {
             /* 04 */ u8 mTouchDown;
@@ -30,20 +31,20 @@ struct BattlePlayerMessage {
             /* 05 */ u8 mCursorY;
         };
     };
-    /* 08 */ u8
-        mUnk_08; // the cursor cell in message 7; message 0xe reads this and the next byte as [2] of the array above
-    /* 09 */ u8 mUnk_09;
+    /* 08 */ u8 mMarkerCellX; // the cursor cell in message 7; message 0xe reads this and the next byte as [2] of the
+ // array above
+    /* 09 */ u8 mMarkerCellY;
     /* 0a */ PAD(0x0a, 0x0c);
     union {
-        /* 0c */ u16 mUnk_0c[2];
+        /* 0c */ u16 mSide1Push[2];
         struct {
             /* 0c */ PAD(0x0c, 0x0e);
-            /* 0e */ u8 mUnk_0e;
+            /* 0e */ u8 mRecord;
         };
     };
     /* 10 */ PAD(0x10, 0x14);
-    /* 14 */ u16 mUnk_14;
-    /* 16 */ u16 mUnk_16;
+    /* 14 */ u16 mSide0CardTrigger;
+    /* 16 */ u16 mSide1CardTrigger;
     /* 18 */ u8 mUnk_18;
     /* 19 */
 };
@@ -80,13 +81,13 @@ struct BattleRecord {
             /* 02 */ u16 mUnk_02_12 : 4;
         };
     };
-    /* 04 */ u16 mUnk_04;
-    /* 06 */ u16 mUnk_06;
+    /* 04 */ u16 mGp;
+    /* 06 */ u16 mGpBonus;
     /* 08 */ u8 mBakuganId;
     /* 09 */ u8 mAttribute; // also written raw by BattleAbility (rec2[0x15])
     /* 0a */ u8 mStatus; // 0 free, 1 placed, 2 (BattlePlayer set-up, RemoveUnit), 3 (ListScene: past the received
                          // list); BattlePlayer may set 2 back to 0 when none of the first mSlotsPerPlayer is 0
-    /* 0b */ u8 mUnk_0b;
+    /* 0b */ u8 mBaseGpTens;
 };
 
 class BattleCpu; // created by BattlePlayer's ctor for an index at or past the limit (1, or GetRecvBlockCount() in
@@ -115,8 +116,8 @@ struct BattlePlayer : public SceneBase {
     /* e8 */ u32 mOtherMicBounceCount;
     /* ec */ u8 mShotSpeed;
     /* ed */ u8 mNameLength; // length in bytes of the name at +b0 (NameText)
-    /* ee */ u8 mUnk_ee; // raised by BattlePlayerList, BattleCommand and BattleConfrontCard; func_ov007_02263150 tests
-                         // it (plus the partner's) >= 3, BattleResult against gGameData.mSlotsPerPlayer
+    /* ee */ u8 mWinCount; // raised by BattlePlayerList, BattleCommand and BattleConfrontCard; HasThreeWins tests
+                           // it (plus the partner's) >= 3, BattleResult against gGameData.mSlotsPerPlayer
     /* ef */ u8 mState; // Update's case 3 never runs: nothing writes 3
     /* f0 */ u8 mIndex;
     /* f1 */ u8 mCorner;
@@ -132,7 +133,7 @@ struct BattlePlayer : public SceneBase {
     /* fa */ u16 mAbilityId; // also the message id BattleShoot shows
     /* fc */ u8 mFieldPowerSHitCount;
     /* fd */ u8 mFieldPowerGHitCount;
-    /* fe */ u8 mUnk_fe;
+    /* fe */ u8 mNewWinPending;
     /* ff */ PAD(0xff, 0x100);
     /* 100 */ BattlePlayerMessage mMsg;
     /* 11a */ u8 mUnk_11a[0x26];
@@ -203,7 +204,7 @@ struct BattleUnit {
     /* 0f */ u8 mPlayer;
     /* 10 */ u8 mStatus; // 0 free, else AddUnit's flag (ReplaceUnitRecord sets 1); BattleAbility writes 3
     /* 11 */ u8 mMarker;
-    /* 12 */ u8 mUnk_12;
+    /* 12 */ u8 mClaimPending;
     /* 13 */ PAD(0x13, 0x14);
 };
 
@@ -239,8 +240,8 @@ struct BattlePlayerList : public SceneBase {
     /* 28f */ u8 mAddMarkerEnabled;
     /* 290 */ PAD(0x290, 0x291);
     /* 291 */ u8 mUnk_291;
-    /* 292 */ u8 mUnk_292;
-    /* 293 */ u8 mUnk_293;
+    /* 292 */ u8 mClaimStatus;
+    /* 293 */ u8 mTurnEffectShown;
     /* 294 */ u8 mMarkerCount;
     /* 295 */ u8 mUnitCount;
     /* 296 */ PAD(0x296, 0x298);
@@ -257,7 +258,7 @@ struct BattlePlayerList : public SceneBase {
     /* 2ad */ u8 mRepeatTurn;
     /* 2ae */ u8 mSavedTutorialNumber;
     /* 2af */ u8 mStorytalkMessageIndex;
-    /* 2b0 */ u8 mUnk_2b0;
+    /* 2b0 */ u8 mTutorialGoalMet;
     /* 2b1 */ u8 mRandomValue;
     /* 2b2 */ PAD(0x2b2, 0x2b4);
 
@@ -350,7 +351,7 @@ struct GameData {
         };
     };
     /* 16 */ u16 mNames[4][12]; // UTF-16 player names
-    /* 76 */ u8 mUnk_76;
+    /* 76 */ u8 mTitleIntroDone;
     // LogoScene's slot check: 0 NO_MAGIC, 1 MARKER, 2 OK (not the SAVE_STATUS_* values); TitleScene sets 1 when it
     // writes the slot marker
     /* 77 */ u8 mSaveSlotContent;
@@ -361,33 +362,33 @@ struct GameData {
                             // requests SCENE_TITLE; SCENE_TOURNAMENT becomes SCENE_GAME_OVER, not cleared, with
                             // mScriptMode and mUnk_7d == 3); SCENE_ARENA_WINDOW takes the wireless-mode path instead;
                             // BattleResult, BattlePopup and StartFrameTaskChannel0 also test it
-    /* 7c */ u8 mUnk_7c;
-    /* 7d */ u8 mUnk_7d;
+    /* 7c */ u8 mParkOutcome;
+    /* 7d */ u8 mScriptOutcome;
     /* 7e */ u8 mMapTab : 4;
     /* 7e */ u8 mTitleMenuSelection : 4;
     /* 7f */ u8
         mMyroomNextScene; // SCENE_* id MyroomScene requests when it ends (TitleScene stores SCENE_TITLE, MapScene
                           // SCENE_MAP); with SCENE_TITLE and mFlags & 2 (mSaveDirty) it opens a SaveWindow first
     /* 80 */ u8 mSkipTitleMovie;
-    /* 81 */ u8 mUnk_81;
-    /* 82 */ u8 mUnk_82;
+    /* 81 */ u8 mBootChecksDone;
+    /* 82 */ u8 mTutorialFromGame;
     // 0 outside tutorials; BattlePlayerList clears it (and mTutorialId) for 5 / 6 and puts it back before
     // SCENE_TUTORIAL
     /* 83 */ u8 mTutorialNumber;
     /* 84 */ u8 mTutorialPart;
     /* 85 */ u8 mTutorialId;
-    /* 86 */ u8 mUnk_86;
-    /* 87 */ u8 mUnk_87;
-    /* 88 */ u8 mUnk_88_0 : 4;
-    /* 88 */ u8 mUnk_88_4 : 4;
-    /* 89 */ u8 mUnk_89;
+    /* 86 */ u8 mTutorialFailCount;
+    /* 87 */ u8 mArenaSaveRequested;
+    /* 88 */ u8 mArenaBattleQuit : 4;
+    /* 88 */ u8 mArenaExitToTitle : 4;
+    /* 89 */ u8 mArenaStartAtFieldSelect;
     // SetupBattle: 1 when gSaveData[0].mUnk_42 == 9 and mUnk_43 == 8, else 0 (not the previous battle)
     /* 8a */ u8 mLastBattle : 4;
     /* 8a */ u8 mUnk_8a_4 : 4;
     /* 8b */ u8 mParkEntryIndex : 4; // ParkRules reads its entry with gSaveData[0].mUnk_5b8 swapped to mUnk_8b_4
     /* 8b */ u8 mUnk_8b_4 : 4;
-    /* 8c */ u8 mUnk_8c_0 : 4;
-    /* 8c */ u8 mUnk_8c_4 : 4;
+    /* 8c */ u8 mParkMoneyDoubled : 4;
+    /* 8c */ u8 mParkWinner : 4;
     /* 8d */ u8 mParkGroupEntryIndices[8];
     /* 95 */ u8 mFieldId;
     /* 96 */ s8 mFieldVariant;
@@ -399,9 +400,9 @@ struct GameData {
         struct {
             /* 9a */ u8 mMicEnabled : 1;
             /* 9a */ u8 mUnk_9a_1 : 1;
-            /* 9a */ u8 mUnk_9a_2 : 1;
-            /* 9a */ u8 mUnk_9a_3 : 1;
-            /* 9a */ u8 mUnk_9a_4 : 1;
+            /* 9a */ u8 mAutoCardPick : 1;
+            /* 9a */ u8 mAutoMarkerCardPick : 1;
+            /* 9a */ u8 mDefaultFieldCollision : 1;
             /* 9a */ u8 mRuleFieldVariant : 2;
             /* 9a */ u8 mUnk_9a_7 : 1;
         };

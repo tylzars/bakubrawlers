@@ -88,7 +88,7 @@ BattleCommandPage::BattleCommandPage(u16 a, s32 b) : SceneBase(0x3e8, 0) {
     MI_CpuClear32(mNceData, 0xc);
     MI_CpuClear32(mCellFiles, 0xc);
     MI_CpuClear32(mCellAnims, 0x2c);
-    mCardId = func_02055644(a);
+    mCardId = ResolveWithheldCardId(a);
     mNextCardId = mCardId;
     mDrawnCardId = mCardId;
 }
@@ -160,7 +160,7 @@ void BattleCommandPage::Update() {
                     mCardHidden = 0;
                 }
                 mDrawnCardId = mCardId;
-                mUnk_109 = mUnk_10a;
+                mDrawnWithheldCard = mWithheldCard;
                 if (mCloseFadeKind == 0) {
                     SpriteManager::Get().sFade[0] = FADE_MODE_TO_ZERO;
                 }
@@ -243,26 +243,26 @@ void SetCommandPageCardHidden(BattleCommandPage *page, u32 a) {
     }
 }
 
-u16 BattleCommandPage::func_02055644(u16 id) {
+u16 BattleCommandPage::ResolveWithheldCardId(u16 id) {
     if (id == 0xd6) {
-        mUnk_10a = 1;
+        mWithheldCard = 1;
         return 0;
     }
-    mUnk_10a = 0;
+    mWithheldCard = 0;
     return id;
 }
 
 void SetCommandPageCard(BattleCommandPage *page, u16 a, s32 b) {
     page->mPlayer = b;
     if (page->mState == 0) {
-        u16 value = page->func_02055644(a);
+        u16 value = page->ResolveWithheldCardId(a);
         page->mCardId = value;
         page->mNextCardId = value;
         page->mCardHidden = 0;
         page->mHideCardRequested = 0;
         return;
     }
-    page->mNextCardId = page->func_02055644(a);
+    page->mNextCardId = page->ResolveWithheldCardId(a);
     if (page->mNextCardId == page->mCardId) {
         if (page->mCardHidden != 0) {
             page->mCardHidden = 0;
@@ -288,7 +288,7 @@ BOOL BattleCommandPage::IsSettingUp() {
     return mState < 4;
 }
 
-void func_02055738(BattleCommandPage *page, u32 a, u32 b, u32 c) {
+void CreateCommandPageWindowDefault(BattleCommandPage *page, u32 a, u32 b, u32 c) {
     CreateCommandPageWindow(page, a, b, 0xc0, 0, 0xe0, 0, c);
 }
 
@@ -752,7 +752,7 @@ extern u8 data_020d43d7[];
 
 void BattleCommandPage::DrawCard() {
     u8 big;
-    if (mUnk_109 != 0) {
+    if (mDrawnWithheldCard != 0) {
         big = 1;
     } else if (mDrawnCardId < 0xd5) {
         big = GetCardInfo(mDrawnCardId, 0);

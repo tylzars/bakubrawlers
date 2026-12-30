@@ -168,7 +168,7 @@ void ConfrontBg05::UpdateEmblems() {
     mEmblem->Update();
 }
 
-BOOL ConfrontBg05::func_ov007_0221bfa4() {
+BOOL ConfrontBg05::UpdateOutro() {
     u8 spectator = IsSpectator();
     if (spectator) {
         return FALSE;
@@ -229,6 +229,6 @@ u8 ConfrontBg05::UpdateTouch(int a) {
 
 void ConfrontBg05::vfunc_44(int index, u16 count) {}
 
-BOOL ConfrontBg05::func_ov007_0221bd84() {
+BOOL ConfrontBg05::UpdateIntro() {
     return FALSE;
 }

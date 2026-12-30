@@ -1063,11 +1063,11 @@ s32 ScriptPlayer::ProcessStoryStep(u32 unk1) {
         return result;
     }
     if (mKind == gStoryStages[type]->mScriptKind) {
-        u8 saved = gGameData.mUnk_7d;
+        u8 saved = gGameData.mScriptOutcome;
         s32 done = 0, advance = 0;
         pending = 0;
         if (unk1 != 0) {
-            gGameData.mUnk_7d = 1;
+            gGameData.mScriptOutcome = 1;
         }
         u8 position = gSaveData[0].mStoryStep;
         u8 index = position % 10;
@@ -1152,7 +1152,7 @@ s32 ScriptPlayer::ProcessStoryStep(u32 unk1) {
                 } else if (gStoryStages[type]->mEntries[now].mStepKind == 0) {
                     done = 1;
                 }
-                gGameData.mUnk_7d = 0;
+                gGameData.mScriptOutcome = 0;
             }
             if (done != 0) {
                 if (gSaveData[0].mCreditsDone) {
@@ -1192,7 +1192,7 @@ s32 ScriptPlayer::ProcessStoryStep(u32 unk1) {
                     }
                 }
                 gSaveData[0].mStoryStep = 0;
-                gGameData.mUnk_7d = 0;
+                gGameData.mScriptOutcome = 0;
                 mKind = 7;
             }
             if (advance | done) {

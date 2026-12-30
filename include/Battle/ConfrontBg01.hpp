@@ -18,9 +18,9 @@ public:
     /* 24 */ virtual void Init(BattleData *data, u32 mode);
     /* 28 */ virtual void LoadGraphics();
     /* 2c */ virtual void InitSubScreen();
-    /* 30 */ virtual BOOL func_ov007_0221bd84();
+    /* 30 */ virtual BOOL UpdateIntro();
     /* 34 */ virtual void UpdateEmblems();
-    /* 38 */ virtual BOOL func_ov007_0221bfa4();
+    /* 38 */ virtual BOOL UpdateOutro();
     /* 3c */ virtual void Draw();
     /* 40 */ virtual u8 UpdateTouch(int a);
     /* 44 */ virtual void vfunc_44(int index, u16 count);

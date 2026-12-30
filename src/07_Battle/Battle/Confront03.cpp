@@ -282,7 +282,7 @@ void Confront03::UpdateEmblems() {
     } while (j < 4);
 }
 
-BOOL Confront03::func_ov007_0221bfa4() {
+BOOL Confront03::UpdateOutro() {
     BOOL spectator = IsSpectator();
     if ((u8) spectator) {
         return FALSE;
@@ -423,6 +423,6 @@ void Confront03::StartIdleEmblem() {
     BattleRand32(0xffff);
 }
 
-BOOL Confront03::func_ov007_0221bd84() {
+BOOL Confront03::UpdateIntro() {
     return FALSE;
 }

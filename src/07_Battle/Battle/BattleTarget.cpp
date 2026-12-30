@@ -62,8 +62,8 @@ static const VecFx32 sSpKind1HitCameraOffsets[3] = {
     {0x28000, 0x1e000, 0x28000}}; // both tables: x / z turned and added to a position, y absolute
 static const VecFx32 sHitCameraOffsets[3] = {
     {-0xf000, 0x19000, -0x1e000}, {-0xf000, 0x14000, 0x1e000}, {0x46000, 0x32000, 0x46000}};
-static const u8 data_ov007_0227a750[4] = {0, 1, 1, 0};
-static const u8 data_ov007_0227a74c[4] = {0xc, 0xa, 0xb, 0};
+static const u8 sShootPanelTeams[4] = {0, 1, 1, 0};
+static const u8 sRouletteSlowTickFrames[4] = {0xc, 0xa, 0xb, 0};
 static const s8 sShotSpeedAdjusts[5] = {-10, -5, 0, 5, 10};
 
 u8 AddUnit(BattlePlayerList *list, const VecFx32 *pos, u16 rot, u8 player, u8 record, u8 cell, u8 flag);
@@ -76,7 +76,7 @@ extern "C" void MTX_ApplyRotZ33(MtxFx33 *m, u16 angle);
 static inline void ReleaseSlot(BattlePlayerList *list, u8 index) {
     ((void (*)(BattlePlayerList *, u8)) RemoveUnit)(list, index);
 }
-void func_ov007_022337ec(VecFx32 *A, VecFx32 *B, VecFx32 *C, VecFx32 *D, VecFx32 *E, fx32 F, fx32 G, int flag);
+void ReflectVelocities(VecFx32 *A, VecFx32 *B, VecFx32 *C, VecFx32 *D, VecFx32 *E, fx32 F, fx32 G, int flag);
 extern "C" fx32 FX_Atan2(fx32 x, fx32 z);
 void NormalizeDiff(const VecFx32 *a, const VecFx32 *b, int unused, VecFx32 *out);
 void func_ov007_0226a380(BattlePlayer *player, u8 record, int unk);
@@ -204,9 +204,9 @@ BattleTarget::BattleTarget(Camera *camera, u8 player, u8 record) : SceneBase(0x3
     mCameraTargetWeight = 0xe;
     mState = 0;
     mVisible = 1;
-    mUnk_1e7_1 = 0;
+    mReloadGraphicsPending = 0;
     mPopupEnabled = 0;
-    mUnk_1ec = 0;
+    mQuitDuringPopup = 0;
     mCamera = camera;
     CameraManager::Get().mCameraIndex = 0;
     CameraManager::Get().SetCamerasAndRequestMode(1, mCamera, 0);
@@ -236,9 +236,9 @@ BattleTarget::BattleTarget(Camera *camera, u8 player, u8 record) : SceneBase(0x3
     mBaseVelocity.x = 0;
     mBaseVelocity.y = 0;
     mBaseVelocity.z = 0;
-    mUnk_b8.x = 0;
-    mUnk_b8.y = 0;
-    mUnk_b8.z = 0;
+    mDecayingVelocity.x = 0;
+    mDecayingVelocity.y = 0;
+    mDecayingVelocity.z = 0;
     mPushVelocity.x = 0;
     mPushVelocity.y = 0;
     mPushVelocity.z = 0;
@@ -250,7 +250,7 @@ BattleTarget::BattleTarget(Camera *camera, u8 player, u8 record) : SceneBase(0x3
     mAirFramesBeforeIntegrate = mPrevAirFrames = mAirFrames = 1;
     mForceAirborne = 0;
     mRestFrames = 0;
-    mUnk_34 = 0;
+    mRouletteCounter = 0;
     mMoveFrames = 0;
     mPushScaleTimer = 1;
     mPushScaleFrameCount = 1;
@@ -260,14 +260,14 @@ BattleTarget::BattleTarget(Camera *camera, u8 player, u8 record) : SceneBase(0x3
     mPlayer = player;
     mRecord = record;
     mPushInputStopped = 0;
-    mUnk_1d7 = 0;
+    mResultStarted = 0;
     mPartner = gGameData.mBattlePlayers->mPlayers[mPlayer]->mPartner;
     mRotYAdjust = 0;
     mRotZAdjust = 0;
     mCameraEaseFactor = 0;
-    mUnk_11c.x = 0x5000;
-    mUnk_11c.y = 0x5000;
-    mUnk_11c.z = 0x5000;
+    mCameraExtraOffset.x = 0x5000;
+    mCameraExtraOffset.y = 0x5000;
+    mCameraExtraOffset.z = 0x5000;
     mCameraTarget.x = 0;
     mCameraTarget.y = 0;
     mCameraTarget.z = 0;
@@ -282,12 +282,12 @@ BattleTarget::BattleTarget(Camera *camera, u8 player, u8 record) : SceneBase(0x3
     mUnitHitBakuganPosition.z = 0;
     mRoulettePalette = 0;
     mRoulettePaletteSize = 0;
-    mUnk_1db = 0;
+    mActionStep = 0;
     mUnitHitCount = 0;
-    mUnk_140 = 0;
+    mActionCounter = 0;
     mIkazuchiTimer = 0;
     mHitGimmickType = 0;
-    mUnk_1dd = 0;
+    mAction = 0;
     mTornadoPosition = 0;
     mVerticalContactY = 0x899a;
     mShotEffectHandle = 0;
@@ -298,7 +298,7 @@ BattleTarget::BattleTarget(Camera *camera, u8 player, u8 record) : SceneBase(0x3
     mPushMode = 0;
     mCameraMode = 0;
     mJumpObjCameraStep = 0;
-    mUnk_17c = 0;
+    mCameraBlendTimer = 0;
     mCameraRotY = 0;
     mCameraShakeY = 0;
     mCameraOffset.x = 0;
@@ -456,7 +456,7 @@ void BattleTarget::Update() {
                     mResultFrames = mResultFrames + 1;
                 }
                 mPushInputStopped = 1;
-                mUnk_1d7 = 1;
+                mResultStarted = 1;
                 if (mResult == 2 && mUnitHandle != 0 && mResultFrames == 0x32) {
                     switch (mSpKind) {
                         case 6:
@@ -486,12 +486,12 @@ void BattleTarget::Update() {
                 QueueUpload(SpriteManager::Get().Screen(1).mBgIndex, UPLOAD_KIND_OBJ_PLTT, 0, mRoulettePalette,
                             mRoulettePaletteSize, 0);
                 DrawRoulette();
-                mUnk_34 = 0;
+                mRouletteCounter = 0;
                 mState++;
                 break;
             case 5: {
-                u32 n = mUnk_34 + 1;
-                mUnk_34 = n;
+                u32 n = mRouletteCounter + 1;
+                mRouletteCounter = n;
                 if (n % 3 == 0) {
                     SoundManager::Get().StartSeqArc(0x59);
                 }
@@ -515,8 +515,8 @@ void BattleTarget::Update() {
             }
             case 6: {
                 u8 pick;
-                u32 n = mUnk_34 + 1;
-                mUnk_34 = n;
+                u32 n = mRouletteCounter + 1;
+                mRouletteCounter = n;
                 if (n % 3 == 0) {
                     SoundManager::Get().StartSeqArc(0x59);
                 }
@@ -527,7 +527,7 @@ void BattleTarget::Update() {
                     mCellAnims[4]->SetAnimation(pick + 3);
                     mCellAnims[5]->SetAnimation(1);
                     record->mAttribute = values[pick];
-                    mUnk_34 = 0;
+                    mRouletteCounter = 0;
                     mState++;
                 }
                 DrawRoulette();
@@ -544,8 +544,8 @@ void BattleTarget::Update() {
                 }
                 DrawRoulette();
                 u8 frame = mCellAnims[4]->mFrameIndex;
-                if (mUnk_34 != frame) {
-                    u8 t = data_ov007_0227a74c[mCellAnims[4]->mAnimIndex - 3];
+                if (mRouletteCounter != frame) {
+                    u8 t = sRouletteSlowTickFrames[mCellAnims[4]->mAnimIndex - 3];
                     if (t <= frame) {
                         if ((t - frame) % 2 == 0) {
                             SoundManager::Get().StartSeqArc(0x59);
@@ -554,7 +554,7 @@ void BattleTarget::Update() {
                         SoundManager::Get().StartSeqArc(0x59);
                     }
                 }
-                mUnk_34 = mCellAnims[4]->mFrameIndex;
+                mRouletteCounter = mCellAnims[4]->mFrameIndex;
                 break;
             }
             case 8:
@@ -642,9 +642,9 @@ void BattleTarget::Update() {
                         mState = 0x10;
                         break;
                     default:
-                        if (mUnk_1e7_1) {
-                            mUnk_1e7_1 = 0;
-                            func_ov007_0225ce08();
+                        if (mReloadGraphicsPending) {
+                            mReloadGraphicsPending = 0;
+                            ReloadGraphics();
                         }
                         break;
                 }
@@ -695,7 +695,7 @@ void BattleTarget::Update() {
                 if (context->mRequest == 0) {
                     break;
                 }
-                if (mUnk_1ec != 0) {
+                if (mQuitDuringPopup != 0) {
                     RequestScene(6);
                     mFinished = 1;
                 } else {
@@ -724,7 +724,7 @@ void BattleTarget::Update() {
     UpdateCameraAndDraw();
 }
 
-void BattleTarget::func_ov007_02253fbc() {
+void BattleTarget::QuitShot() {
     if (mState == 0x11) {
         return;
     }
@@ -734,7 +734,7 @@ void BattleTarget::func_ov007_02253fbc() {
     mBakugan->mVisible = 0;
     gGameData.mFlags &= 8;
     if (gGameData.mFlags) {
-        mUnk_1ec = 1;
+        mQuitDuringPopup = 1;
     }
 }
 
@@ -764,7 +764,7 @@ void BattleTarget::Init() {
         u8 slot = gGameData.mBattlePlayers->mTurnOrder[i];
         if (slot == mPlayer) {
             mStatusPanels->SetupPanel(slot, (s8) gGameData.mBattlePlayers->mPlayers[slot]->mCharacterId,
-                                      data_ov007_0227a750[i], 2);
+                                      sShootPanelTeams[i], 2);
         }
         i++;
     } while (i < gGameData.mPlayerCount);
@@ -853,7 +853,7 @@ void BattleTarget::LoadMapCollision() {
     rot[2] = 0;
     GameData *data = &gGameData;
     u8 id = data->mFieldId;
-    if (data->mUnk_9a_4) {
+    if (data->mDefaultFieldCollision) {
         LoadCollisionFile(buf, id);
     } else {
         LoadCollisionFile(buf, id + 0x64);
@@ -960,7 +960,7 @@ void BattleTarget::UpdateCollisions(VecFx32 *velocity, VecFx32 *collisionNormal,
                         continue;
                     }
                     if (mSpKind == 4 && unit->mPlayer != mPlayer && unit->mPlayer != mPartner && unit->mStatus != 3) {
-                        mUnk_1dd = 3;
+                        mAction = 3;
                         marker = none;
                         continue;
                     }
@@ -993,8 +993,8 @@ void BattleTarget::UpdateCollisions(VecFx32 *velocity, VecFx32 *collisionNormal,
                         unit->mStatus != 3 &&
                         (mSkipHeadingTest != 0 || IsHeadingToward(&self.o.mPos, &obs.o.mPos, velocity,
                                                                   ((RecordBits *) ((u8 *) record + 2))->mIndex))) {
-                        mUnk_1dd = 6;
-                        mUnk_1db = 0;
+                        mAction = 6;
+                        mActionStep = 0;
                         mUnitHitBakuganPosition = mBakugan->mPosition;
                         mHitUnitPosition = obs.o.mPos;
                         mHitUnitHandle = set->mTag;
@@ -1112,8 +1112,8 @@ void BattleTarget::UpdateCollisions(VecFx32 *velocity, VecFx32 *collisionNormal,
         if (move.z != 0) {
             pos.z = mPrevPosition.z;
         }
-        func_ov007_022337ec(&mVelocity, &mBaseVelocity, &mPushVelocity, &mUnk_b8, &move, *horizontalFactor,
-                            *verticalFactor, movedNow);
+        ReflectVelocities(&mVelocity, &mBaseVelocity, &mPushVelocity, &mDecayingVelocity, &move, *horizontalFactor,
+                          *verticalFactor, movedNow);
         fx32 mag = VEC_Mag(&mBaseVelocity);
         if (moved != 0 && mag <= 0x1000 && move.y != 0) {
             if (ABS(move.x) <= sMinPushVelocity.x) {
@@ -1158,8 +1158,8 @@ void BattleTarget::UpdateMove() {
     u32 outA = 0;
     u32 outB = 0;
     mBounceFactor = 0x533;
-    if (func_ov007_022583b8()) {
-        if (!func_ov007_02259af0()) {
+    if (CanStartAction()) {
+        if (!TryRestSpKind3OnCell()) {
             if (TryRestOnCell()) {
                 return;
             }
@@ -1167,7 +1167,7 @@ void BattleTarget::UpdateMove() {
         }
         StopSoundAfterVentKaze();
         mForceAirborne = 0;
-        if (gGameData.mTutorialId == 0 && mUnk_1dd != 4) {
+        if (gGameData.mTutorialId == 0 && mAction != 4) {
             if ((mAirFrames == 0 && mAirFramesBeforeIntegrate != -1) || mAirFrames == -1) {
                 if (mPushScaleTimer != 0) {
                     BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[mPlayer];
@@ -1213,7 +1213,7 @@ void BattleTarget::UpdateMove() {
         mPrevLanded = mLanded;
         mPrevHitGimmickType = mHitGimmickType;
         mAirFramesBeforeIntegrate = mAirFrames;
-        if (mUnk_1dd != 6) {
+        if (mAction != 6) {
             pose = mBakugan;
             IntegrateMotion(&pose->mPosition, &pose->mRotX, &mVelocity, &mBaseVelocity, &mPushVelocity, &mAirFrames,
                             mForceAirborne, 0);
@@ -1224,7 +1224,7 @@ void BattleTarget::UpdateMove() {
         mPrevPosition.y = pose->mPosition.y;
         mPrevPosition.z = pose->mPosition.z;
     }
-    func_ov007_02258448();
+    UpdateAction();
     UpdateOnMarkerCell();
     StartLandingSound();
     mPrevAirFrames = mAirFrames;
@@ -1263,7 +1263,7 @@ void BattleTarget::StartLandingSound() {
     SoundManager::Get().StartSeqArc(4);
 }
 
-void BattleTarget::func_ov007_02255b78(VecFx32 *b, VecFx32 *c, VecFx32 *in, VecFx32 *out) {
+void BattleTarget::RotateByCameraYaw(VecFx32 *b, VecFx32 *c, VecFx32 *in, VecFx32 *out) {
     VecFx32 diff;
     MtxFx33 mtx;
     diff.x = 0;
@@ -1276,7 +1276,7 @@ void BattleTarget::func_ov007_02255b78(VecFx32 *b, VecFx32 *c, VecFx32 *in, VecF
     MTX_MultVec33(in, &mtx, out);
 }
 
-void BattleTarget::func_ov007_02255c04(VecFx32 *vec, s32 *out) {
+void BattleTarget::WorldToPushPair(VecFx32 *vec, s32 *out) {
     VecFx32 target;
     VecFx32 diff;
     VecFx32 rotated;
@@ -1314,9 +1314,9 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
     switch (mCameraMode) {
         case 0:
             if (step > 1) {
-                mUnk_11c.x = mUnk_11c.x * 15 / 16;
-                mUnk_11c.y = mUnk_11c.y * 15 / 16;
-                mUnk_11c.z = mUnk_11c.z * 15 / 16;
+                mCameraExtraOffset.x = mCameraExtraOffset.x * 15 / 16;
+                mCameraExtraOffset.y = mCameraExtraOffset.y * 15 / 16;
+                mCameraExtraOffset.z = mCameraExtraOffset.z * 15 / 16;
                 mRotZAdjust = mRotZAdjust * 15 / 16;
             }
             switch (mResult) {
@@ -1327,9 +1327,9 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
                     u.y = k * 0x333;
                     u.z = k << 13;
                     VecFx32 tp;
-                    tp.z = mUnk_11c.z + 0x37000 + (k << 13);
-                    tp.y = u.y + (mUnk_11c.y + 0x19000);
-                    tp.x = mUnk_11c.x + 0x37000 + (k << 13);
+                    tp.z = mCameraExtraOffset.z + 0x37000 + (k << 13);
+                    tp.y = u.y + (mCameraExtraOffset.y + 0x19000);
+                    tp.x = mCameraExtraOffset.x + 0x37000 + (k << 13);
                     pos = tp;
                     MTX_ApplyRotY33(&rot, (u16) (sBaseRotY[player->mCorner] - mRotYAdjust));
                     MTX_MultVec33(&pos, &rot, &pos);
@@ -1409,9 +1409,9 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
             break;
         case 1: {
             VecFx32 tp;
-            tp.z = mUnk_11c.z + 0x37000;
-            tp.y = mUnk_11c.y + 0x19000;
-            tp.x = mUnk_11c.x + 0x37000;
+            tp.z = mCameraExtraOffset.z + 0x37000;
+            tp.y = mCameraExtraOffset.y + 0x19000;
+            tp.x = mCameraExtraOffset.x + 0x37000;
             pos = tp;
             MTX_ApplyRotY33(&rot, (u16) (sBaseRotY[player->mCorner] - mRotYAdjust));
             MTX_MultVec33(&pos, &rot, &pos);
@@ -1441,7 +1441,7 @@ void BattleTarget::UpdateCameraPosition(VecFx32 *target) {
             u.x = dx;
             u.y = dy;
             u.z = dz;
-            int scale = INT_TO_FX(mUnk_17c);
+            int scale = INT_TO_FX(mCameraBlendTimer);
             u.x = FX_Mul(u.x, scale);
             u.y = FX_Mul(u.y, scale);
             u.z = FX_Mul(u.z, scale);
@@ -1564,8 +1564,8 @@ void BattleTarget::UpdateJumpObjCameraPosition() {
             t2.y = a.y - b.y;
             t2.x = a.x - b.x;
             mCameraBasePosition = t2;
-            mUnk_17c--;
-            if (mUnk_17c == 0) {
+            mCameraBlendTimer--;
+            if (mCameraBlendTimer == 0) {
                 mJumpObjCameraStep++;
             }
             break;
@@ -1695,7 +1695,7 @@ void BattleTarget::UpdateCameraTarget(VecFx32 *target) {
             v.x = vx;
             v.y = vy;
             v.z = vz;
-            int scale = INT_TO_FX(mUnk_17c);
+            int scale = INT_TO_FX(mCameraBlendTimer);
             v.x = FX_Mul(v.x, scale);
             v.y = FX_Mul(v.y, scale);
             v.z = FX_Mul(v.z, scale);
@@ -1816,20 +1816,20 @@ void BattleTarget::IntegrateMotion(VecFx32 *pos, u16 *rot, VecFx32 *vel, VecFx32
                     b->z = FX_Mul(b->z, 0xecd);
                 }
             }
-            if (ABS(mUnk_b8.x) <= 0xcd) {
-                mUnk_b8.x = 0;
+            if (ABS(mDecayingVelocity.x) <= 0xcd) {
+                mDecayingVelocity.x = 0;
             } else {
-                mUnk_b8.x = FX_Mul(mUnk_b8.x, 0xfae);
+                mDecayingVelocity.x = FX_Mul(mDecayingVelocity.x, 0xfae);
             }
-            if (ABS(mUnk_b8.y) <= 0xcd) {
-                mUnk_b8.y = 0;
+            if (ABS(mDecayingVelocity.y) <= 0xcd) {
+                mDecayingVelocity.y = 0;
             } else {
-                mUnk_b8.y = FX_Mul(mUnk_b8.y, 0xfae);
+                mDecayingVelocity.y = FX_Mul(mDecayingVelocity.y, 0xfae);
             }
-            if (ABS(mUnk_b8.z) <= 0xcd) {
-                mUnk_b8.z = 0;
+            if (ABS(mDecayingVelocity.z) <= 0xcd) {
+                mDecayingVelocity.z = 0;
             } else {
-                mUnk_b8.z = FX_Mul(mUnk_b8.z, 0xfae);
+                mDecayingVelocity.z = FX_Mul(mDecayingVelocity.z, 0xfae);
             }
             if (pos->y < 0x899a) {
                 mVerticalContactY = 0x899a;
@@ -1873,8 +1873,9 @@ void BattleTarget::IntegrateMotion(VecFx32 *pos, u16 *rot, VecFx32 *vel, VecFx32
                 break;
         }
     }
-    VEC_Add(vel, &mUnk_b8, vel);
-    if (b->x != 0 || b->z != 0 || a->x != 0 || a->y != 0 || a->z != 0 || mUnk_b8.x != 0 || mUnk_b8.z != 0) {
+    VEC_Add(vel, &mDecayingVelocity, vel);
+    if (b->x != 0 || b->z != 0 || a->x != 0 || a->y != 0 || a->z != 0 || mDecayingVelocity.x != 0 ||
+        mDecayingVelocity.z != 0) {
         if (mode == 0) {
             fx32 q = FX_Div(INT_TO_FX(speed), 0x5dc000);
             q = FX_Mul(q, 0x280000);
@@ -1917,7 +1918,7 @@ void BattleTarget::IntegrateMotion(VecFx32 *pos, u16 *rot, VecFx32 *vel, VecFx32
             charged = TRUE;
         }
     }
-    if (mUnk_1dd != 4 && gGameData.mTutorialId == 0 && charged) {
+    if (mAction != 4 && gGameData.mTutorialId == 0 && charged) {
         s32 sum = gGameData.mBattlePlayers->mPlayers[mPlayer]->mMicCharge +
                   gGameData.mBattlePlayers->mPlayers[mPlayer]->mOtherMicCharge;
         if (sum != 0) {
@@ -2049,20 +2050,20 @@ void BattleTarget::HandleGimmickHit(GimmickSetData *set, u32 index, VecFx32 *vel
             if (record->mAttribute == 3) {
                 return;
             }
-            if (mUnk_1dd != 4) {
+            if (mAction != 4) {
                 return;
             }
-            if (mUnk_1db >= 2) {
+            if (mActionStep >= 2) {
                 return;
             }
-            mUnk_140 = 0x19;
-            mUnk_1db = 2;
+            mActionCounter = 0x19;
+            mActionStep = 2;
             mGravityPerFrame = 0x1dc - 0x19;
             break;
         case GIMMICK_TYPE_TORNADO:
             if (record->mAttribute != 5) {
                 mTornadoPosition = &set->mPosition;
-                mUnk_1dd = 1;
+                mAction = 1;
             }
             if (mShotSpKind == 3) {
                 mShotSpKind = 0;
@@ -2092,12 +2093,12 @@ void BattleTarget::HandleGimmickHit(GimmickSetData *set, u32 index, VecFx32 *vel
     }
 }
 
-BOOL BattleTarget::func_ov007_022583b8() {
-    switch (mUnk_1dd) {
+BOOL BattleTarget::CanStartAction() {
+    switch (mAction) {
         case 0:
             return 1;
         case 1:
-            return mUnk_1db == 0;
+            return mActionStep == 0;
         case 2:
             return 1;
         case 3:
@@ -2117,11 +2118,11 @@ BOOL BattleTarget::func_ov007_022583b8() {
     }
 }
 
-void BattleTarget::func_ov007_02258448() {
+void BattleTarget::UpdateAction() {
     if (mIkazuchiTimer != 0) {
         mIkazuchiTimer--;
     }
-    switch (mUnk_1dd) {
+    switch (mAction) {
         case 0:
             if (mTornadoCameraPullback != 0) {
                 mTornadoCameraPullback--;
@@ -2130,7 +2131,7 @@ void BattleTarget::func_ov007_02258448() {
             mPushMode = 0;
             mGravityPerFrame = 0x1c3;
             mCameraEaseFactor = 0;
-            mUnk_1db = 0;
+            mActionStep = 0;
             break;
         case 1:
             UpdateTornado(mTornadoPosition);
@@ -2174,7 +2175,7 @@ void BattleTarget::func_ov007_02258448() {
 }
 
 void BattleTarget::UpdateSpKind3() {
-    switch (mUnk_1db) {
+    switch (mActionStep) {
         case 0:
             mCameraMode = 4;
             mPushMode = 1;
@@ -2184,29 +2185,29 @@ void BattleTarget::UpdateSpKind3() {
             mCameraMode = 2;
             mCameraEaseFactor = 0;
             mPushMode = 0;
-            mUnk_1dd = 0;
-            mUnk_1db = 0;
+            mAction = 0;
+            mActionStep = 0;
             break;
         case 2:
             mCameraEaseFactor = 0;
             mCameraMode = 0;
             mCameraTargetWeight = 0;
             mPushMode = 0;
-            mUnk_1dd = 0;
-            mUnk_1db = 0;
+            mAction = 0;
+            mActionStep = 0;
             break;
     }
 }
 
 void BattleTarget::UpdateUnitHit() {
-    switch (mUnk_1db) {
+    switch (mActionStep) {
         case 0: {
-            mUnk_1db++;
+            mActionStep++;
             StartUnitHit(&mUnitHitBakuganPosition, &mHitUnitPosition, &mUnitHitVelocity, mHitUnitHandle);
             if (mSpKind == 1) {
-                mUnk_140 = sSpKind1HitFrameCounts[mUnitHitCount];
+                mActionCounter = sSpKind1HitFrameCounts[mUnitHitCount];
             } else {
-                mUnk_140 = sHitFrameCounts[mUnitHitCount];
+                mActionCounter = sHitFrameCounts[mUnitHitCount];
             }
             mVelocity.x = 0;
             mVelocity.y = 0;
@@ -2217,9 +2218,9 @@ void BattleTarget::UpdateUnitHit() {
             mPushVelocity.x = 0;
             mPushVelocity.y = 0;
             mPushVelocity.z = 0;
-            mUnk_b8.x = 0;
-            mUnk_b8.y = 0;
-            mUnk_b8.z = 0;
+            mDecayingVelocity.x = 0;
+            mDecayingVelocity.y = 0;
+            mDecayingVelocity.z = 0;
             SoundManager::Get().StartSeqArc(sHitSounds[0]);
             mUnitHitEffectHandle = StartEffect(gGameData.mEffects, 1, 1, 0, 0);
             if (mUnitHitEffectHandle != 0) {
@@ -2237,8 +2238,8 @@ void BattleTarget::UpdateUnitHit() {
             BattlePlayerList *list = gGameData.mBattlePlayers;
             u8 a = 0;
             u8 b = 0;
-            mUnk_1db = 2;
-            mUnk_140 = 0;
+            mActionStep = 2;
+            mActionCounter = 0;
             mRestOnCellDisabled = 1;
             mResultFrames = 1;
             FindMarkerCellAt(&mHitUnitPosition, &a, &b);
@@ -2249,9 +2250,9 @@ void BattleTarget::UpdateUnitHit() {
             break;
         }
         case 1:
-            mUnk_140--;
-            if (mUnk_140 == 0) {
-                mUnk_1db = 0;
+            mActionCounter--;
+            if (mActionCounter == 0) {
+                mActionStep = 0;
                 mBakugan->mModel->StartAnimWithIncrement(0, 0, 0x1000);
             }
             break;
@@ -2261,24 +2262,24 @@ void BattleTarget::UpdateUnitHit() {
 }
 
 void BattleTarget::UpdateHaosWall() {
-    switch (mUnk_1db) {
+    switch (mActionStep) {
         case 0:
             mBakugan->mVisible = 0;
-            mUnk_140 = 0x1e;
-            mUnk_1db++;
+            mActionCounter = 0x1e;
+            mActionStep++;
             break;
         case 1:
-            mUnk_140--;
-            if (mUnk_140 == 0) {
-                mUnk_1db++;
+            mActionCounter--;
+            if (mActionCounter == 0) {
+                mActionStep++;
             }
             break;
         case 2:
             mBakugan->mVisible = 1;
-            mUnk_1db = 0;
-            mUnk_1dd = 0;
+            mActionStep = 0;
+            mAction = 0;
             if (mShotSpKind == 3) {
-                mUnk_1dd = 2;
+                mAction = 2;
             }
             BattleCpu *fighter = gGameData.mBattlePlayers->mPlayers[mPlayer]->mCpu;
             if (fighter) {
@@ -2289,13 +2290,13 @@ void BattleTarget::UpdateHaosWall() {
 }
 
 void BattleTarget::UpdateIkazuchi() {
-    switch (mUnk_1db) {
+    switch (mActionStep) {
         case 0: {
             mCameraMode = 6;
             if (mShotSpKind == 3) {
                 mShotSpKind = 0;
             }
-            mUnk_1db++;
+            mActionStep++;
             u16 handle = StartEffect(gGameData.mEffects, 1, 5, 0, 0);
             if (handle == 0) {
                 return;
@@ -2313,13 +2314,13 @@ void BattleTarget::UpdateIkazuchi() {
             break;
         }
         case 1: {
-            mUnk_140--;
-            if (mUnk_140 == 0) {
-                mUnk_1db++;
+            mActionCounter--;
+            if (mActionCounter == 0) {
+                mActionStep++;
             }
             BakuganModel *pose = mBakugan;
             VecFx32 pos = pose->mPosition;
-            if ((mUnk_140 & 1) == 0) {
+            if ((mActionCounter & 1) == 0) {
                 pos.y += 0x800;
             } else {
                 pos.y -= 0x800;
@@ -2328,19 +2329,19 @@ void BattleTarget::UpdateIkazuchi() {
             break;
         }
         case 2: {
-            mUnk_1db = 0;
-            mUnk_1dd = 0;
+            mActionStep = 0;
+            mAction = 0;
             mIkazuchiTimer = 0x3c;
             SoundManager::Get().StartSeqArc(0x60);
             BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[mPlayer];
             u8 record = player->mRecord;
-            int v = player->mRecords[record].mUnk_04;
+            int v = player->mRecords[record].mGp;
             if (v > 0x32) {
-                player->mRecords[record].mUnk_04 -= 0x32;
+                player->mRecords[record].mGp -= 0x32;
                 return;
             }
-            int amount = (s16) - ((u8) (0x32 - player->mRecords[record].mUnk_04) + 10);
-            player->mRecords[record].mUnk_04 = 10;
+            int amount = (s16) - ((u8) (0x32 - player->mRecords[record].mGp) + 10);
+            player->mRecords[record].mGp = 10;
             func_ov007_0226a380(player, record, amount);
             break;
         }
@@ -2427,9 +2428,9 @@ void BattleTarget::UpdateUnitHoming() {
     state.mRot[2] = 0;
     state.mMode = MOVE_MODE_LAUNCH_SPIN_Y;
     mCameraMode = 3;
-    switch (mUnk_1db) {
+    switch (mActionStep) {
         case 0: {
-            mUnk_140 = i;
+            mActionCounter = i;
             do {
                 GimmickSetData *set = mUnitCollisions[i];
                 if (set && set->mTag) {
@@ -2450,8 +2451,8 @@ void BattleTarget::UpdateUnitHoming() {
                             RemoveCollisionSet(gGameData.mGimmickCollision, set);
                             RemoveUnit(gGameData.mBattlePlayers, mUnitCollisions[i]->mTag - 1, 0);
                             mUnitCollisions[i] = 0;
-                            mUnk_1db = 1;
-                            mUnk_140 = i;
+                            mActionStep = 1;
+                            mActionCounter = i;
                             break;
                         }
                     }
@@ -2459,7 +2460,7 @@ void BattleTarget::UpdateUnitHoming() {
                 i++;
             } while (i < 12);
             if (best == -1) {
-                mUnk_1db = 2;
+                mActionStep = 2;
                 break;
             }
             VEC_Subtract(&v3c, &mBakugan->mPosition, &v30);
@@ -2481,8 +2482,8 @@ void BattleTarget::UpdateUnitHoming() {
             state.mVelocity.x = v30.x;
             state.mVelocity.y = v30.y;
             state.mVelocity.z = v30.z;
-            gGameData.mBattlePlayers->mUnitModels->StartMove(mUnk_140, &state);
-            mUnk_1db = i;
+            gGameData.mBattlePlayers->mUnitModels->StartMove(mActionCounter, &state);
+            mActionStep = i;
             u8 handle = StartEffect(gGameData.mEffects, 1, 10, 0, i);
             u16 yaw = FX_Atan2Idx(mVelocity.x, mVelocity.z);
             SoundManager::Get().StartSeqArc(0x10);
@@ -2500,9 +2501,9 @@ void BattleTarget::UpdateUnitHoming() {
             mPushVector.x = i;
             mPushVector.y = i;
             mPushVector.z = i;
-            mUnk_b8.x = i;
-            mUnk_b8.y = i;
-            mUnk_b8.z = i;
+            mDecayingVelocity.x = i;
+            mDecayingVelocity.y = i;
+            mDecayingVelocity.z = i;
             mPushVelocity.x = i;
             mPushVelocity.y = i;
             mPushVelocity.z = i;
@@ -2516,9 +2517,9 @@ void BattleTarget::UpdateUnitHoming() {
             if (mShotEffectHandle != 0) {
                 FreeEffect(gGameData.mEffects, mShotEffectHandle);
             }
-            mUnk_1dd = 0;
-            mUnk_1db = 0;
-            mUnk_140 = 0;
+            mAction = 0;
+            mActionStep = 0;
+            mActionCounter = 0;
             mCameraMode = 0;
             break;
         }
@@ -2528,18 +2529,18 @@ void BattleTarget::UpdateUnitHoming() {
 }
 
 void BattleTarget::UpdateJumpObj() {
-    switch (mUnk_1db) {
+    switch (mActionStep) {
         case 0:
             mPushMode = 1;
             mCameraMode = 5;
             mJumpObjCameraStep = 0;
-            mUnk_17c = 10;
+            mCameraBlendTimer = 10;
             mGravityPerFrame = 0xa4;
-            mUnk_1db++;
+            mActionStep++;
             break;
         case 1:
-            mUnk_140--;
-            if (mUnk_140 != 0) {
+            mActionCounter--;
+            if (mActionCounter != 0) {
                 if (mPushMode == 0) {
                     return;
                 }
@@ -2547,21 +2548,21 @@ void BattleTarget::UpdateJumpObj() {
                     return;
                 }
             }
-            mUnk_1db++;
-            mUnk_140 = 0x19;
+            mActionStep++;
+            mActionCounter = 0x19;
             break;
         case 2:
             mPushMode = 0;
             mCameraMode = 0;
             mCameraEaseFactor = 0xb9a;
-            mUnk_140--;
-            if (mUnk_140 == 0) {
-                mUnk_1db++;
+            mActionCounter--;
+            if (mActionCounter == 0) {
+                mActionStep++;
             }
             break;
         case 3:
-            mUnk_1dd = 0;
-            mUnk_1db = 0;
+            mAction = 0;
+            mActionStep = 0;
             break;
     }
 }
@@ -2577,7 +2578,7 @@ void BattleTarget::UpdateTornado(VecFx32 *target) {
     *(Rot3 *) rot = *(Rot3 *) &mBakugan->mRotX;
     fx32 mag = 0;
     mCameraMode = mag;
-    switch (mUnk_1db) {
+    switch (mActionStep) {
         case 0:
             target->y = 0x899a;
             VEC_Subtract(target, &mBakugan->mPosition, &d);
@@ -2592,14 +2593,14 @@ void BattleTarget::UpdateTornado(VecFx32 *target) {
                 mag = VEC_Mag(&v20);
             }
             if (mag <= 0x4800) {
-                mUnk_1db++;
+                mActionStep++;
                 SoundManager::Get().StartSeqArc(0xf);
             }
             if (mHitGimmickType != GIMMICK_TYPE_TORNADO) {
                 mHitGimmickType = 0;
-                mUnk_1dd = 0;
-                mUnk_140 = 0;
-                mUnk_1db = 0;
+                mAction = 0;
+                mActionCounter = 0;
+                mActionStep = 0;
             }
             break;
         case 1: {
@@ -2614,10 +2615,10 @@ void BattleTarget::UpdateTornado(VecFx32 *target) {
             pos.x = tgt.x + d.x;
             pos.y = tgt.y + d.y;
             pos.z = tgt.z + d.z;
-            mUnk_140++;
+            mActionCounter++;
             if (m <= 0xb000) {
-                mUnk_140 = 0;
-                mUnk_1db++;
+                mActionCounter = 0;
+                mActionStep++;
             }
             break;
         }
@@ -2638,8 +2639,8 @@ void BattleTarget::UpdateTornado(VecFx32 *target) {
                 mTornadoCameraPullback++;
             }
             if (mag >= 0x32000) {
-                mUnk_140 = 0;
-                mUnk_1db = 0;
+                mActionCounter = 0;
+                mActionStep = 0;
                 mHitGimmickType = 0;
                 VEC_Subtract(&pos, &oldPos, &v14);
                 mVelocity.x = 0;
@@ -2648,9 +2649,9 @@ void BattleTarget::UpdateTornado(VecFx32 *target) {
                 mPushVector.x = 0;
                 mPushVector.y = 0;
                 mPushVector.z = 0;
-                mUnk_b8.x = 0;
-                mUnk_b8.y = 0;
-                mUnk_b8.z = 0;
+                mDecayingVelocity.x = 0;
+                mDecayingVelocity.y = 0;
+                mDecayingVelocity.z = 0;
                 mPushVelocity.x = 0;
                 mPushVelocity.y = 0;
                 mPushVelocity.z = 0;
@@ -2663,7 +2664,7 @@ void BattleTarget::UpdateTornado(VecFx32 *target) {
                 mBaseVelocity.y = v14.y;
                 mBaseVelocity.z = v14.z;
                 mHitGimmickType = 0;
-                mUnk_1dd = 0;
+                mAction = 0;
                 StopSeqArc(&SoundManager::Get(), 0xf, 0x14);
             }
             break;
@@ -2698,7 +2699,7 @@ void BattleTarget::MoveClearOfUnit(u8 a, u8 b, VecFx32 *out, VecFx32 *ref) {
     }
 }
 
-BOOL BattleTarget::func_ov007_02259af0() {
+BOOL BattleTarget::TryRestSpKind3OnCell() {
     u8 a = 0;
     u8 b = 0;
     BattleMoveState state;
@@ -2717,7 +2718,7 @@ BOOL BattleTarget::func_ov007_02259af0() {
         return 0;
     }
     if (mCollisionNormal.x != 0 || mCollisionNormal.z != 0) {
-        mUnk_1db = 2;
+        mActionStep = 2;
         mShotSpKind = 0;
         return 0;
     }
@@ -2725,17 +2726,17 @@ BOOL BattleTarget::func_ov007_02259af0() {
         mShotSpKind = 0;
         mCameraTargetWeight = 0;
         if (mVerticalContactY != 0x899a || !FindMarkerCellAt(&mBakugan->mPosition, &a, &b)) {
-            if (mUnk_1dd == 2) {
-                mUnk_1db = 2;
+            if (mAction == 2) {
+                mActionStep = 2;
             }
             return 0;
         }
         SoundManager::Get().StartSeqArc(0x10);
-        mUnk_1db = 1;
+        mActionStep = 1;
         u8 owner = list->mUnitHandles[a][b];
         u8 cell = list->mMarkerHandles[a][b];
         mCameraMode = 2;
-        mUnk_1dd = 2;
+        mAction = 2;
         SetVec(&mBakugan->mPosition, mBakugan->mPosition.x, 0x8999, mBakugan->mPosition.z);
         BakuganModel *pose = mBakugan;
         {
@@ -2835,9 +2836,9 @@ BOOL BattleTarget::func_ov007_02259af0() {
         mPushVelocity.x = 0;
         mPushVelocity.y = 0;
         mPushVelocity.z = 0;
-        mUnk_b8.x = 0;
-        mUnk_b8.y = 0;
-        mUnk_b8.z = 0;
+        mDecayingVelocity.x = 0;
+        mDecayingVelocity.y = 0;
+        mDecayingVelocity.z = 0;
         return 1;
     }
     return 0;
@@ -3283,7 +3284,7 @@ void BattleTarget::StartShot() {
         power = 10;
     }
     rot[1] = rot[1] - mRotYAdjust;
-    func_ov007_0225c360(&rot[2], mRotZAdjust, &rot[2]);
+    ReduceShotRotZ(&rot[2], mRotZAdjust, &rot[2]);
     rot[2] = rot[2] + mRotZAdjust;
     switch (mSpKind) {
         case 0:
@@ -3325,16 +3326,16 @@ void BattleTarget::StartShot() {
             break;
         }
         case 3: {
-            mUnk_1dd = 2;
+            mAction = 2;
             u8 k = gGameData.mFieldId;
             u16 a = sSpKind3Speeds[k];
             u16 b = sSpKind3RotZ[k];
             rot[2] = b;
             RotateDirScaled(rot, (u16) (a + 0x50), &dir, &vel);
             mShotEffectHandle = StartEffect(gGameData.mEffects, 1, 0xb, 0, 0);
-            mUnk_11c.x = 0;
-            mUnk_11c.y = 0;
-            mUnk_11c.z = 0;
+            mCameraExtraOffset.x = 0;
+            mCameraExtraOffset.y = 0;
+            mCameraExtraOffset.z = 0;
             SoundManager::Get().StartSeqArc(0x40);
             break;
         }
@@ -3436,8 +3437,8 @@ void BattleTarget::AddPushXZ(s32 *pair) {
         cam.x = mCameraBasePosition.x;
         cam.y = mCameraBasePosition.y;
         cam.z = mCameraBasePosition.z;
-        func_ov007_02255b78(&target, &cam, &mPushVector, &mPushVector);
-        if (mUnk_1dd == 2) {
+        RotateByCameraYaw(&target, &cam, &mPushVector, &mPushVector);
+        if (mAction == 2) {
             ScaleVec(&mPushVector, 0x14000);
         } else {
             ScaleVec(&mPushVector, 0x5000);
@@ -3455,7 +3456,7 @@ void BattleTarget::AddPushXZ(s32 *pair) {
         cam.x = mCameraBasePosition.x;
         cam.y = mCameraBasePosition.y;
         cam.z = mCameraBasePosition.z;
-        func_ov007_02255b78(&target, &cam, &mPushVector, &mPushVector);
+        RotateByCameraYaw(&target, &cam, &mPushVector, &mPushVector);
         fx32 s = mPushScale;
         mPushVector.x = FX_Mul(mPushVector.x, s);
         mPushVector.y = FX_Mul(mPushVector.y, s);
@@ -3475,7 +3476,7 @@ void BattleTarget::AddScaledPush(VecFx32 *v) {
     VEC_Add(&mPushPerFrame, &d, &mPushPerFrame);
 }
 
-void BattleTarget::func_ov007_0225c360(u16 *in, s32 a, u16 *out) {
+void BattleTarget::ReduceShotRotZ(u16 *in, s32 a, u16 *out) {
     u16 n = *in - 910;
     int base = 0x1c71;
     fx32 q = FX_Div(INT_TO_FX(n), INT_TO_FX(base));
@@ -3594,9 +3595,9 @@ void SetTargetVelocity(BattleTarget *target, VecFx32 *dir, int clearPushPerFrame
     target->mVelocity.x = target->mBaseVelocity.x;
     target->mVelocity.y = target->mBaseVelocity.y;
     target->mVelocity.z = target->mBaseVelocity.z;
-    target->mUnk_b8.x = 0;
-    target->mUnk_b8.y = 0;
-    target->mUnk_b8.z = 0;
+    target->mDecayingVelocity.x = 0;
+    target->mDecayingVelocity.y = 0;
+    target->mDecayingVelocity.z = 0;
     target->mPushVelocity.x = 0;
     target->mPushVelocity.y = 0;
     target->mPushVelocity.z = 0;
@@ -3614,9 +3615,9 @@ void SetTargetVelocityXyz(BattleTarget *target, int a, int b, int c, int d) {
     target->mBaseVelocity.x = target->mVelocity.x;
     target->mBaseVelocity.y = target->mVelocity.y;
     target->mBaseVelocity.z = target->mVelocity.z;
-    target->mUnk_b8.x = 0;
-    target->mUnk_b8.y = 0;
-    target->mUnk_b8.z = 0;
+    target->mDecayingVelocity.x = 0;
+    target->mDecayingVelocity.y = 0;
+    target->mDecayingVelocity.z = 0;
     target->mPushVelocity.x = 0;
     target->mPushVelocity.y = 0;
     target->mPushVelocity.z = 0;
@@ -3627,13 +3628,13 @@ void SetTargetVelocityXyz(BattleTarget *target, int a, int b, int c, int d) {
     }
 }
 
-void func_ov007_0225ca18(BattleTarget *target, int a, int b) {
-    if (!target->func_ov007_022583b8()) {
+void StartTargetAction(BattleTarget *target, int a, int b) {
+    if (!target->CanStartAction()) {
         return;
     }
-    target->mUnk_1dd = a;
-    target->mUnk_140 = b;
-    target->mUnk_1db = 0;
+    target->mAction = a;
+    target->mActionCounter = b;
+    target->mActionStep = 0;
 }
 
 enum RecordSlot { RECORD_SLOT_0 };
@@ -3650,7 +3651,7 @@ void BattleTarget::DrawRecordTotal(u32 player, u32 record) {
         pl = gGameData.mBattlePlayers->mPlayers[player];
         rec = &pl->mRecords[record];
     }
-    u16 total = rec->mUnk_04 + rec->mUnk_06;
+    u16 total = rec->mGp + rec->mGpBonus;
     u8 i = 0;
     do {
         if (total == 0) {
@@ -3708,7 +3709,7 @@ void BattleTarget::DrawRoulette() {
     mCellAnims[6]->Draw(1, 0x80, 0x62, 0);
 }
 
-void BattleTarget::func_ov007_0225ce08() {
+void BattleTarget::ReloadGraphics() {
     GX_SetDispSelect(1);
     SpriteManager::Get().SetupMode(0, 7);
     GX_SetGraphicsMode(1, 0, 1);

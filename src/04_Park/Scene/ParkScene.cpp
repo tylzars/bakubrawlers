@@ -111,23 +111,23 @@ ParkScene::~ParkScene() {
 void ParkScene::Update() {
     switch (mState) {
         case 0: {
-            u8 saved = gGameData.mUnk_7d;
-            gGameData.mUnk_7d = 0;
+            u8 saved = gGameData.mScriptOutcome;
+            gGameData.mScriptOutcome = 0;
             Init();
             if (mEvent->HasStoryScript()) {
-                switch (gGameData.mUnk_7c) {
+                switch (gGameData.mParkOutcome) {
                     case 2:
                     case 3:
-                        gGameData.mUnk_7d = gGameData.mUnk_7c;
+                        gGameData.mScriptOutcome = gGameData.mParkOutcome;
                         break;
                     default:
-                        gGameData.mUnk_7d = 0;
+                        gGameData.mScriptOutcome = 0;
                         break;
                 }
                 mTimer = 8;
                 mState++;
             } else {
-                gGameData.mUnk_7d = saved;
+                gGameData.mScriptOutcome = saved;
                 mState = 10;
             }
             break;
@@ -136,7 +136,7 @@ void ParkScene::Update() {
             if (--mTimer != 0) {
                 break;
             }
-            gGameData.mUnk_7c = 1;
+            gGameData.mParkOutcome = 1;
             SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
             mState++;
             break;
@@ -168,7 +168,7 @@ void ParkScene::Update() {
                         gGameData.mTutorialNumber = 6;
                     }
                     gGameData.mTutorialPart = 0;
-                    gGameData.mUnk_82 = 1;
+                    gGameData.mTutorialFromGame = 1;
                     RequestScene(SCENE_TUTORIAL);
                     mFinished = TRUE;
                     return;
@@ -228,7 +228,7 @@ void ParkScene::Update() {
             mState = 2;
             break;
         case 10:
-            switch (gGameData.mUnk_7c) {
+            switch (gGameData.mParkOutcome) {
                 case 2:
                 case 3:
                     mEvent->RequestFinish();
@@ -254,11 +254,11 @@ void ParkScene::Update() {
             }
             if (gGameData.mHasPartners != 0) {
                 BOOL rules = FALSE;
-                if (gGameData.mUnk_7c == 2) {
+                if (gGameData.mParkOutcome == 2) {
                     rules = reinterpret_cast<ParkRules *>(this)->func_ov004_0221bf5c();
                 }
                 RetireParkSlot(gGameData.mParkEntryIndex);
-                gGameData.mUnk_7c = 1;
+                gGameData.mParkOutcome = 1;
                 if (rules == 0) {
                     Init();
                     FrameTask::Get().StartChannel(0, 0x14);
@@ -278,7 +278,7 @@ void ParkScene::Update() {
             if (mContext->mRequest == 0) {
                 break;
             }
-            gGameData.mUnk_7c = 1;
+            gGameData.mParkOutcome = 1;
             RetireParkSlot(gGameData.mParkEntryIndex);
             mRequestParkScene = 1;
             mState = 4;
@@ -288,7 +288,7 @@ void ParkScene::Update() {
             GetParkEntry(gGameData.mParkEntryIndex, &entry);
             u32 idx = GetParkGroupId(gGameData.mParkEntryIndex);
             u8 pick = MATH_Rand32(&gRandom, 3);
-            u8 nib = gGameData.mUnk_8c_4;
+            u8 nib = gGameData.mParkWinner;
             if (nib == 0) {
                 pick += 3;
             }
@@ -309,7 +309,7 @@ void ParkScene::Update() {
         }
         case 14:
             if (!mEvent->IsRunning()) {
-                gGameData.mUnk_7c = 1;
+                gGameData.mParkOutcome = 1;
                 SpriteManager::Get().StartSubFade(FADE_MODE_DOWN);
                 mState = 0xf;
                 break;
@@ -332,7 +332,7 @@ void ParkScene::Update() {
                 break;
             }
             BOOL rules = FALSE;
-            if (gGameData.mUnk_8c_4 == 0) {
+            if (gGameData.mParkWinner == 0) {
                 rules = reinterpret_cast<ParkRules *>(this)->func_ov004_0221bf5c();
             }
             RetireParkSlot(gGameData.mParkEntryIndex);
@@ -353,7 +353,7 @@ void ParkScene::Update() {
             if (mEvent->IsRunning()) {
                 break;
             }
-            gGameData.mUnk_7c = 1;
+            gGameData.mParkOutcome = 1;
             mEvent->StartMenuScript("mes_pm_button", 5, 0xa, 2, 0x15);
             mState++;
             break;
@@ -672,7 +672,7 @@ void ParkScene::Update() {
                     gGameData.mTutorialNumber = 4;
                 }
                 gGameData.mTutorialPart = 0;
-                gGameData.mUnk_82 = 1;
+                gGameData.mTutorialFromGame = 1;
                 gGameData.mParkEntryIndex = mEntryIndex;
                 mUnk_0f = 0xff;
                 mState++;
@@ -705,7 +705,7 @@ void ParkScene::Update() {
         case 41:
             if (mUnk_0f != 0) {
                 gGameData.mNextScene = SCENE_PARK;
-                gGameData.mUnk_7c = 1;
+                gGameData.mParkOutcome = 1;
                 if (mUnk_0f == 0xff) {
                     RequestScene(SCENE_TUTORIAL);
                     mFinished = TRUE;
@@ -1003,7 +1003,7 @@ BOOL ParkRules::func_ov004_0221bf5c() {
             }
             break;
         case 25:
-            if (gGameData.mUnk_8c_0 == 0) {
+            if (gGameData.mParkMoneyDoubled == 0) {
                 ok = 0;
             }
             break;

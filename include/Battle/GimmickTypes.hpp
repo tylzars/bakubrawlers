@@ -175,7 +175,7 @@ public:
     void DrawModel();
 };
 
-void func_ov007_0225ca18(BattleTarget *target, int a, int b);
+void StartTargetAction(BattleTarget *target, int a, int b);
 extern "C" void MTX_MultVec33(VecFx32 *vec, MtxFx33 *m, VecFx32 *out);
 extern "C" void MTX_ApplyRotY33(MtxFx33 *m, u16 angle);
 extern "C" u16 FX_Atan2Idx(fx32 x, fx32 y); // atan2 (16-bit angle)

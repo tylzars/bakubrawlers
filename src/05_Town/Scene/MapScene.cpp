@@ -604,7 +604,7 @@ BOOL MapScene::SetNextSceneFromEvent() {
             case SCRIPT_RESULT_TUTORIAL:
                 gGameData.mTutorialNumber = 1;
                 gGameData.mTutorialPart = 0;
-                gGameData.mUnk_82 = 1;
+                gGameData.mTutorialFromGame = 1;
                 mNextScene = SCENE_TUTORIAL;
                 break;
             default:

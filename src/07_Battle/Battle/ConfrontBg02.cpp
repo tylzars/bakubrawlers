@@ -310,7 +310,7 @@ void ConfrontBg02::UpdateEmblems() {
     }
 }
 
-BOOL ConfrontBg02::func_ov007_0221bfa4() {
+BOOL ConfrontBg02::UpdateOutro() {
     u8 spectator = IsSpectator();
     if (spectator) {
         return FALSE;
@@ -439,6 +439,6 @@ void ConfrontBg02::StartIdleEmblem() {
     }
 }
 
-BOOL ConfrontBg02::func_ov007_0221bd84() {
+BOOL ConfrontBg02::UpdateIntro() {
     return FALSE;
 }

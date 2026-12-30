@@ -64,7 +64,7 @@ void GimmickFieldPowerG::Update() {
             }
             mState++;
             if (gGameData.mTutorialId == 0xc) {
-                gGameData.mBattlePlayers->mUnk_2b0 = 1;
+                gGameData.mBattlePlayers->mTutorialGoalMet = 1;
             }
             RemoveCollisionSet(gGameData.mGimmickCollision, mCollision);
             BattlePlayer *p = gGameData.mBattlePlayers->Current();

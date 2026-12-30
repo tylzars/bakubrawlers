@@ -15,12 +15,12 @@ BattleStatusPanels::BattleStatusPanels(u32 charBase, u8 palette, u8 mode, u8 hig
     mCellAnimD = 0;
     mCharBase = charBase;
     mPalette = palette;
-    mUnk_f1 = highlightTurnPlayer;
-    mUnk_f2 = 0;
+    mHighlightTurnPlayer = highlightTurnPlayer;
+    mPriority = 0;
     mBufferSize = 0;
     mGlyphCount = 0;
     mMode = mode;
-    mUnk_fd = 0;
+    mNewWinSoundPending = 0;
     MI_CpuClear32(mPanels, 0xe0);
     u8 i = 0;
     do {
@@ -29,15 +29,15 @@ BattleStatusPanels::BattleStatusPanels(u32 charBase, u8 palette, u8 mode, u8 hig
         mPanels[i].mCol = i & 1;
         mPanels[i].mRow = (u32) i >> 1;
         if (gGameData.mBattlePlayers->mPlayers[i]) {
-            mPanels[i].mUnk_28 = gGameData.mBattlePlayers->mPlayers[i]->mUnk_ee;
+            mPanels[i].mWinCount = gGameData.mBattlePlayers->mPlayers[i]->mWinCount;
         }
         if (gGameData.mHasPartners) {
             if (gGameData.mBattlePlayers->mPlayers[i]) {
-                mPanels[i].mUnk_28 += gGameData.mBattlePlayers->mPlayers[gGameData.mPartners[i]]->mUnk_ee;
+                mPanels[i].mWinCount += gGameData.mBattlePlayers->mPlayers[gGameData.mPartners[i]]->mWinCount;
             }
-            mPanels[i].mUnk_29 = 3;
+            mPanels[i].mWinsNeeded = 3;
         } else {
-            mPanels[i].mUnk_29 = gGameData.mSlotsPerPlayer;
+            mPanels[i].mWinsNeeded = gGameData.mSlotsPerPlayer;
         }
         i++;
     } while (i < 4);
@@ -149,7 +149,7 @@ void BattleStatusPanels::SetupPanel(u32 index, s32 character, u32 team, u8 side)
     mPanels[index].mOffset[2] = 0;
     mPanels[index].mOffset[3] = 0;
     BOOL c = FALSE;
-    if (mUnk_f1 == 1) {
+    if (mHighlightTurnPlayer == 1) {
         c = TRUE;
     }
     if (c & (index == gGameData.mBattlePlayers->mTurnPlayer)) {
@@ -172,10 +172,10 @@ void BattleStatusPanels::SetupPanel(u32 index, s32 character, u32 team, u8 side)
     mIcons->SetCharacter(index, mPanels[index].mCharacterId, gGameData.mBattlePlayers->mPlayers[index]->NameInfo(), 0);
     PrintName(index);
     BattlePlayer *pl = gGameData.mBattlePlayers->mPlayers[index];
-    if (pl->mUnk_fe != 0) {
-        pl->mUnk_fe = 0;
-        mPanels[index].mUnk_36 = 1;
-        mUnk_fd = 1;
+    if (pl->mNewWinPending != 0) {
+        pl->mNewWinPending = 0;
+        mPanels[index].mShowNewWin = 1;
+        mNewWinSoundPending = 1;
     }
 }
 
@@ -207,106 +207,106 @@ void BattleStatusPanels::DrawPanels() {
             s16 q = x + 0xe;
             if (i == gGameData.mBattlePlayers->mLocalPlayer) {
                 mPanels[i].mCellAnims[4]->Draw(0, (s16) (dir * (mPanels[i].mMirrored * 0x24 - 0x10) + q),
-                                               (s16) (y + 0x22), mUnk_f2);
+                                               (s16) (y + 0x22), mPriority);
             } else if (gGameData.mHasPartners &&
                        i == gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mLocalPlayer]->mPartner) {
                 mPanels[i].mCellAnims[6]->Draw(0, (s16) (dir * (mPanels[i].mMirrored * 0x24 - 0x10) + q),
-                                               (s16) (y + 0x22), mUnk_f2);
+                                               (s16) (y + 0x22), mPriority);
             }
             if (gGameData.mHasPartners && mMode == 0) {
                 if (i == 0 || i == gGameData.mBattlePlayers->mPlayers[0]->mPartner) {
                     BOOL c = TRUE;
-                    if (mPanels[gGameData.mBattlePlayers->mPlayers[i]->mPartner].mUnk_36 != 0) {
+                    if (mPanels[gGameData.mBattlePlayers->mPlayers[i]->mPartner].mShowNewWin != 0) {
                         c = FALSE;
                     }
                     if (!shown1 && c) {
                         shown1 = true;
-                        if (mPanels[i].mUnk_29 != 0) {
-                            if (mPanels[i].mUnk_36 != 0) {
+                        if (mPanels[i].mWinsNeeded != 0) {
+                            if (mPanels[i].mShowNewWin != 0) {
                                 if (SpriteManager::Get().sFade[0] <= FADE_MODE_HOLD) {
-                                    if (mUnk_fd) {
-                                        mUnk_fd = 0;
+                                    if (mNewWinSoundPending) {
+                                        mNewWinSoundPending = 0;
                                         SoundManager::Get().StartSeqArc(6);
                                     }
                                     mCellAnimD->Update();
                                 }
-                                mCellAnimD->Draw(0, (s16) ((mPanels[i].mUnk_28 - 1) * 9 + 0x74), 0x10, mUnk_f2);
+                                mCellAnimD->Draw(0, (s16) ((mPanels[i].mWinCount - 1) * 9 + 0x74), 0x10, mPriority);
                             }
                             u8 k = 0;
                             do {
                                 u8 f;
-                                if (k < mPanels[i].mUnk_28) {
+                                if (k < mPanels[i].mWinCount) {
                                     f = 0;
-                                    if (mPanels[i].mUnk_36 != 0) {
-                                        if (k == mPanels[i].mUnk_28 - 1) {
+                                    if (mPanels[i].mShowNewWin != 0) {
+                                        if (k == mPanels[i].mWinCount - 1) {
                                             f = 1;
                                         }
                                     }
                                 } else {
                                     f = 1;
                                 }
-                                mPanels[i].mCellAnims[1]->DrawFrame(0, f, k * 9 + 0x74, 0x10, mUnk_f2);
+                                mPanels[i].mCellAnims[1]->DrawFrame(0, f, k * 9 + 0x74, 0x10, mPriority);
                                 k++;
-                            } while (k < mPanels[i].mUnk_29);
+                            } while (k < mPanels[i].mWinsNeeded);
                         }
                     }
                 } else {
                     BOOL c = TRUE;
-                    if (mPanels[gGameData.mBattlePlayers->mPlayers[i]->mPartner].mUnk_36 != 0) {
+                    if (mPanels[gGameData.mBattlePlayers->mPlayers[i]->mPartner].mShowNewWin != 0) {
                         c = FALSE;
                     }
                     if (!shown2 && c) {
                         shown2 = true;
-                        if (mPanels[i].mUnk_29 != 0) {
-                            if (mPanels[i].mUnk_36 != 0) {
+                        if (mPanels[i].mWinsNeeded != 0) {
+                            if (mPanels[i].mShowNewWin != 0) {
                                 if (SpriteManager::Get().sFade[0] <= FADE_MODE_HOLD) {
-                                    if (mUnk_fd) {
-                                        mUnk_fd = 0;
+                                    if (mNewWinSoundPending) {
+                                        mNewWinSoundPending = 0;
                                         SoundManager::Get().StartSeqArc(6);
                                     }
                                     mCellAnimD->Update();
                                 }
-                                mCellAnimD->Draw(0, (s16) ((mPanels[i].mUnk_28 - 1) * 9 + 0x74), 0xa8, mUnk_f2);
+                                mCellAnimD->Draw(0, (s16) ((mPanels[i].mWinCount - 1) * 9 + 0x74), 0xa8, mPriority);
                             }
                             u8 k = 0;
                             do {
                                 u8 f;
-                                if (k < mPanels[i].mUnk_28) {
+                                if (k < mPanels[i].mWinCount) {
                                     f = 0;
-                                    if (mPanels[i].mUnk_36 != 0) {
-                                        if (k == mPanels[i].mUnk_28 - 1) {
+                                    if (mPanels[i].mShowNewWin != 0) {
+                                        if (k == mPanels[i].mWinCount - 1) {
                                             f = 1;
                                         }
                                     }
                                 } else {
                                     f = 1;
                                 }
-                                mPanels[i].mCellAnims[1]->DrawFrame(0, f, k * 9 + 0x74, 0xa8, mUnk_f2);
+                                mPanels[i].mCellAnims[1]->DrawFrame(0, f, k * 9 + 0x74, 0xa8, mPriority);
                                 k++;
-                            } while (k < mPanels[i].mUnk_29);
+                            } while (k < mPanels[i].mWinsNeeded);
                         }
                     }
                 }
-            } else if (mPanels[i].mUnk_29 != 0) {
-                if (mPanels[i].mUnk_36 != 0) {
+            } else if (mPanels[i].mWinsNeeded != 0) {
+                if (mPanels[i].mShowNewWin != 0) {
                     if (SpriteManager::Get().sFade[0] <= FADE_MODE_HOLD) {
-                        if (mUnk_fd) {
-                            mUnk_fd = 0;
+                        if (mNewWinSoundPending) {
+                            mNewWinSoundPending = 0;
                             SoundManager::Get().StartSeqArc(6);
                         }
                         mCellAnimD->Update();
                     }
                     mCellAnimD->Draw(0,
-                                     (s16) (dir * ((mPanels[i].mMirrored + (mPanels[i].mUnk_28 - 1)) * 9 + 0x14) + q),
-                                     (s16) (y + 0xc), mUnk_f2);
+                                     (s16) (dir * ((mPanels[i].mMirrored + (mPanels[i].mWinCount - 1)) * 9 + 0x14) + q),
+                                     (s16) (y + 0xc), mPriority);
                 }
                 u8 k = 0;
                 do {
                     u8 f;
-                    if (k < mPanels[i].mUnk_28) {
+                    if (k < mPanels[i].mWinCount) {
                         f = 0;
-                        if (mPanels[i].mUnk_36 != 0) {
-                            if (k == mPanels[i].mUnk_28 - 1) {
+                        if (mPanels[i].mShowNewWin != 0) {
+                            if (k == mPanels[i].mWinCount - 1) {
                                 f = 1;
                             }
                         }
@@ -314,17 +314,17 @@ void BattleStatusPanels::DrawPanels() {
                         f = 1;
                     }
                     u8 n25 = mPanels[i].mMirrored;
-                    mPanels[i].mCellAnims[1]->DrawFrame(0, f, dir * ((n25 + k) * 9 + 0x14) + q, y + 0xc, mUnk_f2);
+                    mPanels[i].mCellAnims[1]->DrawFrame(0, f, dir * ((n25 + k) * 9 + 0x14) + q, y + 0xc, mPriority);
                     k++;
-                } while (k < mPanels[i].mUnk_29);
+                } while (k < mPanels[i].mWinsNeeded);
             }
             u8 level = GetLevel(i);
             if (level != 0) {
                 if (mPanels[i].mPrevLevel >= 0x13) {
                     mPanels[i].mCellAnims[2]->Update();
-                    mPanels[i].mCellAnims[2]->Draw(0, (s16) (x - 2), (s16) (y - 2), mUnk_f2);
+                    mPanels[i].mCellAnims[2]->Draw(0, (s16) (x - 2), (s16) (y - 2), mPriority);
                 } else {
-                    mPanels[i].mCellAnims[2]->DrawFrame(0, level - 1, x - 2, y - 2, mUnk_f2);
+                    mPanels[i].mCellAnims[2]->DrawFrame(0, level - 1, x - 2, y - 2, mPriority);
                     if (level >= 0x13) {
                         u8 cur = gGameData.mBattlePlayers->mTurnPlayer;
                         u8 cur2 = gGameData.mBattlePlayers->mLocalPlayer;
@@ -338,10 +338,10 @@ void BattleStatusPanels::DrawPanels() {
             }
             mPanels[i].mPrevLevel = level;
             mPanels[i].mCellAnims[3]->Draw(0, (s16) (q + dir * mPanels[i].mMirrored * 16 + dir * -0x12), (s16) (y - 8),
-                                           mUnk_f2);
+                                           mPriority);
             if (gGameData.mBattlePlayers->mPlayers[i]->IsCpu()) {
                 mPanels[i].mCellAnims[5]->Draw(0, (s16) (dir * (mPanels[i].mMirrored * 0x18 - 2) + q),
-                                               (s16) (int) (y - 8), mUnk_f2);
+                                               (s16) (int) (y - 8), mPriority);
             }
             s16 px = dir * (mPanels[i].mNameWidth * mPanels[i].mMirrored + 0xe) + q;
             if (dir < 0) {
@@ -358,15 +358,15 @@ void BattleStatusPanels::DrawPanels() {
             switch (mMode) {
                 case 0:
                     SpriteManager::Get().Screen(0).AddOam(mPanels[i].mBuffer2, (u8) mGlyphCount, px, (s16) (y - 1),
-                                                          mUnk_f2, (u16) ((mCharBase + 0x2000 + (i << 11)) >> 5), 0xf,
+                                                          mPriority, (u16) ((mCharBase + 0x2000 + (i << 11)) >> 5), 0xf,
                                                           0);
                     break;
                 case 1:
                     SpriteManager::Get().Screen(0).AddOam(mPanels[i].mBuffer2, (u8) mGlyphCount, px, (s16) (y - 1),
-                                                          mUnk_f2, (u16) ((mCharBase + 0x2000) >> 5), 0xf, 0);
+                                                          mPriority, (u16) ((mCharBase + 0x2000) >> 5), 0xf, 0);
                     break;
             }
-            mIcons->SetDrawArgs(i, x, y, mUnk_f2);
+            mIcons->SetDrawArgs(i, x, y, mPriority);
         }
         i++;
     } while (i < 4);
@@ -380,7 +380,7 @@ void BattleStatusPanels::DrawPanels() {
         s16 y = mPanels[j].mOffset[1] + baseY;
         if (character > -1) {
             mPanels[j].mCellAnims[0]->Update();
-            mPanels[j].mCellAnims[0]->Draw(0, (s16) (x - 2), (s16) (y - 2), mUnk_f2);
+            mPanels[j].mCellAnims[0]->Draw(0, (s16) (x - 2), (s16) (y - 2), mPriority);
         }
         j++;
     } while (j < 4);
@@ -390,7 +390,7 @@ void BattleStatusPanels::DrawPanels() {
     if (mMode != 0) {
         return;
     }
-    mCellAnimC->Draw(0, 0x80, 0x60, mUnk_f2);
+    mCellAnimC->Draw(0, 0x80, 0x60, mPriority);
 }
 
 void BattleStatusPanels::InitNameText() {

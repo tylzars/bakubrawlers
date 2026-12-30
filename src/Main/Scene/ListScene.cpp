@@ -2820,7 +2820,7 @@ void ListScene::RefreshCommandList() {
             BattleCellPair cell;
             mCommandList->func_02058240(0);
             if (mSelectingPage != 0) {
-                func_02058248(mCommandList, mPage);
+                SetCommandListAttribute(mCommandList, mPage);
                 return;
             }
             if (mItemCount == 0) {
@@ -2836,7 +2836,7 @@ void ListScene::RefreshCommandList() {
         }
         case LIST_MODE_STORE_GAUGE: {
             if (mSelectingPage != 0) {
-                func_02058248(mCommandList, mPage);
+                SetCommandListAttribute(mCommandList, mPage);
                 return;
             }
             if (mItemCount == 0) {
@@ -2866,7 +2866,7 @@ void ListScene::RefreshCommandList() {
                 if (mCharacterId != 0x15) {
                     BattleRecord *rec = &gGameData.mBattlePlayers->mPlayers[mPlayer]->mRecords[(u8) (mPage - 1)];
                     pair = (BattleCellPair *) rec;
-                    value = rec->mUnk_04;
+                    value = rec->mGp;
                     id = mSlotValues[mPage - 1];
                     kind = mSlotValues[mPage + 8];
                 } else {
@@ -2898,7 +2898,7 @@ void ListScene::RefreshCommandList() {
                 return;
             }
             if (mSelectingPage != 0) {
-                func_02058248(mCommandList, (u8) (mPage - 1));
+                SetCommandListAttribute(mCommandList, (u8) (mPage - 1));
                 return;
             }
             if (mItemCount == 0) {
@@ -3807,10 +3807,10 @@ void CopySlotsToFirstPlayer(ListScene *self) {
     for (u8 i = 0; i < 3; i++) {
         BattleRecord *record = &gGameData.mBattlePlayers->mPlayers[0]->mRecords[i];
         record->mBakuganId = self->mSlotValues[i];
-        record->mUnk_04 = GetBakuganPower(gSaveData, 0, (u8) self->mSlotValues[i], (u8) self->mSlotValues[i + 9]);
+        record->mGp = GetBakuganPower(gSaveData, 0, (u8) self->mSlotValues[i], (u8) self->mSlotValues[i + 9]);
         record->mAttribute = self->mSlotValues[i + 9];
         record->mStatus = 0;
-        record->mUnk_0b = record->mUnk_04 / 10;
+        record->mBaseGpTens = record->mGp / 10;
         MI_CpuCopy16(GetBakuganEntry(gSaveData, record->mBakuganId, record->mAttribute),
                      &gGameData.mBattlePlayers->mPlayers[0]->mRecords[i], 4);
     }
@@ -3831,7 +3831,7 @@ BOOL ExchangeRecords(ListScene *self) {
         if (self->mCharacterId != 0x15) {
             BattleRecord *record = &gGameData.mBattlePlayers->mPlayers[self->mPlayer]->mRecords[i];
             MESSAGE->mBakuganIds[i] = record->mBakuganId;
-            MESSAGE->mPowers[i] = record->mUnk_04;
+            MESSAGE->mPowers[i] = record->mGp;
             MESSAGE->mAttributes[i] = record->mAttribute;
         } else {
             MESSAGE->mBakuganIds[i] = self->mSlotValues[i];
@@ -3852,17 +3852,17 @@ BOOL ExchangeRecords(ListScene *self) {
                 if (k < length) {
                     record->mBakuganId =
                         ((BattleListMessage *) &gGameData.mBattlePlayers->mPlayers[j]->mMsg)->mBakuganIds[k];
-                    record->mUnk_04 = ((BattleListMessage *) &gGameData.mBattlePlayers->mPlayers[j]->mMsg)->mPowers[k];
+                    record->mGp = ((BattleListMessage *) &gGameData.mBattlePlayers->mPlayers[j]->mMsg)->mPowers[k];
                     record->mAttribute =
                         ((BattleListMessage *) &gGameData.mBattlePlayers->mPlayers[j]->mMsg)->mAttributes[k];
                     record->mStatus = 0;
-                    record->mUnk_0b = record->mUnk_04 / 10;
+                    record->mBaseGpTens = record->mGp / 10;
                 } else {
                     record->mBakuganId = 0;
-                    record->mUnk_04 = 0;
+                    record->mGp = 0;
                     record->mAttribute = 0;
                     record->mStatus = 3;
-                    record->mUnk_0b = 0;
+                    record->mBaseGpTens = 0;
                 }
             }
             j++;
@@ -4604,7 +4604,7 @@ s32 ListScene::GetSlotPowerTotal() {
     u8 i = 0;
     do {
         if (mCharacterId != 0x15) {
-            total += gGameData.mBattlePlayers->mPlayers[mPlayer]->mRecords[i].mUnk_04;
+            total += gGameData.mBattlePlayers->mPlayers[mPlayer]->mRecords[i].mGp;
         } else {
             total += GetBakuganPower(gSaveData, 0, (u8) mSlotValues[i], (u8) mSlotValues[9 + i]);
         }
@@ -4633,13 +4633,13 @@ u32 ListScene::GetInitialBakuganLevel(u32 unk1, u32 unk2) {
 
 void FillInitialEntry(ListScene *self, u32 bakuganId, u32 attribute, BattleCellPair *out) {
     u32 index = GetBakuganTableIndex(self, bakuganId, attribute);
-    out->mUnk_00_0 = 0;
+    out->mLevel = 0;
     out->mGauge = 0;
-    out->mUnk_02_0 = sInitialEntryFields[index][0];
+    out->mShotSpeedAdjustIndex = sInitialEntryFields[index][0];
     out->mUnk_02_12 = sInitialEntryFields[index][1];
-    out->mUnk_02_3 = sInitialEntryFields[index][2];
-    out->mUnk_02_6 = sInitialEntryFields[index][3];
-    out->mUnk_02_9 = sInitialEntryFields[index][4];
+    out->mShootCurveIndex = sInitialEntryFields[index][2];
+    out->mPushTableIndex = sInitialEntryFields[index][3];
+    out->mRestLimitIndex = sInitialEntryFields[index][4];
 }
 
 u32 GetBakuganTableIndex(ListScene *self, u32 bakuganId, u32 attribute) {

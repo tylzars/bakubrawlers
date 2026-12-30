@@ -163,8 +163,8 @@ BattleSlot::BattleSlot(BattleData *data, u8 index, u8 mode, u8 unk4, u8 unk5, u8
         mExtraEnabled = 1;
     }
     BattlePlayerList *list = gGameData.mBattlePlayers;
-    u8 la = list->mPlayers[unk5]->mUnk_ee;
-    u8 lb = list->mPlayers[unk6]->mUnk_ee;
+    u8 la = list->mPlayers[unk5]->mWinCount;
+    u8 lb = list->mPlayers[unk6]->mWinCount;
     if (index == unk5) {
         mRole = 2;
     } else if (index == unk6) {

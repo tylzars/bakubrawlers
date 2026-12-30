@@ -347,7 +347,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
     mPushSumX = 0;
     mPushSumZ = 0;
     mMicCharge = 0;
-    mUnk_ee = 0;
+    mWinCount = 0;
     mState = 0;
     mSpGauge = 0;
     mHistoryCount = 0;
@@ -355,7 +355,7 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
     mAbilityId = 0;
     mFieldPowerSHitCount = 0;
     mFieldPowerGHitCount = 0;
-    mUnk_fe = 0;
+    mNewWinPending = 0;
     MI_CpuFill8((u8 *) this + 0xc, 0, 0x78);
     MI_CpuFill8((u8 *) this + 0x84, 0, 0x24);
     MI_CpuFill8((u8 *) this + 0xa8, 0, 8);
@@ -385,8 +385,8 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
         do {
             mRecords[k].mAttribute = GetSlotBakuganAttribute(save, 0, k);
             mRecords[k].mBakuganId = GetSlotBakuganId(save, 0, k);
-            mRecords[k].mUnk_04 = GetBakuganPower(save, 0, mRecords[k].mBakuganId, mRecords[k].mAttribute);
-            mRecords[k].mUnk_0b = mRecords[k].mUnk_04 / 10;
+            mRecords[k].mGp = GetBakuganPower(save, 0, mRecords[k].mBakuganId, mRecords[k].mAttribute);
+            mRecords[k].mBaseGpTens = mRecords[k].mGp / 10;
             mRecords[k].mHead =
                 *(BattleRecordHead *) GetBakuganEntry(save, mRecords[k].mBakuganId, mRecords[k].mAttribute);
             k++;
@@ -408,8 +408,8 @@ BattlePlayer::BattlePlayer(u32 index) : SceneBase(2, 0) {
             } else if (gSaveData[0].mCreditsDone) {
                 extra = 0x64;
             }
-            mRecords[k].mUnk_04 = sPlayerTemplates[mCharacterId][mCharacterLevel].mRecords[k].mUnk_04 * 10 + extra;
-            mRecords[k].mUnk_0b = mRecords[k].mUnk_04 / 10;
+            mRecords[k].mGp = sPlayerTemplates[mCharacterId][mCharacterLevel].mRecords[k].mUnk_04 * 10 + extra;
+            mRecords[k].mBaseGpTens = mRecords[k].mGp / 10;
             mRecords[k].mAttribute = sPlayerTemplates[mCharacterId][mCharacterLevel].mRecords[k].mAttribute;
             mRecords[k].mBakuganId = sPlayerTemplates[mCharacterId][mCharacterLevel].mRecords[k].mBakuganId;
             mRecords[k].mHead = *(BattleRecordHead *) &sPlayerTemplates[mCharacterId][mCharacterLevel].mRecords[k];
@@ -518,11 +518,11 @@ void func_ov007_02269ee4(BattlePlayer *player, u32 reset) {
         }
         i++;
     } while (i < n);
-    gGameData.mBattlePlayers->mUnk_292 = 0;
+    gGameData.mBattlePlayers->mClaimStatus = 0;
     if (!hasZero) {
         if (gGameData.mLastBattle != 0) {
             if (ones == 1) {
-                gGameData.mBattlePlayers->mUnk_292 = 1;
+                gGameData.mBattlePlayers->mClaimStatus = 1;
             } else {
                 i = 0;
                 do {
@@ -534,7 +534,7 @@ void func_ov007_02269ee4(BattlePlayer *player, u32 reset) {
             }
         } else {
             if (ones == gGameData.mSlotsPerPlayer) {
-                gGameData.mBattlePlayers->mUnk_292 = 1;
+                gGameData.mBattlePlayers->mClaimStatus = 1;
             } else {
                 i = 0;
                 do {
@@ -550,7 +550,7 @@ void func_ov007_02269ee4(BattlePlayer *player, u32 reset) {
         gGameData.mBattlePlayers->mAddMarkerEnabled = 0;
     }
     if (player->mCpu) {
-        player->mCpu->func_ov007_02231038();
+        player->mCpu->RefreshWinSituation();
     }
     player->mAbilityId = 0;
     if (reset == 0) {
@@ -558,15 +558,15 @@ void func_ov007_02269ee4(BattlePlayer *player, u32 reset) {
         u8 best = 0;
         if (gGameData.mHasPartners) {
             BattlePlayerList *list = gGameData.mBattlePlayers;
-            u8 mine = player->mUnk_ee;
-            u8 total = mine + list->mPlayers[player->mPartner]->mUnk_ee;
+            u8 mine = player->mWinCount;
+            u8 total = mine + list->mPlayers[player->mPartner]->mWinCount;
             u8 sum = 0;
             i = 0;
             do {
                 u8 partner = list->mPlayers[i]->mPartner;
                 if (i != player->mIndex && partner != player->mIndex) {
-                    sum = gGameData.mBattlePlayers->mPlayers[i]->mUnk_ee +
-                          gGameData.mBattlePlayers->mPlayers[partner]->mUnk_ee;
+                    sum = gGameData.mBattlePlayers->mPlayers[i]->mWinCount +
+                          gGameData.mBattlePlayers->mPlayers[partner]->mWinCount;
                     break;
                 }
                 i++;
@@ -581,10 +581,10 @@ void func_ov007_02269ee4(BattlePlayer *player, u32 reset) {
         } else {
             BattlePlayerList *list = gGameData.mBattlePlayers;
             int top = gGameData.mSlotsPerPlayer - 1;
-            u8 mine = player->mUnk_ee;
+            u8 mine = player->mWinCount;
             i = 0;
             do {
-                u8 level = list->mPlayers[i]->mUnk_ee;
+                u8 level = list->mPlayers[i]->mWinCount;
                 if (top == level) {
                     if (i != player->mIndex) {
                         flagA = 1;
@@ -720,12 +720,12 @@ void SetupTutorialPlayer(BattlePlayer *player) {
             player->mSlots54[2].mFlag = two;
         }
         if (player->mIndex != 0) {
-            player->mRecords[0].mUnk_04 = 0xe6;
-            player->mRecords[0].mUnk_0b = 0x17;
+            player->mRecords[0].mGp = 0xe6;
+            player->mRecords[0].mBaseGpTens = 0x17;
         } else {
             player->mRecords[0].mBakuganId = 0x16;
-            player->mRecords[0].mUnk_04 = 0xbe;
-            player->mRecords[0].mUnk_0b = 0x13;
+            player->mRecords[0].mGp = 0xbe;
+            player->mRecords[0].mBaseGpTens = 0x13;
             player->mRecords[0].mAttribute = 0;
         }
         player->mRecords[1].mStatus = 2;
@@ -737,8 +737,8 @@ void SetupTutorialPlayer(BattlePlayer *player) {
         if (v == 0) {
             v = 300;
         }
-        player->mRecords[0].mUnk_04 = v;
-        player->mRecords[0].mUnk_0b = v / 10;
+        player->mRecords[0].mGp = v;
+        player->mRecords[0].mBaseGpTens = v / 10;
         player->mRecords[0].mAttribute = gSaveData[0].mAttribute;
         player->mSlots6c[0].mValue = gSaveData[0].mAttribute + 0x68;
         player->mSlots6c[1].mValue = 0x8c;

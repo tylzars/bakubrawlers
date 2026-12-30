@@ -56,13 +56,13 @@ void GimmickUnk_02274830::Update() {
             }
             VecFx32 v = {0, 0, 0};
             p = list->mPlayers[idx];
-            int gauge = p->mRecords[rec].mUnk_04;
+            int gauge = p->mRecords[rec].mGp;
             if (gauge > 10) {
-                p->mRecords[rec].mUnk_04 = gauge - 10;
+                p->mRecords[rec].mGp = gauge - 10;
             } else {
                 int d = (u8) (10 - gauge) + 10;
                 BattleRecord *r2 = &p->mRecords[rec];
-                r2->mUnk_04 = 10;
+                r2->mGp = 10;
                 func_ov007_0226a380(p, rec, (s16) -d);
             }
             SoundManager::Get().StartSeqArc(0x60);

@@ -31,8 +31,8 @@ BattleData::BattleData() {
     mEntries[1].mBakuganId = rec1->mBakuganId;
     mEntries[0].mAttribute = rec0->mAttribute;
     mEntries[1].mAttribute = rec1->mAttribute;
-    mEntries[0].mUnk_00 = rec0->mUnk_04 + rec0->mUnk_06;
-    mEntries[1].mUnk_00 = rec1->mUnk_04 + rec1->mUnk_06;
+    mEntries[0].mUnk_00 = rec0->mGp + rec0->mGpBonus;
+    mEntries[1].mUnk_00 = rec1->mGp + rec1->mGpBonus;
     mEntries[0].mUnk_04 = mEntries[0].mUnk_00;
     mEntries[1].mUnk_04 = mEntries[1].mUnk_00;
     mEntries[0].mUnk_06 = 0;
@@ -88,18 +88,18 @@ BattleData::BattleData() {
         mEntries[j].mPushedToEnd = 0;
         j++;
     } while (j < 2);
-    mUnk_08[0] = gGameData.mBattlePlayers->mPlayers[mEntries[0].mPlayer]->mUnk_ee;
-    mUnk_08[1] = gGameData.mBattlePlayers->mPlayers[mEntries[1].mPlayer]->mUnk_ee;
+    mUnk_08[0] = gGameData.mBattlePlayers->mPlayers[mEntries[0].mPlayer]->mWinCount;
+    mUnk_08[1] = gGameData.mBattlePlayers->mPlayers[mEntries[1].mPlayer]->mWinCount;
     if (gGameData.mHasPartners == 0) {
         mUnk_0a = 3;
     } else {
         mUnk_0a = 3;
         mUnk_08[0] +=
             gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mPlayers[mEntries[0].mPlayer]->mPartner]
-                ->mUnk_ee;
+                ->mWinCount;
         mUnk_08[1] +=
             gGameData.mBattlePlayers->mPlayers[gGameData.mBattlePlayers->mPlayers[mEntries[1].mPlayer]->mPartner]
-                ->mUnk_ee;
+                ->mWinCount;
     }
     MI_CpuClearFast(mCellAnims, 0x38);
 }

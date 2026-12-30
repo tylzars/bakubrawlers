@@ -307,7 +307,7 @@ void ConfrontBg06::InitSubScreen() {
     G2S_BlendNone();
 }
 
-BOOL ConfrontBg06::func_ov007_0221bd84() {
+BOOL ConfrontBg06::UpdateIntro() {
     BOOL spectator = mLocalSide >= 2;
     if (!(u8) spectator) {
         mEmblem->mState = 1;
@@ -315,7 +315,7 @@ BOOL ConfrontBg06::func_ov007_0221bd84() {
     return FALSE;
 }
 
-BOOL ConfrontBg06::func_ov007_0221bfa4() {
+BOOL ConfrontBg06::UpdateOutro() {
     BOOL spectator = mLocalSide >= 2;
     if ((u8) spectator) {
         return FALSE;

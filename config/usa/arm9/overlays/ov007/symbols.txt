@@ -11,17 +11,17 @@ _ZN10BattleBase15RaiseBlendAlphaEv kind:function(arm,size=0x50) addr:0x0221a664
 _ZN10BattleBase17SetupCardSequenceEv kind:function(arm,size=0x11c) addr:0x0221a6b4
 _ZN10BattleBase18UpdateCardSequenceEv kind:function(arm,size=0x1118) addr:0x0221a7d0
 _ZN10BattleBase24UpdateCardSequenceReturnEv kind:function(arm,size=0xb0) addr:0x0221b8e8
-_Z19func_ov007_0221b998iiP11BattleEntry kind:function(arm,size=0x38) addr:0x0221b998
-_Z19func_ov007_0221b9d0iiP11BattleEntry kind:function(arm,size=0x3c) addr:0x0221b9d0
-_Z19func_ov007_0221ba0ciiP11BattleEntry kind:function(arm,size=0x2c) addr:0x0221ba0c
-_Z19func_ov007_0221ba38ihiP11BattleEntry kind:function(arm,size=0x50) addr:0x0221ba38
+_Z20IsSide0Kind5CardNextiiP11BattleEntry kind:function(arm,size=0x38) addr:0x0221b998
+_Z23IsSide0Kind5CounterNextiiP11BattleEntry kind:function(arm,size=0x3c) addr:0x0221b9d0
+_Z20IsSide0JudgeCardNextiiP11BattleEntry kind:function(arm,size=0x2c) addr:0x0221ba0c
+_Z20DoesOtherCardCounterihiP11BattleEntry kind:function(arm,size=0x50) addr:0x0221ba38
 _Z20GetNextBattleRequestiiP11BattleEntry kind:function(arm,size=0xa0) addr:0x0221ba88
 _ZN10BattleBase14SetPenPositionEss kind:function(arm,size=0x14) addr:0x0221bb28
 _ZN10BattleBase10SetTouchedEv kind:function(arm,size=0x2c) addr:0x0221bb3c
 _ZN10BattleBase22SetTouchFramesToLimitsEv kind:function(arm,size=0x1c) addr:0x0221bb68
 _ZN10BattleBase14CheckBattleEndEv kind:function(arm,size=0x200) addr:0x0221bb84
-_ZN10BattleBase19func_ov007_0221bd84Ev kind:function(arm,size=0x220) addr:0x0221bd84
-_ZN10BattleBase19func_ov007_0221bfa4Ev kind:function(arm,size=0x1d4) addr:0x0221bfa4
+_ZN10BattleBase11UpdateIntroEv kind:function(arm,size=0x220) addr:0x0221bd84
+_ZN10BattleBase11UpdateOutroEv kind:function(arm,size=0x1d4) addr:0x0221bfa4
 _ZN10BattleBase17UpdateLocalPlayerEPtS0_S0_Ph kind:function(arm,size=0x6d8) addr:0x0221c178
 _ZN10BattleBase11UpdateSlotsEPtS0_S0_Ph kind:function(arm,size=0xa8) addr:0x0221c850
 _ZN10BattleBase20TryStartCardSequenceEPt kind:function(arm,size=0x40) addr:0x0221c8f8
@@ -43,12 +43,12 @@ _ZN12ConfrontBg01D0Ev kind:function(arm,size=0x50) addr:0x0221d58c
 _ZN12ConfrontBg014InitEP10BattleDataj kind:function(arm,size=0x2c) addr:0x0221d5dc
 _ZN12ConfrontBg0113InitSubScreenEv kind:function(arm,size=0xd8) addr:0x0221d608
 _ZN12ConfrontBg0112LoadGraphicsEv kind:function(arm,size=0x1ac) addr:0x0221d6e0
-_ZN12ConfrontBg0119func_ov007_0221bfa4Ev kind:function(arm,size=0x98) addr:0x0221d88c
+_ZN12ConfrontBg0111UpdateOutroEv kind:function(arm,size=0x98) addr:0x0221d88c
 _ZN12ConfrontBg014DrawEv kind:function(arm,size=0x10) addr:0x0221d924
 _ZN12ConfrontBg0111UpdateTouchEi kind:function(arm,size=0x310) addr:0x0221d934
 _ZN12ConfrontBg018vfunc_44Eit kind:function(arm,size=0x4) addr:0x0221dc44
 _ZN12ConfrontBg0113UpdateEmblemsEv kind:function(arm,size=0x4) addr:0x0221dc48
-_ZN12ConfrontBg0119func_ov007_0221bd84Ev kind:function(arm,size=0x8) addr:0x0221dc4c
+_ZN12ConfrontBg0111UpdateIntroEv kind:function(arm,size=0x8) addr:0x0221dc4c
 _ZThn4_N12ConfrontBg01D0Ev kind:function(arm,size=0x10) addr:0x0221dc54 weak
 _ZThn4_N12ConfrontBg01D1Ev kind:function(arm,size=0x10) addr:0x0221dc64 weak
 _ZN16ConfrontEmblem02C1Eh kind:function(arm,size=0x18c) addr:0x0221dc74
@@ -67,14 +67,14 @@ _ZN12ConfrontBg024InitEP10BattleDataj kind:function(arm,size=0x94) addr:0x0221e5
 _ZN12ConfrontBg0213InitSubScreenEv kind:function(arm,size=0xb0) addr:0x0221e5fc
 _ZN12ConfrontBg0212LoadGraphicsEv kind:function(arm,size=0x358) addr:0x0221e6ac
 _ZN12ConfrontBg0213UpdateEmblemsEv kind:function(arm,size=0x88) addr:0x0221ea04
-_ZN12ConfrontBg0219func_ov007_0221bfa4Ev kind:function(arm,size=0x58) addr:0x0221ea8c
+_ZN12ConfrontBg0211UpdateOutroEv kind:function(arm,size=0x58) addr:0x0221ea8c
 _ZN12ConfrontBg024DrawEv kind:function(arm,size=0x124) addr:0x0221eae4
 _ZN12ConfrontBg0211UpdateTouchEi kind:function(arm,size=0x264) addr:0x0221ec08
 _ZN12ConfrontBg028vfunc_44Eit kind:function(arm,size=0x4) addr:0x0221ee6c
 _ZN12ConfrontBg0216UpdateEmblemStepEv kind:function(arm,size=0x58) addr:0x0221ee70
 _ZN12ConfrontBg0214CountDownDelayEv kind:function(arm,size=0x6c) addr:0x0221eec8
 _ZN12ConfrontBg0215StartIdleEmblemEv kind:function(arm,size=0x64) addr:0x0221ef34
-_ZN12ConfrontBg0219func_ov007_0221bd84Ev kind:function(arm,size=0x8) addr:0x0221ef98
+_ZN12ConfrontBg0211UpdateIntroEv kind:function(arm,size=0x8) addr:0x0221ef98
 _ZThn4_N12ConfrontBg02D0Ev kind:function(arm,size=0x10) addr:0x0221efa0 weak
 _ZThn4_N12ConfrontBg02D1Ev kind:function(arm,size=0x10) addr:0x0221efb0 weak
 _ZN16ConfrontEmblem03C1Eh kind:function(arm,size=0x180) addr:0x0221efc0
@@ -94,13 +94,13 @@ _ZN10Confront034InitEP10BattleDataj kind:function(arm,size=0x94) addr:0x0221f86c
 _ZN10Confront0313InitSubScreenEv kind:function(arm,size=0xb0) addr:0x0221f900
 _ZN10Confront0312LoadGraphicsEv kind:function(arm,size=0x144) addr:0x0221f9b0
 _ZN10Confront0313UpdateEmblemsEv kind:function(arm,size=0xc0) addr:0x0221faf4
-_ZN10Confront0319func_ov007_0221bfa4Ev kind:function(arm,size=0x58) addr:0x0221fbb4
+_ZN10Confront0311UpdateOutroEv kind:function(arm,size=0x58) addr:0x0221fbb4
 _ZN10Confront034DrawEv kind:function(arm,size=0x84) addr:0x0221fc0c
 _ZN10Confront0311UpdateTouchEi kind:function(arm,size=0x1b8) addr:0x0221fc90
 _ZN10Confront038vfunc_44Eit kind:function(arm,size=0x4) addr:0x0221fe48
 _ZN10Confront0314CountDownDelayEv kind:function(arm,size=0x6c) addr:0x0221fe4c
 _ZN10Confront0315StartIdleEmblemEv kind:function(arm,size=0x180) addr:0x0221feb8
-_ZN10Confront0319func_ov007_0221bd84Ev kind:function(arm,size=0x8) addr:0x02220038
+_ZN10Confront0311UpdateIntroEv kind:function(arm,size=0x8) addr:0x02220038
 _ZThn4_N10Confront03D0Ev kind:function(arm,size=0x10) addr:0x02220040 weak
 _ZThn4_N10Confront03D1Ev kind:function(arm,size=0x10) addr:0x02220050 weak
 _ZN12ConfrontBg04C1Ev kind:function(arm,size=0x64) addr:0x02220060
@@ -109,14 +109,14 @@ _ZN12ConfrontBg04D0Ev kind:function(arm,size=0x50) addr:0x0222010c
 _ZN12ConfrontBg044InitEP10BattleDataj kind:function(arm,size=0x68) addr:0x0222015c
 _ZN12ConfrontBg0413InitSubScreenEv kind:function(arm,size=0xc8) addr:0x022201c4
 _ZN12ConfrontBg0412LoadGraphicsEv kind:function(arm,size=0x1a4) addr:0x0222028c
-_ZN12ConfrontBg0419func_ov007_0221bfa4Ev kind:function(arm,size=0x3c) addr:0x02220430
+_ZN12ConfrontBg0411UpdateOutroEv kind:function(arm,size=0x3c) addr:0x02220430
 _ZN12ConfrontBg044DrawEv kind:function(arm,size=0x30) addr:0x0222046c
 _ZN12ConfrontBg0411UpdateTouchEi kind:function(arm,size=0x1e8) addr:0x0222049c
 _ZN12ConfrontBg048vfunc_44Eit kind:function(arm,size=0x4) addr:0x02220684
 _Z18ConfrontBg04RotateP12ConfrontBg04 kind:function(arm,size=0x90) addr:0x02220688
 _ZN12ConfrontBg048SlowDownEv kind:function(arm,size=0x40) addr:0x02220718
 _ZN12ConfrontBg0413UpdateEmblemsEv kind:function(arm,size=0x4) addr:0x02220758
-_ZN12ConfrontBg0419func_ov007_0221bd84Ev kind:function(arm,size=0x8) addr:0x0222075c
+_ZN12ConfrontBg0411UpdateIntroEv kind:function(arm,size=0x8) addr:0x0222075c
 _ZThn4_N12ConfrontBg04D0Ev kind:function(arm,size=0x10) addr:0x02220764 weak
 _ZThn4_N12ConfrontBg04D1Ev kind:function(arm,size=0x10) addr:0x02220774 weak
 _ZN16ConfrontEmblem05C1Eh kind:function(arm,size=0x204) addr:0x02220784
@@ -133,11 +133,11 @@ _ZN12ConfrontBg054InitEP10BattleDataj kind:function(arm,size=0x78) addr:0x02220d
 _ZN12ConfrontBg0513InitSubScreenEv kind:function(arm,size=0xd8) addr:0x02220e6c
 _ZN12ConfrontBg0512LoadGraphicsEv kind:function(arm,size=0x2b8) addr:0x02220f44
 _ZN12ConfrontBg0513UpdateEmblemsEv kind:function(arm,size=0x28) addr:0x022211fc
-_ZN12ConfrontBg0519func_ov007_0221bfa4Ev kind:function(arm,size=0xa8) addr:0x02221224
+_ZN12ConfrontBg0511UpdateOutroEv kind:function(arm,size=0xa8) addr:0x02221224
 _ZN12ConfrontBg054DrawEv kind:function(arm,size=0x34) addr:0x022212cc
 _ZN12ConfrontBg0511UpdateTouchEi kind:function(arm,size=0x230) addr:0x02221300
 _ZN12ConfrontBg058vfunc_44Eit kind:function(arm,size=0x4) addr:0x02221530
-_ZN12ConfrontBg0519func_ov007_0221bd84Ev kind:function(arm,size=0x8) addr:0x02221534
+_ZN12ConfrontBg0511UpdateIntroEv kind:function(arm,size=0x8) addr:0x02221534
 _ZThn4_N12ConfrontBg05D0Ev kind:function(arm,size=0x10) addr:0x0222153c weak
 _ZThn4_N12ConfrontBg05D1Ev kind:function(arm,size=0x10) addr:0x0222154c weak
 _ZN16ConfrontEmblem06C1Eh kind:function(arm,size=0x280) addr:0x0222155c
@@ -157,8 +157,8 @@ _ZN12ConfrontBg06D1Ev kind:function(arm,size=0x48) addr:0x02222324
 _ZN12ConfrontBg06D0Ev kind:function(arm,size=0x50) addr:0x0222236c
 _ZN12ConfrontBg064InitEP10BattleDataj kind:function(arm,size=0x80) addr:0x022223bc
 _ZN12ConfrontBg0613InitSubScreenEv kind:function(arm,size=0xb0) addr:0x0222243c
-_ZN12ConfrontBg0619func_ov007_0221bd84Ev kind:function(arm,size=0x28) addr:0x022224ec
-_ZN12ConfrontBg0619func_ov007_0221bfa4Ev kind:function(arm,size=0x4c) addr:0x02222514
+_ZN12ConfrontBg0611UpdateIntroEv kind:function(arm,size=0x28) addr:0x022224ec
+_ZN12ConfrontBg0611UpdateOutroEv kind:function(arm,size=0x4c) addr:0x02222514
 _ZN12ConfrontBg0613UpdateEmblemsEv kind:function(arm,size=0x28) addr:0x02222560
 _ZN12ConfrontBg064DrawEv kind:function(arm,size=0x28) addr:0x02222588
 _ZN12ConfrontBg0611UpdateTouchEi kind:function(arm,size=0x130) addr:0x022225b0
@@ -410,10 +410,10 @@ _ZN19GimmickUnk_02230cec6UpdateEv kind:function(arm,size=0x1bc) addr:0x02230d9c
 _ZN9BattleCpuC1Ej kind:function(arm,size=0xc8) addr:0x02230f58
 _ZN9BattleCpuD1Ev kind:function(arm,size=0x4) addr:0x02231020
 _ZN9BattleCpuD0Ev kind:function(arm,size=0x14) addr:0x02231024
-_ZN9BattleCpu19func_ov007_02231038Ev kind:function(arm,size=0xb8) addr:0x02231038
+_ZN9BattleCpu19RefreshWinSituationEv kind:function(arm,size=0xb8) addr:0x02231038
 _ZN9BattleCpu22TryPickUnflaggedSlot54Ev kind:function(arm,size=0x210) addr:0x022310f0
 _ZN9BattleCpu14PickMarkerCellEv kind:function(arm,size=0x1bc) addr:0x02231300
-func_ov007_022314bc kind:function(arm,size=0x914) addr:0x022314bc
+PickTargetMarkerAndSpKind kind:function(arm,size=0x914) addr:0x022314bc
 _ZN9BattleCpu10PickRecordEv kind:function(arm,size=0x5c) addr:0x02231dd0
 _ZN9BattleCpu8PickShotEP12BattleCpuRotPtS2_Ph kind:function(arm,size=0xab0) addr:0x02231e2c
 _ZN9BattleCpu13PickPushIndexEv kind:function(arm,size=0xf0) addr:0x022328dc
@@ -422,7 +422,7 @@ _ZN9BattleCpu10NextTargetEv kind:function(arm,size=0x60) addr:0x02232bfc
 _ZN9BattleCpu18StopJumpObjTargetsEv kind:function(arm,size=0x2c) addr:0x02232c5c
 _ZN9BattleCpu20RandomizePushOffsetsEv kind:function(arm,size=0x104) addr:0x02232c88
 _ZN9BattleCpu13SetPushOffsetEv kind:function(arm,size=0x78) addr:0x02232d8c
-_ZN9BattleCpu19func_ov007_02232e04Ejjj kind:function(arm,size=0xb4) addr:0x02232e04
+_ZN9BattleCpu18DoesCardSuitRecordEjjj kind:function(arm,size=0xb4) addr:0x02232e04
 _ZN9BattleCpu13GetPushOffsetEPiS0_ kind:function(arm,size=0x6c) addr:0x02232eb8
 _Z12SimulateStepP7VecFx32S0_ kind:function(arm,size=0x154) addr:0x02232f24
 _Z15PredictPositionP7VecFx32S0_iS0_ kind:function(arm,size=0xe0) addr:0x02233078
@@ -430,7 +430,7 @@ _Z14PredictLandingP7VecFx32S0_S0_ kind:function(arm,size=0x118) addr:0x02233158
 _Z11PredictStopP7VecFx32S0_S0_jj kind:function(arm,size=0x284) addr:0x02233270
 _Z15RotateDirScaledPtjP7VecFx32S1_ kind:function(arm,size=0x23c) addr:0x022334f4
 _Z19GetVelocityTowardXZP7VecFx32S0_S0_S0_ kind:function(arm,size=0xbc) addr:0x02233730
-_Z19func_ov007_022337ecP7VecFx32S0_S0_S0_S0_iii kind:function(arm,size=0x6ec) addr:0x022337ec
+_Z17ReflectVelocitiesP7VecFx32S0_S0_S0_S0_iii kind:function(arm,size=0x6ec) addr:0x022337ec
 _Z10RotateVecYP7VecFx32tS0_ kind:function(arm,size=0x60) addr:0x02233ed8
 _Z13NormalizeDiffPK7VecFx32S1_iPS_ kind:function(arm,size=0x20) addr:0x02233f38
 _ZN18BattleUnionAbilityC1Ehjt kind:function(arm,size=0xdc) addr:0x02233f58
@@ -460,11 +460,11 @@ _ZN13BattleCommand10SwitchModeEv kind:function(arm,size=0x1f0) addr:0x02239fd8
 _ZN13BattleCommand12UpdatePromptEv kind:function(arm,size=0x3dc) addr:0x0223a1c8
 _Z21InitCommandMainScreenP13BattleCommandj kind:function(arm,size=0xec) addr:0x0223a5a4
 _Z20InitCommandSubScreenii kind:function(arm,size=0xa4) addr:0x0223a690
-_ZN13BattleCommand19func_ov007_0223a734Ev kind:function(arm,size=0x63c) addr:0x0223a734
+_ZN13BattleCommand11InitObjectsEv kind:function(arm,size=0x63c) addr:0x0223a734
 _Z19LoadCommandGraphicsj kind:function(arm,size=0x580) addr:0x0223ad70
 _ZN13BattleCommand16LoadTurnGraphicsEv kind:function(arm,size=0x9c) addr:0x0223b2f0
 _ZN13BattleCommand4DrawEv kind:function(arm,size=0x4e8) addr:0x0223b38c
-_ZN13BattleCommand19func_ov007_0223b874Ev kind:function(arm,size=0x2bc) addr:0x0223b874
+_ZN13BattleCommand18DrawCellHighlightsEv kind:function(arm,size=0x2bc) addr:0x0223b874
 _ZN13BattleCommand27UpdateCursorScrollAndCameraEj kind:function(arm,size=0xa48) addr:0x0223bb30
 _ZN13BattleCommand24RefreshCommandPageOrListEv kind:function(arm,size=0x1d4) addr:0x0223c578
 _ZN13BattleCommand9CloseModeEi kind:function(arm,size=0x160) addr:0x0223c74c
@@ -512,7 +512,7 @@ _ZN18BattleConfrontCard11CloseWindowEv kind:function(arm,size=0x90) addr:0x02243
 _ZN18BattleConfrontCard13ReleaseWindowEv kind:function(arm,size=0x88) addr:0x02243e7c
 _ZN18BattleConfrontCard10LoadWindowEPKcj kind:function(arm,size=0x3d0) addr:0x02243f04
 _ZN18BattleConfrontCard12PrintMessageEj kind:function(arm,size=0x16c) addr:0x022442d4
-_ZN18BattleConfrontCard19func_ov007_02244440Ev kind:function(arm,size=0x394) addr:0x02244440
+_ZN18BattleConfrontCard14PickWinnerSideEv kind:function(arm,size=0x394) addr:0x02244440
 _ZN16BattleCardCameraC1Ett kind:function(arm,size=0x8c) addr:0x022447d4
 _ZN16BattleCardCameraD1Ev kind:function(arm,size=0xbc) addr:0x02244860
 _ZN16BattleCardCameraD0Ev kind:function(arm,size=0xc4) addr:0x0224491c
@@ -528,15 +528,15 @@ _ZN16BattleCommandMap20FreeTimedF00gatModelEj kind:function(arm,size=0x50) addr:
 _ZN16BattleCommandMap6UpdateEv kind:function(arm,size=0x220) addr:0x0224565c
 _Z18CloseCommandMapNowP16BattleCommandMap kind:function(arm,size=0xc) addr:0x0224587c
 _Z15CloseCommandMapP16BattleCommandMap kind:function(arm,size=0xc) addr:0x02245888
-_ZN16BattleCommandMap19func_ov007_02245894Ev kind:function(arm,size=0x20) addr:0x02245894
+_ZN16BattleCommandMap12EnableModelsEv kind:function(arm,size=0x20) addr:0x02245894
 _ZN16BattleCommandMap4InitEv kind:function(arm,size=0x18) addr:0x022458b4
-_ZN16BattleCommandMap19func_ov007_022458ccEv kind:function(arm,size=0x28) addr:0x022458cc
-_ZN16BattleCommandMap19func_ov007_022458f4Ev kind:function(arm,size=0xc) addr:0x022458f4
+_ZN16BattleCommandMap13UpdateObjectsEv kind:function(arm,size=0x28) addr:0x022458cc
+_ZN16BattleCommandMap24UpdateBakuganTiltWrapperEv kind:function(arm,size=0xc) addr:0x022458f4
 _ZN16BattleCommandMap18UpdateStartCamPathEv kind:function(arm,size=0x230) addr:0x02245900
 _ZN16BattleCommandMap16UpdateCameraMoveEv kind:function(arm,size=0x328) addr:0x02245b30
 _ZN16BattleCommandMap22UpdatePredictPositionsEv kind:function(arm,size=0xb0) addr:0x02245e58
-_ZN16BattleCommandMap19func_ov007_02245f08Ev kind:function(arm,size=0x548) addr:0x02245f08
-_ZN16BattleCommandMap19func_ov007_02246450Ev kind:function(arm,size=0x108) addr:0x02246450
+_ZN16BattleCommandMap17UpdateBakuganTiltEv kind:function(arm,size=0x548) addr:0x02245f08
+_ZN16BattleCommandMap11DrawObjectsEv kind:function(arm,size=0x108) addr:0x02246450
 DrawStatusPanels kind:function(arm,size=0x20) addr:0x02246558
 DrawCursorUnitFontObjs kind:function(arm,size=0x1b8) addr:0x02246578
 DrawBakuganModel kind:function(arm,size=0x28) addr:0x02246730
@@ -545,12 +545,12 @@ DrawPredictPieces kind:function(arm,size=0x88) addr:0x0224677c
 UpdateAndDrawMapModels kind:function(arm,size=0x268) addr:0x02246804
 DrawMapObj kind:function(arm,size=0x18) addr:0x02246a6c
 _Z14SetupMapCameraP16BattleCommandMapj kind:function(arm,size=0x304) addr:0x02246a84
-func_ov007_02246d88 kind:function(arm,size=0x54) addr:0x02246d88
-func_ov007_02246ddc kind:function(arm,size=0x120) addr:0x02246ddc
+SetupLandingCamera kind:function(arm,size=0x54) addr:0x02246d88
+PlaceCameraNearBakugan kind:function(arm,size=0x120) addr:0x02246ddc
 SetCornerCameraOverCursorCell kind:function(arm,size=0xc4) addr:0x02246efc
 GetCornerRotYDegrees kind:function(arm,size=0x5c) addr:0x02246fc0
 FlipToCornerQuadrant kind:function(arm,size=0xc8) addr:0x0224701c
-_Z19func_ov007_022470e4P16BattleCommandMaphh kind:function(arm,size=0x10) addr:0x022470e4
+_Z33SetCursorCellAndMoveCameraDefaultP16BattleCommandMaphh kind:function(arm,size=0x10) addr:0x022470e4
 SetCursorCellAndMoveCamera kind:function(arm,size=0xd4) addr:0x022470f4
 RotateCameraYaw kind:function(arm,size=0x84) addr:0x022471c8
 ApplyCameraYaw kind:function(arm,size=0x2f8) addr:0x0224724c
@@ -563,10 +563,10 @@ UpdateMarkerAndF00gatModels kind:function(arm,size=0xd4) addr:0x02247898
 CreateMapObj kind:function(arm,size=0x38) addr:0x0224796c
 SetUseUnitBakugans kind:function(arm,size=0x1c) addr:0x022479a4
 SetUnitBakugansVisible kind:function(arm,size=0x14) addr:0x022479c0
-func_ov007_022479d4 kind:function(arm,size=0x20) addr:0x022479d4
+SetShowUnitBakugans kind:function(arm,size=0x20) addr:0x022479d4
 SetUseMapModels kind:function(arm,size=0x14) addr:0x022479f4
 SetCursorAndMarkerModelsVisible kind:function(arm,size=0x14) addr:0x02247a08
-func_ov007_02247a1c kind:function(arm,size=0x20) addr:0x02247a1c
+SetShowMapModels kind:function(arm,size=0x20) addr:0x02247a1c
 _Z17CreateCursorModelP16BattleCommandMap kind:function(arm,size=0x40) addr:0x02247a3c
 SetupTimedF00gatModelAndCamera kind:function(arm,size=0x384) addr:0x02247a7c
 SetupF00gatModelsAndCamera kind:function(arm,size=0x4a8) addr:0x02247e00
@@ -639,7 +639,7 @@ _ZN12BattleTargetC1EP6Camerahh kind:function(arm,size=0x3a4) addr:0x02252730
 _ZN12BattleTargetD1Ev kind:function(arm,size=0x1a8) addr:0x02252ad4
 _ZN12BattleTargetD0Ev kind:function(arm,size=0x1b0) addr:0x02252c7c
 _ZN12BattleTarget6UpdateEv kind:function(arm,size=0x1190) addr:0x02252e2c
-_ZN12BattleTarget19func_ov007_02253fbcEv kind:function(arm,size=0x64) addr:0x02253fbc
+_ZN12BattleTarget8QuitShotEv kind:function(arm,size=0x64) addr:0x02253fbc
 _ZN12BattleTarget4InitEv kind:function(arm,size=0x770) addr:0x02254020
 _ZN12BattleTarget12PlaceBakuganEv kind:function(arm,size=0x54) addr:0x02254790
 _ZN12BattleTarget18LoadUnitCollisionsEv kind:function(arm,size=0xb4) addr:0x022547e4
@@ -651,8 +651,8 @@ _ZN12BattleTarget16UpdateCollisionsEP7VecFx32S1_PjS2_ kind:function(arm,size=0xb
 _ZN12BattleTarget10UpdateMoveEv kind:function(arm,size=0x45c) addr:0x02255640
 _ZN12BattleTarget22StopSoundAfterVentKazeEv kind:function(arm,size=0x70) addr:0x02255a9c
 _ZN12BattleTarget17StartLandingSoundEv kind:function(arm,size=0x6c) addr:0x02255b0c
-_ZN12BattleTarget19func_ov007_02255b78EP7VecFx32S1_S1_S1_ kind:function(arm,size=0x8c) addr:0x02255b78
-_ZN12BattleTarget19func_ov007_02255c04EP7VecFx32Pi kind:function(arm,size=0xb0) addr:0x02255c04
+_ZN12BattleTarget17RotateByCameraYawEP7VecFx32S1_S1_S1_ kind:function(arm,size=0x8c) addr:0x02255b78
+_ZN12BattleTarget15WorldToPushPairEP7VecFx32Pi kind:function(arm,size=0xb0) addr:0x02255c04
 _ZN12BattleTarget20UpdateCameraPositionEP7VecFx32 kind:function(arm,size=0xaf8) addr:0x02255cb4
 _ZN12BattleTarget27UpdateJumpObjCameraPositionEv kind:function(arm,size=0x4a0) addr:0x022567ac
 _ZN12BattleTarget18UpdateCameraTargetEP7VecFx32 kind:function(arm,size=0x588) addr:0x02256c4c
@@ -661,8 +661,8 @@ _ZN12BattleTarget19UpdateCameraAndDrawEv kind:function(arm,size=0x78) addr:0x022
 _ZN12BattleTarget15IntegrateMotionEP7VecFx32PtS1_S1_S1_Pjhj kind:function(arm,size=0x824) addr:0x0225745c
 _ZN12BattleTarget17GetObstacleNormalEP12BattleSphereP7VecFx32P14BattleObstacleS3_hPh kind:function(arm,size=0x2bc) addr:0x02257c80
 _ZN12BattleTarget16HandleGimmickHitEP14GimmickSetDatajP7VecFx32S3_ kind:function(arm,size=0x47c) addr:0x02257f3c
-_ZN12BattleTarget19func_ov007_022583b8Ev kind:function(arm,size=0x90) addr:0x022583b8
-_ZN12BattleTarget19func_ov007_02258448Ev kind:function(arm,size=0x198) addr:0x02258448
+_ZN12BattleTarget14CanStartActionEv kind:function(arm,size=0x90) addr:0x022583b8
+_ZN12BattleTarget12UpdateActionEv kind:function(arm,size=0x198) addr:0x02258448
 _ZN12BattleTarget13UpdateSpKind3Ev kind:function(arm,size=0x80) addr:0x022585e0
 _ZN12BattleTarget13UpdateUnitHitEv kind:function(arm,size=0x31c) addr:0x02258660
 _ZN12BattleTarget14UpdateHaosWallEv kind:function(arm,size=0xb8) addr:0x0225897c
@@ -673,7 +673,7 @@ _ZN12BattleTarget13UpdateJumpObjEv kind:function(arm,size=0xe0) addr:0x022593b4
 _ZN12BattleTarget13UpdateTornadoEP7VecFx32 kind:function(arm,size=0x568) addr:0x02259494
 _ZN12BattleTarget18UpdateOnMarkerCellEv kind:function(arm,size=0x44) addr:0x022599fc
 _ZN12BattleTarget15MoveClearOfUnitEhhP7VecFx32S1_ kind:function(arm,size=0xb0) addr:0x02259a40
-_ZN12BattleTarget19func_ov007_02259af0Ev kind:function(arm,size=0x788) addr:0x02259af0
+_ZN12BattleTarget20TryRestSpKind3OnCellEv kind:function(arm,size=0x788) addr:0x02259af0
 _ZN12BattleTarget13TryRestOnCellEv kind:function(arm,size=0x65c) addr:0x0225a278
 _ZN12BattleTarget21IntersectSegmentPlaneEP7VecFx32S1_P11BattlePlanePiS1_ kind:function(arm,size=0xf4) addr:0x0225a8d4
 _ZN12BattleTarget29IntersectSegmentTrianglePlaneEP7VecFx32S1_S1_S1_S1_PiS1_ kind:function(arm,size=0xb8) addr:0x0225a9c8
@@ -688,15 +688,15 @@ _ZN12BattleTarget13AddPlayerPushEv kind:function(arm,size=0x38) addr:0x0225bf38
 _ZN12BattleTarget14LimitSumLengthEP7VecFx32S1_ kind:function(arm,size=0x128) addr:0x0225bf70
 _ZN12BattleTarget9AddPushXZEPi kind:function(arm,size=0x24c) addr:0x0225c098
 _ZN12BattleTarget13AddScaledPushEP7VecFx32 kind:function(arm,size=0x7c) addr:0x0225c2e4
-_ZN12BattleTarget19func_ov007_0225c360EPtiS0_ kind:function(arm,size=0x17c) addr:0x0225c360
+_ZN12BattleTarget14ReduceShotRotZEPtiS0_ kind:function(arm,size=0x17c) addr:0x0225c360
 _ZN12BattleTarget13UpdateEffectsEv kind:function(arm,size=0x484) addr:0x0225c4dc
 _Z17SetTargetVelocityP12BattleTargetP7VecFx32i kind:function(arm,size=0x60) addr:0x0225c960
 _Z20SetTargetVelocityXyzP12BattleTargetiiii kind:function(arm,size=0x58) addr:0x0225c9c0
-_Z19func_ov007_0225ca18P12BattleTargetii kind:function(arm,size=0x30) addr:0x0225ca18
+_Z17StartTargetActionP12BattleTargetii kind:function(arm,size=0x30) addr:0x0225ca18
 _ZN12BattleTarget15DrawRecordTotalEjj kind:function(arm,size=0x134) addr:0x0225ca48
 _ZN12BattleTarget7DrawBarEv kind:function(arm,size=0x1f0) addr:0x0225cb7c
 _ZN12BattleTarget12DrawRouletteEv kind:function(arm,size=0x9c) addr:0x0225cd6c
-_ZN12BattleTarget19func_ov007_0225ce08Ev kind:function(arm,size=0x270) addr:0x0225ce08
+_ZN12BattleTarget14ReloadGraphicsEv kind:function(arm,size=0x270) addr:0x0225ce08
 _ZN12BattleTarget17IsFadingToAbilityEv kind:function(arm,size=0x14) addr:0x0225d078
 _ZN19BattleCommandPromptC1EjPvjjh kind:function(arm,size=0x2f8) addr:0x0225d08c
 _ZN19BattleCommandPromptD1Ev kind:function(arm,size=0x1b0) addr:0x0225d384
@@ -733,7 +733,7 @@ _Z17ReplaceUnitRecordP16BattlePlayerListhh kind:function(arm,size=0x98) addr:0x0
 _Z9SetUnitABP16BattlePlayerListhh kind:function(arm,size=0xc) addr:0x02262a64
 _Z12SetTurnOrderP16BattlePlayerListhh kind:function(arm,size=0x5c) addr:0x02262a70
 _Z13SetupTutorialP16BattlePlayerList kind:function(arm,size=0x684) addr:0x02262acc
-func_ov007_02263150 kind:function(arm,size=0x6c) addr:0x02263150
+HasThreeWins kind:function(arm,size=0x6c) addr:0x02263150
 _Z25SetMessageTypeAndCheckAllP16BattlePlayerListj kind:function(arm,size=0x114) addr:0x022631bc
 _Z29SetMessageType0x19AndCheckAnyP16BattlePlayerListj kind:function(arm,size=0x128) addr:0x022632d0
 StartFrameTaskChannel0 kind:function(arm,size=0x294) addr:0x022633f8
@@ -746,7 +746,7 @@ _ZN13BattleAbilityD0Ev kind:function(arm,size=0x6c) addr:0x022639a8
 _ZN13BattleAbility6UpdateEv kind:function(arm,size=0xd74) addr:0x02263a14
 _ZN13BattleAbility12LoadGraphicsEv kind:function(arm,size=0x208) addr:0x02264788
 _ZN13BattleAbility16OpenUnionAbilityEv kind:function(arm,size=0xcc) addr:0x02264990
-_ZN13BattleAbility19func_ov007_02264a5cEv kind:function(arm,size=0x6bc) addr:0x02264a5c
+_ZN13BattleAbility26CheckUnusableAndPickTargetEv kind:function(arm,size=0x6bc) addr:0x02264a5c
 _ZN13BattleAbility16UpdateRepeatTurnEv kind:function(arm,size=0x1b0) addr:0x02265118
 _ZN13BattleAbility16UpdateShootAgainEv kind:function(arm,size=0x1b4) addr:0x022652c8
 _ZN13BattleAbility20UpdateReassignMarkerEv kind:function(arm,size=0x29c) addr:0x0226547c
@@ -754,16 +754,16 @@ _ZN13BattleAbility19UpdateReplaceRecordEv kind:function(arm,size=0x3e0) addr:0x0
 _ZN13BattleAbility16UpdateMoveToUnitEv kind:function(arm,size=0x4b4) addr:0x02265af8
 _ZN13BattleAbility18UpdateMoveToMarkerEv kind:function(arm,size=0x444) addr:0x02265fac
 _ZN13BattleAbility15UpdateDefenseUpEv kind:function(arm,size=0x1fc) addr:0x022663f0
-_ZN13BattleAbility19func_ov007_022665ecEv kind:function(arm,size=0x27c) addr:0x022665ec
-_ZN13BattleAbility19func_ov007_02266868Ev kind:function(arm,size=0x1c0) addr:0x02266868
-_ZN13BattleAbility19func_ov007_02266a28Ev kind:function(arm,size=0x670) addr:0x02266a28
+_ZN13BattleAbility19UpdateDoubleGpBonusEv kind:function(arm,size=0x27c) addr:0x022665ec
+_ZN13BattleAbility17UpdateFillSpGaugeEv kind:function(arm,size=0x1c0) addr:0x02266868
+_ZN13BattleAbility22UpdateChangeAllGpBonusEv kind:function(arm,size=0x670) addr:0x02266a28
 _Z11OrbitCameraP13BattleAbility kind:function(arm,size=0x68) addr:0x02267098
 _Z25UpdateCameraToFieldEffectP13BattleAbility kind:function(arm,size=0x204) addr:0x02267100
 _Z19UpdateCameraShiftToP13BattleAbilityP7VecFx32 kind:function(arm,size=0x158) addr:0x02267304
 _Z18UpdateRecordAmountP13BattleAbilityhh kind:function(arm,size=0x370) addr:0x0226745c
-_Z19func_ov007_022677ccP13BattleAbility kind:function(arm,size=0xb8) addr:0x022677cc
-_Z19func_ov007_02267884P13BattleAbility kind:function(arm,size=0xc0) addr:0x02267884
-_Z19func_ov007_02267944P13BattleAbilityPt kind:function(arm,size=0xcc) addr:0x02267944
+_Z19CanDoubleAllGpBonusP13BattleAbility kind:function(arm,size=0xb8) addr:0x022677cc
+_Z22CompareConfrontGpBonusP13BattleAbility kind:function(arm,size=0xc0) addr:0x02267884
+_Z14SumSideGpBonusP13BattleAbilityPt kind:function(arm,size=0xcc) addr:0x02267944
 _ZN14BattleCharaActC1EP6Camerahjhh kind:function(arm,size=0x7c) addr:0x02267a10
 _ZN14BattleCharaAct4InitEv kind:function(arm,size=0x43c) addr:0x02267a8c
 _ZN14BattleCharaActD1Ev kind:function(arm,size=0x120) addr:0x02267ec8
@@ -1063,12 +1063,12 @@ gAbilityRows kind:data(any) addr:0x02279568
 sShotRotYDegrees kind:data(any) addr:0x022796d0 local
 sMarkerBlockStarts kind:data(any) addr:0x022796d8 local
 sSpKindChances kind:data(any) addr:0x022796e4 local
-data_ov007_022796f8 kind:data(any) addr:0x022796f8 local
+sTargetStyles kind:data(any) addr:0x022796f8 local
 sShotTableChances kind:data(any) addr:0x0227970c local
 sPushIndexOdds kind:data(any) addr:0x02279720 local
 @1195 kind:data(any) addr:0x02279764 local
 sShotRotYWeights kind:data(any) addr:0x022797ac local
-_ZZ11RollWeightsvE19data_ov007_02279804 kind:data(any) addr:0x02279804 weak
+_ZZ11RollWeightsvE12sRollWeights kind:data(any) addr:0x02279804 weak
 _ZZ9ShotTablevE6sTable kind:data(any) addr:0x0227987c weak
 sTwoButtonAnimPositions kind:data(any) addr:0x022799fc local
 sUnionOneButtonItems kind:data(any) addr:0x02279a00 local
@@ -1095,7 +1095,7 @@ sWindowCells kind:data(any) addr:0x02279d9c local
 sAttributeRates kind:data(any) addr:0x02279df0 local
 gCardCameraModelX kind:data(any) addr:0x02279e80
 gCardCameraLights kind:data(any) addr:0x02279e88 local
-data_ov007_02279eb0 kind:data(any) addr:0x02279eb0 local
+sCommandPanelTeams kind:data(any) addr:0x02279eb0 local
 @2057 kind:data(any) addr:0x02279eba local
 sPyPtFontObjOffset kind:data(any) addr:0x02279ec4 local
 sShadowPieceScale kind:data(any) addr:0x02279ed0 local
@@ -1164,8 +1164,8 @@ sRestSpeedLimits kind:data(any) addr:0x0227a6d0 local
 sUnk_104 kind:data(any) addr:0x0227a6e4 local
 sSpKind1HitCameraOffsets kind:data(any) addr:0x0227a704 local
 sHitCameraOffsets kind:data(any) addr:0x0227a728 local
-data_ov007_0227a74c kind:data(any) addr:0x0227a74c local
-data_ov007_0227a750 kind:data(any) addr:0x0227a750 local
+sRouletteSlowTickFrames kind:data(any) addr:0x0227a74c local
+sShootPanelTeams kind:data(any) addr:0x0227a750 local
 sShotSpeedAdjusts kind:data(any) addr:0x0227a754 local
 sWindowCellPositions kind:data(any) addr:0x0227a75c local
 sEntryRects kind:data(any) addr:0x0227a764 local

@@ -24,8 +24,8 @@ void LogoScene::Update() {
     switch (mState) {
         case 0:
             SpriteManager::Get().SetFade(FADE_MODE_HOLD, -16);
-            if (gGameData.mUnk_81 == 0) {
-                gGameData.mUnk_81 = 1;
+            if (gGameData.mBootChecksDone == 0) {
+                gGameData.mBootChecksDone = 1;
                 new LanguageScene();
                 mContext->mRequest = 0;
                 mState++;

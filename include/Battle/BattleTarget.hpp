@@ -77,7 +77,7 @@ public:
     /* 28 */ BattleStatusPanels *mStatusPanels;
     /* 2c */ void *mRoulettePalette;
     /* 30 */ u32 mRoulettePaletteSize;
-    /* 34 */ s32 mUnk_34;
+    /* 34 */ s32 mRouletteCounter;
     // + 1 per IntegrateMotion step, 0 on the ground branch, -1 (none - 0x10000) after a vertical contact on a marker;
     // not counted while IntegrateMotion is skipped
     /* 38 */ u32 mAirFrames;
@@ -100,7 +100,7 @@ public:
     /* 94 */ VecFx32 mPushVector;
     /* a0 */ VecFx32 mBaseVelocity;
     /* ac */ VecFx32 mPushVelocity;
-    /* b8 */ VecFx32 mUnk_b8; // decays each step; only zeroed or reflected, so it stays 0
+    /* b8 */ VecFx32 mDecayingVelocity; // decays each step; only zeroed or reflected, so it stays 0
     /* c4 */ u32 mGravityPerFrame; // 0x1c3 (ctor), 0x29, 0xa4 or 0x1dc - 0x19 by the handler
     // sum of the pushes added since the last IntegrateMotion, folded into mPushVelocity and cleared there; keeps
     // summing while IntegrateMotion is skipped
@@ -110,10 +110,10 @@ public:
     /* e4 */ GimmickSetData *mUnitCollisions[12];
     /* 114 */ s32 mPushX;
     /* 118 */ s32 mPushZ;
-    /* 11c */ VecFx32 mUnk_11c;
+    /* 11c */ VecFx32 mCameraExtraOffset;
     /* 128 */ VecFx32 mCameraTarget;
     /* 134 */ VecFx32 mUnitHitVelocity;
-    /* 140 */ u32 mUnk_140;
+    /* 140 */ u32 mActionCounter;
     /* 144 */ VecFx32 *mTornadoPosition;
     // y the collision pass put the ball back to on its last vertical collision (mPrevPosition.y: an obstacle top only
     // for kind-0 boxes and BLOCK); 0x899a when IntegrateMotion clamps it to the floor; UpdateTornado's write is unread
@@ -124,7 +124,7 @@ public:
     /* 168 */ VecFx32 mHitUnitPosition;
     /* 174 */ Camera *mCamera;
     /* 178 */ BattleCommandMap *mCommandMap;
-    /* 17c */ u32 mUnk_17c;
+    /* 17c */ u32 mCameraBlendTimer;
     /* 180 */ s32 mCameraShakeY;
     /* 184 */ s32 mCameraEaseFactor; // mode 0: fraction of the old offset kept; modes 3, 4 and the jump-obj camera:
                                      // fraction moved toward the goal
@@ -153,7 +153,7 @@ public:
     /* 1ca */ u8 mForceAirborne;
     /* 1cb */ u8 mPushInputStopped;
     /* 1cc */ u8 mPushMode;
-    // cleared as UpdateCollisions starts (once mMoveFrames != 0) and by func_ov007_02258448 when mUnk_1dd is 5, set by
+    // cleared as UpdateCollisions starts (once mMoveFrames != 0) and by UpdateAction when mAction is 5, set by
     // field-set contacts; 0 at the end of the pass ends the shot
     /* 1cd */ u8 mInField;
     /* 1ce */ u8 mKind2ObstaclesEnabled;
@@ -165,13 +165,13 @@ public:
     /* 1d4 */ u8 mPlayer;
     /* 1d5 */ u8 mPartner;
     /* 1d6 */ u8 mCameraTargetWeight;
-    /* 1d7 */ u8 mUnk_1d7;
+    /* 1d7 */ u8 mResultStarted;
     /* 1d8 */ u8 mHitGimmickType; // keeps the last test's value on steps that skip UpdateCollisions
     /* 1d9 */ u8 mPrevHitGimmickType;
     /* 1da */ u8 mOnMarkerCell;
-    /* 1db */ u8 mUnk_1db;
+    /* 1db */ u8 mActionStep;
     /* 1dc */ u8 mUnitHitCount;
-    /* 1dd */ u8 mUnk_1dd;
+    /* 1dd */ u8 mAction;
     /* 1de */ u8 mHitUnitHandle;
     /* 1df */ u8 mSpKind;
     /* 1e0 */ u8 mShotSpKind;
@@ -182,20 +182,20 @@ public:
     /* 1e5 */ u8 mResetCameraOffset;
     /* 1e6 */ u8 mJumpObjCameraStep;
     /* 1e7 */ u8 mVisible : 1; // when 0, Update also skips the model's Update, UpdateEffects and the camera step
-    /* 1e7 */ u8 mUnk_1e7_1 : 1;
+    /* 1e7 */ u8 mReloadGraphicsPending : 1;
     /* 1e7 */ u8 mUnk_1e7_2 : 6;
     /* 1e8 */ u8 mUnitHandle;
     /* 1e9 */ u8 mFloorOutsideField;
     /* 1ea */ u8 mBarLength;
     /* 1eb */ u8 mPopupEnabled;
-    /* 1ec */ u8 mUnk_1ec;
+    /* 1ec */ u8 mQuitDuringPopup;
     /* 1ed */ PAD(0x1ed, 0x1f0);
     /* 1f0 */
 
     BattleTarget(Camera *camera, u8 unk2, u8 unk3);
     virtual ~BattleTarget();
     /* 08 */ virtual void Update();
-    void func_ov007_02253fbc();
+    void QuitShot();
     void Init();
     void PlaceBakugan();
     void LoadUnitCollisions();
@@ -224,11 +224,11 @@ public:
     void UpdateEffects();
     void GetPushVector(s32 *pair, u8 mode, VecFx32 *out); // scales pair in place; out = (pair[0], 0, pair[1])
     BOOL CanRestOnCell(VecFx32 *pos, u16 *angle, VecFx32 *vel, u8 *outA, u8 *outB);
-    void func_ov007_0225c360(u16 *in, s32 a, u16 *out);
-    void func_ov007_0225ce08();
+    void ReduceShotRotZ(u16 *in, s32 a, u16 *out);
+    void ReloadGraphics();
     void DrawBar();
-    BOOL func_ov007_022583b8();
-    void func_ov007_02258448();
+    BOOL CanStartAction();
+    void UpdateAction();
     void UpdateTornado(VecFx32 *target); // step 0 also writes target->y = 0x899a (the gimmick set's position)
     void UpdateUnitHoming();
     void UpdateUnitHit();
@@ -238,7 +238,7 @@ public:
     // Shot sp kind 3 only (else FALSE, no writes). A wall hit or the first grounded step ends the kind and returns
     // FALSE (with writes); on a marker cell it places the bakugan on the cell, sets mResult from the unit there and
     // knocks the units on the four side cells off, then returns TRUE.
-    BOOL func_ov007_02259af0();
+    BOOL TryRestSpKind3OnCell();
     BOOL TryRestOnCell(); // on TRUE the ball is stopped on the cell (velocity 0, y 0x899a) and the shot ends
     void UpdateCollisions(VecFx32 *a, VecFx32 *b, u32 *c, u32 *d);
     // One step: ++*counter, the mPushPerFrame fold-in, ground bounce and friction (mLanded) or gravity, the stop after
@@ -253,7 +253,7 @@ public:
     BOOL GetTriangleNormalY(VecFx32 *a, VecFx32 *b, VecFx32 *tri, fx32 *t, VecFx32 *out);
     void CreateCursorModelAtCell(u8 a, u8 b);
     void AddPlayerPush();
-    // nothing for another player in a tutorial; mAirFrames > 3: fixed scale (0x14000 in mUnk_1dd 2, else 0x5000);
+    // nothing for another player in a tutorial; mAirFrames > 3: fixed scale (0x14000 in mAction 2, else 0x5000);
     // else scaled by mPushScale while it is >= 0x800 (else mPushScale = 0)
     void AddPushXZ(s32 *pair);
     void AddScaledPush(VecFx32 *v);
@@ -263,6 +263,6 @@ public:
     BOOL IntersectSegmentTrianglePlane(VecFx32 *a, VecFx32 *b, VecFx32 *c, VecFx32 *d, VecFx32 *e, fx32 *t,
                                        VecFx32 *hit);
     void StartLandingSound(); // seq 4 when mAirFrames is back to 0 after 10 or more air steps
-    void func_ov007_02255b78(VecFx32 *b, VecFx32 *c, VecFx32 *in, VecFx32 *out);
-    void func_ov007_02255c04(VecFx32 *vec, s32 *out);
+    void RotateByCameraYaw(VecFx32 *b, VecFx32 *c, VecFx32 *in, VecFx32 *out);
+    void WorldToPushPair(VecFx32 *vec, s32 *out);
 };

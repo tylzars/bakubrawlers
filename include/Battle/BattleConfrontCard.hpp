@@ -61,9 +61,9 @@ public:
     /* 14 */ s16 mDrawX[3];
     /* 1a */ s16 mDrawY[3];
     /* 20 */ u8 mBattleMode; // BATTLE_MODE_* (BattleBase.hpp)
-    /* 21 */ s8 mUnk_21;
+    /* 21 */ s8 mWinnerSide;
     /* 22 */ u8 mHidden;
-    /* 23 */ u8 mUnk_23;
+    /* 23 */ u8 mHostChooses;
     /* 24 */ CellAnimation *mCellAnims[5];
     /* 38 */ BattleData *mData;
     /* 3c */ BattleCardCamera *mCardCamera;
@@ -89,7 +89,7 @@ public:
     /* 64 */ u8 mUnk_64;
     /* 65 */ u8 mUnk_65;
     /* 66 */ u16 mUnk_66;
-    /* 68 */ u8 mUnk_68;
+    /* 68 */ u8 mSkipChoicePending;
     /* 69 */ u8 mWindowOpen;
     /* 6a */ PAD(0x6a, 0x6c);
     /* 6c */ u32 mTextBufferSize;
@@ -106,7 +106,7 @@ public:
     /* 08 */ virtual void Update();
     int UpdateCardPick();
     u8 ApplyMarkerCard(u16 card);
-    u8 func_ov007_02244440();
+    u8 PickWinnerSide();
     BOOL TestCardCondition(u8 side, u16 id);
     void LoadWindow(const char *path, u32 mode);
     void PrintMessage(u32 index);

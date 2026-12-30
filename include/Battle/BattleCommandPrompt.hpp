@@ -46,7 +46,7 @@ public:
     /* 8e */ u8 mStep;
     /* 8f */ u8 mCursorPos;
     /* 90 */ u8 mScroll;
-    /* 91 */ u8 mUnk_91;
+    /* 91 */ u8 mCancelled;
     /* 92 */ u8 mCount;
     /* 93 */ u8 mCollectMode; // 0 only kind-0 slots / free records, 1 every slot, 2 every slot with 0 (0xd6 in mode 7)
                               // for kinds other than 2

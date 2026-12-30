@@ -160,7 +160,7 @@ void BattleUnitModels::func_ov007_0226ff08(u32 flag) {
             BattleUnit *unit = &gGameData.mBattlePlayers->mUnits[n];
             VEC_Subtract(&mBakugans[n]->mPosition, &tp->mPosition, &diff);
             s32 dist = VEC_Mag(&diff);
-            if (unit->mStatus == 2 || unit->mStatus == 3 || unit->mUnk_12 != 0) {
+            if (unit->mStatus == 2 || unit->mStatus == 3 || unit->mClaimPending != 0) {
                 u8 j = 0;
                 do {
                     if (near[j] == -1 || far[j] > dist) {
@@ -361,7 +361,7 @@ void BattleUnitModels::DrawUnitStIcons(u8 index) {
         pos.y += 0xa000;
         scale = 0x800;
     }
-    if (unit->mUnk_12 != 0) {
+    if (unit->mClaimPending != 0) {
         if (mFontObjs[4]) {
             if (unit->mStatus != 1) {
                 VecFx32 off = {-0x5000, 0, 0};
@@ -394,7 +394,7 @@ void BattleUnitModels::DrawUnitStIcons(u8 index) {
     if (slot == 0xff || mFontObjs[slot] == 0) {
         return;
     }
-    if (unit->mUnk_12 != 0) {
+    if (unit->mClaimPending != 0) {
         VecFx32 off = {0x5000, 0, 0};
         MtxFx43 mtx = CameraManager::Get().mMtxC[0];
         mtx._[9] = 0;

@@ -93,7 +93,7 @@ void GimmickJumpObj::Update() {
             MTX_ApplyRotY33(&m, r - 0x222);
             MTX_MultVec33(&mDir, &m, &mDir);
             SetTargetVelocity(gGameData.mBattlePlayers->mBattleTarget, &mDir, 1);
-            func_ov007_0225ca18(gGameData.mBattlePlayers->mBattleTarget, 4, 0xb4);
+            StartTargetAction(gGameData.mBattlePlayers->mBattleTarget, 4, 0xb4);
             mTimer = 0x3c;
             SoundManager::Get().StartSeqArc(0x37);
             mState++;

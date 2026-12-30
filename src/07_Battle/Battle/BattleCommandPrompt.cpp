@@ -49,7 +49,7 @@ BattleCommandPrompt::BattleCommandPrompt(u32 mode, void *target, u32 flags, u32 
     mStep = 0;
     mCursorPos = 0;
     mScroll = 0;
-    mUnk_91 = 0;
+    mCancelled = 0;
     MI_CpuClear32(mBakuganSubCellAnims, 0xc);
     MI_CpuClear32(mStateCellAnims, 0xc);
     MI_CpuClear32(mCharacterIconCellAnims, 0xc);
@@ -272,7 +272,7 @@ void BattleCommandPrompt::Update() {
                             break;
                         case 2:
                             if (mMode != 0) {
-                                mUnk_91 = 1;
+                                mCancelled = 1;
                                 mStep = 3;
                                 mSlideOutDelayFrames = 0;
                             }
@@ -306,8 +306,7 @@ void BattleCommandPrompt::Update() {
                                                               (s8) mShownPlayer);
                                         rec = mRecords[sel];
                                         SetCommandListValues(mCommandList, rec->mAttribute,
-                                                             (u16) (rec->mUnk_04 + rec->mUnk_06),
-                                                             (BattleCellPair *) rec);
+                                                             (u16) (rec->mGp + rec->mGpBonus), (BattleCellPair *) rec);
                                         break;
                                     }
                                 }
@@ -346,8 +345,7 @@ void BattleCommandPrompt::Update() {
                                                               (s8) mShownPlayer);
                                         rec = mRecords[sel];
                                         SetCommandListValues(mCommandList, rec->mAttribute,
-                                                             (u16) (rec->mUnk_04 + rec->mUnk_06),
-                                                             (BattleCellPair *) rec);
+                                                             (u16) (rec->mGp + rec->mGpBonus), (BattleCellPair *) rec);
                                         break;
                                     }
                                 }
@@ -388,7 +386,7 @@ void BattleCommandPrompt::Update() {
                                                     mRecords[mCursorPos + mScroll]->mAttribute, (s8) mShownPlayer);
                                                 BattleRecord *rec = mRecords[mCursorPos + mScroll];
                                                 SetCommandListValues(mCommandList, rec->mAttribute,
-                                                                     (u16) (rec->mUnk_04 + rec->mUnk_06),
+                                                                     (u16) (rec->mGp + rec->mGpBonus),
                                                                      (BattleCellPair *) rec);
                                                 break;
                                             }
@@ -518,7 +516,7 @@ void BattleCommandPrompt::Update() {
                     u8 i = 0;
                     do {
                         BattleRecord *rec = mRecords[i + mScroll];
-                        u8 q = (u8) ((rec->mUnk_04 + rec->mUnk_06) / 10);
+                        u8 q = (u8) ((rec->mGp + rec->mGpBonus) / 10);
                         u8 digits[3];
                         digits[0] = q / 10;
                         digits[1] = q % 10;
@@ -540,7 +538,7 @@ void BattleCommandPrompt::Update() {
             }
             break;
         case 6:
-            if (mUnk_91) {
+            if (mCancelled) {
                 RequestScene(10);
                 mFinished = 1;
             } else {
@@ -745,7 +743,7 @@ void BattleCommandPrompt::CollectRecords() {
         }
         if ((u8) (rec->mBakuganId + 0xfb) <= 1) {
             if (rec->mStatus == 1) {
-                mCommandList->mUnk_161 = 1;
+                mCommandList->mShowPlacedForm = 1;
             }
         }
         i++;
@@ -753,5 +751,5 @@ void BattleCommandPrompt::CollectRecords() {
     SetCommandListBakugan(mCommandList, mRecords[mCursorPos + mScroll]->mBakuganId,
                           mRecords[mCursorPos + mScroll]->mAttribute, (s8) mShownPlayer);
     BattleRecord *r = mRecords[mCursorPos + mScroll];
-    SetCommandListValues(mCommandList, r->mAttribute, (u16) (r->mUnk_04 + r->mUnk_06), (BattleCellPair *) r);
+    SetCommandListValues(mCommandList, r->mAttribute, (u16) (r->mGp + r->mGpBonus), (BattleCellPair *) r);
 }

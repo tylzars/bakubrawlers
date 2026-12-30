@@ -239,9 +239,9 @@ void BattleResult::Update() {
             do {
                 BattlePlayer *player = list->mPlayers[i];
                 limit = count;
-                v = player->mUnk_ee;
+                v = player->mWinCount;
                 if (gGameData.mHasPartners != 0) {
-                    v = (u8) (v + list->mPlayers[player->mPartner]->mUnk_ee);
+                    v = (u8) (v + list->mPlayers[player->mPartner]->mWinCount);
                     limit = 3;
                 }
                 if (v >= limit) {
@@ -253,16 +253,16 @@ void BattleResult::Update() {
             if (gGameData.mWireless == 0) {
                 u32 v = best == 0 ? 2 : 3;
                 if (gGameData.mNextScene == SCENE_PARK) {
-                    gGameData.mUnk_7c = v;
+                    gGameData.mParkOutcome = v;
                 } else {
-                    gGameData.mUnk_7d = v;
+                    gGameData.mScriptOutcome = v;
                 }
                 if (best == 0) {
-                    gGameData.mUnk_8c_4 = 0;
+                    gGameData.mParkWinner = 0;
                 } else if (best == 1) {
-                    gGameData.mUnk_8c_4 = 1;
+                    gGameData.mParkWinner = 1;
                 } else {
-                    gGameData.mUnk_8c_4 = 2;
+                    gGameData.mParkWinner = 2;
                 }
             }
             u8 me = gGameData.mBattlePlayers->mLocalPlayer;
@@ -300,7 +300,7 @@ void BattleResult::Update() {
             break;
         case 3:
             if (gGameData.mScriptMode != 0) {
-                if (gGameData.mNextScene == SCENE_TOURNAMENT && gGameData.mUnk_7d == 3) {
+                if (gGameData.mNextScene == SCENE_TOURNAMENT && gGameData.mScriptOutcome == 3) {
                     if (gSaveData[0].mLossCount < 9999) {
                         gSaveData[0].mLossCount++;
                     }
@@ -318,12 +318,12 @@ void BattleResult::Update() {
             u8 me = list->mLocalPlayer;
             u8 numPlayers = gGameData.mPlayerCount;
             BattlePlayer *player = list->mPlayers[me];
-            u8 own = player->mUnk_ee;
+            u8 own = player->mWinCount;
             u8 partner = player->mPartner;
             if (own >= gGameData.mSlotsPerPlayer) {
                 mUnk_b3 = 1;
             } else if (gGameData.mHasPartners != 0) {
-                if ((u8) (own + list->mPlayers[partner]->mUnk_ee) >= gGameData.mSlotsPerPlayer) {
+                if ((u8) (own + list->mPlayers[partner]->mWinCount) >= gGameData.mSlotsPerPlayer) {
                     mUnk_b3 = 1;
                 }
             }
@@ -420,7 +420,7 @@ void BattleResult::Update() {
         case 10:
             mContext->mRequest = 1;
             if (gGameData.mNextScene != SCENE_ARENA_WINDOW && gGameData.mNextScene != SCENE_PARK) {
-                if (gGameData.mUnk_7d == 2) {
+                if (gGameData.mScriptOutcome == 2) {
                     if (IsTournamentFinal(&gSaveData[0])) {
                         new BattleMoneyReward();
                         mContext->mRequest = 0;
@@ -446,7 +446,7 @@ void BattleResult::Update() {
         case 13: {
             s32 id = -1;
             u8 scene = gGameData.mNextScene;
-            u8 sub = gGameData.mUnk_7d;
+            u8 sub = gGameData.mScriptOutcome;
             if ((scene == SCENE_TOURNAMENT) & (sub == 2)) {
                 id = UnlockEmblem();
             } else if (scene == SCENE_PARK) {
@@ -1024,7 +1024,7 @@ void BattleResult::ComputeAmounts() {
         u32 idx2 = (u8) (me3 + m);
         u8 rem2 = idx2 % count2;
         if (flag98 == 0 || rem2 != list2->mPlayers[me3]->mPartner) {
-            if (list2->mPlayers[rem2]->mUnk_ee != 0) {
+            if (list2->mPlayers[rem2]->mWinCount != 0) {
                 mUnk_ac = 0;
                 return;
             }
@@ -1390,11 +1390,11 @@ void BattleResult::UpdateMoneyCount() {
             PrintResultText();
             break;
         case 15:
-            gGameData.mUnk_8c_0 = 0;
+            gGameData.mParkMoneyDoubled = 0;
             if (mUnk_ac != 0) {
                 mMoneyTotal *= 2;
                 if (gGameData.mNextScene == SCENE_PARK) {
-                    gGameData.mUnk_8c_0 = 1;
+                    gGameData.mParkMoneyDoubled = 1;
                 }
                 SoundManager::Get().StartSeqArc(8);
             }

@@ -519,7 +519,8 @@ public:
     /* 26 */ s16 mFlashBrightness;
     /* 28 */ u8 mFlashFalling;
     /* 29 */ u8 mRateFloorSide;
-    /* 2a */ u16 mUnk_2a; // counter: up to 0xf0 (card step 5) / 0xa0 (12), down from 0x40 (15); 0x3c, 0x64 in others
+    /* 2a */ u16
+        mWaitFrames; // counter: up to 0xf0 (card step 5) / 0xa0 (12), down from 0x40 (15); 0x3c, 0x64 in others
     /* 2c */ BattleData *mBattleData;
     /* 30 */ BattleSlot *mSlots[4];
     /* 40 */ BattleField3D *mField3D;
@@ -533,17 +534,17 @@ public:
     /* 4f */ u8 mCardKind;
     /* 50 */ u8 mPrevCardKind;
     /* 51 */ u8 mBlendAlpha;
-    /* 52 */ u8 mUnk_52[2];
+    /* 52 */ u8 mSidePushBoost[2];
     union {
         /* 54 */ u8 mUnk_54;
         struct {
             // read at the state end (mState = mReturnState); also switches card-sequence branches
             /* 54 */ u8 mReturnPending : 1;
             /* 54 */ u8 mBothSides : 1;
-            /* 54 */ u8 mUnk_54_2 : 1;
+            /* 54 */ u8 mForceBothSidesCard : 1;
             /* 54 */ u8 mSkipDraw : 1;
             /* 54 */ u8 mSlideDoneSoundPending : 1;
-            /* 54 */ u8 mUnk_54_5 : 1;
+            /* 54 */ u8 mHasJudgeCard : 1;
         };
     };
     /* 55 */ u8 mLargeCardPressesRemaining;
@@ -570,9 +571,9 @@ public:
     /* 24 */ virtual void Init(BattleData *data, u32 mode);
     /* 28 */ virtual void LoadGraphics() = 0;
     /* 2c */ virtual void InitSubScreen();
-    /* 30 */ virtual BOOL func_ov007_0221bd84();
+    /* 30 */ virtual BOOL UpdateIntro();
     /* 34 */ virtual void UpdateEmblems() = 0; // state 7 only; empty for ConfrontBg01 / ConfrontBg04 (no emblems)
-    /* 38 */ virtual BOOL func_ov007_0221bfa4();
+    /* 38 */ virtual BOOL UpdateOutro();
     /* 3c */ virtual void Draw() = 0; // skipped while mSkipDraw; ConfrontBg01 / ConfrontBg04 draw no cells
     // The side's amount (0 = none); called for the local player's side (mLocalSide, from
     // BattlePlayerList::mLocalPlayer) while its c[] is 0; low: that side's push percent is below 0x32.
@@ -601,10 +602,10 @@ public:
     BOOL UpdateCardSequence();
 };
 
-BOOL func_ov007_0221b998(int unk1, int mode, BattleEntry *entry);
-BOOL func_ov007_0221b9d0(int unk1, int mode, BattleEntry *entry);
-BOOL func_ov007_0221ba0c(int unk1, int mode, BattleEntry *entry);
-BOOL func_ov007_0221ba38(int unk1, u8 side, int value, BattleEntry *entries);
+BOOL IsSide0Kind5CardNext(int unk1, int mode, BattleEntry *entry);
+BOOL IsSide0Kind5CounterNext(int unk1, int mode, BattleEntry *entry);
+BOOL IsSide0JudgeCardNext(int unk1, int mode, BattleEntry *entry);
+BOOL DoesOtherCardCounter(int unk1, u8 side, int value, BattleEntry *entries);
 int GetNextBattleRequest(int unk1, int index, BattleEntry *entries);
 void func_ov007_0223e214(BattleData *data, int side, u8 bit); // sets mEntries[side].mUnk_0f_3
 u32 BattleRand32(u32 max);

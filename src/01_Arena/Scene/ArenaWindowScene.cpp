@@ -69,9 +69,9 @@ void ArenaWindowScene::Update() {
                 }
             }
             if (!done) {
-                if (gGameData.mUnk_88_4 != 0) {
+                if (gGameData.mArenaExitToTitle != 0) {
                     done = TRUE;
-                    if (gGameData.mUnk_87 != 0) {
+                    if (gGameData.mArenaSaveRequested != 0) {
                         mState = 0xa;
                     } else {
                         mState = 0x10;
@@ -79,13 +79,13 @@ void ArenaWindowScene::Update() {
                 }
             }
             if (!done) {
-                if (gGameData.mUnk_88_0 != 0 && gGameData.mUnk_87 != 0) {
+                if (gGameData.mArenaBattleQuit != 0 && gGameData.mArenaSaveRequested != 0) {
                     mState = 0xa;
                     done = TRUE;
                 }
             }
             if (!done) {
-                if (gGameData.mUnk_89 != 0) {
+                if (gGameData.mArenaStartAtFieldSelect != 0) {
                     mState = 3;
                 } else {
                     mState++;
@@ -111,7 +111,7 @@ void ArenaWindowScene::Update() {
                 mState = 0x10;
                 return;
             }
-            gGameData.mUnk_87 = 0;
+            gGameData.mArenaSaveRequested = 0;
             mState++;
             break;
         }
@@ -132,7 +132,7 @@ void ArenaWindowScene::Update() {
                 case 2:
                     if (gGameData.mWireless != 0) {
                         mState = 5;
-                    } else if (gGameData.mUnk_87 != 0) {
+                    } else if (gGameData.mArenaSaveRequested != 0) {
                         mState = 0xa;
                     } else {
                         mState = 1;
@@ -178,11 +178,11 @@ void ArenaWindowScene::Update() {
             break;
         case 9:
             SeedRandomFromTick();
-            if (gGameData.mUnk_87 != 0) {
+            if (gGameData.mArenaSaveRequested != 0) {
                 mState = 0xa;
                 return;
             }
-            if (gGameData.mUnk_88_4 != 0) {
+            if (gGameData.mArenaExitToTitle != 0) {
                 mState = 0x10;
             } else {
                 mState = 1;
@@ -199,7 +199,7 @@ void ArenaWindowScene::Update() {
             LoadWindowGraphics();
             new SaveWindow(1, 1, 0, 0x2000, 0, 0, 0, 0, 0);
             mContext->mRequest = 0;
-            gGameData.mUnk_87 = 0;
+            gGameData.mArenaSaveRequested = 0;
             gGameData.mSaveDirty = 0;
             mState++;
             break;
@@ -215,7 +215,7 @@ void ArenaWindowScene::Update() {
             if (SpriteManager::Get().IsFading()) {
                 return;
             }
-            if (gGameData.mUnk_88_4 != 0) {
+            if (gGameData.mArenaExitToTitle != 0) {
                 mState = 0x10;
             } else {
                 mState = 1;

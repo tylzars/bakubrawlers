@@ -164,7 +164,7 @@ void GameOverScene::Update() {
                 next = mSelection == 0 ? SCENE_BATTLE_PLAYER_LIST : SCENE_TITLE;
             }
             if (next == SCENE_TITLE) {
-                gGameData.mUnk_76 = 0;
+                gGameData.mTitleIntroDone = 0;
             }
             RequestScene(next);
             mFinished = TRUE;

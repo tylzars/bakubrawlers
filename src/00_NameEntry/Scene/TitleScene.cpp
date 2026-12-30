@@ -144,10 +144,10 @@ TitleScene::TitleScene() : SceneBase(1000, 0) {
     mLogoVisible = 0;
     mLogoY = 0x60;
     gGameData.mNextScene = SCENE_TITLE;
-    gGameData.mUnk_7d = 0;
-    gGameData.mUnk_87 = 0;
-    gGameData.mUnk_88_4 = 0;
-    gGameData.mUnk_88_0 = 0;
+    gGameData.mScriptOutcome = 0;
+    gGameData.mArenaSaveRequested = 0;
+    gGameData.mArenaExitToTitle = 0;
+    gGameData.mArenaBattleQuit = 0;
     gGameData.mMapTab = 0;
     gGameData.mLastBattle = 0;
     MI_CpuClear32(mCellAnims, sizeof(mCellAnims));
@@ -220,7 +220,7 @@ void TitleScene::Update() {
             LoadGraphics();
             LoadSystemText();
             SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
-            if (gGameData.mUnk_76) {
+            if (gGameData.mTitleIntroDone) {
                 FrameTask::Get().StartChannel(0, 0x10);
                 mLogoVisible = 1;
             } else {
@@ -238,7 +238,7 @@ void TitleScene::Update() {
         case 5:
             if (IsFadeDone(0)) {
                 mUnk_c8 = 0;
-                if (gGameData.mUnk_76) {
+                if (gGameData.mTitleIntroDone) {
                     mState = 0x20;
                     break;
                 }
@@ -275,11 +275,11 @@ void TitleScene::Update() {
             return;
         case 9: {
             ResetSaveData();
-            u8 a = gGameData.mUnk_81;
+            u8 a = gGameData.mBootChecksDone;
             u8 b = gGameData.mLanguage;
             u8 c = gGameData.mSaveSlotContent;
             ClearGameData();
-            gGameData.mUnk_81 = a;
+            gGameData.mBootChecksDone = a;
             gGameData.mLanguage = b;
             gGameData.mSaveSlotContent = c;
             GXS_SetVisiblePlane(0x11);
@@ -383,7 +383,7 @@ void TitleScene::Update() {
                     }
                     ApplyVolumeOptions(gSaveData);
                     FrameTask::Get().StartChannel(0, 0x10);
-                    gGameData.mUnk_76 = 1;
+                    gGameData.mTitleIntroDone = 1;
                     mLogoVisible = 1;
                     mLogoY = 0x48;
                     mState = 0x20;
@@ -458,7 +458,7 @@ void TitleScene::Update() {
         case 19:
             if (IsFadeDone(1)) {
                 SetPlaneBlend(0);
-                gGameData.mUnk_76 = 1;
+                gGameData.mTitleIntroDone = 1;
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 FrameTask::Get().CloseHandles();
                 mState++;
@@ -664,13 +664,13 @@ void TitleScene::Update() {
                     }
                     break;
                 case TITLE_MENU_ARENA_WINDOW:
-                    gGameData.mUnk_89 = 0;
+                    gGameData.mArenaStartAtFieldSelect = 0;
                     scene = SCENE_ARENA_WINDOW;
                     break;
                 case TITLE_MENU_TUTORIAL:
                     gGameData.mTutorialNumber = 0;
                     gGameData.mTutorialPart = 0;
-                    gGameData.mUnk_82 = 0;
+                    gGameData.mTutorialFromGame = 0;
                     scene = SCENE_TUTORIAL;
                     break;
                 case TITLE_MENU_MYROOM:

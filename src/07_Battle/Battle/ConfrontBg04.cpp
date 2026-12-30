@@ -69,7 +69,7 @@ void ConfrontBg04::LoadGraphics() {
     ChangeDir("/");
 }
 
-BOOL ConfrontBg04::func_ov007_0221bfa4() {
+BOOL ConfrontBg04::UpdateOutro() {
     u8 spectator = IsSpectator();
     if (spectator) {
         return FALSE;
@@ -180,6 +180,6 @@ void ConfrontBg04::SlowDown() {
 
 void ConfrontBg04::UpdateEmblems() {}
 
-BOOL ConfrontBg04::func_ov007_0221bd84() {
+BOOL ConfrontBg04::UpdateIntro() {
     return FALSE;
 }

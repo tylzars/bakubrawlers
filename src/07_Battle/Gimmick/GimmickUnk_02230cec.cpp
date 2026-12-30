@@ -28,7 +28,7 @@ void GimmickUnk_02230cec::Update() {
                 return;
             }
             BattleTarget *target = gGameData.mBattlePlayers->mBattleTarget;
-            if (target->mUnk_1dd == 4 || !target) {
+            if (target->mAction == 4 || !target) {
                 return;
             }
             if (target->mBakugan->mPosition.y > 0x899a) {

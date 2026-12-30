@@ -55,7 +55,7 @@ static const VecFx32 sCornerPositions5[4] = {
     {-0x78000, 0x899a, -0x78000},
     {0x78000, 0x899a, -0x78000},
 };
-static const u8 data_ov007_02279eb0[4] = {0, 1, 3, 2};
+static const u8 sCommandPanelTeams[4] = {0, 1, 3, 2};
 static const VecFx32 sCornerPositions6[4] = {
     {0xaf000, 0x899a, 0xaf000},
     {-0xaf000, 0x899a, 0xaf000},
@@ -97,8 +97,8 @@ extern "C" void GetCornerPosition(BattleCommandMap *map, VecFx32 *out);
 extern "C" void CreateStatusPanels(BattleCommandMap *map);
 extern "C" void UpdateMarkerAndF00gatModels(BattleCommandMap *map);
 extern "C" void CreateMapObj(BattleCommandMap *map);
-extern "C" void func_ov007_022479d4(BattleCommandMap *map, u32 a);
-extern "C" void func_ov007_02247a1c(BattleCommandMap *map, u32 a);
+extern "C" void SetShowUnitBakugans(BattleCommandMap *map, u32 a);
+extern "C" void SetShowMapModels(BattleCommandMap *map, u32 a);
 extern "C" void DrawMapObj(BattleCommandMap *map);
 extern "C" void UpdateAndDrawMapModels(BattleCommandMap *map);
 extern "C" void DrawUnitBakugans(BattleCommandMap *map);
@@ -139,11 +139,11 @@ BattleCommandMap::BattleCommandMap(u8 kind) : SceneBase(0x7d0, 0) {
     mUseUnitBakugans = 0;
     mUseMapModels = 0;
     mPredictVisible = 0;
-    mUnk_150 = 0;
+    mUseBakugan = 0;
     mUseStatusPanels = 1;
     mUnitBakugansVisible = 0;
     mCursorAndMarkerModelsVisible = 0;
-    mUnk_154 = 0;
+    mBakuganVisible = 0;
     mDirRotY = 0;
     mDirRotZ = 0;
     mDirScale = 0;
@@ -164,7 +164,7 @@ BattleCommandMap::BattleCommandMap(u8 kind) : SceneBase(0x7d0, 0) {
         mUnk_18[i] = 0;
         i++;
     } while (i < 12);
-    mUnk_14 = 0;
+    mBakugan = 0;
     mMarkerModel = 0;
     mCursorModel = 0;
     u8 j = 0;
@@ -195,8 +195,8 @@ BattleCommandMap::~BattleCommandMap() {
         mUnitModels->ReleaseBakugan(i);
         i++;
     } while (i < 12);
-    if (mUnk_14) {
-        delete mUnk_14;
+    if (mBakugan) {
+        delete mBakugan;
     }
     if (mMarkerModel) {
         delete mMarkerModel;
@@ -273,12 +273,12 @@ void BattleCommandMap::Update() {
             if (mPredictVisible != 0) {
                 UpdatePredictPositions();
             }
-            func_ov007_022458f4();
-            func_ov007_022458cc();
-            func_ov007_02246450();
+            UpdateBakuganTiltWrapper();
+            UpdateObjects();
+            DrawObjects();
             break;
         case 1:
-            func_ov007_02246450();
+            DrawObjects();
             if (CameraManager::Get().mMode == 2) {
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
             } else {
@@ -288,7 +288,7 @@ void BattleCommandMap::Update() {
             mState++;
             break;
         case 2:
-            func_ov007_02246450();
+            DrawObjects();
             SpriteManager::Get();
             if (SpriteManager::sFade[0] <= FADE_MODE_HOLD) {
                 mState++;
@@ -310,25 +310,25 @@ void CloseCommandMap(BattleCommandMap *map) {
     map->mState = 1;
 }
 
-void BattleCommandMap::func_ov007_02245894() {
-    func_ov007_022479d4(this, 1);
-    func_ov007_02247a1c(this, 1);
+void BattleCommandMap::EnableModels() {
+    SetShowUnitBakugans(this, 1);
+    SetShowMapModels(this, 1);
 }
 
 void BattleCommandMap::Init() {
-    func_ov007_02245894();
-    func_ov007_022458cc();
+    EnableModels();
+    UpdateObjects();
 }
 
-void BattleCommandMap::func_ov007_022458cc() {
+void BattleCommandMap::UpdateObjects() {
     CreateStatusPanels(this);
     UpdateMarkerAndF00gatModels(this);
     CreateMapObj(this);
     mUnitModels->Update();
 }
 
-void BattleCommandMap::func_ov007_022458f4() {
-    func_ov007_02245f08();
+void BattleCommandMap::UpdateBakuganTiltWrapper() {
+    UpdateBakuganTilt();
 }
 
 void BattleCommandMap::UpdateStartCamPath() {
@@ -384,12 +384,12 @@ void BattleCommandMap::UpdatePredictPositions() {
     }
 }
 
-void BattleCommandMap::func_ov007_02245f08() {
-    if (mUnk_150 == 0) {
+void BattleCommandMap::UpdateBakuganTilt() {
+    if (mUseBakugan == 0) {
         return;
     }
     BakuganModel *obj;
-    obj = mUnk_14;
+    obj = mBakugan;
     if (obj == 0) {
         return;
     }
@@ -490,7 +490,7 @@ void BattleCommandMap::func_ov007_02245f08() {
     if (camera) {
         obj->mRotY = obj->mRotY + camera->mYaw;
     }
-    BakuganModel *dst = mUnk_14;
+    BakuganModel *dst = mBakugan;
     dst->mRotX = obj->mRotX;
     dst->mRotY = obj->mRotY;
     dst->mRotZ = obj->mRotZ;
@@ -506,7 +506,7 @@ static inline void ApplyRot(BakuganModel *obj, Rot16 *rot, u16 base) {
     obj->mRotX = base;
 }
 
-void BattleCommandMap::func_ov007_02246450() {
+void BattleCommandMap::DrawObjects() {
     DrawMapObj(this);
     UpdateAndDrawMapModels(this);
     DrawUnitBakugans(this);
@@ -567,8 +567,8 @@ extern "C" void DrawCursorUnitFontObjs(BattleCommandMap *map) {
 }
 
 extern "C" void DrawBakuganModel(BattleCommandMap *map) {
-    if (map->mUnk_150 != 0 && map->mUnk_154 != 0 && map->mUnk_14) {
-        map->mUnk_14->DrawModel();
+    if (map->mUseBakugan != 0 && map->mBakuganVisible != 0 && map->mBakugan) {
+        map->mBakugan->DrawModel();
     }
 }
 
@@ -657,8 +657,8 @@ extern "C" void UpdateAndDrawMapModels(BattleCommandMap *map) {
     } while (j < 12);
 }
 
-extern "C" void func_ov007_02246d88(BattleCommandMap *map);
-extern "C" void func_ov007_02246ddc(BattleCommandMap *map);
+extern "C" void SetupLandingCamera(BattleCommandMap *map);
+extern "C" void PlaceCameraNearBakugan(BattleCommandMap *map);
 extern "C" void SetCornerCameraOverCursorCell(BattleCommandMap *map);
 extern "C" void FlipToCornerQuadrant(BattleCommandMap *map, VecFx32 *v);
 extern "C" void SetCursorCellAndMoveCamera(BattleCommandMap *map, u8 a, u8 b, u32 frames);
@@ -681,7 +681,7 @@ void SetupMapCamera(BattleCommandMap *map, u32 mode) {
     camera->mFar = 0x800000;
     switch (mode) {
         case 3:
-            func_ov007_02246d88(map);
+            SetupLandingCamera(map);
             break;
         case 2:
         case 4:
@@ -698,22 +698,22 @@ void SetupMapCamera(BattleCommandMap *map, u32 mode) {
     CopyCameraYaw(map);
 }
 
-extern "C" void func_ov007_02246d88(BattleCommandMap *map) {
+extern "C" void SetupLandingCamera(BattleCommandMap *map) {
     Camera *camera = gGameData.mBattlePlayers->mCamera;
     if (camera == 0) {
         return;
     }
     camera->SetFov(0x18e3);
     camera->mTarget = *(VecFx32 *) map->mLandingPosition;
-    func_ov007_02246ddc(map);
+    PlaceCameraNearBakugan(map);
 }
 
-extern "C" void func_ov007_02246ddc(BattleCommandMap *map) {
+extern "C" void PlaceCameraNearBakugan(BattleCommandMap *map) {
     Camera *camera = gGameData.mBattlePlayers->mCamera;
-    if (camera == 0 || map->mUnk_14 == 0) {
+    if (camera == 0 || map->mBakugan == 0) {
         return;
     }
-    camera->mPosition = map->mUnk_14->mPosition;
+    camera->mPosition = map->mBakugan->mPosition;
     camera->ComputeDistanceAndAngles();
     VecFx32 v;
     v.x = camera->mPosition.x;
@@ -799,7 +799,7 @@ extern "C" void FlipToCornerQuadrant(BattleCommandMap *map, VecFx32 *v) {
     }
 }
 
-void func_ov007_022470e4(BattleCommandMap *map, u8 a, u8 b) {
+void SetCursorCellAndMoveCameraDefault(BattleCommandMap *map, u8 a, u8 b) {
     SetCursorCellAndMoveCamera(map, a, b, 0x1e);
 }
 
@@ -943,7 +943,7 @@ extern "C" void CreateStatusPanels(BattleCommandMap *map) {
     do {
         u8 index = gGameData.mBattlePlayers->mTurnOrder[i];
         BattlePlayer *player = gGameData.mBattlePlayers->mPlayers[index];
-        map->mStatusPanels->SetupPanel(index, (s8) player->mCharacterId, data_ov007_02279eb0[i], 2);
+        map->mStatusPanels->SetupPanel(index, (s8) player->mCharacterId, sCommandPanelTeams[i], 2);
         i++;
     } while (i < gGameData.mPlayerCount);
 }
@@ -1017,7 +1017,7 @@ extern "C" void SetUnitBakugansVisible(BattleCommandMap *map, u32 a) {
     map->mUnitBakugansVisible = a != 0;
 }
 
-extern "C" void func_ov007_022479d4(BattleCommandMap *map, u32 a) {
+extern "C" void SetShowUnitBakugans(BattleCommandMap *map, u32 a) {
     SetUseUnitBakugans(map, a);
     SetUnitBakugansVisible(map, a);
 }
@@ -1030,7 +1030,7 @@ extern "C" void SetCursorAndMarkerModelsVisible(BattleCommandMap *map, u32 a) {
     map->mCursorAndMarkerModelsVisible = a != 0;
 }
 
-extern "C" void func_ov007_02247a1c(BattleCommandMap *map, u32 a) {
+extern "C" void SetShowMapModels(BattleCommandMap *map, u32 a) {
     SetUseMapModels(map, a);
     SetCursorAndMarkerModelsVisible(map, a);
 }

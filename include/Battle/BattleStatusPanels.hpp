@@ -14,14 +14,14 @@ struct BattlePanel {
     /* 25 */ u8 mMirrored; // both callers pass side 2, so it always equals mCol (team & 1) in this build
     /* 26 */ u8 mCol;
     /* 27 */ u8 mRow;
-    /* 28 */ u8 mUnk_28;
-    /* 29 */ u8 mUnk_29;
+    /* 28 */ u8 mWinCount;
+    /* 29 */ u8 mWinsNeeded;
     /* 2a */ PAD(0x2a, 0x2b);
     /* 2b */ u8 mPrevLevel;
     /* 2c */ void *mBuffer;  // text buffer the name is printed into and uploaded from (mBufferSize bytes)
     /* 30 */ void *mBuffer2; // glyph buffer (mGlyphCount * 0xc) given to TextManager::Init and drawn by AddOam
     /* 34 */ u16 mNameWidth;
-    /* 36 */ u8 mUnk_36;
+    /* 36 */ u8 mShowNewWin;
     /* 37 */ PAD(0x37, 0x38);
     /* 38 */
 };
@@ -37,13 +37,13 @@ public:
     /* e8 */ CellAnimation *mCellAnimD;
     /* ec */ u32 mCharBase;
     /* f0 */ u8 mPalette;
-    /* f1 */ u8 mUnk_f1;
-    /* f2 */ u8 mUnk_f2;
+    /* f1 */ u8 mHighlightTurnPlayer;
+    /* f2 */ u8 mPriority;
     /* f3 */ PAD(0xf3, 0xf4);
     /* f4 */ u32 mBufferSize;
     /* f8 */ u32 mGlyphCount;
     /* fc */ u8 mMode;
-    /* fd */ u8 mUnk_fd;
+    /* fd */ u8 mNewWinSoundPending;
     /* fe */ PAD(0xfe, 0x100);
     /* 100 */
 

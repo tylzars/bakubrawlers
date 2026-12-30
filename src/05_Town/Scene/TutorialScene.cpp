@@ -124,7 +124,7 @@ void TutorialScene::Update() {
             switch (gGameData.mTutorialPart) {
                 case 0:
                     a = TRUE;
-                    if (gGameData.mUnk_82 == 0) {
+                    if (gGameData.mTutorialFromGame == 0) {
                         b = TRUE;
                     }
                     break;
@@ -138,13 +138,13 @@ void TutorialScene::Update() {
                 mState = 1;
                 return;
             }
-            u8 c = gGameData.mUnk_86;
+            u8 c = gGameData.mTutorialFailCount;
             BOOL d = c == 0;
             if (d | (func_ov005_0221fd64(this) == 0)) {
                 gGameData.mTutorialPart++;
-                gGameData.mUnk_86 = 0;
+                gGameData.mTutorialFailCount = 0;
             } else if (c >= 2) {
-                gGameData.mUnk_86 = 1;
+                gGameData.mTutorialFailCount = 1;
                 mUnk_4c = 1;
             }
             mState = 6;
@@ -202,7 +202,7 @@ void TutorialScene::Update() {
             BOOL x = FALSE;
             switch (GetTutorialId(this)) {
                 case 0xc:
-                    if (gGameData.mUnk_86 != 0) {
+                    if (gGameData.mTutorialFailCount != 0) {
                         break;
                     }
                 case 9:
@@ -226,7 +226,7 @@ void TutorialScene::Update() {
             }
             u8 x = 0;
             if (func_ov005_0221fd64(this)) {
-                x = gGameData.mUnk_86;
+                x = gGameData.mTutorialFailCount;
             }
             char second[0x7f];
             char first[0x7f];
@@ -235,7 +235,7 @@ void TutorialScene::Update() {
             } else {
                 sprintf(first, "T%03d_%d", gGameData.mTutorialNumber, gGameData.mTutorialPart);
             }
-            if (gGameData.mUnk_82 == 0) {
+            if (gGameData.mTutorialFromGame == 0) {
                 sprintf(second, "cmd_%s_Ali.bin", first);
             } else {
                 sprintf(second, "cmd_%s.bin", first);
@@ -305,7 +305,7 @@ void TutorialScene::Update() {
                 return;
             }
             gGameData.mTutorialPart++;
-            gGameData.mUnk_86 = 0;
+            gGameData.mTutorialFailCount = 0;
             mState = 6;
             break;
         case 16:
@@ -321,7 +321,7 @@ void TutorialScene::Update() {
                         return;
                     }
                     gGameData.mTutorialPart++;
-                    gGameData.mUnk_86 = 0;
+                    gGameData.mTutorialFailCount = 0;
                     mState = 6;
                     break;
                 case 2:
@@ -344,7 +344,7 @@ void TutorialScene::Update() {
             }
             break;
         case 17:
-            if (gGameData.mUnk_82 == 0) {
+            if (gGameData.mTutorialFromGame == 0) {
                 mUnk_4d = 0;
                 mState = 0x15;
                 return;
@@ -428,12 +428,12 @@ void TutorialScene::Update() {
             if (gGameData.mTutorialNumber != 1) {
                 return;
             }
-            if (gGameData.mUnk_82 == 0) {
+            if (gGameData.mTutorialFromGame == 0) {
                 return;
             }
             gGameData.mTutorialNumber = 2;
             gGameData.mTutorialPart = 1;
-            gGameData.mUnk_86 = 0;
+            gGameData.mTutorialFailCount = 0;
             mState = 6;
             break;
         case 26: {
@@ -467,14 +467,14 @@ void TutorialScene::Update() {
             gGameData.mTutorialNumber = 0;
             gGameData.mTutorialPart = 0;
             gGameData.mTutorialId = 0;
-            if (gGameData.mUnk_82 != 0) {
+            if (gGameData.mTutorialFromGame != 0) {
                 SoundManager::Get().RestoreHeapState();
                 switch (prev) {
                     case 1:
                     case 2: {
                         gSaveData[0].mStoryStage = 0;
                         gSaveData[0].mStoryStep = 2;
-                        gGameData.mUnk_7d = 2;
+                        gGameData.mScriptOutcome = 2;
                         u8 id = gSaveData[0].mAttribute;
                         int slot = GetBakuganEntryIndex(gSaveData, 0, 0x24, id);
                         SetBakuganPower(gSaveData, slot, 0x1b8);
@@ -493,7 +493,7 @@ void TutorialScene::Update() {
                     case 4:
                     case 5:
                     case 6:
-                        gGameData.mUnk_7c = 2;
+                        gGameData.mParkOutcome = 2;
                         break;
                 }
                 RequestScene(prev <= 2 ? SCENE_MAP : SCENE_PARK);
@@ -806,13 +806,13 @@ void TutorialScene::DrawList() {
     mCellAnims[3]->Draw(0, 0x80, 0x60, 0);
 }
 
-// sTutorialFirstIds[mTutorialNumber] + mTutorialPart - 1 (for mTutorialNumber 2: doubled, + 1 when mUnk_86).
+// sTutorialFirstIds[mTutorialNumber] + mTutorialPart - 1 (for mTutorialNumber 2: doubled, + 1 when mTutorialFailCount).
 u8 GetTutorialId(TutorialScene *scene) {
     s8 a = gGameData.mTutorialPart - 1;
     u8 b = gGameData.mTutorialNumber;
     if (b == 2) {
         a = a * 2;
-        if (gGameData.mUnk_86 != 0) {
+        if (gGameData.mTutorialFailCount != 0) {
             a = a + 1;
         }
     }

@@ -453,7 +453,7 @@ void StorytalkWindow::SetMessage(s32 messageIndex, s32 characterId, u32 restartS
     mTextOnly = textOnly;
     SetStorytalkMessageIndex(this, messageIndex);
     if (characterId == 0x64) {
-        if (gGameData.mUnk_82 != 0) {
+        if (gGameData.mTutorialFromGame != 0) {
             characterId = 0;
         } else {
             characterId = 5;

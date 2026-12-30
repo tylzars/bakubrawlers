@@ -301,7 +301,7 @@ void LevelUpScene::AddLevelUpPower() {
     BattleCellPair *pair = mSaveEntries[mBakuganIndex];
     u8 i = 0;
     do {
-        total += sLevelPowerGains[pair->mUnk_00_0 - i];
+        total += sLevelPowerGains[pair->mLevel - i];
         i++;
     } while (i < mRemainingPicks[mBakuganIndex]);
     int current = GetBakuganEntryIndex(gSaveData, 0, mBakuganIds[mBakuganIndex], mAttributes[mBakuganIndex]);
@@ -349,7 +349,7 @@ BOOL LevelUpScene::ShouldUnlockShoot() {
     if (pair == NULL) {
         return FALSE;
     }
-    s32 count = pair->mUnk_00_0;
+    s32 count = pair->mLevel;
     if (count >= 2) {
         if (count - mRemainingPicks[index] < 2) {
             return TRUE;
@@ -365,19 +365,19 @@ BOOL LevelUpScene::ShouldUnlockShoot() {
 
 BOOL LevelUpScene::AreAllStatsMaxed() {
     BattleCellPair *pair = mSaveEntries[mBakuganIndex];
-    if ((s32) pair->mUnk_02_0 < 4) {
+    if ((s32) pair->mShotSpeedAdjustIndex < 4) {
         return FALSE;
     }
     if ((s32) pair->mUnk_02_12 < 4) {
         return FALSE;
     }
-    if ((s32) pair->mUnk_02_3 < 4) {
+    if ((s32) pair->mShootCurveIndex < 4) {
         return FALSE;
     }
-    if ((s32) pair->mUnk_02_6 < 4) {
+    if ((s32) pair->mPushTableIndex < 4) {
         return FALSE;
     }
-    return (s32) pair->mUnk_02_9 >= 4;
+    return (s32) pair->mRestLimitIndex >= 4;
 }
 
 void LevelUpScene::Draw() {
@@ -439,7 +439,7 @@ void LevelUpScene::RefreshItems() {
     for (i = 0; i < 5; i++) {
         switch (i) {
             case 0:
-                if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_0 < 4) {
+                if ((s32) mSaveEntries[mBakuganIndex]->mShotSpeedAdjustIndex < 4) {
                     items[i].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
                     mWindow->mCellAnims[i]->SetAnimation(sResultWindowCells[i].mAnimIndices[0]);
                 } else {
@@ -457,7 +457,7 @@ void LevelUpScene::RefreshItems() {
                 }
                 break;
             case 2:
-                if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_3 < 4) {
+                if ((s32) mSaveEntries[mBakuganIndex]->mShootCurveIndex < 4) {
                     items[i].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
                     mWindow->mCellAnims[i]->SetAnimation(sResultWindowCells[i].mAnimIndices[0]);
                 } else {
@@ -466,7 +466,7 @@ void LevelUpScene::RefreshItems() {
                 }
                 break;
             case 3:
-                if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_6 < 4) {
+                if ((s32) mSaveEntries[mBakuganIndex]->mPushTableIndex < 4) {
                     items[i].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
                     mWindow->mCellAnims[i]->SetAnimation(sResultWindowCells[i].mAnimIndices[0]);
                 } else {
@@ -475,7 +475,7 @@ void LevelUpScene::RefreshItems() {
                 }
                 break;
             case 4:
-                if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_9 < 4) {
+                if ((s32) mSaveEntries[mBakuganIndex]->mRestLimitIndex < 4) {
                     items[i].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
                     mWindow->mCellAnims[i]->SetAnimation(sResultWindowCells[i].mAnimIndices[0]);
                 } else {
@@ -540,8 +540,8 @@ void LevelUpScene::UpdateStatPick() {
     mWindowResult = 0;
     switch (mSelectedId) {
         case 0:
-            if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_0 < 4) {
-                mSaveEntries[mBakuganIndex]->mUnk_02_0++;
+            if ((s32) mSaveEntries[mBakuganIndex]->mShotSpeedAdjustIndex < 4) {
+                mSaveEntries[mBakuganIndex]->mShotSpeedAdjustIndex++;
             }
             break;
         case 1:
@@ -550,18 +550,18 @@ void LevelUpScene::UpdateStatPick() {
             }
             break;
         case 2:
-            if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_3 < 4) {
-                mSaveEntries[mBakuganIndex]->mUnk_02_3++;
+            if ((s32) mSaveEntries[mBakuganIndex]->mShootCurveIndex < 4) {
+                mSaveEntries[mBakuganIndex]->mShootCurveIndex++;
             }
             break;
         case 3:
-            if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_6 < 4) {
-                mSaveEntries[mBakuganIndex]->mUnk_02_6++;
+            if ((s32) mSaveEntries[mBakuganIndex]->mPushTableIndex < 4) {
+                mSaveEntries[mBakuganIndex]->mPushTableIndex++;
             }
             break;
         case 4:
-            if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_9 < 4) {
-                mSaveEntries[mBakuganIndex]->mUnk_02_9++;
+            if ((s32) mSaveEntries[mBakuganIndex]->mRestLimitIndex < 4) {
+                mSaveEntries[mBakuganIndex]->mRestLimitIndex++;
             }
             break;
     }
@@ -636,7 +636,7 @@ void LevelUpScene::PrintText() {
         curH += 0x48;
         PrintResultText(TextManager::Get(), mResultMessages, 5, mTextBuffer, curW, curH, &pixelWidth);
         curW += pixelWidth;
-        u8 count = mSaveEntries[mBakuganIndex]->mUnk_00_0;
+        u8 count = mSaveEntries[mBakuganIndex]->mLevel;
         if (count < 9) {
             curW += 7;
             TextManager::Get().PrintNumber(count + 1, 1, 0, mTextBuffer, 0x18, 0xc, &curW, &curH, 0, 2, 0x21, 0, 0, 1,

@@ -83,7 +83,7 @@ BattleBase::BattleBase() : IBattle(), SceneBase(0x3e8, 0) {
     mFlashBrightness = 0;
     mFlashFalling = 0;
     mRateFloorSide = 2;
-    mUnk_2a = 0;
+    mWaitFrames = 0;
     mBattleData = 0;
     mField3D = 0;
     mHud = 0;
@@ -96,10 +96,10 @@ BattleBase::BattleBase() : IBattle(), SceneBase(0x3e8, 0) {
     mBlendAlpha = 0;
     mReturnPending = 0;
     mBothSides = 0;
-    mUnk_54_2 = 0;
+    mForceBothSidesCard = 0;
     mSkipDraw = 0;
     mSlideDoneSoundPending = 0;
-    mUnk_54_5 = 0;
+    mHasJudgeCard = 0;
     mLargeCardPressesRemaining = 0;
     mCardId = 0;
     mCommandPage = 0;
@@ -107,7 +107,7 @@ BattleBase::BattleBase() : IBattle(), SceneBase(0x3e8, 0) {
     mSlots[0] = mSlots[1] = mSlots[2] = mSlots[3] = 0;
     mSide0FirstPlayer = mSide0SecondPlayer = -1;
     mSide1FirstPlayer = mSide1SecondPlayer = -1;
-    mUnk_52[0] = mUnk_52[1] = 0;
+    mSidePushBoost[0] = mSidePushBoost[1] = 0;
     mHelpers[0] = mHelpers[1] = 0;
     if (gGameData.mFieldId != 0 && gGameData.mFieldId != 7) {
         mMultiplierIndex = gGameData.mFieldId - 1;
@@ -189,7 +189,7 @@ void BattleBase::Init(BattleData *data, u32 mode) {
         }
         i++;
     } while (i < gGameData.mPlayerCount);
-    if (gGameData.mUnk_9a_2) {
+    if (gGameData.mAutoCardPick) {
         u8 j = 0;
         do {
             u8 nib = entries[j].mPlayer;
@@ -301,16 +301,16 @@ void BattleBase::Update() {
             break;
         }
         case 6:
-            if (BattleBase::func_ov007_0221bd84()) {
+            if (BattleBase::UpdateIntro()) {
                 u8 i = 0;
                 do {
                     if (entries[i].mKind3CardRemoved) {
-                        mUnk_52[i] = 1;
+                        mSidePushBoost[i] = 1;
                         mHud->func_ov007_02227bbc(i);
                     }
                     i++;
                 } while (i < 2);
-                func_ov007_0221bd84();
+                UpdateIntro();
                 mState++;
             }
             break;
@@ -329,7 +329,7 @@ void BattleBase::Update() {
             mState++;
         case 9:
             if (UpdateCardSequence()) {
-                if (mCardKind == 2 || mUnk_54_5 == 1) {
+                if (mCardKind == 2 || mHasJudgeCard == 1) {
                     mState = 12;
                 } else {
                     if (mReturnPending) {
@@ -368,7 +368,7 @@ void BattleBase::Update() {
                             StartAbilitiesSlide(mSub48);
                             break;
                         case 3:
-                            mUnk_52[mCardSide] = 1;
+                            mSidePushBoost[mCardSide] = 1;
                             mHud->func_ov007_02227bbc(mCardSide);
                             SetHudSequence(mHud, HUD_SEQUENCE_COUNTDOWN);
                             StartAbilitiesSlide(mSub48);
@@ -409,8 +409,8 @@ void BattleBase::Update() {
             }
             break;
         case 14:
-            func_ov007_0221bfa4();
-            if (BattleBase::func_ov007_0221bfa4()) {
+            UpdateOutro();
+            if (BattleBase::UpdateOutro()) {
                 RequestScene(1);
                 mFinished = 1;
             }
@@ -458,7 +458,7 @@ void BattleBase::SetupCardSequence() {
     BattleEntry *entries = mBattleData->mEntries;
     mCardId = entries[mCardSide].mCardId;
     mCardKind = GetCardInfo(entries[mCardSide].mCardId, 3);
-    mUnk_2a = 0;
+    mWaitFrames = 0;
     SetSlot6cFlag(gGameData.mBattlePlayers->mPlayers[entries[mCardSide].mPlayer], entries[mCardSide].mSlot6cIndex, 2);
     BattleBase::InitSubScreen();
     mSkipDraw = 1;
@@ -472,10 +472,10 @@ void BattleBase::SetupCardSequence() {
     mSide1SecondPlayer = -1;
     mSide1FirstPlayer = mSide1SecondPlayer;
     if (entries[0].mCardId == 0x8d && entries[1].mCardId == 0x8d) {
-        mUnk_54_2 = 1;
+        mForceBothSidesCard = 1;
     }
     if (entries[0].mCardId == 0x8c || entries[1].mCardId == 0x8c) {
-        mUnk_54_2 = 1;
+        mForceBothSidesCard = 1;
     }
 }
 
@@ -528,19 +528,19 @@ BOOL BattleBase::UpdateCardSequence() {
                     SoundManager::Get().StartSeqArc(0x33);
                 }
             }
-            mUnk_2a++;
-            if (mUnk_2a > 0xf0) {
-                mUnk_2a = 0;
+            mWaitFrames++;
+            if (mWaitFrames > 0xf0) {
+                mWaitFrames = 0;
                 CloseCommandPage((BattleCommandPage *) mCommandPage, 1);
                 mCardStep = 6;
-                if (mUnk_54_5 && mCardKind == 4 && func_ov007_0221ba0c((int) this, mCardSide, entries)) {
+                if (mHasJudgeCard && mCardKind == 4 && IsSide0JudgeCardNext((int) this, mCardSide, entries)) {
                     mCardStep = 7;
-                } else if (!mBothSides && mReturnPending && func_ov007_0221b998((int) this, mCardSide, entries)) {
+                } else if (!mBothSides && mReturnPending && IsSide0Kind5CardNext((int) this, mCardSide, entries)) {
                     mCardStep = 8;
-                } else if (!mBothSides && mReturnPending && func_ov007_0221b9d0((int) this, mCardSide, entries)) {
+                } else if (!mBothSides && mReturnPending && IsSide0Kind5CounterNext((int) this, mCardSide, entries)) {
                     mSlideDoneSoundPending = 1;
                     mCardStep = 8;
-                } else if (mCardKind != 4 && func_ov007_0221ba38((int) this, mCardSide, mCardKind, entries)) {
+                } else if (mCardKind != 4 && DoesOtherCardCounter((int) this, mCardSide, mCardKind, entries)) {
                     mCardStep = 9;
                 }
                 if (mCardStep != 6) {
@@ -553,7 +553,7 @@ BOOL BattleBase::UpdateCardSequence() {
             if (mContext->mRequest != 0) {
                 mContext->mRequest = 0;
                 if (mCardKind == 4) {
-                    if (mUnk_54_5) {
+                    if (mHasJudgeCard) {
                         if (entries[0].mUnk_00 == entries[1].mUnk_00) {
                             u8 idx = MATH_Rand32(&gRandom, 2);
                             BattleData *d = mBattleData;
@@ -630,14 +630,14 @@ BOOL BattleBase::UpdateCardSequence() {
                 (u32) new BattleCardSpec(0xb, entries[(u8) (side ^ 1)].mBakuganId, entries[(u8) (side ^ 1)].mAttribute,
                                          entries[(u8) (side ^ 1)].mCharacterId == 0x15 ? 1 : 0);
             mContext->mRequest = 0;
-            mUnk_2a = 0x40;
+            mWaitFrames = 0x40;
             mCardStep++;
             break;
         }
         case 12:
-            mUnk_2a++;
-            if (mUnk_2a > 0xa0) {
-                mUnk_2a = 0;
+            mWaitFrames++;
+            if (mWaitFrames > 0xa0) {
+                mWaitFrames = 0;
                 BattleCardSpec *spec = (BattleCardSpec *) mCardSpec;
                 spec->mUnk_1e = 0;
                 CloseCardModel(spec->mCardModel);
@@ -667,7 +667,7 @@ BOOL BattleBase::UpdateCardSequence() {
             break;
         case 14:
             InitMainScreen();
-            if (mUnk_54_2) {
+            if (mForceBothSidesCard) {
                 mCardId = 0x8c;
             }
             switch (mCardId) {
@@ -724,20 +724,20 @@ BOOL BattleBase::UpdateCardSequence() {
                 }
             }
             mContext->mRequest = 0;
-            mUnk_2a = 0x40;
+            mWaitFrames = 0x40;
             mCardStep++;
             break;
         case 15:
             RaiseBlendAlpha();
             if (mBothSides) {
-                mBattleData->DrawEntryNumber(0, 2, 8, 0x64, 0, 0, mUnk_2a, 0x40);
-                mBattleData->DrawEntryNumber(1, 2, 0xb8, 0x64, 0, 0, mUnk_2a, 0x40);
+                mBattleData->DrawEntryNumber(0, 2, 8, 0x64, 0, 0, mWaitFrames, 0x40);
+                mBattleData->DrawEntryNumber(1, 2, 0xb8, 0x64, 0, 0, mWaitFrames, 0x40);
             } else {
-                mBattleData->DrawEntryNumber(mCardSide, 2, gEntryNumberX[mCardSide], 0x64, 0, 0, mUnk_2a, 0x40);
+                mBattleData->DrawEntryNumber(mCardSide, 2, gEntryNumberX[mCardSide], 0x64, 0, 0, mWaitFrames, 0x40);
             }
-            mUnk_2a--;
-            if (mUnk_2a == 0) {
-                mUnk_2a = 0;
+            mWaitFrames--;
+            if (mWaitFrames == 0) {
+                mWaitFrames = 0;
                 mCardStep++;
             }
             break;
@@ -835,7 +835,7 @@ void BattleBase::UpdateCardSequenceReturn() {
     }
 }
 
-BOOL func_ov007_0221b998(int a, int mode, BattleEntry *entry) {
+BOOL IsSide0Kind5CardNext(int a, int mode, BattleEntry *entry) {
     if (mode != 1) {
         return 0;
     }
@@ -848,7 +848,7 @@ BOOL func_ov007_0221b998(int a, int mode, BattleEntry *entry) {
     return result;
 }
 
-BOOL func_ov007_0221b9d0(int a, int mode, BattleEntry *entry) {
+BOOL IsSide0Kind5CounterNext(int a, int mode, BattleEntry *entry) {
     if (mode != 1) {
         return 0;
     }
@@ -864,7 +864,7 @@ BOOL func_ov007_0221b9d0(int a, int mode, BattleEntry *entry) {
     return result;
 }
 
-BOOL func_ov007_0221ba0c(int a, int mode, BattleEntry *entry) {
+BOOL IsSide0JudgeCardNext(int a, int mode, BattleEntry *entry) {
     if (mode != 1) {
         return 0;
     }
@@ -874,7 +874,7 @@ BOOL func_ov007_0221ba0c(int a, int mode, BattleEntry *entry) {
     return 0;
 }
 
-BOOL func_ov007_0221ba38(int a, u8 side, int value, BattleEntry *entries) {
+BOOL DoesOtherCardCounter(int a, u8 side, int value, BattleEntry *entries) {
     u8 other = side ^ 1;
     if (entries[other].mCardId == 0) {
         return 0;
@@ -987,7 +987,7 @@ BOOL BattleBase::CheckBattleEnd() {
     return done;
 }
 
-BOOL BattleBase::func_ov007_0221bd84() {
+BOOL BattleBase::UpdateIntro() {
     BOOL done = 0;
     switch (mStep) {
         case 0:
@@ -998,9 +998,9 @@ BOOL BattleBase::func_ov007_0221bd84() {
             }
             break;
         case 1:
-            mUnk_2a++;
-            if (mUnk_2a >= 0x3c) {
-                mUnk_2a = 0;
+            mWaitFrames++;
+            if (mWaitFrames >= 0x3c) {
+                mWaitFrames = 0;
                 mStep++;
             }
             break;
@@ -1030,7 +1030,7 @@ BOOL BattleBase::func_ov007_0221bd84() {
     return done;
 }
 
-BOOL BattleBase::func_ov007_0221bfa4() {
+BOOL BattleBase::UpdateOutro() {
     BOOL done = 0;
     switch (mStep) {
         case 0:
@@ -1041,15 +1041,15 @@ BOOL BattleBase::func_ov007_0221bfa4() {
         case 1:
             if (!IsHudSequenceRunning(mHud)) {
                 if (MoveModelsThenHideOne(mField3D)) {
-                    mUnk_2a = 0;
+                    mWaitFrames = 0;
                     mStep++;
                 }
             }
             break;
         case 2:
-            mUnk_2a++;
-            if (mUnk_2a >= 0x64) {
-                mUnk_2a = 0;
+            mWaitFrames++;
+            if (mWaitFrames >= 0x64) {
+                mWaitFrames = 0;
                 SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                 mStep++;
             }
@@ -1092,7 +1092,7 @@ int BattleBase::UpdateLocalPlayer(u16 *a, u16 *b, u16 *c, u8 *flag) {
                 }
             }
         } else {
-            if (gGameData.mUnk_9a_2) {
+            if (gGameData.mAutoCardPick) {
                 WirelessManager::Get();
                 if (!IsWirelessMode(&data_020c4030.mUnk_228)) {
                     if (mHelpers[mLocalSide]->RollForCard(mLocalSide, mHud->mPushPercent)) {
@@ -1332,7 +1332,7 @@ void BattleBase::UpdatePush() {
                 if (mRateFloorSide == i && v < 0x1000) {
                     v = 0x1000;
                 }
-                mHud->Push(i, FX_Mul(v, mParam->mPushScale), sums[i], mUnk_52[i], 1);
+                mHud->Push(i, FX_Mul(v, mParam->mPushScale), sums[i], mSidePushBoost[i], 1);
             }
             i++;
         } while (i < 2);
@@ -1349,7 +1349,7 @@ void BattleBase::func_ov007_0221cebc(int a) {
 }
 
 void BattleBase::RollHelpersForCard(u16 *a, u16 *b, u16 *c) {
-    if (!gGameData.mUnk_9a_2) {
+    if (!gGameData.mAutoCardPick) {
         return;
     }
     u8 i = 0;
@@ -1456,7 +1456,7 @@ void BattleBase::PushSideFromMessages(u8 a, u16 *counts) {
                 }
             }
         }
-        mHud->Push(a, FX_Mul(v, mParam->mPushScale), total, mUnk_52[a], 1);
+        mHud->Push(a, FX_Mul(v, mParam->mPushScale), total, mSidePushBoost[a], 1);
     }
     if (mParam->mKind == 5) {
         vfunc_44(a, total);

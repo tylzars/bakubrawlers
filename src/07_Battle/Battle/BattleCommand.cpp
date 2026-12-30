@@ -116,13 +116,13 @@ u32 GetTexVariant(u32 a, u32 b);
 
 void RemoveMarker(BattlePlayerList *list, u8 index);
 
-extern "C" BOOL func_ov007_02263150(BattlePlayerList *list);
+extern "C" BOOL HasThreeWins(BattlePlayerList *list);
 
 void SetupMapCamera(BattleCommandMap *map, u32 a);
 
 BOOL IsMarkerPlaceable(BattlePlayerList *list, u8 x, u8 y);
 
-extern "C" void func_ov007_022314bc(BattleCpu *cpu);
+extern "C" void PickTargetMarkerAndSpKind(BattleCpu *cpu);
 
 void ApplyScrollOffset(void *arg);
 
@@ -138,7 +138,7 @@ public:
     BattlePopup(u8 planes);
 };
 
-void func_ov007_022470e4(BattleCommandMap *map, u8 a, u8 b);
+void SetCursorCellAndMoveCameraDefault(BattleCommandMap *map, u8 a, u8 b);
 
 u16 *GetMarkerSlotValue(BattlePlayerList *list, u8 index);
 
@@ -149,7 +149,7 @@ extern "C" void RotateCameraYaw(BattleCommandMap *map, u32 direction);
 BattleCommand::BattleCommand(u32 camera) : SceneBase(0x3e8, 0) {
     mMessageWindow = 0;
     mCommandPrompt = 0;
-    mUnk_11c = 0;
+    mCpuWaitFrames = 0;
     mAddMarkerFrames = 0;
     mScrollX = 0;
     mScrollY = 0;
@@ -158,11 +158,11 @@ BattleCommand::BattleCommand(u32 camera) : SceneBase(0x3e8, 0) {
     mNextMode = COMMAND_MODE_NONE;
     mCursorX = 0;
     mCursorY = 0;
-    mUnk_12e = 0;
+    mNewMarkerEffectVisible = 0;
     mBlendBrightness = 0;
     mPromptStep = 0;
     mOffsetX = 0;
-    mUnk_13a = 0;
+    mWindowItemTouched = 0;
     mReleasedOnCursorCell = 0;
     if (gSaveData[0].mCommandItemXIndex) {
         mOffsetX = 0;
@@ -191,7 +191,7 @@ BattleCommand::BattleCommand(u32 camera) : SceneBase(0x3e8, 0) {
         CommandItems()[2].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         CommandItems()[5].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     } else {
-        if (gGameData.mBattlePlayers->mUnk_292 == 1) {
+        if (gGameData.mBattlePlayers->mClaimStatus == 1) {
             CommandItems()[1].mY = 0xc0;
             CommandItems()[1].mFlags = WINDOW_ITEM_CURSOR_SKIP;
             CommandItems()[4].mY = 0x22;
@@ -209,7 +209,7 @@ BattleCommand::BattleCommand(u32 camera) : SceneBase(0x3e8, 0) {
             CommandItems()[5].mFlags = WINDOW_ITEM_NO_RESULT;
         }
     }
-    if (gGameData.mUnk_9a_3) {
+    if (gGameData.mAutoMarkerCardPick) {
         CommandItems()[2].mFlags = WINDOW_ITEM_CURSOR_SKIP;
         CommandItems()[5].mFlags = WINDOW_ITEM_CURSOR_SKIP;
     }
@@ -227,8 +227,8 @@ BattleCommand::BattleCommand(u32 camera) : SceneBase(0x3e8, 0) {
     mCockpitWindow = new SelectWindow(2, sCockpitItems, -1);
     mPromptWindow = new SelectWindow(3, sPromptItems, -1);
     mCamera = camera;
-    mUnk_14 = 0;
-    mUnk_10 = 0;
+    mNewMarkerAnim = 0;
+    mCellHighlightAnim = 0;
     mCursorAnim = 0;
     mLocalPlayerCellAnim = 0;
     mPartnerCellAnim = 0;
@@ -263,11 +263,11 @@ BattleCommand::~BattleCommand() {
     if (mCommandPrompt) {
         CloseCommandPrompt(mCommandPrompt, 1);
     }
-    if (mUnk_14) {
-        delete mUnk_14;
+    if (mNewMarkerAnim) {
+        delete mNewMarkerAnim;
     }
-    if (mUnk_10) {
-        delete mUnk_10;
+    if (mCellHighlightAnim) {
+        delete mCellHighlightAnim;
     }
     if (mCursorAnim) {
         delete mCursorAnim;
@@ -332,7 +332,7 @@ void BattleCommand::Update() {
                 InitCommandMainScreen(this, 1);
                 InitCommandSubScreen((s16) (mScrollX - mOffsetX), mScrollY);
             }
-            func_ov007_0223a734();
+            InitObjects();
             LoadCommandGraphics(mFlipped);
             LoadTurnGraphics();
             SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
@@ -347,14 +347,14 @@ void BattleCommand::Update() {
             return;
         case 2: {
             BattlePlayerList *list = gGameData.mBattlePlayers;
-            if (list->mUnk_293 == 0) {
-                list->mUnk_293 = 1;
+            if (list->mTurnEffectShown == 0) {
+                list->mTurnEffectShown = 1;
                 new BattleCardEffect(0, 10, 0x11, 1);
                 mContext->mRequest = 0;
             } else {
                 mContext->mRequest = 1;
             }
-            if (gGameData.mBattlePlayers->mUnk_292 == 2) {
+            if (gGameData.mBattlePlayers->mClaimStatus == 2) {
                 mState = 3;
                 return;
             }
@@ -379,19 +379,19 @@ void BattleCommand::Update() {
             }
             u32 texVariant = 0;
             BattlePlayerList *list = gGameData.mBattlePlayers;
-            if (list->mUnk_292 == 2) {
+            if (list->mClaimStatus == 2) {
                 u8 player = mPlayer;
                 u8 i = 0;
                 do {
                     BattleUnit *unit = &list->mUnits[i];
-                    if (player == unit->mPlayer && unit->mUnk_12 != 0) {
+                    if (player == unit->mPlayer && unit->mClaimPending != 0) {
                         BattleUnit *u2 = &gGameData.mBattlePlayers->mUnits[i];
                         u8 slot = u2->mRecord;
                         u8 marker = u2->mMarker;
                         RemoveUnit(gGameData.mBattlePlayers, i, 2);
                         BattlePlayer *p = gGameData.mBattlePlayers->mPlayers[mPlayer];
-                        p->mUnk_fe = 1;
-                        p->mUnk_ee++;
+                        p->mNewWinPending = 1;
+                        p->mWinCount++;
                         p->mRecords[slot].mStatus = 0;
                         BattleRecord *rec = &p->mRecords[slot];
                         texVariant = GetTexVariant(rec->mBakuganId, rec->mAttribute);
@@ -410,9 +410,9 @@ void BattleCommand::Update() {
             if (mContext->mRequest == 0) {
                 return;
             }
-            if (gGameData.mBattlePlayers->mUnk_292 == 2) {
-                gGameData.mBattlePlayers->mUnk_292 = 0;
-                if (func_ov007_02263150(gGameData.mBattlePlayers)) {
+            if (gGameData.mBattlePlayers->mClaimStatus == 2) {
+                gGameData.mBattlePlayers->mClaimStatus = 0;
+                if (HasThreeWins(gGameData.mBattlePlayers)) {
                     mState = 0x37;
                     SpriteManager::Get().StartFade(FADE_MODE_DOWN);
                     return;
@@ -466,7 +466,7 @@ void BattleCommand::Update() {
                     G2S_SetBlendBrightness(0x1f, -10);
                     return;
                 }
-                if (gGameData.mHasPartners != 0 && gGameData.mUnk_9a_3) {
+                if (gGameData.mHasPartners != 0 && gGameData.mAutoMarkerCardPick) {
                     u8 i = 0;
                     u8 count = 0;
                     u8 need = list->mMarkerCount;
@@ -498,7 +498,7 @@ void BattleCommand::Update() {
                     mState = 0xe;
                 } else {
                     mState = 0x10;
-                    mUnk_11c = 0;
+                    mCpuWaitFrames = 0;
                 }
             }
             SetCommandMessage();
@@ -530,7 +530,7 @@ void BattleCommand::Update() {
                 return;
             }
             mState = 0x10;
-            mUnk_11c = 0;
+            mCpuWaitFrames = 0;
             return;
         }
         case 9: {
@@ -675,9 +675,9 @@ void BattleCommand::Update() {
                             mCommandPrompt = 0;
                         }
                     }
-                    mPickIndex = *(u32 *) p->mMsg.mUnk_04;
-                    mCursorX = p->mMsg.mUnk_08;
-                    u8 b = p->mMsg.mUnk_09;
+                    mPickIndex = *(u32 *) p->mMsg.mSide0PushOrPick;
+                    mCursorX = p->mMsg.mMarkerCellX;
+                    u8 b = p->mMsg.mMarkerCellY;
                     mCursorY = b;
                     u8 a = mCursorX;
                     BattlePlayerList *l = gGameData.mBattlePlayers;
@@ -702,7 +702,7 @@ void BattleCommand::Update() {
                     SpriteManager::Get().SetFade(FADE_MODE_HOLD, -16);
                     {
                         BattlePlayerList *l = gGameData.mBattlePlayers;
-                        l->mPlayers[l->mTurnPlayer]->mRecord = p->mMsg.mUnk_0e;
+                        l->mPlayers[l->mTurnPlayer]->mRecord = p->mMsg.mRecord;
                     }
                     mState = 0x35;
                     return;
@@ -755,7 +755,7 @@ void BattleCommand::Update() {
                 return;
             }
             Draw();
-            func_ov007_0223b874();
+            DrawCellHighlights();
             mCockpitWindow->Draw();
             if (SpriteManager::Get().IsFading()) {
                 return;
@@ -768,15 +768,15 @@ void BattleCommand::Update() {
             mState = 0x1f;
             return;
         case 16: {
-            mUnk_11c++;
-            if (mUnk_11c == 0) {
+            mCpuWaitFrames++;
+            if (mCpuWaitFrames == 0) {
                 return;
             }
             mCommandWindow->mButtons[1].mEnabled = 0;
             mCommandWindow->mButtons[2].mEnabled = 0;
             mCommandWindow->mButtons[5].mEnabled = 0;
             mCommandWindow->mButtons[4].mEnabled = 0;
-            mUnk_11c = 0;
+            mCpuWaitFrames = 0;
             u8 r = gGameData.mBattlePlayers->Current()->mCpu->TryPickUnflaggedSlot54();
             if (r == 0xff || gGameData.mBattlePlayers->mAddMarkerEnabled == 0) {
                 mState = 0x12;
@@ -811,7 +811,7 @@ void BattleCommand::Update() {
                 return;
             }
             Draw();
-            func_ov007_0223b874();
+            DrawCellHighlights();
             mCockpitWindow->Draw();
             if (SpriteManager::Get().IsFading()) {
                 return;
@@ -822,14 +822,14 @@ void BattleCommand::Update() {
             return;
         case 18:
             Draw();
-            mUnk_11c++;
-            if (mUnk_11c == 0) {
+            mCpuWaitFrames++;
+            if (mCpuWaitFrames == 0) {
                 return;
             }
-            mUnk_11c = 0;
+            mCpuWaitFrames = 0;
             CloseMode(1);
             SpriteManager::Get().StartFade(FADE_MODE_DOWN);
-            if (gGameData.mBattlePlayers->mUnk_292 != 0) {
+            if (gGameData.mBattlePlayers->mClaimStatus != 0) {
                 mState = 0x15;
                 return;
             }
@@ -847,7 +847,7 @@ void BattleCommand::Update() {
             u8 cur = gGameData.mBattlePlayers->mTurnPlayer;
             BattlePlayer *p = gGameData.mBattlePlayers->mPlayers[cur];
             u8 sel = p->mCpu->PickRecord();
-            func_ov007_022314bc(p->mCpu);
+            PickTargetMarkerAndSpKind(p->mCpu);
             BattleRecord *rec = &p->mRecords[sel];
             p->mRecord = sel;
             u32 act = GetTexVariant(rec->mBakuganId, rec->mAttribute);
@@ -873,7 +873,7 @@ void BattleCommand::Update() {
             u32 cur = list->mTurnPlayer;
             do {
                 if ((u8) cur == list->mUnits[i].mPlayer) {
-                    list->mUnits[i].mUnk_12 = 1;
+                    list->mUnits[i].mClaimPending = 1;
                     BattlePlayerList *l = gGameData.mBattlePlayers;
                     u8 idx = l->mUnits[i].mMarker;
                     mCursorX = l->mMarkers[idx].mCellX;
@@ -940,7 +940,7 @@ void BattleCommand::Update() {
                 }
             }
             u8 sel = mCockpitWindow->Update(1);
-            mUnk_13a = mCockpitWindow->mItemTouched;
+            mWindowItemTouched = mCockpitWindow->mItemTouched;
             if (sel == 1 || flag != 0) {
                 mBlendBrightness = 0;
                 mAddMarkerFrames = 0;
@@ -962,7 +962,7 @@ void BattleCommand::Update() {
             list->mCursorX = a;
             list->mCursorY = b;
             Draw();
-            func_ov007_0223b874();
+            DrawCellHighlights();
             mCockpitWindow->Draw();
             QueueFrameCallback(ApplyScrollOffset, this);
             return;
@@ -986,7 +986,7 @@ void BattleCommand::Update() {
                 list->mCursorY = b;
             }
             Draw();
-            func_ov007_0223b874();
+            DrawCellHighlights();
             mCockpitWindow->Draw();
             QueueFrameCallback(ApplyScrollOffset, this);
             return;
@@ -996,7 +996,7 @@ void BattleCommand::Update() {
                 mState++;
             }
             Draw();
-            func_ov007_0223b874();
+            DrawCellHighlights();
             return;
         case 29:
             gSendMessage.mType = 7;
@@ -1005,11 +1005,11 @@ void BattleCommand::Update() {
             gSendMessage.mUnk_09 = mCursorY;
             mState++;
             Draw();
-            func_ov007_0223b874();
+            DrawCellHighlights();
             return;
         case 30:
             Draw();
-            func_ov007_0223b874();
+            DrawCellHighlights();
             mCockpitWindow->Draw();
             if (SpriteManager::Get().IsFading()) {
                 return;
@@ -1046,7 +1046,7 @@ void BattleCommand::Update() {
             list->mCursorX = a;
             list->mCursorY = b;
             SetupTimedF00gatModelAndCamera(mCommandMap);
-            mUnk_12e = 1;
+            mNewMarkerEffectVisible = 1;
             gGameData.mGimmicks->mState = 0;
             SpriteManager::Get().StartFade(FADE_MODE_TO_ZERO);
             mState++;
@@ -1054,7 +1054,7 @@ void BattleCommand::Update() {
         }
         case 33: {
             Draw();
-            func_ov007_0223b874();
+            DrawCellHighlights();
             mAddMarkerFrames++;
             if ((mAddMarkerFrames % 4) == 0) {
                 if (mBlendBrightness < 16) {
@@ -1071,7 +1071,7 @@ void BattleCommand::Update() {
             mAddMarkerFrames = 0;
             mState++;
             AddMarker(gGameData.mBattlePlayers, mCursorX, mCursorY, mPlayer, mPickIndex);
-            mUnk_130 = 1;
+            mMarkerAdded = 1;
             SpriteManager::Get().sFade[0] = FADE_MODE_DOWN;
             gGameData.mBattlePlayers->mAddMarkerEnabled = 0;
             WindowItem *items = mCommandWindow->mCursor->mItems;
@@ -1087,7 +1087,7 @@ void BattleCommand::Update() {
         case 34:
             if (SpriteManager::Get().sFade[0] <= FADE_MODE_HOLD) {
                 GXS_SetVisibleWnd(0);
-                mUnk_12e = 0;
+                mNewMarkerEffectVisible = 0;
                 G2S_SetBlendBrightness(0x11, 0);
                 CloseMode(1);
                 mState++;
@@ -1115,7 +1115,7 @@ void BattleCommand::Update() {
             mCommandWindow->Update(1);
             mMessageWindow->UploadTextPalette();
             SetCommandMessage();
-            mUnk_13a = 0;
+            mWindowItemTouched = 0;
             BattlePlayerList *list = gGameData.mBattlePlayers;
             u32 cur = list->mTurnPlayer;
             if (cur == list->mLocalPlayer) {
@@ -1128,7 +1128,7 @@ void BattleCommand::Update() {
                 return;
             }
             mState = 0x12;
-            mUnk_11c = 0;
+            mCpuWaitFrames = 0;
             return;
         }
         case 37:
@@ -1223,7 +1223,7 @@ void BattleCommand::Update() {
                 item->mFlags = 0x804;
             }
             u8 sel = mCockpitWindow->Update(1);
-            mUnk_13a = mCockpitWindow->mItemTouched;
+            mWindowItemTouched = mCockpitWindow->mItemTouched;
             if (sel == 1 || flag != 0) {
                 mBlendBrightness = 0;
                 mAddMarkerFrames = 0;
@@ -1247,7 +1247,7 @@ void BattleCommand::Update() {
             l->mCursorY = b;
             Draw();
             u8 y = 0;
-            mUnk_10->Update();
+            mCellHighlightAnim->Update();
             do {
                 u8 x = 0;
                 do {
@@ -1256,11 +1256,11 @@ void BattleCommand::Update() {
                         BattlePlayerList *l2 = gGameData.mBattlePlayers;
                         if (l2->LocalPlayer() == l2->mUnits[(u8) (cell - 1)].mPlayer) {
                             if (mFlipped == 0) {
-                                mUnk_10->Draw(1, (s16) (mOffsetX + (y * 16 + 14 - mScrollX)),
-                                              (s16) (x * 24 - 22 - mScrollY), 0);
+                                mCellHighlightAnim->Draw(1, (s16) (mOffsetX + (y * 16 + 14 - mScrollX)),
+                                                         (s16) (x * 24 - 22 - mScrollY), 0);
                             } else {
-                                mUnk_10->Draw(1, (s16) (mOffsetX + ((u8) (13 - y) * 16 + 14 - mScrollX)),
-                                              (s16) ((u8) (9 - x) * 24 - 22 - mScrollY), 0);
+                                mCellHighlightAnim->Draw(1, (s16) (mOffsetX + ((u8) (13 - y) * 16 + 14 - mScrollX)),
+                                                         (s16) ((u8) (9 - x) * 24 - 22 - mScrollY), 0);
                             }
                         }
                     }
@@ -1345,7 +1345,7 @@ void BattleCommand::Update() {
             SpriteManager::Get().StartFade(FADE_MODE_DOWN);
             CloseMode(0);
             BattlePlayerList *list = gGameData.mBattlePlayers;
-            list->mUnits[(u8) (list->mUnitHandles[mCursorX][mCursorY] - 1)].mUnk_12 = 1;
+            list->mUnits[(u8) (list->mUnitHandles[mCursorX][mCursorY] - 1)].mClaimPending = 1;
             mState++;
             return;
         }
@@ -1427,11 +1427,11 @@ BOOL BattleCommand::UpdateCommandWindowAndCursor(BOOL input) {
     if (input | poll) {
         sel = mCommandWindow->Update(1);
     }
-    mUnk_13a = mCommandWindow->mItemTouched;
+    mWindowItemTouched = mCommandWindow->mItemTouched;
     if (gGameData.mBattlePlayers->mAddMarkerEnabled == 0) {
         mCommandWindow->mButtons[2].mEnabled = 0;
     }
-    if (gGameData.mUnk_9a_3) {
+    if (gGameData.mAutoMarkerCardPick) {
         mCommandWindow->mButtons[2].mEnabled = 0;
         mCommandWindow->mButtons[5].mEnabled = 0;
     }
@@ -1468,7 +1468,7 @@ BOOL BattleCommand::UpdateCommandWindowAndCursor(BOOL input) {
     list->mCursorX = a;
     list->mCursorY = b;
     if (mMode == COMMAND_MODE_MAP) {
-        func_ov007_022470e4(mCommandMap, mCursorX, mCursorY);
+        SetCursorCellAndMoveCameraDefault(mCommandMap, mCursorX, mCursorY);
     }
     QueueFrameCallback(ApplyScrollOffset, this);
     return result;
@@ -1502,7 +1502,7 @@ BOOL BattleCommand::SwitchMode() {
             }
             case COMMAND_MODE_LIST: {
                 BattleRecord *a = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY);
-                u16 sum = a->mUnk_04 + GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mUnk_06;
+                u16 sum = a->mGp + GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mGpBonus;
                 u8 c = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mAttribute;
                 u8 d = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mBakuganId;
                 BattlePlayerList *list = gGameData.mBattlePlayers;
@@ -1651,7 +1651,7 @@ void InitCommandSubScreen(int x, int y) {
     G2S_SetBG0Priority(3);
 }
 
-void BattleCommand::func_ov007_0223a734() {
+void BattleCommand::InitObjects() {
     ChangeDir("/Game/Battle/Obj");
     LoadAndQueueUpload(0, UPLOAD_KIND_OBJ, 0, "battle_u.nce_ncg1D.bin", 0, 0, 0);
     LoadAndQueueUpload(0, UPLOAD_KIND_OBJ_PLTT, 0, "battle_u_ncl.bin", 0, 0, 0);
@@ -1677,12 +1677,12 @@ void BattleCommand::func_ov007_0223a734() {
     mCursorAnim = new CellAnimation("battle_b_obj_00_nce.bin", 0x15, 1, 1);
     mCursorAnim->mCharBase = screen.GetCharBase(0xa000);
     mCursorAnim->mPaletteBase = 0;
-    mUnk_10 = new CellAnimation("battle_b_obj_00_nce.bin", 0x16, 1, 1);
-    mUnk_10->mCharBase = screen.GetCharBase(0xa000);
-    mUnk_10->mPaletteBase = 0;
-    mUnk_14 = new CellAnimation("battle_b_obj_00_nce.bin", 0x1b, 1, 1);
-    mUnk_14->mCharBase = screen.GetCharBase(0xa000);
-    mUnk_14->mPaletteBase = 0;
+    mCellHighlightAnim = new CellAnimation("battle_b_obj_00_nce.bin", 0x16, 1, 1);
+    mCellHighlightAnim->mCharBase = screen.GetCharBase(0xa000);
+    mCellHighlightAnim->mPaletteBase = 0;
+    mNewMarkerAnim = new CellAnimation("battle_b_obj_00_nce.bin", 0x1b, 1, 1);
+    mNewMarkerAnim->mCharBase = screen.GetCharBase(0xa000);
+    mNewMarkerAnim->mPaletteBase = 0;
     if (gGameData.mTutorialId) {
         mTutorialCellAnim = new CellAnimation("battle_b_obj_00_nce.bin", 0x45, 1, 1);
         mTutorialCellAnim->mCharBase = screen.GetCharBase(0xa000);
@@ -1882,45 +1882,46 @@ void CreateCursorModel(BattleCommandMap *map);
 
 void SetupMapCamera(BattleCommandMap *map, u32 a);
 
-void BattleCommand::func_ov007_0223b874() {
-    if (mUnk_12e != 0) {
+void BattleCommand::DrawCellHighlights() {
+    if (mNewMarkerEffectVisible != 0) {
         GXS_SetVisibleWnd(4);
         G2S_SetWndOBJInsidePlane(0x31, FALSE);
         G2S_SetWndOutsidePlane(0x11, FALSE);
         if (mFlipped == 0) {
-            mUnk_14->Draw(1, (s16) (mOffsetX + ((mCursorX * 16 + 14) - mScrollX)),
-                          (s16) ((mCursorY * 24 - 22) - mScrollY), 0);
+            mNewMarkerAnim->Draw(1, (s16) (mOffsetX + ((mCursorX * 16 + 14) - mScrollX)),
+                                 (s16) ((mCursorY * 24 - 22) - mScrollY), 0);
         } else {
             u8 row = 13 - mCursorX;
             u8 col = 9 - mCursorY;
-            mUnk_14->Draw(1, (s16) (mOffsetX + ((row * 16 + 14) - mScrollX)), (s16) ((col * 24 - 22) - mScrollY), 0);
+            mNewMarkerAnim->Draw(1, (s16) (mOffsetX + ((row * 16 + 14) - mScrollX)), (s16) ((col * 24 - 22) - mScrollY),
+                                 0);
         }
         G2S_SetBlendBrightness(1, mBlendBrightness);
     } else {
         u8 row = 0;
         if (mFlipped == 0) {
-            mUnk_10->Update();
+            mCellHighlightAnim->Update();
             do {
                 u8 col = 0;
                 do {
                     if (IsMarkerPlaceable(gGameData.mBattlePlayers, row, col) && mGridMask[row][col] != 0) {
-                        mUnk_10->Draw(1, (s16) (mOffsetX + ((row * 16 + 14) - mScrollX)),
-                                      (s16) ((col * 24 - 22) - mScrollY), 1);
+                        mCellHighlightAnim->Draw(1, (s16) (mOffsetX + ((row * 16 + 14) - mScrollX)),
+                                                 (s16) ((col * 24 - 22) - mScrollY), 1);
                     }
                     col++;
                 } while (col < 10);
                 row++;
             } while (row < 14);
         } else {
-            mUnk_10->Update();
+            mCellHighlightAnim->Update();
             do {
                 u8 col = 0;
                 do {
                     if (IsMarkerPlaceable(gGameData.mBattlePlayers, row, col) && mGridMask[row][col] != 0) {
                         u8 r = 13 - row;
                         u8 c = 9 - col;
-                        mUnk_10->Draw(1, (s16) (mOffsetX + ((r * 16 + 14) - mScrollX)),
-                                      (s16) ((c * 24 - 22) - mScrollY), 1);
+                        mCellHighlightAnim->Draw(1, (s16) (mOffsetX + ((r * 16 + 14) - mScrollX)),
+                                                 (s16) ((c * 24 - 22) - mScrollY), 1);
                     }
                     col++;
                 } while (col < 10);
@@ -1933,7 +1934,7 @@ void BattleCommand::func_ov007_0223b874() {
 void BattleCommand::UpdateCursorScrollAndCamera(u32 flag) {
     u32 moved = 0;
     mReleasedOnCursorCell = 0;
-    if (mUnk_13a == 0) {
+    if (mWindowItemTouched == 0) {
         if (mFlipped != 0) {
             if (InputManager::Get().IsTrigger(KEY_RIGHT) && mCursorX != 0) {
                 u32 r = mCursorX - 1;
@@ -2024,7 +2025,7 @@ void BattleCommand::UpdateCursorScrollAndCamera(u32 flag) {
     }
     s32 tx = TouchManager::Get().mX;
     s32 ty = TouchManager::Get().mY;
-    if (mUnk_13a == 0) {
+    if (mWindowItemTouched == 0) {
         u8 field = gGameData.mFieldId;
         if (gGameData.mLastBattle != 0) {
             field = 0;
@@ -2155,7 +2156,7 @@ void BattleCommand::RefreshCommandPageOrList() {
             cell = list->CellAt(a, b);
             if (cell > 0) {
                 BattleRecord *info = GetUnitRecordAt(list, a, b);
-                u16 sum = info->mUnk_04 + GetUnitRecordAt(list, a, b)->mUnk_06;
+                u16 sum = info->mGp + GetUnitRecordAt(list, a, b)->mGpBonus;
                 u8 c = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mAttribute;
                 u32 d = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY)->mBakuganId;
                 BattleRecord *e = GetUnitRecordAt(gGameData.mBattlePlayers, mCursorX, mCursorY);
@@ -2353,7 +2354,7 @@ void BattleCommand::InitGridMask() {
 void BattleCommand::SetCommandMessage() {
     BattlePlayerList *list = gGameData.mBattlePlayers;
     if (list->mTurnPlayer == list->mLocalPlayer) {
-        if (list->mUnk_292 == 1) {
+        if (list->mClaimStatus == 1) {
             mMessageWindow->StartMessage(0x20, 0, 1);
         } else {
             mMessageWindow->StartMessage(1, 0, 1);

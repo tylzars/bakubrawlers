@@ -156,10 +156,10 @@ BattleCommandList::BattleCommandList(u8 bakuganId, u8 attribute, s32 player, u8 
     mCloseRequested = 0;
     mBakuganHidden = 0;
     mHideBakuganRequested = 0;
-    mUnk_161 = showPlacedForm;
+    mShowPlacedForm = showPlacedForm;
     mUnk_162 = 0;
     mFourItems = 0;
-    mUnk_164 = 0;
+    mLevel = 0;
     mCountUpTimer = 0;
     mCountUpRemaining = 0;
     MI_CpuClear32(mTextBuffers, 0xc);
@@ -172,8 +172,8 @@ BattleCommandList::BattleCommandList(u8 bakuganId, u8 attribute, s32 player, u8 
     MI_CpuClear32(mCellFiles, 0x10);
     MI_CpuClear32(mCells3c, 0x1c);
     MI_CpuClear32(mCells58, 0x20);
-    MI_CpuFill8(mUnk_0c, 0, 0xa);
-    MI_CpuFill8(mUnk_16, 0, 5);
+    MI_CpuFill8(mStatBars, 0, 0xa);
+    MI_CpuFill8(mStats, 0, 5);
     mUnk_98 = 0;
     mUnk_9a = 0;
     mUnk_9c = 0;
@@ -288,7 +288,7 @@ void BattleCommandList::Update() {
             u8 offset = (mPage == 0) ? 1 : 0;
             u8 *dst = (u8 *) this + offset;
             for (i = 0; i < 5; i++) {
-                dst[0xc + i * 2] = mUnk_16[i];
+                dst[0xc + i * 2] = mStats[i];
             }
             if (mHideBakuganRequested == 0) {
                 mBakuganHidden = 0;
@@ -377,7 +377,7 @@ void BattleCommandList::func_02058240(u32 value) {
     mUnk_162 = value;
 }
 
-void func_02058248(BattleCommandList *list, u8 b) {
+void SetCommandListAttribute(BattleCommandList *list, u8 b) {
     SetCommandListBakugan(list, 0x2b, b, -1);
 }
 
@@ -397,7 +397,7 @@ void SetCommandListBakugan(BattleCommandList *list, u8 a, u8 b, s32 c) {
     if (c < 0) {
         list->mPlayer = -1;
         for (u8 i = 0; i < 5; i++) {
-            list->mUnk_16[i] = 0;
+            list->mStats[i] = 0;
         }
     } else {
         list->mPlayer = c % 4;
@@ -883,7 +883,7 @@ void BattleCommandList::PrintText(u8 index) {
             text.Print(file->GetText(row), file->GetLength(row), mTextBuffers[0], 0x10, 0x12, &y, (s16 *) &x, 0, 0, 2,
                        0x21, 0xe, 0, 0, 0, 1, 1);
         }
-        if (mUnk_161 != 0) {
+        if (mShowPlacedForm != 0) {
             if ((cmd == 5) | (cmd == 6)) {
                 cmd = cmd + 0x24;
             }
@@ -911,7 +911,7 @@ void BattleCommandList::PrintText(u8 index) {
             text.Print(file->GetText(5), file->GetLength(5), mTextBuffers[2], 0x10, 2, &y, &x, &width, 0, 2, 0x21, 0xe,
                        0, 0, 0, 1, 1);
         }
-        if (mUnk_164 >= 9) {
+        if (mLevel >= 9) {
             TextManager &text = TextManager::Get();
             s16 y;
             s16 x;
@@ -923,8 +923,8 @@ void BattleCommandList::PrintText(u8 index) {
         } else {
             numY = width + 10;
             numX = 0;
-            TextManager::Get().PrintNumber(mUnk_164 + 1, 1, 0, mTextBuffers[2], 0x10, 2, &numY, &numX, 0, 2, 0x21, 0xe,
-                                           0, 1, 1);
+            TextManager::Get().PrintNumber(mLevel + 1, 1, 0, mTextBuffers[2], 0x10, 2, &numY, &numX, 0, 2, 0x21, 0xe, 0,
+                                           1, 1);
         }
         TextManager::Get().mUse4bppFont = 0;
     }
@@ -1050,17 +1050,17 @@ void BattleCommandList::UpdatePage() {
     mCells3c[3]->Draw(0, 0x80, 0x60, 1);
     if (!late && mPage == 0) {
         for (u8 i = 0; i < 5; i++) {
-            u8 target = mUnk_0c[i].mTarget;
-            u8 cur = mUnk_0c[i].mCur;
+            u8 target = mStatBars[i].mTarget;
+            u8 cur = mStatBars[i].mCur;
             if (cur != target) {
                 if (cur < target) {
-                    mUnk_0c[i].mCur = cur + 1;
+                    mStatBars[i].mCur = cur + 1;
                 } else {
-                    mUnk_0c[i].mCur = cur - 1;
+                    mStatBars[i].mCur = cur - 1;
                 }
             }
-            mCells3c[5]->DrawFrame(0, mUnk_0c[i].mCur + 1, 0x84, i * 0x1a + 0x2a, 1);
-            mCells3c[6]->DrawFrame(0, mUnk_0c[i].mCur + 1, 0xe1, i * 0x1a + 0x1e, 1);
+            mCells3c[5]->DrawFrame(0, mStatBars[i].mCur + 1, 0x84, i * 0x1a + 0x2a, 1);
+            mCells3c[6]->DrawFrame(0, mStatBars[i].mCur + 1, 0xe1, i * 0x1a + 0x1e, 1);
         }
         mCells3c[2]->Draw(0, 0x80, 0x60, 1);
     } else {
@@ -1094,7 +1094,7 @@ void BattleCommandList::ClearValues() {
 void SetCommandListValues(BattleCommandList *list, u32 a, u32 b, BattleCellPair *pair) {
     list->ClearValues();
     list->SetValue(a, b);
-    if (list->mUnk_161 != 0) {
+    if (list->mShowPlacedForm != 0) {
         switch (list->mNextBakuganId) {
             case 5:
                 list->SetValue(3, b);
@@ -1104,7 +1104,7 @@ void SetCommandListValues(BattleCommandList *list, u32 a, u32 b, BattleCellPair 
                 break;
         }
     }
-    list->func_0205b0dc(pair);
+    list->SetStats(pair);
 }
 
 void BattleCommandList::SetValue(u32 index, u32 value) {
@@ -1126,22 +1126,22 @@ BOOL BattleCommandList::IsCountingUp() {
     return mCountUpRemaining != 0 ? 1 : 0;
 }
 
-void BattleCommandList::func_0205b0dc(const BattleCellPair *pair) {
+void BattleCommandList::SetStats(const BattleCellPair *pair) {
     if (pair == NULL) {
         for (u8 i = 0; i < 5; i++) {
-            mUnk_16[i] = sCommandListInitialEntryFields[mNextBakuganId][i];
+            mStats[i] = sCommandListInitialEntryFields[mNextBakuganId][i];
         }
-        mUnk_164 = 0;
+        mLevel = 0;
     } else {
-        mUnk_16[0] = pair->mUnk_02_0;
-        mUnk_16[2] = pair->mUnk_02_3;
-        mUnk_16[3] = pair->mUnk_02_6;
-        mUnk_16[4] = pair->mUnk_02_9;
-        mUnk_16[1] = pair->mUnk_02_12;
-        mUnk_164 = pair->mUnk_00_0;
+        mStats[0] = pair->mShotSpeedAdjustIndex;
+        mStats[2] = pair->mShootCurveIndex;
+        mStats[3] = pair->mPushTableIndex;
+        mStats[4] = pair->mRestLimitIndex;
+        mStats[1] = pair->mUnk_02_12;
+        mLevel = pair->mLevel;
     }
     for (u8 i = 0; i < 5; i++) {
-        mUnk_0c[i].mTarget = mUnk_16[i];
+        mStatBars[i].mTarget = mStats[i];
     }
     if (mBakuganDisplayMessages != NULL) {
         PrintText(mTextPage);

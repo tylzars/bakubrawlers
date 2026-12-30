@@ -155,7 +155,7 @@ void GimmickIkazuchiStart::Update() {
             v.z = t->mVelocity.z;
             v.y = 0x2000;
             SetTargetVelocity(list->mBattleTarget, &v, 0);
-            func_ov007_0225ca18(gGameData.mBattlePlayers->mBattleTarget, 8, 0x1e);
+            StartTargetAction(gGameData.mBattlePlayers->mBattleTarget, 8, 0x1e);
             mState++;
             break;
         }

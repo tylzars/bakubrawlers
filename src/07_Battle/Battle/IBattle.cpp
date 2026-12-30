@@ -51,12 +51,12 @@ void ApplyNetMessages(BattleBase *scene) {
             break;
         }
         BattlePlayerMessage *msg = &player->mMsg;
-        first[i] = msg->mUnk_04[i];
-        second[i] = msg->mUnk_0c[i];
-        if (msg->mUnk_14 != 0) {
-            third[0] = msg->mUnk_14;
-        } else if (msg->mUnk_16 != 0) {
-            third[1] = msg->mUnk_16;
+        first[i] = msg->mSide0PushOrPick[i];
+        second[i] = msg->mSide1Push[i];
+        if (msg->mSide0CardTrigger != 0) {
+            third[0] = msg->mSide0CardTrigger;
+        } else if (msg->mSide1CardTrigger != 0) {
+            third[1] = msg->mSide1CardTrigger;
         }
         if (msg->mUnk_18 != 0) {
             flag = msg->mUnk_18;

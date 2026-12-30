@@ -26,7 +26,6 @@ extern void func_020426dc(void);
 extern void func_020406b0(void);
 extern void func_02040370(void);
 
-int data_020aca40 = 1;
 char data_02215c84[32];
 char data_02215ca4[0x100];
 

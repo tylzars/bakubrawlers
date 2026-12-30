@@ -30,6 +30,7 @@ typedef struct CriStmSlot {
 extern CriStmSys gCriStmSys;    /* 0x022160f4 */
 extern CriStmSlot gCriStm[4];   /* 0x02216108 */
 
+int data_020aca40 = 1;
 #pragma explicit_zero_data on
 char *data_020aca44 = 0;
 #pragma explicit_zero_data reset

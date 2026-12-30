@@ -6,7 +6,10 @@
 
 // CRI audio middleware (2.0, C); code only so far.
 libs/cri/src/cri_adx_player.c:
+    complete
     .text       start:0x0203dee8 end:0x0203e954
+    .data       start:0x020ac978 end:0x020aca2c
+    .bss        start:0x02215894 end:0x02215c6c
 
 libs/cri/src/cri_stm.c:
     .text       start:0x02041744 end:0x02041f50

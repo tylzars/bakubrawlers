@@ -459,9 +459,9 @@ int func_0203e94c(CriObj *o) {
     return o->i90;
 }
 
-void (*data_02215894)(int);
+typedef struct MpX MpX;
+void (*data_0221589c)(MpX *);
 
 void (*data_02215898)(int);
 
-typedef struct MpX MpX;
-void (*data_0221589c)(MpX *);
+void (*data_02215894)(int);

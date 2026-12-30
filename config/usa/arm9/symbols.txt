@@ -3475,12 +3475,12 @@ sDirectory$64 kind:data(any) addr:0x020ac934 local
 sExtension$68 kind:data(any) addr:0x020ac940 local
 _ZTV9FrameTask kind:data(any) addr:0x020ac94c
 gChannelPathFormat kind:data(any) addr:0x020ac960
-str_e kind:data(any) addr:0x020ac978
-str_b kind:data(any) addr:0x020ac998
-str_c kind:data(any) addr:0x020ac9b8
-str_d kind:data(any) addr:0x020ac9d8
-str_a kind:data(any) addr:0x020ac9fc
-str_f kind:data(any) addr:0x020aca24
+@410 kind:data(any) addr:0x020ac978 local
+@411 kind:data(any) addr:0x020ac998 local
+@412 kind:data(any) addr:0x020ac9b8 local
+@413 kind:data(any) addr:0x020ac9d8 local
+@435 kind:data(any) addr:0x020ac9fc local
+@476 kind:data(any) addr:0x020aca24 local
 data_020aca2c kind:data(any) addr:0x020aca2c
 data_020aca34 kind:data(any) addr:0x020aca34
 data_020aca3c kind:data(any) addr:0x020aca3c

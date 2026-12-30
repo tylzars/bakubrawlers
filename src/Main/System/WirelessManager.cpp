@@ -61,7 +61,8 @@ struct WmParentParam {
 };
 
 static u8 sParentData[0x70] ALIGN32;
-static WmParentParam sDefaultParentParam = {sParentData, 0x70, 0, 0x400904, 0, 1, 3, 0, 0, 0, 200, {0}, 0, 1, 0x28008e, {0}};
+static WmParentParam sDefaultParentParam = {sParentData, 0x70, 0,   0x400904, 0, 1, 3,        0,
+                                            0,           0,    200, {0},      0, 1, 0x28008e, {0}};
 
 // The 4-byte aligned statics of the original object share one section, 0x0220f560-0x0220f620, with the WirelessManager
 // singleton's atexit node at 0x0220f584 between them; the code addresses them from the start of the section.
@@ -134,7 +135,7 @@ void RecvCallback(WmCallbackArg *arg) {
     switch (arg->mUnk_04) {
         case 0x15:
             if (arg->mUnk_10 == 4) {
-                u8 *p   = arg->mUnk_0c;
+                u8 *p = arg->mUnk_0c;
                 u32 cmd = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
                 switch (cmd) {
                     case 0:
@@ -261,24 +262,24 @@ void ScanCallback(WmCallbackArg *arg) {
     WirelessManager &mgr = WirelessManager::Get();
     if (arg->mResult == 0) {
         switch (arg->mUnk_08) {
-          case 5:
-            DC_InvalidateRange(sEntryBuffer, 0xc0);
-            if ((SCAN_ENTRY->mUnk_4b & 3) == 1) {
-                bool big   = SCAN_ENTRY->mUnk_3c >= 8;
-                bool equal = SCAN_ENTRY->mGameId == sDefaultParentParam.mGameId;
-                if (big & equal) {
-                    mgr.StoreScanResult();
+            case 5:
+                DC_InvalidateRange(sEntryBuffer, 0xc0);
+                if ((SCAN_ENTRY->mUnk_4b & 3) == 1) {
+                    bool big = SCAN_ENTRY->mUnk_3c >= 8;
+                    bool equal = SCAN_ENTRY->mGameId == sDefaultParentParam.mGameId;
+                    if (big & equal) {
+                        mgr.StoreScanResult();
+                    }
                 }
-            }
-          case 4:
-            if (mgr.mState == 4) {
-                mgr.SelectNextScanChannel();
-                mgr.RequestScan();
-            }
-            break;
-          default:
-            mgr.mCallStatus = WM_CALL_FAILED;
-            break;
+            case 4:
+                if (mgr.mState == 4) {
+                    mgr.SelectNextScanChannel();
+                    mgr.RequestScan();
+                }
+                break;
+            default:
+                mgr.mCallStatus = WM_CALL_FAILED;
+                break;
         }
     } else {
         mgr.mCallStatus = WM_CALL_FAILED;
@@ -395,8 +396,8 @@ void WirelessManager::func_0202e544() {
 void WirelessManager::RequestParent() {
     MIi_CpuCopy32(&sDefaultParentParam, sParentParam, 0x40);
     PARENT_PARAM->mMaxJoinedCount = mMaxJoinedCount;
-    PARENT_PARAM->mUnk_0c     = func_02010600();
-    PARENT_PARAM->mChannel  = mParentChannel;
+    PARENT_PARAM->mUnk_0c = func_02010600();
+    PARENT_PARAM->mChannel = mParentChannel;
     PARENT_PARAM->mUnk_18 = func_020104dc();
     mJoinedCount = 0;
     func_0201075c((void *) ParentParamCallback, sParentParam);
@@ -452,7 +453,9 @@ void WirelessManager::SetupScanParam() {
 enum ChannelBit { CHANNEL_BIT_NONE, CHANNEL_BIT };
 void WirelessManager::SelectNextScanChannel() {
     u16 mask = func_0201042c();
-    if (mask == 0) { return; }
+    if (mask == 0) {
+        return;
+    }
     int start;
     ChannelBit one;
     int i;
@@ -461,7 +464,10 @@ void WirelessManager::SelectNextScanChannel() {
     one = CHANNEL_BIT;
     for (; i < 16; i++) {
         int ch = (start + i) % 16;
-        if (mask & (one << ch)) { SCAN_PARAM.mChannel = ch + 1; return; }
+        if (mask & (one << ch)) {
+            SCAN_PARAM.mChannel = ch + 1;
+            return;
+        }
     }
 }
 
@@ -492,11 +498,31 @@ void WirelessManager::StoreScanResult() {
             bool m2 = false;
             bool m1 = false;
             bool m0 = false;
-            if (scan->mBssid[0] == mScanResults[i].mBssid[0]) { if (scan->mBssid[1] == mScanResults[i].mBssid[1]) { m0 = true; } }
-            if (m0) { if (scan->mBssid[2] == mScanResults[i].mBssid[2]) { m1 = true; } }
-            if (m1) { if (scan->mBssid[3] == mScanResults[i].mBssid[3]) { m2 = true; } }
-            if (m2) { if (scan->mBssid[4] == mScanResults[i].mBssid[4]) { m3 = true; } }
-            if (m3) { if (scan->mBssid[5] == mScanResults[i].mBssid[5]) { m4 = true; } }
+            if (scan->mBssid[0] == mScanResults[i].mBssid[0]) {
+                if (scan->mBssid[1] == mScanResults[i].mBssid[1]) {
+                    m0 = true;
+                }
+            }
+            if (m0) {
+                if (scan->mBssid[2] == mScanResults[i].mBssid[2]) {
+                    m1 = true;
+                }
+            }
+            if (m1) {
+                if (scan->mBssid[3] == mScanResults[i].mBssid[3]) {
+                    m2 = true;
+                }
+            }
+            if (m2) {
+                if (scan->mBssid[4] == mScanResults[i].mBssid[4]) {
+                    m3 = true;
+                }
+            }
+            if (m3) {
+                if (scan->mBssid[5] == mScanResults[i].mBssid[5]) {
+                    m4 = true;
+                }
+            }
             if (m4) {
                 MI_CpuCopy8(sEntryBuffer, &mScanResults[i], 0xc0);
                 mScanResultTimers[i] = 300;
@@ -703,8 +729,8 @@ u32 WirelessManager::TakeScanSnapshot() {
         return 0;
     }
     vu16 *ime = (vu16 *) 0x04000208;
-    u16 old   = *ime;
-    *ime      = 0;
+    u16 old = *ime;
+    *ime = 0;
     u8 n = 0;
     u8 i = 0;
     for (i = 0; i < WM_ENTRY_COUNT; i++) {
@@ -713,7 +739,7 @@ u32 WirelessManager::TakeScanSnapshot() {
         }
     }
     u16 tmp = *ime;
-    *ime    = old;
+    *ime = old;
     return n;
 }
 

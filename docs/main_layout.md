@@ -2,7 +2,7 @@
 
 A map of what lives where in the main module (`.text` 0x02000000-0x0209d490), from a survey of the disassembly.
 Confidence varies; treat library boundaries marked "approx." as starting points. Library code (NitroSDK, MSL,
-middleware) is not decompiled as game source; it will be matched or linked separately.
+middleware) is in `libs/`, the game in `src/`.
 
 ## Libraries and runtime
 
@@ -22,7 +22,7 @@ middleware) is not decompiled as game source; it will be matched or linked separ
 | 0x0200e310-0x02011c34 | CARD and CARD backup (save memory) |
 | 0x02011c34-0x020122b0 | CTRDG (approx.) |
 | 0x020122b0-0x0201d72c | MSL C runtime: printf family, string, math |
-| 0x0201d72c-0x020202bc | soft float and double math, 64-bit and 32-bit division (`_s32_div_f` at 0x0201f970), hand-written assembly apart from one C constant return: `libs/msl/src/rt_soft_float.c` |
+| 0x0201d72c-0x020202bc | soft float and double math, 64-bit and 32-bit division (`_s32_div_f` at 0x0201f970), hand-written assembly (`libs/msl/src/rt_soft_float_a.s`, `rt_soft_float_b.s`, `rt_div32.s`, `rt_double_divide.s`) around one C constant return (`rt_float_nan.c`) |
 | 0x020202bc-0x0202030c | C++ runtime glue: the constructor walk and `__register_global_object` (`libs/msl/src/rt_global_ctors.c`) |
 | 0x02030880-0x02036538 | NitroSystem: FND lists and heaps (0x02030880-0x02031418), G3d (to 0x02035c68), Gfd texture VRAM manager (to about 0x02036538) |
 | 0x02036538-0x0203a52c | NNS sound (approx.) |
@@ -105,7 +105,7 @@ These routines are not compiler output. Where they are matched, it is as comment
   lone 0x0a bytes). Each compiled function gets its own 4-byte-aligned section, so the thunks can't come from C;
   an assembly file can place global function labels anywhere inside one section.
 - Written as asm bodies: start-up code (`init/crt0.c`), the soft-float and division runtime
-  (`rt_soft_float.c`), the SHA-1 block transform (`math/math_sha1.c`), the divider/sqrt register save and restore
+  (`rt_soft_float_a.s`, `rt_soft_float_b.s`), the SHA-1 block transform (`math/math_sha1.c`), the divider/sqrt register save and restore
   (`cp/cp_context.c`), the LZ streaming step `MI_UncompLZChunk` (`mi/mi_uncompress.c`), CRI's MPEG synthesis dot
   products `func_0204c088` (`cri_mpa_dec.c`), the cache, protection-unit, interrupt-mask and context routines
   (`os/os_cache.c`, `os/os_protection.c`, `os/os_system.c`, `os/os_thread.c`, `os/os_exception.c`), and in ITCM

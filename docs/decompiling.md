@@ -294,12 +294,9 @@ that matches should replace it.
   compares, and `mMode` as volatile, unsigned or at another offset. No other 2.0 build differs.
 - **objdiff and calls inside a unit.** A `bl` to another function of the same unit counts as a mismatch while that
   callee does not match, even though name and addend agree; such a caller reaches 100% once the callee does.
-- **objdiff and a call to the next function.** A `bl` to the function that starts right where the caller ends stays
-  a mismatch (99.99%) even when everything matches: in the original's object, symbol plus the -8 call addend lands
-  in the caller's own last 8 bytes, so objdiff reads it as a branch inside the caller. Linking is the proof for
-  these: once the unit is `complete`, the ROM's SHA-1 covers the call. (BattleCommand::Update, BattleObj00::Update,
-  BattleResult::Update, BattleCharaAct::Update, BattleCardSpec::Update, ArenaWindowScene::Update,
-  ArenaScene::StopWirelessAndReset, func_01ff9b64, ListScene::Update.)
+- **Report settings.** `ninja report` runs objdiff with `combineTextSections=false`: with the sections joined, a `bl` to
+  the function right after the caller and code beside a stripped weak copy read as mismatches. `tools/linked_data.py`
+  then counts the data of linked units that the linked image proves.
 - **Call checks.** `tools/check_calls.py` compares every call in matching functions with the original;
   `tools/check_callees.py` compares, per function (matching or not), the set of callees with the `bl` targets in
   the original's range. Probes and objdiff mask call targets, so both are needed: a near-identical neighbour
@@ -343,9 +340,7 @@ Other findings from linking:
   by functions the original doesn't have.
 - **Stripped weak copies in other files.** An inline destructor (e.g. `virtual ~WirelessManager() {}`) is emitted
   as a weak copy in every file that uses the singleton's `Get()`; the original link kept one (Game.cpp's, at
-  0x02020a2c) and dropped the rest. Our objects still carry the copy, which shifts objdiff's view of later
-  relocations: ArenaScene::StopWirelessAndReset, ArenaWindowScene::Update, BattleCardSpec::Update and
-  BattleCharaAct::Update show 99.9x% with identical code. The ROM is unaffected.
+  0x02020a2c) and dropped the rest. Our objects still carry the copy.
 - When no include order works, look for a boundary problem before anything else (IBattle: its first functions use
   a WirelessManager node that lies among the previous file's nodes).
 

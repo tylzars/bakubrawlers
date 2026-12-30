@@ -3,17 +3,14 @@
 ## Layout
 | Path | Contents |
 | --- | --- |
-| `config/usa/` | `dsd` configuration: symbols, relocations and translation-unit boundaries (`delinks.txt`) |
-| `src/Main/` | Game code from the main ARM9 binary, grouped by subsystem (`Battle/`, `Game/`, `Graphics/`, `Scene/`, `System/`, `Text/`, `UI/`, `Video/`; `Unknown/` for units whose role isn't settled) |
-| `src/NN_Name/` | Game code from overlay `NN`, named once its purpose is known (e.g. `06_GameOver`); unnamed overlays use just the number |
-| `include/` | Game headers, grouped by subsystem (`include/Scene/`, ...) |
-| `libs/nds/` | C code and headers for the NitroSDK functions the game links (built with an older compiler, see `docs/compiler.md`) |
-| `libs/nns/` | NitroSystem code the game links (G3d, sound, heaps, VRAM managers) |
-| `libs/cri/` | CRI middleware the game links (ADX / AHX audio, streams, file devices) |
-| `libs/msl/`, `libs/c/`, `libs/cpp/` | C and C++ runtime pieces |
-| `tools/` | Build scripts and analysis tools |
-| `docs/` | Notes on the compiler, decompiling and the game |
-| `extract/`, `build/` | Your ROM, its extraction and build output (never committed) |
+| `config/usa/` | `dsd` configuration per module: symbols, relocations and file boundaries (`delinks.txt`) |
+| `src/Main/`, `src/NN_Name/` | Game code of the main module and of overlay `NN` ([docs/codebase.md](docs/codebase.md)) |
+| `include/` | Game headers, grouped by subject |
+| `libs/<name>/` | Library code, each with `src/` and `include/` |
+| `tools/` | Build scripts and checks ([tools/README.md](tools/README.md)); `tools/project.py` has the game's settings |
+| `docs/` | Notes on the compiler, on decompiling and on the memory layout |
+| `progress/` | The progress graph and its history |
+| `extract/`, `build/` | Your ROM, its extracted files and the build output (never committed) |
 
 ## Naming
 - Source files are named after the class they define: `src/06_GameOver/Scene/GameOverScene.cpp` with its header at
@@ -41,14 +38,22 @@
   `data_<addr>`, members `mUnk_<offset>`, virtual slots `vfunc_<offset>`.
 - Annotate struct members and vtables with their offsets: `/* 2c */ u8 mState;`.
 
-## Adding a translation unit
+## Adding A File
 1. Add the file and its section ranges to the right `delinks.txt` (`dsd` splits the original object at those
    boundaries). Boundaries that are guesses should carry a `// provisional` comment above the entry.
 2. Write the code, then use `ninja objdiff` and the objdiff GUI, or `tools/probe_compilers.py` for single functions,
    until every function and data section matches.
 3. Mark the entry `complete` and run `ninja`. The ROM must still match, so the compiled object is linked in place of
    the original.
-4. Before pushing, run `ninja report && tools/progress.py update` and commit the updated graph.
+4. Before pushing, run `ninja report && python3 tools/progress.py update` and commit the updated graph.
+
+## Commits
+- Plain subjects with an imperative verb that say what the commit changes; one area per commit.
+
+## Before Committing
+- `ninja check` must pass.
+- `tools/check_calls.py` and `tools/check_strings.py` end with a count of 0.
+- After `ninja report`, no function's score got worse; run `python3 tools/progress.py update` before pushing.
 
 ## Rules
 - Never commit anything taken from the game: ROMs, assets, extracted files or disassembly. Text the game code

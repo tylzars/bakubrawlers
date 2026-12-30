@@ -1508,7 +1508,7 @@ AdvanceRamp kind:function(arm,size=0x18) addr:0x0203a514
 IsRampDone kind:function(arm,size=0x18) addr:0x0203a52c
 _Z12MobiclipInitP6PlayerP6Readerj kind:function(arm,size=0x30) addr:0x0203a544
 _Z14MobiclipCreateP6Readerj kind:function(arm,size=0xd4) addr:0x0203a574
-_Z12ReaderDeleteP6Reader kind:function(arm,size=0x14) addr:0x0203a648
+_ZN6ReaderD0Ev kind:function(arm,size=0x14) addr:0x0203a648
 _Z14MobiclipDeleteP6Player kind:function(arm,size=0x20) addr:0x0203a65c
 _Z20MobiclipGetAudioRateP6Player kind:function(arm,size=0x18) addr:0x0203a67c
 _Z28MobiclipGetAudioChannelCountP6Player kind:function(arm,size=0x18) addr:0x0203a694
@@ -3433,7 +3433,7 @@ data_020a5898 kind:data(any) addr:0x020a5898
 data_020a58ac kind:data(any) addr:0x020a58ac
 data_020a58c4 kind:data(any) addr:0x020a58c4
 data_020a58dc kind:data(any) addr:0x020a58dc
-_ZTV10ReaderBase kind:data(any) addr:0x020a5924
+_ZTV10ReaderBase kind:data(any) addr:0x020a5924 weak
 _ZTV6Reader kind:data(any) addr:0x020a5948
 data_020a5950 kind:data(any) addr:0x020a5950
 gTextPalette kind:data(any) addr:0x020a596c

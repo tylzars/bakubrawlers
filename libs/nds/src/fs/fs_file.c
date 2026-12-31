@@ -33,15 +33,15 @@ void FS_InitFile(FSFile *f)
     f->stat = 0;
 }
 
-BOOL FSi_FindPath(FSFile *f, const u8 *path, u32 *idout, u32 *dirout)
+BOOL FSi_FindPath(FSFile *f, const u8 *path, FSFileID *idout, FSDirPos *dirout)
 {
     FSDirPos pos;
     int i;
     if (path[0] == '/' || path[0] == '\\') {
-        pos.idx = 0;
+        pos.own_id = 0;
         pos.arc = gCurrentDirPos.arc;
         pos.pos = 0;
-        pos.sub = 0;
+        pos.index = 0;
         path++;
     } else {
         pos = gCurrentDirPos;
@@ -54,8 +54,8 @@ BOOL FSi_FindPath(FSFile *f, const u8 *path, u32 *idout, u32 *dirout)
                 if (!FS_ArcTest(a, 2)) return FALSE;
                 pos.arc = a;
                 pos.pos = 0;
-                pos.sub = 0;
-                pos.idx = 0;
+                pos.index = 0;
+                pos.own_id = 0;
                 path += i + 1;
                 if (*path == '/' || *path == '\\') path++;
                 break;
@@ -63,32 +63,32 @@ BOOL FSi_FindPath(FSFile *f, const u8 *path, u32 *idout, u32 *dirout)
         }
     }
     f->arc = pos.arc;
-    f->mPath = (u32) path;
-    *(FSDirPos *) &f->f30 = pos;
+    f->arg.findpath.path = path;
+    f->arg.findpath.pos = pos;
     if (dirout != NULL) {
-        f->mFindDirectory = 1;
-        f->mResult = (u32) dirout;
+        f->arg.findpath.find_directory = 1;
+        f->arg.findpath.result.dir = dirout;
     } else {
-        f->mFindDirectory = 0;
-        f->mResult = (u32) idout;
+        f->arg.findpath.find_directory = 0;
+        f->arg.findpath.result.file = idout;
     }
     return FSi_SendCommand(f, 4);
 }
 
 int FSi_ReadFileCore(FSFile *f, void *buf, int len, BOOL async)
 {
-    u32 pos = f->f2c;
-    int remain = f->f28 - pos;
+    u32 pos = f->prop.file.pos;
+    int remain = f->prop.file.bottom - pos;
     int org = len;
-    f->f30 = (u32) buf;
+    f->arg.readfile.dst = buf;
     if (len > remain) len = remain;
     if (len < 0) len = 0;
-    f->f34 = org;
-    f->f38 = len;
+    f->arg.readfile.len_org = org;
+    f->arg.readfile.len = len;
     if (!async) f->stat |= 4;
     FSi_SendCommand(f, 0);
     if (!async) {
-        if (FS_WaitAsync(f)) { len = f->f2c - pos; } else { len = -1; }
+        if (FS_WaitAsync(f)) { len = f->prop.file.pos - pos; } else { len = -1; }
     }
     return len;
 }
@@ -97,15 +97,15 @@ BOOL FS_ConvertPathToFileID(FSFileID *id, const char *path)
 {
     FSFile f;
     FS_InitFile(&f);
-    return FSi_FindPath(&f, (const u8 *) path, (u32 *) id, NULL) ? TRUE : FALSE;
+    return FSi_FindPath(&f, (const u8 *) path, id, NULL) ? TRUE : FALSE;
 }
 
 BOOL FS_OpenFileDirect(FSFile *f, FSArchive *arc, u32 start, u32 end, int id)
 {
     f->arc = arc;
-    f->f38 = id;
-    f->f30 = start;
-    f->f34 = end;
+    f->arg.openfiledirect.index = id;
+    f->arg.openfiledirect.top = start;
+    f->arg.openfiledirect.bottom = end;
     if (!FSi_SendCommand(f, 7)) return FALSE;
     f->stat = (f->stat | 0x10) & ~0x20;
     return TRUE;
@@ -116,8 +116,8 @@ BOOL FS_OpenFileFast(FSFile *f, volatile FSFileID id)
     FSArchive *arc = id.arc;
     if (arc == NULL) return FALSE;
     f->arc = arc;
-    f->f30 = (u32) arc;
-    f->f34 = id.file_id;
+    f->arg.openfilefast.id.arc = arc;
+    f->arg.openfilefast.id.file_id = id.file_id;
     if (!FSi_SendCommand(f, 6)) return FALSE;
     f->stat = (f->stat | 0x10) & ~0x20;
     return TRUE;
@@ -195,17 +195,17 @@ BOOL FS_SeekFile(FSFile *f, int offset, int origin)
 {
     switch (origin) {
         case 0:
-            offset += f->mTop;
+            offset += f->prop.file.top;
             break;
-        case 1: offset += f->f2c; break;
-    case 2: offset += f->f28; break;
+        case 1: offset += f->prop.file.pos; break;
+    case 2: offset += f->prop.file.bottom; break;
     default: return FALSE;
     }
-    if (offset < (int) f->mTop) {
-        offset = f->mTop;
+    if (offset < (int) f->prop.file.top) {
+        offset = f->prop.file.top;
     }
-    if (offset > (int) f->f28) offset = f->f28;
-    f->f2c = offset;
+    if (offset > (int) f->prop.file.bottom) offset = f->prop.file.bottom;
+    f->prop.file.pos = offset;
     return TRUE;
 }
 
@@ -214,7 +214,7 @@ BOOL FS_ChangeDir(const char *path)
     FSFile tmp;
     FSDirPos pos;
     FS_InitFile(&tmp);
-    if (!FSi_FindPath(&tmp, (const u8 *) path, NULL, (u32 *) &pos)) return FALSE;
+    if (!FSi_FindPath(&tmp, (const u8 *) path, NULL, &pos)) return FALSE;
     gCurrentDirPos = pos;
     return TRUE;
 }

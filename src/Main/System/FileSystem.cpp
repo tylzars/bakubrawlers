@@ -78,7 +78,7 @@ void *LoadFile(const char *path, u32 bufferAddress, u32 startOffset, u32 byteCou
     if (mode == 1) {
         OpenFileWithLanguageSuffix(path);
         if (size == 0) {
-            size = gFsFile.f28 - gFsFile.mTop - offset;
+            size = gFsFile.prop.file.bottom - gFsFile.prop.file.top - offset;
         }
         if (outSize) {
             *outSize = size;
@@ -102,7 +102,7 @@ void *LoadFile(const char *path, u32 bufferAddress, u32 startOffset, u32 byteCou
     } else {
         OpenFileWithLanguageSuffix(path);
         if (size == 0) {
-            size = gFsFile.f28 - gFsFile.mTop - offset;
+            size = gFsFile.prop.file.bottom - gFsFile.prop.file.top - offset;
         }
         FS_SeekFile(&gFsFile, offset, 0);
         FS_ReadFile(&gFsFile, &gLoadHeader, 4);
@@ -156,7 +156,7 @@ void *LoadFileAsync(const char *path, u32 bufferAddress, u32 startOffset, u32 by
     if (compressed == 0) {
         OpenFileWithLanguageSuffix(path);
         if (size == 0) {
-            size = gFsFile.f28 - gFsFile.mTop - offset;
+            size = gFsFile.prop.file.bottom - gFsFile.prop.file.top - offset;
         }
         if (outSize) {
             *outSize = size;
@@ -172,7 +172,7 @@ void *LoadFileAsync(const char *path, u32 bufferAddress, u32 startOffset, u32 by
     } else {
         OpenFileWithLanguageSuffix(path);
         if (size == 0) {
-            size = gFsFile.f28 - gFsFile.mTop - offset;
+            size = gFsFile.prop.file.bottom - gFsFile.prop.file.top - offset;
         }
         FS_SeekFile(&gFsFile, offset, 0);
         FS_ReadFileAsync(&gFsFile, &gAsyncLoad.mHeader, 4);

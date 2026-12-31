@@ -9,7 +9,8 @@ extern "C" {
 
 typedef struct FSFile FSFile;
 
-typedef struct { FSArchive *arc; u16 idx; u16 sub; u32 pos; } FSDirPos;
+// A directory being read: its id, the id of the next file in it and the read position in the name table.
+typedef struct { FSArchive *arc; u16 own_id; u16 index; u32 pos; } FSDirPos;
 typedef struct { FSArchive *arc; u32 pos; } FSTablePos;
 
 typedef int (*FSReadFunc)(FSArchive *arc, void *dst, u32 pos, u32 len);
@@ -38,6 +39,16 @@ struct FSArchive {
     u32 proc_mask;          // 0x58
 };
 
+typedef struct {
+    union {
+        FSFileID file_id;
+        FSDirPos dir_id;
+    } id;                  // 0x00
+    u32 is_dir;            // 0x0c
+    u32 name_len;          // 0x10
+    char name[0x80];       // 0x14
+} FSDirEntry;
+
 struct FSFile {
     FSFile *prev;   // 0x00
     FSFile *next;   // 0x04
@@ -46,11 +57,28 @@ struct FSFile {
     u32 command;    // 0x10
     u32 error;      // 0x14
     OSThreadQueue queue;   // 0x18
-    // Per-command argument words; the directory commands keep an FSDirEntry pointer in f30 (stored through a
-    // pointer cast).
-    u32 f20, mTop, f28, f2c, f30, f34, f38, mPath, mFindDirectory, mResult;
+    // What the open file or the directory is positioned at.
+    union {
+        struct { u32 own_id, top, bottom, pos; } file;
+        struct { FSDirPos pos; u32 parent; } dir;
+    } prop;                 // 0x20
+    // Arguments of the command being run.
+    union {
+        struct { void *dst; u32 len_org, len; } readfile;
+        struct { void *src; u32 len_org, len; } writefile;
+        struct { FSDirPos pos; } seekdir;
+        struct { FSDirEntry *entry; u32 skip_string; } readdir;
+        struct {
+            FSDirPos pos;
+            const u8 *path;
+            u32 find_directory;
+            union { FSFileID *file; FSDirPos *dir; } result;
+        } findpath;
+        struct { u8 *buf; u32 buf_len; u16 total_len, dir_id; } getpath;
+        struct { FSFileID id; } openfilefast;
+        struct { u32 top, bottom, index; } openfiledirect;
+    } arg;                  // 0x30
 };
-typedef struct { FSArchive *arc; u32 id; u32 pos; u32 is_dir; u32 name_len; char name[0x80]; } FSDirEntry;
 void FS_InitFile(FSFile *f);
 BOOL FS_OpenFileFast(FSFile *f, volatile FSFileID id);
 BOOL FS_CloseFile(FSFile *f);
@@ -59,8 +87,6 @@ BOOL FS_SeekFile(FSFile *f, int offset, int origin);
 
 static inline BOOL FS_ArcTest(FSArchive *a, u32 m) { return (a->flags & m) != 0; }
 static inline BOOL FS_FileTest(FSFile *f, u32 m) { return (f->stat & m) != 0; }
-#define FH(p, o) (*(u16 *) ((u8 *) (p) + (o)))
-#define FW(p, o) (*(u32 *) ((u8 *) (p) + (o)))
 
 void MI_CpuCopy8(const void *src, void *dst, u32 size);
 void MI_CpuFill8(void *dst, u8 data, u32 size);

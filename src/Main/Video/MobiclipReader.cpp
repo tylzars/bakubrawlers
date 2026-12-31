@@ -1,21 +1,16 @@
 // The byte source the Mobiclip player reads a movie from: a file of the card.
 #include "Video/MobiclipPlayer.hpp"
 
-struct FSFile {
-    u8 pad[0x24];
-    u32 mTop, mBottom, mPos; // 24, 28, 2c
-};
+#include <nitro/private/fs_dev.h>
 
 extern "C" {
 int FS_WaitAsync(FSFile *);
-int FS_SeekFile(FSFile *, u32, u32);
-int FS_ReadFile(FSFile *, void *, u32);
 int FS_ReadFileAsync(FSFile *, void *, u32);
 
 int ReaderInit(Reader *r, FSFile *file) {
     r->mFile = file;
-    r->mSize = file->mBottom - file->mTop;
-    r->mPos = r->mFile->mPos - r->mFile->mTop;
+    r->mSize = file->prop.file.bottom - file->prop.file.top;
+    r->mPos = r->mFile->prop.file.pos - r->mFile->prop.file.top;
     r->mAsyncReadPending = 0;
     return 1;
 }

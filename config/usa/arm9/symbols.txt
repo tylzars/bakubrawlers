@@ -3344,8 +3344,8 @@ gPowersOfTen kind:data(any) addr:0x020a52e0
 _ZTV9NullScene kind:data(any) addr:0x020a5438
 gLanguageSuffixes kind:data(any) addr:0x020a544c
 _ZTV9SceneBase kind:data(any) addr:0x020a546c weak
-@489 kind:data(any) addr:0x020a5480 local
-@587 kind:data(any) addr:0x020a5484 local
+@503 kind:data(any) addr:0x020a5480 local
+@601 kind:data(any) addr:0x020a5484 local
 _ZTV10SaveReader kind:data(any) addr:0x020a548c
 _ZTV10SaveWriter kind:data(any) addr:0x020a54a0
 @175 kind:data(any) addr:0x020a54b4 local

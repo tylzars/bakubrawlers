@@ -36,8 +36,8 @@ BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
 // The type-8 message states 6 and 9 write into gSendMessage (state 9, the shot rebuilt from a received packet,
 // sends mRecord 0).
 struct ShootPacket {
-    u8 mUnk_00;
-    u8 mUnk_01;
+    u8 mType;
+    u8 mSendBlockIndex;
     u16 mUnk_02;
     u16 mShotRotX;
     u16 mShotRotY;
@@ -74,7 +74,7 @@ struct ShootWords7 {
 
 struct BattleShootMsg { // 0x20 bytes: a message of the shoot minigame, sent to or received from a player
     /* 00 */ u8 mType;
-    /* 01 */ u8 mUnk_01;
+    /* 01 */ u8 mSendBlockIndex;
     /* 02 */ u8 mUnk_02;
     /* 03 */ u8 mUnk_03;
     union {
@@ -1493,18 +1493,18 @@ void BattleShoot::UpdatePushMessages() {
             WirelessManager::Get();
             if (!IsWirelessMode(mode)) {
                 mMsgs[i].mType = ((u8 *) &gSendMessage)[0];
-                mMsgs[i].mUnk_01 = ((u8 *) &gSendMessage)[1];
+                mMsgs[i].mSendBlockIndex = ((u8 *) &gSendMessage)[1];
                 *(Bytes2 *) &mMsgs[i].mUnk_02 = *(Bytes2 *) (((u8 *) &gSendMessage) + 2);
                 mMsgs[i].mWords = *(ShootWords7 *) ((u8 *) &gSendMessage + 4);
             } else {
                 mMsgs[i].mType = ((u8 *) p + 0x100)[0];
-                mMsgs[i].mUnk_01 = ((u8 *) p + 0x100)[1];
+                mMsgs[i].mSendBlockIndex = ((u8 *) p + 0x100)[1];
                 *(Bytes2 *) &mMsgs[i].mUnk_02 = *(Bytes2 *) (((u8 *) p + 0x100) + 2);
                 mMsgs[i].mWords = *(ShootWords7 *) ((u8 *) p + 0x100 + 4);
             }
         } else {
             mMsgs[i].mType = ((u8 *) p + 0x100)[0];
-            mMsgs[i].mUnk_01 = ((u8 *) p + 0x100)[1];
+            mMsgs[i].mSendBlockIndex = ((u8 *) p + 0x100)[1];
             *(Bytes2 *) &mMsgs[i].mUnk_02 = *(Bytes2 *) (((u8 *) p + 0x100) + 2);
             mMsgs[i].mWords = *(ShootWords7 *) ((u8 *) p + 0x100 + 4);
         }

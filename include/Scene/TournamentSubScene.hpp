@@ -39,7 +39,7 @@ public:
     /* 51 */ s8 mScroll;
     /* 52 */ u8 mCount;
     /* 53 */ s8 mEntryIndex;
-    /* 54 */ u8 mUnk_54;
+    /* 54 */ u8 mPastStoryStage6;
     /* 55 */ u8 mState;
     /* 56 */ s8 mCounter;
     /* 57 */ PAD(0x57, 0x58);

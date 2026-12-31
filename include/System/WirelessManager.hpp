@@ -6,7 +6,7 @@
 // Argument handed to the callbacks of the wireless library (its WM callback structures: the first two
 // words are the API id and the error code, the rest depends on the call that completed).
 struct WmCallbackArg {
-    /* 00 */ u16 mUnk_00;
+    /* 00 */ u16 mApiId;
     /* 02 */ u16 mResult; // 0 = success
     /* 04 */ u16 mMpStateCode;
     /* 06 */ u16 mUnk_06;
@@ -48,7 +48,7 @@ struct WmEntry {
     /* 3e */ PAD(0x3e, 0x44);
     /* 44 */ u32 mGameId;
     /* 48 */ PAD(0x48, 0x4b);
-    /* 4b */ u8 mUnk_4b;
+    /* 4b */ u8 mAttribute;
     /* 4c */ PAD(0x4c, 0xc0);
 };
 

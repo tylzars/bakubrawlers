@@ -291,7 +291,7 @@ void BattleBase::Update() {
                 i--;
             } while (i >= 0);
             if (found) {
-                mUnk_54 |= 0x20;
+                mFlags |= 0x20;
                 mState = 8;
                 SetHudSequence(mHud, HUD_SEQUENCE_NONE);
             } else {

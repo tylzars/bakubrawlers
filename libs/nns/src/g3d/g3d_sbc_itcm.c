@@ -463,7 +463,7 @@ void NNSi_G3dFuncSbc_NODEDESC(Rs *rs, u32 op) {
             s->mtx[(&sbcPivotUtil_[0][3])[k << 2]] = (n->flag & 0x400) ? -b : b;
             p += 1;
         } else {
-            s->mtx[0] = n->hw02;
+            s->mtx[0] = n->mMtx00;
             s->mtx[1] = ((s16 *) p)[0];
             s->mtx[2] = ((s16 *) p)[1];
             s->mtx[3] = ((s16 *) p)[2];

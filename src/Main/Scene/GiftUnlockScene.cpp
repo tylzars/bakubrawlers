@@ -25,7 +25,7 @@ static const WindowCellRecord sOkCells[1] = {
 GiftUnlockScene::GiftUnlockScene(s32 emblemIndex) : SceneBase(0x3e8, 0) {
     mWindow = NULL;
     mOffset = 0x108;
-    mUnk_1e = 0;
+    mFadeInDone = 0;
     mState = 0;
     mIndex = emblemIndex;
     mCell = NULL;
@@ -56,7 +56,7 @@ void GiftUnlockScene::Update() {
             if (SpriteManager::Get().sFade[0] <= FADE_MODE_HOLD) {
                 FrameTask::Get().StopAllChannels();
                 SoundManager::Get().StartSeqArc(0x58);
-                mUnk_1e = 1;
+                mFadeInDone = 1;
                 mState++;
             }
             break;

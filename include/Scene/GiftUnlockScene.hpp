@@ -13,7 +13,7 @@ public:
     /* 10 */ CellAnimation *mCellAnims[2];
     /* 18 */ SelectWindow *mWindow;
     /* 1c */ s16 mOffset;
-    /* 1e */ u8 mUnk_1e;
+    /* 1e */ u8 mFadeInDone;
     /* 1f */ u8 mState;
     /* 20 */ s8 mIndex;
     /* 21 */ PAD(0x21, 0x24);

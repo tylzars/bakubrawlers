@@ -18,7 +18,7 @@ struct FSArchive {
     u32 name;               // 0x00
     FSArchive *next;        // 0x04
     FSArchive *prev;        // 0x08
-    OSThreadQueue q0;              // 0x0c
+    OSThreadQueue mSyncQueue;              // 0x0c
     OSThreadQueue q1;              // 0x14
     volatile u32 flags;     // 0x1c
     u32 list_prev;          // 0x20
@@ -48,7 +48,7 @@ struct FSFile {
     OSThreadQueue queue;   // 0x18
     // Per-command argument words; the directory commands keep an FSDirEntry pointer in f30 (stored through a
     // pointer cast).
-    u32 f20, f24, f28, f2c, f30, f34, f38, f3c, f40, f44;
+    u32 f20, mTop, f28, f2c, f30, f34, f38, mPath, mFindDirectory, mResult;
 };
 typedef struct { FSArchive *arc; u32 id; u32 pos; u32 is_dir; u32 name_len; char name[0x80]; } FSDirEntry;
 void FS_InitFile(FSFile *f);

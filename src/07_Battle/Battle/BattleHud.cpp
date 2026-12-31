@@ -61,7 +61,7 @@ BattleHud::BattleHud(BattleData *data, BattleParam *param, u8 mode, s8 *sidePlay
     mCountdownFrameCount = 0;
     mStartPushPercent = 0;
     mBarEndFrameCount = 0;
-    mUnk_c3 = 0;
+    mBarFillHeld = 0;
     mShakeSign = 0;
     mShakeFrames = 0;
     mShakesRemaining = 0;
@@ -589,7 +589,7 @@ BOOL BattleHud::UpdateBarFillCountdown() {
     } else if (mBarFill[1] > 0.5f) {
         ShowLeadSide(1);
     }
-    if (mBarFillDone == 1 && mUnk_c3 == 0) {
+    if (mBarFillDone == 1 && mBarFillHeld == 0) {
         done = 1;
     }
     return done;

@@ -28,7 +28,7 @@ struct MyroomTipsSceneInfo {
     };
     // Cleared with bytes 0-4 by the ctor (MI_CpuFill8(&mContext->mInfo, 0, 5)) and never written by this scene, so the
     // mUnk_02 == 0 test in UpdateMenu is always true in this build.
-    /* 02 */ u8 mUnk_02;
+    /* 02 */ u8 mCategoryLocked;
     /* 03 */ u8 mCategory;
     /* 04 */ s8 mMenuResult;
     /* 05 */ s8 mSelection;
@@ -550,7 +550,7 @@ void MyroomTipsScene::UpdateMenu() {
                     break;
             }
         }
-        if (TIPS_INFO(context).mUnk_02 == 0) { // always true in this build (see MyroomTipsSceneInfo::mUnk_02)
+        if (TIPS_INFO(context).mCategoryLocked == 0) { // always true in this build (see MyroomTipsSceneInfo::mUnk_02)
             s32 selection = UpdateCategorySelection(sMyroomTipsCategoryPos[0], 6);
             if (selection >= 0) {
                 s8 category = TIPS_INFO(context).mCategory;

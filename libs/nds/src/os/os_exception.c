@@ -4,8 +4,8 @@ extern void OSi_ExceptionHandler(void);   // (asm)
 
 struct {
     u32 buf;
-    u32 unk04;
-    u32 unk08;
+    u32 mCallbackArg;
+    u32 mCallback;
 } exceptionState;
 
 char OSi_ExContext[128];
@@ -22,7 +22,7 @@ void OS_InitException(void) {
         *(vu32 *) 0x27ffd9c = (u32) OSi_ExceptionHandler;
         *(vu32 *) (dtcm + 0xfdc) = (u32) OSi_ExceptionHandler;
     }
-    exceptionState.unk08 = 0;
+    exceptionState.mCallback = 0;
 }
 
 extern char OSi_ExContext[];

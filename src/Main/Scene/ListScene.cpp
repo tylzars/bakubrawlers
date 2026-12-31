@@ -305,7 +305,7 @@ static inline void MI_CpuCopy16(const void *src, void *dst, u32 size) {
 // Layout of the list message of a battle player (BattlePlayer::mMsg) and of the communication buffer gSendMessage.
 
 struct BattleListMessage {
-    /* 00 */ u8 mUnk_00;
+    /* 00 */ u8 mType;
     /* 01 */ PAD(0x01, 0x04);
     /* 04 */ u16 mPowers[6]; // each record's BattleRecord::mGp (GetBakuganPower of the slot for mCharacterId 0x15)
     /* 10 */ u8 mBakuganIds[6];
@@ -320,7 +320,7 @@ BOOL SetMessageTypeAndCheckAll(BattlePlayerList *list, u32 id);
 // Layout of the slot message (type 4) of a battle player and of the communication buffer.
 
 struct BattleSlotMessage {
-    /* 00 */ u8 mUnk_00;
+    /* 00 */ u8 mType;
     /* 01 */ PAD(0x01, 0x04);
     /* 04 */ u16 mSlots54Values[6];
     /* 10 */ u16 mSlots6cValues[6];
@@ -3702,7 +3702,7 @@ void ResetCursorBakuganEntry(ListScene *self) {
     entry->mLevel = 0;
     entry->mGauge = 0;
     entry->mShotSpeedAdjustIndex = sInitialEntryFields[index][0];
-    entry->mUnk_12 = sInitialEntryFields[index][1];
+    entry->mStat1Level = sInitialEntryFields[index][1];
     entry->mShootCurveIndex = sInitialEntryFields[index][2];
     entry->mPushTableIndex = sInitialEntryFields[index][3];
     entry->mRestLimitIndex = sInitialEntryFields[index][4];
@@ -4636,7 +4636,7 @@ void FillInitialEntry(ListScene *self, u32 bakuganId, u32 attribute, BattleCellP
     out->mLevel = 0;
     out->mGauge = 0;
     out->mShotSpeedAdjustIndex = sInitialEntryFields[index][0];
-    out->mUnk_02_12 = sInitialEntryFields[index][1];
+    out->mStat1Level = sInitialEntryFields[index][1];
     out->mShootCurveIndex = sInitialEntryFields[index][2];
     out->mPushTableIndex = sInitialEntryFields[index][3];
     out->mRestLimitIndex = sInitialEntryFields[index][4];

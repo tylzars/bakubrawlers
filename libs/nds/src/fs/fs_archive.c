@@ -54,7 +54,7 @@ int FSi_ReadTable(FSTablePos *pos, void *dst, u32 len) {
         case 6: {
             u32 e = OS_DisableInterrupts();
             while (FS_ArcTest(arc, 0x200)) {
-                OS_SleepThread(&arc->q0);
+                OS_SleepThread(&arc->mSyncQueue);
             }
             OS_RestoreInterrupts(e);
             r = arc->list->error;
@@ -95,9 +95,9 @@ int FSi_WriteFileCommand(FSFile *file) {
 int FSi_SeekDirCommand(FSFile *file) {
     FSArchive *arc = file->arc;
     struct {
-        u32 a;
-        u16 b;
-        u16 c;
+        u32 mSubtableOffset;
+        u16 mFirstFileId;
+        u16 mParentId;
     } e;
     FSTablePos tp;
     FSDirPos *p = (FSDirPos *) &file->f30;
@@ -108,10 +108,10 @@ int FSi_SeekDirCommand(FSFile *file) {
     if (r == 0) {
         *(FSDirPos *) &file->f20 = *p;
         if (p->sub == 0 && p->pos == 0) {
-            FH(file, 0x26) = e.b;
-            file->f28 = arc->fnt + e.a;
+            FH(file, 0x26) = e.mFirstFileId;
+            file->f28 = arc->fnt + e.mSubtableOffset;
         }
-        file->f2c = e.c & 0xfff;
+        file->f2c = e.mParentId & 0xfff;
     }
     return r;
 }
@@ -171,8 +171,8 @@ static inline BOOL IsPathNameChar(u32 code) {
 
 int FSi_FindPathCommand(FSFile *file) {
     FSDirEntry ent;
-    const u8 *path = (const u8 *) file->f3c;
-    u32 wantdir = file->f40;
+    const u8 *path = (const u8 *) file->mPath;
+    u32 wantdir = file->mFindDirectory;
     FSi_TranslateCommand(file, 2);
     while (*path != 0) {
         int len = 0;
@@ -217,7 +217,7 @@ int FSi_FindPathCommand(FSFile *file) {
             if (wantdir != 0) {
                 return 1;
             }
-            *(FSFileID *) file->f44 = *(FSFileID *) &ent;
+            *(FSFileID *) file->mResult = *(FSFileID *) &ent;
             return 0;
         }
     next:
@@ -226,7 +226,7 @@ int FSi_FindPathCommand(FSFile *file) {
     if (wantdir == 0) {
         return 1;
     }
-    *(FSDirPos *) file->f44 = *(FSDirPos *) &file->f20;
+    *(FSDirPos *) file->mResult = *(FSDirPos *) &file->f20;
     return 0;
 }
 
@@ -404,7 +404,7 @@ int FSi_OpenFileFastCommand(FSFile *file) {
 }
 
 int FSi_OpenFileDirectCommand(FSFile *file) {
-    file->f24 = file->f30;
+    file->mTop = file->f30;
     file->f2c = file->f30;
     file->f28 = file->f34;
     file->f20 = file->f38;
@@ -613,7 +613,7 @@ BOOL FSi_SendCommand(FSFile *file, u32 cmd) {
 
 void FS_InitArchive(FSArchive *arc) {
     MI_CpuFill8(arc, 0, 0x5c);
-    arc->q0.head = arc->q0.tail = NULL;
+    arc->mSyncQueue.head = arc->mSyncQueue.tail = NULL;
     arc->q1.head = arc->q1.tail = NULL;
 }
 
@@ -725,7 +725,7 @@ void FS_NotifyArchiveAsyncEnd(FSArchive *arc, int result) {
         e = OS_DisableInterrupts();
         p->error = result;
         arc->flags &= ~0x200;
-        OS_WakeupThread(&arc->q0);
+        OS_WakeupThread(&arc->mSyncQueue);
         OS_RestoreInterrupts(e);
     }
 }

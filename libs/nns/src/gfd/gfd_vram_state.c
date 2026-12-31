@@ -8,22 +8,22 @@ int NNS_GfdFreeFrmTexVram(u32 key) {
 }
 
 typedef struct {
-    u32 a, b, c[4];
-} Ent; // vramRegions_ seen as here: a / b are TexSlot start / end
+    u32 mStart, mEnd, c[4];
+} Ent; // vramRegions_ seen as here: the start and end of each TexSlot
 extern Ent vramRegions_[5];
 void SaveTexSlotRanges(u32 *out) {
     int i;
     for (i = 0; i < 5; i++) {
-        out[i * 2] = vramRegions_[i].a;
-        out[i * 2 + 1] = vramRegions_[i].b;
+        out[i * 2] = vramRegions_[i].mStart;
+        out[i * 2 + 1] = vramRegions_[i].mEnd;
     }
 }
 
 void RestoreTexSlotRanges(u32 *in) {
     int i;
     for (i = 0; i < 5; i++) {
-        vramRegions_[i].a = in[i * 2];
-        vramRegions_[i].b = in[i * 2 + 1];
+        vramRegions_[i].mStart = in[i * 2];
+        vramRegions_[i].mEnd = in[i * 2 + 1];
     }
 }
 

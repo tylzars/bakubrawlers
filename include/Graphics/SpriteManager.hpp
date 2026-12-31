@@ -45,7 +45,7 @@ struct SpriteScreen {
 
 // One of the eight slots at SpriteManager+0x828 (copied by SetSlot, set up by SaveTexSlotRanges).
 struct TexSlotRanges {
-    /* 00 */ u32 mUnk_00[10];
+    /* 00 */ u32 mRanges[10];
     /* 28 */
 };
 

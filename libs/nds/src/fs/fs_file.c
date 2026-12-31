@@ -63,14 +63,14 @@ BOOL FSi_FindPath(FSFile *f, const u8 *path, u32 *idout, u32 *dirout)
         }
     }
     f->arc = pos.arc;
-    f->f3c = (u32) path;
+    f->mPath = (u32) path;
     *(FSDirPos *) &f->f30 = pos;
     if (dirout != NULL) {
-        f->f40 = 1;
-        f->f44 = (u32) dirout;
+        f->mFindDirectory = 1;
+        f->mResult = (u32) dirout;
     } else {
-        f->f40 = 0;
-        f->f44 = (u32) idout;
+        f->mFindDirectory = 0;
+        f->mResult = (u32) idout;
     }
     return FSi_SendCommand(f, 4);
 }
@@ -194,12 +194,16 @@ int FS_ReadFile(FSFile *f, void *buf, int len)
 BOOL FS_SeekFile(FSFile *f, int offset, int origin)
 {
     switch (origin) {
-    case 0: offset += f->f24; break;
-    case 1: offset += f->f2c; break;
+        case 0:
+            offset += f->mTop;
+            break;
+        case 1: offset += f->f2c; break;
     case 2: offset += f->f28; break;
     default: return FALSE;
     }
-    if (offset < (int) f->f24) offset = f->f24;
+    if (offset < (int) f->mTop) {
+        offset = f->mTop;
+    }
     if (offset > (int) f->f28) offset = f->f28;
     f->f2c = offset;
     return TRUE;

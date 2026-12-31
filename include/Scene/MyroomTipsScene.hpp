@@ -64,7 +64,7 @@ public:
     // WINDOW_A: DrawCategoryCursor; WINDOW_B: mRowCells[1] on row mRow and mRowCells[0] on the other three rows.
     void DrawCategoryCursorAndRowCells();
     void DrawCategoryCursor(const u8 *pos, u32 index);
-    // Nothing while mEvent runs (both windows disabled). WINDOW_A: category input while mInfo byte 0x02 (mUnk_02 of the
+    // Nothing while mEvent runs (both windows disabled). WINDOW_A: category input while mInfo's mCategoryLocked (the
     // .cpp's MyroomTipsSceneInfo) is 0, which is always in this build; picking the current unlocked category (category
     // 0 not while !mCreditsDone and mStoryStage == 6) calls StartTipsScript on mEvent and sets up the row list (mInfo
     // state 8). WINDOW_B: row input while mRowPickPending is 0 (a pick starts mRowCells[1] animation 3 and sets

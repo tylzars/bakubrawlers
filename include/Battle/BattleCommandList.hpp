@@ -123,7 +123,7 @@ struct BattleCellPair {
             u16 mShootCurveIndex : 3;
             u16 mPushTableIndex : 3;
             u16 mRestLimitIndex : 3;
-            u16 mUnk_02_12 : 3;
+            u16 mStat1Level : 3;
             u16 mUnk_02_15 : 1;
         };
     };

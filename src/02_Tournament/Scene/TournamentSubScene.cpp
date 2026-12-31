@@ -77,7 +77,7 @@ TournamentSubScene::TournamentSubScene() : SceneBase(1000, 0) {
     mState = 0;
     mCounter = 0;
     mExitPending = 0;
-    mUnk_54 = gSaveData[0].mStoryStage > 6;
+    mPastStoryStage6 = gSaveData[0].mStoryStage > 6;
     mCount = gGameData.mPlayerCount - 1;
     u32 skip = 0;
     if (gGameData.mHasPartners != 0) {

@@ -46,16 +46,16 @@ struct WmParentParam {
     /* 06 */ u16 mUnk_06;
     /* 08 */ u32 mGameId;
     /* 0c */ u16 mTgid;
-    /* 0e */ u16 mUnk_0e;
+    /* 0e */ u16 mEntryFlag;
     /* 10 */ u16 mMaxJoinedCount;
-    /* 12 */ u16 mUnk_12;
-    /* 14 */ u16 mUnk_14;
-    /* 16 */ u16 mUnk_16;
+    /* 12 */ u16 mMultiBootFlag;
+    /* 14 */ u16 mKsFlag;
+    /* 16 */ u16 mCsFlag;
     /* 18 */ u16 mBeaconPeriod;
     /* 1a */ PAD(0x1a, 0x30);
     /* 30 */ u16 mUnk_30;
     /* 32 */ u16 mChannel;
-    /* 34 */ u32 mUnk_34;
+    /* 34 */ u32 mParentChildMaxSizes;
     /* 38 */ PAD(0x38, 0x40);
 };
 
@@ -248,7 +248,7 @@ void ScanCallback(WmCallbackArg *arg) {
         switch (arg->mStateCodeOrChannel) {
             case 5:
                 DC_InvalidateRange(sEntryBuffer, 0xc0);
-                if ((SCAN_ENTRY->mUnk_4b & 3) == 1) {
+                if ((SCAN_ENTRY->mAttribute & 3) == 1) {
                     bool big = SCAN_ENTRY->mGameInfoSize >= 8;
                     bool equal = SCAN_ENTRY->mGameId == sDefaultParentParam.mGameId;
                     if (big & equal) {

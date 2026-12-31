@@ -83,8 +83,8 @@ BOOL FSi_LoadOverlayInfoCore(FSOverlayInfo *out, int target, int id, FSArchive *
     if (!FS_OpenFileFast(&tmp, fid)) {
         return FALSE;
     }
-    out->start = tmp.f24;
-    out->length = tmp.f28 - tmp.f24;
+    out->start = tmp.mTop;
+    out->length = tmp.f28 - tmp.mTop;
     FS_CloseFile(&tmp);
     return TRUE;
 }
@@ -107,8 +107,8 @@ BOOL FS_LoadOverlayInfo(FSOverlayInfo *out, int target, int id) {
         if (!FS_OpenFileFast(&tmp, fid)) {
             return FALSE;
         }
-        out->start = tmp.f24;
-        out->length = tmp.f28 - tmp.f24;
+        out->start = tmp.mTop;
+        out->length = tmp.f28 - tmp.mTop;
         FS_CloseFile(&tmp);
         return TRUE;
     }

@@ -107,7 +107,7 @@ BattleConfrontCard::BattleConfrontCard(u32 battleMode) : SceneBase(0x3e8, 0) {
     mAttributeValuesVisible = 0;
     mDisabledBits = 0;
     mCardValueDoubled = 0;
-    mUnk_66 = 0;
+    mSingleUsableCard = 0;
     mSkipChoicePending = 0;
     mWindowOpen = 0;
     mTextBufferSize = 0;
@@ -856,10 +856,10 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                 j++;
             } while (j < gGameData.mSlotsPerPlayer);
             if (count != 0) {
-                mUnk_66 = 0;
+                mSingleUsableCard = 0;
                 mStep = 0x1e;
                 if (count == 1) {
-                    mUnk_66 = 1;
+                    mSingleUsableCard = 1;
                 }
                 mCardPickStep = 0;
             } else {
@@ -1054,7 +1054,7 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
                 if (e[i].mCardId >= 0x92 && e[i].mCardId <= 0xa5) {
                     u8 o = i ^ 1;
                     if (e[o].mCardId != 0x8c && e[o].mCardId != 0x8d) {
-                        mData->mEntries[i].mUnk_0f_4 = 1;
+                        mData->mEntries[i].mUseCardModelType4 = 1;
                     }
                 }
                 i++;
@@ -1163,13 +1163,13 @@ BOOL BattleConfrontCard::UpdateConfrontation() {
         case 44: {
             u32 kind;
             if (mWinnerSide == 0) {
-                if (e[0].mUnk_0f_4) {
+                if (e[0].mUseCardModelType4) {
                     kind = 4;
                 } else {
                     kind = 1;
                 }
             } else {
-                if (e[1].mUnk_0f_4) {
+                if (e[1].mUseCardModelType4) {
                     kind = 4;
                 } else {
                     kind = 1;

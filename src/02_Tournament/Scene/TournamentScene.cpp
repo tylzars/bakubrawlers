@@ -811,7 +811,7 @@ void TournamentScene::Update() {
                     entry->mShootCurveIndex = 2;
                     entry->mPushTableIndex = 3;
                     entry->mRestLimitIndex = 1;
-                    entry->mUnk_12 = 2;
+                    entry->mStat1Level = 2;
                     gBakuganPowerTens[GetBakuganEntryIndex(gSaveData, 0, 0x24, (u8) gSaveData[0].mAttribute)] = 0;
                 }
                 RequestScene(SCENE_BATTLE_PLAYER_LIST);

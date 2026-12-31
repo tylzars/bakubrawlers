@@ -83,7 +83,7 @@ BattleData::BattleData() {
         mEntries[j].mCardRemoved = 0;
         mEntries[j].mKind3CardRemoved = 0;
         mEntries[j].mBlocksOpponentCard = 0;
-        mEntries[j].mUnk_0f_4 = 0;
+        mEntries[j].mUseCardModelType4 = 0;
         mEntries[j].mNextBattleRequested = 0;
         mEntries[j].mPushedToEnd = 0;
         j++;

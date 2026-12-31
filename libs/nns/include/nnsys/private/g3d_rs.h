@@ -96,7 +96,7 @@ typedef struct NodeSt {
 } NodeSt;
 typedef struct NodeRes {
     u16 flag;          // 0x00
-    s16 hw02;          // 0x02
+    s16 mMtx00; // 0x02
     s32 data[1];       // 0x04...
 } NodeRes;
 extern void MI_Zero36B(void *mtx33);   // zeroes nine words

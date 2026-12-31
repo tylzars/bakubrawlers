@@ -144,7 +144,7 @@ public:
     /* 1b8 */ u16 mRotYAdjust;
     /* 1ba */ u16 mRotZAdjust;
     /* 1bc */ u16 mIkazuchiTimer;
-    /* 1be */ u16 mUnk_1be;
+    /* 1be */ u16 mShotRotY;
     /* 1c0 */ u16 mShotEffectHandle;
     /* 1c2 */ u16 mUnitHitEffectHandle; // set by UpdateUnitHit, not cleared after the effect
     /* 1c4 */ u16 mUnk_1c4;

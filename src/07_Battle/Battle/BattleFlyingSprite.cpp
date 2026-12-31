@@ -20,7 +20,7 @@ int PointDistance(int x1, int y1, int x2, int y2);
 
 BattleFlyingSprite::BattleFlyingSprite(u8 paletteBase, u32 charBase) {
     mMoving = 0;
-    mUnk_05 = 0;
+    mSide = 0;
     mMotion = 0;
     SpriteScreen &screen = SpriteManager::Get().Screen(1);
     screen.SetObjVramMode(3);
@@ -59,7 +59,7 @@ BOOL BattleFlyingSprite::Start(u8 side, int x, int y, s16 targetX, s16 targetY, 
     mCellAnims[0]->SetAnimation(anim);
     mCellAnims[1]->SetAnimation(anim + 1);
     mMoving = 1;
-    mUnk_05 = side;
+    mSide = side;
     mSpeed = mMotion->mStartSpeed;
     mX = x;
     mY = y;

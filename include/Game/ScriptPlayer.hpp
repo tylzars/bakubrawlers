@@ -269,7 +269,7 @@ public:
     // the last value command 213 handled; command 214 stops channel 0 without clearing it
     /* 14d2 */ s8 mChannel0FrameTaskId;
     /* 14d3 */ u8 mFadeKind;
-    /* 14d4 */ s8 mUnk_14d4;
+    /* 14d4 */ s8 mSkipFades;
     /* 14d5 */ s8 mBrightness;
     /* 14d6 */ s8 mBrightnessTo;
     /* 14d7 */ s8 mBrightnessFrom;
@@ -310,7 +310,7 @@ public:
     // StopWithResult even with doAdvance == 0; doAdvance != 0 also advances the position.
     s32 ProcessStoryStep(u32 doAdvance);
     void StopWithResult(u32 result); // stores the result and waits in state 4 with SCRIPT_WAIT_KIND_STOP
-    void UpdateBrightness(); // the code after 'mUnk_14d4 == 0' never runs: mUnk_14d4 is only ever 0
+    void UpdateBrightness(); // the code after 'mSkipFades == 0' never runs: mSkipFades is only ever 0
     void UpdateBrightnessFade(); // interpolates mBrightness; applies it only while mFadeKind == SCRIPT_FADE_KIND_BLEND
     void SetCharacterVisible(u32 index, u8 visible); // also clears the slot's mAnimChangePending
     void ApplyPendingSwaps();

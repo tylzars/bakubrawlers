@@ -7,12 +7,12 @@ typedef struct {
     u32 f00;
     u8 logo[0x9c];
     u8 pada0[0xc];
-    u32 fac;
-    u16 fb0;
+    u32 mGameCode;
+    u16 mMakerCode;
     u8 fb2[3];
-    u8 fb5[3];
+    u8 mExLsiId[3];
     u8 fb8[6];
-    u16 fbe;
+    u16 mModuleId;
 } CartHeader;
 
 CTRDGWork sCtrdgWork;
@@ -41,11 +41,11 @@ void CTRDG_Init(void) {
 }
 
 typedef struct {
-    u16 f0;
-    u8 f2[3];
+    u16 mIdHalfword;
+    u8 mExLsiId[3];
     u8 pad5;
-    u16 f6;
-    u32 f8;
+    u16 mMakerCode;
+    u32 mIdWord;
 } CartInfo;
 
 // Reads the cartridge header and timing. The boot flag register is read through an absolute symbol (lcf_edits.txt).
@@ -82,14 +82,14 @@ void CTRDGi_InitModuleInfo(void) {
         int i;
         CartHeader *hdr = &gCartridgeHeaderCopy;
         CartInfo *dst = (CartInfo *) 0x027ffc30;
-        dst->f0 = hdr->fbe;
+        dst->mIdHalfword = hdr->mModuleId;
         i = 0;
         while (i < 3) {
-            dst->f2[i] = hdr->fb5[i];
+            dst->mExLsiId[i] = hdr->mExLsiId[i];
             i++;
         }
-        dst->f6 = hdr->fb0;
-        dst->f8 = hdr->fac;
+        dst->mMakerCode = hdr->mMakerCode;
+        dst->mIdWord = hdr->mGameCode;
         *(u8 *) 0x027fff9b = CTRDG_IsExisting() != 0;
         *(u8 *) 0x027fff9a = 1;
     }

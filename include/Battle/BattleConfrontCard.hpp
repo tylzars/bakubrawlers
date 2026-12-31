@@ -88,7 +88,7 @@ public:
     /* 63 */ u8 mSide1CardDone;
     /* 64 */ u8 mUnk_64;
     /* 65 */ u8 mUnk_65;
-    /* 66 */ u16 mUnk_66;
+    /* 66 */ u16 mSingleUsableCard;
     /* 68 */ u8 mSkipChoicePending;
     /* 69 */ u8 mWindowOpen;
     /* 6a */ PAD(0x6a, 0x6c);

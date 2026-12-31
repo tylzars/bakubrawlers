@@ -369,16 +369,16 @@ int WM_End(WMCb cb) {
 }
 
 typedef struct WMParent {
-    void *w0;
-    u16 h4;
+    void *mParentData;
+    u16 mParentDataSize;
     u8 pad6[0xe];
-    u16 h14;
+    u16 mKsFlag;
     u8 pad16[2];
-    u16 h18;
+    u16 mBeaconPeriod;
     u8 pad1a[0x18];
-    u16 h32;
-    u16 h34;
-    u16 h36;
+    u16 mChannel;
+    u16 mParentMaxSize;
+    u16 mChildMaxSize;
 } WMParent;
 
 // Defined in the original function order, after some of their callers.
@@ -397,19 +397,20 @@ int WM_SetParentParameter(WMCb cb, WMParent *param) {
     if (param == 0) {
         return 6;
     }
-    if (param->h4 != 0) {
-        if (param->w0 == 0) {
+    if (param->mParentDataSize != 0) {
+        if (param->mParentData == 0) {
             return 6;
         }
     }
-    if (param->h34 + (param->h14 != 0 ? 0x2a : 0) > 0x200 || param->h36 + (param->h14 != 0 ? 6 : 0) > 0x200) {
+    if (param->mParentMaxSize + (param->mKsFlag != 0 ? 0x2a : 0) > 0x200 ||
+        param->mChildMaxSize + (param->mKsFlag != 0 ? 6 : 0) > 0x200) {
         return 6;
     }
     WmCheckParentParameter(param);
     WMi_SetCallbackTable(7, cb);
     DC_StoreRange(param, 0x40);
-    if (param->h4 != 0) {
-        DC_StoreRange(param->w0, param->h4);
+    if (param->mParentDataSize != 0) {
+        DC_StoreRange(param->mParentData, param->mParentDataSize);
     }
     r = WMi_SendCommand(7, 1, param);
     if (r == 0) {
@@ -419,13 +420,13 @@ int WM_SetParentParameter(WMCb cb, WMParent *param) {
 }
 
 int WmCheckParentParameter(WMParent *param) {
-    if (param->h4 > 0x70) {
+    if (param->mParentDataSize > 0x70) {
         return 0;
     }
-    if (param->h18 < 10 || param->h18 > 0x3e8) {
+    if (param->mBeaconPeriod < 10 || param->mBeaconPeriod > 0x3e8) {
         return 0;
     }
-    if (param->h32 < 1 || param->h32 > 14) {
+    if (param->mChannel < 1 || param->mChannel > 14) {
         return 0;
     }
     return 1;
@@ -453,18 +454,18 @@ int WM_StartParent(WMCb cb) {
 }
 
 typedef struct WMScanParam {
-    void *w0;
-    u16 h4;
-    u16 h6;
-    u8 b8[6];
+    void *mBuffer;
+    u16 mChannel;
+    u16 mScanPeriod;
+    u8 mBssid[6];
 } WMScanParam;
 
 typedef struct WMScanMsg {
     u16 id;
-    u16 h2;
-    void *w4;
-    u16 h8;
-    u8 b[6];
+    u16 mChannel;
+    void *mBuffer;
+    u16 mScanPeriod;
+    u8 mBssid[6];
 } WMScanMsg;
 
 int WM_StartScan(WMCb cb, WMScanParam *param) {
@@ -476,23 +477,23 @@ int WM_StartScan(WMCb cb, WMScanParam *param) {
     if (param == 0) {
         return 6;
     }
-    if (param->w0 == 0) {
+    if (param->mBuffer == 0) {
         return 6;
     }
-    if (param->h4 < 1 || param->h4 > 14) {
+    if (param->mChannel < 1 || param->mChannel > 14) {
         return 6;
     }
     WMi_SetCallbackTable(10, cb);
     m.id = 10;
-    m.h2 = param->h4;
-    m.w4 = param->w0;
-    m.h8 = param->h6;
-    m.b[0] = param->b8[0];
-    m.b[1] = param->b8[1];
-    m.b[2] = param->b8[2];
-    m.b[3] = param->b8[3];
-    m.b[4] = param->b8[4];
-    m.b[5] = param->b8[5];
+    m.mChannel = param->mChannel;
+    m.mBuffer = param->mBuffer;
+    m.mScanPeriod = param->mScanPeriod;
+    m.mBssid[0] = param->mBssid[0];
+    m.mBssid[1] = param->mBssid[1];
+    m.mBssid[2] = param->mBssid[2];
+    m.mBssid[3] = param->mBssid[3];
+    m.mBssid[4] = param->mBssid[4];
+    m.mBssid[5] = param->mBssid[5];
     r = WMi_SendCommandDirect(&m, 0x10);
     if (r == 0) {
         r = 2;
@@ -503,14 +504,14 @@ int WM_StartScan(WMCb cb, WMScanParam *param) {
 typedef struct WMConnMsg {
     u16 id;
     u16 pad2;
-    void *w4;
-    u8 b8[0x18];
-    u32 w20;
+    void *mBssDesc;
+    u8 mSsid[0x18];
+    u32 mPowerSave;
     u16 pad24;
-    u16 h26;
+    u16 mAuthMode;
 } WMConnMsg;
 
-int WM_StartConnectEx(WMCb cb, u16 *bssDesc, void *ssidData, u32 arg, u16 extra) {
+int WM_StartConnectEx(WMCb cb, u16 *bssDesc, void *ssidData, u32 powerSave, u16 authMode) {
     WMConnMsg m;
     int r = WMi_CheckStateEx(1, 2);
     WMWork *work;
@@ -526,14 +527,14 @@ int WM_StartConnectEx(WMCb cb, u16 *bssDesc, void *ssidData, u32 arg, u16 extra)
     work->bitmap = 0;
     WMi_SetCallbackTable(12, cb);
     m.id = 12;
-    m.w4 = bssDesc;
+    m.mBssDesc = bssDesc;
     if (ssidData != 0) {
-        MI_CpuCopy8(ssidData, m.b8, 0x18);
+        MI_CpuCopy8(ssidData, m.mSsid, 0x18);
     } else {
-        MI_CpuFill8(m.b8, 0, 0x18);
+        MI_CpuFill8(m.mSsid, 0, 0x18);
     }
-    m.w20 = arg;
-    m.h26 = extra;
+    m.mPowerSave = powerSave;
+    m.mAuthMode = authMode;
     r = WMi_SendCommandDirect(&m, 0x28);
     if (r == 0) {
         r = 2;

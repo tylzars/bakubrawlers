@@ -10,7 +10,7 @@ struct BakuganEntry {
     /* 2 */ u16 mShootCurveIndex : 3;
     /* 2 */ u16 mPushTableIndex : 3;
     /* 2 */ u16 mRestLimitIndex : 3;
-    /* 2 */ u16 mUnk_12 : 3;
+    /* 2 */ u16 mStat1Level : 3;
     /* 2 */ u16 mUnk_15 : 1;
     /* 4 */
 };

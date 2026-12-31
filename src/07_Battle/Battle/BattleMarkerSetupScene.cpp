@@ -58,7 +58,7 @@ public:
     /* 38 */ PAD(0x38, 0x39);
     // low byte of the state-13 request (1 where this class set mRequest = 1); AddMarker's slot; gSendMessage.mValue
     /* 39 */ u8 mSlot;
-    /* 3a */ u8 mUnk_3a;
+    /* 3a */ u8 mTurnPlayer;
     /* 3b */ PAD(0x3b, 0x3c);
     // mCorner of player BattlePlayerList::mLocalPlayer > 1; here it only picks the BG variant (LoadCommandGraphics)
     /* 3c */ u8 mFlipped;
@@ -95,7 +95,7 @@ BattleMarkerSetupScene::BattleMarkerSetupScene(u8 skipIntro) : SceneBase(0x3e8, 
     mUnion = 0;
     mUnk_2e = 0;
     mUnk_30 = 0;
-    mUnk_3a = gGameData.mBattlePlayers->mTurnPlayer;
+    mTurnPlayer = gGameData.mBattlePlayers->mTurnPlayer;
     if (skipIntro == 0) {
         mState = 0;
     } else {

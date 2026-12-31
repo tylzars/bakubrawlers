@@ -368,7 +368,7 @@ BOOL LevelUpScene::AreAllStatsMaxed() {
     if ((s32) pair->mShotSpeedAdjustIndex < 4) {
         return FALSE;
     }
-    if ((s32) pair->mUnk_02_12 < 4) {
+    if ((s32) pair->mStat1Level < 4) {
         return FALSE;
     }
     if ((s32) pair->mShootCurveIndex < 4) {
@@ -448,7 +448,7 @@ void LevelUpScene::RefreshItems() {
                 }
                 break;
             case 1:
-                if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_12 < 4) {
+                if ((s32) mSaveEntries[mBakuganIndex]->mStat1Level < 4) {
                     items[i].mFlags = WINDOW_ITEM_NO_SLIDE_OUT;
                     mWindow->mCellAnims[i]->SetAnimation(sResultWindowCells[i].mAnimIndices[0]);
                 } else {
@@ -545,8 +545,8 @@ void LevelUpScene::UpdateStatPick() {
             }
             break;
         case 1:
-            if ((s32) mSaveEntries[mBakuganIndex]->mUnk_02_12 < 4) {
-                mSaveEntries[mBakuganIndex]->mUnk_02_12++;
+            if ((s32) mSaveEntries[mBakuganIndex]->mStat1Level < 4) {
+                mSaveEntries[mBakuganIndex]->mStat1Level++;
             }
             break;
         case 2:

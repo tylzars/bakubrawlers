@@ -58,7 +58,7 @@ public:
     /* 77 */ u8 mExtraAnimEnabled;
     /* 78 */ u8 mMotionKind;
     /* 79 */ u8 mHeadLoadStep;
-    /* 7a */ u8 mUnk_7a; // only ever 0 (StartLoad), so UpdateLoad's test always passes in this build
+    /* 7a */ u8 mHeadLoadHeld; // only ever 0 (StartLoad), so UpdateLoad's test always passes in this build
     /* 7b */ PAD(0x7b, 0x7c);
     /* 7c */
 

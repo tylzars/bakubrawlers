@@ -6,7 +6,7 @@ typedef signed short s16; typedef signed int s32; typedef int BOOL;
 #include <nitro/private/sdk.h>
 #include <nitro/private/wm_work.h>
 
-typedef struct { u16 h0; u8 pad2[3]; struct { u8 f0 : 1; u8 f1 : 1; } b; u16 pad6; u32 w8; } CtrdgInfo;
+typedef struct { u16 mIdHalfword; u8 pad2[3]; struct { u8 mIsAgbCartridge : 1; u8 mDetectPullOut : 1; } b; u16 pad6; u32 mIdWord; } CtrdgInfo;
 
 typedef struct { u8 pad[5]; u8 f0 : 1; u8 f1 : 1; } CtrdgBits;
 

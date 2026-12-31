@@ -2,7 +2,7 @@
 
 typedef struct {
     void *work;
-    u8 f04[0x24]; // a CTRDGTask; its byte 0x22 is cleared when a request is done
+    u8 mTask[0x24]; // a CTRDGTask; its byte 0x22 is cleared when a request is done
 } CTRDGGlobal;
 
 CTRDGGlobal gCtrdgGlobal;
@@ -14,7 +14,7 @@ void CTRDGi_InitTaskThread(CtrdgThread *thread) {
     if (gCtrdgGlobal.work == 0) {
         gCtrdgGlobal.work = thread;
         CTRDGi_InitTaskInfo(thread->task);
-        CTRDGi_InitTaskInfo(gCtrdgGlobal.f04);
+        CTRDGi_InitTaskInfo(gCtrdgGlobal.mTask);
         thread->busy = 0;
         OS_CreateThread(&thread->thread, CTRDGi_TaskThread, thread, gExitState + 0x400, 0x400, 0x14);
         OS_WakeupThreadDirect(&thread->thread);
@@ -44,7 +44,7 @@ void CTRDGi_TaskThread(void *arg) {
         }
         e = OS_DisableInterrupts();
         cb = t.cb;
-        gCtrdgGlobal.f04[0x22] = 0;
+        gCtrdgGlobal.mTask[0x22] = 0;
         if (cb) {
             cb(&t);
         }

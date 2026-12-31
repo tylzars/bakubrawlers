@@ -137,7 +137,7 @@ struct BattleEntry {
     /* 0f */ u8 mCardRemoved : 1;
     /* 0f */ u8 mKind3CardRemoved : 1;
     /* 0f */ u8 mBlocksOpponentCard : 1;
-    /* 0f */ u8 mUnk_0f_4 : 1;
+    /* 0f */ u8 mUseCardModelType4 : 1;
     /* 0f */ u8 mNextBattleRequested : 1;
     /* 0f */ u8 mPushedToEnd : 1;
     /* 0f */ u8 mUnk_0f_7 : 1;
@@ -422,7 +422,8 @@ public:
     /* b8 */ float mDrawnValuesPerFrame[2];
     /* c0 */ u16 mBarEndFrameCount;
     /* c2 */ PAD(0xc2, 0xc3);
-    /* c3 */ u8 mUnk_c3;
+    // only ever 0 in this build, so the finished bar fill is never held back
+    /* c3 */ u8 mBarFillHeld;
     /* c4 */ BattleFlyingSprite *mObjs[15];
     /* 100 */ u8 mObjectsRemaining[2];
     /* 102 */ u8 mObjectIntervalFrameCount[2];
@@ -541,7 +542,7 @@ public:
     /* 51 */ u8 mBlendAlpha;
     /* 52 */ u8 mSidePushBoost[2];
     union {
-        /* 54 */ u8 mUnk_54;
+        /* 54 */ u8 mFlags;
         struct {
             // read at the state end (mState = mReturnState); also switches card-sequence branches
             /* 54 */ u8 mReturnPending : 1;

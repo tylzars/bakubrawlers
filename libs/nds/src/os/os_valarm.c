@@ -5,10 +5,10 @@ extern u32 OS_DisableIrqMask(u32 mask);
 
 static struct {
     u16 initialized;
-    u32 head;
-    u32 tail;
-    u32 unk0c;
-    u32 unk10;
+    u32 mPreviousVCount;
+    u32 mVFrameCount;
+    u32 mHead;
+    u32 mTail;
 } valarmState;
 
 void OS_InitVAlarm(void) {
@@ -16,9 +16,9 @@ void OS_InitVAlarm(void) {
         return;
     }
     valarmState.initialized = TRUE;
-    valarmState.unk0c = 0;
-    valarmState.unk10 = 0;
+    valarmState.mHead = 0;
+    valarmState.mTail = 0;
     OS_DisableIrqMask(4);
-    valarmState.tail = 0;
-    valarmState.head = 0;
+    valarmState.mVFrameCount = 0;
+    valarmState.mPreviousVCount = 0;
 }

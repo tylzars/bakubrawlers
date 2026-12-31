@@ -154,12 +154,12 @@ void CharacterModel::LoadPart(u32 part, u32 motionKind) {
 void CharacterModel::StartLoad(u32 motionKind) {
     mMotionKind = motionKind;
     mHeadLoadStep = 0;
-    mUnk_7a = 0;
+    mHeadLoadHeld = 0;
 }
 
 BOOL CharacterModel::UpdateLoad() {
     BOOL result = FALSE;
-    if (mUnk_7a == 0) {
+    if (mHeadLoadHeld == 0) {
         if (LoadHeadFiles(1)) {
             mHeadLoadStep = 0;
             result = TRUE;

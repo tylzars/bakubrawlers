@@ -31,7 +31,7 @@ int gCriMpaSampleRates[2][4] = {
         0,
     },
 };
-int data_020ae2f0[2][3][15] = {
+int gCriMpaBitRates[2][3][15] = {
     {
         {
             0,

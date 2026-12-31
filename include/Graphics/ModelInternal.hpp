@@ -16,13 +16,13 @@ struct NNSG3dResTex {
     /* 04 */ u32 mSize;
     /* 08 */ u32 mTexHandle;
     /* 0c */ u16 mTexBlocks; // in units of 8 bytes
-    /* 0e */ u16 mUnk_0e;
+    /* 0e */ u16 mTexDictOfs;
     /* 10 */ u16 mTexState;
     /* 12 */ u16 mUnk_12;
     /* 14 */ u32 mTexData;
     /* 18 */ u32 m4x4Handle;
     /* 1c */ u16 m4x4Blocks;
-    /* 1e */ u16 mUnk_1e;
+    /* 1e */ u16 m4x4DictOfs;
     /* 20 */ u16 m4x4State;
     /* 22 */ u16 mUnk_22;
     /* 24 */ u32 m4x4Data;
@@ -47,9 +47,9 @@ extern "C" void MIi_CpuCopy32(const void *src, void *dst, u32 size);
 
 // A resource dictionary (NNSG3dResDict) as embedded in the model set block.
 struct NNSG3dResDict {
-    /* 00 */ u8 mUnk_00;
+    /* 00 */ u8 mRev;
     /* 01 */ u8 mCount;
-    /* 02 */ u16 mUnk_02;
+    /* 02 */ u16 mByteSize;
     /* 04 */ u16 mUnk_04;
     /* 06 */ u16 mTableOfs;
 };
@@ -78,7 +78,7 @@ struct NNSG3dResAnm {
 };
 struct NNSG3dAnmObj {
     /* 00 */ s32 mFrame;
-    /* 04 */ u32 mUnk_04;
+    /* 04 */ u32 mWeight;
     /* 08 */ NNSG3dResAnm *mRes;
 };
 
@@ -99,7 +99,7 @@ struct NNSG3dRenderObj {
 
 // Render state passed to render callbacks.
 struct NNSG3dRS {
-    /* 00 */ u32 mUnk_00;
+    /* 00 */ u32 mSbcCommand;
     /* 04 */ NNSG3dRenderObj *mRenderObj;
     /* 08 */ u32 mFlags;
     /* 0c */ u8 mUnk_0c[0x24 - 0x0c];

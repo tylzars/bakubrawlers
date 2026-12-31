@@ -21,7 +21,7 @@ int CTRDG_IsOptionCartridge(void) {
 }
 
 int CTRDGi_IsAgbCartridgeAtInit(void) {
-    return gCtrdgModuleInfo.b.f0;
+    return gCtrdgModuleInfo.b.mIsAgbCartridge;
 }
 
 int CTRDG_IsExisting(void) {
@@ -31,28 +31,28 @@ int CTRDG_IsExisting(void) {
     u8 *rom = (u8 *) 0x8000000;
     int ok = 1;
     u8 tag;
-    if (info->h0 == 0xffff) {
+    if (info->mIdHalfword == 0xffff) {
         return 0;
     }
-    if (info->b.f1 == 1) {
+    if (info->b.mDetectPullOut == 1) {
         return 0;
     }
     CTRDGi_LockByProcessor(gCartridgeWork.id, &b);
     CTRDGi_ChangeLatestAccessCycle(&a);
     tag = rom[0xb2];
-    if (tag == 0x96 && info->h0 != *(u16 *) (rom + 0xbe)) {
+    if (tag == 0x96 && info->mIdHalfword != *(u16 *) (rom + 0xbe)) {
         goto bad;
     }
-    if (tag != 0x96 && info->h0 != *(u16 *) 0x801fffe) {
+    if (tag != 0x96 && info->mIdHalfword != *(u16 *) 0x801fffe) {
         goto bad;
     }
-    if (info->w8 != *(u32 *) (rom + 0xac) && info->b.f0) {
+    if (info->mIdWord != *(u32 *) (rom + 0xac) && info->b.mIsAgbCartridge) {
         goto bad;
     }
     goto done;
 bad:
     ok = 0;
-    info->b.f1 = 1;
+    info->b.mDetectPullOut = 1;
 done:
     CTRDGi_RestoreAccessCycle(&a);
     CTRDGi_UnlockByProcessor(gCartridgeWork.id, &b);

@@ -213,7 +213,7 @@ BOOL NNSi_G3dAnmBlendMat(void *out, AnmObj *anmObj,
     }
     do {
         if (idx < anmObj->mapCount && (anmObj->map[idx] & 0x300) == 0x100) {
-            void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) anmObj->f0c;
+            void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) anmObj->mAnmFunc;
             if (cb != 0) {
                 cb(out, anmObj, anmObj->map[idx] & 0xff);
                 r = 1;
@@ -259,7 +259,7 @@ BOOL NNSi_G3dAnmBlendJnt(u8 *out, AnmObj *list, u32 idx) { // blend the joint an
     if (list->next == 0) {
         if (idx < list->mapCount) {
             if ((list->map[idx] & 0x300) == 0x100) {
-                void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) list->f0c;
+                void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) list->mAnmFunc;
                 if (cb == 0) {
                     return 0;
                 }
@@ -290,7 +290,7 @@ BOOL NNSi_G3dAnmBlendJnt(u8 *out, AnmObj *list, u32 idx) { // blend the joint an
         return 0;
     }
     if (count == 1) {
-        void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) last->f0c;
+        void (*cb)(void *, AnmObj *, u32) = (void (*)(void *, AnmObj *, u32)) last->mAnmFunc;
         u32 mi = last->map[idx];
         if (cb == 0) {
             return 0;
@@ -301,8 +301,8 @@ BOOL NNSi_G3dAnmBlendJnt(u8 *out, AnmObj *list, u32 idx) { // blend the joint an
     MIi_CpuClearFast(0, out, 0x58);
     U32(out, 0) = -1;
     do {
-        if (idx < list->mapCount && (list->map[idx] & 0x300) == 0x100 && list->weight > 0 && list->f0c != 0) {
-            ((void (*)(void *, AnmObj *, u32)) list->f0c)(tmp, list, list->map[idx] & 0xff);
+        if (idx < list->mapCount && (list->map[idx] & 0x300) == 0x100 && list->weight > 0 && list->mAnmFunc != 0) {
+            ((void (*)(void *, AnmObj *, u32)) list->mAnmFunc)(tmp, list, list->map[idx] & 0xff);
             if (n == 0) {
                 MIi_CpuCopy32(tmp + 0x28, keep + 0xc, 12);
                 MIi_CpuCopy32(tmp + 0x40, keep, 12);
@@ -356,8 +356,8 @@ BOOL NNSi_G3dAnmBlendVis(u32 *out, AnmObj *anmObj,
     u32 t;
     *out = 0;
     do {
-        if (idx < anmObj->mapCount && (anmObj->map[idx] & 0x300) == 0x100 && anmObj->f0c != 0) {
-            ((void (*)(void *, AnmObj *, u32)) anmObj->f0c)(&t, anmObj, anmObj->map[idx] & 0xff);
+        if (idx < anmObj->mapCount && (anmObj->map[idx] & 0x300) == 0x100 && anmObj->mAnmFunc != 0) {
+            ((void (*)(void *, AnmObj *, u32)) anmObj->mAnmFunc)(&t, anmObj, anmObj->map[idx] & 0xff);
             *out |= t;
             r = 1;
         }

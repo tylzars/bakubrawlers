@@ -18,8 +18,8 @@ typedef struct RTCWork {
     u32 f04, f08;
     u32 busy;        // 0x0c
     RTCCallback cb;  // 0x10
-    void *p1;        // 0x14 date/time out
-    void *p2;        // 0x18 time out (date+time commands)
+    void *mBuffer;        // 0x14 date/time out
+    void *mTimeBuffer;        // 0x18 time out (date+time commands)
     void *arg;       // 0x1c
     u32 command;     // 0x20
     u32 index;       // 0x24
@@ -53,12 +53,12 @@ typedef struct {
 typedef struct {
     u32 week : 3;
     u32 : 4;
-    u32 b7 : 1;
+    u32 mWeekFlag : 1;
     u32 hour : 6;
     u32 : 1;
-    u32 b15 : 1;
+    u32 mHourFlag : 1;
     u32 minute : 7;
-    u32 b23 : 1;
+    u32 mMinuteFlag : 1;
     u32 : 8;
 } RTCRawAlarm;
 #define RAW_DATE ((RTCRawDate *) 0x027ffde8)
@@ -97,8 +97,8 @@ void RTC_Init(void) {
     gClockRequest.busy = 0;
     gClockRequest.cb = 0;
     gClockRequest.alarmCb = 0;
-    gClockRequest.p1 = 0;
-    gClockRequest.p2 = 0;
+    gClockRequest.mBuffer = 0;
+    gClockRequest.mTimeBuffer = 0;
     PXI_Init();
     while (!PXI_IsCallbackReady(5, 1)) {
     }
@@ -115,7 +115,7 @@ int RTC_GetTimeAsync(RTCTime *time, RTCCallback cb, void *arg) {
     OS_RestoreInterrupts(e);
     gClockRequest.command = 1;
     gClockRequest.index = 0;
-    gClockRequest.p1 = time;
+    gClockRequest.mBuffer = time;
     gClockRequest.cb = cb;
     gClockRequest.arg = arg;
     return RTCi_ReadRawTimeAsync() ? 0 : 3;
@@ -160,7 +160,7 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
         res = 0;
         switch (gClockRequest.command) {
             case 0: {
-                RTCDate *d = (RTCDate *) gClockRequest.p1;
+                RTCDate *d = (RTCDate *) gClockRequest.mBuffer;
                 d->year = BcdToInt(RAW_DATE->year);
                 d->month = BcdToInt(RAW_DATE->month);
                 d->day = BcdToInt(RAW_DATE->day);
@@ -168,27 +168,27 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
                 break;
             }
             case 1: {
-                RTCTime *t = (RTCTime *) gClockRequest.p1;
+                RTCTime *t = (RTCTime *) gClockRequest.mBuffer;
                 t->hour = BcdToInt(RAW_TIME->hour);
                 t->minute = BcdToInt(RAW_TIME->minute);
                 t->second = BcdToInt(RAW_TIME->second);
                 break;
             }
             case 2: {
-                RTCDate *d = (RTCDate *) gClockRequest.p1;
+                RTCDate *d = (RTCDate *) gClockRequest.mBuffer;
                 RTCTime *t;
                 d->year = BcdToInt((u8) * (vu32 *) 0x027ffde8);
                 d->month = BcdToInt(RAW_DATE->month);
                 d->day = BcdToInt(RAW_DATE->day);
                 d->week = RTC_GetDayOfWeek(d);
-                t = (RTCTime *) gClockRequest.p2;
+                t = (RTCTime *) gClockRequest.mTimeBuffer;
                 t->hour = BcdToInt(RAW_TIME->hour);
                 t->minute = BcdToInt(RAW_TIME->minute);
                 t->second = BcdToInt(RAW_TIME->second);
                 break;
             }
             case 6: {
-                s32 *p = (s32 *) gClockRequest.p1;
+                s32 *p = (s32 *) gClockRequest.mBuffer;
                 switch (RAW_STAT->mode) {
                     case 4:
                         *p = 1;
@@ -200,7 +200,7 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
                 break;
             }
             case 7: {
-                s32 *p = (s32 *) gClockRequest.p1;
+                s32 *p = (s32 *) gClockRequest.mBuffer;
                 if (RAW_STAT->flag) {
                     *p = 1;
                 } else {
@@ -209,18 +209,18 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
                 break;
             }
             case 8: {
-                s32 *p = (s32 *) gClockRequest.p1;
+                s32 *p = (s32 *) gClockRequest.mBuffer;
                 p[0] = RAW_ALARM->week;
                 p[1] = BcdToInt(RAW_ALARM->hour);
                 p[2] = BcdToInt(RAW_ALARM->minute);
                 p[3] = res;
-                if (RAW_ALARM->b7) {
+                if (RAW_ALARM->mWeekFlag) {
                     p[3] += 1;
                 }
-                if (RAW_ALARM->b15) {
+                if (RAW_ALARM->mHourFlag) {
                     p[3] += 2;
                 }
-                if (RAW_ALARM->b23) {
+                if (RAW_ALARM->mMinuteFlag) {
                     p[3] += 4;
                 }
                 break;
@@ -228,7 +228,7 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
             case 9: {
                 u32 i = gClockRequest.index;
                 if (i == 0) {
-                    if (*(s32 *) gClockRequest.p1 == 1) {
+                    if (*(s32 *) gClockRequest.mBuffer == 1) {
                         if (RAW_STAT->mode == 4) {
                             break;
                         }
@@ -257,7 +257,7 @@ void RtcFifoReceive(int tag, u32 data, BOOL err) {
             case 10: {
                 u32 i = gClockRequest.index;
                 if (i == 0) {
-                    if (*(s32 *) gClockRequest.p1 == 1) {
+                    if (*(s32 *) gClockRequest.mBuffer == 1) {
                         if (RAW_STAT->flag) {
                             break;
                         }

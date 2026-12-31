@@ -24,24 +24,24 @@ static inline u32 SeqData(SndSeqFile *seqFile) {
 int StartSeqSound(SndHandle *handle, u32 player, int bankId, u32 prio, SndSeqInfo *seqInfo, u32 seqNo) {
     void *out2;
     void *out1;
-    SndSound *r4;
+    SndSound *sound;
     SndHeap *heap;
-    r4 = NNSi_SndPlayerAllocSeqPlayer(handle, player, prio);
-    if (r4 == 0) {
+    sound = NNSi_SndPlayerAllocSeqPlayer(handle, player, prio);
+    if (sound == 0) {
         return 0;
     }
-    heap = NNSi_SndPlayerAllocHeap(player, r4);
+    heap = NNSi_SndPlayerAllocHeap(player, sound);
     if (NNSi_SndArcLoadBank(bankId, 6, heap, 0, &out1) != 0) {
-        NNSi_SndPlayerFreeSeqPlayer(r4);
+        NNSi_SndPlayerFreeSeqPlayer(sound);
         return 0;
     }
     if (NNSi_SndArcLoadSeq(seqNo, 1, heap, 0, &out2) != 0) {
-        NNSi_SndPlayerFreeSeqPlayer(r4);
+        NNSi_SndPlayerFreeSeqPlayer(sound);
         return 0;
     }
-    NNSi_SndPlayerStartSeq(r4, SeqData(out2), 0, out1);
+    NNSi_SndPlayerStartSeq(sound, SeqData(out2), 0, out1);
     NNS_SndPlayerSetInitialVolume(handle, seqInfo->volA);
-    NNS_SndPlayerSetChannelPriority(handle, seqInfo->b7);
+    NNS_SndPlayerSetChannelPriority(handle, seqInfo->mChannelPriority);
     NNS_SndPlayerSetSeqNo(handle, seqNo);
     return 1;
 }
@@ -49,18 +49,18 @@ int StartSeqSound(SndHandle *handle, u32 player, int bankId, u32 prio, SndSeqInf
 int StartSeqArc(SndHandle *handle, u32 player, int bankId, u32 prio, SndSeqInfo *seqInfo, SndSeqFile *seqFile, u32 g,
                 u32 h) {
     void *out;
-    SndSound *r5;
-    r5 = NNSi_SndPlayerAllocSeqPlayer(handle, player, prio);
-    if (r5 == 0) {
+    SndSound *sound;
+    sound = NNSi_SndPlayerAllocSeqPlayer(handle, player, prio);
+    if (sound == 0) {
         return 0;
     }
-    if (NNSi_SndArcLoadBank(bankId, 6, NNSi_SndPlayerAllocHeap(player, r5), 0, &out) != 0) {
-        NNSi_SndPlayerFreeSeqPlayer(r5);
+    if (NNSi_SndArcLoadBank(bankId, 6, NNSi_SndPlayerAllocHeap(player, sound), 0, &out) != 0) {
+        NNSi_SndPlayerFreeSeqPlayer(sound);
         return 0;
     }
-    NNSi_SndPlayerStartSeq(r5, SeqData(seqFile), seqInfo->file, out);
+    NNSi_SndPlayerStartSeq(sound, SeqData(seqFile), seqInfo->file, out);
     NNS_SndPlayerSetInitialVolume(handle, seqInfo->volA);
-    NNS_SndPlayerSetChannelPriority(handle, seqInfo->b7);
+    NNS_SndPlayerSetChannelPriority(handle, seqInfo->mChannelPriority);
     NNS_SndPlayerSetSeqArcNo(handle, g, h);
     return 1;
 }

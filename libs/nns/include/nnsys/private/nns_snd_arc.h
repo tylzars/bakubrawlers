@@ -20,7 +20,14 @@ struct SndHeap {
 };
 
 // INFO sequence record, and the record of a sequence-archive file's table (file is -1 for an empty slot).
-typedef struct { u32 file; u16 bank; u8 volA; u8 b7; u8 prio; u8 player; } SndSeqInfo;
+typedef struct {
+    u32 file;
+    u16 bank;
+    u8 volA;
+    u8 mChannelPriority;
+    u8 prio;
+    u8 player;
+} SndSeqInfo;
 // A loaded sequence or sequence-archive file; the table is the archive's.
 typedef struct {
     u8 pad[0x18];

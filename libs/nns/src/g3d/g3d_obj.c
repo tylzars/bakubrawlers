@@ -36,7 +36,7 @@ void InitAnmObj(AnmObj *anmObj, u8 *anm, void *mdl, void *tex) {
     anmObj->weight = 0x1000;
     anmObj->tex = tex;
     anmObj->mapCount = 0;
-    anmObj->f0c = 0;
+    anmObj->mAnmFunc = 0;
     for (i = 0; i < NNS_G3dAnmFmtNum; i++) {
         if (anm[0] == NNS_G3dAnmObjInitFuncArray[i].category &&
             *(u16 *) (anm + 2) == NNS_G3dAnmObjInitFuncArray[i].revision) {
@@ -60,11 +60,11 @@ typedef struct {
     u32 flags;
     void *model;
     AnmObj *matAnims;
-    u32 pad0c;
+    u32 mFuncBlendMat;
     AnmObj *jointAnims;
-    u32 pad14;
+    u32 mFuncBlendJnt;
     AnmObj *visAnims;
-    u32 pad1c;
+    u32 mFuncBlendVis;
     void *cb;
     u8 cbSlot;
     u8 cbStage;

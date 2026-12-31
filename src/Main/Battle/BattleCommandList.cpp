@@ -1137,7 +1137,7 @@ void BattleCommandList::SetStats(const BattleCellPair *pair) {
         mStats[2] = pair->mShootCurveIndex;
         mStats[3] = pair->mPushTableIndex;
         mStats[4] = pair->mRestLimitIndex;
-        mStats[1] = pair->mUnk_02_12;
+        mStats[1] = pair->mStat1Level;
         mLevel = pair->mLevel;
     }
     for (u8 i = 0; i < 5; i++) {
@@ -1156,5 +1156,5 @@ void SetInitialEntryFields(u32 index, u32 attribute) {
     entry->mShootCurveIndex = sCommandListInitialEntryFields[index][2];
     entry->mPushTableIndex = sCommandListInitialEntryFields[index][3];
     entry->mRestLimitIndex = sCommandListInitialEntryFields[index][4];
-    entry->mUnk_12 = sCommandListInitialEntryFields[index][1];
+    entry->mStat1Level = sCommandListInitialEntryFields[index][1];
 }

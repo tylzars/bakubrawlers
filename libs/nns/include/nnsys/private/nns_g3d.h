@@ -44,7 +44,12 @@ typedef struct {
 } ResTex;
 
 typedef struct AnmObj {
-    s32 frame; s32 weight; void *res; u32 f0c; struct AnmObj *next; void *tex;
+    s32 frame;
+    s32 weight;
+    void *res;
+    u32 mAnmFunc;
+    struct AnmObj *next;
+    void *tex;
     u8 prio; u8 mapCount; u16 map[1];
 } AnmObj;
 

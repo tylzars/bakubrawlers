@@ -11,7 +11,7 @@ void NNSi_G3dAnmObjInitNsBca(AnmObj *obj, u8 *res, u8 *mdl) {
     u8 n;
     u16 *ofs;
     obj->res = res;
-    obj->f0c = (u32) NNS_G3dFuncAnmJntNsBcaDefault;
+    obj->mAnmFunc = (u32) NNS_G3dFuncAnmJntNsBcaDefault;
     n = mdl[0x17];
     obj->mapCount = n;
     MIi_CpuClear16(0, obj->map, n * 2);

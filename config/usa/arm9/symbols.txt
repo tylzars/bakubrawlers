@@ -3670,7 +3670,7 @@ gCriFilVt kind:data(any) addr:0x020ae0cc
 gCriSndOutShortMsg kind:data(any) addr:0x020ae2bc
 gCriSndDefaultKeyString kind:data(any) addr:0x020ae2c8
 gCriMpaSampleRates kind:data(any) addr:0x020ae2d0
-data_020ae2f0 kind:data(any) addr:0x020ae2f0
+gCriMpaBitRates kind:data(any) addr:0x020ae2f0
 gCriMpaJointBounds kind:data(any) addr:0x020ae458
 gCriMpaBitMasks kind:data(any) addr:0x020ae488
 gCriMpaCosTableRef kind:data(any) addr:0x020ae4ac

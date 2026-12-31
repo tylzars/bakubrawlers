@@ -307,7 +307,7 @@ BattleTarget::BattleTarget(Camera *camera, u8 player, u8 record) : SceneBase(0x3
     mTornadoCameraPullback = 0;
     mSpKind = 0;
     mShotSpKind = 0;
-    mUnk_1be = 0;
+    mShotRotY = 0;
     mCollision = 0;
     mCollided = 0;
     mUnitCollisionBuffer = 0;
@@ -3341,7 +3341,7 @@ void BattleTarget::StartShot() {
         }
     }
     mShotSpKind = mSpKind;
-    mUnk_1be = rot[1];
+    mShotRotY = rot[1];
     SetVec(&mVelocity, vel.x, vel.y, vel.z);
     mBaseVelocity.x = mVelocity.x;
     mBaseVelocity.y = mVelocity.y;

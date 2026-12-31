@@ -485,7 +485,7 @@ void TutorialScene::Update() {
                         entry->mShootCurveIndex = 1;
                         entry->mPushTableIndex = 3;
                         entry->mRestLimitIndex = 2;
-                        entry->mUnk_12 = 1;
+                        entry->mStat1Level = 1;
                         SetFlagBit(gUnlockedShootBits, id);
                         break;
                     }

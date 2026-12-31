@@ -922,7 +922,7 @@ ScriptPlayer::ScriptPlayer(u32 kind, u32 stopChannel0, u32 showCutsceneCell) : S
     mNextPageTimer = 0;
     mChannel0FrameTaskId = -1;
     mFadeKind = SCRIPT_FADE_KIND_BLEND;
-    mUnk_14d4 = 0;
+    mSkipFades = 0;
     mBrightness = -16;
     mBrightnessTo = -16;
     mBrightnessFrom = 0;
@@ -1041,7 +1041,7 @@ void ScriptPlayer::SetupSpriteSlots() {
     SaveTexSlotRanges(&slot);
     for (u8 i = 0; i < 8; i++) {
         for (u8 j = 0; j < 6; j++) {
-            slot.mUnk_00[j] = gScriptSpriteSlots[i][j];
+            slot.mRanges[j] = gScriptSpriteSlots[i][j];
         }
         SpriteManager::Get().SetSlot(i, &slot);
     }
@@ -1587,7 +1587,7 @@ void ScriptPlayer::SetMapExtraAnim(u8 animIndex) {
 }
 
 void ScriptPlayer::UpdateBrightness() {
-    if (mUnk_14d4 == 0) {
+    if (mSkipFades == 0) {
         UpdateBrightnessFade();
         return;
     }
@@ -2989,7 +2989,7 @@ void ScriptPlayer::ExecuteCommand(u32 command, s32 value) {
             mBrightnessFrom = mBrightness;
             mBrightnessFrames = 0;
             mBrightnessFrameCount = mFrameCount;
-            mUnk_14d4 = 0;
+            mSkipFades = 0;
             switch (mCurrentCommand) {
                 case 0x1a:
                     mFadeKind = 1;
@@ -3765,7 +3765,7 @@ void ScriptPlayer::UpdateWait() {
             }
             break;
         case SCRIPT_WAIT_KIND_BRIGHTNESS:
-            if (mUnk_14d4 == 0) {
+            if (mSkipFades == 0) {
                 if (mBrightnessFrameCount == 0) {
                     done = TRUE;
                 }

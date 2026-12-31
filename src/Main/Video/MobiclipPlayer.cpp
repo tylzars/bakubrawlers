@@ -663,7 +663,7 @@ Player::Player() {
     mBuf[1] = 0;
     mPlaneCoefficientScales = 0;
     mAudio = 0;
-    mUnk_94 = 0;
+    mTable = 0;
 }
 
 Player::~Player() {
@@ -762,9 +762,9 @@ int PlayerInit(Player *p, Reader *r, u32 planeCount) {
         MI_CpuClearFast(p->mAudio, p->mChannels * 0x14f8);
     }
     int saved = p->mReader->mPos;
-    p->mReader->Seek((void *) (p->mUnk_2c + p->mBase));
-    p->mUnk_94 = (u8 *) MobiclipAlloc(p->mUnk_30 << 3);
-    if (!p->mReader->Read(p->mUnk_94, p->mUnk_30 << 3)) {
+    p->mReader->Seek((void *) (p->mTableOffset + p->mBase));
+    p->mTable = (u8 *) MobiclipAlloc(p->mTableEntryCount << 3);
+    if (!p->mReader->Read(p->mTable, p->mTableEntryCount << 3)) {
         return 0;
     }
     p->mReader->Seek((void *) saved);
@@ -829,8 +829,8 @@ void PlayerRelease(Player *p) {
         }
         p->mBuf[i] = 0;
     }
-    if (p->mUnk_94 != 0) {
-        MobiclipFree(p->mUnk_94);
+    if (p->mTable != 0) {
+        MobiclipFree(p->mTable);
     }
     if (p->mAudio != 0) {
         MobiclipFree(p->mAudio);
@@ -842,7 +842,7 @@ void PlayerRelease(Player *p) {
     p->mFilteredPlaneC = 0;
     p->mPlaneCoefficientScales = 0;
     p->mAudio = 0;
-    p->mUnk_94 = 0;
+    p->mTable = 0;
 }
 
 int PlayerGetAudioRate(Player *p) {

@@ -55,8 +55,8 @@ struct Player {
     u32 mAudioRate;         // 20
     u32 mMaxFrameSize;         // 24
     u32 mAudioTableOffset;         // 28
-    u32 mUnk_2c;         // 2c
-    u32 mUnk_30;         // 30
+    u32 mTableOffset;         // 2c
+    u32 mTableEntryCount;         // 30
     Ctx *mCtx;           // 34
     u32 mDecodeFunc;         // 38
     u8 mPad3c[0x10];     // 3c
@@ -77,7 +77,7 @@ struct Player {
     u32 mAudioBlockCount0;         // 88
     u32 mAudioBlockCount1;         // 8c
     u32 mBufIndex;         // 90
-    u8 *mUnk_94;         // 94
+    u8 *mTable;         // 94
     u32 mAdvancedFrames;         // 98
     u32 mConsumedFrames;         // 9c
     u32 mDecodedFrames;         // a0

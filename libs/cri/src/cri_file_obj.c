@@ -49,7 +49,7 @@ FObj *FObjAlloc(char *name, int unused, int flag) {
             return 0;
         }
         file->base = 0;
-        size = file->mFilePtr->f28 - file->mFilePtr->f24;
+        size = file->mFilePtr->f28 - file->mFilePtr->mTop;
     }
     file->size = size;
     file->secsize = 0x800;
@@ -224,7 +224,7 @@ int FObjGetFileSizeInner(char *name) {
         if (FS_OpenFile(&file, name) == 0) {
             return 0;
         }
-        len = file.f28 - file.f24;
+        len = file.f28 - file.mTop;
         FS_CloseFile(&file);
     }
     return len;

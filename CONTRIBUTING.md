@@ -38,7 +38,7 @@
   `data_<addr>`, members `mUnk_<offset>`, virtual slots `vfunc_<offset>`.
 - Annotate struct members and vtables with their offsets: `/* 2c */ u8 mState;`.
 
-## Adding A File
+## Splitting Or Adding A File
 1. Add the file and its section ranges to the right `delinks.txt` (`dsd` splits the original object at those
    boundaries).
 2. Write the code, then use `ninja objdiff` and the objdiff GUI, or `tools/probe_compilers.py` for single functions,
